@@ -32,7 +32,7 @@ def replay_failure(p, encoded):
         if p["kind"] == "streams":
             draws = []
             total = oracle.ref.draw(tc, p, draws)
-            if "fail_at" in p and total >= p["fail_at"]:
+            if "fail_at" in p and p["fail_at"] <= total <= p.get("fail_through", total):
                 raise oracle.ref.Counterexample(draws, tc._handle.nodes)
             return
         value = tc.draw(gen)

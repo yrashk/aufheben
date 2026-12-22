@@ -77,7 +77,7 @@ def main():
             report = json.loads(path.read_text())
             if (report["hegeltest"], report["libhegel"]) != ("0.6.1", "0.53.8"):
                 parser.error("wrong oracle version")
-            for _, case in cases(report, ["clone-failures"]):
+            for _, case in cases(report, ["clone-failures", "clone-shrink", "clone-window"]):
                 run = oracle.record(case["program"], case["seed"], case["budget"])
                 if run["result"]["status"] == "fail":
                     check(run, workers, counts)

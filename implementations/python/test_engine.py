@@ -86,7 +86,7 @@ class Conformance(unittest.TestCase):
         count = 0
         root = Path(__file__).resolve().parents[2]
         paths = sorted((root / "fixtures").rglob("*.json"))
-        for path in paths + [root / "properties/fixtures/clone-streams.json"]:
+        for path in paths + sorted((root / "properties/fixtures").glob("clone-*.json")):
             corpus = json.loads(path.read_text())
             for i, run in enumerate(corpus["runs"]):
                 with self.subTest(path=path.name, index=i):

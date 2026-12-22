@@ -2019,7 +2019,7 @@ blocks starting at 48 bytes. They match the tested strings. Inputs longer
 than 128 bytes and exceptional code-length tables fall back to the host
 compressor, so arbitrary failure strings may still differ.
 
-## F99 Clone shrinking remains open
+## F99 Deleting a cloned integer repeats interrupted callbacks
 
 Create one child, draw a child integer in 0..100, and fail at 4.
 Use seed 1 and budget 20. The Rust 0.53.8 generation-only run takes
@@ -2027,13 +2027,24 @@ seven callbacks and returns 97 with `AAEAAAAFAQAAAAAKAQAAAGE=`.
 Enabling shrinking gives 59 callbacks and returns 4 with
 `AAEAAAAFAQAAAAAKAQAAAAQ=`.
 
-Racket and native Python currently reproduce the generation-only run.
-A clone holds its own choice tree. The existing flat scalar reducer
-cannot reproduce the attempted deletions, interrupted child draws and
-subsequent reductions. The [oracle test](properties/test_clone_streams.py)
-pins both phase configurations so the shorter run cannot stand in for
-the full shrink trace. The next check is to compare each interrupted
-probe and accepted child edit with the original shrink schedule.
+The original Racket and native Python generation paths stopped at 97.
+With shrinking enabled, both now agree with Rust on all 59 callbacks,
+including 38 interruptions and the accepted sequence 33, 16, 8, 4.
+Adding another clone before the draw gives 118 callbacks including 96
+interruptions. The [frozen examples](properties/fixtures/clone-shrink.json)
+and [oracle test](properties/test_clone_streams.py) pin both depths.
+
+Rust shrinks the child independently and replays each edit through its
+parent. Removing the sole choice exhausts the child. One node deletion
+and eight chunk widths can therefore produce nine identical callbacks.
+Completed candidates are cached. Interrupted attempts remain observable
+on subsequent sweeps. Trying to draw the missing integer opens two spans
+of length zero. Trying to create a missing clone opens neither.
+
+The [threshold](properties/reports/clone-shrink.json) and
+[window](properties/reports/clone-window.json) campaigns cover one
+bounded integer at the end of a chain. Shrinking multiple children or
+draws interleaved with parent choices still needs a separate comparison.
 
 ## Maintaining this file
 

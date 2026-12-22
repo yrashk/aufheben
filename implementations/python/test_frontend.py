@@ -30,6 +30,29 @@ class NativeProperties(unittest.TestCase):
                 hegel.run(prop, database=None, reproduce_blob=tape)
             self.assertEqual(replayed.exception.args, failure.exception.args)
 
+    def test_shrink_clone_chain(self):
+        for depth, count in [(1, 59), (2, 118)]:
+            attempts = []
+
+            def prop(tc):
+                attempts.append(None)
+                for _ in range(depth):
+                    tc = tc.clone()
+                x = tc.draw(g.integers(0, 100))
+                if x >= 4:
+                    raise ValueError(x)
+
+            with self.assertRaises(ValueError) as failure:
+                hegel.run(prop, seed=1, test_cases=20, database=None)
+            self.assertEqual(len(attempts), count)
+            self.assertEqual(failure.exception.args, (4,))
+            tape = 4
+            for _ in range(depth):
+                tape = (tape,)
+            with self.assertRaises(ValueError) as replayed:
+                hegel.run(prop, database=None, reproduce_blob=blob([tape]))
+            self.assertEqual(replayed.exception.args, (4,))
+
     def test_short_deflate(self):
         import zlib
         from hegel.short_deflate import compress

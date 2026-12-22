@@ -1,4 +1,4 @@
-"""Freeze generation-only clone runs without changing the shared core corpus."""
+"""Freeze clone runs without changing the shared core corpus."""
 import argparse
 import json
 from pathlib import Path
@@ -36,9 +36,21 @@ def main():
         corpus["runs"].append(dict(run, budget=case["budget"]))
     text = json.dumps(ref.encode(corpus), indent=2, sort_keys=True) + "\n"
     path = ROOT / "fixtures/clone-streams.json"
-    if args.check:
+    save(path, text, args.check)
+    corpus = ref.corpus(seeds=())
+    corpus["schema"] = "oracle-values-1"
+    for depth in (1, 2):
+        steps = [["clone", i] for i in range(depth)] + [["int", depth]]
+        p = dict(kind="streams", steps=steps, lo=0, hi=100, fail_at=4, shrink=True)
+        corpus["runs"].append(dict(oracle.record(p, 1, 20), budget=20))
+    save(ROOT / "fixtures/clone-shrink.json",
+         json.dumps(ref.encode(corpus), sort_keys=True, indent=2) + "\n", args.check)
+
+
+def save(path, text, check):
+    if check:
         if path.read_text() != text:
-            raise SystemExit("clone fixtures changed")
+            raise SystemExit(f"{path.name} changed")
     else:
         path.write_text(text)
 

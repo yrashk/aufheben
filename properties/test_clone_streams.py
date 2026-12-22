@@ -25,7 +25,32 @@ class CloneStreams(unittest.TestCase):
         self.assertEqual(generation["result"]["draws"], [97])
         self.assertEqual(full["result"]["draws"], [4])
         self.assertEqual(len(full["trace"]), 59)
-        self.assertTrue(any(e.get("accepted") for e in full["trace"]))
+        self.assertEqual(full, oracle.record(dict(p, shrink=True), 1, 20) | {"program": p})
+        self.assertEqual([e["draws"] for e in full["trace"] if e.get("accepted")],
+                         [[33], [16], [8], [4]])
+        self.assertEqual(sum(e["verdict"] == "interrupted" for e in full["trace"]), 38)
+
+    def test_nested_deletions(self):
+        p = dict(kind="streams", steps=[["clone", 0], ["clone", 1], ["int", 2]],
+                 lo=0, hi=100, fail_at=4, shrink=True)
+        full = oracle.record(p, 1, 20)
+        self.assertEqual(full["result"]["draws"], [4])
+        self.assertEqual(len(full["trace"]), 118)
+        interrupted = [e for e in full["trace"] if e["verdict"] == "interrupted"]
+        self.assertEqual(len(interrupted), 96)
+        depths = set()
+        for event in interrupted:
+            self.assertFalse(event["accepted"])
+            self.assertEqual(event["draws"], [])
+            outer, = event["choice_nodes"]
+            self.assertEqual(outer["constraints"]["spans"], [])
+            depths.add(1 + len(outer["value"]))
+            if outer["value"]:
+                inner, = outer["value"]
+                self.assertEqual(inner["value"], [])
+                self.assertEqual([s[1:] for s in inner["constraints"]["spans"]],
+                                 [[0, 0, False]] * 2)
+        self.assertEqual(depths, {1, 2})
 
     def test_parent_mutation(self):
         p = dict(kind="streams", lo=0, hi=1,

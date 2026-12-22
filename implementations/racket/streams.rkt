@@ -1,6 +1,6 @@
 #lang racket/base
 (require racket/list "blob.rkt" "engine.rkt" "random.rkt")
-(provide stream-event run-streams)
+(provide stream-event run-streams chain-nodes)
 
 ;; The parent holds the child at its creation position. Materialize the
 ;; observation only after the last draw, including later visits to children.
@@ -14,17 +14,30 @@
 
 ;; The pinned Python frontend emits a generator and primitive span for
 ;; each direct draw. Positions count child records, not their descendants.
+(define integer-labels '("12151622342271564127" "4292566895643532246"))
+(define (clone-node nodes spans)
+  (hash 'type "clone" 'value nodes 'was_forced #f 'constraints (hash 'spans spans)))
 (define (observation s)
   (define nodes (map (lambda (x) (if (stream? x) (observation x) x))
                      (reverse (stream-nodes s))))
   (define spans
     (for*/list ([(node i) (in-indexed nodes)]
                 [label (case (hash-ref node 'type)
-                         [("integer") '("12151622342271564127" "4292566895643532246")]
+                         [("integer") integer-labels]
                          [("boolean") '("11831254163728645249" "14264759746430117512")]
                          [else '()])])
       (list label i (add1 i) #f)))
-  (hash 'type "clone" 'value nodes 'was_forced #f 'constraints (hash 'spans spans)))
+  (clone-node nodes spans))
+
+;; Exhaustion while drawing the leaf still opens both integer spans.
+;; Exhaustion while requesting another clone opens neither.
+(define (chain-nodes depth level nodes)
+  (for/fold ([child nodes]) ([i (in-range level 0 -1)])
+    (define spans
+      (if (= i depth)
+          (for/list ([label integer-labels]) (list label 0 (length child) #f))
+          '()))
+    (list (clone-node child spans))))
 
 (define (stream-event p rng [tape #f])
   (define lo (hash-ref p 'lo))
@@ -92,8 +105,14 @@
       (unless (hash-has-key? seen candidate)
         (execute! candidate)))))
 
-;; The portable streams program runs only the generation phase.
-(define (run-streams p seed budget)
+(define (run-streams p seed budget shrink)
+  (define steps (hash-ref p 'steps))
+  (define depth (if (hash-ref p 'shrink #f) (sub1 (length steps)) 0))
+  (when (hash-ref p 'shrink #f)
+    (unless (and (positive? depth)
+                 (equal? steps (append (for/list ([i depth]) (list "clone" i))
+                                       (list (list "int" depth)))))
+      (error 'run "clone shrinking requires one integer at the end of a chain")))
   (define root (seeded seed))
   (define history '())
   (define seen (make-hash))
@@ -108,6 +127,11 @@
       (set! history (cons event history))
       (set! calls (add1 calls))
       (when (equal? (hash-ref event 'verdict) "fail")
+        (when (positive? depth)
+          (call-with-values
+            (lambda () (shrink (hash-set p 'kind "integer") root (reverse history)
+                               (hash-ref event 'draws) depth))
+            finish))
         (define blob (failure-blob tape))
         (for ([j 4])
           (define confirmation (stream-event p #f tape))

@@ -39,7 +39,7 @@
     (error 'affine "expected integer source, integer scale and integer offset"))
   (hash-set* source 'kind "affine" 'scale scale 'offset offset))
 
-(define (cloned-draws ints steps)
+(define (cloned-draws ints steps #:shrink? [shrink? #f])
   (unless (and (equal? (hash-ref ints 'kind) "integer") (list? steps))
     (error 'cloned-draws "expected integer bounds and a schedule"))
   (define depths (make-vector (add1 (length steps)) 0))
@@ -59,7 +59,8 @@
             [else (set! draw? #t)])
       (list (symbol->string (car step)) (cadr step))))
   (unless draw? (error 'cloned-draws "expected at least one draw"))
-  (hash-set* ints 'kind "streams" 'steps commands))
+  (define plan (hash-set* ints 'kind "streams" 'steps commands))
+  (if shrink? (hash-set plan 'shrink #t) plan))
 
 (define (replay p blob)
   (define tape (blob-choices blob))

@@ -244,6 +244,7 @@ class TestCase(Case):
 
     def generate_integer(self, min_value, max_value):
         if self.strict_prefix and len(self.nodes) == len(self.prefix):
+            self.record_spans("integer", 0)
             raise StopTest
         return self.integer(min_value, max_value)
 
@@ -422,6 +423,11 @@ class Run:
                 seen.add(key(tape))
             if outcome.exception is not None:
                 if cloned:
+                    from .shrink import chain
+                    depth, leaf = chain(case.nodes)
+                    if (options["phases"] & PHASE_SHRINK and depth and len(leaf) == 1
+                            and leaf[0]["type"] == "integer"):
+                        return self.shrink_choices(callback, case, outcome, rng)
                     values = node_values(case.nodes)
                     for attempt in range(5):
                         check = TestCase(None, values)
@@ -490,9 +496,10 @@ class Run:
                 and all(n["constraints"] == items[0]["constraints"] for n in items))
 
     def shrink_choices(self, callback, case, original, rng, lists=False):
-        from .shrink import shrink
+        from .shrink import chain, shrink
         from .errors import Flaky
-        bounds = case.nodes[int(lists)]["constraints"]
+        _, leaf = chain(case.nodes)
+        bounds = leaf[int(lists)]["constraints"]
         program = dict(kind="list" if lists else "integer", lo=bounds["min_value"],
                        hi=bounds["max_value"])
         if lists:
@@ -501,7 +508,7 @@ class Run:
 
         def evaluate(nodes, phase):
             nonlocal probe, final
-            probe = TestCase(None, [n["value"] for n in nodes])
+            probe = TestCase(None, node_values(nodes))
             probe.strict_prefix = True
             probe.phase = None if phase == "final" else "shrink"
             if phase != "unreported" and (not probe.phase or

@@ -70,7 +70,7 @@
                (exact-positive-integer? budget))
     (error 'run "expected a u64 seed and positive budget"))
   (case (hash-ref p 'kind)
-    [("streams") (run-streams p seed budget)]
+    [("streams") (run-streams p seed budget shrink)]
     [("affine") (run-affine p seed budget)]
     [else (run-base p seed budget)]))
 
@@ -106,7 +106,7 @@
          => (lambda (outcome) (values generated outcome))]
         [else (values generated (hash 'status "pass"))]))
 
-(define (shrink p rng generated initial)
+(define (shrink p rng generated initial [depth 0])
   (define list-mode? (list? (car initial)))
   (define minimum (if list-mode? (hash-ref p 'minimum) 0))
   (define fixed-pair? (and list-mode? (= 2 (hash-ref p 'minimum) (hash-ref p 'maximum))))
@@ -120,7 +120,7 @@
   ;; Track changed positions against a stable checkpoint, as Hegel
   ;; does for the common-offset pass. Deletion invalidates the positions.
   ;; The coarse branch probe observes zero before adoption from cache.
-  (define coarse? (and (not list-mode?) (zero? (hash-ref p 'lo)) (<= (car initial) 10)))
+  (define coarse? (and (zero? depth) (not list-mode?) (zero? (hash-ref p 'lo)) (<= (car initial) 10)))
   (define checkpoint best)
   (define changed (make-hash))
   (define seen (make-hash))
@@ -128,13 +128,17 @@
   (define log '())
   (define (emit e accepted)
     (set! log (cons (hash-set e 'accepted accepted) log)))
+  (define (complete xs phase)
+    (define e (evaluate p xs phase))
+    (if (zero? depth) e
+        (hash-update e 'choice_nodes (lambda (ns) (chain-nodes depth depth ns)))))
   (define (try vs [mode 'reduce])
     (define better (smaller? vs best))
     (and (>= (length vs) minimum)
          (or (not fixed-pair?) (= 2 (length vs)))
          (or better (not (eq? mode 'reduce)))
          (let* ([known (hash-has-key? seen vs)]
-                [e (evaluate p (draws vs) "shrink")]
+                [e (complete (draws vs) "shrink")]
                 [ok (and better (not (eq? mode 'inspect)) (equal? "fail" (hash-ref e 'verdict)))])
            (when (or (not known) (eq? mode 'continuation))
              (when (eq? mode 'probe) (spawn rng))
@@ -336,6 +340,30 @@
             (define mid (quotient (+ a b) 2))
             (if (replace i mid) (bisect a mid) (bisect mid b)))))
       (unless (equal? checkpoint best) (repeat))))
+  (define (empty-child level)
+    (emit (hash 'phase "shrink" 'draws '() 'verdict "interrupted"
+                'choice_nodes (chain-nodes depth level '())) #f))
+  (define (delete-child level)
+    (when (positive? level)
+      ;; Delete one node, then try chunks from width eight down to one.
+      ;; Every width deletes the singleton. Interruptions are uncached.
+      (empty-child level)
+      (for ([width (in-range 8 0 -1)]) (empty-child level))))
+  (define (schedule passes)
+    (define-values (improved idle)
+      (partition (lambda (pass)
+                   (define before best)
+                   (pass)
+                   (not (equal? before best))) passes))
+    (unless (null? improved) (schedule (append improved idle))))
+  (define (children level)
+    (define (descend)
+      (define before best)
+      (children (add1 level))
+      (unless (equal? before best) (descend)))
+    (if (= level depth) (scalar-sweep)
+        (schedule (list (lambda () (delete-child level))
+                        (lambda () (empty-child (add1 level))) descend))))
   (define (scalar-sweep)
     (define (mutation)
       ;; The candidate list stays anchored to the original choice even
@@ -352,15 +380,10 @@
       (replace 0 (if (> hi (- lo)) hi lo) 'probe))
     ;; Bind deletion and individual minimization each bisect. Their
     ;; attempts coincide until another successful pass separates them.
-    (let schedule ([passes (list (lambda () (replace 0 0))
-                                (lambda () (when (negative? (car best)) (replace 0 (- (car best)))))
-                                binary-pass bisect-pass individual shorten mutation)])
-      (define-values (improved idle)
-        (partition (lambda (pass)
-                     (define before best)
-                     (pass)
-                     (not (equal? before best))) passes))
-      (unless (null? improved) (schedule (append improved idle)))))
+    (schedule (list (lambda () (replace 0 0))
+                    (lambda () (delete-child depth))
+                    (lambda () (when (negative? (car best)) (replace 0 (- (car best)))))
+                    binary-pass bisect-pass individual shorten mutation)))
   (define groups-first? #f)
   (define (sweep early-search?)
     (define original best)
@@ -457,10 +480,10 @@
     (for* ([i (length best)] [delta (in-range 1 6)] [sign '(1 -1)])
       (by-index i (* sign delta)))
     (unless (equal? original best) (sweep promote?)))
-  (if list-mode? (sweep #f) (scalar-sweep))
+  (define confirmations (for/list ([i 5]) (evaluate p initial "unreported")))
+  (if list-mode? (sweep #f) (children 0))
+  (define final (complete (draws best) "final"))
   (values (append generated
-                  (for/list ([i 5]) (evaluate p initial "unreported"))
-                  (reverse log) (list (evaluate p (draws best) "final")))
+                  confirmations (reverse log) (list final))
           (hash 'status "fail" 'draws (draws best)
-                'blob (failure-blob (map (lambda (n) (hash-ref n 'value))
-                                         (nodes p (draws best)))))))
+                'blob (failure-blob (nodes->choices (hash-ref final 'choice_nodes))))))

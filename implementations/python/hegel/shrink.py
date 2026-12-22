@@ -1,6 +1,6 @@
 """Deterministic passes over scalar integers and nonnegative list sums."""
-from .engine import bool_node, int_node, probability, verdict
-from .wire import blob
+from .engine import Case, bool_node, int_node, probability, verdict
+from .wire import blob, node_values
 
 
 def search(attempt):
@@ -79,14 +79,25 @@ def order(xs):
     return len(xs), tuple(map(rank, xs))
 
 
+def chain(nodes):
+    depth = 0
+    while len(nodes) == 1 and nodes[0]["type"] == "clone":
+        nodes = nodes[0]["value"]
+        depth += 1
+    return depth, nodes
+
+
 def shrink(p, trace, rng, evaluate=None, report=None):
     lists = p["kind"] == "list"
     minimum = p["minimum"] if lists else 0
     fixed_pair = lists and p["minimum"] == p["maximum"] == 2
     lo, hi = p["lo"], p["hi"]
-    best = tuple(n["value"] for n in trace[-1]["choice_nodes"] if n["type"] == "integer")
+    depth, leaf = chain(trace[-1]["choice_nodes"])
+    if p["kind"] == "streams" and not (depth and len(leaf) == 1 and leaf[0]["type"] == "integer"):
+        raise ValueError("clone shrinking requires one integer at the end of a chain")
+    best = tuple(n["value"] for n in leaf if n["type"] == "integer")
     # A branch-shape probe caches zero before the ordinary pass adopts it.
-    coarse = not lists and lo == 0 and best[0] <= 10
+    coarse = not depth and not lists and lo == 0 and best[0] <= 10
     # Reduce distances from the closest allowed value to zero.
     reflected = not lists and hi < 0
     origin = hi if reflected else max(lo, 0) if not lists else 0
@@ -99,9 +110,20 @@ def shrink(p, trace, rng, evaluate=None, report=None):
     seen = {best}
     q = probability(p) if lists else None
 
+    def nested(level, node=None):
+        root = child = Case(None)
+        for _ in range(level):
+            child = child.clone()
+        if node:
+            child.record_node(node)
+        elif level == depth:
+            child.record_spans("integer", 0)
+        return root.nodes
+
     def nodes(xs):
         if not lists:
-            return [int_node(p["lo"], p["hi"], restore(xs[0]))]
+            node = int_node(p["lo"], p["hi"], restore(xs[0]))
+            return nested(depth, node) if depth else [node]
         if fixed_pair:
             return [int_node(lo, hi, x) for x in xs]
         out = []
@@ -232,7 +254,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                     break
 
     def tape(xs):
-        return [n["value"] for n in nodes(xs)]
+        return node_values(nodes(xs))
 
     def raw(ts):
         # A cut can turn an integer into a continuation flag or vice versa.
@@ -432,11 +454,46 @@ def shrink(p, trace, rng, evaluate=None, report=None):
         by_index(0, 1, "probe")
         replace(0, lo if -lo >= hi else hi, "probe")
 
+    def empty(level):
+        # Interrupted child replays escape the completed-candidate cache.
+        partial = nested(level)
+        if evaluate:
+            evaluate(partial, "interrupted")
+            report(False)
+        trace.append(dict(phase="shrink", draws=[], choice_nodes=partial,
+                          verdict="interrupted", accepted=False))
+
+    def delete(level):
+        if level:
+            # One node deletion, then chunk widths 8 down to 1. Each
+            # width consumes the sole slot of this child stream.
+            empty(level)
+            for _ in range(8, 0, -1):
+                empty(level)
+
     def scalar_passes():
         # Bind deletion and individual minimization both bisect. The cache
         # hides repeated candidates until another pass comes between them.
         passes = [lambda: replace(0, 0), lambda: best[0] < 0 and replace(0, -best[0]),
                   binary, bisect, individual, shorten_scalar, mutate_scalar]
+        if depth:
+            passes.insert(1, lambda: delete(depth))
+        schedule(passes)
+
+    def children(level):
+        if level == depth:
+            return scalar_passes()
+
+        def descend():
+            while True:
+                before = best
+                children(level + 1)
+                if best == before:
+                    return
+
+        schedule([lambda: delete(level), lambda: empty(level + 1), descend])
+
+    def schedule(passes):
         while True:
             improved, idle = [], []
             for step in passes:
@@ -448,7 +505,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
             passes = improved + idle
 
     if not lists:
-        scalar_passes()
+        children(0)
     if lists:
         for i in range(len(best)):
             if best[i] <= 10:

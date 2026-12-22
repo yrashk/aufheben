@@ -6,7 +6,9 @@
 (define settings (hash-ref data 'settings))
 (define budget (hash-ref settings 'test_cases))
 (define phases
-  (if (andmap (lambda (item) (equal? (hash-ref (hash-ref item 'program) 'kind) "streams")) runs)
+  (if (andmap (lambda (item)
+                 (define p (hash-ref item 'program))
+                 (and (equal? (hash-ref p 'kind) "streams") (not (hash-ref p 'shrink #f)))) runs)
       '("generate") '("generate" "shrink")))
 (unless (and (pair? runs)
              (equal? settings (hash 'test_cases budget 'backend "default" 'database 'null

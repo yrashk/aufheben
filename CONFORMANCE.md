@@ -1499,3 +1499,24 @@ and findings F97–F99.
 The nested random streams and compression changes also passed the 739
 common frozen cases. The replay comparison retains the original generated
 blob string and verifies the bytes consumed by the replay callback.
+
+## Integer shrinking inside cloned streams
+
+The default suite now has 117 families. The pinned Rust 0.53.8 oracle,
+Racket, native Python engine and native Python frontend agreed on the
+following two additions. Counts are per worker. Reproduction commands
+are in [the protocol](properties/README.md#cloned-choice-streams).
+
+| Campaign | Programs | Callbacks | Interrupted | Accepted edits | Programs improved | Failure replays |
+|---|---:|---:|---:|---:|---:|---:|
+| [Thresholds](properties/reports/clone-shrink.json) | 128 | 18,114 | 14,266 | 491 | 97 | 116 |
+| [Signed windows](properties/reports/clone-window.json) | 160 | 16,067 | 11,814 | 346 | 78 | 128 |
+
+All three workers also matched the previous 3,680 programs and the
+576 earlier clone programs with three reductions. Across the four clone
+reports each worker rejected 479 exhausted and 479 wrong-type replays
+and reproduced 162 rescheduled draws. The two new frozen cases exercise
+177 callbacks. See [F99](FINDINGS.md#f99-deleting-a-cloned-integer-repeats-interrupted-callbacks)
+for the deletion schedule. Coverage here stops at a single bounded
+integer in the innermost stream. Sibling reductions, multi-draw
+children and arbitrary concurrent schedules remain open.

@@ -104,13 +104,16 @@ class Case:
             lo = 1
         return hi.to_bytes(8) + lo.to_bytes(8)
 
-    def record_node(self, node):
+    def record_spans(self, kind, length):
         if self.depth:
             # Direct draw and primitive span IDs in the pinned Python API.
             labels = {"integer": ("12151622342271564127", "4292566895643532246"),
                       "boolean": ("11831254163728645249", "14264759746430117512")}
             i = len(self.nodes)
-            self.child_spans.extend([label, i, i+1, False] for label in labels.get(node["type"], ()))
+            self.child_spans.extend([label, i, i+length, False] for label in labels.get(kind, ()))
+
+    def record_node(self, node):
+        self.record_spans(node["type"], 1)
         self.nodes.append(node)
 
     def raw_integer(self, lo, hi, dependent=False):
@@ -420,6 +423,9 @@ def run_program(program, seed, budget=32):
             seen.add(key(vs))
         if e["verdict"] == "fail":
             if program["kind"] == "streams":
+                if program.get("shrink"):
+                    from .shrink import shrink
+                    return shrink(program, trace, rng)
                 from .wire import blob
                 encoded = blob(node_values(case.nodes))
                 for _ in range(4):

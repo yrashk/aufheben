@@ -167,9 +167,11 @@ and broad replay of nested collections remain open.
 Each clone receives the next number starting at 1. The plan executes a
 fixed schedule, permitting nested clones and interleaved integer and Boolean
 draws. The property receives values in draw order. Generation and explicit
-replay preserve child choices and spans. Clone shrinking and concurrent
-callback execution are still open. Run the extra frozen checks with
-`racket compare.rkt ../../properties/fixtures/clone-streams.json`.
+replay preserve child choices and spans. Use
+`(cloned-draws (integers 0 100) '((clone 0) (int 1)) #:shrink? #t)`
+to shrink a single integer at the end of a chain. Multi-draw clone
+shrinking and concurrent callback execution remain open. The repository
+test script includes both frozen clone corpora.
 
 The short DEFLATE encoder follows miniz_oxide 0.8.9 for single blocks
 through 128 bytes, with a library fallback for exceptional length tables

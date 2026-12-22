@@ -1,0 +1,5644 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "runs": [
+    {
+      "budget": 20,
+      "program": {
+        "fail_at": 4,
+        "hi": 100,
+        "kind": "streams",
+        "lo": 0,
+        "shrink": true,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ]
+        ]
+      },
+      "result": {
+        "blob": "AAEAAAAFAQAAAAAKAQAAAAQ=",
+        "draws": [
+          4
+        ],
+        "status": "fail"
+      },
+      "seed": 1,
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 97,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            97
+          ],
+          "phase": "generate",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            97
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            97
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            97
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            97
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            97
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 33,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            33
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 16,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            16
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 8,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            8
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            4
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            2
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            3
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            5
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 100,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            100
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 6,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            6
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 7,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            7
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 9,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            9
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    0,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    0,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 100,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            4
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      ]
+    },
+    {
+      "budget": 20,
+      "program": {
+        "fail_at": 4,
+        "hi": 100,
+        "kind": "streams",
+        "lo": 0,
+        "shrink": true,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "result": {
+        "blob": "AXicY2RgYGBlhBEMXCCSBQABGwAd",
+        "draws": [
+          4
+        ],
+        "status": "fail"
+      },
+      "seed": 1,
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 59,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            59
+          ],
+          "phase": "generate",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            59
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            59
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            59
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            59
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            59
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 0,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 1,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 27,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            27
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 11,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            11
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 3,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            3
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 5,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            5
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            2
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 4,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            4
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 100,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            100
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 6,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            6
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 7,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            7
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 8,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            8
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 9,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            9
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        0,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        0,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [],
+          "phase": "shrink",
+          "verdict": "interrupted"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 100,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 4,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            4
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      ]
+    }
+  ],
+  "schema": "oracle-values-1",
+  "settings": {
+    "backend": "default",
+    "database": null,
+    "derandomize": false,
+    "observability": false,
+    "phases": [
+      "generate",
+      "shrink"
+    ],
+    "report_multiple_failures": false,
+    "stop_on_first_failure": true,
+    "test_cases": 32,
+    "unbounded_choices": false
+  }
+}
