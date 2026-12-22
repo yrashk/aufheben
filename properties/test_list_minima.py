@@ -56,6 +56,40 @@ class ListMinima(unittest.TestCase):
             actual = dict(run, trace=trace[:at] + trace[at+1:])
             self.assertIsNotNone(compare(ref.encode(run), ref.encode(actual)))
 
+    def test_reduced_redistribution(self):
+        batch, cases = self.regenerate("nim-redistribution-before.json")
+        self.assertEqual(cases, self.regenerate("list-minima-multiple.json")[1])
+        witness, = batch["findings"]
+        self.assertIn(witness["first"], cases)
+        case = witness["reduced"]
+        self.assertEqual(case["budget"], 1)
+        run = oracle.record(case["program"], case["seed"], case["budget"])
+        diff = witness["difference"]
+        self.assertEqual(diff["category"], "shrink:.accepted")
+        step = run["trace"][diff["call"]]
+        self.assertEqual(step["draws"], diff["rust_draws"])
+        self.assertTrue(step["accepted"])
+        self.assertLess(sum(diff["candidate_draws"][0]), case["program"]["fail_at"])
+        self.assertEqual(run["result"]["draws"], [[0, 3, 3]])
+
+    def test_redistribution_needs_another_pass(self):
+        _, cases = self.regenerate("list-minima-multiple.json")
+        case, = [x for x in cases if x["seed"] == 4347296510]
+        run = oracle.record(case["program"], case["seed"], case["budget"])
+        trace = run["trace"]
+        self.assertEqual(len(trace), 164)
+        self.assertEqual([e["draws"][0] for e in trace[89:93]],
+                         [[0, 1, 1, 0, 2], [0, 1, 0, 1, 2],
+                          [0, 0, 1, 1, 2], [0, 0, 0, 2, 2]])
+        self.assertTrue(all(e["accepted"] for e in trace[89:93]))
+        # A replay check alone cannot distinguish these runs. Move the
+        # rejected probe forward, preserving every event and the blob.
+        altered = trace.copy()
+        altered[92], altered[94] = altered[94], altered[92]
+        diff = compare(ref.encode(run), ref.encode(dict(run, trace=altered)))
+        self.assertEqual((diff["call"], diff["category"]), (92, "shrink:.accepted"))
+        self.assertEqual(diff["candidate_draws"], [[0, 0, 0, 0, 2]])
+
     def test_minimum_when_several_elements_must_contribute(self):
         batch, cases = self.regenerate("list-minima-multiple.json")
         self.assertEqual(batch["failures"], 0)

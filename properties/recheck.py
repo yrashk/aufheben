@@ -66,6 +66,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reports", nargs="+", type=Path)
     parser.add_argument("--family", action="append")
+    parser.add_argument("--reduced-only", action="store_true",
+                        help="run only the reduced cases saved by differential campaigns")
     parser.add_argument("--worker", action="append", required=True, help="quoted command, repeatable")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--replay-only", action="store_true",
@@ -86,7 +88,8 @@ def main():
         report = json.loads(path.read_text())
         if (report["hegeltest"], report["libhegel"]) != versions:
             parser.error(f"{path} uses a different oracle")
-        inputs.extend(cases(report, args.family))
+        inputs.extend((origin, case) for origin, case in cases(report, args.family)
+                      if not args.reduced_only or origin == "reduced")
     if not inputs:
         parser.error("no selected inputs")
     failures = replays = controls = 0

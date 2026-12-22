@@ -58,11 +58,13 @@ class CatalogTest(unittest.TestCase):
         directory = DOCS.parent / 'properties/reports'
         report = json.loads((directory / 'list-minima-matrix.json').read_text())
         inputs, workers = supplemental_data(report, directory)
-        self.assertEqual(len(inputs), 75)
+        self.assertEqual(len(inputs), 111)
         self.assertEqual(inputs[26]['seed'], 1451880)
         with self.assertRaisesRegex(ValueError, 'Oracle version mismatch'):
             supplemental_data(dict(report, libhegel='other'), directory)
-        self.assertEqual(workers['ruby']['matched'], 75)
+        self.assertEqual(workers['ruby']['matched'], 111)
+        self.assertEqual(workers['nim']['matched'], 111)
+        self.assertTrue(all(x['program']['fail_at'] > x['program']['hi'] for x in inputs[75:]))
         for field, value in [('sha256', 'stale'), ('count', 27), ('start', 1)]:
             bad = deepcopy(report)
             bad['sources']['list-minima-before.json'][field] = value
@@ -184,7 +186,7 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('All types', pages['index.html'])
         self.assertIn('All categories', pages['findings.html'])
         self.assertIn('id="result-ruby--F160"', pages['findings.html'])
-        self.assertIn('75 saved examples', pages['findings.html'])
+        self.assertIn('111 saved examples', pages['findings.html'])
         for p in data:
             url = build.profile_url(p)
             self.assertIn(f'href="{url}"', pages['index.html'])

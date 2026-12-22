@@ -117,7 +117,8 @@ The reducer handles a single list with integer bounds 0…hi and a sum
 threshold. [Coordinated reductions](../../properties/README.md#multi-element-sums)
 cover thresholds requiring up to four nonzero elements. For minimum lengths
 three through five, the [additional checks](../../properties/README.md#checking-the-saved-list-regressions)
-use thresholds reachable with one nonzero element. Larger required lengths,
+use thresholds reachable with one nonzero element. A [second campaign](../../properties/README.md#sums-requiring-several-nonzero-elements)
+requires two to five nonzero values. Larger required lengths,
 multiple interacting lists, nested draws and other predicates need further tests. The native tests exercise both paths at callback 10 and
 check minima and blob replay for 32 seeds.
 See the [differential runs](../../properties/README.md#list-element-spans).

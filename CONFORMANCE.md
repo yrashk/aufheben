@@ -2769,3 +2769,37 @@ Ruby includes additional selected files in its verifier. These totals
 describe different frozen selections. The ranked sample uses the same
 1,002 inputs for each worker. Refreshing those nine rows left the scores
 unchanged. The extra histories exposed behavior outside that sample.
+
+## Multiple contributions to a list sum
+
+The [111 saved examples](properties/reports/list-minima-matrix.json)
+at f6c2824 include the 75 previously checked programs and reductions plus
+36 [higher thresholds](properties/README.md#sums-requiring-several-nonzero-elements).
+**26 workers matched all 111 full histories** (2,886 matches).
+Lean, Odin and both Swift paths returned unsupported for each run (444
+responses). Each of those four workers independently replayed 109 failures
+and reported passing callbacks on 109 raised thresholds. The other two
+cases did not fail. The replay-only result is separate from full generation.
+
+| Updated path | Environment | Frozen runs | Calls | Replays | Skips |
+| --- | --- | ---: | ---: | ---: | ---: |
+| C++ | g++ 14.2.0 | 739 | 25,261 | 198 | 0 |
+| C++ adaptation | g++ 14.2.0 | 669 | 23,082 | 198 | 70 |
+| Java | OpenJDK 21.0.13 | 739 | 25,261 | 198 | 0 |
+| TypeScript | Node 24.22.3, TypeScript 5.9.3 | 739 | 25,261 | 198 | 0 |
+| OCaml, each path | 5.3.0 | 637 | 22,058 | 198 | 102 |
+| Rust, each path | rustc 1.100.1 | 643 | 22,250 | 198 | 96 |
+| Nim | 2.2.4 | 739 | 25,261 | 198 | 0 |
+| Lean | 4.37.1 | 573 | 19,447 | 134 | 166 |
+
+The first eight worker paths each matched 667 histories including 495
+independent replays and 495 changed thresholds. The 36 higher thresholds
+exposed a [Nim redistribution discrepancy](properties/reports/nim-redistribution-before.json).
+Nim now matches all 36 histories and 34 replays and threshold changes.
+All 26 list-capable paths matched the separate one-case reduction and
+its replay and raised threshold. Lean additionally passed 2,560 generated
+cases and one reduction from the six historical reports in its
+[guide](implementations/lean/README.md), with 464 independent replays and
+464 changed predicates. The 1,002 ranked inputs were rerun for all ten
+updated workers, with no change to their scores. General collection
+shrinking, arbitrary predicates and the unsupported paths remain open.

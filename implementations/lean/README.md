@@ -31,7 +31,7 @@ lake build checker
 .lake/build/bin/checker ../../fixtures/*.json ../../fixtures/oracle/*.json
 cd ../../properties
 w=../implementations/lean/.lake/build/bin/checker
-python recheck.py reports/lean-{scalars,seam,wide-failures,counted-before,counted,sized}.json --replay --worker "$w"
+python recheck.py reports/lean-{scalars,seam,wide-failures,counted-before,counted,sized}.json --replay --check-fixed --worker "$w"
 python recheck.py reports/{swift-scalars,odin-scalars-before,haskell-scalars-third,bounded-integral-before,odin-affine-before,odin-affine-mapped}.json --worker "$w"
 python -S mixed_campaign.py --offline reports/prefix-integers.json --worker "$w"
 python differential.py --control --family integer --cases 16 --seed 372099174 --out /tmp/control.json --worker "$w"
@@ -40,7 +40,7 @@ python differential.py --control --family integer --cases 16 --seed 372099174 --
 The checker reads JSON lines without file arguments. Frozen verification
 matched 573 runs, 19,447 callbacks and 134 actual failure replays, skipping
 166 unsupported runs. The six Lean reports matched 2,560 generated cases,
-one reduction and 464 independent replays. Historical reports matched on 4,928 generated and
+one reduction, 464 independent replays and 464 changed thresholds. Historical reports matched on 4,928 generated and
 five reduced cases. The prefix campaign covers 64 raw, compressed and
 malformed inputs. The last command deliberately perturbs results and
 detected nine differences. The [campaign notes](../../properties/README.md)

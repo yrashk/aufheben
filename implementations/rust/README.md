@@ -183,7 +183,8 @@ python recheck.py reports/{list-minima-before,ruby-list-minima-before}.json /tmp
 Each worker matched 136 generated programs and three reductions, with
 139 independent replays and 139 raised thresholds. For minima of three
 to five the probes cover sums where a single nonzero element suffices.
-Higher thresholds and arbitrarily nested reductions remain open.
+[Higher thresholds](../../properties/README.md#sums-requiring-several-nonzero-elements)
+exercise two to five nonzero values. Arbitrarily nested reductions remain open.
 
 Both paths additionally matched the 528 varied-budget programs from
 the [sum campaign](../../properties/README.md#required-list-elements-and-repeated-choices),

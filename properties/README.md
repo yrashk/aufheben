@@ -2916,8 +2916,9 @@ In [the Ruby campaign](reports/ruby-list-minima-before.json), every one
 of 48 generated lists exposed a missing confirmation. Hegel retained
 one reduction after 867 attempts. The first generated input was already
 minimal for this generator. Compare the [older SBCL cases](reports/list-minima-before.json).
-The [combined matrix](reports/list-minima-matrix.json) covers both reports.
-It counts 75 executions per worker, including all three reductions.
+The first two reports contribute 75 executions per worker, including all
+three reductions. The [combined matrix](reports/list-minima-matrix.json)
+also includes the [36 higher thresholds](#sums-requiring-several-nonzero-elements).
 Repeated cases retain their original positions.
 
 Use Bash from this directory with the built workers, the `first` and
@@ -2936,7 +2937,7 @@ cmds=("${first[@]}" "${workers[@]}" --worker "$hs" --worker "$b/lean/.lake/build
   --worker "$s" --worker "$b/swift/nassersala/.build/debug/Check" --worker "$b/swift/semantical/.build/debug/Check")
 args=()
 for i in "${!ids[@]}"; do args+=(--worker "${ids[i]}" "${cmds[2*i+1]}"); done
-python report_matrix.py reports/{list-minima-before,ruby-list-minima-before}.json --out reports/list-minima-matrix.json "${args[@]}"
+python report_matrix.py reports/{list-minima-before,ruby-list-minima-before,list-minima-multiple}.json --out reports/list-minima-matrix.json "${args[@]}"
 python recheck.py reports/list-minima-before.json /tmp/minfresh187.json reports/ruby-list-minima-before.json --replay --check-fixed --worker "ruby --disable-gems ../implementations/ruby/worker.rb" --worker "ruby --disable-gems ../implementations/ruby/meganemura-adapted/worker.rb" --worker ../implementations/nim/build/worker --worker "julia --project=../implementations/julia ../implementations/julia/worker.jl" --worker "dotnet ../implementations/csharp/Check/bin/Release/net8.0/Check.dll" --worker "dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll" --worker ../implementations/erlang/worker.sh --worker ../implementations/elixir/worker.sh --worker ../implementations/elixir/adapted/worker.sh
 python recheck.py reports/{clojure-bisection-before,zig-deletion-before,erlang-sum-before,elixir-list-before,elixir-deletion-before,sum-continuation-before,sum-required-triples-before,sum-pairs-before,sum-triplets-fresh,java-sums-fixed,java-sum-bytes,fixed-pair-wide}.json /tmp/sf187.json --replay --check-fixed --worker "ruby --disable-gems ../implementations/ruby/worker.rb" --worker "ruby --disable-gems ../implementations/ruby/meganemura-adapted/worker.rb"
 python matrix.py --out /tmp/m188.json --worker ruby "ruby --disable-gems ../implementations/ruby/worker.rb" --worker ruby-meganemura-adapted "ruby --disable-gems ../implementations/ruby/meganemura-adapted/worker.rb" --worker nim ../implementations/nim/build/worker --worker julia "julia --project=../implementations/julia ../implementations/julia/worker.jl" --worker csharp "dotnet ../implementations/csharp/Check/bin/Release/net8.0/Check.dll" --worker fsharp "dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll" --worker erlang ../implementations/erlang/worker.sh --worker elixir ../implementations/elixir/worker.sh --worker elixir-adapted ../implementations/elixir/adapted/worker.sh
@@ -2944,7 +2945,7 @@ python matrix.py --out /tmp/m188.json --worker ruby "ruby --disable-gems ../impl
 
 The combined matrix records the tested Git revision, oracle versions
 and SHA-256 of each saved report. Within each batch, reduced examples
-precede generated programs. Witness indices start at zero across both
+precede generated programs. Witness indices start at zero across all
 reports. The site verifies the report hashes, row counts and witness
 locations before publishing the table on F160. The table compares full
 traces and final results. The separate replay check also reruns each
@@ -2963,3 +2964,80 @@ and changed thresholds each. That check includes the 528 new sum programs
 from the previous section. Tests cover integer lists where one nonzero
 element can satisfy the new thresholds. They leave arbitrary failure
 predicates and nested reductions open.
+
+## Sums requiring several nonzero elements
+
+The [second generator mode](list_minima.py) chooses thresholds strictly
+above the largest element and at most the largest possible sum at the
+minimum length. The [36 programs](reports/list-minima-multiple.json)
+cover minimum lengths three to five. The oracle produced 5,407 callbacks,
+including 3,360 interruptions. Two programs exhausted their valid budgets
+without failing. The remaining 34 failures exercise two, three, four
+and five nonzero values.
+
+For each failure the [arithmetic test](test_list_minima.py) fills positions
+from left to right. Put the smallest integer in each position that leaves
+enough capacity to reach the threshold. For example, with five integers
+bounded by two and a target of four, this gives `[0, 0, 0, 2, 2]`.
+The test compares that answer with the oracle and rotates nonconstant
+lists to check that the comparator detects changes of order even if the
+sum stays the same. This claim about the observed minimum applies to
+these small examples. Shrinkers can stop at a search limit in general.
+
+From this directory use the arrays and worker binaries from
+[the saved list checks](#checking-the-saved-list-regressions).
+The full matrix command there runs all 30 paths. For replay, separate
+the four workers that still lack variable list reduction.
+
+```bash
+python list_minima.py --multiple --seed 1451890 --cases 36 --out /tmp/multi189.json --worker /tmp/go187
+python -m unittest test_list_minima test_report_matrix
+supported=()
+for i in "${!ids[@]}"; do
+  case ${ids[i]} in odin|lean|nassersala|semantical) continue ;; esac
+  supported+=(--worker "${cmds[2*i+1]}")
+done
+python recheck.py reports/list-minima-multiple.json --replay --check-fixed "${supported[@]}"
+python recheck.py reports/{list-minima-before,ruby-list-minima-before,list-minima-multiple}.json --replay-only --check-fixed --worker "$b/odin/build/check" --worker "$b/lean/.lake/build/bin/checker" --worker "$b/swift/nassersala/.build/debug/Check" --worker "$b/swift/semantical/.build/debug/Check"
+python matrix.py --out /tmp/m189.json --worker java "$b/java/worker.sh" --worker typescript "node $b/typescript/dist/worker.js" --worker rust "$rust/check" --worker rust-adapted "$rust/check-adapted" --worker ocaml "$oc/check.exe" --worker ocaml-adapted "$oc/adapted/check.exe" --worker cpp "$b/cpp/build/check" --worker cpp-adapted "$b/cpp/build/adapted-worker"
+python matrix.py --out /tmp/m2_189.json --worker nim "$b/nim/build/worker" --worker lean "$b/lean/.lake/build/bin/checker"
+```
+
+The Java, TypeScript, C++, OCaml and Rust workers also reran the 139
+cases described above and the 528 sum inputs in `/tmp/sf187.json`.
+All eight paths matched all 667 histories, with 495 independent replays
+and 495 raised thresholds each. For each worker command `w` run
+
+```bash
+python recheck.py reports/list-minima-before.json /tmp/minfresh187.json reports/ruby-list-minima-before.json /tmp/sf187.json --worker "$w" --replay --check-fixed
+```
+
+### Nim redistribution regression
+
+Before d2fcf30 one Nim trace differed at callback 93. The oracle
+and Nim both finished at `[0, 0, 0, 2, 2]` with the same blob, but the
+oracle recorded 164 callbacks and Nim recorded 157. The other 25
+list-capable paths matched all 36 traces. Every path in that comparison
+passed 34 independent replays and 34 changed thresholds.
+
+The [Nim report](reports/nim-redistribution-before.json) repeats the
+same inputs to retain the original difference and its reduction.
+To reproduce the old mismatch, use a Nim 2.2.4 debug worker built from
+759bd3b with the command in the [Nim guide](../implementations/nim/README.md).
+The first command should report one discrepancy. Use the current workers
+for the second command, with the supported array above.
+
+```bash
+python list_minima.py --multiple --seed 1451890 --cases 36 --out /tmp/nim-multi189.json --worker /tmp/nim189old
+python recheck.py reports/nim-redistribution-before.json --reduced-only --replay --check-fixed "${supported[@]}"
+```
+
+Hegel stopped shrinking after 600 attempts at the 300-second slow-shrink
+limit. Its retained example uses seed 1451890, budget one, three or four
+integers from zero to three and threshold six. The first disagreement is
+at callback 84. The oracle accepts `[0, 0, 3, 3]` and the old worker tries
+`[0, 0, 1, 3]`. Holding seed, budget and lengths fixed, all eight smaller
+combinations of upper bound and threshold within these limits matched.
+The retained witness has no claim to global minimality. It is checked
+separately from the 111 published matrix inputs, avoiding double counting
+the original 36 generated programs.
