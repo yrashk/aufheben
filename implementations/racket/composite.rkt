@@ -1,6 +1,6 @@
 #lang racket/base
-(require racket/format racket/list "random.rkt" "engine.rkt" "atoms.rkt" "floats.rkt" "tree.rkt" "ipv4.rkt" "ipv6.rkt")
-(provide composed? generate-composite)
+(require net/base64 racket/math racket/format racket/list "random.rkt" "engine.rkt" "atoms.rkt" "floats.rkt" "tree.rkt" "ipv4.rkt" "ipv6.rkt")
+(provide composed? generate-composite replay-composite)
 
 (define (composed? p)
   (member (hash-ref p 'kind) '("constant" "sample" "branch" "tuple" "sequence" "float" "weighted" "binary" "text" "characters"
@@ -22,8 +22,45 @@
                    (or (< (span-start a) (span-start b))
                        (and (= (span-start a) (span-start b)) (< (span-end a) (span-end b))))))))
 
-(define (execute p r [prefix '()])
-  (define params (and r (parameters r (equal? (hash-ref p (quote kind)) "float"))))
+;; Validate decoded choices before running any user predicate. Mutation may
+;; normalize a proposal, but strict replay must consume it without repair.
+(define (check-choice node)
+  (define v (hash-ref node 'value))
+  (define c (hash-ref node 'constraints))
+  (define (size? n) (<= (hash-ref c 'min_size) n (hash-ref c 'max_size)))
+  (define (real-value x)
+    (cond [(flonum? x) x]
+          [(and (pair? x) (equal? (car x) "float"))
+           (floating-point-bytes->real (integer->integer-bytes (cadr x) 8 #f #f) #f)]
+          [else (error 'replay "expected float")]))
+  (define ok?
+    (case (hash-ref node 'type)
+      [("integer") (and (exact-integer? v) (<= (hash-ref c 'min_value) v (hash-ref c 'max_value)))]
+      [("boolean")
+       (define q (hash-ref c 'p))
+       (and (boolean? v) (if v (> q 0) (< q 1)))]
+      [("float")
+       (define x (real-value v))
+       (define lo (real-value (hash-ref c 'min_value)))
+       (define hi (real-value (hash-ref c 'max_value)))
+       (if (nan? x) (hash-ref c 'allow_nan)
+           (and (<= lo x hi) (or (not (infinite? x)) (hash-ref c 'allow_infinity))
+                (not (and (eqv? x -0.0) (eqv? lo 0.0)))
+                (not (and (eqv? x 0.0) (eqv? hi -0.0)))
+                (or (zero? x) (>= (abs x) (hash-ref c 'smallest_nonzero_magnitude)))))]
+      [("bytes")
+       (and (pair? v) (equal? (car v) "bytes")
+            (size? (bytes-length (base64-decode (string->bytes/latin-1 (cadr v))))))]
+      [("string")
+       (and (string? v) (size? (string-length v))
+            (for/and ([ch (in-string v)])
+              (for/or ([span (hash-ref c 'intervals)])
+                (<= (car span) (char->integer ch) (cadr span)))))]
+      [else #f]))
+  (unless ok? (error 'replay "incompatible ~a choice" (hash-ref node 'type))))
+
+(define (execute p r [prefix '()] [strict? #f])
+  (define-values (params float-params) (if r (parameters r 'both) (values #f #f)))
   (define position 0)
   (define tape '())
   (define spans '())
@@ -36,10 +73,16 @@
     ;; Unfinished recursive attempts still contribute mutation spans.
     (dynamic-wind void thunk (lambda () (set-box! slot (span key start position)))))
   (define (choose produce make [normalize values])
+    (when (and strict? (null? prefix)) (error 'replay "missing choice"))
+    (define original (and strict? (car prefix)))
     (define v (if (null? prefix) (produce)
                   (begin0 (normalize (car prefix)) (set! prefix (cdr prefix)))))
     (set! position (add1 position))
-    (set! tape (cons (make v) tape))
+    (define node (make v))
+    (when strict?
+      (unless (equal? original v) (error 'replay "choice required normalization"))
+      (check-choice node))
+    (set! tape (cons node tape))
     v)
   (define (integer spec)
     (define lo (hash-ref spec 'lo))
@@ -95,7 +138,7 @@
                  (choose (lambda () (if r (integer-draw r params lo hi) lo))
                          (lambda (v) (int-node (hash (quote lo) lo (quote hi) hi) v)))))]
               [("tree") (draw-tree spec r choose wrap draw interrupt)]
-              [("float") (draw-float spec r params choose)]
+              [("float") (draw-float spec r float-params choose)]
               [("characters")
                (draw-sized (hash 'kind "text" 'minimum 1 'maximum 1
                                  'intervals (character-ranges spec)) r choose)]
@@ -159,10 +202,15 @@
               [else (error 'draw "unsupported element ~s" spec)]))))
   (define value (with-handlers ([(lambda (v) (eq? v 'interrupted)) values]) (draw p)))
   (define aborted? (eq? value 'interrupted))
+  (when (and strict? (or aborted? (pair? prefix))) (error 'replay "incomplete replay"))
   (define ok? (or aborted? ((hash-ref p 'predicate (lambda () (lambda (_) #t))) value)))
   (values (hash 'draws (if aborted? '() (list value)) 'choice_nodes (reverse tape) 'phase "generate"
                 'verdict (cond [aborted? "interrupted"] [ok? "pass"] [else "fail"]))
           (if aborted? '() (map unbox (reverse spans)))))
+
+(define (replay-composite p choices)
+  (define-values (event _) (execute p #f choices #t))
+  (hash-set event 'phase "final"))
 
 (define (generate-composite p rng budget)
   (define seen (make-hash))

@@ -963,6 +963,36 @@ in `properties/` to verify all 384 inputs and five reduced cases.
 Retain both the raw choice and callback comparisons, since comparing
 only the returned float missed this error.
 
+## F52 Racket used integer weights for nested floats
+
+**Corrected native Racket generation error.** Seed 0, budget 1. Draw
+a tuple containing a binary64 float in [−1, 1] followed by a Boolean.
+Compare the callback bits and the next draw.
+
+| Implementation | Float bits | Boolean |
+| --- | --- | --- |
+| Racket at a9bce0d | `bff0000000000000` | true |
+| Python 0.6.1 with libhegel 0.53.8 | `0452869124d09b61` | false |
+| Native Java and corrected Racket | `0452869124d09b61` | false |
+
+Each case initializes both sets of weights. Racket kept only one,
+selected by the outermost generator. A tuple therefore passed four
+integer weights to the float sampler. The resulting category selection
+also changed how many random words the float consumed. Racket now keeps
+both distributions from the same initialization and passes each to the
+matching primitive. The [self-hosted property](implementations/racket/properties.rkt)
+compares a standalone draw with the first field of the tuple for 100 seeds.
+
+Run from the repository root to check the example.
+
+```sh
+echo '{"program":{"kind":"tuple","parts":[{"kind":"float","width":64,"lo":-1.0,"hi":1.0},{"kind":"boolean"}]},"seed":0,"budget":1}' | racket implementations/racket/worker.rkt
+```
+
+The [mixed campaign](properties/reports/mixed-campaign.json) also checks
+the generated values against original observations and tests replay
+in both directions.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

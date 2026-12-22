@@ -63,7 +63,7 @@ xoshiro256++, case substreams, Dirichlet sampling, boundary pools and a
 piecewise integer distribution. engine.rkt handles draws and span mutation.
 shrink.rkt implements the relevant shrink passes, including deletion,
 integer minimization, redistribution, partial replays and random continuation.
-blob.rkt supports raw and zlib-compressed boolean/integer replay.
+blob.rkt supports raw and zlib-compressed integer, Boolean, float, byte and Unicode choices.
 
 ## Recreate the reference
 
@@ -142,3 +142,14 @@ SunPro's expm1 as distributed in libm 0.2.16, see LICENSE.expm1.
 generates one-character strings. Supported codecs are ASCII, Latin-1
 and UTF-8. The sampler uses compact intervals, excludes surrogates and
 preserves explicit gaps. Named Unicode categories remain open.
+
+### Composite replay
+
+`replay` now accepts tuple programs with mixed primitive choices. A strict
+replay consumes exactly the supplied choices, checks types, bounds,
+alphabet membership and forced values, and evaluates the predicate.
+The [mixed replay checks](../../properties/README.md#mixed-primitive-replay)
+exercise generated tuples, float width conversion and byte and scalar
+lengths. The [nested float regression](../../FINDINGS.md#f52-racket-used-integer-weights-for-nested-floats)
+checks the distribution of the first field. General tuple shrinking
+and broad replay of nested collections remain open.

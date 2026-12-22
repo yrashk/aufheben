@@ -2,7 +2,7 @@
 
 A worker reads one UTF-8 JSON object per line and flushes one JSON response
 per request. It must reset engine state between requests. Keep stdout for
-the protocol. Each request contains only `program`, `seed` and `budget`.
+the protocol. Each generation request contains only `program`, `seed` and `budget`.
 The response contains `trace` and `result`. See
 [the Racket adapter](../implementations/racket/worker.rkt) and the
 [fixture format](../implementations/racket/README.md). Preserve JSON types
@@ -45,3 +45,37 @@ python differential.py --vary-budget --cases 50 --out /tmp/campaign.json --worke
 
 Run the [differential procedures](DIFFERENTIAL.md) for minimized witnesses
 and negative controls. Never include a reference library in the port.
+
+## Mixed primitive replay
+
+The optional replay operation currently runs on Racket and Java. Send
+`{"op":"replay","program":...,"blob":...}` with a tuple program. The
+worker draws once from the blob, applies an always-failing predicate
+and returns `event` (final draws, verdict, phase and choice nodes) plus
+`blob` re-encoded from consumed choices. Missing, trailing or incompatible
+choices must produce an error. The event includes the reconstructed
+nodes for comparison with the original final observation. The Python
+replay callback itself may omit observations.
+
+The [mixed campaign](mixed_campaign.py) uses Hegel to permute five fields,
+vary constraints and draw unsigned seeds. Each program contains an
+integer, Boolean, bounded float, byte array and Unicode string. The
+producer disables shrinking to keep arbitrary values in the tape. It
+compares the original final observation with native generation and replay,
+compares uncompressed payloads byte for byte and replays the native tape
+through the original engine. The offline check verifies the saved events
+and payloads without importing Hegel. Both modes include negative controls.
+
+From this directory after building Java, run
+
+```sh
+python mixed_campaign.py --seed 15382917307428368723 --cases 128 --worker 'racket ../implementations/racket/worker.rkt' --worker ../implementations/java/worker.sh --out /tmp/mixed.json
+python -S mixed_campaign.py --offline reports/mixed-campaign.json --worker 'racket ../implementations/racket/worker.rkt' --worker ../implementations/java/worker.sh
+```
+
+Only the program and seed go to the generation worker. Only the program
+and incoming tape go to the replay worker. Integer tags apply recursively
+to request fields and observations. Different valid DEFLATE streams may
+encode identical payloads. The two shrunk examples in
+[mixed-replay.json](reports/mixed-replay.json) exercise raw and compressed
+envelopes separately.

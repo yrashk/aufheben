@@ -2,10 +2,22 @@
 (require net/base64 file/gzip file/gunzip)
 (provide failure-blob blob-choices)
 
-;; libhegel 0.53.8 deterministic replay format for integer/boolean tapes.
+;; libhegel 0.53.8 deterministic replay format for primitive choice tapes.
 (define (u32 x) (integer->integer-bytes x 4 #f #f))
 (define (serialize x)
   (cond [(boolean? x) (bytes 1 (if x 1 0))]
+        [(flonum? x) (bytes-append (bytes 2) (real->floating-point-bytes x 8 #f))]
+        [(and (pair? x) (equal? (car x) "float"))
+         (bytes-append (bytes 2) (integer->integer-bytes (cadr x) 8 #f #f))]
+        [(and (pair? x) (equal? (car x) "bytes"))
+         (define data (base64-decode (string->bytes/latin-1 (cadr x))))
+         (bytes-append (bytes 3) (u32 (bytes-length data)) data)]
+        [(string? x)
+         (define out (open-output-bytes))
+         (write-byte 4 out)
+         (write-bytes (u32 (string-length x)) out)
+         (for ([c (in-string x)]) (write-bytes (u32 (char->integer c)) out))
+         (get-output-bytes out)]
         [else
          (define width (add1 (quotient (integer-length x) 8)))
          (bytes-append (bytes 0 10) (u32 width)
@@ -56,12 +68,18 @@
 
 (define (blob-choices blob)
   (define encoded (base64-decode (string->bytes/latin-1 blob)))
+  (unless (and (positive? (bytes-length encoded))
+               (bytes=? (base64-encode encoded #"") (string->bytes/latin-1 blob)))
+    (error 'blob "invalid base64"))
   (define body (case (bytes-ref encoded 0)
                  [(0) (subbytes encoded 1)]
                  [(1) (unpack encoded)]
                  [else (error 'blob "unknown envelope")]))
+  (when (> (bytes-length body) max-body) (error 'blob "body too large"))
   (define in (open-input-bytes body))
+  (define (remaining) (- (bytes-length body) (file-position in)))
   (define (take n)
+    (when (> n (remaining)) (error 'blob "truncated"))
     (define bs (read-bytes n in))
     (unless (and (bytes? bs) (= (bytes-length bs) n)) (error 'blob "truncated"))
     bs)
@@ -70,6 +88,16 @@
     (for/list ([i (count)])
       (case (read-byte in)
         [(1) (case (read-byte in) [(0) #f] [(1) #t] [else (error 'blob "boolean")])]
+        [(2)
+         (define raw (take 8))
+         (define x (floating-point-bytes->real raw #f))
+         (if (and (rational? x) (not (eqv? x -0.0))) x
+             (list "float" (integer-bytes->integer raw #f #f)))]
+        [(3) (list "bytes" (bytes->string/latin-1 (base64-encode (take (count)) #"")))]
+        [(4)
+         (define n (count))
+         (when (> n (quotient (remaining) 4)) (error 'blob "truncated text"))
+         (build-string n (lambda (_) (integer->char (count))))]
         [(0)
          (unless (eqv? 10 (read-byte in)) (error 'blob "integer subtag"))
          (define n (count))

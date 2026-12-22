@@ -55,9 +55,12 @@
   (define weights (for/list ([a '(0.08 0.8 0.12 2.2)]) (gamma r a)))
   ;; Even integer-only cases draw the float parameters.
   (define floats (for/list ([i (in-range 17)]) (gamma r (cond [(= i 16) 4.0] [(<= 9 i 13) 0.125] [else 0.25]))))
-  (when floats? (set! weights floats))
-  (define sum (apply + weights))
-  (map (lambda (w) (/ w sum)) weights))
+  (define (normalize xs)
+    (define sum (apply + xs))
+    (map (lambda (w) (/ w sum)) xs))
+  (case floats?
+    [(both) (values (normalize weights) (normalize floats))]
+    [else (normalize (if floats? floats weights))]))
 
 (define (sorted xs) (sort (remove-duplicates xs) <))
 (define (signed xs) (append xs (map - xs)))

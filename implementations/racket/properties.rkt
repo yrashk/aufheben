@@ -206,3 +206,50 @@
   (define-values (calls result) (run p 0 1))
   (unless (and (= (length calls) 459) (equal? (hash-ref result 'status) "unsatisfiable"))
     (error 'mapped-exhaustion "expected suppressed filter to reach exhaustion")))
+
+;; Replay every primitive family from the same tuple. A changed predicate
+;; must be evaluated against the replayed value, not its original verdict.
+(define mixed-program
+  (tuple (booleans) (integers (- (expt 2 129)) (expt 2 129))
+         (hash 'kind "float" 'width 32 'lo -1.0 'hi 1.0)
+         (hash 'kind "binary" 'minimum 1 'maximum 32)
+         (hash 'kind "text" 'minimum 1 'maximum 32 'alphabet "β🙂")))
+(property 'mixed-replay seeds
+          (lambda (seed)
+            (define-values (trace _) (run mixed-program seed 1))
+            (define event (car trace))
+            (define choices (map (lambda (node) (hash-ref node 'value)) (hash-ref event 'choice_nodes)))
+            (define blob (failure-blob choices))
+            (define fail (hash-set mixed-program 'predicate (lambda (_) #f)))
+            (and (equal? choices (blob-choices blob))
+                 (equal? (hash-set event 'phase "final") (replay mixed-program blob))
+                 (equal? (hash-set* event 'phase "final" 'verdict "fail") (replay fail blob)))))
+
+(define (must-reject thunk)
+  (unless (with-handlers ([exn:fail? (lambda (_) #t)]) (thunk) #f)
+    (error 'replay "accepted invalid tape")))
+(define valid-mixed '(#t 1 0.5 ("bytes" "AA==") "🙂"))
+(for ([bad (list (cdr valid-mixed) (drop-right valid-mixed 1) (append valid-mixed '(1))
+                 (list-set valid-mixed 0 1) (list-set valid-mixed 1 #f)
+                 (list-set valid-mixed 2 1.5) (list-set valid-mixed 2 '("float" #x7ff8000000000000))
+                 (list-set valid-mixed 3 '("bytes" "")) (list-set valid-mixed 4 "x"))])
+  (must-reject (lambda () (replay mixed-program (failure-blob bad)))))
+(for ([blob '("AAEAAAAE/////w==" "AAEAAAAD/////w==" "AAEAAAAEAQAAAADYAAA=")])
+  (must-reject (lambda () (blob-choices blob))))
+(define nan-tape "AAEAAAACJ0kXcH0l/38=")
+(for ([width '(32 64)])
+  (define event (replay (hash 'kind "float" 'width width) nan-tape))
+  (unless (equal? (hash-ref event 'draws) '(("f64" "7fff257d70174927")))
+    (error 'replay "NaN payload lost")))
+
+;; F52: an enclosing tuple must leave the float distribution unchanged.
+(define narrow-range (hash 'kind "float" 'width 64 'lo -1.0 'hi 1.0))
+(property 'nested-float-parameters seeds
+          (lambda (seed)
+            (define-values (a _) (run narrow-range seed 1))
+            (define-values (b result) (run (tuple narrow-range (booleans)) seed 1))
+            (and (equal? (hash-ref result 'status) "pass")
+                 (equal? (car (hash-ref (car a) 'draws))
+                         (caar (hash-ref (car b) 'draws)))
+                 (equal? (car (hash-ref (car a) 'choice_nodes))
+                         (car (hash-ref (car b) 'choice_nodes))))))

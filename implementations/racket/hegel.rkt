@@ -1,5 +1,5 @@
 #lang racket/base
-(require racket/list "engine.rkt" "shrink.rkt" "blob.rkt")
+(require racket/list "composite.rkt" "engine.rkt" "shrink.rkt" "blob.rkt")
 (provide characters tuple branch constant sampled sequence-of affine integers booleans lists dependent run replay check-property)
 (define (integers lo hi)
   (unless (and (exact-integer? lo) (exact-integer? hi) (<= lo hi))
@@ -41,6 +41,9 @@
 
 (define (replay p blob)
   (define tape (blob-choices blob))
+  (if (composed? p) (replay-composite p tape) (replay-basic p tape)))
+
+(define (replay-basic p tape)
   (define xs (if (equal? (hash-ref p 'kind) "list")
                  (list (filter exact-integer? tape)) tape))
   (define event

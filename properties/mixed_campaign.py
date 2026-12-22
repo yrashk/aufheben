@@ -1,0 +1,150 @@
+"""Generate mixed primitive failure tapes and verify independent replay both ways."""
+import argparse
+import base64
+from collections import Counter
+from contextlib import ExitStack
+import json
+from pathlib import Path
+import shlex
+import subprocess
+import zlib
+
+from conformance import difference, request
+
+
+def generator(program):
+    import oracle
+    import reference as ref
+    from reference import g
+    return g.tuples(*(oracle.generator(part) if part["kind"] in oracle.VALUE_KINDS
+                      else ref.compile_generator(part) for part in program["parts"]))
+
+
+def programs(seed, cases):
+    from reference import g, h
+    items = []
+
+    def body(tc):
+        n = tc.draw(g.sampled_from([0, 1, 2, 7, 32, 64]))
+        width = tc.draw(g.sampled_from([32, 64]))
+        lo, hi = tc.draw(g.sampled_from([(-1., 1.), (0.5, 1.5), (-0., -0.), (-8., -1.)]))
+        alphabet = tc.draw(g.sampled_from(["🙂", "β🙂", "A\0Z", "𝄞\U0010ffff", "0\u0301"]))
+        limit = 1 << tc.draw(g.sampled_from([7, 31, 63, 64, 129]))
+        parts = [dict(kind="boolean"), dict(kind="integer", lo=-limit, hi=limit),
+                 dict(kind="float", width=width, lo=lo, hi=hi),
+                 dict(kind="binary", minimum=n, maximum=n+tc.draw(g.integers(0, 8))),
+                 dict(kind="text", alphabet=alphabet, minimum=n, maximum=n+tc.draw(g.integers(0, 8)))]
+        order = tc.draw(g.permutations(list(range(len(parts)))))
+        items.append(dict(program=dict(kind="tuple", parts=[parts[i] for i in order]),
+                          seed=tc.draw(g.integers(0, 2**64-1))))
+
+    h.run(body, seed=seed, database=None, test_cases=cases)
+    if len(items)!=cases:
+        raise RuntimeError("incomplete campaign")
+    return items
+
+
+def reference(case, blob=None):
+    import oracle
+    import reference as ref
+    from reference import h
+    # Every tuple satisfies this predicate. Disable shrinking to retain random
+    # values, including nontrivial payloads that minimization would erase.
+    run = ref.record(dict(kind="tuple", fail_at=()), case["seed"], blob,
+                     generator=generator(case["program"]), budget=1, phases=(h.Phase.generate,))
+    if run["result"]["status"]!="fail" or (blob is not None and len(run["trace"])!=1):
+        raise ValueError("expected a single replayed failure")
+    event = run["trace"][-1]
+    event["draws"] = oracle.portable(event["draws"])
+    if blob is None:
+        oracle.normalize_floats(event)
+    return ref.encode(event), run["result"]["blob"]
+
+
+def check(worker, case, expected, blob, original=None):
+    fresh = request(worker, dict(case, budget=1))
+    target = dict(trace=[dict(expected, phase="generate", verdict="pass")], result=dict(status="pass"))
+    diff = difference(target, fresh)
+    if diff:
+        raise ValueError(("generation", case, diff))
+    response = request(worker, dict(op="replay", program=case["program"], blob=blob))
+    diff = difference(expected, response.get("event"))
+    if diff:
+        raise ValueError((case, response.get("error"), diff))
+    # Compression is not canonical. Ask the original core to decode the candidate tape.
+    if original is not None:
+        replayed, _ = reference(original, response["blob"])
+        if difference(expected["draws"], replayed["draws"]):
+            raise ValueError(("reverse replay", case, replayed))
+    # Check the exact raw choices as well as their public projections.
+    def payload(encoded):
+        raw = base64.b64decode(encoded, validate=True)
+        if raw[0] not in (0, 1):
+            raise ValueError("unexpected envelope")
+        return raw[1:] if not raw[0] else zlib.decompress(raw[1:])
+    if payload(blob)!=payload(response["blob"]):
+        raise ValueError(("changed choice bits", case))
+
+
+def reject_bad_tapes(worker, case):
+    parts = case["program"]["parts"]
+    # The first and last choices have different primitive types.
+    for wrong in (parts[:-1], parts + parts[:1], list(reversed(parts))):
+        response = request(worker, dict(op="replay", program=dict(kind="tuple", parts=wrong),
+                                        blob=case["blob"]))
+        if "error" not in response:
+            raise ValueError(("incompatible replay accepted", wrong, response))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--worker", action="append", required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--seed", type=int)
+    mode.add_argument("--offline", type=Path)
+    parser.add_argument("--cases", type=int, default=64)
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
+    if args.offline:
+        if args.out:
+            parser.error("--offline cannot write an oracle")
+        items = json.loads(args.offline.read_text())["cases"]
+    else:
+        import reference as ref
+        versions = ref.corpus(seeds=())
+        items = programs(args.seed, args.cases)
+    if not items:
+        parser.error("no inputs")
+    counts = Counter()
+    with ExitStack() as stack:
+        workers = [stack.enter_context(subprocess.Popen(shlex.split(cmd), stdin=-1, stdout=-1,
+                                                         text=True)) for cmd in args.worker]
+        for i, item in enumerate(items):
+            if args.offline:
+                case = dict(program=item["program"], seed=item["seed"])
+                event, blob = item["event"], item["blob"]
+            else:
+                case = ref.encode(item)
+                event, blob = reference(item)
+                control, _ = reference(item, blob)
+                if difference(event["draws"], control["draws"]):
+                    raise ValueError(("oracle replay", item))
+            counts[base64.b64decode(blob)[0]] += 1
+            for worker in workers:
+                check(worker, case, event, blob, None if args.offline else item)
+            items[i] = dict(case, blob=blob, event=event)
+        for worker in workers:
+            reject_bad_tapes(worker, items[0])
+        for worker in workers:
+            worker.stdin.close()
+            if worker.wait():
+                raise RuntimeError("worker exited unsuccessfully")
+    print(f"{len(items)} programs, {counts[0]} raw and {counts[1]} compressed, {len(workers)} workers")
+    if args.out:
+        data = dict(hegeltest=versions["hegeltest"], libhegel=versions["libhegel"],
+                    seed=args.seed, cases=items)
+        args.out.write_text(json.dumps(data, indent=2, ensure_ascii=False)+"\n")
+
+
+if __name__=="__main__":
+    main()

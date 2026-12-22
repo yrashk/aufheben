@@ -41,7 +41,7 @@ python recheck.py reports/java-integers*.json reports/java-bigint.json --worker 
 ```
 
 OpenJDK 21.0.13 passed all 739 frozen runs and 25,261 callbacks. The
-verifier fails on any skipped input. All 61 JUnit cases passed, including
+verifier fails on any skipped input. All 62 JUnit cases passed, including
 adapted tests of UUIDs, recursive generators, floating point, binary and
 text bounds, and four original label tests. The native suite generates
 probability pairs with Java itself, replays two Rust Boolean failures,
@@ -199,3 +199,11 @@ python recheck.py reports/java-floats-before.json reports/java-normal-seam.json 
 
 Float shrinking, arbitrary mixed generators, exclusive bounds and
 nondefault flags still need broader differential coverage.
+
+### Mixed replay
+
+The [mixed campaign](../../properties/README.md#mixed-primitive-replay)
+checks generation, public failure replay and re-encoding of all five
+primitive types together. The JUnit suite also replays two minimized Rust
+tuple failures through the typed API. Nested width-32 NaNs and arbitrary
+tuple shrinking remain outside this campaign.

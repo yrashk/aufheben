@@ -24,7 +24,7 @@ recording a fix and link the verification run.
 | Unique lists and sets | Integer elements, duplicate retries and interruptions | Other element types, custom equality |
 | Exhaustion | Assumptions and interrupted draws, filter health checks and suppression | Time and size limits |
 | Filter and flat map | Divisibility rejection and dependent flag counts | Arbitrary generator callbacks |
-| Floats | [1,000 generated inputs](properties/reports/floats.json), both widths, unbounded, integer, [fractional and subnormal intervals](properties/reports/float-rank.json), raw choices and returned bits | Exclusive endpoints, nested floats, shrinking |
+| Floats | [1,000 generated inputs](properties/reports/floats.json), both widths, unbounded, integer, [fractional and subnormal intervals](properties/reports/float-rank.json), raw choices and returned bits | Exclusive endpoints, repeated nested floats, shrinking |
 
 ## Racket gate results
 
@@ -894,3 +894,16 @@ matched. The [original Java binding](baselines/reports/java.json) matched
 isolated in [F50](FINDINGS.md#f50-java-narrows-a-nan-payload-in-the-typed-float-generator).
 The frozen corpus leaves general shrinking, stateful generation, database
 behavior, richer settings, multiple failures and target search open.
+
+### Mixed primitive tuples in Racket and Java
+
+[128 generated programs](properties/reports/mixed-campaign.json) matched
+on both workers, including 32 raw and 96 compressed failure tapes.
+Generation, reconstructed final nodes, uncompressed bytes and reverse
+replay through libhegel 0.53.8 all agreed. Both workers rejected shortened,
+extended and reversed programs. [F52](FINDINGS.md#f52-racket-used-integer-weights-for-nested-floats)
+records a corrected float distribution error. Racket passed the frozen
+suite and the self-hosted mixed checks. Java passed 62 JUnit cases and
+all 739 frozen runs. See the [reproduction commands](properties/README.md#mixed-primitive-replay).
+These single-case mixed comparisons leave mutation across repeated
+float fields and general tuple minimization open.

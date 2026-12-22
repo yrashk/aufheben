@@ -76,7 +76,7 @@ def draw(tc, p, draws):
     raise ValueError(p)
 
 
-def record(p, seed, blob=None, *, generator=None, budget=OPTIONS["test_cases"]):
+def record(p, seed, blob=None, *, generator=None, budget=OPTIONS["test_cases"], phases=PHASES):
     trace = []
     errors = []
     final_blob = None
@@ -123,7 +123,7 @@ def record(p, seed, blob=None, *, generator=None, budget=OPTIONS["test_cases"]):
     checks = [h.HealthCheck.filter_too_much] if p.get("suppress_filter") else []
     with h.observe(observe):
         try:
-            h.run(body, **dict(OPTIONS, test_cases=budget), phases=PHASES, observability_phases=PHASES,
+            h.run(body, **dict(OPTIONS, test_cases=budget), phases=phases, observability_phases=phases,
                   suppress_health_check=checks, seed=seed, backend=h.Backend.default, reproduce_blob=blob)
         except h.errors.FailedHealthCheck as failure:
             if failure.health_check != h.HealthCheck.filter_too_much:

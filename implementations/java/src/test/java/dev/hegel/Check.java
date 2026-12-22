@@ -95,6 +95,8 @@ public final class Check {
     }
 
     private static Object encoded(Object draw) {
+        if (draw instanceof Float || draw instanceof Double)
+            return List.of("f64",HexFormat.of().toHexDigits(Double.doubleToRawLongBits(((Number)draw).doubleValue())));
         if (draw instanceof byte[] bytes) return List.of("bytes",Base64.getEncoder().encodeToString(bytes));
         if (draw instanceof BigInteger x) return wire(x);
         if (draw instanceof Set<?> xs)
@@ -252,6 +254,50 @@ public final class Check {
         };
     }
 
+    private static JsonArray choiceNodes(TestCase tc) {
+        var nodes = new JsonArray();
+        for (var node : tc.choices) {
+            switch (node) {
+                case TestCase.TextChoice n -> nodes.add(JSON.toJsonTree(Map.of(
+                    "type", "string", "constraints", Map.of("min_size",n.min(),"max_size",n.max(),
+                        "intervals",n.intervals()), "value",n.value(), "was_forced",false)));
+                case TestCase.ByteChoice n -> nodes.add(JSON.toJsonTree(Map.of(
+                    "type", "bytes", "constraints", Map.of("min_size",n.min(),"max_size",n.max()),
+                    "value", encoded(n.value()), "was_forced", false)));
+                case TestCase.FloatChoice n -> nodes.add(JSON.toJsonTree(Map.of(
+                    "type", "float", "constraints", Map.of("min_value", floating(n.low()),
+                        "max_value", floating(n.high()), "allow_nan", n.nan(), "allow_infinity", n.infinity(),
+                        "smallest_nonzero_magnitude", n.minimum()),
+                    "value", floating(Double.longBitsToDouble(n.bits())), "was_forced", false)));
+                case TestCase.Choice n -> nodes.add(JSON.toJsonTree(Map.of(
+                    "type", "boolean", "constraints", Map.of("p", n.p()),
+                    "value", n.value(), "was_forced", n.forced())));
+                case TestCase.IntegerChoice n -> nodes.add(JSON.toJsonTree(Map.of(
+                    "type", "integer", "constraints", Map.of("min_value", wire(n.lo()),
+                        "max_value", wire(n.hi()), "weights", JsonNull.INSTANCE, "shrink_towards", 0),
+                    "value", wire(n.value()), "was_forced", false)));
+            }
+        }
+        return nodes;
+    }
+
+    private static JsonObject replayTuple(JsonObject p, String blob) {
+        if (!p.get("kind").getAsString().equals("tuple")) throw new IllegalArgumentException("Expected tuple");
+        var generator = compile(p);
+        var output = new JsonObject();
+        var failure = new AssertionError("tuple replay");
+        var report = Hegel.run(tc -> {
+            var draw = tc.draw(generator);
+            output.add("event",JSON.toJsonTree(Map.of("draws",List.of(encoded(draw)),
+                "choice_nodes",choiceNodes(tc),"verdict","fail","phase","final")));
+            output.addProperty("blob",Tape.encode(tc.choices));
+            throw failure;
+        },new Settings().reproduceFailure(blob));
+        if (report.status()!=RunStatus.FAILED || !output.has("blob"))
+            throw new IllegalArgumentException("Tuple replay failed");
+        return output;
+    }
+
     private static JsonObject run(JsonObject p, long seed, long budget) {
         if (!supported(p)) throw new IllegalArgumentException("Unsupported program");
         Generator<?> gen = compile(p);
@@ -273,29 +319,7 @@ public final class Check {
                 predicate(p,tc,xs.stream().map(BigInteger.class::cast)
                     .reduce(BigInteger.ZERO,BigInteger::add),failure);
         },settings,(tc,phase,outcome,accepted) -> {
-            var nodes = new JsonArray();
-            for (var node : tc.choices) {
-                switch (node) {
-                    case TestCase.TextChoice n -> nodes.add(JSON.toJsonTree(Map.of(
-                        "type", "string", "constraints", Map.of("min_size",n.min(),"max_size",n.max(),
-                            "intervals",n.intervals()), "value",n.value(), "was_forced",false)));
-                    case TestCase.ByteChoice n -> nodes.add(JSON.toJsonTree(Map.of(
-                        "type", "bytes", "constraints", Map.of("min_size",n.min(),"max_size",n.max()),
-                        "value", encoded(n.value()), "was_forced", false)));
-                    case TestCase.FloatChoice n -> nodes.add(JSON.toJsonTree(Map.of(
-                        "type", "float", "constraints", Map.of("min_value", floating(n.low()),
-                            "max_value", floating(n.high()), "allow_nan", n.nan(), "allow_infinity", n.infinity(),
-                            "smallest_nonzero_magnitude", n.minimum()),
-                        "value", floating(Double.longBitsToDouble(n.bits())), "was_forced", false)));
-                    case TestCase.Choice n -> nodes.add(JSON.toJsonTree(Map.of(
-                        "type", "boolean", "constraints", Map.of("p", n.p()),
-                        "value", n.value(), "was_forced", n.forced())));
-                    case TestCase.IntegerChoice n -> nodes.add(JSON.toJsonTree(Map.of(
-                        "type", "integer", "constraints", Map.of("min_value", wire(n.lo()),
-                            "max_value", wire(n.hi()), "weights", JsonNull.INSTANCE, "shrink_towards", 0),
-                        "value", wire(n.value()), "was_forced", false)));
-                }
-            }
+            var nodes = choiceNodes(tc);
             String verdict = switch (outcome) {
                 case VALID -> "pass";
                 case INVALID -> tc.draws.isEmpty() ? "interrupted" : "reject";
@@ -409,7 +433,13 @@ public final class Check {
         for (String line; (line=in.readLine()) != null;) {
             try {
                 var req = JsonParser.parseString(line).getAsJsonObject();
-                System.out.println(run(req.getAsJsonObject("program"),seed(req.get("seed")),req.get("budget").getAsLong()));
+                var p = req.getAsJsonObject("program");
+                String op = req.has("op") ? req.get("op").getAsString() : "run";
+                System.out.println(switch (op) {
+                    case "run" -> run(p,seed(req.get("seed")),req.get("budget").getAsLong());
+                    case "replay" -> replayTuple(p,req.get("blob").getAsString());
+                    default -> throw new IllegalArgumentException("Unknown operation");
+                });
             } catch (RuntimeException e) {
                 System.out.println(JSON.toJson(Map.of("error", e.toString())));
             }
