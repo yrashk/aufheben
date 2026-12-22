@@ -34,6 +34,8 @@ json encode(Wide x) {
 
 bool supported(const json& p) {
     auto& k = p.at("kind");
+    if (k == "list" && p.contains("fail_at"))
+        return p.size() == 6 && p.at("lo") == 0 && p.at("minimum") == 0 && bound(p.at("fail_at")) > 0;
     if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
     if (k == "sequence") return p.at("element").at("kind") == "boolean";
     if (k == "boolean") return p.size() == 1;
@@ -158,6 +160,8 @@ auto integer_vector(const json& p) {
 json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     using hegel::detail::Status;
     auto trace = json::array();
+    struct Failure {};
+    hegel::detail::Values raw;
     json output;
     auto body = [&](hegel::TestCase& tc) {
         if (p.at("kind") == "sequence") {
@@ -170,19 +174,33 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
                 for (auto x : tc.draw(gen)) output.push_back(encode(x));
                 output = json::array({"set",output});
             } else {
-                for (auto x : tc.draw(vector)) output.push_back(encode(x));
+                auto xs = tc.draw(vector);
+                Wide sum = 0;
+                for (auto x : xs) {
+                    output.push_back(encode(x));
+                    sum += x;
+                }
+                if (p.contains("fail_at") && sum >= bound(p.at("fail_at"))) {
+                    raw.assign(xs.begin(),xs.end());
+                    throw Failure{};
+                }
             }
         }
     };
-    auto observe = [&](const hegel::TestCase& tc, std::string phase, Status status, bool) {
+    auto observe = [&](const hegel::TestCase& tc, std::string phase, Status status, bool accepted) {
         bool interrupted = status == Status::reject;
         trace.push_back({{"draws",interrupted ? json::array() : json::array({output})},
-                         {"phase",phase}, {"verdict",interrupted ? "interrupted" : "pass"},
+                         {"phase",phase}, {"verdict",interrupted ? "interrupted" : status == Status::fail ? "fail" : "pass"},
                          {"choice_nodes",nodes_of(tc)}});
+        if (phase == "unreported") trace.back()["choice_nodes"] = nullptr;
+        if (phase == "shrink") trace.back()["accepted"] = accepted;
     };
     json result = {{"status","pass"}};
     try {
         hegel::detail::run(body,{.test_cases=budget,.seed=seed},observe);
+    } catch (const Failure&) {
+        result = {{"status","fail"}, {"draws",json::array({output})},
+                  {"blob",hegel::detail::blob(hegel::detail::vector_tape(raw))}};
     } catch (const hegel::FailedHealthCheck&) {
         result = {{"status","health_check"}, {"check","filter_too_much"}};
     } catch (const hegel::Unsatisfiable&) {

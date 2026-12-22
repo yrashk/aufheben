@@ -139,3 +139,16 @@ From properties run
 ```sh
 python recheck.py reports/cpp-vectors.json reports/unique-pressure.json --worker ../implementations/cpp/build/check
 ```
+
+## Vector shrinking
+
+The runner can shrink a single variable-sized vector with a minimum
+length of zero and nonnegative integer elements bounded below by zero.
+It runs the original callback on complete and partial tapes. The checked
+predicates compare the sum to a positive threshold reachable by a single
+element. Multi-element minima are an open gap. Native tests exercise the
+public runner, a Rust blob and a truncated tape. From properties run
+
+```sh
+python recheck.py reports/{cpp-sums,fsharp-sums,sum-triplets,sum-triplets-fixed,sum-triplets-fresh,sum-triplets-repeat,typescript-lists}.json --family sum --family sum-triplets --worker ../implementations/cpp/build/check
+```

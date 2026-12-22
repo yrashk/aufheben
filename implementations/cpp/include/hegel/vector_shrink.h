@@ -1,0 +1,285 @@
+#pragma once
+#include "shrink.h"
+#include <functional>
+
+namespace hegel::detail {
+// One vector of nonnegative integers with a variable length and minimum
+// size zero. All proposals are sent through the original property.
+using Values = std::vector<Wide>;
+inline Tape vector_tape(const Values& xs) {
+    Tape result;
+    for (Wide x : xs) {
+        result.emplace_back(true);
+        result.emplace_back(x);
+    }
+    result.emplace_back(false);
+    return result;
+}
+
+template<class Random>
+class VectorReducer {
+    Values best, checkpoint;
+    Wide hi;
+    size_t maximum;
+    double probability;
+    Random& rng;
+    std::function<bool(const Tape&,bool,bool)> evaluate;
+    std::map<Values,bool> seen;
+    std::set<size_t> changed;
+
+    bool attempt(Values xs, Mode mode = Mode::reduce) {
+        bool better = xs.size() < best.size() || (xs.size() == best.size() && xs < best);
+        if (!better && mode == Mode::reduce) return false;
+        bool eligible = better && mode != Mode::inspect;
+        auto [it,fresh] = seen.try_emplace(xs,false);
+        if (fresh || mode == Mode::continuation) {
+            if (mode == Mode::probe) rng.spawn();
+            it->second = evaluate(vector_tape(xs),eligible,false);
+        }
+        if (!eligible || !it->second) return false;
+        best = std::move(xs);
+        if (best.size() != checkpoint.size()) changed.clear();
+        else for (size_t i = 0; i < best.size(); ++i)
+            if (best[i] != checkpoint[i]) changed.insert(i);
+        return true;
+    }
+
+    bool replace(size_t i, Wide x, Mode mode = Mode::reduce) {
+        if (best[i] == x) return true;
+        if (x < 0 || x > hi) return false;
+        auto xs = best;
+        xs[i] = x;
+        return attempt(std::move(xs),mode);
+    }
+
+    void offset() {
+        std::vector<size_t> active;
+        Wide limit = hi;
+        for (auto i : changed) if (best[i] > 0) {
+            limit = std::min(limit,best[i]);
+            active.push_back(i);
+        }
+        if (active.size() < 2) return;
+        auto base = best;
+        search([&](Wide k) {
+            if (k > limit) return false;
+            auto xs = base;
+            for (auto i : active) xs[i] -= k;
+            return attempt(std::move(xs));
+        });
+        changed.clear();
+        checkpoint = best;
+    }
+
+    void binary() {
+        Values before;
+        do {
+            before = best;
+            for (size_t i = 0; i < best.size(); ++i)
+                minimize([&] { return best[i]; }, [&](Wide x) {
+                    if (!replace(i,x)) return false;
+                    offset();
+                    return true;
+                });
+        } while (best != before);
+    }
+
+    void group(const std::vector<size_t>& indices) {
+        auto lower = [&](Wide v) {
+            if (v < 0) return false;
+            auto xs = best;
+            for (auto i : indices) xs[i] = v;
+            return attempt(std::move(xs));
+        };
+        lower(0);
+        Wide previous;
+        do {
+            previous = best[indices.front()];
+            lower(previous/2);
+            for (int step : {2,1})
+                search([&](Wide k) { return lower(best[indices.front()]-step*k); });
+        } while (previous != best[indices.front()]);
+    }
+
+    void erase_and_group() {
+        Values old;
+        do {
+            old = best;
+            for (size_t k = 0; k < 2*best.size(); ++k) {
+                auto xs = best;
+                xs.erase(xs.begin()+k/2);
+                attempt(std::move(xs));
+            }
+        } while (old != best);
+        if (best.size() < 2) return;
+        attempt({});
+        do {
+            old = best;
+            std::set<Wide> visited;
+            for (Wide x : old) {
+                if (!x || !visited.insert(x).second) continue;
+                std::vector<size_t> indices;
+                for (size_t i = 0; i < old.size(); ++i) if (old[i] == x) indices.push_back(i);
+                if (indices.size() < 2) continue;
+                group(indices);
+                if (indices.size() < 3 || indices.size() > 8) continue;
+                for (auto skip : indices) {
+                    if (std::any_of(indices.begin(),indices.end(),[&](auto i) { return best[i] != x; })) break;
+                    auto rest = indices;
+                    std::erase(rest,skip);
+                    group(rest);
+                }
+            }
+        } while (old != best);
+    }
+
+    // Cutting a tape can move an integer into a continuation slot, or
+    // exhaust the prefix before the callback has obtained its value.
+    void raw(const Tape& edited) {
+        Values xs;
+        for (size_t i = 0; i < edited.size(); ++i) {
+            Wide x = std::visit([](auto v) { return Wide(v); },edited[i]);
+            if (i%2) xs.push_back(x);
+            else if (!x) { attempt(std::move(xs)); return; }
+        }
+        auto partial = vector_tape(xs);
+        partial.pop_back();
+        if (edited.size()%2) partial.emplace_back(true);
+        for (auto& entry : seen) {
+            auto full = vector_tape(entry.first);
+            if (full.size() >= partial.size() && std::equal(partial.begin(),partial.end(),full.begin()))
+                return;
+        }
+        evaluate(partial,false,true);
+    }
+
+    void chunks() {
+        auto tape = vector_tape(best);
+        size_t n = tape.size();
+        auto cut = [&](size_t i, size_t k) {
+            auto shorter = tape;
+            shorter.erase(shorter.begin()+i,shorter.begin()+i+k);
+            raw(shorter);
+            return shorter;
+        };
+        for (size_t k : {4,3,2,1})
+            for (size_t i = 0; i+k <= n; ++i) cut(i,k);
+        for (size_t k = n-1; k; --k)
+            for (size_t i = n-k; i-- > 0;) {
+                auto shorter = cut(i,k);
+                if (!i) continue;
+                auto& prev = shorter[i-1];
+                if (auto b = std::get_if<bool>(&prev)) {
+                    if (!*b) continue;
+                    *b = false;
+                } else {
+                    auto& x = std::get<Wide>(prev);
+                    if (!x) continue;
+                    --x;
+                }
+                raw(shorter);
+            }
+        tape = vector_tape(best);
+        for (size_t k = tape.size(); k; k /= 2) {
+            for (size_t i = 0; i+k <= tape.size();) {
+                if (!std::visit([](auto v) { return bool(v); },tape[i])) { ++i; continue; }
+                auto zeroed = tape;
+                for (size_t j = i; j < i+k; ++j) {
+                    if (j%2) zeroed[j] = Wide(0);
+                    else zeroed[j] = false;
+                }
+                raw(zeroed);
+                i += k;
+            }
+        }
+    }
+
+    void redistribute() {
+        if (best.size() > 1) {
+            Values old;
+            do {
+                old = best;
+                for (size_t j = best.size()-1; j; --j) {
+                    auto xs = best;
+                    xs[j] += xs[j-1];
+                    xs[j-1] = 0;
+                    if (xs[j] <= hi) attempt(std::move(xs));
+                }
+            } while (best != old);
+            if (best.size() < maximum) attempt(Values(best.begin(),best.end()-1));
+        }
+        for (size_t k = 1; k < best.size(); ++k) attempt(Values(best.begin(),best.begin()+k));
+        if (best.empty()) return;
+        Wide previous = best.back();
+        for (Wide target : {Wide(0),previous-1}) {
+            if (target < 0 || best.empty()) continue;
+            auto xs = best;
+            xs.back() = target;
+            attempt(xs);
+            if (best.size() < maximum) {
+                auto prefix = vector_tape(xs);
+                prefix.back() = true;
+                for (int i = 0; i < 3; ++i) raw(prefix);
+            }
+            if (previous == 1) break;
+        }
+    }
+
+public:
+    VectorReducer(Values initial, Wide high, size_t cap, double p, Random& stream,
+                  std::function<bool(const Tape&,bool,bool)> callback)
+        : best(initial), checkpoint(initial), hi(high), maximum(cap), probability(p),
+          rng(stream), evaluate(std::move(callback)), seen{{initial,true}} {}
+
+    Tape run() {
+        for (size_t i = 0; i < best.size(); ++i)
+            if (best[i] <= 10) replace(i,0,Mode::inspect);
+        bool early = false;
+        for (;;) {
+            auto original = best;
+            if (early) binary();
+            erase_and_group();
+            for (size_t i = 0; i < best.size(); ++i) replace(i,0);
+            if (best.size() > 1) {
+                auto sorted = best;
+                std::sort(sorted.begin(),sorted.end());
+                attempt(std::move(sorted));
+                chunks();
+            }
+            auto before = best;
+            if (!early) binary();
+            early = best.size() > 1 && original.size() == best.size() && before != best;
+            do {
+                before = best;
+                for (size_t i = 0; i < best.size(); ++i) {
+                    Wide a = 0, b = best[i];
+                    while (b-a > 1) {
+                        Wide mid = (a+b)/2;
+                        if (replace(i,mid)) b = mid;
+                        else a = mid;
+                    }
+                }
+            } while (before != best);
+            offset();
+            if (!best.empty()) redistribute();
+            for (size_t i = 0; i < best.size(); ++i) {
+                replace(i,best[i]+1,Mode::probe);
+                replace(i,hi,Mode::probe);
+            }
+            if (!best.empty() && best.size() < maximum) {
+                auto child = rng.spawn();
+                auto extended = best;
+                do { extended.push_back(child.integer(0,hi)); }
+                while (extended.size() < maximum && child.coin(probability));
+                attempt(std::move(extended),Mode::continuation);
+            }
+            for (size_t i = 0; i < best.size(); ++i)
+                for (int d = 1; d <= 5; ++d) {
+                    replace(i,best[i]+d,Mode::inspect);
+                    replace(i,best[i]-d,Mode::inspect);
+                }
+            if (best == original) return vector_tape(best);
+        }
+    }
+};
+} // namespace hegel::detail

@@ -541,3 +541,12 @@ and [80 uniqueness cases](properties/reports/unique-pressure.json).
 The 68th family covers duplicate retries near domain exhaustion.
 The C++ rerun across those two reports, 300 older list programs and
 256 dependent draws matched 876 inputs.
+
+### C++ vector reduction
+
+The C++ runner matched 597 frozen runs, 20,346 callbacks and all 198
+failure replays. It skipped 142 runs. It matched [192 new sum cases](properties/reports/cpp-sums.json)
+plus 934 historical programs and three reduced cases. Native tests passed
+under GCC 14.2.0 with undefined behavior sanitization. The checked thresholds
+allow a one-element failure. Requiring a pair exposes additional probes
+that the current reducers miss.

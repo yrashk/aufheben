@@ -189,6 +189,24 @@ int main() {
             tc.draw(gs::vectors(gs::integers<int>({0,0}),{.min_size=2,.max_size=2,.unique=true}));
         }, {.seed=42});
     });
+    struct SumFailure { std::vector<int> values; };
+    auto sum_body = [](hegel::TestCase& tc) {
+        auto xs = tc.draw(gs::vectors(gs::integers<int>({0,7}),{.max_size=3}));
+        int total = 0;
+        for (auto x : xs) total += x;
+        if (total >= 6) throw SumFailure{xs};
+    };
+    for (auto blobs : {std::vector<std::string>{},std::vector<std::string>{"AAMAAAABAQAKAQAAAAYBAA=="}}) {
+        try {
+            hegel::test(sum_body,{.test_cases=1,.seed=18012348902572729743ULL},blobs);
+            assert(false);
+        } catch (const SumFailure& failure) {
+            assert((failure.values == std::vector<int>{6}));
+        }
+    }
+    expect<std::invalid_argument>([&] {
+        hegel::test(sum_body, {}, {hegel::detail::blob({true,hegel::detail::Wide(6)})});
+    });
     int rejected = 0;
     auto impossible = [&](hegel::TestCase& tc) {
         ++rejected;

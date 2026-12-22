@@ -1,7 +1,7 @@
 #pragma once
 // Public API subset based on hegeldev/hegel's C++ frontend (LICENSE.hegel).
 #include "integers.h"
-#include "shrink.h"
+#include "vector_shrink.h"
 #include <exception>
 #include <functional>
 #include <utility>
@@ -153,7 +153,7 @@ public:
     }
 };
 
-using Tape = std::vector<std::variant<bool,Wide>>;
+
 inline Tape decode(const std::string& blob) {
     const std::string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     std::vector<unsigned char> raw;
@@ -296,6 +296,14 @@ using Choice = std::variant<BooleanChoice,IntegerChoice>;
 class TestCase {
     std::optional<detail::Stream> stream;
     const detail::Tape* tape;
+    bool partial;
+    size_t vector_limit = 0;
+    size_t vector_choices = 0;
+    void check_remaining() const {
+        if (nodes.size() < tape->size()) return;
+        if (partial) throw detail::Rejected{};
+        throw std::invalid_argument("short tape");
+    }
     const std::vector<Choice>* source;
     bool was_simplest() const {
         const auto& original = source->at(nodes.size());
@@ -307,8 +315,9 @@ class TestCase {
     std::vector<Choice> nodes;
 public:
     explicit TestCase(std::optional<detail::Stream> rng, const detail::Tape* replay = nullptr,
-                      const std::vector<Choice>* proposal_source = nullptr)
-        : stream(rng), tape(replay), source(proposal_source) {}
+                      const std::vector<Choice>* proposal_source = nullptr, bool incomplete = false)
+        : stream(rng), tape(replay), partial(incomplete), source(proposal_source) {}
+    size_t vector_maximum() const { return vector_choices == nodes.size() ? vector_limit : 0; }
     void assume(bool condition) const { if (!condition) throw detail::Rejected{}; }
     const auto& choices() const { return nodes; }
     template<class Source, class Transform>
@@ -319,7 +328,7 @@ public:
     template<class T> T draw(Generator<T> generator) {
         T value;
         if (tape && (!source || nodes.size() < tape->size())) {
-            if (nodes.size() >= tape->size()) throw std::invalid_argument("short tape");
+            check_remaining();
             auto x = std::get_if<detail::Wide>(&(*tape)[nodes.size()]);
             if (x && *x >= generator.lo && *x <= generator.hi) value = T(*x);
             else if (source) {
@@ -346,6 +355,7 @@ public:
     template<class G>
     auto draw(const generators::Vectors<G>& generator) {
         using T = decltype(draw(generator.elements));
+        const bool first = nodes.empty();
         std::vector<T> values;
         const auto& params = generator.params;
         const size_t low = params.min_size;
@@ -374,6 +384,10 @@ public:
             }
             values.push_back(std::move(x));
         }
+        if (first && !params.unique && low == 0 && high > 0 && nodes.size() == 2*values.size()+1) {
+            vector_limit = high;
+            vector_choices = nodes.size();
+        }
         return values;
     }
 
@@ -381,7 +395,7 @@ private:
     bool boolean(double p, std::optional<bool> forced, bool collection) {
         bool value = forced.value_or(false);
         if (tape && (!source || nodes.size() < tape->size())) {
-            if (nodes.size() >= tape->size()) throw std::invalid_argument("short tape");
+            check_remaining();
             auto next = std::get_if<bool>(&(*tape)[nodes.size()]);
             if (next && (!forced || *next == value)) value = *next;
             else if (!source) throw std::invalid_argument("incompatible Boolean");
@@ -483,6 +497,32 @@ void run(Body& body, Settings settings, Observer observe) {
         TestCase tc(rng,prefix ? &*prefix : nullptr,prefix ? &proposals.original() : nullptr);
         auto status = evaluate(tc,"generate");
         if (status == Status::fail) {
+            if (tc.vector_maximum() && tc.choices().size() >= 3) {
+                Values initial;
+                Wide high = 0;
+                for (size_t i = 1; i < tc.choices().size(); i += 2) {
+                    auto node = std::get_if<IntegerChoice>(&tc.choices()[i]);
+                    if (!node || node->lo != 0 || (i > 1 && high != node->hi))
+                        std::rethrow_exception(failure);
+                    high = node->hi;
+                    initial.push_back(node->value);
+                }
+                auto retry = [&](const Tape& tape, const char* phase, bool eligible, bool partial) {
+                    TestCase candidate(std::nullopt,&tape,nullptr,partial);
+                    return evaluate(candidate,phase,eligible) == Status::fail;
+                };
+                for (int i = 0; i < 5; ++i)
+                    if (!retry(vector_tape(initial),"unreported",false,false))
+                        throw std::runtime_error("unstable failure");
+                VectorReducer<Stream> reducer(initial,high,tc.vector_maximum(),
+                    continuation(0,tc.vector_maximum()),root,
+                    [&](const Tape& tape, bool eligible, bool partial) {
+                        return retry(tape,"shrink",eligible,partial);
+                    });
+                auto reduced = reducer.run();
+                if (!retry(reduced,"final",false,false)) throw std::runtime_error("failure did not reproduce");
+                std::rethrow_exception(failure);
+            }
             if (tc.choices().size() != 1 || !std::holds_alternative<IntegerChoice>(tc.choices()[0]))
                 std::rethrow_exception(failure);
             auto choice = std::get<IntegerChoice>(tc.choices()[0]);

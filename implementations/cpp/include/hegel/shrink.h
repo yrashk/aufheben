@@ -2,6 +2,7 @@
 #include "integers.h"
 #include <bit>
 #include <map>
+#include <variant>
 #include <string>
 
 namespace hegel::detail {
@@ -21,10 +22,10 @@ void search(Attempt attempt) {
     }
 }
 
-template<class Attempt>
-void minimize(Wide& best, Attempt attempt) {
+template<class Current, class Attempt>
+void minimize(Current current, Attempt attempt) {
     auto lower = [&](Wide x) { return attempt(x) || (x > 0 && attempt(-x)); };
-    auto magnitude = [&] { return best < 0 ? -best : best; };
+    auto magnitude = [&] { Wide x = current(); return x < 0 ? -x : x; };
     lower(0);
     lower(1);
     if (magnitude() <= 0) return;
@@ -64,12 +65,12 @@ void minimize(Wide& best, Attempt attempt) {
     int bits = std::bit_width(uint64_t(distance));
     for (int keep = 2, step = 1; bits > 8 && keep < bits; keep += step) {
         Wide prefix = distance >> (bits-keep);
-        if (attempt(best < 0 ? -prefix : prefix)) break;
+        if (attempt(current() < 0 ? -prefix : prefix)) break;
         if (keep >= 8 && !(keep & (keep-1))) step = keep/2;
     }
 }
 
-enum class Mode { reduce, probe, inspect };
+enum class Mode { reduce, probe, inspect, continuation };
 template<class Evaluate>
 Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
     const Wide origin = std::clamp(Wide(0),lo,hi);
@@ -107,7 +108,7 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
         if (best < 0) attempt(-best);
         do {
             previous = best;
-            minimize(best,attempt);
+            minimize([&] { return best; },attempt);
         } while (previous != best);
         do {
             previous = best;
@@ -126,14 +127,26 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
     return restore(best);
 }
 
-inline std::string integer_blob(Wide x) {
-    std::vector<unsigned char> bytes{0,1,0,0,0,0,10,0,0,0,0};
-    while (x < -128 || x > 127) {
+using Tape = std::vector<std::variant<bool,Wide>>;
+inline std::string blob(const Tape& tape) {
+    std::vector<unsigned char> bytes{0};
+    for (int i = 0; i < 4; ++i) bytes.push_back(static_cast<unsigned char>(tape.size() >> (8*i)));
+    for (auto& value : tape) {
+        if (auto flag = std::get_if<bool>(&value)) {
+            bytes.push_back(1);
+            bytes.push_back(*flag);
+            continue;
+        }
+        bytes.insert(bytes.end(),{0,10,0,0,0,0});
+        auto start = bytes.size();
+        auto x = std::get<Wide>(value);
+        while (x < -128 || x > 127) {
+            bytes.push_back(static_cast<unsigned char>(x));
+            x >>= 8;
+        }
         bytes.push_back(static_cast<unsigned char>(x));
-        x >>= 8;
+        bytes[start-4] = static_cast<unsigned char>(bytes.size()-start);
     }
-    bytes.push_back(static_cast<unsigned char>(x));
-    bytes[7] = static_cast<unsigned char>(bytes.size()-11);
     constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     std::string encoded;
     unsigned acc = 0, bits = 0;
@@ -149,4 +162,5 @@ inline std::string integer_blob(Wide x) {
     while (encoded.size()%4) encoded += '=';
     return encoded;
 }
+inline std::string integer_blob(Wide x) { return blob(Tape{x}); }
 } // namespace hegel::detail
