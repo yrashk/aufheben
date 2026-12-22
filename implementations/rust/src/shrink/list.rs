@@ -224,6 +224,30 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
             self.partials.push(prefix);
         }
     }
+    fn repeat_cuts(&mut self, ts: &[i128]) {
+        // Slot parity distinguishes a continuation from an integer 1.
+        // Find the last value match before checking forced markers.
+        let forced = |i: usize| i % 2 == 0 && (i / 2 < self.min || i / 2 == self.max);
+        let mut cuts = std::collections::BTreeSet::new();
+        for width in (1..=4).rev() {
+            let mut last = HashMap::new();
+            for (i, window) in ts.windows(width).enumerate() {
+                if let Some(j) = last.insert((i % 2, window), i) {
+                    if (0..width).all(|k| forced(i + k) == forced(j + k)) {
+                        cuts.insert((j, i));
+                    }
+                }
+            }
+        }
+        // Separate cuts may exhaust the tape at exactly the same choice.
+        for (start, end) in cuts.into_iter().rev() {
+            let mut current = self.slots();
+            if end <= current.len() {
+                current.drain(start..end);
+                self.raw(&current);
+            }
+        }
+    }
     fn chunks(&mut self) {
         let ts = self.slots();
         let n = ts.len();
@@ -234,7 +258,7 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
                 self.raw(&cut);
             }
         }
-        for k in (1..n).rev() {
+        for k in (1..=8.min(n - 1)).rev() {
             for i in (0..n - k).rev() {
                 let mut cut = ts.clone();
                 cut.drain(i..i + k);
@@ -245,10 +269,7 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
                 }
             }
         }
-        if self.min == 2 && self.best.len() == 2 {
-            // Delete between the repeated forced continuations.
-            self.raw(&ts[2..]);
-        }
+        self.repeat_cuts(&ts);
         let ts = self.slots();
         let mut k = ts.len();
         while k > 0 {
@@ -488,8 +509,14 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
             if self.min > 0 {
                 self.attempt(vec![0; self.min], Reduce);
             }
-            for i in 0..self.best.len() {
-                self.replace(i, 0, Reduce);
+            loop {
+                let previous = self.best.clone();
+                for i in 0..self.best.len() {
+                    self.replace(i, 0, Reduce);
+                }
+                if previous == self.best {
+                    break;
+                }
             }
             if self.best.len() > 1 {
                 let mut xs = self.best.clone();

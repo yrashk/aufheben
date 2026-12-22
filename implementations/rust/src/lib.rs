@@ -420,9 +420,7 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                             Choice::Boolean { .. },
                             Choice::Integer { lo: 0, hi, .. },
                             ..,
-                        ] if homogeneous && matches!(vector, Some((0..=2, _, _))) => {
-                            (0, hi, integers)
-                        }
+                        ] if homogeneous && variable => (0, hi, integers),
                         _ => resume_unwind(e),
                     };
                     let mut replay = |xs: &[Value], phase, eligible| {

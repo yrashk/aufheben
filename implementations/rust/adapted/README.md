@@ -64,9 +64,14 @@ python recheck.py /tmp/rust-adapted.json reports/dependent-compact-before.json \
 ```
 
 On rustc 1.100.1, the 12 upstream integer tests with [local helpers](tests/upstream.rs),
-five [native tests](tests/native.rs), six [shared collection tests](../tests/collections.rs)
+five [native tests](tests/native.rs), seven [shared collection tests](../tests/collections.rs)
 and one doctest passed. The verifier matched 643 runs,
 22,250 callbacks and 198 additional replays. It skipped 96 runs. All 624 fresh
 programs matched. Including those programs and historical reports, rechecking
 matched 1,992 generated cases and one reduction, with 391 independent failure
 replays and 391 changed predicates. These results cover the listed inputs only.
+
+The adapted vector builder and borrowed test case also passed the
+[required list checks](../README.md#required-integer-vector-elements).
+For each of the 139 inputs the worker matched the trace, replayed the
+failure blob independently and passed after the sum threshold increased.

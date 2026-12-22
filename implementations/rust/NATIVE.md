@@ -54,3 +54,10 @@ the arity estimate stays at two. Both frontends run the same
 changed predicates on actual recorded trees. These methods are local
 extensions accessible through the adapted case's existing dereference
 to the Rust engine. No upstream package was changed.
+
+Both paths share the [integer vector reducer](src/shrink/list.rs). Its
+repeated-window pass follows the [local Go implementation](../go/shrink.go).
+Slot parity distinguishes continuation flags from integer values. The
+reducer also checks that both windows have the same forced markers before
+proposing a deletion. Each distinct cut runs in descending order, even
+when two cuts produce the same interrupted callback.

@@ -178,3 +178,83 @@ fn depth_zero_forces_a_terminal() {
     .settings(Settings::new().seed(Some(1)).test_cases(16))
     .run();
 }
+
+#[test]
+fn repeated_required_list_cuts() {
+    use hegel::{Choice, Phase};
+    use std::panic::AssertUnwindSafe;
+
+    // Both APIs borrow the same engine. Observe an interrupted draw before
+    // unwinding, so three identical attempts must remain visible separately.
+    for (hi, seed, threshold, count) in [
+        (1, 1451880, 1, 27),
+        (2, 1451875, 1, 58),
+        (2, 1451875, 2, 63),
+    ] {
+        let generator = || {
+            gs::vecs(gs::integers::<u64>().max_value(hi))
+                .min_size(3)
+                .max_size(4)
+        };
+        let mut history = Vec::new();
+        let failure = catch_unwind(AssertUnwindSafe(|| {
+            Hegel::new(|tc| {
+                let draw = catch_unwind(AssertUnwindSafe(|| tc.draw(generator())));
+                history.push((tc.phase(), tc.eligible(), tc.choices(), draw.is_err()));
+                let xs = draw.unwrap_or_else(|e| resume_unwind(e));
+                if xs.iter().sum::<u64>() >= threshold {
+                    resume_unwind(Box::new((xs, tc.failure_blob())));
+                }
+            })
+            .settings(Settings::new().seed(Some(seed)).test_cases(1))
+            .run()
+        }))
+        .unwrap_err();
+        let (minimum, blob) = *failure.downcast::<(Vec<u64>, String)>().unwrap();
+        assert_eq!(minimum, [0, 0, threshold]);
+        assert_eq!(history.len(), count);
+        assert!(history[1..6].iter().all(|e| e.0 == Phase::Unreported));
+        if hi == 2 {
+            for (phase, eligible, nodes, interrupted) in &history[36..39] {
+                assert!(*phase == Phase::Shrink && !eligible && *interrupted);
+                assert!(matches!(
+                    nodes.as_slice(),
+                    [
+                        Choice::Boolean {
+                            value: true,
+                            forced: true,
+                            ..
+                        },
+                        Choice::Integer { value: 0, .. },
+                        Choice::Boolean {
+                            value: true,
+                            forced: true,
+                            ..
+                        },
+                        Choice::Integer { value: 2, .. },
+                        Choice::Boolean {
+                            value: true,
+                            forced: true,
+                            ..
+                        }
+                    ]
+                ));
+            }
+        }
+        let replay = catch_unwind(|| {
+            Hegel::new(|tc| {
+                let xs = tc.draw(generator());
+                if xs.iter().sum::<u64>() >= threshold {
+                    resume_unwind(Box::new((xs, tc.failure_blob())));
+                }
+            })
+            .reproduce_failure(&blob)
+            .run()
+        })
+        .unwrap_err();
+        assert_eq!(
+            *replay.downcast::<(Vec<u64>, String)>().unwrap(),
+            (minimum, blob)
+        );
+    }
+}

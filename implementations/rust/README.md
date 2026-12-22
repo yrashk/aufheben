@@ -58,8 +58,9 @@ valid cases. See [fixed-pair commands](../../properties/README.md#fixed-pair-sum
 
 Use `gs::vecs(elements).min_size(a).max_size(b)` with an explicit maximum
 for bounded vectors. The [vector reducer](src/shrink/list.rs) handles
-one integer vector with minimum size zero, one or two, element bounds 0…hi and a sum
-threshold. Tested cases include minima requiring up to four elements. It replays interrupted cuts, ranks deletion and duplicate
+one variable integer vector with element bounds 0…hi and a sum
+threshold. The tests cover minimum lengths from zero through five. It
+replays interrupted cuts, ranks deletion and duplicate
 passes by their success and probes longer vectors on fresh child streams.
 The [tests](tests/native.rs) check 32 minima and exact replay, incompatible
 forced flags and stream advancement when all mutations are duplicates.
@@ -157,3 +158,35 @@ historical tree cases. The final recheck matched 2,256 inputs and two
 reductions with corruption disabled. See the
 [tree checks](../../properties/README.md#binary-tree-attempts) for the
 15-path comparison.
+
+## Required integer vector elements
+
+A positive minimum forces the initial continuation flags. A failed
+variable vector requiring three or more elements now goes through the
+same five confirmation calls as shorter vectors. The shared
+[regression test](tests/collections.rs) checks all three reduced cases
+from [F159](https://yrashk.com/aufheben/findings.html#F159) and
+[F160](https://yrashk.com/aufheben/findings.html#F160). It records the
+partial choices on callbacks 37–39 before propagating the interrupted
+draw, then replays the final failure with its own blob.
+
+After building both workers as described in each guide, run from
+`properties/` with the pinned oracle.
+
+```bash
+w=../implementations/rust/target/debug/check
+a=../implementations/rust/adapted/target/debug/check-adapted
+python list_minima.py --worker "$w" --seed 1451873 --cases 64 --out /tmp/rust-list-minima.json
+python recheck.py reports/{list-minima-before,ruby-list-minima-before}.json /tmp/rust-list-minima.json --worker "$w" --worker "$a" --replay --check-fixed
+```
+
+Each worker matched 136 generated programs and three reductions, with
+139 independent replays and 139 raised thresholds. For minima of three
+to five the probes cover sums where a single nonzero element suffices.
+Higher thresholds and arbitrarily nested reductions remain open.
+
+Both paths additionally matched the 528 varied-budget programs from
+the [sum campaign](../../properties/README.md#required-list-elements-and-repeated-choices),
+including 356 independent replays and 356 raised thresholds each.
+Recheck its generated file with
+`python recheck.py /tmp/sf187.json --worker "$w" --worker "$a" --replay --check-fixed`.
