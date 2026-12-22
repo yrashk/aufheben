@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -12,6 +13,45 @@ from run import ROOT, PEERS, difference, peer_case, unsupported
 
 
 class Battery(unittest.TestCase):
+    def test_findings_cover_baseline_witnesses(self):
+        # These are review categories, not evidence that the causes are identical.
+        findings = (ROOT / "FINDINGS.md").read_text()
+        reviewed = {
+            "replay/affine/.trace[].draws[]": "F02",
+            "replay/integer/.trace[].draws[]": "F02",
+            "replay/list/.trace[].draws[].length": "F02",
+            "run/integer/.error": "F03",
+            "run/text/.error": "F04",
+            "run/float/.trace[].draws[][]": "F05",
+            "run/list/.trace[].draws[][]": "F06 F19 F20",
+            "run/list/.trace[].draws[].length": "F07 F09 F20",
+            "run/list/.trace.length": "F08",
+            "run/list/.trace[].draws.length": "F09",
+            "final_replay/affine": "F10 F11",
+            "final_replay/integer": "F10 F11",
+            "final_replay/list": "F10 F11",
+            "run/integer/.status": "F12 F15",
+            "run/integer/.trace.length": "F13",
+            "run/integer/.trace[].draws.length": "F14",
+            "run/affine/.trace[].draws.length": "F14",
+            "run/boolean/.trace[].draws[]": "F15",
+            "run/weighted/.trace[].draws[]": "F15",
+            "run/affine/.trace[].draws[]": "F15",
+            "run/integer/.trace[].draws[]": "F15",
+            "run/dependent/.trace[].draws[]": "F16",
+        }
+        for path in (HERE / "reports").glob("*.json"):
+            report = json.loads(path.read_text())
+            if isinstance(report, dict) and report.get("witnesses"):
+                self.assertIn(f"(baselines/reports/{path.name})", findings, path.name)
+                for category in report["witnesses"]:
+                    self.assertIn(category, reviewed, f"Review {path.name} in FINDINGS.md")
+                    for entry in reviewed[category].split():
+                        self.assertIn(f"\n## {entry} ", findings)
+        for link in re.findall(r"\]\(([^)]+)\)", findings):
+            if not link.startswith(("https://", "#")):
+                self.assertTrue((ROOT / link.split("#")[0]).is_file(), link)
+
     def test_checks_more_than_counts(self):
         report = dict(
             identity=dict(runtime="1", core="0.53.8"),

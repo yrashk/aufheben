@@ -1,5 +1,7 @@
 # Original binding baselines
 
+See the [findings register](../FINDINGS.md) for individual examples, peer comparisons and analysis.
+
 These external consumers run the original frontends with their own Rust
 dependencies. No native Aufheben implementation participates. The reports
 compare against the frozen 0.53.8 corpus. See [source links and native port

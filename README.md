@@ -8,6 +8,8 @@ Which is almost exactly what we're doing:
 - Abolish dependence on its reference implementation.
 - Elevate its behavior into an independently executable specification.
 
+[Conformance findings](FINDINGS.md) collect reproducible differences between the original bindings, the Rust-backed oracle and native ports.
+
 ## How it works
 
 [Hegel](https://hegel.dev/) generates test programs and seeds. We run each

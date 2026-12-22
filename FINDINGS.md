@@ -1,0 +1,311 @@
+# Hegel conformance findings
+
+Start with [Python integer loss](#f01-python-rounds-large-observed-arguments),
+[Clojure replay](#f02-clojure-ignores-reproduce-failure) and
+[Clojure suppression](#f03-clojure-rejects-documented-health-check-keywords).
+These have controls that isolate a frontend operation. The other sections
+distinguish observable disagreements from conclusions about their causes.
+
+The **oracle** is hegeltest 0.6.1 over libhegel 0.53.8. It records callback
+values directly. **Rust** means a separate run through the Rust frontend.
+Where the only comparison is Python, we cannot infer what another frontend
+would expose. Seeds are decimal, callback numbers start at one and JSON
+indices start at zero. A budget limits valid generated cases. Shrinking,
+rejections and reporting can add calls.
+
+For setup see the [original binding battery](baselines/README.md#reproduce-on-linux-x86-64).
+Run commands below from `baselines/`. Use `python battery.py PROJECT` to
+compare a fresh run to its committed report without replacing evidence.
+A green battery can reproduce a known discrepancy. In each report look
+under `witnesses` for the request, fixture index and first differing field.
+
+## F01 Python rounds large observed arguments
+
+**Confirmed observation bug · 0.53.8.** Draw the singleton integer
+`9223372036854775809` with seed 1 and budget 1. Compare the two observation
+channels with the value inside the property.
+
+| Channel | Value |
+| --- | --- |
+| Python callback | `9223372036854775809` |
+| Rust choice node | `["integer","9223372036854775809"]` |
+| Python observation argument | float equal to `9223372036854775808` |
+
+[Rust encodes large magnitudes as decimal strings](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/observability.rs#L103-L109).
+[Python converts arguments to float](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python/python/hegel/_observability.py#L56).
+Two consecutive integers then become indistinguishable. At exactly 2⁶³ the
+type changes but the number survives. Our fixture check can pass while an
+observation consumer loses data. Keep checking both channels independently.
+
+Run `python -I observation.py` with the pinned wheel. The
+[probe](baselines/observation.py) exits 1 for [three rounded arguments out of five](baselines/reports/python-observation.json).
+
+## F02 Clojure ignores reproduce-failure
+
+**Confirmed settings bug · Java 0.11.1 and core 0.51.0.** Draw an integer in
+−100…100 and fail at 10 or higher. Set seed 2, budget 1 and
+`:reproduce-failure "AAEAAAAACgEAAAAK"`. Java calls the property once with
+10. Clojure starts with 13 and takes 33 calls to arrive at 10.
+
+The [wrapper](https://github.com/aphyr/hegel-clj/blob/6da98b8c715140eab3d84114f5d5fed25f62abc5/src/hegel_clj/core.clj#L46-L148)
+documents the option but leaves it out of settings construction. A fresh
+search can conceal the omission by finding the same minimum. All 198
+[replay comparisons](baselines/reports/clojure.json) differ. The battery
+uses a larger budget than this isolated example.
+
+Run `python run.py clojure --control`. The [paired control](baselines/workers/replay.clj)
+uses the same body and dependencies for F02 and F03 and exits nonzero on disagreement.
+
+## F03 Clojure rejects documented health check keywords
+
+**Confirmed settings bug · core 0.51.0.** Run a passing Boolean draw with
+`:suppress-health-checks [:filter-too-much]`. Direct Java passes with
+`HealthCheck.FILTER_TOO_MUCH`. Clojure throws `array element type mismatch`
+before calling the property.
+
+The [settings conversion](https://github.com/aphyr/hegel-clj/blob/6da98b8c715140eab3d84114f5d5fed25f62abc5/src/hegel_clj/core.clj#L46-L148)
+converts a different key to enums. No filtering is necessary to reproduce
+this. The failure happens before the engine can assess the rejection rate.
+Use the [same Java control](baselines/workers/replay.clj) as F02.
+
+## F04 TypeScript rejects an empty alphabet with room for one character
+
+**API difference · 0.53.8.** Seed 0, budget 1. Draw
+`g.text({ alphabet: "", maxSize: 1 })`. TypeScript reports
+`No valid characters`. Changing only `maxSize` to 0 yields `""`.
+Python permits the empty string in both cases.
+
+With minimum length zero, the empty string satisfies both specifications.
+[Python special-cases the alphabet](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python/python/hegel/generators/strings.py#L282).
+The error is reported by the TypeScript stack through the native string
+API. Check the intended API contract before assigning responsibility.
+[Three frozen runs differ](baselines/reports/typescript.json).
+
+Run `python run.py typescript --control`. The [control](baselines/workers/typescript-control.mjs)
+asserts the current differences for F04 and F05, so success reproduces them.
+
+## F05 TypeScript loses a NaN payload
+
+**Confirmed bit difference, conversion site open · 0.53.8.** With seed 2
+and budget 32, callback 14 differs for both float widths. The F04 control
+reduces this to a single replayed binary64 choice.
+
+| Replay path | Hexadecimal bits |
+| --- | --- |
+| Input and direct Node Buffer round trip | `7fff257d70174927` |
+| [Python replay](properties/test_oracle.py) | `7fff257d70174927` |
+| [TypeScript callback](baselines/reports/typescript.json) | `7ff8000000000000` |
+
+Both outputs are NaNs. Testing only `isNaN` misses the change. The Buffer
+control rules out that particular conversion. Compare bits at the native
+return and JavaScript boundary before blaming the engine or the runtime.
+
+## F06 OCaml and Rust take different shrink paths
+
+**Open, same core 0.53.8.** Seed 0, budget 1. Generate zero to three
+integers in 0…1 and fail when their sum is positive. On callback 10
+OCaml passes with `[0]` while Rust fails with `[1]`. Both finish in 15 calls.
+
+The [OCaml baseline](baselines/reports/ocaml.json) and Rust comparison agree.
+All [29 differences](baselines/reports/ocaml-vs-rust.json) occur during
+list shrinking. All reach the same last failing draw, but 17 differ in
+callback count. The [reduced witness](baselines/reports/ocaml-vs-rust-reduced.json)
+fits both integer APIs. Compare collection boundaries and failure identities
+before the first divergent shrink. Neither high seeds nor final values
+explain this example.
+
+Run `python battery.py ocaml rust`. To reduce a peer report again, use
+`python reduce.py ocaml`. The reducer writes its reduced report.
+
+## F07 Erlang and Odin generate different list lengths
+
+**Different generator construction · core 0.43.7.** Seed 0, budget 1, list
+of zero or one element, each fixed at zero. Erlang draws `[0]` and Odin
+draws `[]`. Both pass. [Reduced witness](baselines/reports/erlang-vs-odin-reduced.json).
+
+[Erlang draws the length as a bounded integer](https://github.com/ghuntley/hegel-erlang/blob/44b4c8e109313f14733b06f2025e64f3c65a0bc9/src/hegel_gen.erl#L30).
+A generator can admit the same values yet consume different choices.
+All [124 peer differences](baselines/reports/erlang-vs-odin.json) involve
+lists. This first draw already differs before any shrinking.
+Run `python battery.py erlang odin`.
+
+## F08 Erlang repeats a fixed empty list
+
+**Exhaustion difference · core 0.43.7.** Set both list length bounds and
+both element bounds to zero, seed 8621389879048330099, budget 32.
+Erlang makes 32 calls. Odin and the oracle make one.
+See `run/list/.trace.length` in the [peer report](baselines/reports/erlang-vs-odin.json).
+
+Every returned value is identical. Check whether the fixed length draw
+still records a choice, since an empty choice tape permits early termination.
+Run the F07 comparison. Counting distinct outputs alone misses this case.
+
+## F09 Swift and Lean diverge during list reduction
+
+**Open, same core 0.43.1.** Seed 0, budget 1, list of up to two integers
+in 0…1, fail on a positive sum. On callback six Nassersala Swift draws
+`[0, 0]` while Lean draws `[]`. Both attempts pass. The failing runs take
+101 and 110 calls respectively. [Reduced witness](baselines/reports/nassersala-vs-lean-reduced.json).
+
+All [64 peer differences](baselines/reports/nassersala-vs-lean.json) involve
+lists. Both replay 198 failures successfully. Inspect which attempts reach
+the outer generator versus the property body, especially interrupted draws.
+This comparison covers the Linux source build only.
+Run `python battery.py nassersala lean`.
+
+## F10 Go calls the failing property again for reporting
+
+**Expected runner behavior · 0.53.8.** Seed 2, budget 32, integers
+−100…100, fail at 10 or higher. Rust and the oracle make 34 calls.
+Go makes 35. The extra call repeats the last failure.
+[Go witness](baselines/reports/go.json) · [Rust comparison](baselines/reports/rust.json).
+
+The [Go runner](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/go/runner.go#L864)
+reruns the property for reporting. All 198 differing traces match through
+the oracle's last call. Classify only an exact prefix followed by one
+identical failure this way. Side effects in the property are observable.
+Run `python battery.py go rust`.
+
+## F11 Elixir and Semantical Swift confirm explicit replay twice
+
+**Replay convention.** Replay `AAEAAAAACgEAAAAK` against the F10 predicate.
+The Rust baseline sees `[10]` across callbacks. [Elixir 0.44.1](baselines/reports/elixir.json)
+and [Semantical Swift 0.53.3](baselines/reports/semantical.json) see
+`[10, 10]` on their respective cores. All 198 tapes on each stack show this pattern.
+
+[Elixir explicitly confirms failure](https://github.com/mvkvc/hegel-elixir/blob/82706da487e508097b87bebd283b0daf02149ecb/lib/hegel/runner.ex#L87-L94).
+Swift shows the same pattern. A zero exact replay count here still means
+the specified draw was recovered, unlike F02. This does not explain earlier
+seeded divergences. Run `python battery.py elixir semantical rust`.
+
+## F12 A property with no valid examples can pass
+
+**High priority, version-dependent.** Seed 42, budget 32. Draw 1…9, require
+a multiple of 10 and suppress excessive filtering. No input can be valid.
+[Elixir on 0.44.1](baselines/reports/elixir.json) and [Odin on 0.43.7](baselines/reports/odin.json)
+report pass. The [oracle](fixtures/oracle/outcomes.json) reports
+`unsatisfiable`. The Lean adapter maps a zero-valid error to unsatisfiable.
+
+This can make an untested assertion appear verified. Capture the raw status
+and valid count before frontend mapping on each historical core. Distinguish
+suppression of a health check from the meaning of an empty run.
+Run `python battery.py elixir odin lean`.
+
+## F13 Excessive filtering stops after different numbers of attempts
+
+**Version-dependent.** Repeat F12 with suppression off.
+[Erlang](baselines/reports/erlang.json), [Odin](baselines/reports/odin.json),
+[Elixir](baselines/reports/elixir.json) and [Hiasinho Ruby](baselines/reports/hiasinho.json)
+make 23 calls. The oracle makes 50. See `run/integer/.trace.length`.
+
+The predicate rejects every possible value, so sampling luck cannot explain
+the different stopping points. Check the historical health thresholds and
+phase defaults. This case says nothing about which suppressed status is
+correct in F12. Run `python battery.py erlang odin elixir hiasinho`.
+
+## F14 Successful blob replay can hide different seeded searches
+
+**Cross-version trace difference.** Use the F10 search. On callback nine
+[Haskell 0.48.0](baselines/reports/haskell.json),
+[Clojure 0.51.0](baselines/reports/clojure.json),
+[Semantical Swift 0.53.3](baselines/reports/semantical.json),
+[Elixir 0.44.1](baselines/reports/elixir.json) and
+[Hiasinho Ruby 0.44.0](baselines/reports/hiasinho.json) record zero draws
+where the oracle records one. These numbers are core versions.
+
+Haskell reproduces all 198 blobs despite 198 differing seeded failures.
+Hiasinho reproduces 190 of 190 attempted blobs despite 307 differing runs.
+The [Ruby runner](https://github.com/hiasinho/hegel-ruby/blob/35927a2f4bde5af2de485ad9b4495ba6da108e6d/lib/hegel/runner.rb)
+also confirms failures. An earlier empty draw cannot be explained by
+appending a final callback. Compare interrupted attempts and phase visibility
+on matching core versions before attributing a bug.
+Run `python battery.py haskell clojure semantical elixir hiasinho`.
+
+## F15 Older seeds can change whether a failure is found
+
+**Version-dependent.** Seed 2416530330386447361, budget 1. Draw 0…1023
+and fail at 132 or higher. [Lean](baselines/reports/lean.json) and
+[Nassersala Swift](baselines/reports/nassersala.json), both on 0.43.1,
+pass. The [0.53.8 oracle](fixtures/oracle/unsigned-threshold.json) fails.
+Even a plain Boolean at seed 2 and budget 32 differs on the second callback
+(true on 0.43.1, false in the oracle).
+
+The peers agree on these scalar examples. On core 0.43.7,
+[Erlang](baselines/reports/erlang.json) and [Odin](baselines/reports/odin.json)
+also agree with each other on the F10 example, drawing 0 on callback
+four where the oracle draws 13. Replaying a fixed tape avoids
+seed expansion and sampling, so successful replay provides no guarantee
+about a seeded search. Pin the core when sharing seeds. Run the F09 comparison.
+
+## F16 Dependent draws change after ten cases
+
+**Open across versions.** Seed 2, budget 32. Draw two integers in −20…20,
+then draw between them. On callback 11 the second draw is −12 in
+[Erlang](baselines/reports/erlang.json), [Odin](baselines/reports/odin.json),
+[Elixir](baselines/reports/elixir.json) and [Hiasinho Ruby](baselines/reports/hiasinho.json), versus −13 in the oracle.
+
+The difference precedes the dependent third draw. Inspect reuse of earlier
+choices after the tenth valid case before changing bound arithmetic.
+Run `python battery.py erlang odin elixir hiasinho`. The field is
+`run/dependent/.trace[].draws[]`.
+
+## F17 Native integer shrinking tried the wrong sign
+
+**Fixed in Aufheben.** Seed 8202870436611261188, budget 1. Draw −260…260,
+require divisibility by 13, suppress filtering and fail at 131 or higher.
+At trace index 32 the [reduced C# case](properties/reports/csharp-core.json)
+tried −2 where the oracle tried 8. The prefix pass must preserve the sign
+of the distance. The correction applies across ports. Nine worker paths
+matched the [48-input rerun](properties/reports/sparse-threshold.json).
+Keep comparing rejected attempts, even when they cannot become the minimum.
+
+## F18 Native C# UUID mutation reused a wrapper label
+
+**Fixed in Aufheben.** Seed 1737456412597681957, budget 11, unrestricted
+UUID version, allow nil. At trace index 10 the second choice was 8251
+in C# and 2046753695483976960 in the oracle.
+[Reduced case](properties/reports/csharp-uuid-before.json).
+
+The adapter gave the wrapper and the underlying UUID generator the same
+mutation label. This allowed a different span to be reused. Separating
+the labels restored agreement on the reduced example and
+[240 fresh address inputs](properties/reports/csharp-addresses.json).
+See the [C# recheck instructions](implementations/csharp/README.md).
+
+## F19 List elements can diverge without a failing predicate
+
+**Open across versions.** Seed 2, budget 32. Generate lists of length
+2…5 with elements in −3…3. On callback 13 the first element is −2 in
+[Odin 0.43.7](baselines/reports/odin.json), [Elixir 0.44.1](baselines/reports/elixir.json)
+and [Hiasinho Ruby 0.44.0](baselines/reports/hiasinho.json). The oracle
+draws −1. With [Lean 0.43.1](baselines/reports/lean.json) the first
+difference already occurs on callback two, −3 versus 0.
+
+These differences happen during generation. Investigate the random stream
+and collection spans separately from F06 and F09. Run
+`python battery.py odin elixir hiasinho lean`.
+
+## F20 Older lists shrink through different values and lengths
+
+**Open across versions.** Seed 2, budget 32, zero to six elements in 0…9,
+fail on sums of at least 7. On callback 16 [Clojure 0.51.0](baselines/reports/clojure.json)
+tries a first element of 5 while the oracle tries 7. On callback 22
+[Haskell 0.48.0](baselines/reports/haskell.json) tries an empty list where
+the oracle tries a singleton.
+
+Replaying the final failure skips the intermediate reductions. Compare the
+sequence of candidate deletions and element replacements against each
+project's own core before assigning a frontend cause. Run
+`python battery.py clojure haskell`.
+
+## Maintaining this file
+
+Append a stable numbered section for each new finding. Include a concrete
+input, observed values on both paths, engine versions, evidence, analysis
+and a next check or verified fix. Link to original reports even after a fix.
+Use a same-core peer when available. Label hypotheses and keep reporting
+conventions separate from generation errors. The [conformance history](CONFORMANCE.md)
+and [campaign log](properties/DIFFERENTIAL.md) retain earlier port regressions.
+
+Run `python -m unittest test_baseline test_battery` from `baselines/`.
+Review new witness categories before updating the coverage check.

@@ -6,6 +6,11 @@ implementation. Give workers only a program, a seed and a case budget.
 Compare every call in order, including partial choices, constraints, forced
 flags, verdicts, phases, final result and replay blob where present.
 
+Record each new finding in [FINDINGS.md](FINDINGS.md) with a reproducible
+example, a comparison against Rust or another binding, and analysis of the
+likely cause and remaining uncertainty. Retain the original witness when
+recording a fix and link the verification run.
+
 ## Racket coverage
 
 | Programs | Evidence | Scope still open |
