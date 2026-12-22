@@ -31,9 +31,9 @@ python differential.py --family boolean --family weighted --family probability-n
 
 GCC 14.2.0 on Linux x64 matched 144 historical inputs and
 [320 fresh programs](../../properties/reports/cpp-booleans.json).
-The checked trace scope is one Boolean or integer draw per callback.
+Checked traces cover scalar draws and three related integer draws.
 The test function propagates the first exception and can replay one raw or compressed
-Boolean or integer tape (16 MiB decoded limit). Mutation, general shrinking,
+Boolean or integer tape (16 MiB decoded limit). Composite mutation, general shrinking,
 databases, profiles and the upstream test suite remain open.
 
 ## Integers
@@ -105,4 +105,21 @@ callables are outside the verified API. To reproduce from properties run
 
 ```sh
 python recheck.py reports/descending-map.json reports/cpp-mapped.json --worker ../implementations/cpp/build/check
+```
+
+## Dependent integers
+
+After ten valid cases the engine tries up to five mutations per fresh
+success. It draws the proposals one at a time so each case consumes its
+own stream before another proposal is chosen. It skips previously
+executed tapes and repairs incompatible dependent values. Replay stays
+strict. The current mutation group covers primitive integer draws.
+The comparison covers passing programs with two draws followed by a
+third bounded by the first two. Multi-choice shrinking is still open.
+
+From properties, replay the [fresh campaign](../../properties/reports/cpp-dependent.json)
+and historical inputs with
+
+```sh
+python recheck.py reports/{cpp-dependent,dependent-edges,dependent-unsigned,dependent-unsigned-holdout,fsharp-dependent,go-dependent-unsigned-before,nim-dependent-unsigned-before,julia-dependent-unsigned-before}.json --family dependent --family dependent-unsigned --family dependent-edges --family dependent-span --worker ../implementations/cpp/build/check
 ```

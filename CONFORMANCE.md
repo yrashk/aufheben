@@ -519,3 +519,14 @@ The 66th family exercises negative multipliers and optional parity
 assumptions. The C++ native suite also passed under GCC 14.2.0 with
 undefined behavior sanitization enabled. Arbitrary callback effects
 and changing draw shapes remain outside this comparison.
+
+### C++ dependent integer mutation
+
+GCC 14.2.0 matched 461 frozen traces, 15,483 callbacks and 134 scalar
+failure replays, skipping 278 traces. C++ matched 1,008 historical
+generated inputs and three reduced witnesses. All eleven workers
+matched [256 fresh programs](properties/reports/cpp-dependent.json),
+including the new dependent-span family. The default suite now has
+67 families. The C++ native suite passed with undefined behavior
+sanitization, including strict rejection of mismatched replay choices.
+See [scope and reproduction](implementations/cpp/README.md#dependent-integers).

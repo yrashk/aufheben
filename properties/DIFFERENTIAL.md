@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 66 families. Sparse and exhausted use a
+The default campaign covers 67 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -594,3 +594,11 @@ Some programs also reject odd mapped outputs. The oracle replays a
 failure against the unmapped generator to check which value the tape
 preserves. See the [Racket campaign](reports/descending-map.json) and
 [C++ comparison](reports/cpp-mapped.json).
+
+### Dependent draws across machine-word bounds
+
+The dependent-span family moves both endpoints at most three steps from
+the signed or unsigned 64-bit limits. It draws two integers, then a third
+between them. The oracle checks all three values and the bounds on every
+node. The [C++ run](reports/cpp-dependent.json) includes these cases
+alongside dependent, dependent-edges and dependent-unsigned.

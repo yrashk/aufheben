@@ -27,7 +27,7 @@ EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
-              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map")
+              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -146,6 +146,12 @@ def program(tc, family):
             mask = 2**32 - (1 << (32 - prefix))
             return dict(kind="ipv4", base=num(0, 2**32 - 1) & mask, prefix=prefix)
         return dict(kind="ipv4")
+    if family == "dependent-span":
+        # Let a derived interval span most or all of a machine word.
+        unsigned = tc.draw(g.booleans())
+        lo = 0 if unsigned else -(2**63)
+        hi = 2**64 - 1 if unsigned else 2**63 - 1
+        return dict(kind="dependent", lo=lo + num(0, 3), hi=hi - num(0, 3))
     if family == "dependent-unsigned":
         # The derived bounds may switch between JSON integers and decimal tags.
         pivot = tc.draw(g.sampled_from([2**63, 10**19, 2**64 - 1]))

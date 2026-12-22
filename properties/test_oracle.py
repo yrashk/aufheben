@@ -198,6 +198,17 @@ class OracleProperties(unittest.TestCase):
         events = oracle.record(p, 18012348902572729743, 1)["trace"]
         self.assertEqual([e["draws"] for e in events[56:59]], [[[0, 0, 6]], [[0]], [[0, 0]]])
 
+    def test_dependent_span_mutation(self):
+        p = dict(kind="dependent", lo=-(2**63), hi=2**63-1)
+        events = oracle.record(p, 42, 13)["trace"]
+        self.assertEqual([e["draws"] for e in events[9:]], [
+            [291515283, 4822, 16411], [4822]*3, [291515283]*3, [10495, -63, 928]])
+        cases = []
+        self.check(lambda tc: cases.append(program(tc, "dependent-span")))
+        for case in cases:
+            for e in oracle.record(case, 42, 13)["trace"]:
+                oracle.validate_dependent(case, e)
+
     def test_dependent_unsigned_wire_types(self):
         p = dict(kind="dependent", lo=2**63-3, hi=2**63+256)
         events = oracle.record(p, 42, 32)["trace"]

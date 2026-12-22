@@ -124,6 +124,28 @@ int main() {
         assert(failure.value == -1);
         assert((signed_calls == std::vector<int>{0,2,-2,-2,-2,-2,-2,-2,0,2,1,-1,-1}));
     }
+    std::vector<std::array<int64_t,3>> triples;
+    hegel::test([&](hegel::TestCase& tc) {
+        auto a = tc.draw(gs::integers<>());
+        auto b = tc.draw(gs::integers<>());
+        auto c = tc.draw(gs::integers<>({std::min(a,b),std::max(a,b)}));
+        triples.push_back({a,b,c});
+    }, {.test_cases = 13, .seed = 42});
+    assert((triples[9] == std::array<int64_t,3>{291515283,4822,16411}));
+    assert((triples[10] == std::array<int64_t,3>{4822,4822,4822}));
+    assert((triples[11] == std::array<int64_t,3>{291515283,291515283,291515283}));
+    assert((triples[12] == std::array<int64_t,3>{10495,-63,928}));
+    // A proposal may repair the old simplest or unit value. The same
+    // mismatched input is never accepted by strict replay.
+    for (int old : {0,3}) {
+        hegel::detail::Tape tape{hegel::detail::Wide(old)};
+        std::vector<hegel::IntegerChoice> source{{0,5,old}};
+        auto changed = gs::integers<int>({10,20});
+        hegel::TestCase proposal(std::nullopt,&tape,&source);
+        assert(proposal.draw(changed) == (old == 0 ? 10 : 11));
+        hegel::TestCase strict(std::nullopt,&tape);
+        expect<std::invalid_argument>([&] { strict.draw(changed); });
+    }
     auto mapped = gs::integers<int>({-100,100}).map([](int x) { return x*3; })
                                               .map([](int x) { return x+1; });
     auto mapped_body = [&](hegel::TestCase& tc) {

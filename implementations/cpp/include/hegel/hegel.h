@@ -259,10 +259,17 @@ struct IntegerChoice { detail::Wide lo, hi, value; };
 class TestCase {
     std::optional<detail::Stream> stream;
     const detail::Tape* tape;
+    const std::vector<IntegerChoice>* source;
+    bool was_simplest() const {
+        const auto& original = source->at(nodes.size());
+        auto previous = std::get_if<detail::Wide>(&tape->at(nodes.size()));
+        return previous && *previous == std::clamp(detail::Wide(0),original.lo,original.hi);
+    }
     std::vector<std::variant<BooleanChoice,IntegerChoice>> nodes;
 public:
-    explicit TestCase(std::optional<detail::Stream> rng, const detail::Tape* replay = nullptr)
-        : stream(rng), tape(replay) {}
+    explicit TestCase(std::optional<detail::Stream> rng, const detail::Tape* replay = nullptr,
+                      const std::vector<IntegerChoice>* proposal_source = nullptr)
+        : stream(rng), tape(replay), source(proposal_source) {}
     void assume(bool condition) const { if (!condition) throw detail::Rejected{}; }
     const auto& choices() const { return nodes; }
     template<class Source, class Transform>
@@ -272,12 +279,17 @@ public:
 
     template<class T> T draw(Generator<T> generator) {
         T value;
-        if (tape) {
+        if (tape && (!source || nodes.size() < tape->size())) {
             if (nodes.size() >= tape->size()) throw std::invalid_argument("short tape");
             auto x = std::get_if<detail::Wide>(&(*tape)[nodes.size()]);
-            if (!x || *x < generator.lo || *x > generator.hi)
-                throw std::invalid_argument("incompatible integer");
-            value = T(*x);
+            if (x && *x >= generator.lo && *x <= generator.hi) value = T(*x);
+            else if (source) {
+                value = std::clamp(T(0),generator.lo,generator.hi);
+                if (!was_simplest()) {
+                    if (value < generator.hi) ++value;
+                    else if (value > generator.lo) --value;
+                }
+            } else throw std::invalid_argument("incompatible integer");
         } else {
             value = stream ? T(stream->integer(generator.lo, generator.hi)) :
                              std::clamp(T(0), generator.lo, generator.hi);
@@ -289,7 +301,9 @@ public:
         const double p = generator.p;
         const bool forced = p == 0 || p == 1;
         bool value = p == 1;
-        if (tape) {
+        if (source && nodes.size() < tape->size()) {
+            if (!forced) value = !was_simplest();
+        } else if (tape && !source) {
             if (nodes.size() >= tape->size()) throw std::invalid_argument("short tape");
             if (!std::holds_alternative<bool>((*tape)[nodes.size()]))
                 throw std::invalid_argument("expected Boolean");
@@ -308,6 +322,50 @@ struct FailedHealthCheck : std::runtime_error { using runtime_error::runtime_err
 struct Unsatisfiable : std::runtime_error { using runtime_error::runtime_error; };
 
 namespace detail {
+// A proposal is consumed before the next one is sampled. Generating the
+// whole batch up front would advance the parent stream in the wrong order.
+class IntegerProposals {
+    std::vector<IntegerChoice> source;
+    std::set<std::vector<Wide>> seen;
+    unsigned remaining = 0;
+public:
+    const auto& original() const { return source; }
+    void record(const TestCase& tc, bool fresh_success) {
+        if (tc.choices().size() < 2) return;
+        std::vector<IntegerChoice> choices;
+        std::vector<Wide> values;
+        for (const auto& node : tc.choices()) {
+            auto n = std::get_if<IntegerChoice>(&node);
+            if (!n) return;
+            choices.push_back(*n);
+            values.push_back(n->value);
+        }
+        seen.insert(std::move(values));
+        if (fresh_success) {
+            source = std::move(choices);
+            remaining = 5;
+        }
+    }
+
+    std::optional<Tape> next(Stream& stream) {
+        while (remaining) {
+            --remaining;
+            stream.index(1); // One group of primitive integer spans.
+            auto i = stream.index(source.size());
+            auto j = stream.index(source.size()-1);
+            if (j >= i) ++j;
+            if (i > j) std::swap(i,j);
+            if (source[i].lo != source[j].lo || source[i].hi != source[j].hi) continue;
+            std::vector<Wide> values;
+            for (auto& n : source) values.push_back(n.value);
+            if (stream.word() >> 63) values[j] = values[i];
+            else values[i] = values[j];
+            if (!seen.contains(values)) return Tape(values.begin(),values.end());
+        }
+        return std::nullopt;
+    }
+};
+
 enum class Status { pass, reject, fail };
 template<class Body, class Observer>
 void run(Body& body, Settings settings, Observer observe) {
@@ -326,10 +384,12 @@ void run(Body& body, Settings settings, Observer observe) {
         return status;
     };
     uint64_t valid = 0, invalid = 0;
+    IntegerProposals proposals;
     while (valid < settings.test_cases) {
+        auto prefix = proposals.next(root);
         std::optional<Stream> rng;
         if (valid || invalid || settings.test_cases == 1) rng = root.spawn();
-        TestCase tc(rng);
+        TestCase tc(rng,prefix ? &*prefix : nullptr,prefix ? &proposals.original() : nullptr);
         auto status = evaluate(tc,"generate");
         if (status == Status::fail) {
             if (tc.choices().size() != 1 || !std::holds_alternative<IntegerChoice>(tc.choices()[0]))
@@ -360,6 +420,7 @@ void run(Body& body, Settings settings, Observer observe) {
                 break;
             }
         }
+        proposals.record(tc,!prefix && status == Status::pass && valid >= 10);
         if (tc.choices().empty()) break;
     }
 }

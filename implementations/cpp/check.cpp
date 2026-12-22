@@ -36,7 +36,9 @@ bool supported(const json& p) {
     auto& k = p.at("kind");
     if (k == "boolean") return p.size() == 1;
     if (k == "weighted") return p.size() == 2 && p.contains("p");
-    if (k != "integer" && k != "affine") return false;
+    if (k == "dependent") {
+        if (p.size() != 3) return false;
+    } else if (k != "integer" && k != "affine") return false;
     if (k == "affine" && (!p.contains("scale") || !p.contains("offset"))) return false;
     if (k == "integer" && (p.contains("scale") || p.contains("offset"))) return false;
     static const std::set<std::string> keys{"kind","lo","hi","fail_at","fail_through","multiple_of",
@@ -66,6 +68,29 @@ Wide draw_integer(hegel::TestCase& tc, const json& p) {
     return tc.draw(gs::integers<int64_t>({int64_t(lo),int64_t(hi)}));
 }
 
+json integer_node(const hegel::IntegerChoice& node) {
+    json bounds = {{"min_value",encode(node.lo)}, {"max_value",encode(node.hi)},
+                   {"weights",nullptr}, {"shrink_towards",0}};
+    return {{"type","integer"}, {"value",encode(node.value)},
+            {"was_forced",false}, {"constraints",bounds}};
+}
+
+template<class T>
+json dependent_run(const json& p, uint64_t seed, uint64_t budget) {
+    auto ints = gs::integers<T>({T(bound(p.at("lo"))),T(bound(p.at("hi")))});
+    auto trace = json::array();
+    hegel::test([&](hegel::TestCase& tc) {
+        auto a = tc.draw(ints);
+        auto b = tc.draw(ints);
+        auto c = tc.draw(gs::integers<T>({std::min(a,b),std::max(a,b)}));
+        auto nodes = json::array();
+        for (auto& n : tc.choices()) nodes.push_back(integer_node(std::get<hegel::IntegerChoice>(n)));
+        trace.push_back({{"draws",json::array({encode(a),encode(b),encode(c)})},
+                         {"verdict","pass"}, {"phase","generate"}, {"choice_nodes",nodes}});
+    }, {.test_cases = budget, .seed = seed});
+    return {{"trace",trace}, {"result",{{"status","pass"}}}};
+}
+
 json integer_run(const json& p, uint64_t seed, uint64_t budget) {
     using hegel::detail::Status;
     struct Failure { Wide x; };
@@ -82,10 +107,7 @@ json integer_run(const json& p, uint64_t seed, uint64_t budget) {
     auto observe = [&](const hegel::TestCase& tc, std::string phase, Status status, bool accepted) {
         auto node = std::get<hegel::IntegerChoice>(tc.choices().at(0));
         raw = node.value;
-        json bounds = {{"min_value",encode(node.lo)}, {"max_value",encode(node.hi)},
-                       {"weights",nullptr}, {"shrink_towards",0}};
-        json choice = {{"type","integer"}, {"value",encode(node.value)},
-                       {"was_forced",false}, {"constraints",bounds}};
+        json choice = integer_node(node);
         auto verdict = status == Status::pass ? "pass" : status == Status::fail ? "fail" : "reject";
         trace.push_back({{"draws",json::array({encode(x)})}, {"verdict",verdict},
                          {"phase",phase}, {"choice_nodes",json::array({choice})}});
@@ -111,6 +133,10 @@ json integer_run(const json& p, uint64_t seed, uint64_t budget) {
 json run(const json& program, uint64_t seed, uint64_t budget) {
     const auto& kind = program.at("kind");
     if (!supported(program)) throw std::invalid_argument("unsupported program");
+    if (kind == "dependent") {
+        if (bound(program.at("hi")) > INT64_MAX) return dependent_run<uint64_t>(program,seed,budget);
+        return dependent_run<int64_t>(program,seed,budget);
+    }
     if (kind == "integer" || kind == "affine") return integer_run(program, seed, budget);
     const auto gen = kind == "boolean" ? gs::booleans() :
                      gs::weighted_booleans(program.at("p").get<double>());
