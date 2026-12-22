@@ -121,8 +121,11 @@ elements. The [variable-length campaign](../../properties/README.md#variable-lis
 covers list minima of zero, one and two, including thresholds that need
 four nonzero elements. It compares interrupted callbacks as well as
 accepted candidates, final choices, failure blobs and independent replays.
-Larger required minima, nested collections and other predicates remain
-unverified.
+The [larger minimum checks](../../properties/README.md#required-list-elements-and-repeated-choices)
+exercise three to five required elements when one nonzero value suffices.
+Repeated windows distinguish continuation slots from integers even when
+both encode as 1. Larger minima, nested reductions and other predicates
+need additional checks.
 
 ## Nested choices
 

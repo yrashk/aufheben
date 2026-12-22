@@ -172,6 +172,28 @@ variable_list_reduction_test() ->
          {0,4,5,16,[1,5,5,5],217,61},
          {1,10,1,1,[1],19,0}]).
 
+repeat_cuts_test() ->
+    G = hegel_gen:list(hegel_gen:integer(0,2),3,4),
+    lists:foreach(fun({Threshold,Count}) ->
+        Body = fun(TC) ->
+            Xs = hegel:draw(TC,G),
+            lists:sum(Xs) >= Threshold andalso error({found,Xs})
+        end,
+        Ref = make_ref(),
+        Options = (opts())#{seed => 1451875,test_cases => 1,
+                            observe => fun(E) -> self() ! {Ref,E} end},
+        Expected = [0,0,Threshold],
+        #{failures := [#{reason := {found,Expected},blob := Blob}]} = hegel:run(Body,Options),
+        Rows = [receive {Ref,E} -> E after 100 -> error(missing_callback) end
+                || _ <- lists:seq(1,Count)],
+        lists:foreach(fun(#{verdict := interrupted,phase := shrink,accepted := false,
+                            draws := [],choice_nodes := Ns}) ->
+            ?assertEqual([true,0,true,2,true],[maps:get(value,N) || N <- Ns])
+        end,lists:sublist(Rows,37,3)),
+        ?assertMatch(#{phase := final,draws := [Expected]},lists:last(Rows)),
+        ?assertError({found,Expected},hegel:reproduce(Body,Blob))
+    end,[{1,58},{2,63}]).
+
 record_spans_test() ->
     %% F158. A singleton sample contributes a selection and a primitive
     %% choice, but must not contribute a second selection wrapper.

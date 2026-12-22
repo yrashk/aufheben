@@ -120,7 +120,7 @@ verify(Path) ->
 
 supported(#{<<"kind">> := <<"list">>,<<"minimum">> := 2,<<"maximum">> := 2,<<"lo">> := 0}) -> true;
 supported(#{<<"kind">> := <<"list">>,<<"minimum">> := A,<<"maximum">> := B,<<"lo">> := 0})
-    when A =< 2, A < B -> true;
+    when A < B -> true;
 supported(#{<<"kind">> := <<"list">>}=P) -> not maps:is_key(<<"fail_at">>,P);
 supported(#{<<"kind">> := <<"sequence">>,<<"element">> := G}=P) ->
     not maps:is_key(<<"fail_at">>,P) andalso supported(G);

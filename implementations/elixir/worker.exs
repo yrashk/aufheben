@@ -177,7 +177,7 @@ defmodule Portable do
   defp supported?(%{"kind" => "list", "minimum" => 2, "maximum" => 2, "lo" => 0}), do: true
 
   defp supported?(%{"kind" => "list", "minimum" => a, "maximum" => b, "lo" => 0})
-       when a <= 2 and a < b, do: true
+       when a < b, do: true
 
   defp supported?(%{"kind" => "list"} = p), do: not Map.has_key?(p, "fail_at")
 

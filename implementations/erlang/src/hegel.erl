@@ -272,7 +272,7 @@ finish({_,Opts}=Config,#{nodes := Nodes,values := Xs,spans := Spans},#{origin :=
              #{type := integer,constraints := #{min_value := 0,max_value := H}} | _] ->
                 case Outer of
                     {0,{list,Min,Max,Grouped,integers},{1,End}}
-                      when Min < Max, Min =< 2, End == length(Nodes)+1 ->
+                      when Min < Max, End == length(Nodes)+1 ->
                         hegel_list_shrink:reduce(Root,Min,Max,Q,Grouped,H,Nodes,Evaluate);
                     _ -> Xs
                 end;

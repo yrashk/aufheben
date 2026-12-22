@@ -175,6 +175,30 @@ raw(R,Partial,Acc,_) ->
     Prefix = lists:sublist(tape(lists:reverse(Acc)),2*length(Acc)),
     interrupt(R,case Partial of [] -> Prefix; [_] -> Prefix ++ [true] end).
 
+%% Slots erase the distinction between true and 1. Key the window
+%% by its starting parity and compare forced positions after lookup.
+repeat_cuts(R,Ts) ->
+    #state{minimum=Min,maximum=Max} = get(R),
+    Forced = [I rem 2 == 0 andalso (I < 2*Min orelse I == 2*Max)
+              || I <- lists:seq(0,length(Ts)-1)],
+    Cuts = lists:flatmap(fun(K) ->
+        {_,Pairs} = lists:foldl(fun(I,{Last,Acc}) ->
+            Key = {I rem 2,lists:sublist(Ts,I+1,K)},
+            Updated = Last#{Key => I},
+            case Last of
+                #{Key := J} ->
+                    case lists:sublist(Forced,I+1,K) == lists:sublist(Forced,J+1,K) of
+                        true -> {Updated,[{J,I}|Acc]};
+                        false -> {Updated,Acc}
+                    end;
+                _ -> {Updated,Acc}
+            end
+        end,{#{},[]},lists:seq(0,length(Ts)-K)),
+        Pairs
+    end,lists:seq(4,1,-1)),
+    [raw(R,cut(slots(best(R)),J,I-J)) || {J,I} <- lists:reverse(lists:usort(Cuts)),
+                                         I =< 2*len(R)+1].
+
 chunks(R) ->
     Ts = slots(best(R)),
     N = length(Ts),
@@ -186,8 +210,8 @@ chunks(R) ->
             X = lists:nth(I,Ts),
             X > 0 andalso raw(R,set(Xs,I-1,X-1))
         end
-    end || K <- lists:seq(N-1,1,-1), I <- lists:seq(N-K-1,0,-1)],
-    (get(R))#state.minimum == 2 andalso len(R) == 2 andalso raw(R,lists:nthtail(2,Ts)),
+    end || K <- lists:seq(min(8,N-1),1,-1), I <- lists:seq(N-K-1,0,-1)],
+    repeat_cuts(R,Ts),
     Current = slots(best(R)),
     clear(R,Current,length(Current),0).
 
@@ -314,7 +338,7 @@ sweep(R,Early,Passes) ->
     Scored = [{score(R,F),F} || F <- Passes],
     Early == after_delete andalso binary_pass(R),
     Min > 0 andalso attempt(R,lists:duplicate(Min,0)),
-    [replace(R,I,0,reduce) || I <- indices(R)],
+    repeat(R,fun() -> [replace(R,I,0,reduce) || I <- indices(R)] end),
     len(R) > 1 andalso begin
         attempt(R,lists:sort(best(R))),
         chunks(R)

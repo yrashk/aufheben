@@ -9,7 +9,7 @@ defmodule Hegel.ListShrink do
     values = Enum.map(nodes, & &1.value)
     xs = for %{type: "integer", value: x} <- nodes, do: x
 
-    with {low, limit, p, grouped, n} when low < limit and low <= 2 and n == length(nodes) <-
+    with {low, limit, p, grouped, n} when low < limit and n == length(nodes) <-
            collection,
          true <- values == tape(xs),
          true <-
@@ -220,18 +220,52 @@ defmodule Hegel.ListShrink do
     interrupt(r, if(partial == [], do: prefix, else: prefix ++ [true]))
   end
 
+  # The slot encoding turns true into 1. Parity restores the choice
+  # type while forced positions are checked after finding the last match.
+  defp repeat_cuts(r, ts) do
+    %{low: low, limit: limit} = Process.get(r)
+
+    forced =
+      Enum.with_index(ts, fn _, i -> rem(i, 2) == 0 and (i < 2 * low or i == 2 * limit) end)
+
+    4..1//-1
+    |> Enum.flat_map(fn k ->
+      ts
+      |> Enum.chunk_every(k, 1, :discard)
+      |> Enum.with_index()
+      |> Enum.reduce({%{}, []}, fn {window, i}, {last, cuts} ->
+        key = {rem(i, 2), window}
+        j = last[key]
+        updated = Map.put(last, key, i)
+
+        if j != nil and Enum.slice(forced, j, k) == Enum.slice(forced, i, k) do
+          {updated, [{j, i} | cuts]}
+        else
+          {updated, cuts}
+        end
+      end)
+      |> elem(1)
+    end)
+    |> Enum.uniq()
+    |> Enum.sort(:desc)
+    |> Enum.each(fn {j, i} ->
+      current = slots(best(r))
+      if i <= length(current), do: raw(r, cut(current, j, i - j))
+    end)
+  end
+
   defp chunks(r) do
     ts = slots(best(r))
     n = length(ts)
     for k <- min(5, n - 1)..1//-1, i <- 0..(n - k), do: raw(r, cut(ts, i, k))
 
-    for k <- (n - 1)..1//-1, i <- (n - k - 1)..0//-1 do
+    for k <- min(8, n - 1)..1//-1, i <- (n - k - 1)..0//-1 do
       xs = cut(ts, i, k)
       raw(r, xs)
       if i > 0 and Enum.at(ts, i - 1) > 0, do: raw(r, List.update_at(xs, i - 1, &(&1 - 1)))
     end
 
-    if Process.get(r).low == 2 and length(best(r)) == 2, do: raw(r, Enum.drop(ts, 2))
+    repeat_cuts(r, ts)
     ts = slots(best(r))
     clear(r, ts, length(ts), 0)
   end
@@ -401,7 +435,7 @@ defmodule Hegel.ListShrink do
     if early == :after_delete, do: binary(r)
     low = Process.get(r).low
     if low > 0, do: attempt(r, List.duplicate(0, low))
-    for i <- indices(best(r)), do: replace(r, i, 0)
+    repeat(r, fn -> for i <- indices(best(r)), do: replace(r, i, 0) end)
 
     if length(best(r)) > 1 do
       attempt(r, Enum.sort(best(r)))

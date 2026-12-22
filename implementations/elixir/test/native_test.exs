@@ -346,6 +346,40 @@ defmodule Hegel.NativeTest do
     end
   end
 
+  test "separate repeat cuts can interrupt at the same prefix" do
+    g = Generators.list(Generators.integer(min_value: 0, max_value: 2), min_size: 3, max_size: 4)
+
+    for {threshold, count} <- [{1, 58}, {2, 63}] do
+      property = fn tc ->
+        if Enum.sum(TestCase.draw!(tc, g)) >= threshold, do: raise("sum")
+      end
+
+      assert_raise Failure, fn ->
+        Hegel.test!(property,
+          seed: 1_451_875,
+          test_cases: 1,
+          observe: fn e -> send(self(), {:attempt, e}) end,
+          print_blob: false
+        )
+      end
+
+      trace =
+        for _ <- 1..count do
+          assert_received {:attempt, event}
+          event
+        end
+
+      refute_received {:attempt, _}
+
+      for event <- Enum.slice(trace, 36, 3) do
+        assert %{phase: "shrink", verdict: "interrupted", accepted: false, draws: []} = event
+        assert Enum.map(event.choice_nodes, & &1.value) == [true, 0, true, 2, true]
+      end
+
+      assert List.last(trace).draws == [[0, 0, threshold]]
+    end
+  end
+
   test "deleting at the minimum retries the same interrupted prefix" do
     for {seed, limit} <- [{728_034_928_049_165_770, 3}, {12_128_749_747_372_366_513, 10}] do
       bit = Generators.integer(min_value: 0, max_value: 1)
