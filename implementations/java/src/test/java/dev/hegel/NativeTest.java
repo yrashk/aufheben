@@ -176,6 +176,35 @@ class NativeTest {
         },new Settings().seed(52).testCases(32));
     }
 
+    @Test void filteredAndDependentCollections() {
+        var gen = integers().min(0).max(12).filter(n -> n%3!=0).flatMap(n ->
+            lists(booleans()).minSize(n).maxSize(n));
+        var result = Hegel.test(tc -> {
+            var flags = tc.draw(gen);
+            assertNotEquals(0,flags.size()%3);
+            assertTrue(flags.size()<=12);
+            int attempts = tc.choices.size()-flags.size();
+            assertTrue(attempts>=1 && attempts<=3);
+            var last = (TestCase.IntegerChoice)tc.choices.get(attempts-1);
+            assertEquals(flags.size(),last.value().intValueExact());
+        },new Settings().seed(7).testCases(100));
+        assertEquals(100,result.statistics().valid());
+        assertTrue(result.statistics().invalid()>0);
+    }
+
+    @Test void exhaustedFilter() {
+        var gen = integers().min(1).max(1).filter(x -> x%2==0);
+        var settings = new Settings().seed(0).testCases(1)
+            .suppressHealthCheck(HealthCheck.FILTER_TOO_MUCH);
+        var result = Hegel.run(tc -> tc.draw(gen),settings,(tc,phase,status,accepted) -> {
+            assertEquals(3,tc.choices.size());
+            assertTrue(tc.draws.isEmpty());
+            assertEquals(CaseOutcome.INVALID,status);
+        });
+        assertEquals(459,result.statistics().invalid());
+        assertThrows(UnsatisfiableException.class,result::throwIfFailed);
+    }
+
     @Test void integerControls() {
         assertFalse(Check.same(JsonParser.parseString("[9007199254740992]"),
                                JsonParser.parseString("[9007199254740993]")));

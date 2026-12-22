@@ -32,6 +32,7 @@ JSON-lines protocol. With the oracle environment active in `properties/`
 
 ```sh
 python recheck.py reports/java-booleans.json reports/cpp-booleans.json --worker ../implementations/java/worker.sh
+python recheck.py reports/java-filter*.json --worker ../implementations/java/worker.sh
 python recheck.py reports/java-dependent.json --worker ../implementations/java/worker.sh
 python recheck.py reports/java-sums*.json reports/java-sum-bytes.json --worker ../implementations/java/worker.sh
 python recheck.py reports/java-scalar.json reports/java-mapped-window.json --worker ../implementations/java/worker.sh
@@ -39,9 +40,9 @@ python recheck.py reports/java-lists.json reports/java-list-precision.json --wor
 python recheck.py reports/java-integers*.json reports/java-bigint.json --worker ../implementations/java/worker.sh
 ```
 
-OpenJDK 21.0.13 passed 586 frozen runs and 19,992 callbacks. The verifier
-explicitly skips 153 inputs outside the current subset. Four original
-label tests and eleven native tests passed. The native suite generates
+OpenJDK 21.0.13 passed 594 frozen runs and 20,709 callbacks. The verifier
+explicitly skips 145 inputs outside the current subset. Four original
+label tests and thirteen native tests passed. The native suite generates
 probability pairs with Java itself, replays two Rust Boolean failures,
 tests invalid probabilities, conflicting forced values, malformed and
 non-reproducing tapes, and checks the rejection health check.

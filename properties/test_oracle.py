@@ -55,6 +55,27 @@ class OracleProperties(unittest.TestCase):
                                      [i<p["minimum"] or i==p["maximum"] for i in range(len(xs)+1)])
         self.check(prop)
 
+    def test_filter_boundaries(self):
+        def prop(tc):
+            p = program(tc, "filter-boundaries")
+            seed = tc.draw(g.integers(0, 2**64-1))
+            run = oracle.record(p, seed, 3)
+            for event in run["trace"]:
+                values = [n["value"] for n in event["choice_nodes"]]
+                self.assertTrue(1 <= len(values) <= 3)
+                self.assertTrue(all(x % p["divisor"] == 0 for x in values[:-1]))
+                if event["verdict"] == "interrupted":
+                    self.assertEqual(len(values), 3)
+                    self.assertEqual(values[-1] % p["divisor"], 0)
+                    self.assertEqual(event["draws"], [])
+                else:
+                    self.assertNotEqual(values[-1] % p["divisor"], 0)
+                    self.assertEqual(event["draws"], [values[-1]])
+            if p["lo"] == p["hi"]:
+                expected = "unsatisfiable" if p["suppress_filter"] else "health_check"
+                self.assertEqual(run["result"]["status"], expected)
+        self.check(prop)
+
     def test_sum_byte_boundaries(self):
         import reference
         def prop(tc):

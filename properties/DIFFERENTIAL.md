@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 83 families. Sparse and exhausted use a
+The default campaign covers 84 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -913,4 +913,20 @@ worker=../implementations/java/worker.sh
 python differential.py --family sum --family sum-triplets --family sum-pairs --family sum-wide-pairs --family sum-required-triples --vary-budget --cases 48 --seed 4125690391702019371 --out /tmp/sums.json --worker "$worker"
 python differential.py --family sum-byte-boundaries --cases 96 --vary-budget --seed 2159487828286126665 --out /tmp/sum-bytes.json --worker "$worker"
 python recheck.py reports/java-sums-fixed.json reports/java-sum-bytes.json --worker "$worker"
+```
+
+### Filter boundaries
+
+Family 84, `filter-boundaries`, starts a narrow range on a rejected
+multiple or reflects it across zero. The largest anchor is 2^62.
+A draw can try up to three values. Each discarded attempt remains in
+the choice nodes. Only the accepted value appears in the completed
+draws. An exhausted draw interrupts the callback. Singleton ranges test
+the filter health check and exhaustion with suppression enabled.
+
+```sh
+worker=../implementations/java/worker.sh
+python differential.py --family filter --family flatmap --family discard --cases 48 --vary-budget --seed 9398977261733853897 --out /tmp/filter.json --worker "$worker"
+python differential.py --family filter-boundaries --cases 64 --vary-budget --seed 16993515203770330759 --out /tmp/boundaries.json --worker "$worker"
+python recheck.py reports/java-filter*.json --worker "$worker"
 ```

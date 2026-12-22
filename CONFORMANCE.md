@@ -780,3 +780,19 @@ commands](properties/DIFFERENTIAL.md#list-sum-byte-boundaries).
 Evidence covers positive sum thresholds, variable lengths starting
 at zero and nonnegative integers with lower bound zero. Fixed lengths,
 signed elements and arbitrary nested failures need separate checks.
+
+### Java filters and flat maps
+
+Java now matches 594 frozen traces and 20,709 callbacks. It skips
+145 traces and still replays all 198 failures. Seventeen JUnit tests
+passed. The worker exercises the native filter and flatMap generators,
+including incomplete draws with three attempts, suppressed health checks
+and fixed lists of flags whose length comes from a preceding integer.
+
+Java matched 1,937 cases across 19 versioned reports, including the
+[144 fresh programs](properties/reports/java-filter.json). All twelve
+worker paths matched those and [64 additional filter boundary
+programs](properties/reports/java-filter-boundaries.json). The new
+[84th family](properties/DIFFERENTIAL.md#filter-boundaries) checks that
+the rejected attempts appear in choice nodes and stay out of completed
+draws. Failure shrinking inside these composed generators remains open.

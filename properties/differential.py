@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -366,6 +366,16 @@ def program(tc, family):
     if family in ("unique", "set"):
         a = num(0, 3)
         return dict(kind=family, lo=num(-20, -4), hi=num(4, 20), minimum=a, maximum=num(a, 8))
+    if family == "filter-boundaries":
+        # Begin at a rejected multiple. Singletons exhaust all three attempts.
+        divisor = tc.draw(g.sampled_from([2, 3, 7, 10, 127, 256]))
+        anchor = tc.draw(g.sampled_from([0, 127, 256, 2**31, 2**53, 2**62]))
+        lo = anchor - anchor % divisor
+        hi = lo + num(0, 3)
+        if tc.draw(g.booleans()):
+            lo, hi = -hi, -lo
+        return dict(kind="filter", lo=lo, hi=hi, divisor=divisor,
+                    suppress_filter=tc.draw(g.booleans()))
     if family == "filter":
         return dict(kind=family, lo=num(-50, -5), hi=num(5, 50), divisor=num(2, 10))
     if family == "flatmap":

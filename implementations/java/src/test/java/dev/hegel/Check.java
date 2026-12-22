@@ -48,6 +48,9 @@ public final class Check {
             case "list" -> p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi") &&
                 (p.size()==5 || p.size()==6 && p.has("fail_at") && p.get("minimum").getAsInt()==0 &&
                  number(p.get("lo")).signum()==0 && number(p.get("fail_at")).signum()>0);
+            case "filter" -> p.has("lo") && p.has("hi") && p.has("divisor") &&
+                (p.size()==4 || p.size()==5 && p.has("suppress_filter"));
+            case "flatmap" -> p.size()==3 && p.has("lo") && p.has("hi");
             case "dependent" -> p.has("lo") && p.has("hi") && p.size()==3;
             case "integer", "affine" -> p.has("lo") && p.has("hi") &&
                 Set.of("kind","lo","hi","scale","offset","even_only","multiple_of","fail_at",
@@ -60,7 +63,7 @@ public final class Check {
 
     private static Object encoded(Object draw) {
         if (draw instanceof BigInteger x) return wire(x);
-        if (draw instanceof List<?> xs) return xs.stream().map(x -> wire((BigInteger)x)).toList();
+        if (draw instanceof List<?> xs) return xs.stream().map(Check::encoded).toList();
         return draw;
     }
 
@@ -74,8 +77,16 @@ public final class Check {
 
     private static JsonObject run(JsonObject p, long seed, long budget) {
         if (!supported(p)) throw new IllegalArgumentException("Unsupported program");
-        Generator<?> gen = p.has("minimum") ? list(p) : p.has("lo") ? integers(p) :
-            p.has("p") ? Generators.weightedBooleans(p.get("p").getAsDouble()) : Generators.booleans();
+        Generator<?> gen = switch (p.get("kind").getAsString()) {
+            case "boolean" -> Generators.booleans();
+            case "weighted" -> Generators.weightedBooleans(p.get("p").getAsDouble());
+            case "list" -> list(p);
+            case "filter" -> integers(p).filter(x -> x.mod(number(p.get("divisor"))).signum()!=0);
+            case "flatmap" -> integers(p).flatMap(n -> Generators.lists(Generators.booleans())
+                .minSize(n.intValueExact()).maxSize(n.intValueExact())
+                .map(flags -> List.of(n,flags)).printAsRepr());
+            default -> integers(p);
+        };
         var trace = new JsonArray();
         var failure = new AssertionError("counterexample");
         var settings = new Settings().seed(seed).testCases(budget);
@@ -108,7 +119,7 @@ public final class Check {
             }
             String verdict = switch (outcome) {
                 case VALID -> "pass";
-                case INVALID -> "reject";
+                case INVALID -> tc.draws.isEmpty() ? "interrupted" : "reject";
                 case INTERESTING -> "fail";
                 case OVERRUN -> "interrupted";
             };
