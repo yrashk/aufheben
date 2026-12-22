@@ -2040,3 +2040,20 @@ also matched the 300 additional inputs and four reductions that exposed
 the old range limit and the invalid zero-bit extraction. Combined with the
 first short-block campaign, that gives 716 generated programs, five
 reductions, 475 independent replays and 475 changed predicates on OCaml.
+
+### Filtered wide integers and native Rust
+
+The [wide campaigns](properties/README.md#filtered-wide-integers) on Rust
+1.100.1 matched 1,932 generated programs and six reductions, with 1,276
+failure replays and as many changed predicates. The frozen corpus matched
+523 runs and 18,096 calls with 198 additional replays and 216 skips.
+The new sampler accepts arbitrary finite integer bounds. Scalar reduction
+requires the translated endpoint magnitudes to fit in 64 bits. Multi-choice
+reduction remains restricted to the documented shapes.
+
+The filtered subset matched 128 programs and one reduction on each of
+20 worker paths, with 125 replays and 125 changed predicates per path.
+This includes both C++ paths, both Python paths and Racket. Odin and the
+two Swift paths remain outside that wide-range claim. The mathematical
+comparison in [F135](https://yrashk.com/aufheben/findings.html#F135)
+checks the reference itself for missed smaller failures.

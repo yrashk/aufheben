@@ -16251,6 +16251,136 @@
   },
   {
    "budget": 1,
+   "family": "wide-residue",
+   "program": {
+    "fail_at": [
+     "integer",
+     "9223372036854775810"
+    ],
+    "hi": [
+     "integer",
+     "9223372036854775812"
+    ],
+    "kind": "integer",
+    "lo": [
+     "integer",
+     "9223372036854775809"
+    ],
+    "multiple_of": 2
+   },
+   "seed": 5960738870834010519
+  },
+  {
+   "budget": 12,
+   "family": "wide-residue",
+   "program": {
+    "fail_at": [
+     "integer",
+     "-6703903964971298549787012499102923063739682910296196688861780721860882015036773488400937149083451713845015929093243025426876941405973284973216824503042290"
+    ],
+    "fail_through": [
+     "integer",
+     "-6703903964971298549787012499102923063739682910296196688861780721860882015036773488400937149083451713845015929093243025426876941405973284973216824503042107"
+    ],
+    "hi": [
+     "integer",
+     "-6703903964971298549787012499102923063739682910296196688861780721860882015036773488400937149083451713845015929093243025426876941405973284973216824503042063"
+    ],
+    "kind": "integer",
+    "lo": [
+     "integer",
+     "-6703903964971298549787012499102923063739682910296196688861780721860882015036773488400937149083451713845015929093243025426876941405973284973216824503042290"
+    ],
+    "multiple_of": 11
+   },
+   "seed": 5960738870834010519
+  },
+  {
+   "budget": 12,
+   "family": "wide-residue",
+   "program": {
+    "fail_at": [
+     "integer",
+     "18446744073709551669"
+    ],
+    "hi": [
+     "integer",
+     "18446744073709551916"
+    ],
+    "kind": "integer",
+    "lo": [
+     "integer",
+     "18446744073709551622"
+    ],
+    "multiple_of": 5
+   },
+   "seed": 5960738870833980436
+  },
+  {
+   "budget": 8,
+   "family": "wide-residue",
+   "program": {
+    "fail_at": [
+     "integer",
+     "340282366920938463463374607431768211499"
+    ],
+    "hi": [
+     "integer",
+     "340282366920938463463374607431768211713"
+    ],
+    "kind": "integer",
+    "lo": [
+     "integer",
+     "340282366920938463463374607431768211464"
+    ],
+    "multiple_of": 5
+   },
+   "seed": 5960738870834011354
+  },
+  {
+   "budget": 10,
+   "family": "wide-residue",
+   "program": {
+    "fail_at": [
+     "integer",
+     "18446744073709551686"
+    ],
+    "hi": [
+     "integer",
+     "18446744073709551744"
+    ],
+    "kind": "integer",
+    "lo": [
+     "integer",
+     "18446744073709551623"
+    ],
+    "multiple_of": 5
+   },
+   "seed": 5960738870834011559
+  },
+  {
+   "budget": 33,
+   "family": "wide-residue",
+   "program": {
+    "fail_at": [
+     "integer",
+     "3138550867693340381917894711603833208051177722232017256466"
+    ],
+    "hi": [
+     "integer",
+     "3138550867693340381917894711603833208051177722232017256490"
+    ],
+    "kind": "integer",
+    "lo": [
+     "integer",
+     "3138550867693340381917894711603833208051177722232017256455"
+    ],
+    "multiple_of": 7
+   },
+   "seed": 5960738870834008405
+  },
+  {
+   "budget": 1,
    "family": "bigint",
    "program": {
     "hi": [
@@ -16425,7 +16555,7 @@
   }
  ],
  "libhegel": "0.53.8",
- "revision": "66edad79a01c498608e6f32fd16deacc10e42d0d",
+ "revision": "debe67c8454f8f65c26f2acb759ba5d546d5c689",
  "seed": 8019339572,
  "workers": {
   "clojure": {
@@ -17583,6 +17713,11 @@
     "errors": 0,
     "matched": 6
    },
+   "wide-residue": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "window": {
     "differences": 0,
     "errors": 0,
@@ -18472,6 +18607,11 @@
     "matched": 6
    },
    "wide-offset-failure": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "wide-residue": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -19597,6 +19737,11 @@
     "errors": 0,
     "matched": 6
    },
+   "wide-residue": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "window": {
     "differences": 0,
     "errors": 0,
@@ -20486,6 +20631,11 @@
     "matched": 6
    },
    "wide-offset-failure": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "wide-residue": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -21667,6 +21817,11 @@
     "errors": 0,
     "matched": 6
    },
+   "wide-residue": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "window": {
     "differences": 0,
     "errors": 0,
@@ -22844,6 +22999,11 @@
     "errors": 0,
     "matched": 6
    },
+   "wide-residue": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "window": {
     "differences": 0,
     "errors": 0,
@@ -23737,6 +23897,11 @@
     "errors": 0,
     "matched": 6
    },
+   "wide-residue": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "window": {
     "differences": 0,
     "errors": 0,
@@ -24626,6 +24791,11 @@
     "matched": 6
    },
    "wide-offset-failure": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "wide-residue": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -25807,6 +25977,11 @@
     "errors": 0,
     "matched": 6
    },
+   "wide-residue": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "window": {
     "differences": 0,
     "errors": 0,
@@ -26700,6 +26875,11 @@
     "errors": 0,
     "matched": 6
    },
+   "wide-residue": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "window": {
     "differences": 0,
     "errors": 0,
@@ -27453,6 +27633,11 @@
     "matched": 6
    },
    "wide-offset-failure": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "wide-residue": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -28570,6 +28755,11 @@
     "errors": 0,
     "matched": 6
    },
+   "wide-residue": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "window": {
     "differences": 0,
     "errors": 0,
@@ -28612,7 +28802,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 894,
+     "index": 900,
      "message": "unsupported"
     },
     "errors": 6,
@@ -29207,7 +29397,7 @@
    "integer-seam": {
     "differences": 0,
     "error": {
-     "index": 900,
+     "index": 906,
      "message": "unsupported"
     },
     "errors": 6,
@@ -29718,6 +29908,15 @@
     "differences": 0,
     "error": {
      "index": 876,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "wide-residue": {
+    "differences": 0,
+    "error": {
+     "index": 894,
      "message": "unsupported"
     },
     "errors": 6,
@@ -30476,6 +30675,11 @@
     "matched": 6
    },
    "wide-offset-failure": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "wide-residue": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -31581,6 +31785,11 @@
     "errors": 0,
     "matched": 6
    },
+   "wide-residue": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "window": {
     "differences": 0,
     "errors": 0,
@@ -31623,7 +31832,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 894,
+     "index": 900,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -32714,6 +32923,15 @@
     "errors": 4,
     "matched": 2
    },
+   "wide-residue": {
+    "differences": 0,
+    "error": {
+     "index": 895,
+     "message": "unsupported program"
+    },
+    "errors": 3,
+    "matched": 3
+   },
    "window": {
     "differences": 0,
     "errors": 0,
@@ -33467,6 +33685,11 @@
     "matched": 6
    },
    "wide-offset-failure": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "wide-residue": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -34228,6 +34451,11 @@
     "errors": 0,
     "matched": 6
    },
+   "wide-residue": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "window": {
     "differences": 0,
     "errors": 0,
@@ -34981,6 +35209,11 @@
     "matched": 6
    },
    "wide-offset-failure": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "wide-residue": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -35878,6 +36111,11 @@
     "errors": 0,
     "matched": 6
    },
+   "wide-residue": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "window": {
     "differences": 0,
     "errors": 0,
@@ -35919,12 +36157,8 @@
    },
    "bigint": {
     "differences": 0,
-    "error": {
-     "index": 894,
-     "message": "called `Result::unwrap()` on an `Err` value: ParseIntError { kind: PosOverflow }"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "binary": {
     "differences": 0,
@@ -36510,12 +36744,8 @@
    },
    "i128-failure": {
     "differences": 0,
-    "error": {
-     "index": 660,
-     "message": "called `Result::unwrap()` on an `Err` value: ParseIntError { kind: PosOverflow }"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "int32-window": {
     "differences": 0,
@@ -36539,12 +36769,8 @@
    },
    "integer-i128-seam": {
     "differences": 0,
-    "error": {
-     "index": 654,
-     "message": "called `Result::unwrap()` on an `Err` value: ParseIntError { kind: PosOverflow }"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-int63": {
     "differences": 0,
@@ -36558,12 +36784,8 @@
    },
    "integer-seam": {
     "differences": 0,
-    "error": {
-     "index": 902,
-     "message": "invalid integer interval"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "integer-tag-window": {
     "differences": 0,
@@ -36746,21 +36968,13 @@
    },
    "replay-block-pattern": {
     "differences": 0,
-    "error": {
-     "index": 888,
-     "message": "called `Result::unwrap()` on an `Err` value: ParseIntError { kind: PosOverflow }"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "replay-block-width": {
     "differences": 0,
-    "error": {
-     "index": 882,
-     "message": "called `Result::unwrap()` on an `Err` value: ParseIntError { kind: PosOverflow }"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "set": {
     "differences": 0,
@@ -36783,12 +36997,8 @@
    },
    "signed-wide-tail": {
     "differences": 0,
-    "error": {
-     "index": 643,
-     "message": "invalid integer interval"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "sized-draws": {
     "differences": 0,
@@ -37004,12 +37214,13 @@
    },
    "wide-offset-failure": {
     "differences": 0,
-    "error": {
-     "index": 877,
-     "message": "called `Result::unwrap()` on an `Err` value: ParseIntError { kind: NegOverflow }"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
+   },
+   "wide-residue": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "window": {
     "differences": 0,
@@ -37053,7 +37264,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 894,
+     "index": 900,
      "message": "unsupported"
     },
     "errors": 6,
@@ -38148,6 +38359,15 @@
     "errors": 4,
     "matched": 2
    },
+   "wide-residue": {
+    "differences": 0,
+    "error": {
+     "index": 895,
+     "message": "unsupported"
+    },
+    "errors": 3,
+    "matched": 3
+   },
    "window": {
     "differences": 0,
     "errors": 0,
@@ -39037,6 +39257,11 @@
     "matched": 6
    },
    "wide-offset-failure": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "wide-residue": {
     "differences": 0,
     "errors": 0,
     "matched": 6

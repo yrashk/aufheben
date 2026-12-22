@@ -938,6 +938,13 @@
       "title": "A wide integer can need zero random offset bits",
       "case": "Choose between 2¹²⁷ − 1 and 2¹²⁷ with a budget of one. Only the upper endpoint fails.",
       "body": "The [reduced program](properties/reports/ocaml-offset-before.json) uses seed `4054718678290149964`. Asking for just two values crosses the signed 128-bit boundary.\n\n| Implementation | Outcome |\n| --- | --- |\n| Rust reference | Draws 2¹²⁷ and reproduces the failure |\n| Earlier native OCaml | Rejects bounds outside signed 128 bits |\n| First wide sampler | Raises `Z.extract: nonpositive bit length` |\n| Corrected OCaml | Matches the reference trace and blob |\n\nThe wide sampler first chooses the number of bits in the magnitude, then samples the remaining offset. At magnitude one the leading bit already determines the entire value. There are **zero remaining bits**. The sampler must return the leading bit directly without consuming an extra random word.\n\nThe [original compression probe](properties/reports/ocaml-block-before.json) uncovered the range restriction. Separate integer campaigns reduced the zero-bit error across generation, signed boundaries and failure replay. This was a local implementation error."
+    },
+    {
+      "id": "F135",
+      "category": "Shrinking",
+      "title": "A divisibility filter can hide a smaller failure",
+      "case": "Start at 2⁶³ + 7 and stop at 2⁶³ + 83. Reject every number that is not divisible by seven. Fail at 2⁶³ + 8 or above.",
+      "body": "The [reduced example](properties/reports/wide-residue-local.json) uses seed `5960738869236198736` and a budget of one valid case. Subtract 2⁶³ from every draw to see the search in small numbers.\n\n| Step | Offset | Outcome |\n| --- | ---: | --- |\n| Generation | 68, 29, 80, 51 | All rejected |\n| First valid draw | 83 | Fails |\n| Smaller probes | 7, 8, 19, 45, … | All rejected |\n| Reference and 20 native workers | 83 | Reproduces the failure |\n| Closest possible failure | 13 | Never tried |\n\n**Why 13?** Dividing 2⁶³ by seven leaves a remainder of one. Adding 13 makes the number divisible by seven, and the previous eligible offset, six, is outside the range. The shrinker tests selected candidates. A rejected candidate says nothing about its neighbors.\n\nIn the [filtered campaign](properties/README.md#filtered-wide-integers), 24 of 124 failing programs ended farther from zero than the closest eligible failure. This illustrates a limit of heuristic shrinking. Conformance here requires matching the reference's attempts and final replay, even when a smaller failure exists."
     }
   ]
 }

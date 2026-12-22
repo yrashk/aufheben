@@ -1498,3 +1498,51 @@ the sampler change. Recheck the original cases and four reductions with
 python recheck.py reports/ocaml-{block,offset}-before.json --replay --check-fixed \
   --worker ../implementations/ocaml/_build/default/check.exe
 ```
+
+### Filtered wide integers
+
+`wide-residue` starts just beyond a power of two, excludes the first
+endpoint by divisibility and varies the failure boundary. The negative
+version reflects the whole interval. Each trace checks the full integer
+in the callback, choice node and failure tape. The five unreported
+confirmation calls expose the callback value alone.
+
+[The arithmetic comparison](reports/wide-residue-local.json) records
+24 cases where the reference stopped short of the closest eligible
+failure. Here `failures` counts those cases, independently of worker
+comparisons. Of 128 programs, 124 failed the generated predicate, three
+passed and one reached the filter health check. See
+[F135](https://yrashk.com/aufheben/findings.html#F135).
+
+From this directory, rebuild the witness and compare any built worker.
+
+```bash
+python residue_minima.py /tmp/residue.json
+cmp reports/wide-residue-local.json /tmp/residue.json
+worker=../implementations/rust/target/debug/check
+python recheck.py reports/wide-residue-local.json --worker "$worker" --replay --check-fixed
+python differential.py --family wide-residue --seed 6421527793 --cases 128 --vary-budget \
+  --worker "$worker" --out /tmp/residue-worker.json
+```
+
+Reproduce the combined native Rust check with the same worker.
+
+```bash
+wide_run() {
+  local name=$1 seed=$2 count=$3 family
+  shift 3
+  local args=()
+  for family in "$@"; do args+=(--family "$family"); done
+  python differential.py --seed "$seed" --cases "$count" --vary-budget \
+    "${args[@]}" --worker "$worker" --out "/tmp/$name.json"
+}
+wide_run pattern134 9671200314 128 replay-block-pattern
+wide_run fresh134 5296481474 96 replay-block-width wide-offset-failure
+wide_run block133 67278251249 96 replay-block-width
+wide_run ofnew 874509311907 192 wide-offset-failure
+wide_run rufresh135 325612862712 128 bigint signed-wide-tail integer-i128-seam \
+  i128-failure wide-offset-failure replay-block-pattern
+python recheck.py reports/ocaml-{block,offset}-before.json reports/wide-offset-before.json \
+  /tmp/{pattern134,fresh134,block133,ofnew,rufresh135}.json reports/wide-residue-local.json \
+  --worker "$worker" --replay --check-fixed
+```
