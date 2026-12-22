@@ -118,42 +118,46 @@ proc choices*(encoded: string): seq[JsonNode] =
       result = result or (data[pos+i].uint64 shl (8*i))
     pos += n
   if read(1) != 0: raise newException(ValueError, "expected deterministic raw blob")
-  let count = read(4).int
-  for i in 0..<count:
-    case read(1)
-    of 1:
-      let x = read(1)
-      result.add(%(x != 0))
-    of 2: result.add(floatNode(read(8)))
-    of 3:
-      let n = int(read(4))
-      if n > data.len-pos: raise newException(ValueError,"short byte string")
-      result.add(%*["bytes",encode(data[pos..<pos+n])])
-      pos += n
-    of 4:
-      let n = int(read(4))
-      if n > (data.len-pos) div 4: raise newException(ValueError,"short text")
-      var text = ""
-      for j in 0..<n:
-        let cp = int(read(4))
-        if cp > 0x10ffff or cp in 0xd800..0xdfff:
-          raise newException(ValueError,"invalid scalar")
-        text.add(Rune(cp).toUTF8)
-      result.add(%text)
-    of 0:
-      let sub = int(read(1))
-      if sub > 10: raise newException(ValueError,"invalid integer tag")
-      let size = if sub == 10: int(read(4)) else: 1 shl (sub mod 5)
-      if size > data.len-pos: raise newException(ValueError,"invalid integer width")
-      if size == 0:
-        result.add(number(0))
-        continue
-      let last = if sub in 5..9: 0 else: data[pos+size-1].ord
-      var limbs = newSeq[uint32]((size+3) div 4)
-      for j in 0..<size:
-        var octet = uint32(read(1))
-        if last >= 128: octet = octet xor 255
-        limbs[j div 4] = limbs[j div 4] or (octet shl (8*(j mod 4)))
-      let mag = initBigInt(limbs)
-      result.add(number(if last >= 128: not mag else: mag))
-    else: raise newException(ValueError, "unsupported choice kind")
+  proc records(depth: int): seq[JsonNode] =
+    if depth > 100: raise newException(ValueError, "clone depth")
+    let count = read(4).int
+    for i in 0..<count:
+      case read(1)
+      of 1:
+        let x = read(1)
+        result.add(%(x != 0))
+      of 5: result.add(%*{"clone": records(depth+1)})
+      of 2: result.add(floatNode(read(8)))
+      of 3:
+        let n = int(read(4))
+        if n > data.len-pos: raise newException(ValueError,"short byte string")
+        result.add(%*["bytes",encode(data[pos..<pos+n])])
+        pos += n
+      of 4:
+        let n = int(read(4))
+        if n > (data.len-pos) div 4: raise newException(ValueError,"short text")
+        var text = ""
+        for j in 0..<n:
+          let cp = int(read(4))
+          if cp > 0x10ffff or cp in 0xd800..0xdfff:
+            raise newException(ValueError,"invalid scalar")
+          text.add(Rune(cp).toUTF8)
+        result.add(%text)
+      of 0:
+        let sub = int(read(1))
+        if sub > 10: raise newException(ValueError,"invalid integer tag")
+        let size = if sub == 10: int(read(4)) else: 1 shl (sub mod 5)
+        if size > data.len-pos: raise newException(ValueError,"invalid integer width")
+        if size == 0:
+          result.add(number(0))
+          continue
+        let last = if sub in 5..9: 0 else: data[pos+size-1].ord
+        var limbs = newSeq[uint32]((size+3) div 4)
+        for j in 0..<size:
+          var octet = uint32(read(1))
+          if last >= 128: octet = octet xor 255
+          limbs[j div 4] = limbs[j div 4] or (octet shl (8*(j mod 4)))
+        let mag = initBigInt(limbs)
+        result.add(number(if last >= 128: not mag else: mag))
+      else: raise newException(ValueError, "unsupported choice kind")
+  result = records(0)

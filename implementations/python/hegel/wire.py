@@ -84,9 +84,21 @@ def choices(encoded):
         data = b"\0" + body
     if not 5 <= len(data) <= MAX_BODY+1 or data[0]:
         raise ValueError("expected raw blob")
-    result, pos = [], 5
-    for _ in range(int.from_bytes(data[1:5], "little")):
+    return _records(data, 1, 0)[0]
+
+
+def _records(data, pos, depth):
+    if depth > 100 or pos+4 > len(data):
+        raise ValueError("invalid choice list")
+    count, = struct.unpack_from("<I", data, pos)
+    pos += 4
+    result = []
+    for _ in range(count):
         tag = data[pos:pos+1]
+        if tag == bytes([5]):
+            children, pos = _records(data, pos+1, depth+1)
+            result.append(tuple(children))
+            continue
         if tag == b"\x02":
             if len(data)-pos < 9:
                 raise ValueError("truncated float")
@@ -122,4 +134,4 @@ def choices(encoded):
             pos += size
         else:
             raise ValueError("invalid choice")
-    return result
+    return result, pos

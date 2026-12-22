@@ -131,22 +131,39 @@ func choices(encoded string) ([]any, error) {
 	if err != nil || len(b) < 5 || b[0] != 0 {
 		return nil, errInvalidArg
 	}
-	count := binary.LittleEndian.Uint32(b[1:])
-	b = b[5:]
+	tape, _, err := readRecords(b[1:], 0)
+	return tape, err
+}
+
+type cloneRecord struct{ children []any }
+
+func readRecords(b []byte, depth int) ([]any, []byte, error) {
+	if depth > 100 || len(b) < 4 {
+		return nil, nil, errInvalidArg
+	}
+	count := binary.LittleEndian.Uint32(b)
+	b = b[4:]
 	var tape []any
 	for range count {
 		if len(b) < 2 {
-			return nil, errInvalidArg
+			return nil, nil, errInvalidArg
 		}
 		tag := b[0]
 		b = b[1:]
 		switch tag {
+		case 5:
+			children, rest, err := readRecords(b, depth+1)
+			if err != nil {
+				return nil, nil, err
+			}
+			tape = append(tape, cloneRecord{children})
+			b = rest
 		case 1:
 			tape = append(tape, b[0] != 0)
 			b = b[1:]
 		case 2:
 			if len(b) < 8 {
-				return nil, errInvalidArg
+				return nil, nil, errInvalidArg
 			}
 			tape = append(tape, floatTag(math.Float64frombits(binary.LittleEndian.Uint64(b))))
 			b = b[8:]
@@ -155,7 +172,7 @@ func choices(encoded string) ([]any, error) {
 			if tag == 0 {
 				sub, b = b[0], b[1:]
 				if sub > 10 {
-					return nil, errInvalidArg
+					return nil, nil, errInvalidArg
 				}
 			}
 			var n int
@@ -163,13 +180,13 @@ func choices(encoded string) ([]any, error) {
 				n = 1 << (sub % 5)
 			} else {
 				if len(b) < 4 {
-					return nil, errInvalidArg
+					return nil, nil, errInvalidArg
 				}
 				n = int(binary.LittleEndian.Uint32(b))
 				b = b[4:]
 			}
 			if n < 0 || n > len(b) {
-				return nil, errInvalidArg
+				return nil, nil, errInvalidArg
 			}
 			switch tag {
 			case 0:
@@ -196,13 +213,13 @@ func choices(encoded string) ([]any, error) {
 				tape = append(tape, []string{"bytes", base64.StdEncoding.EncodeToString(b[:n])})
 			case 4:
 				if n > len(b)/4 {
-					return nil, errInvalidArg
+					return nil, nil, errInvalidArg
 				}
 				var text bytes.Buffer
 				for i := range n {
 					c := rune(binary.LittleEndian.Uint32(b[4*i:]))
 					if !utf8.ValidRune(c) {
-						return nil, errInvalidArg
+						return nil, nil, errInvalidArg
 					}
 					text.WriteRune(c)
 				}
@@ -211,8 +228,8 @@ func choices(encoded string) ([]any, error) {
 			}
 			b = b[n:]
 		default:
-			return nil, errInvalidArg
+			return nil, nil, errInvalidArg
 		}
 	}
-	return tape, nil
+	return tape, b, nil
 }

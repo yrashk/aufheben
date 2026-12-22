@@ -1462,3 +1462,20 @@ separate a worker mapping error from engine mutation behavior.
 See [the regression notes](FINDINGS.md) and [commands](properties/README.md).
 Worker paths include multiple APIs and shared engines. Passing these
 campaigns does not imply full API or trace conformance.
+
+## Scalar replay decoding
+
+All 23 paths in the preceding replay check passed both
+[scalar tape campaigns](properties/README.md#scalar-tape-compatibility)
+on the 0.53.8 target. Each row includes the same fixed zero probe.
+
+| Seed | Generated programs | Reproducing requests per path | Rejected requests per path | Differences |
+|---|---:|---:|---:|---:|
+| 328826904109 | 32 | 962 | 560 | 0 |
+| 774839871267490 | 64 | 1,706 | 1,080 | 0 |
+
+The earlier 288 generation histories, 209 positive replays and 209 changed
+predicates per path also passed after the decoder changes. F95 covers
+nested integer records through the reference depth limit. Clone generation,
+callback execution, arbitrary child types and clone shrinking remain open.
+F96 covers the worker's ability to recover after rejecting invalid input.

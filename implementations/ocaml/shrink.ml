@@ -394,7 +394,7 @@ let list root minimum maximum q grouped hi initial evaluate =
     in read [] ts
   in
   let slots xs = List.map (function Flag true -> Z.one | Flag false -> Z.zero
-    | Number x -> x) (tape xs) in
+    | Number x -> x | Clone _ -> invalid_arg "unexpected clone in list") (tape xs) in
   let chunks () =
     let ts = slots !best in
     let n = List.length ts in

@@ -819,3 +819,32 @@ python recheck.py reports/lean-scalars.json --family bounded-integral \
 
 The test suite includes a deliberately faulty worker that repeats the correct
 failure regardless of the predicate. Only the changed request exposes it.
+
+### Scalar tape compatibility
+
+With the pinned oracle environment, run these from `properties/`.
+
+```bash
+python scalar_replay.py --seed 328826904109 --cases 32 \
+  --worker 'racket ../implementations/racket/worker.rkt' \
+  --worker 'python -S ../implementations/python/worker.py'
+python scalar_replay.py --seed 774839871267490 --cases 64 \
+  --worker ../implementations/lean/.lake/build/bin/checker
+```
+
+Repeat `--worker` for each built adapter. Each seed generates new integer
+and affine programs with Hegel and includes one fixed zero probe. For every
+failure the oracle independently replays raw and compressed variants.
+The harness distinguishes InvalidArgument (malformed tape) from
+DidNotReproduce (incompatible draw) on the reference path. On worker paths
+it requires an error for either, without comparing diagnostic text.
+For matches it checks the final callback and canonical bytes of the consumed
+choices against the original run. Replay observations in the original
+Python binding do not provide these nodes.
+
+Variants cover the ten legacy integer tags where representable, signed
+extension and zero-length magnitudes, undeclared bytes, declared unused
+Boolean and clone suffixes, excessive nesting, wrong types, out-of-range
+values, unknown tags and truncation. Integer widths determine which variants
+apply. A zero-valued draw triggers the depth and empty-magnitude probes.
+The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.

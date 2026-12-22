@@ -11,25 +11,34 @@ use std::io::{Cursor, Read};
 pub(crate) enum Value {
     Flag(bool),
     Number(IBig),
+    Clone(Vec<Value>),
 }
 
 const LIMIT: usize = 16 << 20;
 
 pub(crate) fn encode(values: &[Value]) -> String {
-    let mut raw = (values.len() as u32).to_le_bytes().to_vec();
-    for value in values {
-        match value {
-            Value::Flag(b) => raw.extend([1, u8::from(*b)]),
-            Value::Number(n) => {
-                let bytes = n.to_le_bytes();
-                // Dashu returns no bytes for zero. Hegel writes one zero byte.
-                let bytes: &[u8] = if bytes.is_empty() { &[0] } else { &bytes };
-                raw.extend([0, 10]);
-                raw.extend((bytes.len() as u32).to_le_bytes());
-                raw.extend_from_slice(bytes);
+    fn records(values: &[Value], raw: &mut Vec<u8>) {
+        raw.extend((values.len() as u32).to_le_bytes());
+        for value in values {
+            match value {
+                Value::Clone(children) => {
+                    raw.push(5);
+                    records(children, raw);
+                }
+                Value::Flag(b) => raw.extend([1, u8::from(*b)]),
+                Value::Number(n) => {
+                    let bytes = n.to_le_bytes();
+                    // Dashu returns no bytes for zero. Hegel writes one zero byte.
+                    let bytes: &[u8] = if bytes.is_empty() { &[0] } else { &bytes };
+                    raw.extend([0, 10]);
+                    raw.extend((bytes.len() as u32).to_le_bytes());
+                    raw.extend_from_slice(bytes);
+                }
             }
         }
     }
+    let mut raw = Vec::new();
+    records(values, &mut raw);
     let packed = compress_to_vec_zlib(&raw, 6);
     let (flag, body) = if packed.len() < raw.len() {
         (1, packed)
@@ -73,31 +82,41 @@ pub(crate) fn decode(blob: &str) -> Option<Vec<Value>> {
         src.read_exact(&mut buf).ok()?;
         Some(buf)
     }
-    let count = u32::from_le_bytes(read(&mut src)?);
-    let mut tape = Vec::new();
-    for _ in 0..count {
-        tape.push(match read(&mut src)? {
-            [1, b] => Value::Flag(b != 0),
-            [0, sub @ 0..=10] => {
-                let n = if sub == 10 {
-                    u32::from_le_bytes(read(&mut src)?) as usize
-                } else {
-                    1 << (sub % 5)
-                };
-                let start = src.position() as usize;
-                let end = start.checked_add(n)?;
-                let bytes = raw.get(start..end)?;
-                src.set_position(end as u64);
-                Value::Number(if (5..10).contains(&sub) {
-                    IBig::from(UBig::from_le_bytes(bytes))
-                } else {
-                    IBig::from_le_bytes(bytes)
-                })
-            }
-            _ => return None,
-        });
+    fn records(src: &mut Cursor<&[u8]>, depth: usize) -> Option<Vec<Value>> {
+        if depth > 100 {
+            return None;
+        }
+        let count = u32::from_le_bytes(read(src)?);
+        let mut tape = Vec::new();
+        for _ in 0..count {
+            tape.push(match read(src)? {
+                [5, _] => {
+                    src.set_position(src.position() - 1);
+                    Value::Clone(records(src, depth + 1)?)
+                }
+                [1, b] => Value::Flag(b != 0),
+                [0, sub @ 0..=10] => {
+                    let n = if sub == 10 {
+                        u32::from_le_bytes(read(src)?) as usize
+                    } else {
+                        1 << (sub % 5)
+                    };
+                    let start = src.position() as usize;
+                    let end = start.checked_add(n)?;
+                    let bytes = src.get_ref().get(start..end)?;
+                    src.set_position(end as u64);
+                    Value::Number(if (5..10).contains(&sub) {
+                        IBig::from(UBig::from_le_bytes(bytes))
+                    } else {
+                        IBig::from_le_bytes(bytes)
+                    })
+                }
+                _ => return None,
+            });
+        }
+        Some(tape)
     }
-    Some(tape)
+    records(&mut src, 0)
 }
 
 #[cfg(test)]

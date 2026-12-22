@@ -25,6 +25,7 @@ module internal Blob =
         w.Write(values.Length)
         for v in values do
             match v with
+            | Clone _ -> invalidArg "values" "Cannot generate clone choices"
             | Bit b -> w.Write(1uy); w.Write(b)
             | FloatBits bits -> w.Write(2uy); w.Write(bits)
             | Bytes xs ->
@@ -90,33 +91,38 @@ module internal Blob =
             use stream = new MemoryStream(data)
             use r = new BinaryReader(stream)
             if r.ReadByte() <> 0uy then invalid()
-            let count = r.ReadInt32()
-            if count<0 || count>data.Length/2 then invalid()
-            let values = Array.init count (fun _ ->
-                match r.ReadByte(),r.ReadByte() with
-                | 2uy,_ ->
-                    stream.Position <- stream.Position-1L
-                    FloatBits (r.ReadUInt64())
-                | 1uy,b -> Bit (b<>0uy)
-                | (3uy | 4uy) as tag,_ ->
-                    stream.Position <- stream.Position-1L
-                    let n = r.ReadInt32()
-                    let width = if tag=3uy then 1L else 4L
-                    if n<0 || width*int64 n>stream.Length-stream.Position then invalid()
-                    if tag=3uy then Bytes (r.ReadBytes n)
-                    else
-                        let sb = System.Text.StringBuilder()
-                        for _ in 1..n do
-                            let cp = r.ReadInt32()
-                            if not (System.Text.Rune.IsValid cp) then invalid()
-                            sb.Append(Char.ConvertFromUtf32 cp) |> ignore
-                        Text (sb.ToString())
-                | 0uy,sub when sub <= 10uy ->
-                    let n = if sub = 10uy then r.ReadInt32() else 1 <<< (int sub % 5)
-                    if n < 0 || int64 n > stream.Length-stream.Position then invalid()
-                    Number (BigInteger(ReadOnlySpan<byte>(r.ReadBytes n), sub >= 5uy && sub < 10uy, false))
-                | _ -> invalid())
-            values
+            let rec records depth =
+                if depth > 100 then invalid()
+                let count = r.ReadInt32()
+                if count<0 || count>data.Length/2 then invalid()
+                Array.init count (fun _ ->
+                    match r.ReadByte(),r.ReadByte() with
+                    | 5uy,_ ->
+                        stream.Position <- stream.Position-1L
+                        Clone (records (depth+1))
+                    | 2uy,_ ->
+                        stream.Position <- stream.Position-1L
+                        FloatBits (r.ReadUInt64())
+                    | 1uy,b -> Bit (b<>0uy)
+                    | (3uy | 4uy) as tag,_ ->
+                        stream.Position <- stream.Position-1L
+                        let n = r.ReadInt32()
+                        let width = if tag=3uy then 1L else 4L
+                        if n<0 || width*int64 n>stream.Length-stream.Position then invalid()
+                        if tag=3uy then Bytes (r.ReadBytes n)
+                        else
+                            let sb = System.Text.StringBuilder()
+                            for _ in 1..n do
+                                let cp = r.ReadInt32()
+                                if not (System.Text.Rune.IsValid cp) then invalid()
+                                sb.Append(Char.ConvertFromUtf32 cp) |> ignore
+                            Text (sb.ToString())
+                    | 0uy,sub when sub <= 10uy ->
+                        let n = if sub = 10uy then r.ReadInt32() else 1 <<< (int sub % 5)
+                        if n < 0 || int64 n > stream.Length-stream.Position then invalid()
+                        Number (BigInteger(ReadOnlySpan<byte>(r.ReadBytes n), sub >= 5uy && sub < 10uy, false))
+                    | _ -> invalid())
+            records 0
         with
         | :? FormatException | :? InvalidDataException | :? EndOfStreamException -> invalid()
 

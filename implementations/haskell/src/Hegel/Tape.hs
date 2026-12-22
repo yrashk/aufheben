@@ -11,7 +11,7 @@ import Data.ByteString.Base64 qualified as Base64
 import Data.ByteString.Lazy qualified as L
 import Hegel.Stream (width)
 
-data Value = Number !Integer | Flag !Bool deriving (Eq,Show)
+data Value = Number !Integer | Flag !Bool | Clone [Value] deriving (Eq,Show)
 
 encode :: [Value] -> B.ByteString
 encode values = Base64.encode $ L.toStrict $
@@ -19,6 +19,7 @@ encode values = Base64.encode $ L.toStrict $
   where
     raw = runPut (putWord32le (fromIntegral (length values)) >> mapM_ item values)
     packed = Z.compress raw
+    item (Clone xs) = putWord8 5 >> putWord32le (fromIntegral (length xs)) >> mapM_ item xs
     item (Flag b) = putWord8 1 >> putWord8 (if b then 1 else 0)
     item (Number x) = do
       let n = width x `div` 8 + 1
@@ -35,14 +36,17 @@ decode input = case Base64.decode input >>= maybe (Left "empty") Right . B.uncon
     parse stream = do
       raw <- evaluate (L.toStrict (L.take (fromIntegral limit+1) stream))
       if B.length raw > limit then pure Nothing else
-        case runGetOrFail tape (L.fromStrict raw) of
+        case runGetOrFail (tape 0) (L.fromStrict raw) of
           Left _ -> pure Nothing
           Right (_,_,xs) -> pure (Just xs)
-    tape = do
+    tape :: Int -> Get [Value]
+    tape depth = do
+      when (depth > 100) (fail "clone depth")
       count <- fromIntegral <$> getWord32le
       when (count > limit `div` 2) (fail "oversized tape")
-      replicateM count item
-    item = getWord8 >>= \case
+      replicateM count (item depth)
+    item depth = getWord8 >>= \case
+      5 -> Clone <$> tape (depth+1)
       1 -> Flag . (/=0) <$> getWord8
       0 -> do
         tag <- getWord8

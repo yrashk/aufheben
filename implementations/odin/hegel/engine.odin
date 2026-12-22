@@ -18,7 +18,9 @@ engine_version :: proc() -> string {return "aufheben-odin-0.1"}
 next_value :: proc(tc: ^Test_Case) -> Value {
     s := tc._case
     if len(s.nodes)>=len(s.tape) {abort(tc,.Overrun)}
-    return s.tape[len(s.nodes)]
+    v := s.tape[len(s.nodes)]
+    if len(v.clone_record)>0 {abort(tc,.Overrun)}
+    return v
 }
 
 integer_choice :: proc(tc: ^Test_Case,lo,hi: i128,unsigned := false) -> i128 {

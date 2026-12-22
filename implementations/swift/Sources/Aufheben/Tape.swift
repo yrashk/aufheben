@@ -4,6 +4,7 @@ import CZlib
 public enum Value: Hashable, Sendable {
     case integer(Int128)
     case boolean(Bool)
+    case clone([Value])
 }
 
 enum Tape {
@@ -14,17 +15,21 @@ enum Tape {
         func put(_ x: Int) {
             for i in 0..<4 { raw.append(UInt8(truncatingIfNeeded: x >> (8*i))) }
         }
-        put(values.count)
-        for v in values {
-            switch v {
-            case .boolean(let b): raw += [1,b ? 1 : 0]
-            case .integer(let n):
-                raw += [0,10]
-                let size = (128 - (n < 0 ? ~n : n).leadingZeroBitCount)/8 + 1
-                put(size)
-                for i in 0..<size { raw.append(UInt8(truncatingIfNeeded: n >> (8*i))) }
+        func records(_ values: [Value]) {
+            put(values.count)
+            for v in values {
+                switch v {
+                case .clone(let children): raw.append(5); records(children)
+                case .boolean(let b): raw += [1,b ? 1 : 0]
+                case .integer(let n):
+                    raw += [0,10]
+                    let size = (128 - (n < 0 ? ~n : n).leadingZeroBitCount)/8 + 1
+                    put(size)
+                    for i in 0..<size { raw.append(UInt8(truncatingIfNeeded: n >> (8*i))) }
+                }
             }
         }
+        records(values)
         var count = UInt(raw.count)
         var packed = [UInt8](repeating: 0,count: raw.count)
         if compress(&packed,&count,raw,UInt(raw.count)) == Z_OK && count < raw.count {
@@ -62,24 +67,30 @@ enum Tape {
             for i in 0..<4 { n |= Int(try byte()) << (8*i) }
             return n
         }
-        let count = try length()
-        guard raw.count <= limit, count <= min(1<<20,(raw.count-4)/2) else {
-            throw EngineError.invalidTape
+        func records(_ depth: Int) throws -> [Value] {
+            guard depth <= 100 else { throw EngineError.invalidTape }
+            let count = try length()
+            guard raw.count <= limit, count <= min(1<<20,(raw.count-pos)/2) else {
+                throw EngineError.invalidTape
+            }
+            var values = [Value]()
+            for _ in 0..<count {
+                let kind = try byte()
+                if kind == 5 { values.append(.clone(try records(depth+1))); continue }
+                let tag = try byte()
+                if kind == 1 { values.append(.boolean(tag != 0)); continue }
+                guard kind == 0, tag <= 10 else { throw EngineError.invalidTape }
+                let size = tag == 10 ? try length() : 1 << (tag%5)
+                guard size <= 16, pos+size <= raw.count else { throw EngineError.invalidTape }
+                let negative = (tag < 5 || tag == 10) && size > 0 && raw[pos+size-1] >= 128
+                var n: Int128 = negative ? -1 : 0
+                for b in raw[pos..<pos+size].reversed() { n = n << 8 | Int128(b) }
+                guard negative || n >= 0 else { throw EngineError.invalidTape }
+                pos += size
+                values.append(.integer(n))
+            }
+            return values
         }
-        var values = [Value]()
-        for _ in 0..<count {
-            let kind = try byte(), tag = try byte()
-            if kind == 1 { values.append(.boolean(tag != 0)); continue }
-            guard kind == 0, tag <= 10 else { throw EngineError.invalidTape }
-            let size = tag == 10 ? try length() : 1 << (tag%5)
-            guard size <= 16, pos+size <= raw.count else { throw EngineError.invalidTape }
-            let negative = (tag < 5 || tag == 10) && size > 0 && raw[pos+size-1] >= 128
-            var n: Int128 = negative ? -1 : 0
-            for b in raw[pos..<pos+size].reversed() { n = n << 8 | Int128(b) }
-            guard negative || n >= 0 else { throw EngineError.invalidTape }
-            pos += size
-            values.append(.integer(n))
-        }
-        return values
+        return try records(0)
     }
 }

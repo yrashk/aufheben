@@ -110,6 +110,10 @@ final class Tape {
     }
 
     void finish() {
+        finish(0);
+    }
+
+    private void finish(int depth) {
         // Decoding is lazy. Validate the unused suffix without imposing
         // generator constraints on choices the callback never requested.
         while (count>0 && data.hasRemaining()) {
@@ -119,6 +123,15 @@ final class Tape {
                 case 2 -> floating();
                 case 3 -> bytes(0, Integer.MAX_VALUE);
                 case 4 -> text(0, Integer.MAX_VALUE, null);
+                case 5 -> {
+                    if (depth >= 100 || data.remaining() < 5)
+                        throw new DidNotReproduceException("Invalid clone");
+                    data.get();
+                    int remaining = count - 1;
+                    count = data.getInt();
+                    finish(depth + 1);
+                    count = remaining;
+                }
                 default -> throw new DidNotReproduceException("Unknown choice type");
             }
         }

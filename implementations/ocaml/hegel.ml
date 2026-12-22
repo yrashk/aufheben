@@ -181,7 +181,7 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
             Hashtbl.replace seen vs ();
             if prefix = None && valid >= 9 then (
               let indices = List.mapi (fun i -> function
-                | Tape.Number _ -> Some i | Tape.Flag _ -> None) vs
+                | Tape.Number _ -> Some i | Tape.Flag _ | Tape.Clone _ -> None) vs
                 |> List.filter_map Fun.id
               in
               if List.length indices > 1 then pending := Some (vs,Array.of_list indices,5)));

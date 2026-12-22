@@ -58,13 +58,26 @@ module Hegel
         end
       end
       raise ArgumentError unless raw.bytesize >= 5 && raw.getbyte(0).zero?
-      pos = 5
+      records(raw, 1, 0).first
+    rescue ArgumentError, RangeError, Zlib::Error
+      raise Error, "reproduction run failed: blob could not be decoded"
+    end
+
+    CloneRecord = Struct.new(:children)
+
+    def records(raw, pos, depth)
+      raise ArgumentError if depth > 100 || pos+4 > raw.bytesize
+      count = raw.unpack1("V", offset: pos)
+      pos += 4
       values = []
-      raw.unpack1("@1V").times do
+      count.times do
         tag, sub = raw.getbyte(pos), raw.getbyte(pos + 1)
         pos += 2
         if tag == 1 && sub
           values << !sub.zero?
+        elsif tag == 5
+          children, pos = records(raw, pos-1, depth+1)
+          values << CloneRecord.new(children)
         elsif tag == 2
           raise ArgumentError if pos+7 > raw.bytesize
           values << raw.unpack1("E", offset: pos-1)
@@ -99,7 +112,7 @@ module Hegel
           raise ArgumentError
         end
       end
-      values
+      [values, pos]
     rescue ArgumentError, RangeError, Zlib::Error
       raise Error, "reproduction run failed: blob could not be decoded"
     end

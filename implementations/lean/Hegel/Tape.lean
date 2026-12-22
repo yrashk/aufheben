@@ -5,6 +5,7 @@ namespace Hegel.Internal
 inductive Value where
   | integer (x : Int)
   | boolean (x : Bool)
+  | clone (encoded : Array UInt8)
   deriving BEq, Hashable, Repr, Inhabited
 
 inductive Node where
@@ -68,6 +69,7 @@ def encode (values : Tape) : String := Id.run do
   let mut raw := put32 .empty values.size
   for v in values do
     match v with
+    | .clone bytes => raw := raw.push 5 ++ ByteArray.mk bytes
     | .boolean b => raw := (raw.push 1).push (if b then 1 else 0)
     | .integer x =>
       let size := width (if x < 0 then (-x-1).toNat else x.toNat) / 8 + 1
@@ -96,32 +98,43 @@ private def unpack (data : ByteArray) : Option ByteArray := do
     if raw.size > 0 then return raw
   none
 
+private def records (raw : ByteArray) (start : Nat) : Nat → Option (Tape × Nat)
+  | 0 => none
+  | fuel+1 => do
+    guard (start+4 <= raw.size)
+    let count := number raw start 4
+    guard (count <= 2^20 && start+4+count*2 <= raw.size)
+    let mut i := start+4
+    let mut values := #[]
+    for _ in [:count] do
+      guard (i+2 <= raw.size)
+      let kind := raw[i]!
+      let tag := raw[i+1]!.toNat
+      i := i+2
+      if kind == 5 then
+        let (_, stop) ← records raw (i-1) fuel
+        values := values.push (.clone (raw.extract (i-1) stop).data)
+        i := stop
+        continue
+      if kind == 1 then
+        values := values.push (Value.boolean (tag != 0))
+        continue
+      guard (kind == 0 && tag <= 10)
+      let mut len := 2^(tag%5)
+      if tag == 10 then
+        guard (i+4 <= raw.size)
+        len := number raw i 4
+        i := i+4
+      guard (len <= 65536 && i+len <= raw.size)
+      let x := Int.ofNat (number raw i len)
+      let neg := (tag < 5 || tag == 10) && len > 0 && raw[i+len-1]! >= 128
+      values := values.push (.integer (if neg then x - 256^len else x))
+      i := i+len
+    return (values,i)
+
 def decode (blob : String) : Option Tape := do
   let raw ← unpack (← unbase64 blob)
   guard (raw.size >= 4 && raw.size <= 2^24)
-  let count := number raw 0 4
-  guard (count <= 2^20 && 4+count*2 <= raw.size)
-  let mut i := 4
-  let mut values := #[]
-  for _ in [:count] do
-    guard (i+2 <= raw.size)
-    let kind := raw[i]!
-    let tag := raw[i+1]!.toNat
-    i := i+2
-    if kind == 1 then
-      values := values.push (Value.boolean (tag != 0))
-      continue
-    guard (kind == 0 && tag <= 10)
-    let mut len := 2^(tag%5)
-    if tag == 10 then
-      guard (i+4 <= raw.size)
-      len := number raw i 4
-      i := i+4
-    guard (len <= 65536 && i+len <= raw.size)
-    let x := Int.ofNat (number raw i len)
-    let neg := (tag < 5 || tag == 10) && len > 0 && raw[i+len-1]! >= 128
-    values := values.push (.integer (if neg then x - 256^len else x))
-    i := i+len
-  return values
+  return (← records raw 0 101).1
 
 end Hegel.Internal

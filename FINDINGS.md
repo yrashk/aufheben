@@ -1924,6 +1924,56 @@ changed-predicate controls per worker. All 23 paths matched. The
 changes the failure interval to exclude the recorded output. It accepts
 a rejection or a passing event, so it cannot classify the rejection reason.
 
+## F95 A valid unused clone record prevented scalar replay
+
+Send the following line to a worker. The blob declares an integer zero
+and an empty clone (a nested list of choices, tag 5).
+
+```json
+{"op":"replay","program":{"kind":"integer","lo":0,"hi":0,"fail_at":0},"blob":"AAIAAAAACgEAAAAABQAAAAA="}
+```
+
+Python with Rust 0.53.8 draws zero and fails. The worker should return
+only the consumed integer, encoded as `AAEAAAAACgEAAAAA`. All 23 native
+paths initially rejected a suffix containing a clone of the same integer
+(`AAIAAAAACgEAAAAABQEAAAAACgEAAAAA`) in both raw and compressed form.
+The example above reduces the clone to zero children.
+
+The [Rust decoder](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/database.rs#L394-L478)
+validates every declared child recursively before the property runs.
+F61 permits the callback to consume a shorter prefix. Both rules apply.
+The [new probes](properties/scalar_replay.py) show that depth 100 is valid,
+101 and truncated children are decoding errors, and a clone presented
+in place of the requested integer is a reproduction mismatch.
+
+All 23 worker paths now validate the nested integer suffixes and return
+the consumed prefix. The checks cover decoding and scalar replay. They
+leave generating clones, executing cloned callbacks, shrinking across
+clones and nested choices outside each port's type support open.
+
+## F96 Erlang crashed while reporting a malformed integer
+
+Send these two lines to the same native Erlang worker.
+
+```json
+{"op":"replay","program":{"kind":"integer","lo":0,"hi":0,"fail_at":0},"blob":"AAEAAAAACgIAAAD8"}
+{"op":"replay","program":{"kind":"integer","lo":0,"hi":0,"fail_at":0},"blob":"AAEAAAAACgEAAAAA"}
+```
+
+The first tape promises two integer bytes but supplies only `fc`.
+Rust 0.53.8 raises InvalidArgument. Python and Racket workers return
+an error and continue. The Erlang worker on OTP 28.5.0.9 exited with
+`invalid_byte,252` before the second request. The first witness had an
+affine program and a truncated nested record. A single truncated integer
+was enough to reproduce it.
+
+The decoder rejected the malformed input. Formatting the unmatched
+binary as a Latin-1 byte string passed invalid UTF-8 to the JSON writer.
+The [worker](implementations/erlang/test/aufheben_check.erl) now encodes
+the formatted diagnostic as Unicode. It returns an error, then correctly
+replays zero. The [regression](properties/test_scalar_replay.py) pins the
+truncated input and the campaign sends further requests on the same stream.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

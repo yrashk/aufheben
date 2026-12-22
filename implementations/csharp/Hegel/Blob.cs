@@ -95,19 +95,32 @@ internal static class Blob
         }
         using var r = new BinaryReader(new MemoryStream(bytes));
         if (r.ReadByte() != 0) throw new DidNotReproduceException("Expected raw deterministic tape");
+        return Records(r, bytes.Length, 0);
+    }
+
+    private sealed record CloneRecord(object[] Children);
+
+    private static object[] Records(BinaryReader r, int length, int depth)
+    {
+        if (depth > 100) throw new DidNotReproduceException("Invalid clone depth");
         int count = r.ReadInt32();
         if (count < 0) throw new DidNotReproduceException("Invalid count");
         List<object> values = [];
         for (int i = 0; i < count; i++)
         {
             int tag = r.ReadByte(), sub = r.ReadByte();
-            if (tag == 1) values.Add(sub != 0);
+            if (tag == 5)
+            {
+                r.BaseStream.Position--;
+                values.Add(new CloneRecord(Records(r, length, depth+1)));
+            }
+            else if (tag == 1) values.Add(sub != 0);
             else if (tag == 2) { r.BaseStream.Position--; values.Add(r.ReadDouble()); }
             else if (tag is 3 or 4)
             {
                 r.BaseStream.Position--;
                 int n = r.ReadInt32();
-                if (n < 0 || (tag == 3 ? n : 4L*n) > bytes.Length - r.BaseStream.Position)
+                if (n < 0 || (tag == 3 ? n : 4L*n) > length - r.BaseStream.Position)
                     throw new DidNotReproduceException("Invalid string length");
                 if (tag == 3) values.Add(r.ReadBytes(n));
                 else
@@ -125,7 +138,7 @@ internal static class Blob
             else if (tag == 0 && sub <= 10)
             {
                 int size = sub == 10 ? r.ReadInt32() : 1 << (sub % 5);
-                if (size < 0 || size > bytes.Length - r.BaseStream.Position)
+                if (size < 0 || size > length - r.BaseStream.Position)
                     throw new DidNotReproduceException("Invalid integer length");
                 values.Add(new I(r.ReadBytes(size), isUnsigned: sub >= 5 && sub < 10));
             }

@@ -24,7 +24,7 @@ decode(Input) when byte_size(Input) =< 2*?LIMIT ->
                 ok = zlib:inflateEnd(Z), Out
             after zlib:close(Z) end
     end,
-    parse(Rest,Count,[]).
+    {Values,_} = parse(Rest,Count,[],0), Values.
 inflate(Z,Data,Left,Acc) ->
     {Status,Out} = zlib:safeInflate(Z,Data),
     Remaining = Left-iolist_size(Out),
@@ -33,14 +33,17 @@ inflate(Z,Data,Left,Acc) ->
         finished -> iolist_to_binary(lists:reverse([Out|Acc]));
         continue -> inflate(Z,<<>>,Remaining,[Out|Acc])
     end.
-parse(_,0,Acc) -> lists:reverse(Acc);
-parse(<<1,B,Rest/binary>>,N,Acc) -> parse(Rest,N-1,[B /= 0|Acc]);
-parse(<<0,10,Size:32/little,Rest/binary>>,N,Acc) -> signed(Rest,Size,N,Acc);
-parse(<<0,T,Rest/binary>>,N,Acc) when T < 5 -> signed(Rest,1 bsl T,N,Acc);
-parse(<<0,T,Data/binary>>,N,Acc) when T < 10 ->
+parse(Data,0,Acc,_) -> {lists:reverse(Acc),Data};
+parse(<<5,Count:32/little,Data/binary>>,N,Acc,D) when D<100 ->
+    {Children,Rest} = parse(Data,Count,[],D+1),
+    parse(Rest,N-1,[{clone,Children}|Acc],D);
+parse(<<1,B,Rest/binary>>,N,Acc,D) -> parse(Rest,N-1,[B /= 0|Acc],D);
+parse(<<0,10,Size:32/little,Rest/binary>>,N,Acc,D) -> signed(Rest,Size,N,Acc,D);
+parse(<<0,T,Rest/binary>>,N,Acc,D) when T < 5 -> signed(Rest,1 bsl T,N,Acc,D);
+parse(<<0,T,Data/binary>>,N,Acc,D) when T < 10 ->
     Size = 1 bsl (T-5),
     <<X:Size/little-unit:8,Rest/binary>> = Data,
-    parse(Rest,N-1,[X|Acc]).
-signed(Data,Size,N,Acc) ->
+    parse(Rest,N-1,[X|Acc],D).
+signed(Data,Size,N,Acc,D) ->
     <<X:Size/little-signed-unit:8,Rest/binary>> = Data,
-    parse(Rest,N-1,[X|Acc]).
+    parse(Rest,N-1,[X|Acc],D).

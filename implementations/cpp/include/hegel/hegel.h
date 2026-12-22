@@ -222,58 +222,66 @@ inline Tape decode(const std::string& blob) {
         for (int i = 0; i < 4; ++i) n |= uint64_t(raw[pos++]) << (8*i);
         return n;
     };
-    const auto count = length();
-    Tape values;
-    for (uint64_t i = 0; i < count; ++i) {
-        if (raw.size()-pos < 2) throw std::invalid_argument("truncated choice");
-        int type = raw[pos++], tag = raw[pos++];
-        if (type == 2) {
-            --pos;
-            if (raw.size()-pos < 8) throw std::invalid_argument("truncated float choice");
-            uint64_t bits = 0;
-            for (int i=0;i<8;++i) bits |= uint64_t(raw[pos++])<<(8*i);
-            values.emplace_back(FloatBits{bits});
-        } else if (type == 4) {
-            --pos;
-            auto n = length();
-            if (n > (raw.size()-pos)/4) throw std::invalid_argument("truncated string choice");
-            std::u32string text;
-            for (size_t i = 0; i < n; ++i) {
-                auto c = length();
-                if (!scalar(c)) throw std::invalid_argument("invalid text choice");
-                text += char32_t(c);
-            }
-            values.emplace_back(std::move(text));
-        } else if (type == 3) {
-            --pos; // The second byte belongs to the length.
-            auto n = length();
-            if (n > raw.size()-pos) throw std::invalid_argument("truncated binary choice");
-            values.emplace_back(Bytes(raw.begin()+pos,raw.begin()+pos+n));
-            pos += n;
-        } else if (type == 1) {
-            values.emplace_back(tag != 0);
-        } else if (type == 0 && tag <= 10) {
-            auto n = tag == 10 ? length() : 1u << (tag % 5);
-            if (n > raw.size()-pos) throw std::invalid_argument("invalid integer");
-            bool negative = n && (tag < 5 || tag == 10) && (raw[pos+n-1]&128);
-            auto end = pos+n;
-            while (n && raw[pos+n-1] == (negative ? 255 : 0)) --n;
-            if (n > 16 || (n == 16 && bool(raw[pos+15]&128) != negative)) {
-                Big x;
-                mpz_import(x.get_mpz_t(),n,-1,1,0,0,raw.data()+pos);
+    auto records = [&](auto&& self, unsigned depth) -> Tape {
+        if (depth > 100) throw std::invalid_argument("clone depth");
+        const auto count = length();
+        Tape values;
+        for (uint64_t i = 0; i < count; ++i) {
+            if (raw.size()-pos < 2) throw std::invalid_argument("truncated choice");
+            int type = raw[pos++], tag = raw[pos++];
+            if (type == 5) {
+                auto start = --pos;
+                self(self, depth+1);
+                values.emplace_back(CloneRecord{Bytes(raw.begin()+start, raw.begin()+pos)});
+            } else if (type == 2) {
+                --pos;
+                if (raw.size()-pos < 8) throw std::invalid_argument("truncated float choice");
+                uint64_t bits = 0;
+                for (int i=0;i<8;++i) bits |= uint64_t(raw[pos++])<<(8*i);
+                values.emplace_back(FloatBits{bits});
+            } else if (type == 4) {
+                --pos;
+                auto n = length();
+                if (n > (raw.size()-pos)/4) throw std::invalid_argument("truncated string choice");
+                std::u32string text;
+                for (size_t i = 0; i < n; ++i) {
+                    auto c = length();
+                    if (!scalar(c)) throw std::invalid_argument("invalid text choice");
+                    text += char32_t(c);
+                }
+                values.emplace_back(std::move(text));
+            } else if (type == 3) {
+                --pos; // The second byte belongs to the length.
+                auto n = length();
+                if (n > raw.size()-pos) throw std::invalid_argument("truncated binary choice");
+                values.emplace_back(Bytes(raw.begin()+pos,raw.begin()+pos+n));
+                pos += n;
+            } else if (type == 1) {
+                values.emplace_back(tag != 0);
+            } else if (type == 0 && tag <= 10) {
+                auto n = tag == 10 ? length() : 1u << (tag % 5);
+                if (n > raw.size()-pos) throw std::invalid_argument("invalid integer");
+                bool negative = n && (tag < 5 || tag == 10) && (raw[pos+n-1]&128);
+                auto end = pos+n;
+                while (n && raw[pos+n-1] == (negative ? 255 : 0)) --n;
+                if (n > 16 || (n == 16 && bool(raw[pos+15]&128) != negative)) {
+                    Big x;
+                    mpz_import(x.get_mpz_t(),n,-1,1,0,0,raw.data()+pos);
+                    pos = end;
+                    if (negative) x -= Big(1)<<(8*n);
+                    values.emplace_back(x);
+                    continue;
+                }
+                UWide x = 0;
+                for (size_t j = 0; j < n; ++j) x |= UWide(raw[pos++]) << (8*j);
                 pos = end;
-                if (negative) x -= Big(1)<<(8*n);
-                values.emplace_back(x);
-                continue;
-            }
-            UWide x = 0;
-            for (size_t j = 0; j < n; ++j) x |= UWide(raw[pos++]) << (8*j);
-            pos = end;
-            if (n < 16 && negative) x |= ~UWide(0) << (8*n);
-            values.emplace_back(std::bit_cast<Wide>(x));
-        } else throw std::invalid_argument("unsupported choice");
-    }
-    return values;
+                if (n < 16 && negative) x |= ~UWide(0) << (8*n);
+                values.emplace_back(std::bit_cast<Wide>(x));
+            } else throw std::invalid_argument("unsupported choice");
+        }
+        return values;
+    };
+    return records(records, 0);
 }
 } // namespace detail
 

@@ -84,9 +84,12 @@
     (unless (and (bytes? bs) (= (bytes-length bs) n)) (error 'blob "truncated"))
     bs)
   (define (count) (integer-bytes->integer (take 4) #f #f))
-  (define choices
+  (struct clone-record (children) #:transparent)
+  (define (records depth)
+    (when (> depth 100) (error 'blob "clone depth"))
     (for/list ([i (count)])
       (case (read-byte in)
+        [(5) (clone-record (records (add1 depth)))]
         [(1) (not (zero? (bytes-ref (take 1) 0)))]
         [(2)
          (define raw (take 8))
@@ -109,4 +112,4 @@
                    ([j (in-range (sub1 n) -1 -1)])
            (+ (* x 256) (bytes-ref bs j)))]
         [else (error 'blob "unsupported choice")])))
-  choices)
+  (records 0))

@@ -1,6 +1,6 @@
 import { shortDeflate } from "./short-deflate.js";
 import { deflateSync, inflateSync } from "node:zlib";
-export type Choice = bigint | boolean | string | Uint8Array | { bits: bigint };
+export type Choice = bigint | boolean | string | Uint8Array | { bits: bigint } | { clone: Choice[] };
 
 function count(n: number) {
   const bytes = Buffer.alloc(4);
@@ -26,6 +26,10 @@ export function encode(choices: Choice[], compress = true) {
       continue;
     }
     if (typeof x === "object") {
+      if ("clone" in x) {
+        parts.push(Buffer.of(5), Buffer.from(encode(x.clone, false), "base64").subarray(1));
+        continue;
+      }
       const data = Buffer.alloc(8);
       data.writeBigUInt64LE(x.bits);
       parts.push(Buffer.of(2), data);
@@ -62,47 +66,57 @@ export function decode(blob: string): Choice[] {
     const payload = envelope.subarray(1);
     data = Buffer.concat([Buffer.of(0), inflateSync(payload, { maxOutputLength: 64 << 20 })]);
   }
-  let pos = 5;
-  const out: Choice[] = [];
-  for (let i = 0; i < data.readUInt32LE(1); i++) {
-    const tag = data[pos++];
-    if (tag === 2) {
-      out.push({ bits: data.readBigUInt64LE(pos) });
-      pos += 8;
-      continue;
-    }
-    if (tag === 3 || tag === 4) {
-      const n = data.readUInt32LE(pos);
-      pos += 4;
-      const end = pos + n * (tag === 3 ? 1 : 4);
-      if (end > data.length) throw Error("truncated choice");
-      if (tag === 3) out.push(new Uint8Array(data.subarray(pos, end)));
-      else {
-        let s = "";
-        for (; pos < end; pos += 4) {
-          const cp = data.readUInt32LE(pos);
-          if (cp >= 0xd800 && cp <= 0xdfff) throw Error("invalid scalar");
-          s += String.fromCodePoint(cp);
-        }
-        out.push(s);
+  let pos = 1;
+  function records(depth: number): Choice[] {
+    if (depth > 100) throw Error("clone depth");
+    const count = data.readUInt32LE(pos);
+    pos += 4;
+    const out: Choice[] = [];
+    for (let i = 0; i < count; i++) {
+      const tag = data[pos++];
+      if (tag === 5) {
+        out.push({ clone: records(depth+1) });
+        continue;
       }
-      pos = end;
-      continue;
+      if (tag === 2) {
+        out.push({ bits: data.readBigUInt64LE(pos) });
+        pos += 8;
+        continue;
+      }
+      if (tag === 3 || tag === 4) {
+        const n = data.readUInt32LE(pos);
+        pos += 4;
+        const end = pos + n * (tag === 3 ? 1 : 4);
+        if (end > data.length) throw Error("truncated choice");
+        if (tag === 3) out.push(new Uint8Array(data.subarray(pos, end)));
+        else {
+          let s = "";
+          for (; pos < end; pos += 4) {
+            const cp = data.readUInt32LE(pos);
+            if (cp >= 0xd800 && cp <= 0xdfff) throw Error("invalid scalar");
+            s += String.fromCodePoint(cp);
+          }
+          out.push(s);
+        }
+        pos = end;
+        continue;
+      }
+      const sub = data[pos++];
+      if (tag === 1 && sub !== undefined) {
+        out.push(!!sub);
+        continue;
+      }
+      if (tag !== 0 || sub === undefined || sub > 10) throw Error("invalid choice");
+      const n = sub === 10 ? data.readUInt32LE(pos) : 1 << (sub % 5);
+      if (sub === 10) pos += 4;
+      if (n > data.length - pos) throw Error("truncated integer");
+      const negative = n > 0 && (sub < 5 || sub === 10) && data[pos + n - 1] >= 128;
+      let x = negative ? -1n : 0n;
+      for (let j = n - 1; j >= 0; j--) x = (x << 8n) | BigInt(data[pos + j]);
+      out.push(x);
+      pos += n;
     }
-    const sub = data[pos++];
-    if (tag === 1 && sub !== undefined) {
-      out.push(!!sub);
-      continue;
-    }
-    if (tag !== 0 || sub === undefined || sub > 10) throw Error("invalid choice");
-    const n = sub === 10 ? data.readUInt32LE(pos) : 1 << (sub % 5);
-    if (sub === 10) pos += 4;
-    if (n > data.length - pos) throw Error("truncated integer");
-    const negative = n > 0 && (sub < 5 || sub === 10) && data[pos + n - 1] >= 128;
-    let x = negative ? -1n : 0n;
-    for (let j = n - 1; j >= 0; j--) x = (x << 8n) | BigInt(data[pos + j]);
-    out.push(x);
-    pos += n;
+    return out;
   }
-  return out;
+  return records(0);
 }

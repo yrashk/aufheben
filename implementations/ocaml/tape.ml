@@ -1,4 +1,4 @@
-type value = Flag of bool | Number of Z.t
+type value = Flag of bool | Number of Z.t | Clone of value list
 
 let limit = 16 lsl 20
 let transform run input =
@@ -19,18 +19,21 @@ let transform run input =
 let encode values =
   let buf = Buffer.create 64 in
   let count n = Buffer.add_int32_le buf (Int32.of_int n) in
-  count (List.length values);
-  List.iter (function
-    | Flag b -> Buffer.add_uint8 buf 1; Buffer.add_uint8 buf (Bool.to_int b)
-    | Number x ->
-      Buffer.add_uint8 buf 0;
-      Buffer.add_uint8 buf 10;
-      let mag = if Z.sign x < 0 then Z.lognot x else x in
-      let n = Z.numbits mag / 8 + 1 in
-      count n;
-      for j = 0 to n-1 do
-        Buffer.add_uint8 buf (Z.to_int (Z.extract x (8*j) 8))
-      done) values;
+  let rec records values =
+    count (List.length values);
+    List.iter (function
+      | Clone xs -> Buffer.add_uint8 buf 5; records xs
+      | Flag b -> Buffer.add_uint8 buf 1; Buffer.add_uint8 buf (Bool.to_int b)
+      | Number x ->
+        Buffer.add_uint8 buf 0;
+        Buffer.add_uint8 buf 10;
+        let mag = if Z.sign x < 0 then Z.lognot x else x in
+        let n = Z.numbits mag / 8 + 1 in
+        count n;
+        for j = 0 to n-1 do
+          Buffer.add_uint8 buf (Z.to_int (Z.extract x (8*j) 8))
+        done) values in
+  records values;
   let raw = Buffer.contents buf in
   let packed = transform (Zlib.compress ~level:6 ~header:true) raw in
   Base64.encode_string (if String.length packed < String.length raw
@@ -51,17 +54,21 @@ let decode blob =
   in
   let byte () = String.get_uint8 raw (take 1) in
   let count () = Int32.to_int (String.get_int32_le raw (take 4)) in
-  let length = count () in
-  if length > (String.length raw - !pos) / 2 then invalid_arg "short tape";
-  List.init length (fun _ ->
-    let tag = byte () in
-    let sub = byte () in
-    match tag with
-    | 1 -> Flag (sub <> 0)
-    | 0 when sub <= 10 ->
-      let n = if sub = 10 then count () else 1 lsl (sub mod 5) in
-      let start = take n in
-      let x = Z.of_bits (String.sub raw start n) in
-      let negative = (sub < 5 || sub = 10) && n > 0 && Z.testbit x (8*n-1) in
-      Number (if negative then Z.sub x (Z.shift_left Z.one (8*n)) else x)
-    | _ -> invalid_arg "unsupported choice")
+  let rec records depth =
+    if depth > 100 then invalid_arg "clone depth";
+    let length = count () in
+    if length > (String.length raw - !pos) / 2 then invalid_arg "short tape";
+    List.init length (fun _ ->
+      let tag = byte () in
+      if tag = 5 then Clone (records (depth+1)) else
+      let sub = byte () in
+      match tag with
+      | 1 -> Flag (sub <> 0)
+      | 0 when sub <= 10 ->
+        let n = if sub = 10 then count () else 1 lsl (sub mod 5) in
+        let start = take n in
+        let x = Z.of_bits (String.sub raw start n) in
+        let negative = (sub < 5 || sub = 10) && n > 0 && Z.testbit x (8*n-1) in
+        Number (if negative then Z.sub x (Z.shift_left Z.one (8*n)) else x)
+      | _ -> invalid_arg "unsupported choice") in
+  records 0

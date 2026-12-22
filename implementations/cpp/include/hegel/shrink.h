@@ -155,7 +155,11 @@ struct FloatBits {
     uint64_t bits;
     auto operator<=>(const FloatBits&) const = default;
 };
-using Tape = std::vector<std::variant<bool,Wide,Bytes,std::u32string,FloatBits,Big>>;
+struct CloneRecord {
+    Bytes encoded;
+    auto operator<=>(const CloneRecord&) const = default;
+};
+using Tape = std::vector<std::variant<bool,Wide,Bytes,std::u32string,FloatBits,Big,CloneRecord>>;
 inline std::string base64(const Bytes& bytes) {
     constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     std::string encoded;
@@ -177,6 +181,11 @@ inline std::string blob(const Tape& tape) {
     std::vector<unsigned char> bytes{0};
     for (int i = 0; i < 4; ++i) bytes.push_back(static_cast<unsigned char>(tape.size() >> (8*i)));
     for (auto& value : tape) {
+        if (auto clone = std::get_if<CloneRecord>(&value)) {
+            bytes.push_back(5);
+            bytes.insert(bytes.end(),clone->encoded.begin(),clone->encoded.end());
+            continue;
+        }
         if (auto x = std::get_if<FloatBits>(&value)) {
             bytes.push_back(2);
             for (int i=0;i<8;++i) bytes.push_back(uint8_t(x->bits>>(8*i)));

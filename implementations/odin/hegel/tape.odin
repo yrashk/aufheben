@@ -14,6 +14,7 @@ Value :: struct {
     flag: bool,
     // Only true for the positive half of u128 beyond max(i128).
     high: bool,
+    clone_record: string, // Validated child tape, including its count.
 }
 
 put32 :: proc(dst: ^[dynamic]byte,n: int) {
@@ -29,7 +30,10 @@ encode :: proc(xs: []Value, allocator := context.allocator) -> string {
     append(&raw,0)
     put32(&raw,len(xs))
     for v in xs {
-        if v.flag {
+        if len(v.clone_record)>0 {
+            append(&raw,5)
+            append(&raw,..transmute([]byte)v.clone_record)
+        } else if v.flag {
             append(&raw,1,byte(v.x))
         } else {
             append(&raw,0,10)
@@ -71,31 +75,45 @@ decode :: proc(blob: string) -> ([]Value,bool) {
         }
     }
     if len(raw)<4 || len(raw)>LIMIT {return nil,false}
+    values,_,ok := records(raw,0)
+    return values,ok
+}
+
+records :: proc(input: []byte,depth: int) -> ([]Value,[]byte,bool) {
+    raw := input
+    if len(raw)<4 || depth>100 {return nil,nil,false}
     count := get32(raw)
-    if count > min((len(raw)-4)/2,1<<20) {return nil,false}
+    if count > min((len(raw)-4)/2,1<<20) {return nil,nil,false}
     values := make([]Value,count)
     raw = raw[4:]
     for &v in values {
-        if len(raw)<2 || raw[0]>1 {return nil,false}
+        if len(raw)>0 && raw[0]==5 {
+            _,rest,ok := records(raw[1:],depth+1)
+            if !ok {return nil,nil,false}
+            v.clone_record = string(raw[1:len(raw)-len(rest)])
+            raw = rest
+            continue
+        }
+        if len(raw)<2 || raw[0]>1 {return nil,nil,false}
         kind,tag := raw[0],raw[1]
         raw = raw[2:]
         if kind==1 {
             v = Value{x=tag==0 ? 0 : 1,flag=true}
             continue
         }
-        if tag>10 {return nil,false}
+        if tag>10 {return nil,nil,false}
         n := 1 << (tag%5)
         if tag==10 {
-            if len(raw)<4 {return nil,false}
+            if len(raw)<4 {return nil,nil,false}
             n = get32(raw)
             raw = raw[4:]
         }
-        if n>len(raw) || n>17 || (n==17 && raw[16]!=0) {return nil,false}
+        if n>len(raw) || n>17 || (n==17 && raw[16]!=0) {return nil,nil,false}
         neg := (tag<5 || tag==10) && n>0 && raw[n-1]>=128
         x := i128(-1) if neg else i128(0)
         #reverse for digit in raw[:n] {x = (x << 8) | i128(digit)}
         v = Value{x=x,high=x<0 && !neg}
         raw = raw[n:]
     }
-    return values,true
+    return values,raw,true
 }

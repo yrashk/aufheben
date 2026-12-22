@@ -95,6 +95,15 @@ function choices(encoded)
     data = base64decode(encoded)
     !isempty(data) && first(data) <= 1 || throw(ArgumentError("unknown envelope"))
     io = first(data) == 1 ? IOBuffer(unpack(data)) : seek(IOBuffer(data),1)
+    records(io, 0)
+end
+
+struct CloneRecord
+    children::Vector{Any}
+end
+
+function records(io, depth)
+    depth <= 100 || throw(ArgumentError("clone depth"))
     xs = Any[]
     for _ in 1:Int(ltoh(read(io,UInt32)))
         tag = read(io,UInt8)
@@ -113,6 +122,8 @@ function choices(encoded)
                 n = (n << 8) + bytes[i]
             end
             push!(xs,canonical(n))
+        elseif tag == 5
+            push!(xs,CloneRecord(records(io,depth+1)))
         elseif tag == 2
             push!(xs,tagged(frombits(ltoh(read(io,UInt64)))))
         elseif tag == 3

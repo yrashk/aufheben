@@ -35,23 +35,28 @@
               1 (with-open [z (InflaterInputStream. in)] (.readNBytes z (inc limit)))
               (throw (IllegalArgumentException. "unknown envelope")))
         buf (.order (ByteBuffer/wrap raw) ByteOrder/LITTLE_ENDIAN)
-        n (.getInt buf)
         u8 #(bit-and 255 (.get buf))]
-    (when-not (and (<= (alength raw) limit) (<= 0 n (quot (.remaining buf) 2)))
-      (throw (IllegalArgumentException. "bad choice count")))
-    (vec
-     (repeatedly n
-       (fn []
-         (let [tag (u8) sub (u8)]
-           (cond
-             (= tag 1) (not (zero? sub))
-             (and (= tag 0) (<= sub 10))
-             (let [size (if (= sub 10) (.getInt buf) (bit-shift-left 1 (mod sub 5)))]
-               (when-not (<= 0 size (.remaining buf))
-                 (throw (IllegalArgumentException. "bad integer length")))
-               (let [bs (byte-array size)]
-                 (.get buf bs)
-                 (cond (zero? size) 0N
-                       (<= 5 sub 9) (bigint (BigInteger. 1 (byte-array (reverse bs))))
-                       :else (bigint (BigInteger. (byte-array (reverse bs)))))))
-             :else (throw (IllegalArgumentException. "unsupported choice")))))))))
+    (when (> (alength raw) limit) (throw (IllegalArgumentException. "oversize tape")))
+    (letfn [(records [depth]
+              (when (> depth 100) (throw (IllegalArgumentException. "clone depth")))
+              (let [n (.getInt buf)]
+                (when-not (<= 0 n (quot (.remaining buf) 2))
+                  (throw (IllegalArgumentException. "bad choice count")))
+                (vec
+                 (repeatedly n
+                   (fn []
+                     (let [tag (u8) sub (when-not (= tag 5) (u8))]
+                       (cond
+                         (= tag 5) {:clone (records (inc depth))}
+                         (= tag 1) (not (zero? sub))
+                         (and (= tag 0) (<= sub 10))
+                         (let [size (if (= sub 10) (.getInt buf) (bit-shift-left 1 (mod sub 5)))]
+                           (when-not (<= 0 size (.remaining buf))
+                             (throw (IllegalArgumentException. "bad integer length")))
+                           (let [bs (byte-array size)]
+                             (.get buf bs)
+                             (cond (zero? size) 0N
+                                   (<= 5 sub 9) (bigint (BigInteger. 1 (byte-array (reverse bs))))
+                                   :else (bigint (BigInteger. (byte-array (reverse bs)))))))
+                         :else (throw (IllegalArgumentException. "unsupported choice")))))))))]
+      (records 0))))

@@ -64,7 +64,7 @@ main() ->
         eof -> ok;
         Line ->
             Answer = try json:encode(run(json:decode(list_to_binary(Line))))
-                     catch _:Reason -> json:encode(#{error => iolist_to_binary(io_lib:format("~0P",[Reason,12]))}) end,
+                     catch _:Reason -> json:encode(#{error => unicode:characters_to_binary(io_lib:format("~0tP",[Reason,12]))}) end,
             io:put_chars([Answer,"\n"]), main()
     end.
 

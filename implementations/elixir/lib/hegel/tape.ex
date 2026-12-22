@@ -40,7 +40,8 @@ defmodule Hegel.Tape do
       end
 
     <<n::little-32, data::binary>> = raw
-    parse(data, n, [])
+    {values, _} = parse(data, n, [], 0)
+    values
   end
 
   defp inflate(z, data, left, acc) do
@@ -54,18 +55,24 @@ defmodule Hegel.Tape do
     end
   end
 
-  defp parse(_, 0, acc), do: Enum.reverse(acc)
-  defp parse(<<1, b, rest::binary>>, n, acc), do: parse(rest, n - 1, [b != 0 | acc])
+  defp parse(data, 0, acc, _), do: {Enum.reverse(acc), data}
 
-  defp parse(<<0, 10, size::little-32, rest::binary>>, n, acc),
-    do: integer(rest, size, n, acc, true)
+  defp parse(<<5, count::little-32, data::binary>>, n, acc, depth) when depth < 100 do
+    {children, rest} = parse(data, count, [], depth + 1)
+    parse(rest, n - 1, [{:clone, children} | acc], depth)
+  end
 
-  defp parse(<<0, t, rest::binary>>, n, acc) when t < 10,
-    do: integer(rest, 1 <<< rem(t, 5), n, acc, t < 5)
+  defp parse(<<1, b, rest::binary>>, n, acc, depth), do: parse(rest, n - 1, [b != 0 | acc], depth)
 
-  defp integer(data, size, n, acc, signed) do
+  defp parse(<<0, 10, size::little-32, rest::binary>>, n, acc, depth),
+    do: integer(rest, size, n, acc, true, depth)
+
+  defp parse(<<0, t, rest::binary>>, n, acc, depth) when t < 10,
+    do: integer(rest, 1 <<< rem(t, 5), n, acc, t < 5, depth)
+
+  defp integer(data, size, n, acc, signed, depth) do
     <<x::little-integer-size(size)-unit(8), rest::binary>> = data
     y = if signed and size > 0 and x >= 1 <<< (8 * size - 1), do: x - (1 <<< (8 * size)), else: x
-    parse(rest, n - 1, [y | acc])
+    parse(rest, n - 1, [y | acc], depth)
   end
 end
