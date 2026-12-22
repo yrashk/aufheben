@@ -142,6 +142,23 @@ int main() {
         }, {.test_cases=2,.seed=42});
     });
 
+    expect<std::invalid_argument>([] { gs::one_of(std::vector<hegel::Generator<int>>{}); });
+    hegel::test([](hegel::TestCase& tc) {
+        auto option = gs::one_of({gs::just(-1),gs::just(1)});
+        auto pair = gs::tuples(option,gs::booleans());
+        auto xs = tc.draw(gs::vectors(pair,{2,6}));
+        assert(xs.size() >= 2 && xs.size() <= 6);
+        for (auto [sign,flag] : xs) {
+            assert(sign == -1 || sign == 1);
+            (void)flag;
+        }
+    }, {.test_cases=128,.seed=71});
+    // Repeated spans must retain both their opening and closing positions.
+    hegel::TestCase grouped(std::nullopt);
+    auto pair = gs::tuples(gs::booleans(),gs::integers<int>({-2,2}));
+    grouped.draw(gs::vectors(pair,{2,2}));
+    assert((grouped.span_groups().front() == hegel::detail::SpanGroup{{0,2},{2,4}}));
+
     // Exercise byte boundaries and independence of captured observations.
     expect<std::invalid_argument>([] { gs::binary({.min_size=10,.max_size=5}); });
     hegel::test([](hegel::TestCase& tc) {

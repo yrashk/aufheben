@@ -630,6 +630,22 @@ class OracleProperties(unittest.TestCase):
                 self.assertTrue(all(p["lo"] <= x <= p["hi"] for x in xs))
         self.assertTrue(interrupted)
 
+    def test_mixed_records(self):
+        def prop(tc):
+            p = program(tc, "mixed-records")
+            rows = tc.draw(oracle.ref.compile_generator(p))
+            self.assertTrue(p["minimum"] <= len(rows) <= p["maximum"])
+            bounds = p["element"]["parts"][0]["parts"][1]
+            for pair in rows:
+                self.assertEqual(len(pair), 2)
+                for value in pair:
+                    if isinstance(value, tuple):
+                        value, flag = value
+                        self.assertIs(type(flag), bool)
+                    self.assertIs(type(value), int)
+                    self.assertTrue(bounds["lo"] <= value <= bounds["hi"])
+        self.check(prop)
+
     def test_repeated_populations(self):
         def prop(tc):
             p = program(tc, "repeated-populations")

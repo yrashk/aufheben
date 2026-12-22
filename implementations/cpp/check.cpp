@@ -42,12 +42,26 @@ json encode(Wide x) {
     return int64_t(x);
 }
 
+bool composable(const json& p) {
+    auto& k = p.at("kind");
+    if (k=="sequence") return p.size()==4 && composable(p.at("element"));
+    if (k=="branch" || k=="tuple") {
+        auto& parts = p.at("parts");
+        return p.size()==2 && parts.is_array() && !parts.empty() &&
+               std::all_of(parts.begin(),parts.end(),composable);
+    }
+    return (k=="integer" && p.size()==3) || (k=="affine" && p.size()==5) ||
+           (k=="boolean" && p.size()==1) || (k=="sample" && p.size()==2) ||
+           (k=="constant" && p.size()==2);
+}
+
 bool supported(const json& p) {
     auto& k = p.at("kind");
     if (k == "list" && p.contains("fail_at"))
         return p.size() == 6 && p.at("lo") == 0 && p.at("minimum") == 0 && bound(p.at("fail_at")) > 0;
     if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
-    if (k == "sequence") return p.at("element").at("kind") == "boolean" || p.at("element").at("kind") == "sample";
+    if (k=="sequence" || k=="branch" || k=="tuple" || k=="sample" || k=="constant")
+        return composable(p);
     if (k == "permutation" || k == "dict" || k == "subsequence")
         return p.at("values").is_array() && p.size() == (k == "permutation" ? 2u : 4u);
     if (k == "filter") return (p.size()==4 || (p.size()==5 && p.contains("suppress_filter"))) &&
@@ -222,19 +236,57 @@ auto integer_vector(const json& p) {
     return gs::vectors(gs::integers<int64_t>({int64_t(lo),int64_t(hi)}),sizes(p));
 }
 
+// Labels describe the generator structure independently of its values.
+hegel::Labeled<json> compile(const json& p) {
+    auto k = p.at("kind").get<std::string>();
+    if (k=="sequence") {
+        auto child = compile(p.at("element"));
+        return {"sequence("+child.label+")",[g=gs::vectors(child,sizes(p))](auto& tc) {
+            return json(tc.draw(g));
+        }};
+    }
+    if (k=="branch" || k=="tuple") {
+        std::vector<hegel::Labeled<json>> parts;
+        std::string label = k;
+        for (auto& part : p.at("parts")) {
+            parts.push_back(compile(part));
+            label += "("+parts.back().label+")";
+        }
+        return {label,[k,parts=std::move(parts)](auto& tc) {
+            if (k=="branch") {
+                auto index = tc.draw(gs::integers<size_t>({0,parts.size()-1}));
+                return tc.draw(parts[index]);
+            }
+            auto result = json::array();
+            for (auto& part : parts) result.push_back(tc.draw(part));
+            return result;
+        }};
+    }
+    if (k=="constant") return {k,[value=p.at("value")](auto&){ return value; }};
+    if (k=="sample") {
+        auto g = gs::sampled_from(p.at("values").get<std::vector<json>>());
+        return {k,[g](auto& tc){ return tc.draw(g); }};
+    }
+    if (k=="boolean") return {k,[](auto& tc){ return json(tc.draw(gs::booleans())); }};
+    if (k=="integer") return {k,[p](auto& tc){ return encode(draw_integer(tc,p)); }};
+    if (k=="affine") return {k,[p](auto& tc){
+        return tc.span("integer",[&]{ return encode(draw_integer(tc,p)); });
+    }};
+    throw std::invalid_argument("unsupported child generator");
+}
+
 json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     using hegel::detail::Status;
     auto trace = json::array();
     struct Failure {};
     hegel::detail::Values raw;
     json output;
+    std::optional<hegel::Labeled<json>> composed;
+    if (composable(p)) composed = compile(p);
     auto body = [&](hegel::TestCase& tc) {
         auto& k = p.at("kind");
-        if (k == "sequence") {
-            auto& element = p.at("element");
-            if (element.at("kind") == "sample")
-                output = tc.draw(gs::vectors(gs::sampled_from(element.at("values").get<std::vector<json>>()),sizes(p)));
-            else output = tc.draw(gs::vectors(gs::booleans(),sizes(p)));
+        if (composed) {
+            output = tc.draw(*composed);
         } else if (k == "filter" || k == "flatmap") {
             auto ints = gs::integers<int64_t>({int64_t(bound(p.at("lo"))),int64_t(bound(p.at("hi")))});
             if (k == "filter") {
@@ -320,7 +372,8 @@ void replay_vector(const json& p, const json& result) {
 json run(const json& program, uint64_t seed, uint64_t budget) {
     const auto& kind = program.at("kind");
     if (!supported(program)) throw std::invalid_argument("unsupported program");
-    if (kind == "permutation" || kind == "subsequence" || kind == "dict" || kind == "filter" || kind == "flatmap" ||
+    if (kind == "tuple" || kind == "branch" || kind == "sample" || kind == "constant" ||
+        kind == "permutation" || kind == "subsequence" || kind == "dict" || kind == "filter" || kind == "flatmap" ||
         kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
         return vector_run(program,seed,budget);
     if (kind == "float") return program.at("width")==32 ?

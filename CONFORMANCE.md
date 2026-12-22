@@ -653,3 +653,9 @@ and one reduced case in the eight finite collection and filtering
 families. The native tests passed undefined behavior sanitization.
 The remaining 24 frozen cases involve composition and recursive trees.
 General dictionary generators and arbitrary composed failures remain open.
+
+C++ now matches 733 frozen runs, 25,069 callbacks and 198 replays.
+The six remaining cases are recursive trees. The 77th default family
+[tests repeated mixed records](properties/DIFFERENTIAL.md#mixed-records).
+All eleven paths matched [96 mixed records](properties/reports/cpp-mixed-records.json)
+and [336 composition controls](properties/reports/cpp-composition.json).

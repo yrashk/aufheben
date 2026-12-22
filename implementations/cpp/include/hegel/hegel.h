@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <numbers>
 #include <numeric>
+#include <tuple>
 #include <optional>
 #include <random>
 #include <stdexcept>
@@ -402,6 +403,17 @@ struct StringChoice {
     std::u32string value;
 };
 using Choice = std::variant<BooleanChoice,IntegerChoice,BinaryChoice,StringChoice,FloatChoice>;
+namespace detail {
+using Span = std::pair<size_t,size_t>;
+using SpanGroup = std::vector<Span>;
+}
+template<class T> struct Labeled {
+    std::string label;
+    std::function<T(TestCase&)> generate;
+    template<class F> auto map(F f) const {
+        return Mapped<Labeled,F>{*this,std::move(f)};
+    }
+};
 class TestCase {
     std::optional<detail::Stream> stream;
     const detail::Tape* tape;
@@ -422,10 +434,34 @@ class TestCase {
         return !std::get<bool>(previous);
     }
     std::vector<Choice> nodes;
+    // Mutation groups are ordered by the first opening of each label.
+    std::map<std::string,size_t> labels;
+    std::vector<detail::SpanGroup> spans;
+    size_t group(const std::string& label) {
+        auto [it,created] = labels.emplace(label,spans.size());
+        if (created) spans.emplace_back();
+        return it->second;
+    }
+    void primitive(const char* label) {
+        if (!spans.empty()) spans[group(label)].emplace_back(nodes.size()-1,nodes.size());
+    }
 public:
     explicit TestCase(std::optional<detail::Stream> rng, const detail::Tape* replay = nullptr,
                       const std::vector<Choice>* proposal_source = nullptr, bool incomplete = false)
         : stream(rng), tape(replay), partial(incomplete), source(proposal_source) {}
+    const auto& span_groups() const { return spans; }
+    template<class F> auto span(const std::string& label,F generate) {
+        const size_t index = group(label), start = nodes.size();
+        struct Close {
+            TestCase& tc;
+            size_t index,start;
+            ~Close() { tc.spans[index].emplace_back(start,tc.nodes.size()); }
+        } close{*this,index,start};
+        return generate();
+    }
+    template<class T> T draw(const Labeled<T>& g) {
+        return span(g.label,[&]{ return g.generate(*this); });
+    }
     size_t vector_maximum() const { return vector_choices == nodes.size() ? vector_limit : 0; }
     void assume(bool condition) const { if (!condition) throw detail::Rejected{}; }
     const auto& choices() const { return nodes; }
@@ -449,7 +485,7 @@ private:
             if (x && *x >= lo && *x <= hi) value = T(*x);
             else if (source) {
                 value = std::clamp(T(0),lo,hi);
-                if (!was_simplest()) {
+                if (!spans.empty() || !was_simplest()) {
                     if (value < hi) ++value;
                     else if (value > lo) --value;
                 }
@@ -459,6 +495,7 @@ private:
                              std::clamp(T(0), lo, hi);
         }
         nodes.push_back(IntegerChoice{lo, hi, value, standalone});
+        if (standalone) primitive("int");
         return value;
     }
 public:
@@ -600,14 +637,17 @@ private:
             auto next = std::get_if<bool>(&(*tape)[nodes.size()]);
             if (next && (!forced || *next == value)) value = *next;
             else if (!source) throw std::invalid_argument("incompatible Boolean");
-            else if (!forced) value = !was_simplest();
+            else if (!forced) value = !spans.empty() || !was_simplest();
         } else if (!forced && stream) {
             value = collection ? stream->coin(p) : stream->word() < static_cast<uint64_t>(p * 0x1p64);
         }
         nodes.push_back(BooleanChoice{p,value,forced.has_value(),collection});
+        if (!collection) primitive("bool");
         return value;
     }
 };
+
+#include "composition.h"
 
 inline Generator<std::string> generators::text(const TextParams& params) {
     using namespace detail;
@@ -750,7 +790,7 @@ namespace detail {
 // whole batch up front would advance the parent stream in the wrong order.
 class Proposals {
     std::vector<Choice> source;
-    std::vector<std::vector<size_t>> groups;
+    std::vector<SpanGroup> groups;
     Tape original_values;
     std::set<Tape> seen;
     unsigned remaining = 0;
@@ -759,10 +799,10 @@ public:
     void record(const TestCase& tc, bool fresh_success) {
         if (tc.choices().empty()) return;
         Tape values;
-        std::vector<size_t> ints, flags;
+        SpanGroup ints, flags;
         for (auto& node : tc.choices()) {
             if (auto integer = std::get_if<IntegerChoice>(&node)) {
-                if (integer->standalone) ints.push_back(values.size());
+                if (integer->standalone) ints.emplace_back(values.size(),values.size()+1);
                 values.emplace_back(integer->value);
             } else if (auto x = std::get_if<FloatChoice>(&node)) {
                 values.emplace_back(FloatBits{std::bit_cast<uint64_t>(x->value)});
@@ -772,19 +812,26 @@ public:
                 values.emplace_back(binary->value);
             } else {
                 auto flag = std::get<BooleanChoice>(node);
-                if (!flag.collection) flags.push_back(values.size());
+                if (!flag.collection) flags.emplace_back(values.size(),values.size()+1);
                 values.emplace_back(flag.value);
             }
         }
         if (!ints.empty() || !flags.empty()) seen.insert(values);
         if (!fresh_success) return;
         groups.clear();
-        if (ints.size() >= 2) groups.push_back(std::move(ints));
-        if (flags.size() >= 2) {
-            // A standalone Boolean has two labels, one for the generator
-            // and one for its primitive. Both contribute to span selection.
-            groups.push_back(flags);
-            groups.push_back(std::move(flags));
+        if (tc.span_groups().empty()) {
+            if (ints.size() >= 2) groups.push_back(std::move(ints));
+            if (flags.size() >= 2) {
+                // Generator and primitive Boolean spans share their positions.
+                groups.push_back(flags);
+                groups.push_back(std::move(flags));
+            }
+        } else {
+            for (auto g : tc.span_groups()) {
+                std::sort(g.begin(),g.end());
+                g.erase(std::unique(g.begin(),g.end()),g.end());
+                if (g.size() >= 2) groups.push_back(std::move(g));
+            }
         }
         if (!groups.empty()) {
             source = tc.choices();
@@ -801,16 +848,31 @@ public:
             auto j = stream.index(group.size()-1);
             if (j >= i) ++j;
             if (i > j) std::swap(i,j);
-            i = group[i];
-            j = group[j];
-            if (auto a = std::get_if<IntegerChoice>(&source[i])) {
-                auto b = std::get<IntegerChoice>(source[j]);
-                if (a->lo != b.lo || a->hi != b.hi) continue;
-            } else if (std::get<BooleanChoice>(source[i]).p != std::get<BooleanChoice>(source[j]).p)
-                continue;
-            auto values = original_values;
-            if (stream.word() >> 63) values[j] = values[i];
-            else values[i] = values[j];
+            auto [a,b] = group[i];
+            auto [c,d] = group[j];
+            if (a==b || c==d || source[a].index()!=source[c].index()) continue;
+            if (auto left = std::get_if<IntegerChoice>(&source[a])) {
+                auto right = std::get<IntegerChoice>(source[c]);
+                if (left->lo!=right.lo || left->hi!=right.hi) continue;
+            } else if (auto left = std::get_if<BooleanChoice>(&source[a])) {
+                if (left->p != std::get<BooleanChoice>(source[c]).p) continue;
+            } else continue;
+            Tape values;
+            auto append = [&](size_t first,size_t end) {
+                values.insert(values.end(),original_values.begin()+first,original_values.begin()+end);
+            };
+            if (d<=b) {
+                // A nested pair extends the outer span at the inner entry.
+                append(0,c);
+                append(a,original_values.size());
+            } else {
+                auto [start,stop] = stream.word()>>63 ? group[i] : group[j];
+                append(0,a);
+                append(start,stop);
+                append(b,c);
+                append(start,stop);
+                append(d,original_values.size());
+            }
             if (!seen.contains(values)) return values;
         }
         return std::nullopt;

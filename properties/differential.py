@@ -28,7 +28,7 @@ EXPERIMENTAL = ("bigint",)
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
-              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations")
+              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -361,6 +361,13 @@ def program(tc, family):
     def product():
         return dict(kind="tuple", parts=[leaf() for _ in range(num(2, 5))])
 
+    if family == "mixed-records":
+        # Repeating this branch can copy a whole record of a different length.
+        value = dict(kind="integer", lo=num(-4, 0), hi=num(1, 4))
+        field = dict(kind="branch", parts=[
+            dict(kind="constant", value=0), value,
+            dict(kind="tuple", parts=[value, dict(kind="boolean")])])
+        return sequence(dict(kind="tuple", parts=[field, field]))
     if family == "alias-branches":
         # Several distinct choice paths must all return the same value.
         x = num(-5, 5)

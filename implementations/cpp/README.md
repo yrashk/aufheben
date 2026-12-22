@@ -242,3 +242,12 @@ The verifier matched 715 frozen runs, 24,491 callbacks and 198 failure
 replays. See [F39](../../FINDINGS.md#f39-a-boolean-draw-contributes-two-mutation-labels)
 for the dictionary mutation regression. Arbitrary mixed-type shrinking
 and replay still need separate coverage.
+
+### Composition
+
+`gs::just`, `gs::tuples` and homogeneous `gs::one_of` compose native
+draws. The portable adapter compiles variable-shape records into
+labeled C++ generators. The engine groups spans by opening order and
+copies an entire range of choices when proposing a mutation. The
+adapter compares observable choices and results. General heterogeneous
+public generator overloads and shrinking nested failures remain open.

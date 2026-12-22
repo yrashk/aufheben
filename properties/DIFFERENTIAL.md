@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 76 families. Sparse and exhausted use a
+The default campaign covers 77 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -793,4 +793,18 @@ worker=../implementations/cpp/build/check
 python differential.py --family repeated-populations --cases 128 --vary-budget --seed 6079471637068625155 --out /tmp/population.json --worker "$worker"
 python differential.py --family permutation --family subsequence --family dict --family flatmap --family palette --family filter --family discard --cases 48 --vary-budget --seed 7911174773692154649 --out /tmp/finite.json --worker "$worker"
 python recheck.py reports/repeated-populations.json reports/cpp-dict-before.json reports/cpp-finite.json --worker "$worker"
+```
+
+### Mixed records
+
+The `mixed-records` family repeats a pair of branches inside a bounded
+sequence. Each branch can return zero with no further draws, a bounded
+integer, or an integer and a Boolean. Copying a branch during mutation
+can therefore change the length of the choice tape. The semantic check
+validates the outer length, pair arity, exact types and integer bounds.
+
+```sh
+worker=../implementations/cpp/build/check
+python differential.py --family mixed-records --cases 96 --vary-budget --seed 9572983769571193887 --out /tmp/mixed.json --worker "$worker"
+python recheck.py reports/cpp-composition.json reports/cpp-mixed-records.json --worker "$worker"
 ```

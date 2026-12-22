@@ -1,0 +1,6545 @@
+{
+  "seed": 9572983769571193887,
+  "cases": 96,
+  "control": false,
+  "batches": [
+    {
+      "family": "mixed-records",
+      "cases": 96,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 1984309319398999664,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 1984309319399011305,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 6
+          },
+          "seed": 1984309319398999106,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 1984309319398823548,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seed": 1984309319399000006,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 1984309319398998868,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 3
+          },
+          "seed": 1984309319399533476,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 1984309319399004559,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 2
+          },
+          "seed": 17827458814780857968,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 5
+          },
+          "seed": 1984309319398999152,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 1984309319398999830,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seed": 1984309319569442414,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 6
+          },
+          "seed": 1984309319400048241,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 1984309319399001594,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 6
+          },
+          "seed": 1984309319398999652,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 6
+          },
+          "seed": 16462434754310551951,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 2
+          },
+          "seed": 1984309319399013728,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 1984309319398998641,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 1984309290696344908,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 1984309319398999664,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 1984309319398926853,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 1984309319398999666,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 4
+          },
+          "seed": 1984309319399000463,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 1984309319398999564,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 6
+          },
+          "seed": 1984309327988934256,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 1984309319408616884,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 1984309319389306897,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 4
+          },
+          "seed": 1984309319408007924,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 2
+          },
+          "seed": 1984309319398999671,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 1984309319399001712,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 6
+          },
+          "seed": 1984309319399001431,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 6
+          },
+          "seed": 1984309319398999973,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 2
+          },
+          "seed": 1984309319399000028,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 5
+          },
+          "seed": 1984309319398999667,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 1984309319398983303,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 1984144568987844140,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 6
+          },
+          "seed": 1984309319398999920,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 6
+          },
+          "seed": 1984309319398999664,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 1984309319399060653,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 1984309319398998946,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 1984309319399007856,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 16462434754310551951,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 1984309319399004458,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 5
+          },
+          "seed": 1984309319398998415,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 1984309319399558132,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 6
+          },
+          "seed": 1984309319398999951,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 1984309319399039580,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 1984309319398999714,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 1984309319400477789,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 1984309319400519576,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 1984309319378592958,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 4
+          },
+          "seed": 1984309319398999792,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 3
+          },
+          "seed": 1984309981136821956,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 16462434754310551951,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 2
+          },
+          "seed": 1984309319398872710,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 1984309319398999439,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seed": 1984309319398999439,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 1984309319396345235,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 1984309319399004559,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 1984309319398996277,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 5
+          },
+          "seed": 1984309319398999666,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 4
+          },
+          "seed": 1984309319399006848,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 3
+          },
+          "seed": 16462434754310551951,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 1984309319398998875,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 1984309319398935290,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 1984309319398999847,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seed": 16462434754310551950,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 6
+          },
+          "seed": 1984309325093215960,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 1984309319398992791,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 1984309477794946427,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 1984309319398999679,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 1984309319398999648,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 1984309319398999672,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 1984309264381238492,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 1984309319398999663,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 1984309319398999610,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 1984309319401119470,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 1984309319399004559,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 4
+          },
+          "seed": 1984309319398999668,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 2
+          },
+          "seed": 1984309319398998415,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 6
+          },
+          "seed": 1984309319398989564,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 1984309319398731939,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 1984309319399002052,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 1,
+            "maximum": 6
+          },
+          "seed": 1984309319398908798,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 1984309476367568768,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 1
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 1
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 1984309319399017850,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 1984308681180846638,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 1984309319398999670,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 3
+          },
+          "seed": 1984309319399441068,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 1984309319398999797,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -3,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -3,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 1984309319399003330,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -1,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -1,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 1984308294013973482,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 2
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 2
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 4
+          },
+          "seed": 1984309319398999582,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -4,
+                      "hi": 4
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -4,
+                          "hi": 4
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 1984309319398999920,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": -2,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": -2,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 7239062717455776143,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "parts": [
+                    {
+                      "kind": "constant",
+                      "value": 0
+                    },
+                    {
+                      "kind": "integer",
+                      "lo": 0,
+                      "hi": 3
+                    },
+                    {
+                      "kind": "tuple",
+                      "parts": [
+                        {
+                          "kind": "integer",
+                          "lo": 0,
+                          "hi": 3
+                        },
+                        {
+                          "kind": "boolean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seed": 1984309319398999439,
+          "budget": 1
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}
