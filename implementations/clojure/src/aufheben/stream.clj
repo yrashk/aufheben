@@ -151,13 +151,17 @@
                   (+ lo (uniform s (inc span)))
                   (min hi (max lo (sample s lower upper)))))))))
 
-(defn copy-element [root xs constraints]
-  ;; Span group selection also consumes a word for a singleton group.
-  (pick root [nil])
-  (let [indices (vec (range (count xs)))
-        i (pick root indices)
-        j (pick root (remove #{i} indices))]
-    ;; Reject unlike intervals before consuming a direction word.
-    (when (= (constraints i) (constraints j))
-      (let [v (xs (if (neg? (word root)) (min i j) (max i j)))]
-        (assoc xs i v j v)))))
+(defn continuation [{:keys [state]} p]
+  (>= (bit-and (word state) 255) (max 1 (min 255 (long (* 256 (- 1.0 p)))))))
+
+(defn copy-span [root xs constraints groups]
+  (let [group (pick root groups)
+        i (pick root group)
+        j (pick root (remove #{i} group))
+        [[a b] [c d]] (sort [i j])]
+    ;; Empty or incompatible spans spend an attempt but no direction word.
+    (when (and (< a b) (< c d) (= (constraints a) (constraints c)))
+      (if (<= d b)
+        (into (subvec xs 0 c) (subvec xs a))
+        (let [src (if (neg? (word root)) (subvec xs a b) (subvec xs c d))]
+          (vec (concat (subvec xs 0 a) src (subvec xs b c) src (subvec xs d))))))))

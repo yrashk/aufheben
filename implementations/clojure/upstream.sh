@@ -16,10 +16,10 @@ cat >build/selected.clj <<'CLJ'
             [hegel-clj.generator :as g]
             [hegel-clj.clojure-test :refer [with]]))
 CLJ
-sed -n '62,67p;82,98p' "$file" >>build/selected.clj
+sed -n '46,49p;62,67p;77,98p' "$file" >>build/selected.clj
 cat >>build/selected.clj <<'CLJ'
 (let [{:keys [test fail error]} (run-tests 'selected)]
-  (assert (and (= test 3) (zero? (+ fail error)))))
+  (assert (and (= test 5) (zero? (+ fail error)))))
 CLJ
 paths=src
 if [ "${1:-}" = adapted ]; then paths=adapted/src:src; fi

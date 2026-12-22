@@ -1,0 +1,200 @@
+{
+  "seed": 8451724,
+  "cases": 12,
+  "control": false,
+  "batches": [
+    {
+      "family": "flatmap",
+      "cases": 12,
+      "failures": 12,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "flatmap",
+              "lo": 0,
+              "hi": 1
+            },
+            "seed": 15362738631831492740,
+            "budget": 1
+          },
+          "reduced": {
+            "program": {
+              "kind": "flatmap",
+              "lo": 0,
+              "hi": 1
+            },
+            "seed": 15362738631831492740,
+            "budget": 1
+          },
+          "attempts": 25,
+          "difference": {
+            "category": "generate:.draws.length",
+            "call": 0,
+            "field": ".draws.length",
+            "rust": 1,
+            "candidate": 0,
+            "rust_draws": [
+              [
+                0,
+                []
+              ]
+            ],
+            "candidate_draws": []
+          },
+          "occurrences": 4
+        },
+        {
+          "first": {
+            "program": {
+              "kind": "flatmap",
+              "lo": 0,
+              "hi": 4
+            },
+            "seed": 15362738631831493256,
+            "budget": 8
+          },
+          "reduced": {
+            "program": {
+              "kind": "flatmap",
+              "lo": 0,
+              "hi": 1
+            },
+            "seed": 15362738631831492736,
+            "budget": 1
+          },
+          "attempts": 63,
+          "difference": {
+            "category": "generate:.choice_nodes.length",
+            "call": 0,
+            "field": ".choice_nodes.length",
+            "rust": 2,
+            "candidate": 1,
+            "rust_draws": [
+              [
+                1,
+                [
+                  false
+                ]
+              ]
+            ],
+            "candidate_draws": []
+          },
+          "occurrences": 8
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "flatmap",
+            "lo": 0,
+            "hi": 1
+          },
+          "seed": 15362738631831492740,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "flatmap",
+            "lo": 0,
+            "hi": 1
+          },
+          "seed": 15362738631831492905,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "flatmap",
+            "lo": 0,
+            "hi": 5
+          },
+          "seed": 15362738631831493518,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "flatmap",
+            "lo": 0,
+            "hi": 3
+          },
+          "seed": 15362738631822353091,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "flatmap",
+            "lo": 0,
+            "hi": 4
+          },
+          "seed": 15362738631831493256,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "flatmap",
+            "lo": 0,
+            "hi": 4
+          },
+          "seed": 15362738631826244072,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "flatmap",
+            "lo": 0,
+            "hi": 10
+          },
+          "seed": 15362738631068440659,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "flatmap",
+            "lo": 0,
+            "hi": 9
+          },
+          "seed": 15362738631800418735,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "flatmap",
+            "lo": 0,
+            "hi": 6
+          },
+          "seed": 15362738631831493763,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "flatmap",
+            "lo": 0,
+            "hi": 10
+          },
+          "seed": 15362738631831632549,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "flatmap",
+            "lo": 0,
+            "hi": 3
+          },
+          "seed": 15362738631831493764,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "flatmap",
+            "lo": 0,
+            "hi": 4
+          },
+          "seed": 15362738631833598984,
+          "budget": 64
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

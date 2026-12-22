@@ -1,20 +1,36 @@
 (ns hegel-clj.generator
-  (:refer-clojure :exclude [boolean long vector])
+  (:refer-clojure :exclude [boolean long vector set filter])
   (:require [aufheben.stream :as stream]))
 
 (defrecord Generator [sample])
 (defn generator? [g] (instance? Generator g))
 (defn composite-fn [f] (->Generator f))
 (defmacro composite [& body] `(composite-fn (fn [tc#] ~@body)))
-(defn just [x] (->Generator (constantly x)))
-(defn fmap [f g] (->Generator (comp f (:sample g))))
+
+(defn- grouped [label sample]
+  (assoc (->Generator
+          (fn [{:keys [nodes spans] :as tc}]
+            (let [start (count @nodes) slot (count @spans)]
+              (vswap! spans conj nil)
+              (let [v (sample tc)]
+                (vswap! spans assoc slot [label [start (count @nodes)]])
+                v))))
+         :shape label))
+
+(defn just [x] (grouped :constant (constantly x)))
+(defn fmap [f g] (grouped :mapped (comp f (:sample g))))
 (defn bind [f g] (->Generator (fn [tc] ((:sample (f ((:sample g) tc))) tc))))
 
-(defn- choice [{:keys [nodes tape rng phase]} kind constraints forced valid generate]
-  (let [v (if tape (get tape (count @nodes)) (generate rng))
-        ;; A copied bound can invalidate a later dependent choice.
-        v (if (and tape (= phase :generate) (= kind "integer") (not (valid v)))
-            (generate nil) v)]
+(defn- choice [{:keys [nodes tape rng phase]} kind constraints forced valid generate repair]
+  (let [i (count @nodes)
+        ;; A generated prefix may change the length and types of later fields.
+        ;; Actual replay requires a compatible recorded choice at each step.
+        v (cond
+            (nil? tape) (generate rng)
+            (not= phase :generate) (get tape i)
+            (>= i (count tape)) (generate rng)
+            (valid (tape i)) (tape i)
+            :else repair)]
     (when-not (valid v) (throw (ex-info "choice did not reproduce" {::invalid true})))
     (vswap! nodes conj {:type kind :value v :constraints constraints :was_forced forced})
     v))
@@ -23,37 +39,95 @@
   ([] (boolean 0.5))
   ([p]
    (when-not (<= 0 p 1) (throw (IllegalArgumentException. "invalid probability")))
-   (let [p (double p) forced (or (zero? p) (= p 1.0))]
-     (->Generator
-      #(choice % "boolean" {:p p} forced
-               (fn [v] (and (boolean? v) (or (not forced) (= v (= p 1.0)))))
-               (fn [rng] (cond forced (= p 1.0) rng (stream/coin rng p) :else false)))))))
+   (let [p (double p) forced (or (zero? p) (= p 1.0))
+         raw (grouped :bool
+               #(choice % "boolean" {:p p} forced
+                        (fn [v] (and (boolean? v) (or (not forced) (= v (= p 1.0)))))
+                        (fn [rng] (cond forced (= p 1.0) rng (stream/coin rng p) :else false))
+                        (pos? p)))]
+     (grouped :boolean (:sample raw)))))
 
-(defn wide-integer [lo hi]
+(defn- raw-integer [lo hi dependent?]
   (when-not (and (integer? lo) (integer? hi) (<= lo hi))
     (throw (IllegalArgumentException. "invalid integer bounds")))
-  (->Generator
-   #(choice % "integer" {:min_value lo :max_value hi :shrink_towards 0 :weights nil}
-            false (fn [v] (and (integer? v) (<= lo v hi)))
-            (fn [rng] (if rng (stream/draw rng lo hi) (min hi (max lo 0)))))))
+  (let [center (min hi (max lo 0))
+        repair (cond dependent? center (< center hi) (inc' center)
+                     (> center lo) (dec' center) :else center)]
+    (grouped :int
+      #(choice % "integer" {:min_value lo :max_value hi :shrink_towards 0 :weights nil}
+               false (fn [v] (and (integer? v) (<= lo v hi)))
+               (fn [rng] (if rng (stream/draw rng lo hi) center)) repair))))
+
+(defn wide-integer [lo hi] (grouped :integer (:sample (raw-integer lo hi false))))
+(defn dependent-integer [lo hi] (grouped :integer (:sample (raw-integer lo hi true))))
+
+(defn- bounded [cast lo hi]
+  (let [raw (raw-integer (cast lo) (cast hi) false)]
+    (grouped :integer (comp cast (:sample raw)))))
 
 (defn long
   ([] (long {}))
   ([{:keys [min max]}] (long (or min Long/MIN_VALUE) (or max Long/MAX_VALUE)))
-  ([lo hi] (fmap clojure.core/long (wide-integer (clojure.core/long lo) (clojure.core/long hi)))))
+  ([lo hi] (bounded clojure.core/long lo hi)))
 
 (defn integer
   ([] (integer {}))
   ([{:keys [min max]}] (integer (or min Integer/MIN_VALUE) (or max Integer/MAX_VALUE)))
-  ([lo hi] (fmap int (wide-integer (int lo) (int hi)))))
+  ([lo hi] (bounded int lo hi)))
+
+(defn tuple [& gens]
+  (grouped [:tuple (mapv :shape gens)]
+           (fn [tc] (mapv #((:sample %) tc) gens))))
+
+(defn sampled-from [xs]
+  (let [values (vec xs) index (:sample (raw-integer 0 (dec (count values)) false))]
+    (grouped :sample #(values (index %)))))
+
+(defn one-of [gens]
+  (let [parts (vec gens) index (:sample (raw-integer 0 (dec (count parts)) false))]
+    (grouped [:branch (mapv :shape parts)] (fn [tc] ((:sample (parts (index tc))) tc)))))
+
+(defn- interrupt! []
+  (throw (ex-info "generator exhausted its retries" {::invalid true})))
+
+(defn filter [pred gen]
+  (let [attempt (grouped :attempt (:sample gen))]
+    (grouped :filter
+      (fn [tc]
+        (loop [remaining 3]
+          (when (zero? remaining) (interrupt!))
+          (let [x ((:sample attempt) tc)]
+            (if (pred x) x (recur (dec remaining)))))))))
+
+(defn- more? [tc lo hi p i stop?]
+  (if (= lo hi) (< i hi)
+    (let [required (< i lo) forced (or required stop? (= i hi))]
+      (choice tc "boolean" {:p p} forced
+              #(and (boolean? %) (or (not forced) (= % required)))
+              #(cond forced required % (stream/continuation % p) :else false)
+              (and (not stop?) (< i hi))))))
 
 (defn vector [{:keys [size min-size max-size unique?]} gen]
-  (let [lo (or min-size size) hi (or max-size size)]
-    (when-not (and (nat-int? lo) (= lo hi) (not unique?))
-      (throw (IllegalArgumentException. "requires a fixed size and nonunique elements")))
-    (->Generator
-     (fn [tc]
-       (let [outer (empty? @(:nodes tc))
-             xs (mapv (fn [_] ((:sample gen) tc)) (range lo))]
-         (when outer (vreset! (:vector-size tc) lo))
-         xs)))))
+  (let [lo (or min-size size 0) hi (or max-size size)]
+    (when-not (and (integer? lo) (integer? hi) (<= 0 lo hi Integer/MAX_VALUE))
+      (throw (IllegalArgumentException. "requires valid bounded size")))
+    (let [gap (min (max lo 5) (/ (- hi lo) 2.0))
+          p (- 1.0 (/ 1.0 (+ 2.0 gap)))]
+      (grouped [:vector (:shape gen)]
+        (fn [tc]
+          (when (and (not unique?) (= lo hi) (empty? @(:nodes tc)) (= :integer (:shape gen)))
+            (vreset! (:vector-size tc) lo))
+          (loop [xs [] seen #{} retries 0]
+            (let [i (count xs)
+                  stop? (> retries (max 3 (* 2 i)))]
+              (when (and stop? (< i lo)) (interrupt!))
+              (if (more? tc lo hi p i stop?)
+                (let [x ((:sample gen) tc)]
+                  (if (contains? seen x)
+                    (recur xs seen (inc retries))
+                    (recur (conj xs x) (if unique? (conj seen x) seen) retries)))
+                xs))))))))
+
+(defn set [opts gen]
+  (let [items (vector (assoc opts :unique? true) gen)]
+    (->Generator (comp clojure.core/set (:sample items)))))

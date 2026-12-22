@@ -4,8 +4,16 @@
             [aufheben.tape :as tape]
             [aufheben.shrink :as shrink]))
 
+(defn- groups [spans]
+  ;; The order is the order of entry, even when several spans start together.
+  (let [by-label (group-by first spans)]
+    (for [label (distinct (map first spans))
+          :let [ranges (sort (distinct (map second (by-label label))))]
+          :when (next ranges)]
+      ranges)))
+
 (defn- invoke [body observe phase rng tape eligible]
-  (c/let [tc {:vector-size (volatile! nil) :rng rng :phase phase :labels (volatile! {}) :nodes (volatile! []) :draws (volatile! [])
+  (c/let [tc {:spans (volatile! []) :vector-size (volatile! nil) :rng rng :phase phase :labels (volatile! {}) :nodes (volatile! []) :draws (volatile! [])
               :tape tape :open (volatile! true)}
           error (try (body tc) nil
                      (catch Exception e e)
@@ -19,7 +27,7 @@
       (observe (cond-> {:phase (name phase) :draws draws :verdict (name verdict)
                         :choice_nodes (when-not (= phase :unreported) nodes)}
                  (= phase :shrink) (assoc :accepted (and eligible (= :fail verdict))))))
-    {:vector-size @(:vector-size tc) :verdict verdict :nodes nodes :draws @(:labels tc) :exception error}))
+    {:spans @(:spans tc) :vector-size @(:vector-size tc) :verdict verdict :nodes nodes :draws @(:labels tc) :exception error}))
 
 (defn- finish [run initial]
   (c/let [values (mapv :value (:nodes initial))
@@ -54,9 +62,9 @@
 
 (defn- mutation [root pending seen]
   (loop []
-    (when-let [[xs bounds n] @pending]
-      (vswap! pending (fn [_] (when (> n 1) [xs bounds (dec n)])))
-      (c/let [candidate (stream/copy-element root xs bounds)]
+    (when-let [[xs bounds spans n] @pending]
+      (vswap! pending (fn [_] (when (> n 1) [xs bounds spans (dec n)])))
+      (c/let [candidate (stream/copy-span root xs bounds spans)]
         (if (or (nil? candidate) (contains? @seen candidate)) (recur) candidate)))))
 
 (defn test-fn! [{:keys [test-cases seed reproduce-failure suppress-health-checks observe]
@@ -74,19 +82,19 @@
         (if (>= valid test-cases) pass
           (c/let [prefix (mutation root pending seen)
                   rng (when (or (= 1 test-cases) (pos? (+ valid rejected))) (stream/spawn root))
-                  r (run :generate rng prefix false)]
+                  r (run :generate rng prefix false)
+                  xs (mapv :value (:nodes r))]
+            (vswap! seen conj xs)
             (case (:verdict r)
-              :pass (c/let [xs (mapv :value (:nodes r))]
-                      (when (and (> (count xs) 1) (every? integer? xs))
-                        (vswap! seen conj xs)
-                        (when (and (nil? prefix) (>= valid 9))
-                          (vreset! pending [xs (mapv :constraints (:nodes r)) 5])))
+              :pass (do
+                      (when (and (nil? prefix) (>= valid 9))
+                        (when-let [gs (seq (groups (:spans r)))]
+                          (vreset! pending [xs (mapv :constraints (:nodes r)) gs 5])))
                       (if (empty? xs) pass (recur (inc valid) rejected)))
-              :reject (cond
+              (:reject :interrupted) (cond
                         (and (not suppress) (< valid 10) (>= (inc rejected) 50))
                         (problem "Filter too much" true)
                         (> (inc rejected) (+ 458 (* 100 valid)))
                         (if (zero? valid) (problem "Unsatisfiable" false) pass)
                         :else (recur valid (inc rejected)))
-              :fail (failure (finish run r))
-              :interrupted (throw (:exception r)))))))))
+              :fail (failure (finish run r)))))))))

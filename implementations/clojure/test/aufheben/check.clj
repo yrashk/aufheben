@@ -1,6 +1,7 @@
 (ns aufheben.check
   (:require [clojure.data.json :as json]
             [aufheben.properties :as properties]
+            [aufheben.tape :as tape]
             [clojure.java.io :as io]
             [clojure.walk :refer [postwalk]]
             [hegel-clj.core :as h]
@@ -13,30 +14,50 @@
   (if (and (integer? x) (>= (abs (bigint x)) 9223372036854775808N))
     ["integer" (str x)] x))
 
-(defn- generator [{:keys [kind p lo hi scale offset parts minimum maximum]}]
+(defn- generator [{:keys [kind p lo hi scale offset parts minimum maximum element value values divisor]}]
   (case kind
     "list" (g/vector {:min-size minimum :max-size maximum} (g/wide-integer lo hi))
+    "unique" (g/vector {:min-size minimum :max-size maximum :unique? true} (g/wide-integer lo hi))
+    "set" (g/set {:min-size minimum :max-size maximum} (g/wide-integer lo hi))
+    "filter" (g/filter #(not (zero? (rem % divisor))) (g/wide-integer lo hi))
+    "flatmap" (g/bind (fn [n] (g/fmap #(vector n %) (g/vector {:size n} (g/boolean))))
+                      (g/wide-integer lo hi))
     "boolean" (g/boolean)
     "weighted" (g/boolean p)
     ("integer" "dependent") (if (<= Long/MIN_VALUE lo hi Long/MAX_VALUE)
                 (g/long lo hi) (g/wide-integer lo hi))
     "affine" (g/fmap #(+' offset (*' % scale)) (g/wide-integer lo hi))
-    "tuple" (let [gs (mapv generator parts)]
-              (g/composite-fn (fn [tc] (mapv #((:sample %) tc) gs))))))
+    "constant" (g/just value)
+    "sample" (g/sampled-from values)
+    "sequence" (g/vector {:min-size minimum :max-size maximum} (generator element))
+    "branch" (g/one-of (mapv generator parts))
+    "tuple" (apply g/tuple (map generator parts))))
+
+(defn- supported? [{:keys [kind parts minimum maximum fail_at lo element]}]
+  (case kind
+    ("tuple" "branch") (every? supported? parts)
+    "sequence" (supported? element)
+    "list" (or (nil? fail_at) (and (= 2 minimum maximum) (= 0 lo)))
+    ("integer" "dependent" "affine" "weighted" "boolean" "constant" "sample" "set" "unique" "filter" "flatmap") true
+    false))
 
 (defn run [request]
   (let [{:keys [op seed budget program blob]} (postwalk decode request)
         replay (= "replay" op)
         {:keys [even_only multiple_of fail_at fail_through suppress_filter]} program
         events (volatile! [])
-        gen (generator program)
+        gen (if (or replay (supported? program)) (generator program)
+              (throw (ex-info "unsupported program" {:kind (:kind program)})))
         opts (cond-> {:seed (or seed 0) :test-cases (or budget 32)
-                      :observe #(vswap! events conj %)}
+                      :observe (fn [event]
+                                (vswap! events conj
+                                  (update event :draws
+                                    #(mapv (fn [v] (if (set? v) ["set" (vec (sort v))] v)) %))))}
                replay (assoc :reproduce-failure blob)
                suppress_filter (assoc :suppress-health-checks [:filter-too-much]))
         report (h/test! opts
                  (if (= "dependent" (:kind program))
-                   (h/let [a gen b gen c (g/wide-integer (min a b) (max a b))]
+                   (h/let [a gen b gen c (g/dependent-integer (min a b) (max a b))]
                      (assert (<= (min a b) c (max a b))))
                    (h/let [v gen x (if (= "list" (:kind program)) (reduce +' 0 v) v)]
                      (when even_only (h/assume! (even? x)))
@@ -47,7 +68,9 @@
         result (case (:status report)
                  :passed {:status "pass"}
                  :failed {:status "fail" :draws (:draws (peek @events)) :blob (:reproduce-blob failure)}
-                 :error (cond (:health-check-failed? report)
+                 :error (cond (and replay (= "pass" (:verdict (peek @events))))
+                              {:blob (tape/encode (map :value (:choice_nodes (peek @events))))}
+                              (:health-check-failed? report)
                               {:status "health_check" :check "filter_too_much"}
                               (= "Unsatisfiable" (:error report)) {:status "unsatisfiable"}
                               :else (throw (ex-info (:error report) {}))))]
@@ -60,10 +83,7 @@
     (doseq [file (file-seq (io/file path)) :when (.endsWith (.getName file) ".json")
             :let [doc (json/read-str (slurp file) :key-fn keyword)]
             {:keys [program seed budget trace result]} (:runs doc)]
-      (if (or (#{"integer" "dependent" "affine" "weighted" "boolean"} (:kind program))
-              (and (= "list" (:kind program)) (= (:minimum program) (:maximum program))
-                   (or (nil? (:fail_at program))
-                       (and (= 2 (:minimum program)) (= 0 (:lo program))))))
+      (if (supported? program)
         (let [out (run {:program program :seed seed :budget (or budget (get-in doc [:settings :test_cases]))})]
           (when-not (= out {:trace trace :result result})
             (let [pair (first (remove #(apply = %) (map vector trace (:trace out))))]

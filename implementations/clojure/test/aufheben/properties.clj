@@ -106,7 +106,7 @@
         (is (= [10 11] (keep-indexed #(when (= "interrupted" (:verdict %2)) %1) @events)))
         (is (= [[[3 9]]] (map :draws (filter :accepted @events)))))))
   (is (thrown? IllegalArgumentException (g/vector {:size -1} (g/boolean))))
-  (is (thrown? IllegalArgumentException (g/vector {:size 2 :unique? true} (g/boolean)))))
+  (is (thrown? IllegalArgumentException (g/vector {:min-size 2 :max-size 1} (g/boolean)))))
 
 (deftest dependent-prefix
   (let [events (atom [])
@@ -138,6 +138,38 @@
       (is (= [x] (tape/decode (:reproduce-blob failure))))
       (is (= :failed (:status (property replay x))))
       (is (= "Did not reproduce" (:error (property replay neighbor)))))))
+
+(deftest collection-mutations
+  (let [pair (g/tuple (g/boolean) (g/boolean))
+        values (h/sample {:seed 7681369316327190686 :test-cases 31}
+                         (g/vector {:min-size 0 :max-size 2} pair))]
+    (is (= [[true false] [true false]] (nth values 12))))
+  (let [alias (g/one-of [(g/just 0) (g/integer 0 0) (g/sampled-from [0])])
+        values (h/sample {:seed 878018371029002110 :test-cases 31}
+                         (g/vector {:max-size 2} alias))]
+    (is (= [0 0] (nth values 22))))
+  (let [dependent (g/bind (fn [n] (g/vector {:size n} (g/boolean))) (g/wide-integer 0 1))]
+    (is (= [[]] (h/sample {:seed 15362738631831492740N :test-cases 1} dependent))))
+  (is (= [[true]] (h/sample {:test-cases 1} (g/vector {:size 1N} (g/just true))))))
+
+(deftest retries-and-continuations
+  (let [events (atom [])
+        report (h/test! {:seed 42 :test-cases 1 :observe #(swap! events conj %)}
+                 (h/draw! (g/filter odd? (g/integer 0 0))))]
+    (is (:health-check-failed? report))
+    (is (= 50 (count @events)))
+    (is (every? #(and (= "interrupted" (:verdict %)) (= 3 (count (:choice_nodes %)))) @events)))
+  (let [lo 9007199254740992N
+        xs (h/sample {:test-cases 64 :seed 106} (g/set {:size 2} (g/wide-integer lo (inc lo))))]
+    (is (= 64 (count xs)))
+    (is (every? #(= #{lo (inc lo)} %) xs)))
+  (let [g (g/vector {:min-size 1 :max-size 2} (g/long 0 5))
+        run (fn [values]
+              (h/test! {:reproduce-failure (tape/encode values)}
+                (h/let [xs g] (assert (< (reduce + xs) 7)))))]
+    (is (= {"xs" [3 4]} (get-in (run [true 3 true 4 false]) [:failures 0 :draws])))
+    (doseq [bad [[false] [true 3] [true 3 true 4 true] [true 3 0]]]
+      (is (= :error (:status (run bad)))))))
 
 (defn check []
   (let [{:keys [fail error]} (run-tests 'aufheben.properties)]
