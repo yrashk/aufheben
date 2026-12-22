@@ -5,6 +5,23 @@ from differential import compare, difference, draw, h, ref
 
 
 class HarnessTests(unittest.TestCase):
+    def test_tuple_control_only_changes_choice_at_callback_eleven(self):
+        from unittest.mock import patch
+        from differential import Campaign, oracle
+        p = dict(kind="tuple", parts=[dict(kind="boolean"), dict(kind="boolean")])
+        seed = 3326683751069852454
+        for budget in (10, 11):
+            run = oracle.record(p, seed, budget)
+            response = ref.encode(dict(trace=run["trace"], result=run["result"]))
+            with patch("differential.request", return_value=response):
+                diff = Campaign(None, control=True).check(dict(program=p, seed=seed, budget=budget))
+            if budget == 10:
+                self.assertIsNone(diff)
+            else:
+                self.assertEqual(diff["call"], 10)
+                self.assertEqual(diff["field"], ".choice_nodes[0].was_forced")
+                self.assertEqual(diff["candidate_draws"], diff["rust_draws"])
+
     def test_dependent_sampling_cutoff(self):
         import oracle
         examples = []

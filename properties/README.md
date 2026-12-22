@@ -2002,3 +2002,29 @@ python differential.py --family dependent-pool --cases 128 --vary-budget \
 python recheck.py reports/dependent-compact-before.json /tmp/dep150.json \
   /tmp/pool151.json "${workers[@]}"
 ```
+
+### Elixir mixed tuples
+
+The [initial run](reports/elixir-product-before.json) used family
+`product`, 128 varied budgets and seed 95177300. Hegel reduced a difference
+to two booleans on callback 11. After building both Mix projects, run
+from here with the oracle environment and Racket on PATH.
+
+```bash
+w=../implementations/elixir
+python differential.py --family product --family dependent-pool --family dependent-compact \
+  --family mapped --family weighted --family signed-endpoints --cases 128 \
+  --vary-budget --seed 678954007 --out /tmp/efresh153.json --worker "$w/adapted/worker.sh"
+python recheck.py /tmp/efresh153.json reports/elixir-product-before.json \
+  reports/elixir-scalars.json reports/dependent-compact-before.json \
+  --worker "$w/worker.sh" --worker "$w/adapted/worker.sh" \
+  --worker "racket ../implementations/racket/worker.rkt"
+python -S mixed_campaign.py --offline reports/prefix-integers.json --worker "$w/adapted/worker.sh"
+# Expected failure. Corrupt the first forced flag on callback 11 only.
+python differential.py --family product --cases 16 --vary-budget --seed 372099174 \
+  --control --out /tmp/econtrol153.json --worker "$w/adapted/worker.sh"
+```
+
+All three workers matched 2,264 generated cases and two reductions.
+The control detected nine altered traces in 16 programs. Short runs and
+empty choice sequences do not receive the alteration.

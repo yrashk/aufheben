@@ -987,6 +987,13 @@
       "title": "Clojure skipped copy attempts when the third draw had different bounds",
       "case": "Draw a and b in 0…1, then c between them. Use seed 15755400384264957320 and budget 11.",
       "body": "**Fixed in the native engines.** On callback 11 the Rust reference returned `[1, 1, 1]`. The first native Clojure run returned `[0, 0, 0]`. Both satisfy the interval rule. Only an exact trace comparison exposed the difference.\n\nThe [original campaign](properties/reports/dependent-compact-before.json) found 14 differences in 24 programs. Hegel reduced the first from 19…81 to 0…1. The native runner required all the integer bounds to agree before trying a copy. The reference selects a pair before testing compatibility. A rejected pair still advances the random stream.\n\nThe [Clojure](implementations/clojure/src/aufheben/stream.clj), [Elixir](implementations/elixir/lib/hegel/stream.ex) and [Erlang](implementations/erlang/src/hegel_stream.erl) engines now check the selected pair. When an earlier copy collapses the third interval, generation uses its sole legal value. Explicit replay still rejects an invalid tape. The [repeat campaign](properties/README.md#compact-dependent-intervals) includes both Clojure frontends."
+    },
+    {
+      "id": "F142",
+      "category": "Generation",
+      "title": "Elixir missed mutations in tuples of booleans",
+      "case": "Draw two booleans as a tuple with seed 3326683751069852454 and budget 11.",
+      "body": "**Fixed in both native Elixir frontends.** On callback 11 Rust drew `[true, false]`. Elixir drew `[false, false]`. Both were legal tuples.\n\nThe [first campaign](properties/reports/elixir-product-before.json) found 20 differences in 128 generated programs. Hegel removed the leading integer from the first example and lowered its budget to 11. The Elixir engine only attempted copies when all choices were integers. After ten valid cases, Rust could also select repeated boolean spans.\n\nThe [native runner](implementations/elixir/lib/hegel.ex) now tracks scalar groups in the order they first appear, with separate labels for mapped, sampled and primitive choices. Both Elixir frontends and Racket matched the [recheck](properties/README.md#elixir-mixed-tuples). This evidence concerns generation. General nested shrinking remains open."
     }
   ]
 }

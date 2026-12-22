@@ -2347,3 +2347,18 @@ differences and 8,530 unsupported or errored requests. The sample inputs
 and 19 baseline reports are unchanged. The additional worker measures
 a frontend path on the same engine. Framework integration, state machines
 and full settings support remain open for this adaptation.
+
+### Elixir generator adaptation and mixed tuples
+
+The [adaptation](implementations/elixir/adapted/README.md) retains
+mvkvc generator code and shares the native BEAM engine with the scratch
+frontend. Both matched 330 of 1,002 matrix requests and skipped or
+errored on 672. Each passed 466 frozen runs, 15,644 callbacks and 134
+replays, skipping 273 runs. On Elixir 1.19.7 and OTP 28.5.0.9 the two
+Mix projects passed eight and twenty tests respectively. The scratch
+project also passed 26 selected upstream tests.
+
+The [campaign](properties/README.md#elixir-mixed-tuples) includes an
+independent Racket comparison and an injected choice error. See
+[F142](https://yrashk.com/aufheben/findings.html#F142). Arbitrary
+multi-choice shrinking and full nested span semantics remain open.

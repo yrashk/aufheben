@@ -30,3 +30,21 @@ miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
 48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+
+## Elixir adapted
+
+**Native adaptation.** This frontend retains code from
+[mvkvc/hegel-elixir at `82706da4`](https://github.com/mvkvc/hegel-elixir/tree/82706da487e508097b87bebd283b0daf02149ecb).
+See the [MIT license](adapted/LICENSE).
+
+The [adapted generator modules](adapted/lib/hegel/generators.ex) keep
+the upstream schema parser, integer validation, mapping, alternatives,
+tuple and sampling constructors. The local test case interprets the
+schemas. We added weighted booleans, fixed-size lists and choice labels.
+The two Mix projects compile the same Elixir runner, random stream,
+reducer and replay code. Each compiles only its own generator modules.
+
+The [selected upstream tests](adapted/test/generators_test.exs) exercise
+both schema parsing and callbacks. Run
+`python3 implementations/provenance.py elixir-adapted --diff` from the repository root.
+The [unmodified binding](../../baselines/reports/elixir.json) has its own comparison.

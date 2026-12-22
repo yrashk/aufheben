@@ -48,10 +48,10 @@ mix test
 ./upstream.sh
 ```
 
-Six self-hosted tests include nested runs, wide integers, filter limits,
+Eight self-hosted tests include nested runs, wide integers, filter limits,
 16 independent threshold failures, malformed blobs and closed cases.
-The verifier matched 461 complete runs, 15,483 callbacks and 134
-standalone failure replays. It skipped 278 other runs. The optional upstream
+The verifier matched 466 complete runs, 15,644 callbacks and 134
+standalone failure replays. It skipped 273 other runs. The optional upstream
 script downloads three checksum-pinned test files to _build and runs 26
 selected test bodies unchanged. It covers basic and mapped generators,
 exceptions, notes, seeds and replay. The full upstream suite remains open.
@@ -74,7 +74,7 @@ examples plus prefix and malformed controls. The forced-flag control
 detected nine affected cases and reduced the first to 0…5.
 
 The checked programs use booleans, weighted booleans, integers and affine
-maps. Mixed scalar tuples have replay coverage. Exact reduction covers
+maps. Mixed scalar tuples have [generation and replay coverage](../../properties/README.md#elixir-mixed-tuples). Exact reduction covers
 one integer choice. Multiple choices get confirmation and final replay
 without general reduction. Fixed-size lists, composites and flat maps are
 available for basic draws. Their mutation and shrinking remain open.
