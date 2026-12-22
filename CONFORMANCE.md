@@ -2017,3 +2017,26 @@ Java, OCaml, Ruby and TypeScript differed on bodies of 48, 64, 65 and
 128 bytes. Rechecking all 40 pairs showed identical decompressed payloads
 and no trace differences after substituting the reference blob. The
 published results preserve the original differences.
+
+### Short replay blocks across ten native paths
+
+The ten F133 writers above now match the [short replay campaigns](properties/README.md#patterned-replay-bodies).
+Each matched 416 programs and one reduction, 370 independent failure
+replays and 370 changed predicates. A further 128 patterned programs
+matched on those ten plus Racket, native Python, Nim, Go and standalone
+C++. Each also passed 128 replays and 128 changed predicates. Exact
+compression remains unverified for longer bodies and exceptional Huffman
+tables.
+
+| Tested environments | Frozen runs matched | Replayed | Skipped |
+| --- | ---: | ---: | ---: |
+| Java 21.0.13, Ruby 3.4.6, TypeScript on Node 24.22.3, C# and F# on .NET 8.0.34 | 739 | 198 | 0 |
+| Clojure 1.12.6 | 400 | 134 | 339 |
+| Haskell GHC 9.12.2, Elixir 1.19.7, Erlang/OTP 28 | 398 | 134 | 341 |
+| OCaml 5.3.0 | 523 | 198 | 216 |
+
+Counts are per path. The [OCaml sampler](properties/README.md#ocaml-wide-offsets)
+also matched the 300 additional inputs and four reductions that exposed
+the old range limit and the invalid zero-bit extraction. Combined with the
+first short-block campaign, that gives 716 generated programs, five
+reductions, 475 independent replays and 475 changed predicates on OCaml.

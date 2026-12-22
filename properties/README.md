@@ -1442,7 +1442,7 @@ python recheck.py /tmp/block133.json --replay --check-fixed "${workers[@]}"
 python -m unittest test_differential.HarnessTests.test_replay_block_width
 ```
 
-To reproduce the remaining F133 differences, run the following against
+To recheck the original F133 differences, run the following against
 the saved 128 programs and one reduction with the corresponding workers
 built. This command exits nonzero when compressed bytes disagree.
 
@@ -1454,4 +1454,47 @@ python recheck.py reports/wide-offset-before.json --replay --check-fixed \
   --worker "dotnet $b/csharp/Check/bin/Release/net8.0/Check.dll" \
   --worker "dotnet $b/fsharp/Check/bin/Release/net8.0/Check.dll" \
   --worker "$b/lean/.lake/build/bin/checker"
+```
+
+### Patterned replay bodies
+
+These checks exercise the ten writers that differed on the original
+`replay-block-width` sample. Build each worker first. Run from this
+directory using Bash. The last command checks signed widths, envelope
+selection, exact signed payloads and the independently computed minimum.
+
+```bash
+b=../implementations
+workers=(
+ --worker "dotnet $b/csharp/Check/bin/Release/net8.0/Check.dll" --worker "dotnet $b/fsharp/Check/bin/Release/net8.0/Check.dll" --worker "$b/java/worker.sh"
+ --worker "node $b/typescript/dist/worker.js" --worker "ruby --disable-gems $b/ruby/worker.rb"
+ --worker "$b/elixir/worker.sh" --worker "$b/erlang/worker.sh"
+ --worker "$(find $b/haskell/dist-newstyle -name check -type f |head -1)" --worker "$b/clojure/worker.sh" --worker "$b/ocaml/_build/default/check.exe"
+)
+python differential.py --seed 5296481474 --family replay-block-width --family wide-offset-failure --cases 96 --vary-budget --out /tmp/fresh134.json --worker "$b/java/worker.sh"
+python differential.py --seed 67278251249 --family replay-block-width --cases 96 --vary-budget --out /tmp/block133.json --worker /tmp/go133worker
+python recheck.py /tmp/fresh134.json reports/wide-offset-before.json /tmp/block133.json --replay --check-fixed "${workers[@]}"
+python differential.py --seed 9671200314 --family replay-block-pattern --cases 128 --vary-budget --out /tmp/pattern134.json --worker "$b/java/worker.sh"
+python recheck.py /tmp/pattern134.json --replay --check-fixed "${workers[@]}" \
+  --worker "racket $b/racket/worker.rkt" --worker "python -S $b/python/worker.py" \
+  --worker "$b/nim/build/worker" --worker /tmp/go133worker --worker "$b/cpp/build/check"
+python -m unittest test_differential.HarnessTests.test_patterned_integer_envelopes
+```
+
+As in the [wide offset campaign](#wide-offset-failures), build the Go
+worker with `(cd ../implementations/go && go build -o /tmp/go133worker ./cmd/worker)`.
+The 128 patterned cases produced 83 compressed envelopes and 45 raw ones.
+Exact comparisons include the choice of envelope and all compressed bytes.
+A second check replays each failure and compares the consumed tape. A
+third changes the predicate and checks that the old failure no longer holds.
+
+### OCaml wide offsets
+
+The [range rejection](reports/ocaml-block-before.json) and
+[zero-bit offsets](reports/ocaml-offset-before.json) were recorded during
+the sampler change. Recheck the original cases and four reductions with
+
+```bash
+python recheck.py reports/ocaml-{block,offset}-before.json --replay --check-fixed \
+  --worker ../implementations/ocaml/_build/default/check.exe
 ```

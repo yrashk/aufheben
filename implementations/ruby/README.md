@@ -58,7 +58,7 @@ with 3,208 distinct comparisons.
 Shrinking specializes in scalar integers and sums of nonnegative integer
 lists. Other failures can replay without minimization. Replay currently
 accepts raw and zlib integer, boolean, float, text and byte tapes. Output
-uses level-six zlib when shorter. Stateful testing, database
+uses the native [short-block writer](lib/short_deflate.rb) with a level-six zlib fallback. Stateful testing, database
 persistence, multiple failures, target search, comprehensive health checks,
 reporting and framework integrations remain open. The two public API
 suites cover only selected behavior. The portable worker exercises the

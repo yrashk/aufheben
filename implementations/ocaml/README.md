@@ -22,9 +22,10 @@ let () =
 
 The [interface](hegel.mli) also exposes local extensions for choice nodes,
 failure blobs, unsigned seed bits and Zarith integers. Plain integer generation
-uses the signed 128-bit sampler for Zarith bounds. Wide positive and negative
-tails are exercised by the signed-wide-tail campaign.
-Replay accepts larger values. The JSON worker composes tuples and affine
+uses the signed 128-bit sampler when both endpoints fit. Outside that
+interval the sampler chooses a magnitude by bit length and draws offset
+bytes with rejection. Tests cover positive and negative ranges, one-bit
+offsets and values beyond 1,024 bits. See the [reduced cases](../../properties/reports/ocaml-offset-before.json). The JSON worker composes tuples and affine
 transforms over those primitives. It checks rejection limits and supports
 one explicit failure tape. Failures with one integer choice or a supported
 integer list enter five confirmation calls, then

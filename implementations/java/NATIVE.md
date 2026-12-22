@@ -20,3 +20,11 @@ From the repository root, compare tracked source files to the pinned
 archive with `python3 implementations/provenance.py java --diff`.
 The [comparison guide](PORTS.md#comparing-source-files) explains which
 paths are mapped and how to interpret the output.
+
+## Short replay bodies
+
+The [native writer](src/main/java/dev/hegel/ShortDeflate.java) follows the single-block encoding of
+miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
+48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
+exceptional code tables use the existing compressor. Exact output there
+is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).

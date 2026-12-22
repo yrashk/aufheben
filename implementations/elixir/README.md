@@ -5,7 +5,7 @@
 
 This implementation targets [Marko Vukovic’s Elixir API](https://github.com/mvkvc/hegel-elixir/tree/82706da487e508097b87bebd283b0daf02149ecb).
 It runs entirely on the BEAM. Mix has no package dependencies. OTP supplies
-compression and Elixir supplies JSON for the worker. Compare the
+fallback compression and Elixir supplies JSON for the worker. Compare the
 [unmodified Rustler baseline](../../baselines/reports/elixir.json) separately.
 See the licenses for [hegel-elixir](LICENSE.hegel-elixir),
 [Hegel](LICENSE.hegel) and [SunPro’s exponential routine](LICENSE.expm1).

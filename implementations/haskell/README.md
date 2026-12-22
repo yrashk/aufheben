@@ -5,7 +5,7 @@
 
 The Cabal package exposes a subset of [Mercury's Zizek API](https://github.com/MercuryTechnologies/zizek/tree/603eec1c70f4f6e1e445cdf0847c6723fd63997e).
 The search, randomness, choice tape and property runner execute in Haskell.
-The worker uses Aeson, compression uses zlib, and the sampler calls the system
+The worker uses Aeson, fallback compression uses zlib, and the sampler calls the system
 math library for binary64 log2. It needs no Hegel C library or external engine.
 See the separate [original baseline](../../baselines/reports/haskell.json)
 and [bounded builder comparison](../../baselines/reports/bounded.json).
