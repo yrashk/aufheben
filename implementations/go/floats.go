@@ -381,7 +381,7 @@ func (tc *testCase) floating(p object) float64 {
 	}
 	sample := func() float64 {
 		if i := len(tc.nodes); i < len(tc.prefix) {
-			if x, ok := tc.prefix[i].(float64); ok && valid(x) {
+			if x, ok := rawFloat(tc.prefix[i]); ok && valid(x) {
 				return x
 			}
 			return simplest

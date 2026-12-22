@@ -33,7 +33,7 @@ func decode(v any) any {
 			if s == "-9223372036854775808" {
 				return int64(math.MinInt64)
 			}
-			if large, ok := new(big.Int).SetString(s, 10); ok && large.Sign() > 0 && !large.IsUint64() && large.String() == s {
+			if large, ok := new(big.Int).SetString(s, 10); ok && !large.IsInt64() && !large.IsUint64() && large.String() == s {
 				return large
 			}
 			n, e := strconv.ParseUint(s, 10, 64)
@@ -123,7 +123,33 @@ func ExecuteProgram(line []byte) (out []byte) {
 		}
 	}()
 	req := parse(line)
-	result := program(req["program"].(object), unsigned(req["seed"]), int(req["budget"].(int64)))
+	p := req["program"].(object)
+	var result object
+	switch req["op"] {
+	case nil, "run":
+		result = program(p, unsigned(req["seed"]), int(req["budget"].(int64)))
+	case "replay":
+		if p["kind"] != "tuple" {
+			panic("expected tuple")
+		}
+		tape, e := choices(req["blob"].(string))
+		if e != nil {
+			panic(e)
+		}
+		tc := newCase(nil, tape)
+		var draw any
+		err := tc.invoke(func(TestCase) { draw = tc.draw(p); tc.Fail() })
+		if !failed(err) || !tc.matches(tape) {
+			panic(errDidNotReproduce)
+		}
+		encoded, e := blob(tc.tape())
+		if e != nil {
+			panic(e)
+		}
+		result = object{"event": object{"draws": []any{draw}, "phase": "final", "verdict": "fail", "choice_nodes": tc.nodes}, "blob": encoded}
+	default:
+		panic("unsupported operation")
+	}
 	out, err := json.Marshal(wire(result))
 	if err != nil {
 		panic(err)

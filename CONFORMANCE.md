@@ -957,3 +957,22 @@ re-encoded tapes. [Reproduction commands](properties/README.md#signed-integer-bo
 include the seed. A separate 60-case check validates minimal signed
 width, byte order and JSON tagging against the reference. These tuple
 campaigns still disable failure minimization.
+
+### Go arbitrary integers and mixed replay
+
+Go 1.26.12 with cgo disabled matched 739 frozen runs, 25,261 calls and
+198 replays. Go passed 677 prior mixed cases and the [combined campaign](properties/reports/mixed-combined.json)
+live and offline. All nine workers listed in the [reproduction instructions](properties/README.md#combined-mixed-choices)
+passed 101 combined cases, 11 raw and 90 compressed, including reverse
+replay through libhegel 0.53.8. Two alternate envelopes and three
+incompatible programs exercise the first tape of each campaign.
+
+Go, Racket and native Python matched [512 varied-budget integer programs](properties/reports/go-bigint.json)
+without differences. Generate those inputs from properties with
+
+```sh
+python differential.py --seed 3348759069789921690 --family bigint --family integer-seam --cases 256 --vary-budget --out /tmp/go-bigint.json --worker /tmp/go-worker
+```
+
+These tests cover generation and tape fidelity. Arbitrary-precision
+failure minimization and mixed mutation across many callbacks remain open.

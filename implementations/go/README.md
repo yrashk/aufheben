@@ -17,9 +17,9 @@ Adapted from [Hegel's Go frontend at d5c3c738](https://github.com/hegeldev/hegel
 
 The initial 29 upstream tests comprise the composite and filter files, the label tests with a local label type and seven reproduction tests adapted to the native runner and its invalid-argument error. The FFI stub test, CLI tests and other frontend suites are outside this initial count.
 
-The public runner supports generation, assumptions, first failures, coordinate reduction, sum redistribution and raw integer/boolean replay. General shrink scheduling, observable reports, persistent databases, targeting, stateful tests, temporal generators and many settings remain open. Events and targets are recorded locally without guiding search. Derandomization currently chooses a fixed seed. Panic handling and logging differ from upstream. Track portable conformance separately in [the matrix](../../CONFORMANCE.md).
+The public runner supports generation, assumptions, first failures, coordinate reduction, sum redistribution and raw and compressed mixed replay. General shrink scheduling, observable reports, persistent databases, targeting, stateful tests, temporal generators and many settings remain open. Events and targets are recorded locally without guiding search. Derandomization currently chooses a fixed seed. Panic handling and logging differ from upstream. Track portable conformance separately in [the matrix](../../CONFORMANCE.md).
 
-The next 23 upstream tests in `generators_test.go` cover integer bounds including uint64, constants, sampling, maps and filters. The portable JSON-lines worker builds with `go build -o /tmp/go-worker ./cmd/worker`. It passed 250 unsigned windows including both sides of the sign bit. Unsigned failure replay is still open.
+The next 23 upstream tests in `generators_test.go` cover integer bounds including uint64, constants, sampling, maps and filters. The portable JSON-lines worker builds with `go build -o /tmp/go-worker ./cmd/worker`. It passed 250 unsigned windows including both sides of the sign bit.
 
 The portable verifier initially matched 635 runs, 21,954 calls and all
 196 failure replays. It skips 66 text, bytes, tree and float runs.
@@ -55,5 +55,43 @@ The IP generator supports both versions and automatic selection.
 The complete upstream OneOf, Optional and IPAddresses test file brings
 the selection to 91 upstream tests plus two local tests. IP generation
 uses network-order bytes and math/big for large host offsets. All 716
-frozen cases and 196 replays pass at 43 families. General integer ranges
-above uint64 and IP failure shrinking are still open.
+frozen cases and 196 replays pass at 43 families. IP failure shrinking remains open.
+
+## Arbitrary integers and mixed replay
+
+`BigIntegers(lo, hi)` is an Aufheben extension using inclusive
+`*big.Int` bounds. It copies the inputs and returns a fresh value for
+each draw. The sampler switches distributions outside signed 128-bit
+bounds. The [native tests](mixed_test.go) exercise six widths, raw
+and compressed Rust tapes, mutable results, invalid constraints,
+unsigned integers, exceptional floats and malformed encodings.
+
+```go
+limit := new(big.Int).Lsh(big.NewInt(1), 511)
+g := hegel.BigIntegers(new(big.Int).Neg(limit), limit)
+hegel.Test(t, func(tc *hegel.T) {
+    x := hegel.Draw(tc, g)
+    if new(big.Int).Abs(x).Cmp(limit) > 0 { tc.Fail() }
+}, hegel.WithSeed(37))
+```
+
+From this directory with Go 1.26.12, run
+
+```sh
+export CGO_ENABLED=0
+go test -v ./...
+go vet ./...
+go build -o /tmp/go-worker ./cmd/worker
+cd ../../properties
+for campaign in campaign unbounded repeated seams combined; do
+  python -S mixed_campaign.py --offline "reports/mixed-$campaign.json" --worker /tmp/go-worker
+done
+python recheck.py reports/go-bigint.json --worker /tmp/go-worker
+```
+
+The final command needs the reference environment. The verifier matched
+739 runs, 25,261 calls and 198 failure replays. Mixed replay covers
+arbitrary integers, Booleans, IEEE choices, binary data and Unicode
+strings. The portable threshold and list reduction paths still assume
+signed 64-bit values. General minimization of arbitrary integers and
+mixed tuples remains open.

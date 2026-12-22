@@ -104,10 +104,14 @@ func (tc *testCase) draw(p object) any {
 		}
 		return tc.nodes[start].Value
 	case "integer":
-		if hi, ok := p["hi"].(uint64); ok {
-			return tc.unsigned(unsigned(p["lo"]), hi)
+		lo, hi := asBig(p["lo"]), asBig(p["hi"])
+		if lo.IsInt64() && hi.IsInt64() {
+			return tc.integer(lo.Int64(), hi.Int64(), false)
 		}
-		return tc.integer(p["lo"].(int64), p["hi"].(int64), false)
+		if lo.IsUint64() && hi.IsUint64() {
+			return tc.unsigned(lo.Uint64(), hi.Uint64())
+		}
+		return tc.bigInteger(lo, hi)
 	case "constant":
 		return p["value"]
 	case "boolean", "weighted":

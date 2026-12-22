@@ -137,3 +137,21 @@ The oracle test `test_signed_integer_tape_boundaries` independently builds
 the expected two-choice payload with signed little-endian bytes for
 both signs and all three offsets at every exponent. The comparison
 requires exactly one complete zlib stream for compressed tapes.
+
+### Combined mixed choices
+
+[The combined campaign](reports/mixed-combined.json) combines repeated
+fields, unbounded floats and signed integer boundaries in the same
+tuple. It includes 96 generated programs and five directed controls.
+Build the Go worker as described in [its README](../implementations/go/README.md).
+To repeat the nine-worker comparison, use the command above with its
+first line replaced by
+
+```sh
+python mixed_campaign.py --repeated --seams --unbounded --seed 14487932580469741442 --cases 96 --worker /tmp/go-worker \
+```
+
+Change the output path to `/tmp/combined.json`. Both live and offline
+runs now check the first case in a raw envelope and in a zlib stream
+using stored blocks, including when compression increases size. Each
+worker must return identical events and consumed choice bytes for both.

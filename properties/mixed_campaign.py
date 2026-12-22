@@ -118,6 +118,17 @@ def check(worker, case, expected, blob, original=None):
         raise ValueError(("changed choice bits", case))
 
 
+def check_envelopes(worker, case):
+    """Replay identical choices in both legal envelopes, even if compression grows them."""
+    body = payload(case["blob"])
+    for raw in (bytes([0]) + body, bytes([1]) + zlib.compress(body, level=0)):
+        alternate = base64.b64encode(raw).decode("ascii")
+        response = request(worker, dict(op="replay", program=case["program"], blob=alternate))
+        diff = difference(case["event"], response.get("event"))
+        if diff or payload(response["blob"]) != body:
+            raise ValueError(("alternate envelope", raw[0], response.get("error"), diff))
+
+
 def reject_bad_tapes(worker, case):
     parts = case["program"]["parts"]
     # A unique Boolean and at least one other unique type prevent a palindrome.
@@ -171,6 +182,7 @@ def main():
                 check(worker, case, event, blob, None if args.offline else item)
             items[i] = dict(case, blob=blob, event=event)
         for worker in workers:
+            check_envelopes(worker, items[0])
             reject_bad_tapes(worker, items[0])
         for worker in workers:
             worker.stdin.close()

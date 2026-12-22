@@ -140,6 +140,20 @@ func (tc *testCase) sampleSized(binary bool, a, b int, intervals scalarRanges) (
 	}
 	var raw string
 	switch {
+	case len(tc.nodes) < len(tc.prefix):
+		x := tc.prefix[len(tc.nodes)]
+		raw = pool[0]
+		if binary {
+			if data, ok := rawBytes(x); ok && len(data) >= a && len(data) <= b {
+				raw = string(data)
+			}
+		} else if s, ok := x.(string); ok {
+			n := utf8.RuneCountInString(s)
+			if n >= a && n <= b && strings.IndexFunc(s, func(c rune) bool { return !intervals.contains(c) }) < 0 {
+				raw = s
+			}
+		}
+
 	case r == nil:
 		raw = pool[0]
 	case r.unit() < min(.5, .01*float64(len(pool))):

@@ -7,11 +7,42 @@ import (
 	"encoding/binary"
 	"errors"
 	"io"
-	"math/bits"
+	"math"
+	"math/big"
+	"slices"
+	"unicode/utf8"
 )
 
 var errInvalidArg = errors.New("invalid reproduction blob")
 
+func rawFloat(x any) (float64, bool) {
+	if v, ok := x.(float64); ok {
+		return v, true
+	}
+	if tag, ok := x.([]any); ok && len(tag) == 2 && tag[0] == "float" {
+		bits, ok := tag[1].(uint64)
+		return math.Float64frombits(bits), ok
+	}
+	return 0, false
+}
+func rawBytes(x any) ([]byte, bool) {
+	tag, ok := x.([]string)
+	if !ok || len(tag) != 2 || tag[0] != "bytes" {
+		return nil, false
+	}
+	data, e := base64.StdEncoding.DecodeString(tag[1])
+	return data, e == nil
+}
+func asBig(x any) *big.Int {
+	switch v := x.(type) {
+	case int64:
+		return big.NewInt(v)
+	case uint64:
+		return new(big.Int).SetUint64(v)
+	default:
+		return x.(*big.Int)
+	}
+}
 func blob(tape []any) (string, error) {
 	b := binary.LittleEndian.AppendUint32([]byte{0}, uint32(len(tape)))
 	for _, item := range tape {
@@ -21,15 +52,42 @@ func blob(tape []any) (string, error) {
 			if x {
 				b[len(b)-1] = 1
 			}
-		case int64:
-			m := x
-			if m < 0 {
-				m = ^m
+		case int64, uint64, *big.Int:
+			integer := asBig(x)
+			m := new(big.Int).Set(integer)
+			if integer.Sign() < 0 {
+				m.Not(integer)
 			}
-			n := bits.Len64(uint64(m))/8 + 1
+			n := m.BitLen()/8 + 1
 			b = binary.LittleEndian.AppendUint32(append(b, 0, 10), uint32(n))
-			for i := range n {
-				b = append(b, byte(x>>(8*i)))
+			data := m.FillBytes(make([]byte, n))
+			slices.Reverse(data)
+			if integer.Sign() < 0 {
+				for i := range data {
+					data[i] = ^data[i]
+				}
+			}
+			b = append(b, data...)
+		case float64, []any:
+			v, ok := rawFloat(x)
+			if !ok {
+				return "", errInvalidArg
+			}
+			b = binary.LittleEndian.AppendUint64(append(b, 2), math.Float64bits(v))
+		case []string:
+			data, ok := rawBytes(x)
+			if !ok {
+				return "", errInvalidArg
+			}
+			b = binary.LittleEndian.AppendUint32(append(b, 3), uint32(len(data)))
+			b = append(b, data...)
+		case string:
+			if !utf8.ValidString(x) {
+				return "", errInvalidArg
+			}
+			b = binary.LittleEndian.AppendUint32(append(b, 4), uint32(utf8.RuneCountInString(x)))
+			for _, c := range x {
+				b = binary.LittleEndian.AppendUint32(b, uint32(c))
 			}
 		default:
 			return "", errInvalidArg
@@ -80,25 +138,80 @@ func choices(encoded string) ([]any, error) {
 		if len(b) < 2 {
 			return nil, errInvalidArg
 		}
-		tag := binary.LittleEndian.Uint16(b)
-		b = b[2:]
+		tag := b[0]
+		b = b[1:]
 		switch tag {
-		case 1, 257:
-			tape = append(tape, tag == 257)
-		case 2560:
+		case 1:
+			if b[0] > 1 {
+				return nil, errInvalidArg
+			}
+			tape = append(tape, b[0] == 1)
+			b = b[1:]
+		case 2:
+			if len(b) < 8 {
+				return nil, errInvalidArg
+			}
+			tape = append(tape, floatTag(math.Float64frombits(binary.LittleEndian.Uint64(b))))
+			b = b[8:]
+		case 0, 3, 4:
+			if tag == 0 {
+				if b[0] != 10 {
+					return nil, errInvalidArg
+				}
+				b = b[1:]
+			}
 			if len(b) < 4 {
 				return nil, errInvalidArg
 			}
 			n := int(binary.LittleEndian.Uint32(b))
 			b = b[4:]
-			if n < 1 || n > 8 || len(b) < n {
+			if n < 0 || n > len(b) {
 				return nil, errInvalidArg
 			}
-			x := int64(int8(b[n-1]))
-			for i := n - 2; i >= 0; i-- {
-				x = (x << 8) | int64(b[i])
+			switch tag {
+			case 0:
+				if n == 0 {
+					return nil, errInvalidArg
+				}
+				data := b[:n]
+				neg := data[n-1] >= 128
+				if n > 1 && ((data[n-1] == 0 && data[n-2] < 128) || (data[n-1] == 255 && data[n-2] >= 128)) {
+					return nil, errInvalidArg
+				}
+				slices.Reverse(data)
+				if neg {
+					for i := range data {
+						data[i] = ^data[i]
+					}
+				}
+				v := new(big.Int).SetBytes(data)
+				if neg {
+					v.Not(v)
+				}
+				if v.IsInt64() {
+					tape = append(tape, v.Int64())
+				} else if v.IsUint64() {
+					tape = append(tape, v.Uint64())
+				} else {
+					tape = append(tape, v)
+				}
+			case 3:
+				tape = append(tape, []string{"bytes", base64.StdEncoding.EncodeToString(b[:n])})
+			case 4:
+				if n > len(b)/4 {
+					return nil, errInvalidArg
+				}
+				var text bytes.Buffer
+				for i := range n {
+					c := rune(binary.LittleEndian.Uint32(b[4*i:]))
+					if !utf8.ValidRune(c) {
+						return nil, errInvalidArg
+					}
+					text.WriteRune(c)
+				}
+				tape = append(tape, text.String())
+				n *= 4
 			}
-			tape = append(tape, x)
 			b = b[n:]
 		default:
 			return nil, errInvalidArg

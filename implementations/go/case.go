@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/big"
 	"reflect"
 )
 
@@ -204,7 +205,25 @@ func (tc *testCase) tape() []any {
 	}
 	return vs
 }
-func (tc *testCase) matches(prefix []any) bool { return reflect.DeepEqual(tc.tape(), prefix) }
+func (tc *testCase) matches(prefix []any) bool {
+	if len(tc.nodes) != len(prefix) {
+		return false
+	}
+	for i, n := range tc.nodes {
+		if n.Kind == "integer" {
+			switch prefix[i].(type) {
+			case int64, uint64, *big.Int:
+				if asBig(n.Value).Cmp(asBig(prefix[i])) == 0 {
+					continue
+				}
+			}
+		}
+		if !reflect.DeepEqual(n.Value, prefix[i]) {
+			return false
+		}
+	}
+	return true
+}
 
 func (tc *testCase) unsigned(lo, hi uint64) uint64 {
 	tc.startSpan(labelFromName("int"))
