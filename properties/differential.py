@@ -1,10 +1,11 @@
-"""Hegel-generated program and seed differential test, with an isolated Racket worker."""
+"""Hegel-generated program and seed differential test, with an isolated worker."""
 import argparse
 import json
 from pathlib import Path
 import secrets
 import subprocess
 
+from conformance import DEFAULT_WORKER, compare, difference, request
 import reference as ref
 import oracle
 from reference import g, h
@@ -16,13 +17,31 @@ ORIGINAL = ("boolean", "integer", "wide", "dependent", "list", "threshold", "eve
 EXTENDED = ("flags", "palette", "product", "branch", "records", "nested", "mapped", "mapped-even")
 VALUES = ("weighted", "binary", "text", "permutation", "subsequence", "dict",
           "unique", "set", "flatmap", "filter")
-FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64")
+FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exhausted", "discard",
+                                         "window", "divisible")
 
 
 def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
+    if family in ("window", "divisible"):
+        width = num(10, 120)
+        lower = num(1, width)
+        p = dict(kind="integer", lo=-width, hi=width, fail_at=lower)
+        if family == "window":
+            p["fail_through"] = num(lower, width)
+        else:
+            p["multiple_of"] = num(2, 9)
+        return p
+    if family == "sparse":
+        return dict(kind="integer", lo=num(-100, -5), hi=num(5, 100), multiple_of=num(2, 40))
+    if family == "exhausted":
+        return dict(kind="integer", lo=1, hi=num(1, 20), multiple_of=num(21, 100),
+                    suppress_filter=tc.draw(g.booleans()))
+    if family == "discard":
+        return dict(kind="filter", lo=0, hi=0, divisor=num(2, 100),
+                    suppress_filter=tc.draw(g.booleans()))
     if family in ("float32", "float64"):
         p = dict(kind="float", width=int(family[-2:]))
         mode = num(0, 3)
@@ -132,44 +151,6 @@ def draw(tc, family, salt, vary_budget=False):
     return case
 
 
-def difference(a, b, path=""):
-    if type(a) is not type(b):
-        return path, a, b
-    if isinstance(a, dict):
-        for k in sorted(set(a) | set(b)):
-            if k not in a or k not in b:
-                return path + "." + k, a.get(k, "missing"), b.get(k, "missing")
-            d = difference(a[k], b[k], path + "." + k)
-            if d:
-                return d
-    elif isinstance(a, list):
-        for i, (x, y) in enumerate(zip(a, b)):
-            d = difference(x, y, f"{path}[{i}]")
-            if d:
-                return d
-        if len(a) != len(b):
-            return path + ".length", len(a), len(b)
-    elif a != b:
-        return path, a, b
-
-
-def compare(expected, actual):
-    if "error" in actual:
-        return dict(category="worker", error=actual["error"])
-    for i, (x, y) in enumerate(zip(expected["trace"], actual["trace"])):
-        diff = difference(x, y)
-        if diff:
-            key, rust, racket = diff
-            return dict(category=x["phase"] + ":" + key.split("[")[0], call=i, field=key,
-                        rust=rust, racket=racket, rust_draws=x["draws"], racket_draws=y["draws"])
-    if len(expected["trace"]) != len(actual["trace"]):
-        return dict(category="length", rust=len(expected["trace"]), racket=len(actual["trace"]))
-    diff = difference(expected["result"], actual["result"])
-    if diff:
-        key, rust, racket = diff
-        return dict(category="result" + key, rust=rust, racket=racket)
-
-
 class Campaign:
     def __init__(self, worker, control=False):
         self.worker = worker
@@ -183,9 +164,7 @@ class Campaign:
             budget = case.get("budget", ref.OPTIONS["test_cases"])
             run = oracle.record(p, seed, budget)
             expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
-            request = ref.encode(dict(case, budget=budget))
-            print(json.dumps(request), file=self.worker.stdin, flush=True)
-            actual = json.loads(self.worker.stdout.readline())
+            actual = request(self.worker, ref.encode(dict(case, budget=budget)))
             if self.control and p["kind"] == "integer" and p["hi"] >= 5:
                 actual["trace"][0]["choice_nodes"][0]["was_forced"] = True
             self.cache[key] = compare(expected, actual)
@@ -245,6 +224,8 @@ def main():
     parser.add_argument("--out", type=Path, default=Path("campaign.json"))
     parser.add_argument("--vary-budget", action="store_true",
                         help="generate an inner case count per program")
+    parser.add_argument("--worker", nargs=argparse.REMAINDER, default=DEFAULT_WORKER,
+                        help="worker command and arguments, must come last")
     parser.add_argument("--control", action="store_true")
     replay = parser.add_mutually_exclusive_group()
     replay.add_argument("--replay", type=Path, help="rerun minimized witnesses")
@@ -261,7 +242,7 @@ def main():
         print("Campaign seed", args.seed, flush=True)
     report = dict(seed=args.seed, cases=args.cases, control=args.control, batches=[],
                   hegeltest=h.__version__, libhegel=h._native.version())
-    with subprocess.Popen(["racket", str(ROOT.parent / "implementations" / "racket" / "worker.rkt")], stdin=subprocess.PIPE,
+    with subprocess.Popen(args.worker, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, text=True) as worker:
         campaign = Campaign(worker, args.control)
         if args.replay or args.replay_all:
@@ -288,7 +269,8 @@ def main():
                     run = oracle.record(x["program"], x["seed"], budget)
                     if "budget" in x:
                         run["budget"] = budget
-                    if "budget" in x or x["program"]["kind"] in {p["kind"] for p in oracle.PROGRAMS}:
+                    if ("budget" in x or "multiple_of" in x["program"] or "fail_through" in x["program"]
+                            or x["program"]["kind"] in {p["kind"] for p in oracle.PROGRAMS}):
                         corpus["schema"] = "oracle-values-1"
                     corpus["runs"].append(run)
                 args.export.write_text(json.dumps(ref.encode(corpus), sort_keys=True, indent=2) + "\n")

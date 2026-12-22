@@ -96,3 +96,21 @@
               (and (equal? (car tagged) "f64") (<= -100 x 100)
                    (equal? x (floating-point-bytes->real
                               (real->floating-point-bytes x (/ width 8) #t) #t))))))
+
+(property 'exhaustion (booleans)
+          (lambda (suppress?)
+            (define p (hash-set* (integers 1 1) 'even_only #t 'suppress_filter suppress?))
+            (define-values (calls result) (run p 42 1))
+            (and (= (length calls) (if suppress? 459 50))
+                 (equal? (hash-ref result 'status)
+                         (if suppress? "unsatisfiable" "health_check"))
+                 (andmap (lambda (e) (equal? (hash-ref e 'verdict) "reject")) calls))))
+(property 'replay-divisible seeds
+          (lambda (seed)
+            (define p (hash-set* (integers -60 60) 'multiple_of 3 'fail_at 7))
+            (define-values (calls result) (run p seed 64))
+            (or (equal? (hash-ref result 'status) "health_check")
+                (and (equal? (hash-ref result 'status) "fail")
+                     (equal? (last calls) (replay p (hash-ref result 'blob)))
+                     (let ([x (car (hash-ref result 'draws))])
+                       (and (>= x 7) (zero? (modulo x 3))))))))

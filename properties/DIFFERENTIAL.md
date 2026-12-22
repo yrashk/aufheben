@@ -133,3 +133,22 @@ integer wrapper. The returned draw is `["f64", hex]` with 16 digits,
 including for binary32 results promoted to Python floats. Compare the two
 fields independently. A finite binary64 choice can overflow binary32 and
 trigger a second mapping based on its mantissa.
+
+## Rejection, exhaustion and failure windows
+
+The default campaign covers 33 families. Sparse and exhausted use a
+`multiple_of` assumption after a draw. Discard rejects inside a generator,
+leaving partial choices and no completed draw. The pinned runner reports
+`filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
+have completed. A program can set `suppress_filter` to disable that check.
+With no valid cases, the independent invalid budget then ends the run at
+459 attempts with `unsatisfiable`.
+
+Window fails between inclusive `fail_at` and `fail_through` bounds.
+Divisible combines an assumption with a threshold. The original
+[divisible campaign](reports/divisible-before.json) found 17 divergences in
+100 inputs. Hegel reduced one example to [-16, 16], multiples of 4,
+threshold 9. At call 29 Rust tried 6 while Racket tried -12. Restarting
+bisection after a productive pass fixed the ordering. Run
+`python differential.py --replay-all reports/divisible-before.json`
+and `python outcomes.py --check` to verify this regression.

@@ -76,6 +76,8 @@
   (define generated ((if (composed? p) generate-composite generate) p rng budget))
   (define end (last generated))
   (define xs (hash-ref end 'draws))
+  (define invalid
+    (count (lambda (e) (member (hash-ref e 'verdict) '("reject" "interrupted"))) generated))
   (cond [(equal? (hash-ref end 'verdict) "fail")
          (if (or (and (equal? (hash-ref p 'kind) "integer")
                       (<= (hash-ref p 'lo) 0) (positive? (car xs)))
@@ -84,8 +86,8 @@
                       (hash-has-key? p 'fail_at) (positive? (hash-ref p 'fail_at))))
              (shrink p rng generated xs)
              (values generated (hash 'status "fail" 'draws xs)))]
-        [(for/and ([e generated]) (equal? (hash-ref e 'verdict) "reject"))
-         (error 'run "unsatisfiable assumptions")]
+        [(generation-stop p (- (length generated) invalid) invalid)
+         => (lambda (outcome) (values generated outcome))]
         [else (values generated (hash 'status "pass"))]))
 
 (define (shrink p rng generated initial)
@@ -251,11 +253,16 @@
                           (not (equal? best before-search)) (> (length best) 1)))
     (lower-common-offset)
     ;; Bind deletion bisects each integer before redistribution.
-    (for ([i (length best)])
-      (let bisect ([a 0] [b (list-ref best i)])
-        (when (> (- b a) 1)
-          (define mid (quotient (+ a b) 2))
-          (if (replace i mid) (bisect a mid) (bisect mid b)))))
+    ;; Each accepted bisection changes the starting point of the
+    ;; next pass. A sparse predicate can improve more than once here.
+    (let repeat ()
+      (define checkpoint best)
+      (for ([i (length best)])
+        (let bisect ([a 0] [b (list-ref best i)])
+          (when (> (- b a) 1)
+            (define mid (quotient (+ a b) 2))
+            (if (replace i mid) (bisect a mid) (bisect mid b)))))
+      (unless (equal? checkpoint best) (repeat)))
     (when (and list-mode? (> (length best) 1))
       (let redistribute ()
         (define start best)

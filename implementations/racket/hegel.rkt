@@ -59,6 +59,8 @@
 ;; a supported shrinking order.
 (define (check-property gen predicate #:seed [seed 2026] #:cases [cases 100])
   (define-values (trace result) (run (hash-set gen 'predicate predicate) seed cases))
+  (when (member (hash-ref result 'status) '("health_check" "unsatisfiable"))
+    (error 'property "seed ~a, generation stopped: ~s" seed result))
   (unless (equal? (hash-ref result 'status) "pass")
     (error 'property "seed ~a, counterexample ~s" seed (hash-ref result 'draws)))
   (unless (or (and (= (length trace) 1) (null? (hash-ref (car trace) 'choice_nodes)))

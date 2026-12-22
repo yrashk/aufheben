@@ -90,10 +90,12 @@ def record(p, seed, blob=None, *, generator=None, budget=OPTIONS["test_cases"]):
         else:
             value = tc.draw(generator)
             event["draws"].append(value)
-        if p.get("even_only") and value % 2:
+        if (p.get("even_only") and value % 2) or (
+            "multiple_of" in p and value % p["multiple_of"]
+        ):
             event["verdict"] = "reject"
             tc.assume(False)
-        if "fail_at" in p and value >= p["fail_at"]:
+        if "fail_at" in p and p["fail_at"] <= value <= p.get("fail_through", value):
             event["verdict"] = "fail"
             raise Counterexample(event["draws"])
         event["verdict"] = "pass"
@@ -118,10 +120,17 @@ def record(p, seed, blob=None, *, generator=None, budget=OPTIONS["test_cases"]):
             final_blob = o.metadata.reproduction_blob
 
     result = {"status": "pass"}
+    checks = [h.HealthCheck.filter_too_much] if p.get("suppress_filter") else []
     with h.observe(observe):
         try:
             h.run(body, **dict(OPTIONS, test_cases=budget), phases=PHASES, observability_phases=PHASES,
-                  seed=seed, backend=h.Backend.default, reproduce_blob=blob)
+                  suppress_health_check=checks, seed=seed, backend=h.Backend.default, reproduce_blob=blob)
+        except h.errors.FailedHealthCheck as failure:
+            if failure.health_check != h.HealthCheck.filter_too_much:
+                raise
+            result = dict(status="health_check", check="filter_too_much")
+        except h.errors.Unsatisfiable:
+            result = dict(status="unsatisfiable")
         except Counterexample as failure:
             result = dict(status="fail", draws=failure.args[0], blob=final_blob)
     if errors or not trace:

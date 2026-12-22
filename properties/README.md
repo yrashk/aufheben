@@ -1,0 +1,38 @@
+# Port conformance
+
+A worker reads one UTF-8 JSON object per line and flushes one JSON response
+per request. It must reset engine state between requests. Keep stdout for
+the protocol. Each request contains only `program`, `seed` and `budget`.
+The response contains `trace` and `result`. See
+[the Racket adapter](../implementations/racket/worker.rkt) and the
+[fixture format](../implementations/racket/README.md). Preserve JSON types
+and integer precision. The harness checks draws, individual choice nodes,
+partial draws, verdicts, phases, shrink acceptance, final results and blobs.
+
+Run from this directory. Substitute the port command after `--worker`.
+The offline runner uses the Python standard library and the frozen corpus.
+Each port should also provide a native standalone check, including actual
+replay of every failure blob and properties running on its own engine.
+
+```sh
+python3 -S conformance.py --worker racket ../implementations/racket/worker.rkt
+```
+
+Use a separate environment to produce oracle data and run fresh comparisons.
+
+```sh
+python3 -m venv /tmp/aufheben-reference
+. /tmp/aufheben-reference/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest -q
+python reference.py --check
+python reference.py --extra ../fixtures/extra.json --check
+python composition.py --check
+python oracle.py --check
+python budgets.py --check
+python outcomes.py --check
+python differential.py --vary-budget --cases 50 --out /tmp/campaign.json --worker racket ../implementations/racket/worker.rkt
+```
+
+Run the [differential procedures](DIFFERENTIAL.md) for minimized witnesses
+and negative controls. Never include a reference library in the port.

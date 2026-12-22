@@ -63,9 +63,11 @@ The [value campaign](properties/reports/values.json) compares ten families
 against Racket. All 1,000 generated programs and seeds matched. The standalone
 suite checks another 45 frozen runs, including interrupted draws. The [float campaign](properties/reports/floats.json) adds 1,000 comparisons
 across both widths, with 20 frozen runs covering exceptional values. From `properties/`, run `python oracle.py --check`
-to verify both corpora against the pinned oracle.
+to verify the value and float corpora against the pinned oracle.
 
-See the [coverage matrix and porting gate](CONFORMANCE.md).
+The [coverage matrix and porting gate](CONFORMANCE.md) records results
+for 33 families and remaining gaps. The [worker protocol](properties/README.md)
+lets new implementations run the same frozen and generated comparisons.
 
 ## Current conformance work
 

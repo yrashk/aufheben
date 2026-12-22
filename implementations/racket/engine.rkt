@@ -1,6 +1,6 @@
 #lang racket/base
 (require racket/list "random.rkt")
-(provide generate evaluate nodes verdict bool-node int-node probability)
+(provide generate evaluate nodes verdict bool-node int-node probability generation-stop)
 (define (int-node p x)
   (hash 'type "integer" 'value x 'was_forced #f
         'constraints (hash 'min_value (hash-ref p 'lo) 'max_value (hash-ref p 'hi)
@@ -32,7 +32,9 @@
   (define x (if (list? (car xs)) (apply + (car xs)) (car xs)))
   (cond [(hash-has-key? p 'judge) ((hash-ref p 'judge) x)]
         [(and (hash-ref p 'even_only #f) (odd? x)) "reject"]
-        [(and (hash-has-key? p 'fail_at) (>= x (hash-ref p 'fail_at))) "fail"]
+        [(and (hash-has-key? p 'multiple_of)
+              (not (zero? (modulo x (hash-ref p 'multiple_of))))) "reject"]
+        [(and (hash-has-key? p 'fail_at) (<= (hash-ref p 'fail_at) x (hash-ref p 'fail_through x))) "fail"]
         [(and (hash-has-key? p 'predicate) (not (apply (hash-ref p 'predicate) xs))) "fail"]
         [else "pass"]))
 (define (evaluate p xs phase)
@@ -58,19 +60,31 @@
                  (cons (int p) (loop (add1 i))) '())))]
     [else (error 'sample "unsupported ~s" p)]))
 
+;; Hegel checks the first 50 invalid attempts only until 10 valid
+;; cases. The independent generation cutoff is strict and scales with
+;; valid count, including when the health check is suppressed.
+(define (generation-stop p valid invalid)
+  (cond [(and (< valid 10) (>= invalid 50) (not (hash-ref p 'suppress_filter #f)))
+         (hash 'status "health_check" 'check "filter_too_much")]
+        [(> invalid (+ 458 (* 100 valid)))
+         (hash 'status (if (zero? valid) "unsatisfiable" "pass"))]
+        [else #f]))
+
 ;; After the health check warmup, repeat one integer span in another
 ;; position. Both nested span labels select the same group in these programs.
 (define (generate p rng budget)
   (define seen (make-hash))
   (define log '())
   (define valid 0)
+  (define invalid 0)
   (define (emit xs)
     (hash-set! seen xs #t)
     (define e (evaluate p xs "generate"))
     (set! log (cons e log))
+    (when (equal? (hash-ref e 'verdict) "reject") (set! invalid (add1 invalid)))
     (when (equal? (hash-ref e 'verdict) "pass") (set! valid (add1 valid))))
   (define (done?) (or (and (pair? log) (null? (hash-ref (car log) 'choice_nodes)))
-                      (>= valid budget) (>= (length log) (* 10 budget))
+                      (>= valid budget) (generation-stop p valid invalid)
                       (and (pair? log) (equal? "fail" (hash-ref (car log) 'verdict)))))
   (define (mutate xs)
     (define collection? (list? (car xs)))

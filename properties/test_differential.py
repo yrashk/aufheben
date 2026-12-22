@@ -7,6 +7,7 @@ class HarnessTests(unittest.TestCase):
     def test_type_and_missing_field(self):
         self.assertIsNotNone(difference(True, 1))
         self.assertIsNotNone(difference(1, 1.0))
+        self.assertIsNotNone(difference(0.0, -0.0))
         self.assertIsNotNone(difference({"accepted": False}, {}))
 
     def test_first_difference(self):
