@@ -146,3 +146,8 @@
                 (and (equal? (hash-ref result 'draws) (list threshold))
                      (equal? (last calls) (replay p (hash-ref result 'blob))))
                 (for/and ([e calls]) (< (car (hash-ref e 'draws)) threshold)))))
+
+(define pair-blob "AXicY2VgYGBkZOBiBNNwBgMAAe4AIw==")
+(unless (and (equal? (blob-choices pair-blob) '(#t 1 #t 1 #f))
+             (equal? (failure-blob '(#t 1 #t 1 #f)) pair-blob))
+  (error 'pairs "compressed choice replay"))

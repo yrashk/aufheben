@@ -63,7 +63,7 @@ xoshiro256++, case substreams, Dirichlet sampling, boundary pools and a
 piecewise integer distribution. engine.rkt handles draws and span mutation.
 shrink.rkt implements the relevant shrink passes, including deletion,
 integer minimization, redistribution, partial replays and random continuation.
-blob.rkt supports the raw deterministic boolean/integer replay format.
+blob.rkt supports raw and zlib-compressed boolean/integer replay.
 
 ## Recreate the reference
 
