@@ -93,6 +93,11 @@ defmodule Hegel.TestCase do
 
   @doc false
   def draw_list(tc, g, min_size, max_size) do
+    s = state(tc)
+
+    if s.position == 0 and min_size == 2 and max_size == 2,
+      do: Process.put(tc.ref, %{s | fixed_pair: true})
+
     gap = min(max(min_size, 5), (max_size - min_size) / 2)
     collect(tc, g, min_size, max_size, 1 - 1 / (2 + gap), 0, [])
   end

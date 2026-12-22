@@ -224,7 +224,7 @@ generate({_,Opts}=Config,Parent,Left,V,I,Seen,Pending) ->
 passed() -> #{status => passed,failures => []}.
 failed_run(Reason,Fs) -> #{status => error,error => Reason,failures => Fs}.
 
-finish({_,Opts}=Config,#{nodes := Nodes,values := Xs},#{origin := Origin}=First) ->
+finish({_,Opts}=Config,#{nodes := Nodes,values := Xs,spans := Spans},#{origin := Origin}=First) ->
     Confirm = fun(Phase,Tape) ->
         case invoke(Config,Phase,Tape,false) of
             #{result := {failed,#{origin := Origin}=F},values := Tape,output := Out} -> F#{output => Out};
@@ -242,6 +242,18 @@ finish({_,Opts}=Config,#{nodes := Nodes,values := Xs},#{origin := Origin}=First)
                         _ -> false
                     end
                 end)];
+            [#{type := integer,constraints := #{min_value := 0,max_value := H}},
+             #{type := integer,constraints := #{min_value := 0,max_value := H}}] ->
+                case lists:member({0,{list,2,2},{1,3}},Spans) of
+                    false -> Xs;
+                    true ->
+                        hegel_shrink:pair(H,Xs,fun(Tape,Eligible) ->
+                            case invoke(Config,shrink,Tape,Eligible) of
+                                #{result := {failed,#{origin := Origin}},values := Tape} -> true;
+                                _ -> false
+                            end
+                        end)
+                end;
             _ -> Xs
         end,
         Final = Confirm(final,Best),

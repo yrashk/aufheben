@@ -126,3 +126,18 @@ fixed_empty_list_test() ->
     hegel:check(fun(TC) -> hegel:draw(TC,G) end,(opts())#{observe => Observe}),
     receive {Ref,#{draws := [[]],choice_nodes := []}} -> ok after 100 -> error(no_draw) end,
     receive {Ref,_} -> error(extra_draw) after 0 -> ok end.
+
+fixed_pair_reduction_test() ->
+    lists:foreach(fun(High) ->
+        G = hegel_gen:list(hegel_gen:integer(0,High),2,2),
+        Threshold = High + High div 2,
+        Body = fun(TC) ->
+            Xs = hegel:draw(TC,G),
+            lists:sum(Xs) >= Threshold andalso error({found,Xs})
+        end,
+        Expected = [Threshold-High,High],
+        #{failures := [#{reason := {found,Expected},blob := Blob}]} =
+            hegel:run(Body,(opts())#{seed => 1,test_cases => 256}),
+        ?assertEqual(Expected,hegel_tape:decode(Blob)),
+        ?assertError({found,Expected},hegel:reproduce(Body,Blob))
+    end,[1,3,9,31,127,256]).

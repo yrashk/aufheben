@@ -1098,6 +1098,12 @@ class Campaign:
             if self.control and p["kind"] == "list" and 0 < p["minimum"] < p["maximum"]:
                 # Drop the required continuation marker without changing the draw.
                 actual["trace"][0]["choice_nodes"][0]["was_forced"] = False
+            if self.control and p["kind"] == "list" and p["minimum"] == p["maximum"] == 2:
+                # Preserve the tape, values and final result. Only the search decision changes.
+                for event in actual.get("trace", []):
+                    if event["phase"] == "shrink":
+                        event["accepted"] = not event["accepted"]
+                        break
             if self.control and p["kind"] == "tuple" and len(actual.get("trace", [])) > 10:
                 # Keep the reported tuple intact and corrupt only the mutation-era choice.
                 nodes = actual["trace"][10]["choice_nodes"]

@@ -1,5 +1,5 @@
 -module(hegel_shrink).
--export([integer/4]).
+-export([integer/4,pair/3]).
 -import(hegel_stream,[width/1]).
 
 %% Search in signed distances from the closest in-bounds value to zero.
@@ -116,3 +116,132 @@ probe(X,Bits,K,Step,F) ->
         Next = if K >= 8, K band (K-1) == 0 -> K div 2; true -> Step end,
         probe(X,Bits,K+Next,Next,F)
     end.
+
+%% Fixed-size pairs have no continuation decisions. Compare candidates
+%% lexicographically and cache observations separately from accepted moves.
+-record(pair, {best, checkpoint, changed = {false,false}, seen, high, test}).
+
+pair(High,[A,B],Test) ->
+    Initial = {A,B},
+    R = make_ref(),
+    put(R,#pair{best=Initial,checkpoint=Initial,seen=#{Initial => true},high=High,test=Test}),
+    try
+        [replace(R,I,0,inspect) || I <- [1,2], slot(R,I) =< 10],
+        attempt(R,{0,0},reduce),
+        sweep(R,false),
+        tuple_to_list(best(R))
+    after erase(R) end.
+
+best(R) -> (get(R))#pair.best.
+slot(R,I) -> element(I,best(R)).
+replace(R,I,X,Mode) ->
+    X == slot(R,I) orelse attempt(R,setelement(I,best(R),X),Mode).
+
+attempt(R,{X,Y}=Candidate,Mode) ->
+    #pair{best=Best,high=High,seen=Seen,test=Test}=S = get(R),
+    Better = Candidate < Best,
+    if X < 0; Y < 0; X > High; Y > High; not Better andalso Mode == reduce -> false;
+       true ->
+        Eligible = Better andalso Mode /= inspect,
+        Failed = case Seen of
+            #{Candidate := Result} -> Result;
+            _ -> Test([X,Y],Eligible)
+        end,
+        Cached = S#pair{seen=Seen#{Candidate => Failed}},
+        case Eligible andalso Failed of
+            false -> put(R,Cached), false;
+            true ->
+                {A,B} = S#pair.checkpoint, {F,G} = S#pair.changed,
+                put(R,Cached#pair{best=Candidate,changed={F orelse X /= A,G orelse Y /= B}}),
+                true
+        end
+    end.
+
+lower(R) ->
+    {A,B} = best(R),
+    search(fun(K) -> K =< min(A,B) andalso attempt(R,{A-K,B-K},reduce) end).
+
+offset(R) ->
+    case get(R) of
+        #pair{best={A,B},changed={true,true}} when A > 0, B > 0 ->
+            lower(R),
+            put(R,(get(R))#pair{checkpoint=best(R),changed={false,false}});
+        _ -> ok
+    end.
+
+duplicates(R) ->
+    case best(R) of
+        {A,A} when A > 0 ->
+            attempt(R,{0,0},reduce),
+            search(fun(K) -> X = A bsr K, attempt(R,{X,X},reduce) end),
+            [search(fun(K) ->
+                X = slot(R,1)-Step*K,
+                attempt(R,{X,X},reduce)
+            end) || Step <- [2,1]];
+        _ -> ok
+    end.
+
+minimize_pair(R) ->
+    stable(fun() -> best(R) end,fun() ->
+        [begin
+            Reduce = fun(X) -> replace(R,I,X,reduce) end,
+            Mag = fun(X) ->
+                Win = Reduce(X),
+                case Win of true -> offset(R); false -> ok end,
+                Win
+            end,
+            minimize(fun() -> slot(R,I) end,Mag,Reduce)
+        end || I <- [1,2]]
+    end).
+
+%% Unlike search/1, an accepted lower candidate moves the upper bound.
+bisect_lower(A,B,F) -> bisect(A,B,fun(M) -> not F(M) end).
+
+redistribute(R) ->
+    stable(fun() -> best(R) end,fun() ->
+        {X,Y} = best(R),
+        attempt(R,{0,X+Y},reduce) orelse
+            bisect_lower(0,X,fun(M) -> attempt(R,{M,X+Y-M},reduce) end)
+    end),
+    lower(R),
+    {A,B} = best(R),
+    High = (get(R))#pair.high,
+    [begin
+        attempt(R,{V,B},reduce),
+        case lists:any(fun(K) -> attempt(R,{V,B+K},reduce) end,[1,2,4]) of
+            true -> ok;
+            false ->
+                [begin attempt(R,{V,K-1},reduce), attempt(R,{V,K},reduce) end ||
+                    K <- [1,2,4,8,16,32,64,128], K =< High],
+                attempt(R,{V,High},reduce)
+        end
+    end || A > 0, V <- [0,A-1]].
+
+sweep(R,Early) ->
+    Original = best(R),
+    Early andalso minimize_pair(R),
+    stable(fun() -> best(R) end,fun() -> duplicates(R) end),
+    Zero = fun() -> [replace(R,I,0,reduce) || I <- [1,2]] end,
+    Zero(),
+    {A,B} = best(R),
+    attempt(R,{B,A},reduce) andalso Zero(),
+    Tail = slot(R,2),
+    #pair{seen=Seen,test=Test,high=High} = get(R),
+    %% A truncated tape interrupts the second draw. A known prefix
+    %% suppresses both attempts.
+    case lists:keymember(Tail,1,maps:keys(Seen)) of
+        false -> Test([Tail],false), Test([Tail],false);
+        true -> ok
+    end,
+    Before = best(R),
+    (not Early) andalso minimize_pair(R),
+    Promote = Before /= best(R),
+    [bisect_lower(0,slot(R,I),fun(M) -> replace(R,I,M,reduce) end) || I <- [1,2]],
+    offset(R),
+    redistribute(R),
+    [begin replace(R,I,slot(R,I)+1,probe), replace(R,I,High,probe) end || I <- [1,2]],
+    [begin
+        Anchor = slot(R,I),
+        [begin replace(R,I,Anchor+D,probe), replace(R,I,Anchor-D,probe) end || D <- lists:seq(1,5)]
+    end || I <- [1,2]],
+    Original /= best(R) andalso sweep(R,Promote).

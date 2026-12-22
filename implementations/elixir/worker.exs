@@ -131,6 +131,7 @@ defmodule Portable do
     end
   end
 
+  defp supported?(%{"kind" => "list", "minimum" => 2, "maximum" => 2, "lo" => 0}), do: true
   defp supported?(%{"kind" => "list"} = p), do: not Map.has_key?(p, "fail_at")
 
   defp supported?(%{"kind" => "sequence", "element" => element}),

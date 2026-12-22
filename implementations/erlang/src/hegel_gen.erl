@@ -31,7 +31,7 @@ list(Generator) -> list(Generator, 0, 16).
 list(Generator, Min, Max) when is_integer(Min), is_integer(Max), Min >= 0, Min =< Max ->
     Gap = min(max(Min,5),(Max-Min)/2),
     P = 1 - 1/(2+Gap),
-    custom(fun(TC) -> collect(TC,Generator,Min,Max,P,0,[]) end,fun fmt/2).
+    labeled({list,Min,Max},fun(TC) -> collect(TC,Generator,Min,Max,P,0,[]) end).
 
 collect(TC,G,Min,Max,P,I,Acc) ->
     More = case Min == Max of

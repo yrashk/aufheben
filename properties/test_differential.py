@@ -5,6 +5,20 @@ from differential import compare, difference, draw, h, ref
 
 
 class HarnessTests(unittest.TestCase):
+    def test_pair_control_corrupts_only_the_first_shrink_decision(self):
+        from unittest.mock import patch
+        from differential import Campaign, oracle
+        p = dict(kind="list", minimum=2, maximum=2, lo=0, hi=1, fail_at=1)
+        case = dict(program=p, seed=8802065996235391809, budget=1)
+        run = oracle.record(p, case["seed"], 1)
+        response = ref.encode(dict(trace=run["trace"], result=run["result"]))
+        with patch("differential.request", return_value=response):
+            diff = Campaign(None, control=True).check(case)
+        self.assertEqual(diff["call"], 6)
+        self.assertEqual(diff["category"], "shrink:.accepted")
+        self.assertEqual(diff["rust_draws"], diff["candidate_draws"])
+        self.assertEqual(response["result"], ref.encode(run["result"]))
+
     def test_tuple_control_only_changes_choice_at_callback_eleven(self):
         from unittest.mock import patch
         from differential import Campaign, oracle

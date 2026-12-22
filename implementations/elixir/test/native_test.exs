@@ -175,6 +175,7 @@ defmodule Hegel.NativeTest do
 
   test "bounded lists record forced limits and replay the original choices" do
     g = Generators.list(Generators.integer(min_value: -1, max_value: 1), min_size: 1, max_size: 3)
+
     observe = fn %{draws: [xs], choice_nodes: nodes} ->
       assert length(xs) in 1..3
       assert length(nodes) == 2 * length(xs) + 1
@@ -201,5 +202,36 @@ defmodule Hegel.NativeTest do
     Hegel.test!(fn tc -> TestCase.draw!(tc, g) end, Keyword.put(@opts, :observe, observe))
     assert_received {:empty, %{draws: [[]], choice_nodes: []}}
     refute_received {:empty, _}
+  end
+
+  test "fixed pairs move the sum to the last slot and replay the minimum" do
+    for high <- [1, 3, 9, 31, 127, 256] do
+      g =
+        Generators.list(Generators.integer(min_value: 0, max_value: high),
+          min_size: 2,
+          max_size: 2
+        )
+
+      threshold = high + div(high, 2)
+
+      body = fn tc ->
+        xs = TestCase.draw!(tc, g)
+        if Enum.sum(xs) >= threshold, do: raise("sum")
+      end
+
+      f =
+        assert_raise Failure, fn ->
+          Hegel.test!(body, seed: 1, test_cases: 256, print_blob: false)
+        end
+
+      assert Tape.decode(f.blob) == [threshold - high, high]
+
+      replayed =
+        assert_raise Failure, fn ->
+          Hegel.replay_blob!(body, f.blob, print_blob: false)
+        end
+
+      assert replayed.blob == f.blob
+    end
   end
 end

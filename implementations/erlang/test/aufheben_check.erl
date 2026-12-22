@@ -98,6 +98,7 @@ verify(Path) ->
     true = N > 0,
     io:format("~p runs, ~p callbacks, ~p replays, ~p skipped~n",[N,C,B,S]).
 
+supported(#{<<"kind">> := <<"list">>,<<"minimum">> := 2,<<"maximum">> := 2,<<"lo">> := 0}) -> true;
 supported(#{<<"kind">> := <<"list">>}=P) -> not maps:is_key(<<"fail_at">>,P);
 supported(#{<<"kind">> := <<"sequence">>,<<"element">> := #{<<"kind">> := Kind}}) ->
     lists:member(Kind,[<<"integer">>,<<"boolean">>,<<"sample">>]);

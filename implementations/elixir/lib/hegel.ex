@@ -109,6 +109,7 @@ defmodule Hegel do
       nodes: [],
       spans: [],
       position: 0,
+      fixed_pair: false,
       draws: [],
       notes: [],
       rng: rng,
@@ -157,6 +158,7 @@ defmodule Hegel do
       verdict: verdict,
       nodes: nodes,
       groups: TestCase.groups(s.spans),
+      fixed_pair: s.fixed_pair,
       values: Enum.map(nodes, & &1.value),
       draws: draws,
       notes: Enum.reverse(s.notes),
@@ -189,6 +191,16 @@ defmodule Hegel do
               invoke(config, "shrink", nil, [n], eligible and not coarse).verdict == "fail"
             end)
           ]
+
+        [
+          %{type: "integer", constraints: %{min_value: 0, max_value: high}},
+          %{type: "integer", constraints: %{min_value: 0, max_value: high}}
+        ]
+        when initial.fixed_pair ->
+          Shrink.pair(high, initial.values, fn tape, eligible ->
+            r = invoke(config, "shrink", nil, tape, eligible)
+            r.verdict == "fail" and r.values == tape
+          end)
 
         _ ->
           initial.values
