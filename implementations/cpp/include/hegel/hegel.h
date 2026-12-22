@@ -246,7 +246,17 @@ public:
         if (!(0 <= p && p <= 1)) throw std::invalid_argument("invalid probability");
     }
 };
+class TestCase;
+template<> class Generator<std::string> {
+public:
+    std::function<std::string(TestCase&)> generate;
+    template<class F> auto map(F f) const {
+        return Mapped<Generator,F>{*this,std::move(f)};
+    }
+};
 namespace generators {
+struct UuidsParams { std::optional<int> version = {}; };
+inline Generator<std::string> uuids(UuidsParams params = {});
 struct VectorsParams {
     size_t min_size = 0;
     std::optional<size_t> max_size = std::nullopt;
@@ -291,7 +301,7 @@ inline Generator<bool> booleans() { return weighted_booleans(0.5); }
 }
 
 struct BooleanChoice { double p; bool value, forced, collection = false; };
-struct IntegerChoice { detail::Wide lo, hi, value; };
+struct IntegerChoice { detail::Wide lo, hi, value; bool standalone = true; };
 using Choice = std::variant<BooleanChoice,IntegerChoice>;
 class TestCase {
     std::optional<detail::Stream> stream;
@@ -325,7 +335,12 @@ public:
         return std::invoke(generator.transform, draw(generator.source));
     }
 
-    template<class T> T draw(Generator<T> generator) {
+    std::string draw(const Generator<std::string>& generator) { return generator.generate(*this); }
+    template<class T> T draw(Generator<T> generator) { return integer(generator,true); }
+
+private:
+    friend Generator<std::string> generators::uuids(generators::UuidsParams);
+    template<class T> T integer(Generator<T> generator, bool standalone) {
         T value;
         if (tape && (!source || nodes.size() < tape->size())) {
             check_remaining();
@@ -342,9 +357,10 @@ public:
             value = stream ? T(stream->integer(generator.lo, generator.hi)) :
                              std::clamp(T(0), generator.lo, generator.hi);
         }
-        nodes.push_back(IntegerChoice{generator.lo, generator.hi, value});
+        nodes.push_back(IntegerChoice{generator.lo, generator.hi, value, standalone});
         return value;
     }
+public:
     bool draw(Generator<bool> generator) {
         auto p = generator.p;
         std::optional<bool> forced;
@@ -408,6 +424,32 @@ private:
     }
 };
 
+inline Generator<std::string> generators::uuids(UuidsParams params) {
+    if (params.version && (*params.version < 1 || *params.version > 5))
+        throw std::invalid_argument("uuids version must be between 1 and 5");
+    return {[version = params.version](TestCase& tc) {
+        // The two internal choices are observable, but neither is a separate
+        // generator span eligible for independent mutation.
+        const auto word = integers<uint64_t>();
+        uint64_t high = tc.integer(word,false);
+        uint64_t low = tc.integer(word,false);
+        if (version) {
+            high = (high & ~uint64_t(0xf000)) | (uint64_t(*version) << 12);
+            low = (low & (UINT64_MAX >> 2)) | (uint64_t(1) << 63);
+        } else if (high == 0 && low == 0) {
+            low = 1;
+        }
+        std::string result;
+        result.reserve(36);
+        for (int i = 0; i < 32; ++i) {
+            if (i == 8 || i == 12 || i == 16 || i == 20) result += '-';
+            const auto bits = i < 16 ? high : low;
+            result += "0123456789abcdef"[(bits >> (4*(15-i%16))) & 15];
+        }
+        return result;
+    }};
+}
+
 struct FailedHealthCheck : std::runtime_error { using runtime_error::runtime_error; };
 struct Unsatisfiable : std::runtime_error { using runtime_error::runtime_error; };
 
@@ -428,7 +470,7 @@ public:
         std::vector<size_t> ints, flags;
         for (auto& node : tc.choices()) {
             if (auto integer = std::get_if<IntegerChoice>(&node)) {
-                ints.push_back(values.size());
+                if (integer->standalone) ints.push_back(values.size());
                 values.emplace_back(integer->value);
             } else {
                 auto flag = std::get<BooleanChoice>(node);

@@ -40,6 +40,35 @@ int main() {
     auto fail = [](hegel::TestCase& tc) { if (tc.draw(gs::booleans())) throw Failure{}; };
     expect<Failure>([&] { hegel::test(fail, {.test_cases = 12, .seed = 42}); });
     // hegeltest 0.6.1 over libhegel 0.53.8, fail when true, seed 42.
+    // UUID format and parameter cases adapted from upstream
+    // tests/test_generators_strings.cpp (LICENSE.hegel).
+    for (int bad : {-1,0,6})
+        expect<std::invalid_argument>([&] { gs::uuids({.version=bad}); });
+    hegel::test([](hegel::TestCase& tc) {
+        int version = tc.draw(gs::integers<int>({1,5}));
+        hegel::Generator<std::string> gen = gs::uuids({.version=version});
+        auto uuid = tc.draw(gen);
+        assert(uuid.size() == 36);
+        for (size_t i = 0; i < uuid.size(); ++i) {
+            if (i == 8 || i == 13 || i == 18 || i == 23) assert(uuid[i] == '-');
+            else assert(std::string("0123456789abcdef").find(uuid[i]) != std::string::npos);
+        }
+        assert(uuid[14] == '0'+version);
+        assert(std::string("89ab").find(uuid[19]) != std::string::npos);
+        assert(tc.choices().size() == 3);
+    }, {.test_cases=128,.seed=73});
+    // Compressed Rust failure containing two zero words. The version
+    // and variant bits are set on the output only.
+    expect<Failure>([] {
+        hegel::test([](hegel::TestCase& tc) {
+            assert(tc.draw(gs::uuids({4})) == "00000000-0000-4000-8000-000000000000");
+            for (const auto& node : tc.choices()) assert(std::get<hegel::IntegerChoice>(node).value == 0);
+            throw Failure{};
+        }, {}, {"AXicY2IAAi5GBgQFAAEFABk="});
+    });
+    expect<std::invalid_argument>([] {
+        hegel::test([](hegel::TestCase& tc) { tc.draw(gs::uuids()); }, {}, {"AAEAAAABAQ=="});
+    });
     const std::string blob = "AAEAAAABAQ==";
     expect<Failure>([&] { hegel::test(fail, {}, {blob}); });
     expect<std::runtime_error>([&] { hegel::test(fail, {}, {"AAEAAAABAA=="}); });

@@ -38,6 +38,9 @@ bool supported(const json& p) {
         return p.size() == 6 && p.at("lo") == 0 && p.at("minimum") == 0 && bound(p.at("fail_at")) > 0;
     if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
     if (k == "sequence") return p.at("element").at("kind") == "boolean";
+    if (k == "uuid")
+        return p.size() == 3 && number(p.at("version")) <= 5 && p.at("allow_nil").is_boolean()
+               && (!p.at("allow_nil").get<bool>() || number(p.at("version")) == 0);
     if (k == "boolean") return p.size() == 1;
     if (k == "weighted") return p.size() == 2 && p.contains("p");
     if (k == "dependent") {
@@ -229,6 +232,20 @@ json run(const json& program, uint64_t seed, uint64_t budget) {
     if (!supported(program)) throw std::invalid_argument("unsupported program");
     if (kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
         return vector_run(program,seed,budget);
+    if (kind == "uuid") {
+        auto version = number(program.at("version"));
+        auto gen = version ? gs::uuids({int(version)}) : gs::uuids();
+        auto trace = json::array();
+        hegel::test([&](hegel::TestCase& tc) {
+            // The portable program also supports Python's optional nil branch.
+            bool nil = program.at("allow_nil").get<bool>() && tc.draw(gs::weighted_booleans(0.1));
+            std::string value = nil ? std::string(32,'0') : tc.draw(gen);
+            std::erase(value,'-');
+            trace.push_back({{"draws",json::array({value})}, {"verdict","pass"},
+                             {"phase","generate"}, {"choice_nodes",nodes_of(tc)}});
+        }, {.test_cases = budget, .seed = seed});
+        return {{"trace",trace}, {"result",{{"status","pass"}}}};
+    }
     if (kind == "dependent") {
         if (bound(program.at("hi")) > INT64_MAX) return dependent_run<uint64_t>(program,seed,budget);
         return dependent_run<int64_t>(program,seed,budget);

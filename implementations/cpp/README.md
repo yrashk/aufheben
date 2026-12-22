@@ -152,3 +152,13 @@ public runner, a Rust blob and a truncated tape. From properties run
 ```sh
 python recheck.py reports/{cpp-sums,fsharp-sums,sum-triplets,sum-triplets-fixed,sum-triplets-fresh,sum-triplets-repeat,typescript-lists}.json --family sum --family sum-triplets --worker ../implementations/cpp/build/check
 ```
+
+### UUIDs
+
+`gs::uuids()` and `gs::uuids({.version=4})` return
+`Generator<std::string>`. They produce canonical lowercase UUIDs and
+accept versions 1 through 5. The two unsigned words are observable before
+masking. The checker removes hyphens and implements the optional nil branch
+as a separate weighted draw for the Python oracle. The pinned C++ API has
+no nil option. Native tests cover field placement, invalid versions and a
+compressed two-word Rust failure. Arbitrary UUID shrinking remains open.

@@ -576,3 +576,11 @@ for F31, F32 and F34 also matched across the eleven paths. Hegel's
 and four, and thresholds from 2h+1 through 3h. The frozen counts are
 unchanged. Larger lists, signed element ranges, general pass scheduling
 and arbitrary failure predicates remain open.
+
+### C++ UUIDs
+
+The native C++ checker matched 618 frozen traces, 21,018 callbacks and
+198 failure replays with 121 traces skipped. It passed 684 generated UUID
+programs and one reduced example, including [160 new cases](properties/reports/cpp-uuid.json)
+with varied budgets. From properties run
+`python recheck.py --family uuid reports/*uuid*.json --worker ../implementations/cpp/build/check`.
