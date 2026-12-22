@@ -4,8 +4,8 @@
   "counts": {
     "replay_matches": 198,
     "replays": 198,
-    "run_matches": 637,
-    "runs": 643
+    "run_matches": 664,
+    "runs": 670
   },
   "differences": {
     "run/dict/.trace[].draws[].a": 1,
@@ -26,12 +26,11 @@
   "skipped": {
     "binary": 9,
     "float": 32,
-    "ipv4": 9,
-    "ipv6": 6,
-    "text": 19,
-    "uuid": 21
+    "network": 6,
+    "nil_uuid": 3,
+    "text": 19
   },
-  "transcript_sha256": "a8cf1140b19109c78148af140f2a35876aad42b366fd671a72ac3856becd0b36",
+  "transcript_sha256": "cb512d67f50b8233f259b7af758a55198c1b8ec7d4101b7a87af684f0f3f7da9",
   "witnesses": {
     "run/dict/.trace[].draws[].a": {
       "actual": true,

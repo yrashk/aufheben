@@ -843,3 +843,16 @@ on 241 tree cases and 145 map cases. The original Rust and Java workers
 agreed on all 240 generated tree programs. Each differs from the Python
 oracle on three frozen tree runs. [F48](FINDINGS.md#f48-python-retries-a-completed-tree-twice)
 isolates a retry after the core has discarded a completed tree.
+
+### Java UUID and address generation
+
+The [Java worker](implementations/java/README.md) matched 679 of 739 frozen
+runs (23,402 callbacks), all 198 stored failure replays and 43 JUnit cases.
+The remaining 60 skips cover text, binary and floating point. It matched
+3,586 historical inputs and five reduced witnesses from 18 reports, then
+[256 fresh inputs](properties/DIFFERENTIAL.md#mixed-address-choices).
+Tests also replay IPv4 and IPv6 endpoint failures through the public API.
+
+The [original Java binding](baselines/reports/java.json) matched all 27
+applicable new runs. It lacks selectors for nil UUIDs and IPv4 networks.
+Those nine portable programs are checked separately in native Java.

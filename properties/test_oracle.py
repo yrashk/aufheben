@@ -491,6 +491,35 @@ class OracleProperties(unittest.TestCase):
                 seen.add(maximum.bit_length())
         self.assertIn(121, seen)
 
+    def test_mixed_ip_choice_structure(self):
+        def prop(tc):
+            seed = tc.draw(g.integers(0, 2**64-1))
+            for event in oracle.record(dict(kind="ipv6", mixed=True), seed, 16)["trace"]:
+                value, = event["draws"]
+                family, mode, *payload = event["choice_nodes"]
+                v4 = family["value"] == 0
+                self.assertEqual("." in value, v4)
+                packed = ipaddress.IPv4Address(value).packed if v4 else bytes.fromhex(value)
+                self.assertEqual(len(packed), 4 if v4 else 16)
+                if mode["value"] == 0:
+                    # Unrestricted addresses are four octets or two unsigned words.
+                    width = 1 if v4 else 8
+                    self.assertEqual(len(payload), len(packed)//width)
+                    for i, node in enumerate(payload):
+                        actual = int.from_bytes(packed[i*width:(i+1)*width], "big")
+                        raw = node["value"]
+                        self.assertEqual(actual, int(raw[1]) if isinstance(raw, list) else raw)
+                else:
+                    index, offset = payload
+                    self.assertEqual(index["constraints"]["max_value"], 23 if v4 else 19)
+                    limit = offset["constraints"]["max_value"]
+                    mask = int(limit[1]) if isinstance(limit, list) else limit
+                    self.assertEqual(mask & (mask+1), 0)
+                    raw = offset["value"]
+                    self.assertEqual(int.from_bytes(packed, "big") & mask,
+                                     int(raw[1]) if isinstance(raw, list) else raw)
+        self.check(prop)
+
     def test_ipv4_inclusive_bounds(self):
         for prefix in range(33):
             for anchor in (0, 0x7fffffff, 0x80000000, 0xffffffff):

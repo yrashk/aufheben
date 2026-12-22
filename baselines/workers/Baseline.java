@@ -50,6 +50,23 @@ public final class Baseline {
         return tc.drawSilent(bigIntegers().min(BigInteger.ZERO).max(BigInteger.ONE));
     }
 
+    // Expand RFC 5952 text directly. InetAddress could collapse mapped IPv6 to IPv4.
+    private static Object specialValue(Object value) {
+        if (value instanceof UUID uuid) return uuid.toString().replace("-", "");
+        if (!(value instanceof String ip) || !ip.contains(":")) return value;
+        String[] halves = ip.split("::",-1);
+        StringBuilder hex = new StringBuilder();
+        for (int i=0; i<halves.length; i++) {
+            if (i==1) {
+                int right = halves[i].isEmpty() ? 0 : halves[i].split(":").length;
+                hex.append("0".repeat(32-hex.length()-4*right));
+            }
+            if (!halves[i].isEmpty())
+                for (String part : halves[i].split(":")) hex.append("0".repeat(4-part.length())).append(part);
+        }
+        return hex.toString();
+    }
+
     static Generator<?> generator(JsonObject p) {
         var kind = p.get("kind").getAsString();
         int min = p.has("minimum") ? p.get("minimum").getAsInt() : 0;
@@ -58,6 +75,10 @@ public final class Baseline {
             .max(p.get("hi").getAsBigInteger()) : null;
         return switch (kind) {
             case "retry-probe" -> retryProbe(p.get("extra").getAsBoolean());
+            case "ipv4" -> Generators.ipAddresses().v4();
+            case "ipv6" -> p.get("mixed").getAsBoolean() ? Generators.ipAddresses() : Generators.ipAddresses().v6();
+            case "uuid" -> p.get("version").getAsInt()==0 ? Generators.uuids() :
+                Generators.uuids().version(p.get("version").getAsInt());
             case "tree" -> tree(p,ints);
             case "integer" -> ints;
             case "boolean" -> booleans();
@@ -110,6 +131,7 @@ public final class Baseline {
                 }
                 if (!List.of("list","dependent","integer","affine").contains(kind)) {
                     Object value = tc.draw(generator(p));
+                    if (kind.equals("uuid") || kind.equals("ipv6")) value = specialValue(value);
                     if (value instanceof Set<?> xs)
                         value = List.of("set",xs.stream().map(BigInteger.class::cast).sorted().toList());
                     event.put("draws",List.of(value));

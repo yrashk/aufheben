@@ -16,7 +16,7 @@ status](../implementations/PORTS.md).
 | C++ | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/cpp.json) |
 | C# | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/csharp.json) |
 | F# | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/fsharp.json) |
-| Java JNA | 0.53.8 | 637 / 643 | 198 / 198 | [callbacks](reports/java.json) |
+| Java JNA | 0.53.8 | 664 / 670 | 198 / 198 | [callbacks](reports/java.json) |
 | TypeScript | 0.53.8 | 641 / 646 | 198 / 198 | [callbacks](reports/typescript.json) |
 | meganemura Ruby 0.5.11 | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/meganemura.json) |
 | Clojure | 0.51.0 | 382 / 581 | 0 / 198 | [callbacks](reports/clojure.json) |
@@ -31,7 +31,10 @@ status](../implementations/PORTS.md).
 
 The Java baseline uses the original public factories for selection,
 tuples, nested lists, filters, permutations, subsequences, unique lists,
-sets, maps and recursive trees. Three differences involve [map key sampling](../FINDINGS.md#f47-java-maps-retry-keys-that-the-portable-oracle-removes).
+sets, maps, recursive trees, UUIDs and IP addresses. The 27 UUID and IP
+runs match the portable oracle. Java lacks public selectors for nil UUIDs
+and IPv4 subnet bounds, so the baseline skips those nine runs.
+Three differences involve [map key sampling](../FINDINGS.md#f47-java-maps-retry-keys-that-the-portable-oracle-removes).
 Java and Rust also differ from Python on the same three recursive tree runs.
 See [F48](../FINDINGS.md#f48-python-retries-a-completed-tree-twice). Run
 `python tree_retry.py` in this directory with the oracle environment

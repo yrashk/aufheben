@@ -985,3 +985,18 @@ All 240 programs matched across Racket, both Python workers, Ruby,
 Nim, Go, Julia, TypeScript, C#, F#, C++ and Java. This comparison uses
 the Python frontend's retry policy. The original frontends disagree
 on that policy for some completed trees (see F48 in the findings).
+
+### Mixed address choices
+
+[The Java address campaign](reports/java-addresses.json) has 256 new
+varied-budget cases. Racket, both Python workers, Ruby, Nim, Go, Julia,
+TypeScript, C#, F#, C++ and Java matched all traces. The mixed-address
+semantic property checks the family selector against the returned address,
+reconstructs unrestricted addresses from octets or unsigned words, and
+checks special network offsets against their host mask. It runs on fresh
+Hegel-generated seeds without consulting a port's network tables.
+
+```sh
+python -m unittest test_oracle.OracleProperties.test_mixed_ip_choice_structure
+python differential.py --family ipv4 --family ipv6 --family uuid --family ipv4-boundaries --cases 64 --vary-budget --seed 6697632519450442141 --out /tmp/java-addresses.json --worker ../implementations/java/worker.sh
+```

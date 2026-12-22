@@ -45,6 +45,9 @@ public final class Check {
 
     private static boolean supported(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
+            case "ipv4" -> p.size()==1 || (p.size()==3 && p.has("base") && p.has("prefix"));
+            case "ipv6" -> p.size()==2 && p.has("mixed");
+            case "uuid" -> p.size()==3 && p.has("allow_nil") && p.has("version");
             case "tree", "java-tree" -> p.size()==5 && p.has("leaves") && p.has("depth") && p.has("lo") && p.has("hi");
             case "set", "unique" -> p.size()==5 && p.has("lo") && p.has("hi") &&
                 p.has("minimum") && p.has("maximum");
@@ -129,11 +132,49 @@ public final class Check {
         return p.get("kind").getAsString().equals("tree") ? generator.retryAfterFinish() : generator;
     }
 
+    // Expand RFC 5952 text directly. InetAddress could collapse mapped IPv6 to IPv4.
+    private static Object specialValue(Object value) {
+        if (value instanceof UUID uuid) return uuid.toString().replace("-", "");
+        if (!(value instanceof String ip) || !ip.contains(":")) return value;
+        String[] halves = ip.split("::",-1);
+        StringBuilder hex = new StringBuilder();
+        for (int i=0; i<halves.length; i++) {
+            if (i==1) {
+                int right = halves[i].isEmpty() ? 0 : halves[i].split(":").length;
+                hex.append("0".repeat(32-hex.length()-4*right));
+            }
+            if (!halves[i].isEmpty())
+                for (String part : halves[i].split(":")) hex.append("0".repeat(4-part.length())).append(part);
+        }
+        return hex.toString();
+    }
+
     private static Generator<?> compile(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
             case "boolean" -> Generators.booleans();
             case "weighted" -> Generators.weightedBooleans(p.get("p").getAsDouble());
             case "list" -> list(p);
+            case "ipv4" -> {
+                if (!p.has("base")) yield Generators.ipAddresses().v4();
+                long base = p.get("base").getAsLong();
+                int prefix = p.get("prefix").getAsInt();
+                if (prefix<0 || prefix>32 || base<0 || base>0xffffffffL ||
+                    (base & ((1L<<(32-prefix))-1))!=0) throw new IllegalArgumentException("Invalid network");
+                Generator<String> network = tc -> {
+                    long x = tc.generateInteger(base,base+(1L<<(32-prefix))-1);
+                    return (x>>>24)+"."+((x>>>16)&255)+"."+((x>>>8)&255)+"."+(x&255);
+                };
+                yield network.printAsRepr();
+            }
+            case "ipv6" -> p.get("mixed").getAsBoolean() ? Generators.ipAddresses() : Generators.ipAddresses().v6();
+            case "uuid" -> {
+                int version = p.get("version").getAsInt();
+                if (!p.get("allow_nil").getAsBoolean())
+                    yield version==0 ? Generators.uuids() : Generators.uuids().version(version);
+                if (version!=0) throw new IllegalArgumentException("Nil conflicts with version");
+                Generator<UUID> nullable = tc -> tc.generateBoolean(.1) ? new UUID(0,0) : tc.generateUuid(null);
+                yield nullable.printAsRepr();
+            }
             case "tree", "java-tree" -> tree(p);
             case "unique" -> Generators.lists(integers(p)).minSize(p.get("minimum").getAsInt())
                 .maxSize(p.get("maximum").getAsInt()).unique();
@@ -203,7 +244,9 @@ public final class Check {
                 case INTERESTING -> "fail";
                 case OVERRUN -> "interrupted";
             };
-            var event = JSON.toJsonTree(Map.of("draws",tc.draws.values().stream().map(Check::encoded).toList(),
+            boolean special = List.of("uuid","ipv6").contains(p.get("kind").getAsString());
+            var event = JSON.toJsonTree(Map.of("draws",tc.draws.values().stream()
+                .map(x -> special ? specialValue(x) : encoded(x)).toList(),
                 "choice_nodes",phase.equals("unreported") ? JsonNull.INSTANCE : nodes,
                 "verdict",verdict,"phase",phase)).getAsJsonObject();
             if (phase.equals("shrink")) event.addProperty("accepted",accepted);

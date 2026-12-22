@@ -131,6 +131,10 @@ def unsupported(name, p):
     if name == "python":
         return None
     kind = p["kind"]
+    if name == "java" and kind in {"ipv4", "ipv6", "uuid"}:
+        if "base" in p or p.get("allow_nil"):
+            return "network" if "base" in p else "nil_uuid"
+        return None
     if name == "java" and kind in {
         "filter", "flatmap", "permutation", "subsequence", "dict", "set", "unique",
         "sequence", "tuple", "branch", "sample", "constant", "tree",

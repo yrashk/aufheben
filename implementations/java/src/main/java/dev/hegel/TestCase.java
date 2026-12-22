@@ -51,6 +51,10 @@ public final class TestCase {
     }
 
     public BigInteger generateIntegerBig(BigInteger min, BigInteger max) {
+        return integer(min,max,true);
+    }
+
+    private BigInteger integer(BigInteger min, BigInteger max, boolean span) {
         if (min.compareTo(max)>0) throw new IllegalArgumentException("Invalid integer bounds");
         BigInteger x;
         if (proposed()!=null) {
@@ -63,9 +67,104 @@ public final class TestCase {
             }
         } else x = tape != null ? tape.integer(min,max) :
             rng == null ? BigInteger.ZERO.max(min).min(max) : Integers.draw(rng,min,max);
-        spans.add(new Span(INT_SLOT, choices.size(), choices.size()+1, false));
+        if (span) spans.add(new Span(INT_SLOT, choices.size(), choices.size()+1, false));
         choices.add(new IntegerChoice(min,max,x));
         return x;
+    }
+
+    private static final BigInteger U64 = BigInteger.ONE.shiftLeft(64).subtract(BigInteger.ONE);
+
+    private BigInteger unsigned(BigInteger maximum) {
+        return integer(BigInteger.ZERO,maximum,false);
+    }
+
+    public UUID generateUuid(Integer version) {
+        if (version!=null && (version<1 || version>5)) throw new IllegalArgumentException("Invalid UUID version");
+        long hi = unsigned(U64).longValue(), lo = unsigned(U64).longValue();
+        if (version!=null) {
+            hi = (hi & ~0xf000L) | ((long)version << 12);
+            lo = (lo & 0x3fffffffffffffffL) | Long.MIN_VALUE;
+        } else if (hi==0 && lo==0) lo = 1;
+        return new UUID(hi,lo);
+    }
+
+    // Ordered special-purpose ranges from Hegel special.rs (LICENSE.hegel).
+    private record Network(BigInteger base, BigInteger maximum) {
+        Network(String hex, int hostBits) {
+            this(new BigInteger(hex,16), BigInteger.ONE.shiftLeft(hostBits).subtract(BigInteger.ONE));
+        }
+    }
+
+    private static final Network[] V4 = {
+        new Network("00000000", 24), // 0.0.0.0/8
+        new Network("0a000000", 24), // 10.0.0.0/8
+        new Network("64400000", 22), // 100.64.0.0/10
+        new Network("7f000000", 24), // 127.0.0.0/8
+        new Network("a9fe0000", 16), // 169.254.0.0/16
+        new Network("ac100000", 20), // 172.16.0.0/12
+        new Network("c0000000", 8), // 192.0.0.0/24
+        new Network("c0000000", 3), // 192.0.0.0/29
+        new Network("c0000008", 0), // 192.0.0.8/32
+        new Network("c0000009", 0), // 192.0.0.9/32
+        new Network("c000000a", 0), // 192.0.0.10/32
+        new Network("c00000aa", 0), // 192.0.0.170/32
+        new Network("c00000ab", 0), // 192.0.0.171/32
+        new Network("c0000200", 8), // 192.0.2.0/24
+        new Network("c01fc400", 8), // 192.31.196.0/24
+        new Network("c034c100", 8), // 192.52.193.0/24
+        new Network("c0586300", 8), // 192.88.99.0/24
+        new Network("c0a80000", 16), // 192.168.0.0/16
+        new Network("c0af3000", 8), // 192.175.48.0/24
+        new Network("c6120000", 17), // 198.18.0.0/15
+        new Network("c6336400", 8), // 198.51.100.0/24
+        new Network("cb007100", 8), // 203.0.113.0/24
+        new Network("f0000000", 28), // 240.0.0.0/4
+        new Network("ffffffff", 0), // 255.255.255.255/32
+    };
+
+    private static final Network[] V6 = {
+        new Network("00000000000000000000000000000001", 0), // ::1/128
+        new Network("00000000000000000000000000000000", 0), // ::/128
+        new Network("00000000000000000000ffff00000000", 32), // ::ffff:0.0.0.0/96
+        new Network("0064ff9b000000000000000000000000", 32), // 64:ff9b::/96
+        new Network("0064ff9b000100000000000000000000", 80), // 64:ff9b:1::/48
+        new Network("01000000000000000000000000000000", 64), // 100::/64
+        new Network("20010000000000000000000000000000", 105), // 2001::/23
+        new Network("20010000000000000000000000000000", 96), // 2001::/32
+        new Network("20010001000000000000000000000001", 0), // 2001:1::1/128
+        new Network("20010001000000000000000000000002", 0), // 2001:1::2/128
+        new Network("20010002000000000000000000000000", 80), // 2001:2::/48
+        new Network("20010003000000000000000000000000", 96), // 2001:3::/32
+        new Network("20010004011200000000000000000000", 80), // 2001:4:112::/48
+        new Network("20010010000000000000000000000000", 100), // 2001:10::/28
+        new Network("20010020000000000000000000000000", 100), // 2001:20::/28
+        new Network("20010db8000000000000000000000000", 96), // 2001:db8::/32
+        new Network("20020000000000000000000000000000", 112), // 2002::/16
+        new Network("2620004f800000000000000000000000", 80), // 2620:4f:8000::/48
+        new Network("fc000000000000000000000000000000", 121), // fc00::/7
+        new Network("fe800000000000000000000000000000", 118), // fe80::/10
+    };
+
+    private byte[] special(Network[] ranges, int size) {
+        Network n = ranges[unsigned(BigInteger.valueOf(ranges.length-1)).intValueExact()];
+        byte[] bytes = n.base.add(unsigned(n.maximum)).toByteArray();
+        byte[] result = new byte[size];
+        int count = Math.min(size,bytes.length);
+        System.arraycopy(bytes,bytes.length-count,result,size-count,count);
+        return result;
+    }
+
+    public byte[] generateIpv4() {
+        if (unsigned(BigInteger.ONE).signum()!=0) return special(V4,4);
+        byte[] result = new byte[4];
+        for (int i=0; i<4; i++) result[i] = unsigned(BigInteger.valueOf(255)).byteValue();
+        return result;
+    }
+
+    public byte[] generateIpv6() {
+        if (unsigned(BigInteger.ONE).signum()!=0) return special(V6,16);
+        return java.nio.ByteBuffer.allocate(16).putLong(unsigned(U64).longValue())
+            .putLong(unsigned(U64).longValue()).array();
     }
 
     public boolean generateBoolean(double p) {
