@@ -573,8 +573,14 @@ out of UTF-8 without constructing a million-character string.
 Both native Python paths and Racket now match C++ and the oracle on
 [256 generated programs](properties/reports/cpp-characters.json) and
 [128 fresh programs](properties/reports/racket-characters.json).
-The [reproduction commands](properties/DIFFERENTIAL.md#character-filters)
-cover these four paths. Unicode category filters remain open.
+A [third campaign](properties/reports/character-filters-fresh.json)
+brought the total to 512 filter inputs, matching on all eleven worker
+paths. In F#, the portable adapter uses a length-one string so it can
+represent scalars above U+FFFF. For example, U+1F600 requires two UTF-16
+code units and cannot fit in a single .NET `char`. This is a distinction
+between public types. The comparison checks the complete string and
+its choice node. See the [reproduction commands](properties/DIFFERENTIAL.md#character-filters).
+Unicode category filters remain open.
 
 ## Maintaining this file
 

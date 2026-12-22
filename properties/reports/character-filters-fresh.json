@@ -1,0 +1,1553 @@
+{
+  "seed": 7073494116633850479,
+  "cases": 128,
+  "control": false,
+  "batches": [
+    {
+      "family": "character-filters",
+      "cases": 128,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 0,
+            "max_codepoint": 0,
+            "include_characters": "",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297517164,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 47,
+            "max_codepoint": 111,
+            "include_characters": "09",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610309838601,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 1,
+            "max_codepoint": 1114111,
+            "include_characters": "\udbff\udfff",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297516564,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 47,
+            "max_codepoint": 127,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297517172,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 126,
+            "max_codepoint": 255,
+            "include_characters": "\u00ff",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297517414,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 126,
+            "max_codepoint": 190,
+            "include_characters": "\u00ff",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297517421,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 255,
+            "max_codepoint": 255,
+            "include_characters": "",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610298377198,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 65,
+            "max_codepoint": 127,
+            "include_characters": "\u007f",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610299079571,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 65,
+            "max_codepoint": 65,
+            "include_characters": "\u00ff",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297517157,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 126,
+            "max_codepoint": 255,
+            "include_characters": "A",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297539475,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 90,
+            "max_codepoint": 154,
+            "include_characters": "",
+            "exclude_characters": ""
+          },
+          "seed": 9222192578445599698,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 48,
+            "max_codepoint": 49,
+            "include_characters": "\u00ff",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297517269,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 65,
+            "max_codepoint": 66,
+            "include_characters": "\u007f",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610288055201,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 65,
+            "max_codepoint": 66,
+            "include_characters": "\u007f",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610288055201,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 57344,
+            "max_codepoint": 57344,
+            "include_characters": "\udbff\udfff",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297513303,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 126,
+            "max_codepoint": 126,
+            "include_characters": "\udbff\udfff",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297513303,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 255,
+            "max_codepoint": 255,
+            "include_characters": "\u00ff",
+            "exclude_characters": ""
+          },
+          "seed": 9224551463412034450,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 47,
+            "max_codepoint": 48,
+            "include_characters": "\udbff\udfff",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297520927,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 48,
+            "max_codepoint": 255,
+            "include_characters": "A",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297526859,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 48,
+            "max_codepoint": 255,
+            "include_characters": "A",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297526859,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 65,
+            "max_codepoint": 67,
+            "include_characters": "09",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610310093970,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 126,
+            "max_codepoint": 190,
+            "include_characters": "\u00ff",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297517161,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 65,
+            "max_codepoint": 65,
+            "include_characters": "",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297525356,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 65,
+            "max_codepoint": 255,
+            "include_characters": "A",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297517770,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 65,
+            "max_codepoint": 255,
+            "include_characters": "A",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297517770,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 65,
+            "max_codepoint": 255,
+            "include_characters": "\u00ff",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297517770,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 127,
+            "max_codepoint": 127,
+            "include_characters": "\u007f",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222187654998093435,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 1114111,
+            "max_codepoint": 1114111,
+            "include_characters": "09",
+            "exclude_characters": ""
+          },
+          "seed": 9222193073431313743,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 1114111,
+            "max_codepoint": 1114111,
+            "include_characters": "",
+            "exclude_characters": ""
+          },
+          "seed": 9222193073431313743,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 48,
+            "max_codepoint": 49,
+            "include_characters": "",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297516727,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 1,
+            "max_codepoint": 3,
+            "include_characters": "",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297517459,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 255,
+            "max_codepoint": 255,
+            "include_characters": "\u00ff",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297513831,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 255,
+            "max_codepoint": 255,
+            "include_characters": "\u00ff",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297513831,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 0,
+            "max_codepoint": 1,
+            "include_characters": "A",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192609386910554,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 0,
+            "max_codepoint": 127,
+            "include_characters": "\u007f",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297517652,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 1,
+            "max_codepoint": 2,
+            "include_characters": "09",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297525356,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 1,
+            "max_codepoint": 2,
+            "include_characters": "A",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297525356,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 0,
+            "max_codepoint": 2,
+            "include_characters": "A",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297517608,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 47,
+            "max_codepoint": 49,
+            "include_characters": "\u007f",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297539475,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 65,
+            "max_codepoint": 65,
+            "include_characters": "",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192609786111163,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 65,
+            "max_codepoint": 65,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192609786111163,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 1,
+            "max_codepoint": 127,
+            "include_characters": "09",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297514899,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 90,
+            "max_codepoint": 91,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297544268,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 47,
+            "max_codepoint": 49,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297517139,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 126,
+            "max_codepoint": 2179,
+            "include_characters": "",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297517164,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 126,
+            "max_codepoint": 2179,
+            "include_characters": "",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297517164,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 65,
+            "max_codepoint": 127,
+            "include_characters": "",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297517075,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 1,
+            "max_codepoint": 3,
+            "include_characters": "",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297517420,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 48,
+            "max_codepoint": 303,
+            "include_characters": "",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297512109,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 90,
+            "max_codepoint": 345,
+            "include_characters": "",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297512109,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 255,
+            "max_codepoint": 255,
+            "include_characters": "\u00ff",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610302150909,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 126,
+            "max_codepoint": 126,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610281710666,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 48,
+            "max_codepoint": 112,
+            "include_characters": "A",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610281952471,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 255,
+            "max_codepoint": 255,
+            "include_characters": "09",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192609391012755,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 48,
+            "max_codepoint": 58,
+            "include_characters": "\u007f",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297517203,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 65,
+            "max_codepoint": 127,
+            "include_characters": "\u007f",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297517162,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 1,
+            "max_codepoint": 65,
+            "include_characters": "",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610051413059,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 48,
+            "max_codepoint": 255,
+            "include_characters": "",
+            "exclude_characters": ""
+          },
+          "seed": 9222535475619292971,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 48,
+            "max_codepoint": 127,
+            "include_characters": "\u007f",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297517232,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 255,
+            "max_codepoint": 255,
+            "include_characters": "09",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297514899,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 255,
+            "max_codepoint": 255,
+            "include_characters": "A",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297514899,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 48,
+            "max_codepoint": 255,
+            "include_characters": "A",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610340045904,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 127,
+            "max_codepoint": 127,
+            "include_characters": "09",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297454429,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 90,
+            "max_codepoint": 345,
+            "include_characters": "A",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297517166,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 255,
+            "max_codepoint": 255,
+            "include_characters": "09",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610282728717,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 48,
+            "max_codepoint": 48,
+            "include_characters": "09",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297548971,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 48,
+            "max_codepoint": 48,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297548971,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 48,
+            "max_codepoint": 49,
+            "include_characters": "\u00ff",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610300658186,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 47,
+            "max_codepoint": 48,
+            "include_characters": "A",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297517264,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 47,
+            "max_codepoint": 48,
+            "include_characters": "A",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297517264,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 126,
+            "max_codepoint": 126,
+            "include_characters": "09",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610247503790,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 255,
+            "max_codepoint": 255,
+            "include_characters": "A",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192643132075275,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 47,
+            "max_codepoint": 49,
+            "include_characters": "",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192609807556987,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 1,
+            "max_codepoint": 127,
+            "include_characters": "A",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192609981510725,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 1,
+            "max_codepoint": 127,
+            "include_characters": "\u007f",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297519212,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 0,
+            "max_codepoint": 2,
+            "include_characters": "",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297557166,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 1114111,
+            "max_codepoint": 1114111,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9224551463412034451,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 47,
+            "max_codepoint": 57,
+            "include_characters": "",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610299771369,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 90,
+            "max_codepoint": 255,
+            "include_characters": "",
+            "exclude_characters": ""
+          },
+          "seed": 8531801504233511532,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 90,
+            "max_codepoint": 154,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297517143,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 126,
+            "max_codepoint": 127,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297513068,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 48,
+            "max_codepoint": 127,
+            "include_characters": "",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297519212,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 126,
+            "max_codepoint": 136,
+            "include_characters": "\u00ff",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297518195,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 0,
+            "max_codepoint": 1,
+            "include_characters": "\u007f",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297536435,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 55294,
+            "max_codepoint": 57344,
+            "include_characters": "",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297516053,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 55294,
+            "max_codepoint": 57344,
+            "include_characters": "",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297516053,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 1114111,
+            "max_codepoint": 1114111,
+            "include_characters": "09",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297563388,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 0,
+            "max_codepoint": 255,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297520669,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 0,
+            "max_codepoint": 10,
+            "include_characters": "A",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297517454,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 47,
+            "max_codepoint": 49,
+            "include_characters": "09",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297517132,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 55294,
+            "max_codepoint": 57344,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297517509,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 90,
+            "max_codepoint": 91,
+            "include_characters": "09",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297518911,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 90,
+            "max_codepoint": 255,
+            "include_characters": "A",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610295129342,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 90,
+            "max_codepoint": 92,
+            "include_characters": "",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297517971,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 65,
+            "max_codepoint": 127,
+            "include_characters": "",
+            "exclude_characters": "Z"
+          },
+          "seed": 1179426557258643,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 126,
+            "max_codepoint": 190,
+            "include_characters": "\u00ff",
+            "exclude_characters": ""
+          },
+          "seed": 9220791787337311288,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 1114111,
+            "max_codepoint": 1114111,
+            "include_characters": "A",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297517075,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 1114111,
+            "max_codepoint": 1114111,
+            "include_characters": "A",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297517162,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 1,
+            "max_codepoint": 11,
+            "include_characters": "A",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297519212,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 255,
+            "max_codepoint": 255,
+            "include_characters": "09",
+            "exclude_characters": "B"
+          },
+          "seed": 9222180190291388542,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 255,
+            "max_codepoint": 255,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222180190291388542,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 0,
+            "max_codepoint": 10,
+            "include_characters": "",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297907771,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 65,
+            "max_codepoint": 255,
+            "include_characters": "A",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297519541,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 65,
+            "max_codepoint": 255,
+            "include_characters": "A",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297519541,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 128578,
+            "max_codepoint": 128578,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297626464,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 90,
+            "max_codepoint": 90,
+            "include_characters": "",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297826943,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 127,
+            "max_codepoint": 127,
+            "include_characters": "",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297523947,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 48,
+            "max_codepoint": 112,
+            "include_characters": "09",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297531189,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 1,
+            "max_codepoint": 65,
+            "include_characters": "",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610135566177,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 47,
+            "max_codepoint": 47,
+            "include_characters": "\u007f",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297515807,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 126,
+            "max_codepoint": 255,
+            "include_characters": "",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192609391012755,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 1,
+            "max_codepoint": 257,
+            "include_characters": "A",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297525351,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 127,
+            "max_codepoint": 127,
+            "include_characters": "\u007f",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192611777869775,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 127,
+            "max_codepoint": 127,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192611777869775,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 65,
+            "max_codepoint": 255,
+            "include_characters": "\u00ff",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297517251,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 65,
+            "max_codepoint": 255,
+            "include_characters": "\u00ff",
+            "exclude_characters": "!#"
+          },
+          "seed": 9222192610297517251,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 1,
+            "max_codepoint": 65,
+            "include_characters": "\u007f",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297517165,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 65,
+            "max_codepoint": 66,
+            "include_characters": "A",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297519212,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 0,
+            "max_codepoint": 64,
+            "include_characters": "A",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297516947,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 57344,
+            "max_codepoint": 57354,
+            "include_characters": "09",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610288343073,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 57344,
+            "max_codepoint": 57354,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610288343073,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "latin-1",
+            "min_codepoint": 48,
+            "max_codepoint": 48,
+            "include_characters": "\u00ff",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297517180,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 0,
+            "max_codepoint": 2,
+            "include_characters": "",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297539475,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 0,
+            "max_codepoint": 2,
+            "include_characters": "",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297539475,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 90,
+            "max_codepoint": 127,
+            "include_characters": "",
+            "exclude_characters": ""
+          },
+          "seed": 9222192610297516501,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 57344,
+            "max_codepoint": 57354,
+            "include_characters": "09",
+            "exclude_characters": "Z"
+          },
+          "seed": 9222192610297521216,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "ascii",
+            "min_codepoint": 127,
+            "max_codepoint": 127,
+            "include_characters": "\u007f",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192609521793639,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "characters",
+            "codec": "utf-8",
+            "min_codepoint": 65,
+            "max_codepoint": 1114111,
+            "include_characters": "\udbff\udfff",
+            "exclude_characters": "B"
+          },
+          "seed": 9222192610297517165,
+          "budget": 2
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

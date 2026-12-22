@@ -28,9 +28,8 @@ EXPERIMENTAL = ("bigint",)
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
-              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths")
-FILTERS = ("character-filters",)
-SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL + FILTERS
+              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters")
+SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
 
@@ -472,7 +471,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=secrets.randbits(64))
     parser.add_argument("--cases", type=int, default=40)
-    parser.add_argument("--family", choices=FAMILIES + EXPERIMENTAL + FILTERS, action="append")
+    parser.add_argument("--family", choices=FAMILIES + EXPERIMENTAL, action="append")
     parser.add_argument("--extended", action="store_true", help="only new generator families")
     parser.add_argument("--out", type=Path, default=Path("campaign.json"))
     parser.add_argument("--vary-budget", action="store_true",

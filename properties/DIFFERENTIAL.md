@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 72 families. Sparse and exhausted use a
+The default campaign covers 73 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -693,7 +693,7 @@ python differential.py --family binary --family byte-lengths --cases 128 --vary-
 
 ### Character filters
 
-The opt-in `character-filters` family calls the public character
+The default `character-filters` family calls the public character
 generator with an inclusive code point interval, a codec, inclusions and
 exclusions. The oracle observes a single string choice of size one.
 This exercises bounds at the surrogate gap, the first ASCII digits, the
@@ -717,3 +717,19 @@ ran against Racket first. See [F35](../FINDINGS.md#f35-a-character-filter-can-se
 python differential.py --family character-filters --vary-budget --cases 128 --seed 8191588788382323589 --out /tmp/racket-characters.json
 python recheck.py reports/cpp-characters.json reports/racket-characters.json --worker ../implementations/cpp/build/check --worker 'racket ../implementations/racket/worker.rkt' --worker 'python -S ../implementations/python/worker.py' --worker 'python -S ../implementations/python/frontend_worker.py'
 ```
+
+The [third campaign](reports/character-filters-fresh.json) adds 128
+programs with a fresh seed. All eleven worker paths matched the oracle on
+512 filter inputs across the three campaigns and 280 earlier text and
+binary programs. This includes both Python paths and one shared Ruby
+worker. To repeat for any built worker, set `worker` as above and run
+
+```sh
+python differential.py --family character-filters --vary-budget --cases 128 --seed 7073494116633850479 --out /tmp/fresh.json --worker "$worker"
+python recheck.py reports/cpp-characters.json reports/racket-characters.json reports/character-filters-fresh.json reports/cpp-text.json --worker "$worker"
+```
+
+The family joined the default suite at the same salt index to preserve
+older seeds. Filters cover valid combinations of ASCII, Latin-1 and
+UTF-8 with explicit ranges and character sets. They do not exercise
+Unicode categories or invalid argument reporting.

@@ -620,5 +620,8 @@ and arbitrary string shrinking are open. The native tests passed GCC
 14.2.0 undefined behavior sanitization.
 
 The [character filter campaign](properties/DIFFERENTIAL.md#character-filters)
-also matched C++, Racket and both Python paths on 384 generated inputs.
-This family remains opt-in pending checks on the other seven workers.
+matched all eleven worker paths on 512 generated programs. The 73rd
+default family compares single-scalar values and exact interval metadata.
+F# uses a one-scalar string here because its separate `Gen.char` API
+returns a UTF-16 code unit. Category filters and equivalence of error
+handling for invalid filters remain open.
