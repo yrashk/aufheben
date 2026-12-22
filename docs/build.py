@@ -75,7 +75,8 @@ def page(file, title, body, interactive=True):
 
 def toolbar(kind, groups, count):
     options = ''.join(f'<option>{esc(group)}</option>' for group in groups)
-    select = f'<select aria-label="Filter {kind}" id="group"><option value="">All {"topics" if kind=="properties" else "origins"}</option>{options}</select>' if groups else ''
+    label = {"implementations": "types", "properties": "topics", "findings": "categories"}.get(kind)
+    select = f'<select aria-label="Filter {kind}" id="group"><option value="">All {label}</option>{options}</select>' if groups else ''
     return f'''<div class="toolbar"><label><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
     <g stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></g></svg>
     <input type="search" id="q" aria-label="Search {kind}" placeholder="Search {kind}"></label>{select}
