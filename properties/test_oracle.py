@@ -340,6 +340,21 @@ class OracleProperties(unittest.TestCase):
                 self.assertEqual(value, raw.hex())
         self.assertTrue(seen_nil)
 
+    def test_network_endpoint_tapes(self):
+        # Explicit replay covers endpoint offsets too rare for small seed sets.
+        for version, blob, expected in [
+            (4, "AXicY2YAAi5GIMEIocQhFAMAAtUAPQ==", "255.255.255.255"),
+            (6, "AXicY2YAAi5GIMEIoYQYuASA1H9UwAgAjZsPOQ==",
+             "fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"),
+        ]:
+            visited = []
+            def prop(tc):
+                visited.append(tc.draw(g.ip_addresses(v=version)))
+                raise RuntimeError("endpoint")
+            with self.assertRaisesRegex(RuntimeError, "endpoint"):
+                h.run(prop, database=None, reproduce_blob=blob)
+            self.assertEqual(visited, [ipaddress.ip_address(expected)])
+
     def test_ipv6_offset_and_word_order(self):
         def integer(x):
             return int(x[1]) if isinstance(x, list) and x[0] == "integer" else x

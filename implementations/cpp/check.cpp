@@ -28,7 +28,15 @@ Wide bound(const json& x) {
 
 json encode(Wide x) {
     if (x == INT64_MIN) return json::array({"integer","-9223372036854775808"});
-    if (x > INT64_MAX) return json::array({"integer",std::to_string(uint64_t(x))});
+    if (x > INT64_MAX) {
+        std::string decimal;
+        while (x) {
+            decimal += char('0'+x%10);
+            x /= 10;
+        }
+        std::reverse(decimal.begin(),decimal.end());
+        return json::array({"integer",decimal});
+    }
     return int64_t(x);
 }
 
@@ -38,6 +46,13 @@ bool supported(const json& p) {
         return p.size() == 6 && p.at("lo") == 0 && p.at("minimum") == 0 && bound(p.at("fail_at")) > 0;
     if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
     if (k == "sequence") return p.at("element").at("kind") == "boolean";
+    if (k == "ipv4") {
+        if (p.size() == 1) return true;
+        if (p.size() != 3 || !p.contains("base") || !p.contains("prefix")) return false;
+        auto base = number(p.at("base")), prefix = number(p.at("prefix"));
+        return base <= UINT32_MAX && prefix <= 32 && !(base & ((1ULL << (32-prefix))-1));
+    }
+    if (k == "ipv6") return p.size() == 2 && p.at("mixed").is_boolean();
     if (k == "uuid")
         return p.size() == 3 && number(p.at("version")) <= 5 && p.at("allow_nil").is_boolean()
                && (!p.at("allow_nil").get<bool>() || number(p.at("version")) == 0);
@@ -232,6 +247,34 @@ json run(const json& program, uint64_t seed, uint64_t budget) {
     if (!supported(program)) throw std::invalid_argument("unsupported program");
     if (kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
         return vector_run(program,seed,budget);
+    if (kind == "ipv4" || kind == "ipv6") {
+        auto gen = kind == "ipv4" ? gs::ip_addresses({4}) :
+                   program.at("mixed").get<bool>() ? gs::ip_addresses() : gs::ip_addresses({6});
+        auto trace = json::array();
+        hegel::test([&](hegel::TestCase& tc) {
+            std::string value;
+            if (program.contains("base")) {
+                // The portable network filter is a single bounded integer.
+                auto base = number(program.at("base"));
+                auto last = base + (1ULL << (32-number(program.at("prefix"))))-1;
+                value = hegel::detail::address_string(AF_INET,tc.draw(gs::integers<uint64_t>({base,last})));
+            } else {
+                value = tc.draw(gen);
+                if (value.find(':') != std::string::npos) {
+                    unsigned char bytes[16];
+                    if (inet_pton(AF_INET6,value.c_str(),bytes) != 1) throw std::runtime_error("invalid IPv6");
+                    value.clear();
+                    for (auto b : bytes) {
+                        value += "0123456789abcdef"[b >> 4];
+                        value += "0123456789abcdef"[b & 15];
+                    }
+                }
+            }
+            trace.push_back({{"draws",json::array({value})}, {"verdict","pass"},
+                             {"phase","generate"}, {"choice_nodes",nodes_of(tc)}});
+        }, {.test_cases = budget, .seed = seed});
+        return {{"trace",trace}, {"result",{{"status","pass"}}}};
+    }
     if (kind == "uuid") {
         auto version = number(program.at("version"));
         auto gen = version ? gs::uuids({int(version)}) : gs::uuids();

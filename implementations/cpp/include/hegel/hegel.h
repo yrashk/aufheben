@@ -8,6 +8,7 @@
 #include <variant>
 #include <zlib.h>
 #include <array>
+#include <arpa/inet.h>
 #include <bit>
 #include <cmath>
 #include <cstdint>
@@ -208,11 +209,11 @@ inline Tape decode(const std::string& blob) {
             values.emplace_back(tag == 1);
         } else if (type == 0 && tag == 10) {
             auto n = length();
-            if (!n || n > 9 || n > raw.size()-pos) throw std::invalid_argument("invalid integer");
-            Wide x = 0;
-            for (size_t j = 0; j < n; ++j) x |= Wide(raw[pos++]) << (8*j);
-            if (raw[pos-1] & 128) x -= Wide(1) << (8*n);
-            values.emplace_back(x);
+            if (!n || n > 16 || n > raw.size()-pos) throw std::invalid_argument("invalid integer");
+            UWide x = 0;
+            for (size_t j = 0; j < n; ++j) x |= UWide(raw[pos++]) << (8*j);
+            if (n < 16 && (raw[pos-1] & 128)) x |= ~UWide(0) << (8*n);
+            values.emplace_back(std::bit_cast<Wide>(x));
         } else throw std::invalid_argument("unsupported choice");
     }
     if (pos != raw.size()) throw std::invalid_argument("trailing bytes");
@@ -255,6 +256,8 @@ public:
     }
 };
 namespace generators {
+struct IpAddressesParams { std::optional<int> v = {}; };
+inline Generator<std::string> ip_addresses(IpAddressesParams params = {});
 struct UuidsParams { std::optional<int> version = {}; };
 inline Generator<std::string> uuids(UuidsParams params = {});
 struct VectorsParams {
@@ -336,28 +339,29 @@ public:
     }
 
     std::string draw(const Generator<std::string>& generator) { return generator.generate(*this); }
-    template<class T> T draw(Generator<T> generator) { return integer(generator,true); }
+    template<class T> T draw(Generator<T> generator) { return integer(generator.lo,generator.hi,true); }
 
 private:
     friend Generator<std::string> generators::uuids(generators::UuidsParams);
-    template<class T> T integer(Generator<T> generator, bool standalone) {
+    friend Generator<std::string> generators::ip_addresses(generators::IpAddressesParams);
+    template<class T> T integer(T lo, T hi, bool standalone) {
         T value;
         if (tape && (!source || nodes.size() < tape->size())) {
             check_remaining();
             auto x = std::get_if<detail::Wide>(&(*tape)[nodes.size()]);
-            if (x && *x >= generator.lo && *x <= generator.hi) value = T(*x);
+            if (x && *x >= lo && *x <= hi) value = T(*x);
             else if (source) {
-                value = std::clamp(T(0),generator.lo,generator.hi);
+                value = std::clamp(T(0),lo,hi);
                 if (!was_simplest()) {
-                    if (value < generator.hi) ++value;
-                    else if (value > generator.lo) --value;
+                    if (value < hi) ++value;
+                    else if (value > lo) --value;
                 }
             } else throw std::invalid_argument("incompatible integer");
         } else {
-            value = stream ? T(stream->integer(generator.lo, generator.hi)) :
-                             std::clamp(T(0), generator.lo, generator.hi);
+            value = stream ? T(stream->integer(lo, hi)) :
+                             std::clamp(T(0), lo, hi);
         }
-        nodes.push_back(IntegerChoice{generator.lo, generator.hi, value, standalone});
+        nodes.push_back(IntegerChoice{lo, hi, value, standalone});
         return value;
     }
 public:
@@ -431,8 +435,8 @@ inline Generator<std::string> generators::uuids(UuidsParams params) {
         // The two internal choices are observable, but neither is a separate
         // generator span eligible for independent mutation.
         const auto word = integers<uint64_t>();
-        uint64_t high = tc.integer(word,false);
-        uint64_t low = tc.integer(word,false);
+        uint64_t high = tc.integer(word.lo,word.hi,false);
+        uint64_t low = tc.integer(word.lo,word.hi,false);
         if (version) {
             high = (high & ~uint64_t(0xf000)) | (uint64_t(*version) << 12);
             low = (low & (UINT64_MAX >> 2)) | (uint64_t(1) << 63);
@@ -447,6 +451,66 @@ inline Generator<std::string> generators::uuids(UuidsParams params) {
             result += "0123456789abcdef"[(bits >> (4*(15-i%16))) & 15];
         }
         return result;
+    }};
+}
+
+namespace detail {
+struct AddressBlock { const char* base; unsigned prefix; };
+// Network order follows libhegel's special.rs at d5c3c738 (LICENSE.hegel).
+inline constexpr AddressBlock v4_blocks[] = {
+    {"0.0.0.0",8}, {"10.0.0.0",8}, {"100.64.0.0",10}, {"127.0.0.0",8},
+    {"169.254.0.0",16}, {"172.16.0.0",12}, {"192.0.0.0",24}, {"192.0.0.0",29},
+    {"192.0.0.8",32}, {"192.0.0.9",32}, {"192.0.0.10",32}, {"192.0.0.170",32},
+    {"192.0.0.171",32}, {"192.0.2.0",24}, {"192.31.196.0",24}, {"192.52.193.0",24},
+    {"192.88.99.0",24}, {"192.168.0.0",16}, {"192.175.48.0",24}, {"198.18.0.0",15},
+    {"198.51.100.0",24}, {"203.0.113.0",24}, {"240.0.0.0",4}, {"255.255.255.255",32}
+};
+inline constexpr AddressBlock v6_blocks[] = {
+    {"::1",128}, {"::",128}, {"::ffff:0:0",96}, {"64:ff9b::",96}, {"64:ff9b:1::",48},
+    {"100::",64}, {"2001::",23}, {"2001::",32}, {"2001:1::1",128}, {"2001:1::2",128},
+    {"2001:2::",48}, {"2001:3::",32}, {"2001:4:112::",48}, {"2001:10::",28},
+    {"2001:20::",28}, {"2001:db8::",32}, {"2002::",16}, {"2620:4f:8000::",48},
+    {"fc00::",7}, {"fe80::",10}
+};
+
+inline std::string address_string(int family, UWide bits) {
+    unsigned char bytes[16];
+    for (int i = family == AF_INET ? 3 : 15; i >= 0; --i) {
+        bytes[i] = static_cast<unsigned char>(bits);
+        bits >>= 8;
+    }
+    char result[INET6_ADDRSTRLEN];
+    if (!inet_ntop(family,bytes,result,sizeof(result))) throw std::runtime_error("invalid address");
+    return result;
+}
+}
+
+inline Generator<std::string> generators::ip_addresses(IpAddressesParams params) {
+    if (params.v && *params.v != 4 && *params.v != 6)
+        throw std::invalid_argument("ip_addresses version must be 4 or 6");
+    return {[version = params.v](TestCase& tc) {
+        using namespace detail;
+        const bool v4 = version ? *version == 4 : tc.draw(integers<int>({0,1})) == 0;
+        const int family = v4 ? AF_INET : AF_INET6;
+        UWide bits = 0;
+        auto draw = [&](Wide high) { return tc.integer<Wide>(0,high,false); };
+        if (!draw(1)) {
+            if (v4) {
+                for (int i = 0; i < 4; ++i) bits = (bits << 8) | draw(255);
+            } else {
+                bits = UWide(draw(UINT64_MAX)) << 64;
+                bits |= draw(UINT64_MAX);
+            }
+        } else {
+            const auto& block = v4 ? v4_blocks[draw(std::size(v4_blocks)-1)]
+                                   : v6_blocks[draw(std::size(v6_blocks)-1)];
+            unsigned char bytes[16];
+            if (inet_pton(family,block.base,bytes) != 1) throw std::logic_error("invalid network");
+            unsigned size = v4 ? 4 : 16;
+            for (unsigned i = 0; i < size; ++i) bits = (bits << 8) | bytes[i];
+            bits |= draw((Wide(1) << (size*8-block.prefix))-1);
+        }
+        return address_string(family,bits);
     }};
 }
 

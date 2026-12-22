@@ -162,3 +162,30 @@ masking. The checker removes hyphens and implements the optional nil branch
 as a separate weighted draw for the Python oracle. The pinned C++ API has
 no nil option. Native tests cover field placement, invalid versions and a
 compressed two-word Rust failure. Arbitrary UUID shrinking remains open.
+
+### IP addresses
+
+The C++20 header uses POSIX `inet_pton` and `inet_ntop` on Linux.
+`gs::ip_addresses({.v=4})` draws IPv4, `gs::ip_addresses({.v=6})`
+draws IPv6, and `gs::ip_addresses()` chooses between the two. Each
+returns a string. The verifier converts IPv6 text to the portable
+32-digit packed representation, including IPv4-mapped addresses.
+The verifier handles an explicit IPv4 subnet by drawing an integer
+in its inclusive range. The upstream C++ factory exposes only the
+version selector.
+
+An IPv6 host offset may need 121 bits. The engine keeps that choice
+in a signed 128-bit word. The checker writes its decimal digits to the
+tagged integer without narrowing. Native tests exercise the final address
+in `fc00::/7`, a single-address IPv4 network, a mismatched tape and
+invalid versions. The same hand-built endpoint tapes are replayed by
+the [oracle tests](../../properties/test_oracle.py). Public integer
+generators still accept types up to 64 bits.
+
+From properties run
+
+```sh
+worker=../implementations/cpp/build/check
+python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 --vary-budget --cases 96 --seed 11164495645858390389 --out /tmp/cpp-ip.json --worker "$worker"
+python recheck.py --family ipv4 --family ipv4-boundaries --family ipv6 reports/*ipv*.json reports/cpp-ip.json --worker "$worker"
+```

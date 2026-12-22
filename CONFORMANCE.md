@@ -584,3 +584,16 @@ The native C++ checker matched 618 frozen traces, 21,018 callbacks and
 programs and one reduced example, including [160 new cases](properties/reports/cpp-uuid.json)
 with varied budgets. From properties run
 `python recheck.py --family uuid reports/*uuid*.json --worker ../implementations/cpp/build/check`.
+
+### C++ IP addresses and wide host offsets
+
+C++ matched 633 frozen traces, 21,498 callbacks and 198 failure
+replays. It skips 106 traces. All eleven worker paths matched the
+[288 IP programs](properties/reports/cpp-ip.json) and [160 UUID programs](properties/reports/cpp-uuid.json).
+The C++ [IP rerun](implementations/cpp/README.md#ip-addresses) matched
+1,428 generated inputs and one reduced regression including those 288.
+The native tests passed under GCC 14.2.0 with undefined behavior
+sanitization. Both C++ and the pinned Python oracle replayed explicit
+compressed tapes for the largest 121-bit host offset and an IPv4 /32.
+C++ address formatting uses POSIX networking functions. General format
+shrinking and public integer types beyond 64 bits remain open.

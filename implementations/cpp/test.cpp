@@ -40,6 +40,33 @@ int main() {
     auto fail = [](hegel::TestCase& tc) { if (tc.draw(gs::booleans())) throw Failure{}; };
     expect<Failure>([&] { hegel::test(fail, {.test_cases = 12, .seed = 42}); });
     // hegeltest 0.6.1 over libhegel 0.53.8, fail when true, seed 42.
+    expect<std::invalid_argument>([] { gs::ip_addresses({.v=5}); });
+    hegel::test([](hegel::TestCase& tc) {
+        auto address = tc.draw(gs::ip_addresses());
+        unsigned char bytes[16];
+        int family = address.find(':') == std::string::npos ? AF_INET : AF_INET6;
+        assert(inet_pton(family,address.c_str(),bytes) == 1);
+        assert((std::get<hegel::IntegerChoice>(tc.choices()[0]).value == 0) == (family == AF_INET));
+    }, {.test_cases=128,.seed=42});
+    // Hand-built tapes independently replayed through hegeltest 0.6.1.
+    for (int v : {4,6}) {
+        auto body = [v](hegel::TestCase& tc) {
+            auto address = tc.draw(gs::ip_addresses({.v=v}));
+            assert(address == (v == 4 ? "255.255.255.255" : "fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"));
+            auto host = std::get<hegel::IntegerChoice>(tc.choices().at(2));
+            assert(host.value == host.hi);
+            assert(host.hi == (v == 4 ? 0 : (hegel::detail::Wide(1)<<121)-1));
+            throw Failure{};
+        };
+        const std::string encoded = v == 4 ? "AXicY2YAAi5GIMEIocQhFAMAAtUAPQ==" :
+                                              "AXicY2YAAi5GIMEIoYQYuASA1H9UwAgAjZsPOQ==";
+        expect<Failure>([&] { hegel::test(body, {}, {encoded}); });
+    }
+    expect<std::invalid_argument>([] {
+        hegel::test([](hegel::TestCase& tc) { tc.draw(gs::ip_addresses({4})); },
+                    {}, {"AXicY2YAAi5GIMEIoYQYuASA1H9UwAgAjZsPOQ=="});
+    });
+
     // UUID format and parameter cases adapted from upstream
     // tests/test_generators_strings.cpp (LICENSE.hegel).
     for (int bad : {-1,0,6})
