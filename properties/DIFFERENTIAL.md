@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 51 families. Sparse and exhausted use a
+The default campaign covers 52 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -420,4 +420,16 @@ python recheck.py --family sum --family sum-triplets \
   --worker 'racket ../implementations/racket/worker.rkt' \
   --worker 'python -S ../implementations/python/worker.py' \
   --worker 'ruby --disable-gems ../implementations/ruby/worker.rb'
+```
+
+## Deeper recursion and leaf budgets
+
+The tree-budgets family pairs depth limits 6 through 9 with one to 32
+leaves. Integer leaf values range from −2 to 2 or a narrower interval,
+increasing the likelihood of repeated subtrees. The [64 cases](reports/tree-budgets.json)
+and [100 shallower programs](reports/ruby-tree.json) matched all eight
+worker paths. Compare against a new campaign with the following command.
+
+```sh
+python differential.py --family tree-budgets --vary-budget --cases 64 --out fresh.json
 ```

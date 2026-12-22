@@ -54,8 +54,8 @@ with 3,208 distinct comparisons.
 
 Shrinking specializes in scalar integers and sums of nonnegative integer
 lists. Other failures can replay without minimization. Replay currently
-accepts raw integer and boolean tapes. Floating point, text, binary,
-tree programs are pending. Stateful testing, database
+accepts raw integer and boolean tapes. Floating point, text and binary
+programs are pending. Stateful testing, database
 persistence, multiple failures, target search, comprehensive health checks,
 reporting and framework integrations remain open. The two public API
 suites cover only selected behavior. The portable worker exercises the
@@ -70,3 +70,15 @@ differences, all resolved on replay alongside three reduced witnesses.
 A [fresh campaign](../../properties/reports/ruby-addresses-fresh.json)
 matched 150 more inputs. The native tests independently check UUID
 version and variant fields and IPv4 subnet membership.
+
+## Recursive generation
+
+The modern recursive builder supports depth limits, an adaptive leaf
+budget, per-draw retries and child lifetime checks. Tests adapted from
+test/hegel/test_recursive_engine.rb and test/hegel/test_recursive.rb
+cover binary trees, variable-width branches, nested arrays, rejection
+and argument checks. A zero leaf limit is valid for this Ruby API.
+Python requires a positive limit, so leafless cases stay in the native
+suite. The portable comparisons cover integer binary trees. General
+recursive shrinking, stream exhaustion and deferred generators remain
+open.

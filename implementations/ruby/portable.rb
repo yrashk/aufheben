@@ -38,6 +38,8 @@ module Portable
     case p[:kind]
     when "boolean", "weighted" then booleans(p: p.fetch(:p,0.5))
     when "integer", "dependent" then ints
+    when "tree"
+      recursive(ints, max_depth: p[:depth], max_leaves: p[:leaves]) { |child| tuples(child, child) }
     when "ipv4"
       Hegel::Generator.new(:ipv4) { |tc| Hegel::Addresses.ipv4(tc, p[:base], p[:prefix]) }
     when "ipv6"

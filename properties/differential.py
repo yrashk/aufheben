@@ -25,7 +25,7 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
 EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
-              "integer-tails", "sum-triplets")
+              "integer-tails", "sum-triplets", "tree-budgets")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -115,6 +115,9 @@ def program(tc, family):
         if mode != 1:
             p["hi"] = start + num(4, 512) / 4
         return p
+    if family == "tree-budgets":
+        # Cross the leaf budget with deeper trees and narrow, collision-prone leaves.
+        return dict(kind="tree", depth=num(6, 9), leaves=num(1, 32), lo=num(-2, 0), hi=num(0, 2))
     if family == "tree":
         return dict(kind="tree", depth=num(0, 5), leaves=num(1, 14), lo=num(-12, 0), hi=num(0, 12))
     if family == "unicode":

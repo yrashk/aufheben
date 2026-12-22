@@ -312,9 +312,9 @@ sum threshold and does not establish general shrinking compatibility.
 ## Ruby
 
 The [Ruby engine and two API subsets](implementations/ruby/README.md)
-matched 673 of 739 frozen runs, covering 23,210 callbacks and all 198
-failure replays. The remaining 66 are explicitly skipped (32 float,
-19 text, 9 binary and 6 recursive). Seven native tests and 50 selected
+matched 679 of 739 frozen runs, covering 23,402 callbacks and all 198
+failure replays. The remaining 60 are explicitly skipped (32 float,
+19 text and 9 binary). Seven native tests and 62 selected
 upstream API tests passed on CRuby 3.4.6.
 
 The [initial campaign](properties/reports/ruby-before.json) caught
@@ -336,3 +336,8 @@ After the duplicate-group, quotient and ordering corrections, all eight
 worker paths matched the combined 376 generated inputs and four reduced
 witnesses across the three reports. Use [recheck.py](properties/recheck.py)
 as shown in the [comparison instructions](properties/DIFFERENTIAL.md#check-several-workers-against-the-same-live-oracle).
+
+The [tree campaigns](properties/DIFFERENTIAL.md#deeper-recursion-and-leaf-budgets)
+cover 164 generated binary tree programs across all eight worker paths.
+The Ruby suite separately checks zero-leaf budgets, variable branching,
+child lifetimes and errors using the modern binding's API.

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 require_relative "choices"
+require_relative "recursive"
 require_relative "shrink"
 
 module Hegel
