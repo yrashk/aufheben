@@ -67,6 +67,12 @@ pub fn child(parent: *Stream) Stream {
     return s;
 }
 
+// Continuation draws use the low byte, unlike public booleans.
+pub fn continueCollection(s: *Stream, p: f64) bool {
+    const cutoff: u64 = @intFromFloat(std.math.clamp(256 * (1 - p), 1, 255));
+    return (s.word() & 255) >= cutoff;
+}
+
 pub fn boolean(s: *Stream, p: f64) bool {
     if (p == 0 or p == 1) return p == 1;
     return s.word() < @as(u64, @intFromFloat(p * 0x1p64));

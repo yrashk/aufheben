@@ -35,7 +35,8 @@ fn number(v: J) !f64 {
 }
 
 fn parseProgram(a: Allocator, v: J) anyerror!h.Program {
-    const kind = std.meta.stringToEnum(h.Kind, try str(get(v, "kind"))) orelse return error.Unsupported;
+    const name = try str(get(v, "kind"));
+    const kind: h.Kind = if (eq(name, "sequence")) .list else std.meta.stringToEnum(h.Kind, name) orelse return error.Unsupported;
     var p = h.Program{ .kind = kind };
     if (kind == .weighted) p.p = try number(get(v, "p"));
     if (kind == .tuple) {
@@ -48,6 +49,19 @@ fn parseProgram(a: Allocator, v: J) anyerror!h.Program {
             leaf.* = try parseProgram(a, raw);
         }
         p.parts = children;
+    } else if (kind == .list) {
+        p.minimum = std.math.cast(usize, try int(get(v, "minimum"))) orelse return error.InvalidProgram;
+        p.maximum = std.math.cast(usize, try int(get(v, "maximum"))) orelse return error.InvalidProgram;
+        if (eq(name, "sequence")) {
+            const raw = get(v, "element");
+            const tag = try str(get(raw, "kind"));
+            if (eq(tag, "list") or eq(tag, "sequence") or eq(tag, "tuple")) return error.Unsupported;
+            const elements = try a.alloc(h.Program, 1);
+            elements[0] = try parseProgram(a, raw);
+            p.parts = elements;
+        } else {
+            p.bounds = .{ .lo = try int(get(v, "lo")), .hi = try int(get(v, "hi")) };
+        }
     } else if (kind == .constant) {
         p.offset = try int(get(v, "value"));
     } else if (kind == .sample) {
@@ -85,7 +99,7 @@ const Trace = struct {
     count: usize = 0,
     fn draws(self: *Trace, e: h.Event) !void {
         const w = self.out.writer();
-        if (self.p.kind == .tuple) try w.writeByte('[');
+        if (self.p.kind == .tuple or self.p.kind == .list) try w.writeByte('[');
         try w.writeByte('[');
         for (0..e.count) |i| {
             if (i != 0) try w.writeByte(',');
@@ -93,12 +107,16 @@ const Trace = struct {
             if (leaf.isBool()) {
                 try std.json.stringify(e.draws[i] != 0, .{}, w);
             } else if (leaf.kind == .sample) {
-                const raw = if (self.p.kind == .tuple) get(self.raw, "parts").array.items[i] else self.raw;
+                const raw = switch (self.p.kind) {
+                    .tuple => get(self.raw, "parts").array.items[i],
+                    .list => get(self.raw, "element"),
+                    else => self.raw,
+                };
                 try std.json.stringify(get(raw, "values").array.items[@intCast(e.values[i])], .{}, w);
             } else try std.json.stringify(num(e.draws[i]), .{}, w);
         }
         try w.writeByte(']');
-        if (self.p.kind == .tuple) try w.writeByte(']');
+        if (self.p.kind == .tuple or self.p.kind == .list) try w.writeByte(']');
     }
     fn observe(ctx: ?*anyopaque, e: h.Event) !void {
         const self: *Trace = @ptrCast(@alignCast(ctx.?));
@@ -112,7 +130,13 @@ const Trace = struct {
         if (e.phase == .unreported) return w.writeAll("null}");
         try w.writeByte('[');
         var first = true;
-        for (0..e.count) |i| {
+        for (0..e.count + @as(usize, @intFromBool(e.continuation != null))) |i| {
+            if (e.continuation) |c| {
+                if (!first) try w.writeByte(',');
+                first = false;
+                try std.json.stringify(.{ .type = "boolean", .value = i < e.count, .was_forced = c.forced(i), .constraints = .{ .p = c.p } }, .{}, w);
+                if (i == e.count) break;
+            }
             const leaf = self.p.part(i);
             if (leaf.kind == .constant) continue;
             if (!first) try w.writeByte(',');

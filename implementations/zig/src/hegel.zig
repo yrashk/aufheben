@@ -1,7 +1,7 @@
 // Scalar property runner. All mutable state belongs to a single check.
 const std = @import("std");
 const Stream = @import("stream.zig");
-pub const Kind = enum { boolean, weighted, integer, dependent, affine, tuple, sample, constant };
+pub const Kind = enum { boolean, weighted, integer, dependent, affine, tuple, sample, constant, list };
 pub const Verdict = enum { pass, reject, fail };
 pub const Phase = enum { generate, unreported, shrink, final };
 pub const Range = struct {
@@ -16,7 +16,11 @@ pub const Range = struct {
 };
 pub const Program = struct {
     kind: Kind,
+    // Tuple fields, or one element program for a homogeneous list.
+    // Without an explicit element, a list draws integers using bounds.
     parts: []const Program = &.{},
+    minimum: usize = 0,
+    maximum: usize = 0,
     bounds: Range = .{ .lo = 0, .hi = 1 },
     p: f64 = 0.5,
     scale: i128 = 1,
@@ -28,14 +32,25 @@ pub const Program = struct {
     fail_through: ?i128 = null,
 
     pub fn part(self: Program, i: usize) Program {
-        return if (self.kind == .tuple) self.parts[i] else self;
+        return switch (self.kind) {
+            .tuple => self.parts[i],
+            .list => if (self.parts.len == 0) .{ .kind = .integer, .bounds = self.bounds } else self.parts[0],
+            else => self,
+        };
     }
     pub fn length(self: Program) usize {
         return switch (self.kind) {
             .tuple => self.parts.len,
+            .list => self.maximum,
             .dependent => 3,
             else => 1,
         };
+    }
+    pub fn continuation(self: Program) ?Continuation {
+        if (self.kind != .list or self.minimum == self.maximum) return null;
+        const gap: f64 = @floatFromInt(self.maximum - self.minimum);
+        const target: f64 = @floatFromInt(@max(self.minimum, 5));
+        return .{ .minimum = self.minimum, .maximum = self.maximum, .p = 1.0 - 1.0 / (2.0 + @min(target, gap / 2.0)) };
     }
     fn hasChoices(self: Program) bool {
         for (0..self.length()) |i| {
@@ -47,10 +62,20 @@ pub const Program = struct {
         return self.kind == .boolean or self.kind == .weighted;
     }
     pub fn validate(self: Program) !void {
+        if (self.kind == .list) {
+            if (self.minimum > self.maximum) return error.InvalidProgram;
+            if (self.maximum > capacity or self.parts.len > 1 or self.fail_at != null or
+                self.even_only or self.multiple_of != 1) return error.Unsupported;
+            const leaf = self.part(0);
+            switch (leaf.kind) {
+                .integer, .boolean, .weighted, .sample, .affine => try leaf.validate(),
+                else => return error.Unsupported,
+            }
+        }
         if (self.kind == .tuple) {
             if (self.parts.len == 0 or self.parts.len > capacity) return error.Unsupported;
             for (self.parts) |leaf| {
-                if (leaf.kind == .tuple or leaf.kind == .dependent) return error.Unsupported;
+                if (leaf.kind == .tuple or leaf.kind == .dependent or leaf.kind == .list) return error.Unsupported;
                 try leaf.validate();
             }
         }
@@ -67,7 +92,20 @@ pub const Program = struct {
         return .pass;
     }
 };
-pub const capacity = 16;
+pub const capacity = 64;
+pub const Continuation = struct {
+    minimum: usize,
+    maximum: usize,
+    p: f64,
+
+    pub fn forced(self: Continuation, index: usize) bool {
+        return index < self.minimum or index >= self.maximum;
+    }
+    fn more(self: Continuation, index: usize, rng: ?*Stream) bool {
+        if (self.forced(index)) return index < self.minimum;
+        return if (rng) |s| s.continueCollection(self.p) else false;
+    }
+};
 pub const Values = [capacity]i128;
 const zeros = [_]i128{0} ** capacity;
 pub fn scalar(x: i128) Values {
@@ -98,9 +136,9 @@ const Groups = struct {
         group.slots[group.len] = i;
         group.len += 1;
     }
-    fn collect(p: Program) Groups {
+    fn collect(p: Program, count: usize) Groups {
         var result = Groups{};
-        for (0..p.length()) |i| {
+        for (0..count) |i| {
             const leaf = p.part(i);
             if (leaf.kind == .constant) {
                 // Adjacent empty spans share a choice position.
@@ -132,6 +170,9 @@ pub const Event = struct {
     bounds: [capacity]Range,
     count: usize,
     accepted: bool = false,
+    // Variable lists interleave a true marker before every element and
+    // one final false marker. Indexing starts at zero, including the stop.
+    continuation: ?Continuation = null,
 };
 pub const Status = enum { pass, fail, health_check, unsatisfiable };
 pub const Result = struct { status: Status, final: ?Event = null };
@@ -144,13 +185,25 @@ pub const Settings = struct {
     observe: ?*const fn (?*anyopaque, Event) anyerror!void = null,
 };
 
+// Two lists with identical zero-padded values can have different continuation
+// tapes. Include the element count both in the mutation key and in replay.
+const Prefix = struct { values: Values, count: usize };
+
 pub const Runner = struct {
     p: Program,
     settings: Settings,
-    fn invoke(self: Runner, phase: Phase, child: ?*Stream, prefix: ?Values, eligible: bool) !Event {
+    fn invoke(self: Runner, phase: Phase, child: ?*Stream, prefix: ?Prefix, eligible: bool) !Event {
         const p = self.p;
         var e = Event{ .phase = phase, .verdict = .pass, .values = zeros, .draws = zeros, .bounds = @splat(p.bounds), .count = p.length() };
+        e.continuation = p.continuation();
+        if (prefix) |t| e.count = t.count;
         for (0..e.count) |i| {
+            if (e.continuation) |c| {
+                if (prefix == null and !c.more(i, child)) {
+                    e.count = i;
+                    break;
+                }
+            }
             const leaf = p.part(i);
             if (leaf.kind == .constant) {
                 e.draws[i] = leaf.offset;
@@ -159,7 +212,7 @@ pub const Runner = struct {
             e.bounds[i] = leaf.bounds;
             if (p.kind == .dependent and i == 2) e.bounds[i] = .{ .lo = @min(e.values[0], e.values[1]), .hi = @max(e.values[0], e.values[1]) };
             const b = e.bounds[i];
-            var x = if (prefix) |t| t[i] else if (leaf.isBool()) @as(i128, @intFromBool(if (child) |s| s.boolean(leaf.p) else leaf.p == 1)) else if (child) |s| s.integer(b.lo, b.hi) else b.center();
+            var x = if (prefix) |t| t.values[i] else if (leaf.isBool()) @as(i128, @intFromBool(if (child) |s| s.boolean(leaf.p) else leaf.p == 1)) else if (child) |s| s.integer(b.lo, b.hi) else b.center();
             if (!b.valid(x)) {
                 if (phase != .generate or p.kind != .dependent or i != 2) return error.InvalidReplay;
                 x = b.center();
@@ -173,14 +226,15 @@ pub const Runner = struct {
         return e;
     }
     pub fn probe(self: Runner, x: i128, eligible: bool) anyerror!bool {
-        return (try self.invoke(.shrink, null, scalar(x), eligible)).verdict == .fail;
+        return (try self.invoke(.shrink, null, .{ .values = scalar(x), .count = 1 }, eligible)).verdict == .fail;
     }
 };
 
 pub fn replay(p: Program, settings: Settings, values: Values) !Event {
     try p.validate();
     const r = Runner{ .p = p, .settings = settings };
-    const e = try r.invoke(.final, null, values, false);
+    if (p.kind == .list) return error.Unsupported;
+    const e = try r.invoke(.final, null, .{ .values = values, .count = p.length() }, false);
     if (e.verdict != .fail) return error.DidNotReproduce;
     return e;
 }
@@ -192,13 +246,13 @@ pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Resu
     var root = Stream.root(settings.seed);
     var valid: usize = 0;
     var invalid: usize = 0;
-    var seen = std.AutoHashMap(Values, void).init(allocator);
+    var seen = std.AutoHashMap(Prefix, void).init(allocator);
     defer seen.deinit();
-    const groups = Groups.collect(p);
+    var groups = Groups{};
     var source: Event = undefined;
     var remaining: usize = 0;
     while (valid < settings.budget) {
-        var prefix: ?Values = null;
+        var prefix: ?Prefix = null;
         while (remaining > 0) {
             remaining -= 1;
             const group = groups.items[root.index(groups.len)];
@@ -212,8 +266,9 @@ pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Resu
             const x = t[if (root.word() >> 63 != 0) @min(i, j) else @max(i, j)];
             t[i] = x;
             t[j] = x;
-            if (!seen.contains(t)) {
-                prefix = t;
+            const candidate = Prefix{ .count = source.count, .values = t };
+            if (!seen.contains(candidate)) {
+                prefix = candidate;
                 break;
             }
         }
@@ -225,11 +280,14 @@ pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Resu
                 // empty choice tape ends successful generation early.
                 if (!p.hasChoices()) break;
                 valid += 1;
-                if (groups.len != 0) {
-                    try seen.put(e.values, {});
+                if (e.count >= 2) {
+                    try seen.put(.{ .values = e.values, .count = e.count }, {});
                     if (valid >= 10 and prefix == null) {
-                        source = e;
-                        remaining = 5;
+                        groups = Groups.collect(p, e.count);
+                        if (groups.len != 0) {
+                            source = e;
+                            remaining = 5;
+                        }
                     }
                 }
             },
@@ -240,7 +298,7 @@ pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Resu
             },
             .fail => {
                 if (p.kind != .integer and p.kind != .affine) return error.Unsupported;
-                for (0..5) |_| if ((try r.invoke(.unreported, null, e.values, false)).verdict != .fail) return error.UnstableFailure;
+                for (0..5) |_| if ((try r.invoke(.unreported, null, .{ .values = e.values, .count = e.count }, false)).verdict != .fail) return error.UnstableFailure;
                 const best = try @import("shrink.zig").minimize(allocator, r, p.bounds.lo, p.bounds.hi, e.values[0]);
                 return .{ .status = .fail, .final = try replay(p, settings, scalar(best)) };
             },
@@ -363,10 +421,72 @@ test "mixed tuples keep constants out of the span offsets and transform raw choi
         .{ .kind = .weighted, .p = 1 },
     };
     const p = Program{ .kind = .tuple, .parts = &parts };
-    const groups = Groups.collect(p);
+    const groups = Groups.collect(p, p.length());
     try testing.expectEqual(1, groups.len);
     try testing.expectEqualSlices(usize, &.{ 2, 3 }, groups.items[0].slots[0..2]);
     const runner = Runner{ .p = p, .settings = .{ .seed = 1 } };
     const event = try runner.invoke(.generate, null, null, false);
     try testing.expectEqualSlices(i128, &.{ 17, -1, 5, 0, 1 }, event.draws[0..event.count]);
+}
+
+test "collection continuations stop at the limit and preserve multiplicity" {
+    const Sizes = struct {
+        sizes: [16]usize = undefined,
+        count: usize = 0,
+        fn record(ctx: ?*anyopaque, e: Event) !void {
+            const self: *@This() = @ptrCast(@alignCast(ctx.?));
+            const c = e.continuation.?;
+            try testing.expectEqual(@as(f64, 1.0 - 1.0 / 3.5), c.p);
+            try testing.expect(e.count >= c.minimum and e.count <= c.maximum);
+            for (0..e.count) |i| {
+                try testing.expectEqual(i < 2, c.forced(i));
+                try testing.expectEqual(@as(i128, 0), e.draws[i]);
+            }
+            try testing.expectEqual(e.count == 5, c.forced(e.count));
+            self.sizes[self.count] = e.count;
+            self.count += 1;
+        }
+    };
+    var observations = Sizes{};
+    _ = try check(testing.allocator, .{ .kind = .list, .bounds = .{ .lo = 0, .hi = 0 }, .minimum = 2, .maximum = 5 }, .{ .seed = 11, .budget = 16, .context = &observations, .observe = Sizes.record });
+    try testing.expectEqual(16, observations.count);
+    try testing.expectEqualSlices(usize, &.{ 2, 5, 5, 4, 5, 3, 4, 2, 2, 5, 5, 3, 5, 4, 4, 3 }, &observations.sizes);
+}
+
+test "empty lists without continuation choices stop early, variable boolean lists mutate" {
+    const Capture = struct {
+        count: usize = 0,
+        fn record(ctx: ?*anyopaque, e: Event) !void {
+            const self: *@This() = @ptrCast(@alignCast(ctx.?));
+            self.count += 1;
+            if (self.count == 1) try testing.expectEqual(0, e.count);
+            if (self.count == 11) try testing.expectEqualSlices(i128, &.{ 1, 0, 0, 0, 1 }, e.draws[0..e.count]);
+        }
+    };
+    var capture = Capture{};
+    const settings = Settings{ .seed = 11, .budget = 16, .context = &capture, .observe = Capture.record };
+    _ = try check(testing.allocator, .{ .kind = .list }, settings);
+    try testing.expectEqual(1, capture.count);
+    capture.count = 0;
+    _ = try check(testing.allocator, .{ .kind = .list, .maximum = 5, .parts = &.{.{ .kind = .boolean }} }, settings);
+    try testing.expectEqual(16, capture.count);
+}
+
+test "fixed vectors preserve integer precision and unsupported sums fail explicitly" {
+    const Property = struct {
+        fn bounded(xs: []const i128) Verdict {
+            if (xs.len != 33) return .fail;
+            for (xs) |x| if (x < 9007199254740992 or x > 9007199254740993) return .fail;
+            return .pass;
+        }
+    };
+    var p = Program{ .kind = .list, .minimum = 33, .maximum = 33, .bounds = .{ .lo = 9007199254740992, .hi = 9007199254740993 } };
+    try testing.expect(p.continuation() == null);
+    const settings = Settings{ .seed = 103, .budget = 64, .property = Property.bounded };
+    try testing.expectEqual(Status.pass, (try check(testing.allocator, p, settings)).status);
+    p.fail_at = 2;
+    try testing.expectError(error.Unsupported, check(testing.allocator, p, settings));
+    p.fail_at = null;
+    p.maximum = capacity + 1;
+    try testing.expectError(error.Unsupported, check(testing.allocator, p, settings));
 }
