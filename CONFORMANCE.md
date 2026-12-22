@@ -1457,7 +1457,7 @@ separate a worker mapping error from engine mutation behavior.
 | [Lean](implementations/lean/README.md) | 399 frozen runs, 13,619 calls, 134 replays. [18 families](properties/reports/lean-scalars.json) at seed 4098742992934103917, 96 varied budgets each | 340 unsupported frozen cases, general shrink passes, richer generators and full settings |
 | Signed 128-bit transitions and scalar replay | Lean, Racket, both Python paths, Haskell, Erlang, Elixir and Clojure matched 608 programs and 334 independent failure replays each | Other numeric domains and original engine version differences in F90 |
 | Count-dependent draws | Lean, Racket, both Python paths, Odin, shared Swift and both Swift APIs matched 512 generated and one reduced case | Heterogeneous mutations and shrinking variable shapes |
-| Bounded integers and shifted divisibility | 23 worker paths matched 192 generated runs | Independent scalar replay tracked in F94 |
+| Bounded integers, shifted divisibility and affine windows | 23 paths matched 288 generated runs, 209 independent replays and 209 changed predicates each after F94 | Rejection reasons, malformed input and richer predicates |
 
 See [the regression notes](FINDINGS.md) and [commands](properties/README.md).
 Worker paths include multiple APIs and shared engines. Passing these

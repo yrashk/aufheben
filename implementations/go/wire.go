@@ -129,8 +129,8 @@ func ExecuteProgram(line []byte) (out []byte) {
 	case nil, "run":
 		result = program(p, unsigned(req["seed"]), int(req["budget"].(int64)))
 	case "replay":
-		if p["kind"] != "tuple" && p["kind"] != "list" {
-			panic("expected tuple or list")
+		if p["kind"] != "tuple" && p["kind"] != "list" && p["kind"] != "integer" && p["kind"] != "affine" {
+			panic("unsupported replay")
 		}
 		tape, e := choices(req["blob"].(string))
 		if e != nil {

@@ -45,7 +45,11 @@ def main():
     parser.add_argument("--worker", action="append", required=True, help="quoted command, repeatable")
     parser.add_argument("--replay", action="store_true",
                         help="also replay every oracle failure and compare the consumed tape")
+    parser.add_argument("--check-fixed", action="store_true",
+                        help="replay scalar failures with a changed predicate that passes")
     args = parser.parse_args()
+    if args.check_fixed and not args.replay:
+        parser.error("--check-fixed requires --replay")
     versions = h.__version__, h._native.version()
     if versions != ("0.6.1", "0.53.8"):
         parser.error("wrong oracle versions")
@@ -57,7 +61,7 @@ def main():
         inputs.extend(cases(report, args.family))
     if not inputs:
         parser.error("no selected inputs")
-    failures = replays = 0
+    failures = replays = controls = 0
     with ExitStack() as stack:
         workers = []
         for command in args.worker:
@@ -72,6 +76,13 @@ def main():
             replay = args.replay and expected["result"]["status"] == "fail"
             if replay:
                 replays += 1
+            fixed = None
+            if replay and args.check_fixed and case["program"]["kind"] in ("integer", "affine"):
+                x, = run["result"]["draws"]
+                target = x-1 if x > 0 else x+1
+                fixed = dict(op="replay", blob=expected["result"]["blob"],
+                             program=ref.encode(dict(case["program"], fail_at=target, fail_through=target)))
+                controls += 1
             for command, worker in workers:
                 diff = compare(expected, request(worker, payload))
                 if diff:
@@ -85,6 +96,13 @@ def main():
                         print(json.dumps(dict(worker=command, origin=origin, case=req, difference=diff)),
                               flush=True)
                         failures += 1
+                    if fixed:
+                        response = request(worker, fixed)
+                        if "error" not in response and response.get("event", {}).get("verdict") != "pass":
+                            print(json.dumps(dict(worker=command, origin=origin, case=fixed,
+                                                  difference=dict(category="replay:fixed", actual=response))),
+                                  flush=True)
+                            failures += 1
         for command, worker in workers:
             worker.stdin.close()
             if worker.wait():
@@ -93,6 +111,10 @@ def main():
         if not replays:
             parser.error("no failing inputs to replay")
         print(f"{replays} independent replays per worker")
+    if args.check_fixed:
+        if not controls:
+            parser.error("no scalar failures for changed-predicate controls")
+        print(f"{controls} changed predicates per worker")
     reduced = sum(origin == "reduced" for origin, _ in inputs)
     print(f"{len(inputs)-reduced} generated, {reduced} reduced, {len(workers)} workers, "
           f"{failures} differences")

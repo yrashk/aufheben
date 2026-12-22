@@ -295,16 +295,21 @@ public final class Check {
 
     private static JsonObject replayProgram(JsonObject p, String blob) {
         boolean list = p.get("kind").getAsString().equals("list");
-        if (!list && !p.get("kind").getAsString().equals("tuple"))
-            throw new IllegalArgumentException("Expected tuple or list");
+        boolean scalar = Set.of("integer", "affine").contains(p.get("kind").getAsString());
+        if (!list && !scalar && !p.get("kind").getAsString().equals("tuple"))
+            throw new IllegalArgumentException("Unsupported replay");
         var generator = compile(p);
         var output = new JsonObject();
         var failure = new AssertionError("program replay");
         var report = Hegel.run(tc -> {
             var draw = tc.draw(generator);
-            output.add("event",JSON.toJsonTree(Map.of("draws",List.of(list ? encoded(draw) : portableDraw(draw,tc)),
+            output.add("event",JSON.toJsonTree(Map.of("draws",List.of(list || scalar ? encoded(draw) : portableDraw(draw,tc)),
                 "choice_nodes",choiceNodes(tc),"verdict","fail","phase","final")));
             output.addProperty("blob",Tape.encode(tc.choices));
+            if (scalar) {
+                predicate(p,tc,(BigInteger)draw,failure);
+                return;
+            }
             if (list) {
                 BigInteger total = ((List<?>)draw).stream().map(BigInteger.class::cast)
                     .reduce(BigInteger.ZERO,BigInteger::add);

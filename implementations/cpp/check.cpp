@@ -562,7 +562,8 @@ void verify(const fs::path& root) {
 
 json replay_program(const json& p, const std::string& blob) {
     bool list = p.at("kind")=="list";
-    if (!list && (p.at("kind")!="tuple" || !supported(p))) throw std::invalid_argument("unsupported replay");
+    bool scalar = p.at("kind")=="integer" || p.at("kind")=="affine";
+    if (!list && ((!scalar && p.at("kind")!="tuple") || !supported(p))) throw std::invalid_argument("unsupported replay");
     struct Failure { json event; std::string encoded; };
     try {
         hegel::test([&](hegel::TestCase& tc) {
@@ -573,6 +574,16 @@ json replay_program(const json& p, const std::string& blob) {
                 for (auto v : values) total += v;
                 if (total < bound(p.at("fail_at"))) return;
                 draw = values;
+            } else if (scalar) {
+                draw = tc.draw(compile(p));
+                Big x = big_bound(draw);
+                if (p.value("even_only",false) && x%2 != 0) return;
+                if (p.contains("multiple_of")) {
+                    auto divisor = big_bound(p.at("multiple_of"));
+                    if (divisor == 0 || x%divisor != 0) return;
+                }
+                if (!p.contains("fail_at") || x < big_bound(p.at("fail_at")) ||
+                    (p.contains("fail_through") && x > big_bound(p.at("fail_through")))) return;
             } else draw = tc.draw(compile(p));
             throw Failure{{{"draws",json::array({draw})},{"phase","final"},{"verdict","fail"},
                            {"choice_nodes",nodes_of(tc)}},hegel::detail::blob(tc.consumed())};

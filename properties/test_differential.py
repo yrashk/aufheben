@@ -5,6 +5,42 @@ from differential import compare, difference, draw, h
 
 
 class HarnessTests(unittest.TestCase):
+    def test_recheck_detects_worker_ignoring_changed_predicate(self):
+        import json
+        import oracle
+        import reference
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        root = Path(__file__).resolve().parent
+        p = dict(kind="integer", lo=2**127-1, hi=2**127, fail_at=2**127)
+        case = dict(program=p, seed=0, budget=1)
+        report = dict(hegeltest=h.__version__, libhegel=h._native.version(),
+                      batches=[dict(family="i128-failure", inputs=[case], findings=[])])
+        run = reference.encode(oracle.record(p, 0, 1))
+        # A worker that always repeats the same failure can pass both
+        # generation and positive replay, even for a different predicate.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            (path / "case.json").write_text(json.dumps(report))
+            worker = path / "worker.py"
+            worker.write_text(
+                "import sys,json\n"
+                f"run = {run!r}\n"
+                "for line in sys.stdin:\n"
+                "    replay = json.loads(line).get('op') == 'replay'\n"
+                "    response = dict(event=run['trace'][-1], blob=run['result']['blob'])\n"
+                "    print(json.dumps(response if replay else run), flush=True)\n")
+            result = subprocess.run([sys.executable, root / "recheck.py", path / "case.json",
+                                     "--worker", f"{sys.executable} {worker}", "--replay", "--check-fixed"],
+                                    text=True, capture_output=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        witness = json.loads(result.stdout.splitlines()[0])
+        self.assertEqual(witness["difference"]["category"], "replay:fixed")
+        self.assertEqual(witness["case"]["program"]["fail_at"], reference.encode(2**127-1))
+        self.assertIn("1 differences", result.stdout)
+
     def test_counted_mutations(self):
         import oracle
         for family in ("counted-draws", "sized-draws"):

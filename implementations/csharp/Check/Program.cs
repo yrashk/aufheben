@@ -274,7 +274,7 @@ internal static class Program
                 string? blob = (string?)x["op"] switch
                 {
                     null or "run" => null,
-                    "replay" when (string?)x["program"]?["kind"] is "tuple" or "list" =>
+                    "replay" when (string?)x["program"]?["kind"] is "tuple" or "list" or "integer" or "affine" =>
                         (string?)x["blob"] ?? throw new ArgumentException("Missing blob"),
                     _ => throw new ArgumentException("Unsupported operation")
                 };

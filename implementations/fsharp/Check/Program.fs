@@ -400,7 +400,7 @@ let main args =
                 let replay =
                     match Option.ofObj req["op"] |> Option.map string with
                     | None | Some "run" -> None
-                    | Some "replay" when List.contains (string (req["program"]["kind"])) ["tuple";"list"] -> Some (req["blob"].GetValue<string>())
+                    | Some "replay" when List.contains (string (req["program"]["kind"])) ["tuple";"list";"integer";"affine"] -> Some (req["blob"].GetValue<string>())
                     | _ -> invalidArg "op" "Unsupported operation"
                 Console.WriteLine((run req budget replay).ToJsonString())
             with e -> Console.WriteLine(JsonSerializer.Serialize {|error=e.Message|})

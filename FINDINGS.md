@@ -1916,6 +1916,14 @@ to lists and tuples even where the corpus verifier handled integer blobs.
 This is a protocol coverage gap. Generation with the same seed cannot
 test the separate path that reads a caller-provided failure.
 
+The nine adapters now route integer and affine requests through the native
+replay path and apply the predicate. Adding mapped-window to the original
+two families gave 288 generated runs, 209 independent replays and 209
+changed-predicate controls per worker. All 23 paths matched. The
+[control](properties/README.md#checking-whether-a-failure-still-applies)
+changes the failure interval to exclude the recorded output. It accepts
+a rejection or a passing event, so it cannot classify the rejection reason.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

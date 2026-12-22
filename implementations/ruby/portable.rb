@@ -95,7 +95,7 @@ module Portable
 
   def run(request, blob: nil)
     p = request.fetch(:program)
-    replay = request[:op] == "replay" && %w[tuple list].include?(p[:kind])
+    replay = request[:op] == "replay" && %w[tuple list integer affine].include?(p[:kind])
     mixed = replay && p[:kind] == "tuple"
     if replay
       blob = request.fetch(:blob)

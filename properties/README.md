@@ -798,3 +798,24 @@ final event and the tape it consumed. Different compression is allowed.
 A selection with no failures cannot establish replay coverage and exits
 with an error. The [Lean port](../implementations/lean/README.md) lists
 the historical and negative controls.
+
+### Checking whether a failure still applies
+
+For an integer or affine failure with output x, `--check-fixed` also sends
+the original blob with a singleton failure interval one step away from x.
+The bounds and mapping remain unchanged. A worker should either report a
+passing event or reject the request because the failure no longer reproduces.
+This control detects unconditional failure. It does not distinguish different
+reasons for rejecting the modified request. The original replay must still
+match the event and tape exactly.
+
+```bash
+python recheck.py reports/lean-scalars.json --family bounded-integral \
+  --family shifted-divisible --family mapped-window --replay --check-fixed \
+  --worker ../implementations/lean/.lake/build/bin/checker \
+  --worker 'racket ../implementations/racket/worker.rkt' \
+  --worker 'python -S ../implementations/python/frontend_worker.py'
+```
+
+The test suite includes a deliberately faulty worker that repeats the correct
+failure regardless of the predicate. Only the changed request exposes it.

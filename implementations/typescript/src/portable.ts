@@ -275,7 +275,7 @@ export function dispatch(request: Request | { op: "replay"; program: Program; bl
   if (request.op === undefined || request.op === "run") return run(request);
   if (request.op !== "replay") throw new Error("unsupported operation");
   const { program, blob } = request;
-  if (program.kind === "list") {
+  if (program.kind === "list" || program.kind === "integer" || program.kind === "affine") {
     const event = replayEvent(program, blob);
     return { event, blob: encode(event.choice_nodes.map(n => n.value)) };
   }
