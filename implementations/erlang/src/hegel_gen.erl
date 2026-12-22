@@ -1,6 +1,6 @@
 -module(hegel_gen).
 -export([boolean/0, boolean/1, integer/0, integer/2,
-         constant/1, one_of/1,
+         constant/1, sampled_from/1, one_of/1,
          frequency/1, list/1, list/3, tuple/1, map/1, bind/2, map/2,
          filter/2, custom/2, sample/2, run/2, format/2]).
 -export_type([t/1]).
@@ -10,11 +10,18 @@
 
 boolean() -> boolean(0.5).
 boolean(P) when is_float(P), P >= 0.0, P =< 1.0 ->
-    custom(fun(TC) -> hegel:choice(TC, {boolean,P}) end, fun fmt/2).
+    labeled(booleans,fun(TC) -> hegel:choice(TC, {boolean,P}) end).
 integer() -> integer(-1000000, 1000000).
 integer(Min, Max) when is_integer(Min), is_integer(Max), Min =< Max ->
-    custom(fun(TC) -> hegel:choice(TC, {integer,Min,Max}) end, fun fmt/2).
-constant(Value) -> custom(fun(_TC) -> Value end, fun fmt/2).
+    labeled(integers,fun(TC) -> hegel:choice(TC, {integer,Min,Max}) end).
+labeled(Label,Run) ->
+    custom(fun(TC) -> hegel:span(TC,Label,fun() -> Run(TC) end) end,fun fmt/2).
+constant(Value) -> labeled(constant,fun(_TC) -> Value end).
+sampled_from([_|_]=Values) ->
+    labeled(sample,fun(TC) ->
+        I = hegel:choice(TC,{integer,0,length(Values)-1}),
+        lists:nth(I+1,Values)
+    end).
 one_of([]) -> error(badarg);
 one_of(Generators) -> bind(integer(1, length(Generators)), fun(I) -> lists:nth(I, Generators) end).
 frequency(Weighted) when is_list(Weighted), Weighted =/= [] ->
@@ -29,7 +36,7 @@ tuple(Generators) when is_list(Generators) ->
 map(Fields) when is_map(Fields) ->
     custom(fun(TC) -> maps:map(fun(_K, G) -> run(G, TC) end, Fields) end, fun fmt/2).
 map(Fun, Generator) when is_function(Fun, 1) ->
-    custom(fun(TC) -> Fun(run(Generator, TC)) end, fun fmt/2).
+    labeled(mapped,fun(TC) -> Fun(run(Generator, TC)) end).
 bind(Generator, Fun) when is_function(Fun, 1) ->
     custom(fun(TC) -> run(Fun(run(Generator, TC)), TC) end, fun fmt/2).
 filter(Predicate, Generator) when is_function(Predicate, 1) ->

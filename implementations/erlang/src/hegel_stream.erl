@@ -1,5 +1,5 @@
 -module(hegel_stream).
--export([root/1,copy_pair/2,child/2,close/1,coin/2,integer/3,width/1]).
+-export([root/1,copy_pair/3,child/2,close/1,coin/2,integer/3,width/1]).
 -define(M,16#ffffffffffffffff).
 -define(EDGE,0.4544300216602538).
 -define(BETA,0.09113995667949251).
@@ -48,23 +48,25 @@ gamma(R,K) ->
     end.
 coin({R,_},P) -> word(R) < trunc(P*(1 bsl 64)).
 
-copy_pair(Root, Nodes) ->
+copy_pair(Root, Nodes, Groups) ->
     R = make_ref(),
     put({?MODULE,R},Root),
     try
-        word(R), % select the single span group
-        Indices = lists:seq(1,length(Nodes)),
-        I = pick(R,Indices),
-        J = pick(R,lists:delete(I,Indices)),
-        %% Select spans before checking constraints. Only a compatible pair
-        %% consumes the next direction word.
-        #{constraints := C} = lists:nth(I,Nodes),
-        case lists:nth(J,Nodes) of
-            #{constraints := C} ->
-                From = case word(R) bsr 63 of 1 -> min(I,J); 0 -> max(I,J) end,
-                #{value := V} = lists:nth(From,Nodes),
-                {[if K == I; K == J -> V; true -> X end ||
-                  {K,#{value := X}} <- lists:enumerate(Nodes)],get({?MODULE,R})};
+        Group = pick(R,Groups),
+        {I,EndI} = First = pick(R,Group),
+        {J,EndJ} = pick(R,lists:delete(First,Group)),
+        %% Only compatible scalar spans consume a direction word.
+        case {EndI-I,EndJ-J} of
+            {1,1} ->
+                #{constraints := C} = lists:nth(I,Nodes),
+                case lists:nth(J,Nodes) of
+                    #{constraints := C} ->
+                        From = case word(R) bsr 63 of 1 -> min(I,J); 0 -> max(I,J) end,
+                        #{value := V} = lists:nth(From,Nodes),
+                        {[if K == I; K == J -> V; true -> X end ||
+                          {K,#{value := X}} <- lists:enumerate(Nodes)],get({?MODULE,R})};
+                    _ -> {none,get({?MODULE,R})}
+                end;
             _ -> {none,get({?MODULE,R})}
         end
     after close(R) end.

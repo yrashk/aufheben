@@ -6,10 +6,13 @@ decode(X) when is_list(X) -> lists:map(fun decode/1,X);
 decode(X) when is_map(X) -> maps:map(fun(_,V) -> decode(V) end,X);
 decode(X) -> X.
 encode(X) when is_integer(X), abs(X) >= 1 bsl 63 -> [<<"integer">>,integer_to_binary(X)];
+encode(X) when is_tuple(X) -> encode(tuple_to_list(X));
 encode(X) when is_list(X) -> lists:map(fun encode/1,X);
 encode(X) when is_map(X) -> maps:map(fun(_,V) -> encode(V) end,X);
 encode(X) -> X.
 
+generator(#{<<"kind">> := <<"constant">>,<<"value">> := V}) -> hegel_gen:constant(V);
+generator(#{<<"kind">> := <<"sample">>,<<"values">> := Vs}) -> hegel_gen:sampled_from(Vs);
 generator(#{<<"kind">> := <<"boolean">>}) -> hegel_gen:boolean();
 generator(#{<<"kind">> := <<"weighted">>,<<"p">> := P}) -> hegel_gen:boolean(float(P));
 generator(#{<<"kind">> := Kind,<<"lo">> := L,<<"hi">> := H})
@@ -17,7 +20,7 @@ generator(#{<<"kind">> := Kind,<<"lo">> := L,<<"hi">> := H})
 generator(#{<<"kind">> := <<"affine">>,<<"scale">> := A,<<"offset">> := B}=P) ->
     hegel_gen:map(fun(X) -> X*A+B end,generator(P#{<<"kind">> := <<"integer">>}));
 generator(#{<<"kind">> := <<"tuple">>,<<"parts">> := Parts}) ->
-    hegel_gen:map(fun tuple_to_list/1,hegel_gen:tuple([generator(P) || P <- Parts])).
+    hegel_gen:tuple([generator(P) || P <- Parts]).
 
 run(#{<<"program">> := Input}=Req) ->
     P = decode(Input),
@@ -85,8 +88,14 @@ verify(Path) ->
     true = N > 0,
     io:format("~p runs, ~p callbacks, ~p replays, ~p skipped~n",[N,C,B,S]).
 
+supported(#{<<"kind">> := <<"tuple">>,<<"parts">> := Parts}) ->
+    lists:all(fun supported/1, Parts);
+supported(#{<<"kind">> := Kind}) ->
+    lists:member(Kind,[<<"boolean">>,<<"weighted">>,<<"integer">>,<<"dependent">>,
+                       <<"affine">>,<<"sample">>,<<"constant">>]).
+
 verify_run(File,Doc,#{<<"program">> := P,<<"trace">> := Trace,<<"result">> := Result}=Row,{N,C,B,S}) ->
-    case lists:member(maps:get(<<"kind">>,P),[<<"boolean">>,<<"weighted">>,<<"integer">>,<<"dependent">>,<<"affine">>]) of
+    case supported(P) of
         false -> {N,C,B,S+1};
         true ->
             Budget = maps:get(<<"budget">>,Row,maps:get(<<"test_cases">>,maps:get(<<"settings">>,Doc,#{}),32)),

@@ -1,0 +1,2046 @@
+{
+  "seed": 791731002,
+  "cases": 64,
+  "control": false,
+  "batches": [
+    {
+      "family": "product",
+      "cases": 64,
+      "failures": 17,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "affine",
+                  "lo": -9,
+                  "hi": 9,
+                  "scale": 3,
+                  "offset": -3
+                },
+                {
+                  "kind": "affine",
+                  "lo": -9,
+                  "hi": 9,
+                  "scale": 5,
+                  "offset": 3
+                },
+                {
+                  "kind": "sample",
+                  "values": [
+                    "v0"
+                  ]
+                },
+                {
+                  "kind": "constant",
+                  "value": -20
+                },
+                {
+                  "kind": "integer",
+                  "lo": -1,
+                  "hi": 9
+                }
+              ]
+            },
+            "seed": 3326683751766405325,
+            "budget": 11
+          },
+          "reduced": {
+            "program": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "boolean"
+                },
+                {
+                  "kind": "boolean"
+                }
+              ]
+            },
+            "seed": 3326683751766406156,
+            "budget": 11
+          },
+          "attempts": 1247,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 10,
+            "field": ".choice_nodes[0].value",
+            "rust": false,
+            "candidate": true,
+            "rust_draws": [
+              [
+                false,
+                false
+              ]
+            ],
+            "candidate_draws": [
+              [
+                true,
+                false
+              ]
+            ]
+          },
+          "occurrences": 17
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "boolean"
+              }
+            ]
+          },
+          "seed": 3326683751766406156,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 1,
+                "offset": -4
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "constant",
+                "value": -7
+              }
+            ]
+          },
+          "seed": 3326683751766406148,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": -5,
+                "hi": 17
+              },
+              {
+                "kind": "constant",
+                "value": 7
+              },
+              {
+                "kind": "boolean"
+              }
+            ]
+          },
+          "seed": 3326683751772344935,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": -8,
+                "hi": 17
+              },
+              {
+                "kind": "constant",
+                "value": 13
+              }
+            ]
+          },
+          "seed": 3326683751766406148,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "integer",
+                "lo": -20,
+                "hi": 8
+              }
+            ]
+          },
+          "seed": 3326683751766734269,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": -12,
+                "hi": 6
+              },
+              {
+                "kind": "integer",
+                "lo": -4,
+                "hi": 13
+              },
+              {
+                "kind": "integer",
+                "lo": -14,
+                "hi": 20
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2"
+                ]
+              }
+            ]
+          },
+          "seed": 3326683751766406154,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "constant",
+                "value": -11
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "constant",
+                "value": -16
+              },
+              {
+                "kind": "integer",
+                "lo": -8,
+                "hi": 12
+              }
+            ]
+          },
+          "seed": 3326683751766402203,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": -3
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 5,
+                "offset": 3
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0"
+                ]
+              },
+              {
+                "kind": "constant",
+                "value": -20
+              },
+              {
+                "kind": "integer",
+                "lo": -1,
+                "hi": 9
+              }
+            ]
+          },
+          "seed": 3326683751766405325,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 5,
+                "offset": -3
+              },
+              {
+                "kind": "constant",
+                "value": 15
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4"
+                ]
+              },
+              {
+                "kind": "boolean"
+              }
+            ]
+          },
+          "seed": 3326683751766406284,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "constant",
+                "value": -2
+              },
+              {
+                "kind": "constant",
+                "value": 2
+              },
+              {
+                "kind": "constant",
+                "value": 2
+              },
+              {
+                "kind": "boolean"
+              }
+            ]
+          },
+          "seed": 3326683948845414038,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1"
+                ]
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5"
+                ]
+              },
+              {
+                "kind": "integer",
+                "lo": -20,
+                "hi": 12
+              },
+              {
+                "kind": "integer",
+                "lo": -14,
+                "hi": 5
+              },
+              {
+                "kind": "integer",
+                "lo": -2,
+                "hi": 18
+              }
+            ]
+          },
+          "seed": 3326683752832580887,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1"
+                ]
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5"
+                ]
+              },
+              {
+                "kind": "integer",
+                "lo": -20,
+                "hi": 12
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1"
+                ]
+              },
+              {
+                "kind": "integer",
+                "lo": -1,
+                "hi": 1
+              }
+            ]
+          },
+          "seed": 3326683751766406174,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "constant",
+                "value": 2
+              },
+              {
+                "kind": "integer",
+                "lo": 0,
+                "hi": 2
+              },
+              {
+                "kind": "integer",
+                "lo": -17,
+                "hi": 13
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2"
+                ]
+              }
+            ]
+          },
+          "seed": 3326683751202236017,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1"
+                ]
+              },
+              {
+                "kind": "boolean"
+              }
+            ]
+          },
+          "seed": 3326683751766462693,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "constant",
+                "value": 14
+              },
+              {
+                "kind": "boolean"
+              }
+            ]
+          },
+          "seed": 3326683751766407155,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "integer",
+                "lo": 0,
+                "hi": 1
+              }
+            ]
+          },
+          "seed": 3326683751766406153,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "constant",
+                "value": 15
+              },
+              {
+                "kind": "integer",
+                "lo": -7,
+                "hi": 15
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "integer",
+                "lo": -20,
+                "hi": 19
+              },
+              {
+                "kind": "constant",
+                "value": -16
+              }
+            ]
+          },
+          "seed": 3326683751769496929,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 4,
+                "offset": 8
+              },
+              {
+                "kind": "integer",
+                "lo": -15,
+                "hi": 20
+              },
+              {
+                "kind": "integer",
+                "lo": -11,
+                "hi": 1
+              }
+            ]
+          },
+          "seed": 3326683753059453500,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 1,
+                "offset": 9
+              },
+              {
+                "kind": "integer",
+                "lo": -9,
+                "hi": 2
+              },
+              {
+                "kind": "integer",
+                "lo": -17,
+                "hi": 15
+              }
+            ]
+          },
+          "seed": 8005580407799701516,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 1,
+                "offset": 9
+              },
+              {
+                "kind": "integer",
+                "lo": -9,
+                "hi": 15
+              },
+              {
+                "kind": "integer",
+                "lo": -17,
+                "hi": 15
+              }
+            ]
+          },
+          "seed": 8005580407799701516,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5"
+                ]
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3"
+                ]
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 1,
+                "offset": 9
+              }
+            ]
+          },
+          "seed": 3326683751766406443,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": -19,
+                "hi": 9
+              },
+              {
+                "kind": "constant",
+                "value": -13
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0"
+                ]
+              }
+            ]
+          },
+          "seed": 3326683751767294743,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 4,
+                "offset": -9
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 2,
+                "offset": 2
+              }
+            ]
+          },
+          "seed": 3326683751766404083,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 2,
+                "offset": -9
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 2,
+                "offset": 2
+              }
+            ]
+          },
+          "seed": 3326683751766404083,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": -19,
+                "hi": 0
+              },
+              {
+                "kind": "constant",
+                "value": 5
+              },
+              {
+                "kind": "boolean"
+              }
+            ]
+          },
+          "seed": 3326683751766414724,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": -19,
+                "hi": 0
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "integer",
+                "lo": 0,
+                "hi": 1
+              }
+            ]
+          },
+          "seed": 3326683751766406154,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "constant",
+                "value": -19
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "constant",
+                "value": 5
+              }
+            ]
+          },
+          "seed": 3326683751766406156,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "constant",
+                "value": 7
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4"
+                ]
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 4,
+                "offset": 1
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 2,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 5,
+                "offset": 9
+              }
+            ]
+          },
+          "seed": 4479605256373253133,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "constant",
+                "value": 7
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4"
+                ]
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 4,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 2,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 5,
+                "offset": 9
+              }
+            ]
+          },
+          "seed": 4479605256373253133,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5",
+                  "v6"
+                ]
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "constant",
+                "value": 9
+              },
+              {
+                "kind": "constant",
+                "value": -2
+              },
+              {
+                "kind": "integer",
+                "lo": -2,
+                "hi": 12
+              }
+            ]
+          },
+          "seed": 3372929381221442684,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 1,
+                "offset": -1
+              },
+              {
+                "kind": "integer",
+                "lo": -7,
+                "hi": 6
+              },
+              {
+                "kind": "boolean"
+              }
+            ]
+          },
+          "seed": 3326683751766415045,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4"
+                ]
+              },
+              {
+                "kind": "integer",
+                "lo": -6,
+                "hi": 19
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0"
+                ]
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 2,
+                "offset": 1
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": 7
+              }
+            ]
+          },
+          "seed": 3326683751766416908,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": -7,
+                "hi": 12
+              },
+              {
+                "kind": "constant",
+                "value": 6
+              },
+              {
+                "kind": "integer",
+                "lo": -19,
+                "hi": 15
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 4,
+                "offset": 4
+              }
+            ]
+          },
+          "seed": 3326683751766406387,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 4,
+                "offset": -6
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": 4
+              },
+              {
+                "kind": "constant",
+                "value": -1
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": -9
+              }
+            ]
+          },
+          "seed": 3326683751766406131,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 4,
+                "offset": -6
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": -9
+              },
+              {
+                "kind": "constant",
+                "value": -1
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": -9
+              }
+            ]
+          },
+          "seed": 3326683751766406131,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "constant",
+                "value": -2
+              },
+              {
+                "kind": "boolean"
+              }
+            ]
+          },
+          "seed": 3326683725101269231,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "constant",
+                "value": 16
+              },
+              {
+                "kind": "integer",
+                "lo": -6,
+                "hi": 11
+              },
+              {
+                "kind": "constant",
+                "value": -14
+              },
+              {
+                "kind": "integer",
+                "lo": -6,
+                "hi": 4
+              },
+              {
+                "kind": "integer",
+                "lo": -17,
+                "hi": 12
+              }
+            ]
+          },
+          "seed": 3326683751776749438,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2"
+                ]
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "constant",
+                "value": 1
+              }
+            ]
+          },
+          "seed": 3326683751766406156,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "constant",
+                "value": 0
+              },
+              {
+                "kind": "constant",
+                "value": 1
+              }
+            ]
+          },
+          "seed": 3326683751766406156,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2"
+                ]
+              },
+              {
+                "kind": "constant",
+                "value": 3
+              },
+              {
+                "kind": "integer",
+                "lo": 0,
+                "hi": 1
+              }
+            ]
+          },
+          "seed": 3326683751765668818,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": -4,
+                "hi": 3
+              },
+              {
+                "kind": "integer",
+                "lo": -2,
+                "hi": 7
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 4,
+                "offset": -9
+              },
+              {
+                "kind": "integer",
+                "lo": -11,
+                "hi": 10
+              }
+            ]
+          },
+          "seed": 3326683751816594009,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": -18,
+                "hi": 19
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3"
+                ]
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5"
+                ]
+              },
+              {
+                "kind": "integer",
+                "lo": -7,
+                "hi": 4
+              },
+              {
+                "kind": "boolean"
+              }
+            ]
+          },
+          "seed": 3326683751766397964,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": -18,
+                "hi": 19
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3"
+                ]
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5"
+                ]
+              },
+              {
+                "kind": "integer",
+                "lo": -7,
+                "hi": 4
+              },
+              {
+                "kind": "integer",
+                "lo": -1,
+                "hi": 1
+              }
+            ]
+          },
+          "seed": 3326683751774910347,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": -20,
+                "hi": 14
+              },
+              {
+                "kind": "constant",
+                "value": 13
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4"
+                ]
+              }
+            ]
+          },
+          "seed": 3326683751766406157,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": -20,
+                "hi": 14
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1"
+                ]
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4"
+                ]
+              }
+            ]
+          },
+          "seed": 3326683751766406157,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": -16,
+                "hi": 5
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 4,
+                "offset": -5
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 5,
+                "offset": 5
+              }
+            ]
+          },
+          "seed": 3326683751766406172,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "constant",
+                "value": -15
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 4,
+                "offset": -3
+              },
+              {
+                "kind": "constant",
+                "value": -7
+              },
+              {
+                "kind": "constant",
+                "value": -14
+              }
+            ]
+          },
+          "seed": 3326683751766403136,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3"
+                ]
+              },
+              {
+                "kind": "constant",
+                "value": 20
+              },
+              {
+                "kind": "constant",
+                "value": 15
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "integer",
+                "lo": -15,
+                "hi": 12
+              }
+            ]
+          },
+          "seed": 3326683751766406427,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "constant",
+                "value": 17
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": 1
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5",
+                  "v6"
+                ]
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5",
+                  "v6",
+                  "v7"
+                ]
+              },
+              {
+                "kind": "boolean"
+              }
+            ]
+          },
+          "seed": 3326683751766407111,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "constant",
+                "value": 13
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0"
+                ]
+              },
+              {
+                "kind": "constant",
+                "value": -4
+              },
+              {
+                "kind": "boolean"
+              }
+            ]
+          },
+          "seed": 3326683751766406163,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "constant",
+                "value": 13
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0"
+                ]
+              },
+              {
+                "kind": "constant",
+                "value": -4
+              },
+              {
+                "kind": "constant",
+                "value": 1
+              }
+            ]
+          },
+          "seed": 3326683751766406151,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3"
+                ]
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 5,
+                "offset": 9
+              },
+              {
+                "kind": "integer",
+                "lo": -16,
+                "hi": 6
+              },
+              {
+                "kind": "constant",
+                "value": -6
+              },
+              {
+                "kind": "constant",
+                "value": -10
+              }
+            ]
+          },
+          "seed": 3326683751766404083,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5",
+                  "v6"
+                ]
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "integer",
+                "lo": -14,
+                "hi": 3
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3"
+                ]
+              }
+            ]
+          },
+          "seed": 3326683751766406195,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5",
+                  "v6"
+                ]
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "integer",
+                "lo": -1,
+                "hi": 1
+              },
+              {
+                "kind": "constant",
+                "value": 2
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 2,
+                "offset": 7
+              }
+            ]
+          },
+          "seed": 3326683751766406292,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5",
+                  "v6",
+                  "v7"
+                ]
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 4,
+                "offset": 2
+              }
+            ]
+          },
+          "seed": 3326683744639278210,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 1,
+                "offset": -4
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": 1
+              }
+            ]
+          },
+          "seed": 3326683751766406152,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": -2,
+                "hi": 1
+              },
+              {
+                "kind": "integer",
+                "lo": -18,
+                "hi": 8
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 2,
+                "offset": 2
+              },
+              {
+                "kind": "integer",
+                "lo": -13,
+                "hi": 12
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5",
+                  "v6",
+                  "v7"
+                ]
+              }
+            ]
+          },
+          "seed": 3326683751766406668,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "constant",
+                "value": -15
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": 7
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 1,
+                "offset": 6
+              }
+            ]
+          },
+          "seed": 3326719208450331711,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "constant",
+                "value": -15
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": 7
+              },
+              {
+                "kind": "constant",
+                "value": 1
+              }
+            ]
+          },
+          "seed": 3326683751766406154,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 5,
+                "offset": 8
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 4,
+                "offset": -3
+              },
+              {
+                "kind": "integer",
+                "lo": -2,
+                "hi": 5
+              },
+              {
+                "kind": "constant",
+                "value": -1
+              }
+            ]
+          },
+          "seed": 3326683751766451983,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 5,
+                "offset": 8
+              },
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": 4
+              },
+              {
+                "kind": "integer",
+                "lo": -1,
+                "hi": 1
+              },
+              {
+                "kind": "integer",
+                "lo": -2,
+                "hi": 5
+              },
+              {
+                "kind": "constant",
+                "value": -1
+              }
+            ]
+          },
+          "seed": 3326683751766451983,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": 0,
+                "hi": 14
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "constant",
+                "value": 5
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0"
+                ]
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5",
+                  "v6",
+                  "v7"
+                ]
+              }
+            ]
+          },
+          "seed": 3326683751766402762,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "integer",
+                "lo": 0,
+                "hi": 14
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "constant",
+                "value": 5
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0"
+                ]
+              },
+              {
+                "kind": "boolean"
+              }
+            ]
+          },
+          "seed": 3326683751766406148,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "integer",
+                "lo": 0,
+                "hi": 3
+              },
+              {
+                "kind": "integer",
+                "lo": -1,
+                "hi": 1
+              },
+              {
+                "kind": "sample",
+                "values": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5",
+                  "v6",
+                  "v7"
+                ]
+              }
+            ]
+          },
+          "seed": 3326683751766402762,
+          "budget": 1
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

@@ -2,7 +2,7 @@
 -export([check/1, check/2, run/1, run/2, reproduce/2, reproduce/3,
          draw/2, draw/3, draw_silent/2, current_test_case/0,
          assume/1, reject/0, note/1, note/2,
-         choice/2, on_cleanup/1]).
+         choice/2, span/3, on_cleanup/1]).
 
 -define(TC_KEY, '$hegel_test_case').
 -define(CLEANUP_KEY, '$hegel_cleanups').
@@ -111,6 +111,15 @@ record_value(TC,K,V) ->
     State = get(TC),
     put(TC,State#{K := [V|maps:get(K,State)]}), ok.
 
+%% Save the entry order even though a nested generator finishes first.
+span(TC,Label,Run) ->
+    #{pos := Start,serial := Id} = State = get(TC),
+    put(TC,State#{serial := Id+1}),
+    Value = Run(),
+    #{pos := End,spans := Spans} = After = get(TC),
+    put(TC,After#{spans := [{Id,Label,{Start,End}}|Spans]}),
+    Value.
+
 choice(TC,{integer,L,H}) ->
     choose(TC,integer,#{min_value => L,max_value => H,shrink_towards => 0,weights => null},
            false,fun(S) -> hegel_stream:integer(S,L,H) end,
@@ -122,7 +131,7 @@ choice(TC,{boolean,P}) ->
            fun(X) -> is_boolean(X) andalso (not Forced orelse X == (P == 1)) end).
 
 choose(TC,Kind,C,Forced,Draw,Valid) ->
-    #{source := Source,nodes := Nodes} = State = get(TC),
+    #{source := Source,nodes := Nodes,pos := Pos,serial := Id,spans := Spans} = State = get(TC),
     {X,Next} = case Source of
         [] -> throw(hegel_overrun);
         [Y|Ys] ->
@@ -134,11 +143,12 @@ choose(TC,Kind,C,Forced,Draw,Valid) ->
     end,
     Valid(X) orelse throw(hegel_overrun),
     Node = #{type => Kind,constraints => C,value => X,was_forced => Forced},
-    put(TC,State#{source := Next,nodes := [Node|Nodes]}), X.
+    put(TC,State#{source := Next,nodes := [Node|Nodes],pos := Pos+1,serial := Id+1,
+                  spans := [{Id,Kind,{Pos,Pos+1}}|Spans]}), X.
 
 invoke({Property,Opts},Phase,Source,Eligible) ->
     TC = make_ref(),
-    put(TC,#{source => Source,phase => Phase,nodes => [],draws => [],notes => []}),
+    put(TC,#{source => Source,phase => Phase,nodes => [],pos => 1,serial => 0,spans => [],draws => [],notes => []}),
     Previous = {get(?TC_KEY),get(?CLEANUP_KEY)},
     {Result,State} = try {execute(Property,TC),get(TC)}
              after
@@ -156,21 +166,23 @@ invoke({Property,Opts},Phase,Source,Eligible) ->
             F(if Phase == shrink -> E#{accepted => Eligible andalso Verdict == fail}; true -> E end);
         _ -> ok
     end,
-    #{nodes => Nodes,values => [V || #{value := V} <- Nodes],result => Result,
+    #{nodes => Nodes,spans => maps:get(spans,State),values => [V || #{value := V} <- Nodes],result => Result,
       output => iolist_to_binary(lists:join(<<"\n">>,lists:reverse(Notes)))}.
 
-propose(Root,Seen,{Xs,N}) when N > 0 ->
-    {Ys,Next} = hegel_stream:copy_pair(Root,Xs),
-    More = {Xs,N-1},
+propose(Root,Seen,{Xs,Groups,N}) when N > 0 ->
+    {Ys,Next} = hegel_stream:copy_pair(Root,Xs,Groups),
+    More = {Xs,Groups,N-1},
     case Ys == none orelse maps:is_key(Ys,Seen) of
         true -> propose(Next,Seen,More);
         false -> {Ys,Next,More}
     end;
 propose(Root,_,_) -> {none,Root,none}.
 
-integer_group([_,_|_]=Nodes) ->
-    lists:all(fun(#{type := Type}) -> Type == integer end,Nodes);
-integer_group(_) -> false.
+mutation_groups(Spans) ->
+    Ordered = lists:keysort(1,Spans),
+    Labels = lists:uniq([Label || {_,Label,_} <- Ordered]),
+    Groups = [lists:usort([Pair || {_,L,Pair} <- Ordered,L == Label]) || Label <- Labels],
+    [G || [_,_|_]=G <- Groups].
 
 generate(_,_,0,_,_,_,_) -> passed();
 generate({_,Opts}=Config,Parent,Left,V,I,Seen,Pending) ->
@@ -184,12 +196,14 @@ generate({_,Opts}=Config,Parent,Left,V,I,Seen,Pending) ->
     case Row of
         #{result := valid,nodes := []} -> passed();
         #{result := valid,nodes := Nodes,values := Xs} ->
-            case integer_group(Nodes) of
-                true ->
-                    P = if Prefix == none, V >= 9 -> {Nodes,5}; true -> More end,
-                    generate(Config,Next,Left-1,V+1,I,Seen#{Xs => true},P);
-                false -> generate(Config,Next,Left-1,V+1,I,Seen,More)
-            end;
+            P = if Prefix == none, V >= 9 ->
+                        case mutation_groups(maps:get(spans,Row)) of
+                            [] -> none;
+                            Groups -> {Nodes,Groups,5}
+                        end;
+                   true -> More
+                end,
+            generate(Config,Next,Left-1,V+1,I,Seen#{Xs => true},P);
         #{result := invalid} when V < 10, I+1 >= 50, not Suppress -> failed_run(filter_too_much,[]);
         #{result := invalid} when I+1 > 458+100*V ->
             if V == 0 -> failed_run(unsatisfiable,[]); true -> passed() end;

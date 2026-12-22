@@ -76,3 +76,26 @@ short_block_test() ->
         ?assertEqual(Raw,zlib:uncompress(hegel_short_deflate:pack(Raw)))
      end || N <- lists:seq(0,128), P <- [1,3,7,19,37,71]],
     ok.
+
+boolean_pair_mutation_test() ->
+    Bit = hegel_gen:boolean(),
+    Pair = hegel_gen:tuple([Bit,Bit]),
+    Ref = make_ref(),
+    Observe = fun(#{draws := [Xs]}) -> self() ! {Ref,Xs} end,
+    hegel:check(fun(TC) -> hegel:draw(TC,Pair) end,
+                #{seed => 3326683751766406156,test_cases => 11,observe => Observe}),
+    Rows = [receive {Ref,Xs} -> Xs after 100 -> error(no_draw) end || _ <- lists:seq(1,11)],
+    ?assertEqual({false,false},lists:last(Rows)).
+
+sample_index_test() ->
+    G = hegel_gen:tuple([hegel_gen:constant(42),hegel_gen:sampled_from([a,b])]),
+    Ref = make_ref(),
+    Observe = fun(E) -> self() ! {Ref,E} end,
+    hegel:check(fun(TC) -> hegel:draw(TC,G) end,#{seed => 7,test_cases => 12,observe => Observe}),
+    lists:foreach(fun(_) ->
+        receive
+            {Ref,#{draws := [{42,Value}],choice_nodes := [#{value := I}]}} ->
+                ?assertEqual(lists:nth(I+1,[a,b]),Value)
+        after 100 -> error(no_sample)
+        end
+    end,lists:seq(1,12)).
