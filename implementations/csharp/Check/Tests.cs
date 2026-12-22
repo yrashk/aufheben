@@ -1,0 +1,92 @@
+using Hegel;
+using System.Numerics;
+
+// Property examples adapted from Hegel.Tests/PrimitiveGeneratorTests.cs and
+// CombinatorTests.cs at d5c3c738. See ../LICENSE.hegel.
+internal static class Tests
+{
+    static void Require(bool ok)
+    {
+        if (!ok) throw new Exception("Assertion failed");
+    }
+
+    static void Throws<T>(Action body) where T : Exception
+    {
+        try { body(); }
+        catch (T) { return; }
+        throw new Exception($"Expected {typeof(T)}");
+    }
+
+    static void All<T>(Generator<T> g, Func<T, bool> property, int count = 100)
+    {
+        int calls = 0;
+        var report = Property.Test(tc =>
+        {
+            Require(property(tc.Draw(g)));
+            calls++;
+        }, new Settings { Seed = 712, TestCases = count });
+        Require(report.Passed && calls == count);
+    }
+
+    public static int Run()
+    {
+        All(Generators.Integers().Min(-3).Max(5), v => v >= -3 && v <= 5, 200);
+        All(Generators.Longs().Max(-1), v => v < 0);
+        All(Generators.Longs().Max(10).Min(10), v => v == 10);
+        var big = BigInteger.Pow(10, 42);
+        All(Generators.BigIntegers().Min(big), v => v >= big);
+        All(Generators.BigIntegers().Max(-big), v => v <= -big);
+        All(Generators.BigIntegers().Max(5).Min(-5), v => v >= -5 && v <= 5);
+        All(Generators.WeightedBooleans(1), v => v);
+        All(Generators.WeightedBooleans(0), v => !v);
+        All(Generators.Integers().Min(0).Max(3).Map(x => x * 2), v => v % 2 == 0 && v <= 6);
+        Throws<ArgumentOutOfRangeException>(() => Generators.Integers().Min(2).Max(1));
+        Throws<ArgumentOutOfRangeException>(() => Generators.Longs().Max(-1).Min(0));
+        Throws<ArgumentOutOfRangeException>(() => Generators.BigIntegers().Max(0).Min(1));
+        Throws<ArgumentOutOfRangeException>(() => Generators.WeightedBooleans(double.NaN));
+        var settings = new Settings { Seed = 2, TestCases = 1 };
+        void Threshold(TestCase tc)
+        {
+            if (tc.Draw(Generators.Integers().Min(-100).Max(100), "n") >= 10) throw new Counterexample();
+        }
+        var failure = Property.Run(Threshold, settings).Failures.Single();
+        Require((int)failure.Draws["n"]! == 10 && failure.ReproduceBlob == "AAEAAAAACgEAAAAK");
+        var replay = settings with { ReproduceFailure = [failure.ReproduceBlob] };
+        Throws<Counterexample>(() => Property.Test(Threshold, replay));
+        Throws<DidNotReproduceException>(() => Property.Test(tc => tc.Draw(Generators.Integers()), replay));
+        Throws<DidNotReproduceException>(() => Property.Test(tc => tc.Draw(Generators.Booleans()), replay));
+        Require(Property.Run(tc => { tc.Draw(Generators.Booleans()); tc.Reject(); }, settings).HealthCheckFailed);
+        var sparse = new Settings
+        {
+            Seed = 8129528345297630327,
+            TestCases = 64,
+            SuppressHealthCheck = HealthCheck.FilterTooMuch
+        };
+        List<int> trials = [];
+        var sparseFailure = Property.Run(tc =>
+        {
+            int n = tc.Draw(Generators.Integers().Min(-260).Max(260));
+            trials.Add(n);
+            tc.Assume(n % 26 == 0);
+            if (n >= 202) throw new Counterexample();
+        }, sparse).Failures.Single();
+        Require(sparseFailure.ReproduceBlob == "AAEAAAAACgIAAAAEAQ==");
+        Require(trials.Skip(64).Take(5).SequenceEqual(new[] { 2, 8, 16, 32, 65 }));
+
+        var list = Generators.Lists(Generators.Integers().Min(0).Max(9)).MaxSize(3);
+        void Sum(TestCase tc)
+        {
+            var values = tc.Draw(list, "values");
+            if (values.Sum() >= 9) throw new Counterexample();
+        }
+        var listSettings = settings with { Seed = 18121792426341327168 };
+        var sum = Property.Run(Sum, listSettings).Failures.Single();
+        Require(((List<int>)sum.Draws["values"]!).SequenceEqual(new[] { 9 }));
+        Throws<Counterexample>(() => Property.Test(Sum, listSettings with { ReproduceFailure = [sum.ReproduceBlob] }));
+        TestCase? retained = null;
+        Property.Test(tc => retained = tc, settings);
+        Throws<HegelException>(() => retained!.Draw(Generators.Integers()));
+        Console.WriteLine("Native checks passed");
+        return 0;
+    }
+}

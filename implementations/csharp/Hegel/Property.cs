@@ -1,0 +1,131 @@
+using System.Runtime.ExceptionServices;
+using I = System.Numerics.BigInteger;
+namespace Hegel;
+
+public enum RunStatus { Passed, Failed, Error }
+[Flags] public enum HealthCheck { None = 0, FilterTooMuch = 1 }
+public sealed record Settings
+{
+    readonly long count = 100;
+    public long TestCases { get => count; init => count = value > 0 ? value : throw new ArgumentOutOfRangeException(nameof(TestCases)); }
+    public ulong? Seed { get; init; }
+    public HealthCheck SuppressHealthCheck { get; init; }
+    public IReadOnlyList<string> ReproduceFailure { get; init; } = [];
+}
+public sealed record Failure(Exception Exception, string ReproduceBlob, IReadOnlyDictionary<string, object?> Draws);
+public sealed record RunReport(RunStatus Status, IReadOnlyList<Failure> Failures, string? Error = null)
+{
+    public bool Passed => Status == RunStatus.Passed;
+    public bool HealthCheckFailed => Error == "filter_too_much";
+    public void ThrowIfFailed()
+    {
+        if (Error != null) throw new HegelException(Error);
+        if (Failures.Count != 0) ExceptionDispatchInfo.Capture(Failures[0].Exception).Throw();
+    }
+}
+
+public static class Property
+{
+    public static RunReport Run(Action<TestCase> body, Settings? settings = null) =>
+        new Engine(body, settings ?? new()).Run();
+
+    public static RunReport Test(Action<TestCase> body, Settings? settings = null)
+    {
+        var report = Run(body, settings);
+        report.ThrowIfFailed();
+        return report;
+    }
+}
+
+internal record Outcome(TestCase Case, string Verdict, Exception? Error);
+internal sealed class Engine(Action<TestCase> body, Settings settings, Action<Outcome, string, bool?>? observe = null)
+{
+    readonly Stream64 stream = Stream64.Seed(settings.Seed ?? BitConverter.ToUInt64(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8)));
+    Outcome Invoke(Stream64? rng, object[]? tape, bool partial = false)
+    {
+        var tc = new TestCase(rng, tape);
+        try { body(tc); return new(tc, "pass", null); }
+        catch (Rejected) { return new(tc, "reject", null); }
+        catch (Interrupted) { return new(tc, "interrupted", null); }
+        catch (DidNotReproduceException) when (partial) { return new(tc, "interrupted", null); }
+        catch (HegelException) { throw; }
+        catch (Exception ex) { return new(tc, "fail", ex); }
+        finally
+        {
+            tc.Closed = true;
+            if (rng == null && tape != null && tc.Nodes.Count != tape.Length)
+                throw new DidNotReproduceException("Unused choices");
+        }
+    }
+
+    RunReport Replay(string blob)
+    {
+        var result = Invoke(null, Blob.Decode(blob));
+        observe?.Invoke(result, "final", null);
+        if (result.Error == null) throw new DidNotReproduceException("Failure did not reproduce");
+        return new(RunStatus.Failed, [new Failure(result.Error, blob, result.Case.Draws)]);
+    }
+
+    RunReport Reduce(Outcome failure)
+    {
+        var tape = failure.Case.Values;
+        bool list = failure.Case.ListLimit > 0 && tape.Length >= 3 && tape.Length % 2 == 1 &&
+            failure.Case.Nodes.Select((n, i) => i % 2 == 0 ? n.value is bool b && b == (i < tape.Length - 1) :
+                n.constraints is Bounds bounds && bounds.min_value.IsZero).All(x => x);
+        if (list || (tape.Length == 1 && tape[0] is I))
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                var check = Invoke(null, tape);
+                observe?.Invoke(check, "unreported", null);
+                if (check.Error == null) throw new DidNotReproduceException("Unstable failure");
+            }
+            var bounds = (Bounds)failure.Case.Nodes[list ? 1 : 0].constraints;
+            bool Evaluate(object[] choices, bool eligible, bool partial)
+            {
+                var candidate = Invoke(null, choices, partial);
+                bool fails = candidate.Error?.GetType() == failure.Error!.GetType();
+                observe?.Invoke(candidate, "shrink", eligible && fails);
+                return fails;
+            }
+            if (list)
+                tape = new ListReducer(tape.OfType<I>().ToArray(), failure.Case.ListLimit, bounds.max_value, stream, Evaluate).Run();
+            else
+                tape = [Scalar.Reduce((I)tape[0], bounds, (x, eligible) => Evaluate([x], eligible, false) && eligible)];
+        }
+        return Replay(Blob.Encode(tape));
+    }
+
+    public RunReport Run()
+    {
+        if (settings.ReproduceFailure.Count == 1) return Replay(settings.ReproduceFailure[0]);
+        if (settings.ReproduceFailure.Count > 1) throw new NotSupportedException("Multiple replay");
+        long valid = 0, invalid = 0;
+        HashSet<string> seen = [];
+        IEnumerator<object[]>? pending = null;
+        while (valid < settings.TestCases)
+        {
+            var prefix = pending?.MoveNext() == true ? pending.Current : null;
+            var rng = valid + invalid == 0 && settings.TestCases > 1 ? null : stream.Spawn();
+            var outcome = Invoke(rng, prefix);
+            var tc = outcome.Case;
+            observe?.Invoke(outcome, "generate", null);
+            seen.Add(Blob.Encode(tc.Values));
+            if (outcome.Error != null) return Reduce(outcome);
+            if (outcome.Verdict == "pass")
+            {
+                valid++;
+                if (prefix == null && valid >= 10) pending = tc.Proposals(stream, seen).GetEnumerator();
+            }
+            else
+            {
+                invalid++;
+                if (valid < 10 && invalid >= 50 && !settings.SuppressHealthCheck.HasFlag(HealthCheck.FilterTooMuch))
+                    return new(RunStatus.Error, [], "filter_too_much");
+                if (invalid > 458 + 100 * valid) break;
+            }
+            if (tc.Nodes.Count == 0) break;
+        }
+        return valid == 0 ? new(RunStatus.Error, [], "unsatisfiable") : new(RunStatus.Passed, []);
+    }
+}

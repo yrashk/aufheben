@@ -1,0 +1,240 @@
+using I = System.Numerics.BigInteger;
+namespace Hegel;
+
+// The nonnegative list reducer operates on element values except for cuts,
+// which act on the interleaved continuation flags and integer choices.
+internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 stream,
+    Func<object[], bool, bool, bool> evaluate)
+{
+    enum Mode { Reduce, Inspect, Probe, Continuation }
+    I[] best = initial, checkpoint = initial;
+    readonly HashSet<int> changed = [];
+    readonly Dictionary<string, (I[] Values, bool Fails)> seen = new() { [Key(initial)] = (initial, true) };
+    static string Key(I[] xs) => string.Join(",", xs);
+    static object[] Tape(I[] xs)
+    {
+        var tape = new object[2 * xs.Length + 1];
+        for (int i = 0; i < xs.Length; i++) { tape[2 * i] = true; tape[2 * i + 1] = xs[i]; }
+        tape[^1] = false;
+        return tape;
+    }
+
+    bool Attempt(I[] xs, Mode mode = Mode.Reduce)
+    {
+        bool better = xs.Length < best.Length || xs.Length == best.Length && xs.AsSpan().SequenceCompareTo(best) < 0;
+        if (!better && mode == Mode.Reduce) return false;
+        bool eligible = better && mode != Mode.Inspect;
+        var key = Key(xs);
+        if (!seen.TryGetValue(key, out var entry) || mode == Mode.Continuation)
+        {
+            if (mode == Mode.Probe) stream.Spawn();
+            seen[key] = entry = (xs, evaluate(Tape(xs), eligible, false));
+        }
+        if (!eligible || !entry.Fails) return false;
+        best = xs;
+        if (xs.Length != checkpoint.Length) changed.Clear();
+        else for (int i = 0; i < xs.Length; i++) if (xs[i] != checkpoint[i]) changed.Add(i);
+        return true;
+    }
+
+    bool Replace(int i, I x, Mode mode = Mode.Reduce)
+    {
+        if (best[i] == x) return true;
+        if (x < 0 || x > high) return false;
+        I[] xs = [.. best];
+        xs[i] = x;
+        return Attempt(xs, mode);
+    }
+
+    void Offset()
+    {
+        var active = changed.Where(i => best[i] > 0).ToArray();
+        if (active.Length < 2) return;
+        var basis = best;
+        I offset = active.Min(i => basis[i]);
+        Scalar.Search(k => k <= offset && Attempt(basis.Select((x, i) => active.Contains(i) ? x - k : x).ToArray()));
+        changed.Clear();
+        checkpoint = best;
+    }
+
+    void Repeat(Action pass)
+    {
+        I[] old;
+        do { old = best; pass(); } while (old != best);
+    }
+
+    void Binary() => Repeat(() =>
+    {
+        for (int i = 0; i < best.Length; i++)
+        {
+            Scalar.Minimize(() => best[i], x =>
+            {
+                if (!Replace(i, x)) return false;
+                Offset();
+                return true;
+            }, x => Replace(i, x));
+        }
+    });
+
+    void Group(int[] places)
+    {
+        bool Try(I x) => x >= 0 && Attempt(best.Select((v, i) => places.Contains(i) ? x : v).ToArray());
+        Try(0);
+        Repeat(() =>
+        {
+            Try(best[places[0]] / 2);
+            foreach (int step in new[] { 2, 1 }) Scalar.Search(k => Try(best[places[0]] - step * k));
+        });
+    }
+
+    void DeleteAndGroup()
+    {
+        Repeat(() =>
+        {
+            for (int k = 0; k < 2 * best.Length; k++)
+            {
+                int i = k / 2;
+                Attempt([.. best[..i], .. best[(i + 1)..]]);
+            }
+        });
+        if (best.Length < 2) return;
+        Attempt([]);
+        Repeat(() =>
+        {
+            var snapshot = best;
+            foreach (var group in Enumerable.Range(0, snapshot.Length).GroupBy(i => snapshot[i]))
+            {
+                var places = group.ToArray();
+                if (group.Key.IsZero || places.Length < 2) continue;
+                Group(places);
+                if (places.Length is < 3 or > 8) continue;
+                foreach (int skip in places)
+                {
+                    if (places.Any(i => best[i] != group.Key)) break;
+                    Group(places.Where(i => i != skip).ToArray());
+                }
+            }
+        });
+    }
+
+    static I Numeric(object x) => x is bool b ? b ? I.One : I.Zero : (I)x;
+    void Raw(object[] tape)
+    {
+        List<I> xs = [];
+        for (int i = 0; i < tape.Length; i++)
+        {
+            I v = Numeric(tape[i]);
+            if (i % 2 != 0) xs.Add(v);
+            else if (v.IsZero) { Attempt(xs.ToArray()); return; }
+        }
+        object[] prefix = Tape(xs.ToArray())[..^1];
+        if (tape.Length % 2 != 0) prefix = [.. prefix, true];
+        if (!seen.Values.Any(item => Tape(item.Values).Take(prefix.Length).SequenceEqual(prefix)))
+            evaluate(prefix, false, true);
+    }
+
+    void Chunks()
+    {
+        var tape = Tape(best);
+        int n = tape.Length;
+        for (int k = 4; k > 0; k--)
+            for (int i = 0; i + k <= n; i++) Raw([.. tape[..i], .. tape[(i + k)..]]);
+        for (int k = n - 1; k > 0; k--)
+            for (int i = n - k - 1; i >= 0; i--)
+            {
+                object[] shorter = [.. tape[..i], .. tape[(i + k)..]];
+                Raw(shorter);
+                if (i == 0 || Numeric(tape[i - 1]).IsZero) continue;
+                shorter[i - 1] = tape[i - 1] is bool ? false : Numeric(tape[i - 1]) - 1;
+                Raw(shorter);
+            }
+        tape = Tape(best);
+        for (int k = tape.Length; k > 0; k /= 2)
+            for (int i = 0; i + k <= tape.Length;)
+            {
+                if (Numeric(tape[i]).IsZero) { i++; continue; }
+                object[] zeroed = [.. tape];
+                for (int j = i; j < i + k; j++) zeroed[j] = j % 2 == 0 ? false : I.Zero;
+                Raw(zeroed);
+                i += k;
+            }
+    }
+
+    void Redistribute()
+    {
+        Repeat(() =>
+        {
+            for (int i = best.Length - 2; i >= 0; i--)
+            {
+                I total = best[i] + best[i + 1];
+                if (total <= high) Attempt([.. best[..i], I.Zero, total, .. best[(i + 2)..]]);
+            }
+        });
+        if (best.Length > 1 && best.Length < limit) Attempt(best[..^1]);
+        for (int i = 1; i < best.Length; i++) Attempt(best[..i]);
+        foreach (I target in new[] { I.Zero, best[^1] - 1 }.Distinct())
+        {
+            if (target < 0) continue;
+            I[] lowered = [.. best[..^1], target];
+            Attempt(lowered);
+            if (best.Length < limit) for (int k = 0; k < 3; k++) Raw([.. Tape(lowered)[..^1], true]);
+        }
+    }
+
+    void Probe()
+    {
+        for (int i = 0; i < best.Length; i++)
+        {
+            Replace(i, best[i] + 1, Mode.Probe);
+            Replace(i, high, Mode.Probe);
+        }
+        if (best.Length > 0 && best.Length < limit)
+        {
+            var r = stream.Spawn().Parameters();
+            List<I> xs = [.. best];
+            double p = 1 - 1 / (2 + Math.Min(5, limit / 2.0));
+            do { xs.Add(r.Integer(0, high)); }
+            while (xs.Count < limit && (r.Word() & 255) >= (ulong)Math.Clamp((int)(256 * (1 - p)), 1, 255));
+            Attempt(xs.ToArray(), Mode.Continuation);
+        }
+        for (int i = 0; i < best.Length; i++)
+            for (int d = 1; d <= 5; d++)
+            {
+                Replace(i, best[i] + d, Mode.Inspect);
+                Replace(i, best[i] - d, Mode.Inspect);
+            }
+    }
+
+    public object[] Run()
+    {
+        for (int i = 0; i < best.Length; i++) if (best[i] <= 10) Replace(i, 0, Mode.Inspect);
+        bool early = false;
+        Repeat(() =>
+        {
+            var start = best;
+            if (early) Binary();
+            DeleteAndGroup();
+            for (int i = 0; i < best.Length; i++) Replace(i, 0);
+            if (best.Length > 1) { Attempt(best.Order().ToArray()); Chunks(); }
+            var before = best;
+            if (!early) Binary();
+            early = start.Length == best.Length && best.Length > 1 && before != best;
+            Repeat(() =>
+            {
+                for (int i = 0; i < best.Length; i++)
+                {
+                    I a = 0, b = best[i];
+                    while (b - a > 1)
+                    {
+                        I mid = (a + b) / 2;
+                        if (Replace(i, mid)) b = mid; else a = mid;
+                    }
+                }
+            });
+            Offset();
+            if (best.Length > 0) Redistribute();
+            Probe();
+        });
+        return Tape(best);
+    }
+}

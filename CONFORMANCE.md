@@ -348,3 +348,16 @@ and [256 float inputs](properties/reports/ruby-floats.json). A separate
 the live oracle on all 832. The Ruby verifier no longer skips
 any frozen program. General float, string and recursive shrinking, full
 settings support and API parity remain open.
+
+## C# and sparse thresholds
+
+The [native .NET 8 port](implementations/csharp/README.md) matched
+637 frozen runs, 22,058 callbacks and 198 failure replays. It skips
+32 float, 19 text, 9 binary, 6 recursive, 21 UUID and 15 IP runs.
+The [first campaign](properties/reports/csharp-core.json) found three
+differences in 912 inputs. Integer prefix probes now preserve the sign
+in every port. All nine worker paths matched the [48-case repeat](properties/reports/sparse-threshold.json).
+C# also matched the [200-input holdout](properties/reports/csharp-holdout.json),
+[historical audit](properties/reports/csharp-audit.json), 456 earlier sum
+and integer-tail inputs and four associated reduced cases. Public API
+and shrinking limits are listed in the port README.

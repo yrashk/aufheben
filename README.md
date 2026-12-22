@@ -58,6 +58,7 @@ shrinking and historical results.
 - [Go](implementations/go/) adapts the upstream frontend to a native engine.
 - [TypeScript](implementations/typescript/) runs the portable worker and verifier in Node.
 - [Ruby](implementations/ruby/) shares a pure Ruby engine between two separate API subsets.
+- [C#](implementations/csharp/) provides a .NET 8 library, standalone verifier and worker.
 
 The Python recorder requires the pinned reference wheel. The Racket engine
 reads no fixtures and calls no reference code.
