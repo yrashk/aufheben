@@ -2,6 +2,7 @@ import { execute, replay, type TestCase } from "./index.js";
 import * as gs from "./generators.js";
 type Program =
   | { kind: "boolean" }
+  | { kind: "list"; lo: bigint; hi: bigint; minimum: number; maximum: number; fail_at?: bigint }
   | {
       kind: "integer" | "affine";
       lo: bigint;
@@ -20,6 +21,13 @@ type Request = { seed: bigint; budget?: number; program: Program };
 
 function draw(tc: TestCase, p: Program) {
   switch (p.kind) {
+    case "list":
+      return tc.draw(
+        gs.arrays(gs.bigIntegers({ minValue: p.lo, maxValue: p.hi }), {
+          minSize: p.minimum,
+          maxSize: p.maximum,
+        }),
+      );
     case "affine":
       return p.scale! * tc.draw(gs.bigIntegers({ minValue: p.lo, maxValue: p.hi })) + p.offset!;
     case "integer":
@@ -34,6 +42,7 @@ function draw(tc: TestCase, p: Program) {
   }
 }
 export function supported(p: Program) {
+  if (p.kind === "list") return p.fail_at === undefined || (p.minimum === 0 && p.lo === 0n);
   if (p.kind === "integer" || p.kind === "affine") {
     const allowed = [
       "kind",
@@ -61,6 +70,13 @@ function property(p: Program, record: (value: unknown) => void) {
   return (tc: TestCase) => {
     const x = draw(tc, p);
     record(x);
+    if (
+      p.kind === "list" &&
+      p.fail_at !== undefined &&
+      Array.isArray(x) &&
+      x.reduce((sum, v) => sum + v, 0n) >= p.fail_at
+    )
+      throw failure;
     if ((p.kind === "integer" || p.kind === "affine") && typeof x === "bigint") {
       if (p.even_only) tc.assume(x % 2n === 0n);
       if (p.multiple_of) tc.assume(x % p.multiple_of === 0n);
@@ -88,7 +104,7 @@ export function run({ seed, budget = 32, program }: Request) {
       if (out.verdict === "fail" && out.error !== failure) throw out.error;
       trace.push({
         phase,
-        draws,
+        draws: out.verdict === "interrupted" ? [] : draws,
         verdict: out.verdict,
         choice_nodes: phase === "unreported" ? null : out.tc.nodes,
         accepted,

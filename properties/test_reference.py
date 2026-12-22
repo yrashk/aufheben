@@ -31,6 +31,27 @@ class Properties(unittest.TestCase):
             self.assertTrue(all(type(flag) is bool for flag in flags))
         self.check(prop)
 
+    def test_list_choice_layout(self):
+        def prop(tc):
+            minimum = tc.draw(g.integers(0, 16))
+            maximum = minimum + tc.draw(g.sampled_from([0, 1, 2, 9, 10, 11, 32]))
+            p = dict(kind="list", minimum=minimum, maximum=maximum, lo=-2, hi=2)
+            seed = tc.draw(g.integers(0, 2**64 - 1))
+            for event in ref.record(p, seed, budget=12)["trace"]:
+                xs, = event["draws"]
+                self.assertTrue(minimum <= len(xs) <= maximum)
+                nodes = event["choice_nodes"]
+                if minimum != maximum:
+                    flags = nodes[::2]
+                    self.assertEqual([n["type"] for n in flags], ["boolean"] * (len(xs) + 1))
+                    self.assertEqual([n["value"] for n in flags], [True] * len(xs) + [False])
+                    self.assertEqual([n["was_forced"] for n in flags],
+                                     [i < minimum for i in range(len(xs))] + [len(xs) == maximum])
+                    nodes = nodes[1::2]
+                self.assertEqual([n["type"] for n in nodes], ["integer"] * len(xs))
+                self.assertEqual([n["value"] for n in nodes], xs)
+        self.check(prop)
+
     def test_seeded_runs(self):
         def prop(tc):
             seed = tc.draw(g.integers(0, 2**64 - 1))

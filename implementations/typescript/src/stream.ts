@@ -63,13 +63,19 @@ export class Stream {
     for (let i = 0; i < 17; i++) child.gamma(i === 16 ? 4 : i >= 9 && i < 14 ? 0.125 : 0.25);
     return child;
   }
+  coin(p: number) {
+    return Number(this.word() & 255n) >= Math.max(1, Math.min(255, Math.floor(256 * (1 - p))));
+  }
   private pick(pool: bigint[]) {
-    const n = BigInt(pool.length),
+    return pool[this.index(pool.length)];
+  }
+  index(length: number) {
+    const n = BigInt(length),
       m = 1n << 32n;
     const product = () => n * (this.word() >> 32n);
     const x = product(),
       low = x % m;
-    return pool[Number((x + (low > m - n ? product() >> 32n : 0n)) >> 32n)];
+    return Number((x + (low > m - n ? product() >> 32n : 0n)) >> 32n);
   }
   // Beyond signed 128-bit bounds Hegel samples a bit width, then
   // fills its lower bits with independent bytes, rejecting overshoots.

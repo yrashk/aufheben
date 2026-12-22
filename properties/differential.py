@@ -24,14 +24,21 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
 # Some ports still have fixed-width integer bounds.
 EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
-SALT_ORDER = FAMILIES + EXPERIMENTAL + ("unsigned-threshold",)
-FAMILIES += ("unsigned-threshold",)
+ADDITIONAL = ("unsigned-threshold", "list-boundaries")
+SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
+FAMILIES += ADDITIONAL
 
 
 def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
+    if family == "list-boundaries":
+        minimum = tc.draw(g.sampled_from([0, 1, 4, 5, 6, 10, 16]))
+        extra = tc.draw(g.sampled_from([0, 1, 2, 9, 10, 11, 32]))
+        radius = tc.draw(g.sampled_from([0, 1, 127, 128, 2**31, 2**53 + 1]))
+        return dict(kind="list", minimum=minimum, maximum=minimum + extra,
+                    lo=-radius, hi=radius)
     if family == "unsigned-threshold":
         width = tc.draw(g.sampled_from([1, 2, 7, 255, 256, 257, 1023, 4096, 65535]))
         return dict(kind="integer", lo=0, hi=width, fail_at=num(1, width))

@@ -230,3 +230,13 @@ threshold cases](properties/reports/unsigned-threshold.json) and
 These 1,140 comparisons per path include failed shrink attempts and
 acceptance flags. The TypeScript verifier additionally executes each
 supported frozen failure from the oracle's raw blob.
+
+## TypeScript lists and the 46th shared family
+
+All seven worker paths matched [450 fresh inputs](properties/reports/typescript-lists.json)
+across ordinary lists, list sums and list boundaries. TypeScript now matches
+544 frozen runs and 18,768 calls, with all 198 failure blobs independently
+replayed. The 195 remaining runs are generation and exhaustion cases.
+The native list reducer covers nonnegative integer lists starting at size
+zero, including partial choice sequences and continuation probes. General
+nested collection shrinking and custom equality remain open.

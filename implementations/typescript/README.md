@@ -29,28 +29,30 @@ npm test
 node dist/verify.js
 cd ../../properties
 worker=../implementations/typescript/dist/worker.js
-for name in typescript-primitives unsigned64 uuid bigint-before bigint typescript-shrink unsigned-threshold-before unsigned-threshold; do
+for name in typescript-primitives unsigned64 uuid bigint-before bigint typescript-shrink typescript-lists unsigned-threshold-before unsigned-threshold; do
   python differential.py --replay-all reports/$name.json --worker node "$worker"
 done
 python differential.py --family bigint --cases 600 --vary-budget --out /tmp/fresh.json --worker node "$worker"
 python differential.py --family integer --cases 12 --vary-budget --seed 4628297716282153373 --control --out /tmp/control.json --worker node "$worker"
 ```
 
-All 34 selected upstream tests passed, comprising the booleans and integers
-files and the UUID block from formats.test.ts. Seven local tests cover
+All 42 selected upstream tests passed, comprising the arrays, booleans and integers
+files and the UUID block from formats.test.ts. Nine local tests cover
 generated intervals, reduced regressions, wire precision, scalar shrinking,
 raw failure replay and negative controls. The final command deliberately
 fails on nine altered forced flags.
 
-The standalone verifier matched 419 runs and 14,259 calls, including
-134 independent replays of oracle blobs. It explicitly skipped 320 runs.
+The standalone verifier matched 544 runs and 18,768 calls, including
+198 independent replays of oracle blobs. It explicitly skipped 195 runs.
 The worker supports integer and affine thresholds, failure windows,
 divisibility assumptions, rejection budgets, filter health checks,
-booleans, weighted booleans and UUIDs. Public UUIDs have hyphens. The
+booleans, weighted booleans, UUIDs, integer lists and list sums. Public UUIDs have hyphens. The
 portable worker removes them and implements Python's optional nil branch.
 
 The synchronous runner supports tc.assume, tc.reject and scalar integer
-shrinking. The Hegel builder accepts raw integer and boolean failure tapes.
+shrinking. Arrays support size bounds, mapped and filtered elements and uniqueness.
+The list reducer covers nonnegative integer lists with a zero minimum size.
+The Hegel builder accepts raw integer and boolean failure tapes.
 
 ```ts
 new hegel.Hegel(tc => {
@@ -60,7 +62,7 @@ new hegel.Hegel(tc => {
 ```
 
 This example throws at 132. A fixed property produces a replay error.
-General multi-choice shrinking, failure identity, mutation of repeated draws,
+General multi-choice shrinking, failure identity, arbitrary nested mutation,
 async and browser APIs, most generators, stateful tests, persistent databases,
 observability and the rest of the settings surface remain open. The scalar
 reducer is validated for positive thresholds on ranges containing zero.

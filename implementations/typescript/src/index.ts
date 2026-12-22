@@ -1,9 +1,12 @@
 import { Stream } from "./stream.js";
 import { randomBytes } from "node:crypto";
 import { decode, encode, type Choice } from "./blob.js";
+import { mutate, key, type Span } from "./mutation.js";
+import { shrinkList } from "./list-shrink.js";
 import { shrink } from "./shrink.js";
 
 export interface Generator<T> {
+  readonly schema?: Record<string, unknown>;
   doDraw(tc: TestCase): T;
 }
 export const Database = { disabled: { kind: "disabled" } } as const;
@@ -23,13 +26,39 @@ type Node =
     }
   | { type: "boolean"; value: boolean; was_forced: boolean; constraints: { p: number } };
 export class TestCase {
+  listMax?: number;
+  readonly spans = new Map<string, Span[]>();
+  private span<T>(label: string, fn: () => T) {
+    const group = this.spans.get(label) ?? [];
+    this.spans.set(label, group);
+    const slot: Span = [this.nodes.length, 0];
+    group.push(slot);
+    try {
+      return fn();
+    } finally {
+      slot[1] = this.nodes.length;
+    }
+  }
   readonly nodes: Node[] = [];
   constructor(
     private rng: Stream | null,
     private tape?: Choice[],
   ) {}
   draw<T>(generator: Generator<T>): T {
-    return generator.doDraw(this);
+    const kind = generator.schema?.type;
+    if (
+      kind === "list" &&
+      !this.spans.size &&
+      generator.schema?.min_size === 0 &&
+      !generator.schema?.unique
+    )
+      this.listMax = Number(generator.schema?.max_size);
+    if (!kind) return generator.doDraw(this);
+    return this.span(String(kind), () =>
+      kind === "integer" || kind === "boolean"
+        ? this.span("raw-" + kind, () => generator.doDraw(this))
+        : generator.doDraw(this),
+    );
   }
   assume(condition: boolean) {
     if (!condition) this.reject();
@@ -38,15 +67,20 @@ export class TestCase {
     throw new Rejected();
   }
   integer(lo: bigint, hi: bigint) {
-    const value = this.tape
-      ? this.tape[this.nodes.length]
-      : this.rng
-        ? this.rng.integer(lo, hi)
-        : lo > 0n
-          ? lo
-          : hi < 0n
-            ? hi
-            : 0n;
+    let value =
+      this.tape && (!this.rng || this.nodes.length < this.tape.length)
+        ? this.tape[this.nodes.length]
+        : this.rng
+          ? this.rng.integer(lo, hi)
+          : lo > 0n
+            ? lo
+            : hi < 0n
+              ? hi
+              : 0n;
+    if (this.rng && this.tape && (typeof value !== "bigint" || value < lo || value > hi)) {
+      const center = lo > 0n ? lo : hi < 0n ? hi : 0n;
+      value = center < hi ? center + 1n : center > lo ? center - 1n : center;
+    }
     if (typeof value !== "bigint" || value < lo || value > hi)
       throw new InvalidReplay("invalid integer choice");
     this.nodes.push({
@@ -57,14 +91,24 @@ export class TestCase {
     });
     return value;
   }
-  boolean(p: number) {
-    const forced = p === 0 || p === 1;
-    const value = this.tape
-      ? this.tape[this.nodes.length]
-      : forced
-        ? p === 1
-        : this.rng !== null && this.rng.word() < BigInt(Math.floor(p * 2 ** 64));
-    if (typeof value !== "boolean" || (forced && value !== (p === 1)))
+  more(min: number, max: number, count: number, stop = false) {
+    if (min === max) return count < min;
+    const q = 1 - 1 / (2 + Math.min(Math.max(min, 5), (max - min) / 2));
+    return this.boolean(q, stop || count >= max ? false : count < min ? true : undefined, true);
+  }
+  boolean(p: number, required?: boolean, collection = false) {
+    const expected = required ?? (p === 0 || p === 1 ? p === 1 : undefined);
+    const forced = expected !== undefined;
+    const prefix = this.tape?.[this.nodes.length];
+    const value =
+      this.tape && !this.rng
+        ? prefix
+        : (expected ??
+          (prefix !== undefined
+            ? prefix !== false
+            : this.rng !== null &&
+              (collection ? this.rng.coin(p) : this.rng.word() < BigInt(Math.floor(p * 2 ** 64)))));
+    if (typeof value !== "boolean" || (forced && value !== expected))
       throw new InvalidReplay("invalid boolean choice");
     this.nodes.push({ type: "boolean", value, was_forced: forced, constraints: { p } });
     return value;
@@ -72,23 +116,27 @@ export class TestCase {
 }
 type Property = (tc: TestCase) => void;
 type Outcome =
-  { tc: TestCase; verdict: "pass" | "reject" } | { tc: TestCase; verdict: "fail"; error: unknown };
+  | { tc: TestCase; verdict: "pass" | "reject" | "interrupted" }
+  | { tc: TestCase; verdict: "fail"; error: unknown };
 type Observer = (
   outcome: Outcome,
   phase: "generate" | "unreported" | "shrink" | "final",
   accepted?: boolean,
 ) => void;
-function invoke(fn: Property, rng: Stream | null, tape?: Choice[]): Outcome {
+function invoke(fn: Property, rng: Stream | null, tape?: Choice[], partial = false): Outcome {
   const tc = new TestCase(rng, tape);
   let result: Outcome;
   try {
     fn(tc);
     result = { tc, verdict: "pass" };
   } catch (error) {
+    if (error instanceof InvalidReplay && partial && tc.nodes.length === tape?.length)
+      return { tc, verdict: "interrupted" };
     if (error instanceof InvalidReplay) throw error;
     result = error instanceof Rejected ? { tc, verdict: "reject" } : { tc, verdict: "fail", error };
   }
-  if (tape && tc.nodes.length !== tape.length) throw new InvalidReplay("unused replay choices");
+  if (!rng && tape && tc.nodes.length !== tape.length)
+    throw new InvalidReplay("unused replay choices");
   return result;
 }
 export function replay(fn: Property, blob: string) {
@@ -113,24 +161,37 @@ export function execute(
   const stream = Stream.seeded(BigInt(seed));
   let valid = 0,
     invalid = 0;
+  const seen = new Set<string>();
+  let proposals: Iterator<Choice[]> | undefined;
   while (valid < budget) {
-    const outcome = invoke(fn, valid + invalid === 0 && budget > 1 ? null : stream.spawn());
+    const prefix = proposals?.next().value as Choice[] | undefined;
+    const outcome = invoke(fn, valid + invalid === 0 && budget > 1 ? null : stream.spawn(), prefix);
     observe?.(outcome, "generate");
     const nodes = outcome.tc.nodes;
+    seen.add(key(nodes.map((n) => n.value)));
     if (outcome.verdict === "fail") {
       const first = nodes[0];
       let tape = nodes.map((n) => n.value);
-      if (nodes.length === 1 && first.type === "integer") {
+      const max = outcome.tc.listMax;
+      const list =
+        max !== undefined &&
+        nodes.length >= 3 &&
+        nodes.length % 2 === 1 &&
+        nodes.every((n, i) =>
+          i % 2
+            ? n.type === "integer" && n.constraints.min_value === 0n
+            : n.type === "boolean" && n.value === i < nodes.length - 1,
+        );
+      if (list || (nodes.length === 1 && first.type === "integer")) {
         for (let i = 0; i < 5; i++) {
           const confirmation = invoke(fn, null, tape);
           observe?.(confirmation, "unreported");
           if (confirmation.verdict !== "fail") throw Error("failure did not reproduce");
         }
-        const { min_value, max_value } = first.constraints;
-        const best = shrink(first.value, min_value, max_value, (x, eligible) => {
+        const evaluate = (choices: Choice[], eligible: boolean, partial = false) => {
           let trial: Outcome;
           try {
-            trial = invoke(fn, null, [x]);
+            trial = invoke(fn, null, choices, partial);
           } catch (error) {
             if (error instanceof InvalidReplay) return false;
             throw error;
@@ -138,8 +199,17 @@ export function execute(
           const fails = trial.verdict === "fail";
           observe?.(trial, "shrink", eligible && fails);
           return fails;
-        });
-        tape = [best];
+        };
+        const element = nodes[1];
+        if (list && element.type === "integer") {
+          const xs = nodes.flatMap((n) => (n.type === "integer" ? [n.value] : []));
+          tape = shrinkList(xs, element.constraints.max_value, max, stream, evaluate);
+        } else if (first.type === "integer") {
+          const { min_value, max_value } = first.constraints;
+          tape = [
+            shrink(first.value, min_value, max_value, (x, eligible) => evaluate([x], eligible)),
+          ];
+        }
       }
       const blob = encode(tape);
       const final = replay(fn, blob);
@@ -151,7 +221,10 @@ export function execute(
       if (valid < 10 && invalid >= 50 && !suppressFilter)
         return { status: "health_check", check: "filter_too_much" } as const;
       if (invalid > 458 + 100 * valid) return { status: valid ? "pass" : "unsatisfiable" } as const;
-    } else valid++;
+    } else {
+      valid++;
+      if (prefix === undefined && valid >= 10) proposals = mutate(outcome.tc, stream, seen);
+    }
     if (!nodes.length) break;
   }
   return { status: "pass" } as const;

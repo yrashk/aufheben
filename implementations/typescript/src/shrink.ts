@@ -1,5 +1,5 @@
 // Ordered integer passes. The order of unsuccessful attempts is observable.
-function search(tryStep: (step: bigint) => boolean) {
+export function search(tryStep: (step: bigint) => boolean) {
   let k = 1n;
   while (tryStep(k)) k = k < 5n ? k + 1n : 2n * k;
   if (k <= 5n) return;
@@ -20,7 +20,7 @@ function* factors(x: bigint) {
   }
   if (x > 1n) yield x;
 }
-function minimize(current: () => bigint, attempt: (x: bigint) => boolean) {
+export function minimize(current: () => bigint, attempt: (x: bigint) => boolean) {
   attempt(0n);
   attempt(1n);
   const initial = current(),

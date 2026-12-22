@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 45 families. Sparse and exhausted use a
+The default campaign covers 46 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -306,3 +306,17 @@ minimum of 256 and the first high-byte probe for a failure above 511.
 The original report records 24 choice differences and 14 acceptance
 differences. The witness export records all observed attempts, the final
 choice and the raw failure blob for independent replay.
+
+## List boundaries and continuation choices
+
+The list-boundaries family varies minima from zero to 16, extra capacity
+from zero to 32 and integer radii up to 2^53 + 1. Fixed-size arrays have
+no continuation choices. Variable-size arrays have one boolean before
+each element and a final false. The semantic test checks which of those
+decisions were forced by the size bounds.
+
+```sh
+python -m unittest test_reference.Properties.test_list_choice_layout
+python differential.py --replay-all reports/typescript-lists.json
+python differential.py --family list --family list-boundaries --family sum --vary-budget --cases 150 --out fresh.json
+```

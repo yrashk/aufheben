@@ -92,3 +92,30 @@ test("rejects malformed, mistyped, out-of-range and unconsumed choices", () => {
   ).toThrow("invalid integer");
   expect(() => check(() => {})).toThrow("unused");
 });
+
+test("reduces a sum to a singleton and replays the reference tape", () => {
+  const seen: number[][] = [];
+  const property = (tc: hegel.TestCase) => {
+    const xs = tc.draw(gs.arrays(gs.integers({ minValue: 0, maxValue: 9 }), { maxSize: 6 }));
+    seen.push(xs);
+    if (xs.reduce((a, b) => a + b, 0) >= 7) throw Error("sum");
+  };
+  expect(() => hegel.test(property, { seed: 42n, testCases: 32 })).toThrow("sum");
+  expect(seen.at(-1)).toEqual([7]);
+  seen.length = 0;
+  expect(() =>
+    new hegel.Hegel(property).reproduceFailure("AAMAAAABAQAKAQAAAAcBAA==").runSync(),
+  ).toThrow("sum");
+  expect(seen).toEqual([[7]]);
+});
+test("fixed and variable array choices respect their size bounds", () => {
+  hegel.test(
+    (tc) => {
+      const min = tc.draw(gs.integers({ minValue: 0, maxValue: 16 }));
+      const max = min + tc.draw(gs.integers({ minValue: 0, maxValue: 32 }));
+      const values = tc.draw(gs.arrays(gs.booleans(), { minSize: min, maxSize: max }));
+      expect(values.length >= min && values.length <= max).toBe(true);
+    },
+    { seed: 23n, testCases: 100 },
+  );
+});
