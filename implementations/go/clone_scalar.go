@@ -3,6 +3,7 @@ package hegel
 import (
 	"fmt"
 	"math/big"
+	"slices"
 )
 
 // A scalar branch has exactly one child at each level and one terminal
@@ -10,6 +11,8 @@ import (
 // candidate against the full nested tape.
 type cloneScalar struct {
 	depth    int
+	pair     bool
+	second   int64
 	evaluate func(*testCase, string) object
 	cache    map[string]object
 }
@@ -18,6 +21,9 @@ func (tc *testCase) cloneReducer(r *stream) *reducer {
 	leaf := tc
 	for len(leaf.nodes) == 1 && leaf.children[0] != nil {
 		leaf = leaf.children[0]
+	}
+	if leaf.depth > 0 && len(leaf.nodes) == 2 {
+		return pairLeaf(leaf, r)
 	}
 	if leaf.depth == 0 || len(leaf.nodes) != 1 || leaf.nodes[0].Kind != "integer" {
 		return nil
@@ -79,7 +85,11 @@ func (s *reducer) deleteClone(level int) {
 }
 func (s *reducer) descendClone(level int) {
 	if level == s.clone.depth {
-		s.scalar()
+		if s.clone.pair {
+			s.pairPasses()
+		} else {
+			s.scalar()
+		}
 		return
 	}
 	s.schedule([]func(){
@@ -87,9 +97,9 @@ func (s *reducer) descendClone(level int) {
 		func() { s.interruptClone(level + 1) },
 		func() {
 			for {
-				before := s.best[0]
+				before := s.best
 				s.descendClone(level + 1)
-				if before == s.best[0] {
+				if slices.Equal(before, s.best) {
 					break
 				}
 			}
@@ -98,8 +108,7 @@ func (s *reducer) descendClone(level int) {
 }
 
 func (s *reducer) reduceClone() []any {
-	initial := s.restore(s.best[0])
-	tape := nestedTape(s.clone.depth, []any{initial})
+	tape := nestedTape(s.clone.depth, s.tape(s.best))
 	for range 5 {
 		e := s.clone.evaluate(newCase(nil, tape), "unreported")
 		if e["verdict"] != "fail" {
@@ -108,9 +117,13 @@ func (s *reducer) reduceClone() []any {
 		e["choice_nodes"] = nil
 		s.trace = append(s.trace, e)
 	}
-	s.clone.cache[asBig(initial).String()] = object{"verdict": "fail"}
+	key := fmt.Sprint(s.best)
+	if !s.clone.pair {
+		key = asBig(s.restore(s.best[0])).String()
+	}
+	s.clone.cache[key] = object{"verdict": "fail"}
 	s.descendClone(0)
-	return nestedTape(s.clone.depth, []any{s.restore(s.best[0])})
+	return nestedTape(s.clone.depth, s.tape(s.best))
 }
 
 func shrinkStream(p object, trace []object, tc *testCase, r *stream) ([]object, object) {

@@ -964,5 +964,11 @@
     "group": "Cloned streams",
     "description": "Give two siblings ranges that cross opposite sides of 2⁶³ or 2⁶⁴. Their sum must land in a small failure window. Reverse the order of draws and check that the minimized choices and replay blob still follow the order in which the children were created.",
     "reviewed": "e52dcfec9329b4380b722f82e647b32b34be423105ede27509beb25f28afcf73"
+  },
+  {
+    "id": "clone-pair-transfer",
+    "group": "Cloned streams",
+    "description": "Draw two nonnegative integers in one nested child. Set the failure threshold above the second integer’s maximum. Check how the shrinker transfers value to the second position while retaining enough in the first to fail, including when the second range is a singleton.",
+    "reviewed": "8315e2e2304a070265ef5558f7ba8b0d6c35cc00503f222701ba9aece902029f"
   }
 ]

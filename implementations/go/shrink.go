@@ -211,7 +211,17 @@ func (s *reducer) attempt(xs []int64, m mode) bool {
 		return false
 	}
 	var e object
-	if s.clone != nil {
+	if s.clone != nil && s.clone.pair {
+		if len(xs) != 2 || xs[0] < s.lo || xs[0] > s.hi || xs[1] < s.lo || xs[1] > s.clone.second {
+			return false
+		}
+		key := fmt.Sprint(xs)
+		e = s.clone.cache[key]
+		if e == nil || m == continuation {
+			e = s.clone.evaluate(newCase(nil, nestedTape(s.clone.depth, s.tape(xs))), "shrink")
+			s.clone.cache[key] = e
+		}
+	} else if s.clone != nil {
 		e = s.clone.trial(s.restore(xs[0]))
 	} else {
 		e = s.event(xs, "shrink")
@@ -244,7 +254,7 @@ func (s *reducer) replace(i int, x int64, m mode) bool {
 	if s.best[i] == x {
 		return true
 	}
-	if x < s.lo || x > s.hi {
+	if x < s.lo || x > s.choiceLimit(i) {
 		return false
 	}
 	xs := slices.Clone(s.best)
@@ -265,7 +275,7 @@ func (s *reducer) neighbor(i int, anchor, d int64, m mode) {
 		return
 	}
 	j += uint64(d)
-	if j > uint64(s.hi)-uint64(s.lo) {
+	if j > uint64(s.choiceLimit(i))-uint64(s.lo) {
 		return
 	}
 	var x int64
@@ -275,7 +285,7 @@ func (s *reducer) neighbor(i int, anchor, d int64, m mode) {
 		} else {
 			x = -int64(j / 2)
 		}
-	} else if uint64(s.hi) > uint64(-s.lo) {
+	} else if s.lo == 0 || uint64(s.hi) > uint64(-s.lo) {
 		x = int64(j - paired)
 	} else {
 		x = -int64(j - paired)
@@ -283,6 +293,10 @@ func (s *reducer) neighbor(i int, anchor, d int64, m mode) {
 	s.replace(i, x, m)
 }
 func (s *reducer) offset() {
+	if s.clone != nil && s.clone.pair {
+		s.pairOffset()
+		return
+	}
 	active := []int{}
 	base := s.best
 	offset := int64(math.MaxInt64)
@@ -876,9 +890,9 @@ func (s *reducer) schedule(passes []func()) {
 	for {
 		var improved, idle []func()
 		for _, pass := range passes {
-			before := s.best[0]
+			before := s.best
 			pass()
-			if s.best[0] != before {
+			if !slices.Equal(before, s.best) {
 				improved = append(improved, pass)
 			} else {
 				idle = append(idle, pass)

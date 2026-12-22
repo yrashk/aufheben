@@ -291,6 +291,30 @@ class CloneStreams(unittest.TestCase):
         self.assertEqual(left["trace"][9]["draws"], [])
         self.assertEqual(right["trace"][9]["draws"], [14])
 
+    def test_pair_transfer_minimum(self):
+        cases = []
+        h.run(lambda tc: cases.append(draw(tc, "clone-pair-transfer", 1861, True)),
+              seed=1861, database=None, test_cases=40)
+        depths = set()
+        limits = set()
+        for case in cases:
+            p = case["program"]
+            run = oracle.record(p, case["seed"], case["budget"])
+            if run["result"]["status"] != "fail":
+                continue
+            limit = p["steps"][-1][-1]
+            depths.add(len(p["steps"]) - 2)
+            limits.add(limit)
+            self.assertEqual(run["result"]["draws"], [p["fail_at"]-limit, limit])
+            for event in run["trace"]:
+                if event.get("accepted"):
+                    x, y = event["draws"]
+                    self.assertTrue(0 <= x <= p["hi"] and 0 <= y <= limit)
+                    self.assertGreaterEqual(x+y, p["fail_at"])
+        self.assertEqual(depths, {1, 2, 3, 4})
+        self.assertIn(0, limits)
+        self.assertGreater(max(limits), 1)
+
     def test_nested_pair_limits_and_windows(self):
         cases = []
         h.run(lambda tc: cases.append(draw(tc, "clone-pair-limit-window", 443, True)),

@@ -144,3 +144,42 @@ func TestSiblingReductionInBothOrders(t *testing.T) {
 		}
 	}
 }
+
+func TestClonePairReduction(t *testing.T) {
+	for _, c := range []struct {
+		depth, hi, second, threshold int
+		want                         [2]int
+		calls, interrupted           int
+		encoded                      string
+	}{
+		{2, 10, 10, 7, [2]int{0, 7}, 133, 108, "AXicY2RgYGBlBBFMQIKBC8SEUuwAAiAALA=="},
+		{3, 257, 9, 12, [2]int{3, 9}, 244, 190, "AXicY2RgYGBlhBNMQIKBC8RkhlCcAALxADc="},
+		{1, 256, 0, 3, [2]int{3, 0}, 75, 46, "AAEAAAAFAgAAAAAKAQAAAAMACgEAAAAA"},
+	} {
+		calls, complete := 0, 0
+		var last [2]int
+		threshold := c.threshold
+		body := func(tc TestCase) {
+			calls++
+			for range c.depth {
+				tc = Clone(tc)
+			}
+			last = [2]int{Draw(tc, Integers(0, c.hi)), Draw(tc, Integers(0, c.second))}
+			complete++
+			if last[0]+last[1] >= threshold {
+				tc.Fail()
+			}
+		}
+		err := Run(body, WithSeed(100), WithTestCases(10))
+		if !errors.Is(err, errPropTestFailed) || calls != c.calls || calls-complete != c.interrupted || last != c.want {
+			t.Fatalf("depth %d: %v, %d calls, %d interrupted, %v", c.depth, err, calls, calls-complete, last)
+		}
+		if err := Run(body, WithReplay(c.encoded)); !errors.Is(err, errPropTestFailed) || calls != c.calls+1 || last != c.want {
+			t.Fatalf("replay: %v", err)
+		}
+		threshold++
+		if err := Run(body, WithReplay(c.encoded)); !errors.Is(err, errDidNotReproduce) {
+			t.Fatalf("changed predicate: %v", err)
+		}
+	}
+}
