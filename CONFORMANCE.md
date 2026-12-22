@@ -10,6 +10,7 @@ flags, verdicts, phases, final result and replay blob where present.
 
 | Programs | Evidence | Scope still open |
 | --- | --- | --- |
+| Case budgets | [1,560 generated inputs](properties/reports/budgets.json) across 26 families, 12 frozen budgets from 1 to 64 | Larger budgets and exhaustion |
 | Bounded integers, booleans, dependent bounds, lists | Frozen, differential and self-hosted | Unbounded and weighted integers |
 | Integer and affine thresholds, even-only assumptions, list sums | Exact shrink attempts and blob replay on covered predicates | General predicates and composite failure replay |
 | Tuples, samples, constants, branches, nested sequences | Generated compositions and frozen traces | Arbitrary nesting across all families |
@@ -21,8 +22,8 @@ flags, verdicts, phases, final result and replay blob where present.
 
 ## When to start porting
 
-1. Close the native float gap, exercise budgets around the first case and
-   mutation warmup, and expand failure, rejection and replay coverage.
+1. Close the native float gap, exercise exhaustion and
+   expand failure, rejection and replay coverage.
 2. Run the standalone corpus, self-hosted properties and deliberately broken
    controls. Reproduce the fixtures against pinned Hegel. Replay historical
    witnesses, including any new ones discovered during differential testing.

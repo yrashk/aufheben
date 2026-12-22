@@ -111,9 +111,15 @@ def program(tc, family):
     return dict(kind=family, lo=lo, hi=hi)
 
 
-def draw(tc, family, salt):
+BUDGETS = (1, 2, 3, 8, 9, 10, 11, 12, 31, 32, 33, 64)
+
+
+def draw(tc, family, salt, vary_budget=False):
     # Salt edge-biased draws to avoid repeatedly testing seed 0 across campaigns.
-    return dict(program=program(tc, family), seed=tc.draw(g.integers(0, 2**64 - 1)) ^ salt)
+    case = dict(program=program(tc, family), seed=tc.draw(g.integers(0, 2**64 - 1)) ^ salt)
+    if vary_budget:
+        case["budget"] = tc.draw(g.sampled_from(BUDGETS))
+    return case
 
 
 def difference(a, b, path=""):
@@ -164,9 +170,10 @@ class Campaign:
         key = json.dumps(case, sort_keys=True)
         if key not in self.cache:
             p, seed = case["program"], case["seed"]
-            run = oracle.record(p, seed)
+            budget = case.get("budget", ref.OPTIONS["test_cases"])
+            run = oracle.record(p, seed, budget)
             expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
-            request = ref.encode(dict(**case, budget=ref.OPTIONS["test_cases"]))
+            request = ref.encode(dict(case, budget=budget))
             print(json.dumps(request), file=self.worker.stdin, flush=True)
             actual = json.loads(self.worker.stdout.readline())
             if self.control and p["kind"] == "integer" and p["hi"] >= 5:
@@ -179,14 +186,14 @@ class Divergence(Exception):
     pass
 
 
-def exercise(campaign, family, salt, count):
+def exercise(campaign, family, salt, count, vary_budget=False):
     cases = []
     groups = {}
     settings = dict(seed=salt, test_cases=count, database=None, print_blob=False,
                     suppress_health_check=[h.HealthCheck.too_slow])
 
     def collect(tc):
-        case = draw(tc, family, salt)
+        case = draw(tc, family, salt, vary_budget)
         cases.append(case)
         mismatch = campaign.check(case)
         if mismatch:
@@ -202,7 +209,7 @@ def exercise(campaign, family, salt, count):
         def prop(tc):
             nonlocal attempts
             attempts += 1
-            case = draw(tc, family, salt)
+            case = draw(tc, family, salt, vary_budget)
             mismatch = campaign.check(case)
             if mismatch and mismatch["category"] == category:
                 raise Divergence(case)
@@ -226,6 +233,8 @@ def main():
     parser.add_argument("--family", choices=FAMILIES, action="append")
     parser.add_argument("--extended", action="store_true", help="only new generator families")
     parser.add_argument("--out", type=Path, default=Path("campaign.json"))
+    parser.add_argument("--vary-budget", action="store_true",
+                        help="generate an inner case count per program")
     parser.add_argument("--control", action="store_true")
     replay = parser.add_mutually_exclusive_group()
     replay.add_argument("--replay", type=Path, help="rerun minimized witnesses")
@@ -263,13 +272,20 @@ def main():
             print(len(inputs), "replays,", mismatches, "differences")
             if args.export:
                 corpus = ref.corpus(seeds=())
-                corpus["runs"] = [oracle.record(x["program"], x["seed"])
-                                  for x in inputs]
+                corpus["runs"] = []
+                for x in inputs:
+                    budget = x.get("budget", ref.OPTIONS["test_cases"])
+                    run = oracle.record(x["program"], x["seed"], budget)
+                    if "budget" in x:
+                        run["budget"] = budget
+                    if "budget" in x or x["program"]["kind"] in {p["kind"] for p in oracle.PROGRAMS}:
+                        corpus["schema"] = "oracle-values-1"
+                    corpus["runs"].append(run)
                 args.export.write_text(json.dumps(ref.encode(corpus), sort_keys=True, indent=2) + "\n")
             return int(bool(mismatches))
         for family in args.family or (EXTENDED if args.extended else FAMILIES):
             salt = (args.seed + FAMILIES.index(family) * 0x9e3779b97f4a7c15) % 2**64
-            batch = exercise(campaign, family, salt, args.cases)
+            batch = exercise(campaign, family, salt, args.cases, args.vary_budget)
             report["batches"].append(batch)
             args.out.write_text(json.dumps(report, indent=2) + "\n")
             print(family, batch["failures"], "/", batch["cases"], "mismatches", flush=True)

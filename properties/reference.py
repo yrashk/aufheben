@@ -76,7 +76,7 @@ def draw(tc, p, draws):
     raise ValueError(p)
 
 
-def record(p, seed, blob=None, *, generator=None):
+def record(p, seed, blob=None, *, generator=None, budget=OPTIONS["test_cases"]):
     trace = []
     errors = []
     final_blob = None
@@ -120,7 +120,7 @@ def record(p, seed, blob=None, *, generator=None):
     result = {"status": "pass"}
     with h.observe(observe):
         try:
-            h.run(body, **OPTIONS, phases=PHASES, observability_phases=PHASES,
+            h.run(body, **dict(OPTIONS, test_cases=budget), phases=PHASES, observability_phases=PHASES,
                   seed=seed, backend=h.Backend.default, reproduce_blob=blob)
         except Counterexample as failure:
             result = dict(status="fail", draws=failure.args[0], blob=final_blob)

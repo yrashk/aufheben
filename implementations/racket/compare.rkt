@@ -16,7 +16,7 @@
 (for ([item runs] [i (in-naturals)])
   (define seed (hash-ref item 'seed))
   (define p (hash-ref item 'program))
-  (define-values (actual result) (run p seed budget))
+  (define-values (actual result) (run p seed (if (equal? (hash-ref data 'schema) 2) budget (hash-ref item 'budget budget))))
   (define expected (hash-ref item 'trace))
   (define (diff where a b)
     (error 'compare "run ~a seed ~a program ~s, ~a\nactual ~s\nexpected ~s" i seed p where a b))

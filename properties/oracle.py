@@ -72,10 +72,10 @@ def portable(x):
     return x
 
 
-def record(p, seed):
+def record(p, seed, budget=ref.OPTIONS["test_cases"]):
     if p["kind"] not in {q["kind"] for q in PROGRAMS}:
-        return ref.record(p, seed)
-    run = ref.record(p, seed, generator=generator(p))
+        return ref.record(p, seed, budget=budget)
+    run = ref.record(p, seed, budget=budget, generator=generator(p))
     for event in run["trace"]:
         event["draws"] = portable(event["draws"])
     return run

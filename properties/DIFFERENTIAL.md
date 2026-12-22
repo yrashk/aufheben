@@ -111,3 +111,13 @@ The original audit remains pinned to the original eight families.
 Run `python composition.py --check` to regenerate the standalone sample from
 the stored campaign inputs. To replay all 400 cases, use
 `python differential.py --replay-all reports/composition.json`.
+
+## Variable budgets
+
+Run `python differential.py --vary-budget --cases 60 --out campaign.json`
+to have Hegel draw an inner budget per program. The outer count applies
+to each family. The budget travels with each input through reduction,
+replay and export. Older inputs use the pinned default of 32.
+`python budgets.py --check` reconstructs one frozen example per budget
+from the committed campaign. Use Racket's compare.rkt for these mixed
+corpora, which use the oracle-values-1 schema with per-run overrides.
