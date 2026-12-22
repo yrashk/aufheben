@@ -863,3 +863,38 @@ test "variable lists shrink through a native property and replay with a new thre
         try testing.expectEqual(Verdict.pass, (try replayEvent(p, .{ .seed = seed }, blob)).verdict);
     }
 }
+
+test "different repeated windows produce the same incomplete prefix" {
+    const Log = struct {
+        calls: usize = 0,
+        fn record(ctx: ?*anyopaque, e: Event) !void {
+            const self: *@This() = @ptrCast(@alignCast(ctx.?));
+            defer self.calls += 1;
+            if (self.calls >= 36 and self.calls <= 38) {
+                try testing.expect(e.verdict == .interrupted and e.partial == .element and !e.accepted);
+                try testing.expectEqualSlices(i128, &.{ 0, 2 }, e.values[0..e.count]);
+            }
+        }
+    };
+    for ([_]i128{ 1, 2 }) |threshold| {
+        var log = Log{};
+        const p = Program{ .kind = .list, .minimum = 3, .maximum = 4, .bounds = .{ .lo = 0, .hi = 2 }, .fail_at = threshold };
+        const opts = Settings{ .seed = 1451875, .budget = 1, .context = &log, .observe = Log.record };
+        const e = (try check(testing.allocator, p, opts)).final.?;
+        try testing.expect(log.calls > 38);
+        try testing.expectEqualSlices(i128, &.{ 0, 0, threshold }, e.draws[0..e.count]);
+    }
+}
+
+test "minimum five dynamic failure block matches and replays" {
+    var p = Program{ .kind = .list, .minimum = 5, .maximum = 8, .bounds = .{ .lo = 0, .hi = 1 }, .fail_at = 1 };
+    const opts = Settings{ .seed = 1453921, .budget = 11 };
+    const failure = (try check(testing.allocator, p, opts)).final.?;
+    var buf: tape.Buffer = undefined;
+    const blob = encodeEvent(p, failure, &buf);
+    try testing.expectEqualStrings("AXicjcYxAQAADMKw9t38+wUJXMkDysmWGgkXAE8=", blob);
+    const played = try replayBlob(p, opts, blob);
+    try testing.expectEqualSlices(i128, &.{ 0, 0, 0, 0, 1 }, played.draws[0..played.count]);
+    p.fail_at = 2;
+    try testing.expectError(error.DidNotReproduce, replayBlob(p, opts, blob));
+}

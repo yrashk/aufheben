@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 27 native tests passed. The verifier matched 637 runs, 22,058 callbacks and 198 independent replays, skipping 102 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 29 native tests passed. The verifier matched 637 runs, 22,058 callbacks and 198 independent replays, skipping 102 unsupported runs.
 
 ## Native properties
 
@@ -111,8 +111,19 @@ after a deletion. Each consumes a forced continue, the value 1 and
 another forced continue. The next element is missing. For partial events
 `event.partial` names the next expected choice, either `.marker` or
 `.element`. The [differential checks](../../properties/README.md#zig-variable-list-reduction)
-cover minima of zero, one and two. Other predicates and larger minima
-still need separate differential evidence.
+cover minima of zero, one and two. For minima three through five, the
+two campaigns below had 55 differences before the repeat-cut and tape
+fixes. Zig matched all 88 generated programs and two reduced cases,
+including 90 independent replays and 90 changed predicates. Other
+predicates and larger minima still need separate differential evidence.
+
+Run from `properties/` with hegeltest 0.6.1 and libhegel 0.53.8.
+
+```sh
+w=../implementations/zig/zig-out/bin/worker
+python list_minima.py --worker "$w" --out /tmp/minfresh187.json --seed 1451873 --cases 64
+python recheck.py reports/list-minima-before.json /tmp/minfresh187.json --replay --check-fixed --worker "$w"
+```
 
 ## Replay and pair checks
 
@@ -121,8 +132,10 @@ passing callback after changing the predicate. Replay checks the types
 and bounds of consumed choices and re-encodes only that prefix. A tape
 holds up to 129 integer or Boolean records, enough for 64 elements and
 65 continuation choices. The reader accepts raw and zlib bodies. The
-writer tries fixed-code compression for bodies up to 48 bytes and emits
-longer bodies raw. Longer outputs can differ from Rust's compression.
+writer tries fixed Huffman codes below 48 bytes and dynamic codes for
+48 through 128 bytes. It keeps the raw body if compression saves no space,
+the code lengths exceed DEFLATE limits or the body exceeds 128 bytes.
+These fallbacks can produce different bytes from Rust.
 
 Run these checks from `properties/` using the pinned oracle environment.
 

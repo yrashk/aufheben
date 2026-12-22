@@ -4,7 +4,7 @@
 
 **Native entry point.** [src/hegel.zig](src/hegel.zig) exposes `check`, `replay`, `replayEvent` and `replayBlob`. The [JSON-lines adapter](src/worker.zig) records the callback stream and can also compare frozen runs offline. Only verifier mode opens a fixture directory.
 
-**Source evidence.** There is no earlier Zig frontend in the pinned upstream inventory. The [sampler](src/stream.zig) and [reducer](src/shrink.zig) implement the algorithms used in Hegel and the project's native Python and Elixir engines. See [Hegel attribution](LICENSE.hegel). The positive-tail exponential follows [SunPro](LICENSE.expm1). The [tape writer](src/tape.zig) handles integer and Boolean sequences with fixed Huffman codes and the short-match selection of [miniz_oxide](LICENSE.miniz).
+**Source evidence.** There is no earlier Zig frontend in the pinned upstream inventory. The [sampler](src/stream.zig) and [reducer](src/shrink.zig) implement the algorithms used in Hegel and the project's native Python and Elixir engines. See [Hegel attribution](LICENSE.hegel). The positive-tail exponential follows [SunPro](LICENSE.expm1). The [tape writer](src/tape.zig) handles integer and Boolean sequences with fixed and dynamic Huffman codes. Match selection follows [miniz_oxide](LICENSE.miniz). The dynamic header follows the [SBCL encoder](../sbcl/deflate.lisp).
 
 **Scope.** Scalar reduction extends to fixed integer pairs with a sum threshold. The [Rust port](../rust/src/shrink/pair.rs) served as the algorithm reference for the Zig pair reducer. Passing flat tuples and dependent programs exercise generation and mutation. The [guide](README.md) lists the checked surface and open work.
 
@@ -40,3 +40,11 @@ array. The reducer tries shorter spans, shared values and coordinated
 changes, then probes longer continuations with a child stream.
 The native observer distinguishes a missing element from a missing
 continuation. The worker serializes the consumed prefix in both cases.
+
+Repeat cuts follow `delete_between_repeats` in
+`libhegel/src/native/shrinker/deletion.rs` at version 0.53.8. For each
+window of one to four choices, Zig finds its next occurrence of the
+same types and values. Marker positions must also agree on forced
+status. A fixed bit set deduplicates candidate endpoints before the
+reducer tries them in descending order. Different cuts may still produce
+identical interrupted callbacks.

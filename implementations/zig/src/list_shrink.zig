@@ -216,13 +216,46 @@ fn delete(s: *State) !void {
         if (s.wins == old) return;
     }
 }
+// Two positions repeat when a window starting at the second has
+// the first as its previous occurrence. For a fixed start this is
+// equivalent to finding its next occurrence at each width.
+fn deleteBetweenRepeats(s: *State) !void {
+    const snapshot = Tape.init(s.best);
+    const markers = s.runner.p.continuation().?;
+    var start = snapshot.n;
+    while (start > 0) {
+        start -= 1;
+        var ends = std.StaticBitSet(2 * h.capacity + 1).initEmpty();
+        for (1..5) |width| {
+            // Matching parity keeps marker bits distinct from integers.
+            var end = start + 2;
+            while (end + width <= snapshot.n) : (end += 2) {
+                if (!std.mem.eql(i128, snapshot.a[start..][0..width], snapshot.a[end..][0..width])) continue;
+                // The nearest equal window shadows later ones even if
+                // its forced flags make this particular cut ineligible.
+                for (0..width) |k| {
+                    if ((start + k) % 2 == 0 and markers.forced((start + k) / 2) != markers.forced((end + k) / 2)) break;
+                } else ends.set(end);
+                break;
+            }
+        }
+        // Different widths can propose the same endpoints. Try each
+        // once in reverse order, against the most recent accepted tape.
+        var cuts = ends.iterator(.{ .direction = .reverse });
+        while (cuts.next()) |end| {
+            const live = Tape.init(s.best);
+            if (end <= live.n) try s.raw(live.cut(start, end - start));
+        }
+    }
+}
+
 fn chunks(s: *State) !void {
     var t = Tape.init(s.best);
     for ([_]usize{ 5, 4, 3, 2, 1 }) |k| {
         var i: usize = 0;
         while (i + k <= t.n) : (i += 1) try s.raw(t.cut(i, k));
     }
-    var k = t.n - 1;
+    var k: usize = @min(8, t.n - 1);
     while (k > 0) : (k -= 1) {
         var i = t.n - k;
         while (i > 0) {
@@ -235,7 +268,7 @@ fn chunks(s: *State) !void {
             }
         }
     }
-    if (s.min == 2 and s.best.count == 2) try s.raw(t.cut(0, 2));
+    try s.deleteBetweenRepeats();
     t = Tape.init(s.best);
     k = t.n;
     while (k > 0) : (k /= 2) {
@@ -390,7 +423,11 @@ fn run(s: *State) !void {
         }
         if (after_delete) try s.binary();
         if (s.min != 0) _ = try s.attempt(.{ .count = s.min, .values = @splat(0) }, .reduce);
-        for (0..s.best.count) |i| _ = try s.put(i, 0, .reduce);
+        while (true) {
+            const old = s.wins;
+            for (0..s.best.count) |i| _ = try s.put(i, 0, .reduce);
+            if (s.wins == old) break;
+        }
         if (s.best.count > 1) {
             var xs = s.best;
             std.mem.sort(i128, xs.values[0..xs.count], {}, std.sort.asc(i128));

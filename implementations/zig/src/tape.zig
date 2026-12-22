@@ -40,9 +40,9 @@ pub const Records = struct {
                 pos += 6 + n;
             },
         };
-        // The fixed-block compressor covers scalar and pair failure blobs.
-        if (pos <= 49) {
-            var tmp: [80]u8 = undefined;
+        // Short bodies use a single block. Keep the raw form unless it is smaller compressed.
+        if (pos <= 129) {
+            var tmp: [256]u8 = undefined;
             const compressed = pack(data[1..pos], &tmp);
             if (compressed.len < pos - 1) {
                 data[0] = 1;
@@ -112,12 +112,13 @@ pub fn read(input: []const u8) !Records {
     return records;
 }
 
-// RFC 1951 fixed-code block. At most 48 input bytes across two integer records.
+// RFC 1951 single-block encoder for up to 128 bytes.
 // Match search and one-step lookahead follow miniz_oxide (LICENSE.miniz).
 const Bits = struct {
-    bytes: [80]u8 = [_]u8{0} ** 80,
+    bytes: [250]u8 = @splat(0),
     pos: usize = 0,
     fn push(self: *Bits, value: usize, width: usize, msb: bool) void {
+        if (self.pos >= 128 * 8) return; // Already longer than any supported body.
         for (0..width) |i| {
             const shift = if (msb) width - i - 1 else i;
             const bit: u8 = @intCast((value >> @intCast(shift)) & 1);
@@ -146,28 +147,161 @@ fn slot(bases: []const usize, n: usize) usize {
     while (i + 1 < bases.len and bases[i + 1] <= n) i += 1;
     return i;
 }
-fn pack(data: []const u8, out: *[80]u8) []const u8 {
-    const lengths = [_]usize{ 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43 };
-    const distances = [_]usize{ 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33 };
-    var bits = Bits{};
-    bits.push(3, 3, false);
+
+// Build canonical codes with ties broken by symbol, then merge order.
+// Internal node numbers follow the leaves, so depths can be read backwards.
+const Book = struct {
+    widths: [288]u8 = @splat(0),
+    codes: [288]u16 = @splat(0),
+    n: usize,
+
+    fn build(frequencies: []const u16, minimum: usize) Book {
+        var book = Book{ .n = minimum };
+        var weights: [576]u16 = @splat(0);
+        @memcpy(weights[0..frequencies.len], frequencies);
+        var parents: [576]usize = @splat(0);
+        var n = frequencies.len;
+        while (true) {
+            var first = n;
+            var second = n;
+            for (weights[0..n], 0..) |w, i| {
+                if (w == 0) continue;
+                if (first == n or w < weights[first]) {
+                    second = first;
+                    first = i;
+                } else if (second == n or w < weights[second]) second = i;
+            }
+            if (second == n) break;
+            weights[n] = weights[first] + weights[second];
+            weights[first] = 0;
+            weights[second] = 0;
+            parents[first] = n;
+            parents[second] = n;
+            n += 1;
+        }
+        var depth: [576]u8 = @splat(0);
+        while (n > 0) {
+            n -= 1;
+            if (parents[n] != 0) depth[n] = depth[parents[n]] + 1;
+            if (n < frequencies.len and frequencies[n] != 0) {
+                book.n = @max(book.n, n + 1);
+                book.widths[n] = @max(1, depth[n]);
+            }
+        }
+        var code: u16 = 0;
+        for (1..16) |width| {
+            code <<= 1;
+            for (book.widths[0..book.n], 0..) |w, i| {
+                if (w == width) {
+                    book.codes[i] = code;
+                    code += 1;
+                }
+            }
+        }
+        return book;
+    }
+    fn emit(book: *const Book, bits: *Bits, sym: usize) void {
+        bits.push(book.codes[sym], book.widths[sym], true);
+    }
+};
+
+fn dynamicHeader(bits: *Bits, lit: *const Book, dist: *const Book) bool {
+    const order = [_]usize{ 16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15 };
+    var sizes: [320]u8 = undefined;
+    @memcpy(sizes[0..lit.n], lit.widths[0..lit.n]);
+    @memcpy(sizes[lit.n .. lit.n + dist.n], dist.widths[0..dist.n]);
+    const Run = struct { sym: usize, extra: usize = 0, width: usize = 0 };
+    var runs: [320]Run = undefined;
+    var count: usize = 0;
+    var frequencies: [19]u16 = @splat(0);
     var i: usize = 0;
-    while (i < data.len) {
-        const m = longest(data, i);
-        if (m.distance == 0 or longest(data, i + 1).length > m.length) {
-            bits.literal(data[i]);
+    while (i < lit.n + dist.n) {
+        const w = sizes[i];
+        if (w > 15) return false;
+        var end = i + 1;
+        while (end < lit.n + dist.n and sizes[end] == w) : (end += 1) {}
+        if (w != 0) {
+            runs[count] = .{ .sym = w };
+            count += 1;
             i += 1;
-        } else {
-            const l = slot(&lengths, m.length);
-            const d = slot(&distances, m.distance);
-            bits.literal(257 + l);
-            bits.push(m.length - lengths[l], l / 4 -| 1, false);
-            bits.push(d, 5, true);
-            bits.push(m.distance - distances[d], d / 2 -| 1, false);
-            i += m.length;
+        }
+        while (i < end) : (count += 1) {
+            const remaining = end - i;
+            if (remaining < 3) {
+                runs[count] = .{ .sym = w };
+                i += 1;
+            } else if (w != 0) {
+                const k = @min(6, remaining);
+                runs[count] = .{ .sym = 16, .extra = k - 3, .width = 2 };
+                i += k;
+            } else if (remaining <= 10) {
+                runs[count] = .{ .sym = 17, .extra = remaining - 3, .width = 3 };
+                i = end;
+            } else {
+                const k = @min(138, remaining);
+                runs[count] = .{ .sym = 18, .extra = k - 11, .width = 7 };
+                i += k;
+            }
         }
     }
-    bits.literal(256);
+    for (runs[0..count]) |run| frequencies[run.sym] += 1;
+    const book = Book.build(&frequencies, 19);
+    if (std.mem.max(u8, book.widths[0..19]) > 7) return false;
+    var n: usize = order.len;
+    while (n > 4 and book.widths[order[n - 1]] == 0) n -= 1;
+    bits.push(5, 3, false);
+    bits.push(lit.n - 257, 5, false);
+    bits.push(dist.n - 1, 5, false);
+    bits.push(n - 4, 4, false);
+    for (order[0..n]) |sym| bits.push(book.widths[sym], 3, false);
+    for (runs[0..count]) |run| {
+        book.emit(bits, run.sym);
+        bits.push(run.extra, run.width, false);
+    }
+    return true;
+}
+
+fn pack(data: []const u8, out: *[256]u8) []const u8 {
+    const lengths = [_]usize{ 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115 };
+    const distances = [_]usize{ 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97 };
+    const Token = struct { symbol: usize, m: Match = .{} };
+    var tokens: [129]Token = undefined;
+    var literals: [286]u16 = @splat(0);
+    var offsets: [14]u16 = @splat(0);
+    var count: usize = 0;
+    var i: usize = 0;
+    while (i < data.len) : (count += 1) {
+        const m = longest(data, i);
+        if (m.distance == 0 or longest(data, i + 1).length > m.length) {
+            tokens[count] = .{ .symbol = data[i] };
+            i += 1;
+        } else {
+            tokens[count] = .{ .symbol = 257 + slot(&lengths, m.length), .m = m };
+            offsets[slot(&distances, m.distance)] += 1;
+            i += m.length;
+        }
+        literals[tokens[count].symbol] += 1;
+    }
+    tokens[count] = .{ .symbol = 256 };
+    literals[256] = 1;
+    var bits = Bits{};
+    const dynamic = data.len >= 48;
+    var lit: Book = undefined;
+    var dist: Book = undefined;
+    if (dynamic) {
+        lit = Book.build(&literals, 257);
+        dist = Book.build(&offsets, 1);
+        if (!dynamicHeader(&bits, &lit, &dist)) return data;
+    } else bits.push(3, 3, false);
+    for (tokens[0 .. count + 1]) |tok| {
+        if (dynamic) lit.emit(&bits, tok.symbol) else bits.literal(tok.symbol);
+        if (tok.m.distance == 0) continue;
+        const l = tok.symbol - 257;
+        const d = slot(&distances, tok.m.distance);
+        bits.push(tok.m.length - lengths[l], l / 4 -| 1, false);
+        if (dynamic) dist.emit(&bits, d) else bits.push(d, 5, true);
+        bits.push(tok.m.distance - distances[d], d / 2 -| 1, false);
+    }
     const n = (bits.pos + 7) / 8;
     out[0] = 120;
     out[1] = 156;
