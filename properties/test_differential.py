@@ -43,7 +43,7 @@ class HarnessTests(unittest.TestCase):
 
     def test_counted_mutations(self):
         import oracle
-        for family in ("counted-draws", "sized-draws"):
+        for family in ("counted-draws", "sized-draws", "counted-filter"):
             inputs = []
             h.run(lambda tc: inputs.append(draw(tc, family, 33, True)),
                   seed=47, database=None, test_cases=48)
@@ -52,6 +52,7 @@ class HarnessTests(unittest.TestCase):
                 for e in oracle.record(p, c["seed"], c["budget"])["trace"]:
                     n, *xs = e["draws"]
                     self.assertEqual(n, len(xs))
+                    self.assertEqual(e["verdict"], "reject" if n % p.get("multiple_of", 1) else "pass")
                     hi = p["hi"] // max(n, 1) if p.get("sized") else p["hi"]
                     self.assertTrue(all(0 <= x <= hi for x in xs))
                     self.assertEqual([v["value"] for v in e["choice_nodes"]], e["draws"])

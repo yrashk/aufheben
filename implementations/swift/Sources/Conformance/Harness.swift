@@ -142,7 +142,8 @@ public struct Harness {
                 draws = .array([])
                 let value = try draw(p,tc)
                 draws = p["kind"].text == "counted" ? value : .array([value])
-                if let x = value.number {
+                let subject = p["kind"].text == "counted" ? value.list?.first : value
+                if let x = subject?.number {
                     if p["even_only"] == .bool(true) { try tc.assume(x%2 == 0) }
                     if let k = p["multiple_of"].number, k != 0 && k != -1 { try tc.assume(x%k == 0) }
                     if let first = p["fail_at"].number {

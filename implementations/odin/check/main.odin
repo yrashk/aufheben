@@ -90,6 +90,7 @@ property :: proc(tc: ^h.Test_Case,d: ^Data) {
     if p["kind"].(string)=="counted" {
         g := h.integers(int,0,int(num(p["hi"])))
         n := h.draw(tc,g)
+        x = i128(n)
         if p["sized"].(bool) or_else false {
             g = h.integers(int,0,int(num(p["hi"]))/max(n,1))
         }

@@ -165,7 +165,16 @@ end
 function event!(tc,p,phase="generate")
     local draws,status
     try
-        if p["kind"] == "dependent"
+        if p["kind"] == "counted"
+            haskey(p,"fail_at") && throw(ArgumentError("counted shrinking unsupported"))
+            lo,hi = p["lo"],p["hi"]
+            n = integerdraw!(tc,lo,hi)
+            limit = get(p,"sized",false) ? hi ÷ max(n,1) : hi
+            draws = Any[n]
+            for _ in 1:n
+                push!(draws,integerdraw!(tc,lo,limit))
+            end
+        elseif p["kind"] == "dependent"
             a,b = ntuple(_->integerdraw!(tc,p["lo"],p["hi"]),2)
             draws = Any[a,b,integerdraw!(tc,min(a,b),max(a,b),true)]
         else

@@ -205,7 +205,15 @@ proc event*(tc: TestCase, p: JsonNode, phase = "generate"): JsonNode =
   let draws = newJArray()
   var status: string
   try:
-    if p["kind"].str == "dependent" and p["hi"].kind == JArray and p["hi"] != number(low(int)):
+    if p["kind"].str == "counted":
+      if p.hasKey("fail_at"): raise newException(ValueError, "counted shrinking unsupported")
+      let lo = p["lo"].asInt
+      let hi = p["hi"].asInt
+      let n = tc.intDraw(lo, hi)
+      let limit = if p{"sized"}.getBool: hi div max(n, 1) else: hi
+      draws.add(number(n))
+      for i in 0..<n: draws.add(number(tc.intDraw(lo, limit)))
+    elif p["kind"].str == "dependent" and p["hi"].kind == JArray and p["hi"] != number(low(int)):
       let lo = p["lo"].asSeed
       let hi = p["hi"].asSeed
       let a = tc.unsignedDraw(lo,hi)

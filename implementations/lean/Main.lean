@@ -98,7 +98,8 @@ private def body (p : Json) (g : Gen Json) (reproducing : Bool)
   draws.set (.arr #[])
   let value ← draw g
   draws.set (if text p "kind" == "counted" then value else .arr #[value])
-  if let some x := number value then
+  let subject := if text p "kind" == "counted" then (value.getArrVal? 0).toOption.getD Json.null else value
+  if let some x := number subject then
     if flag p "even_only" then assume (x%2 == 0)
     if let some k := number (getVal p "multiple_of") then assume (x%k == 0)
     if let some lo := number (getVal p "fail_at") then

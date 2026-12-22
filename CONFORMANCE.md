@@ -1660,3 +1660,20 @@ covers 5,443 programs, 381,657 callbacks and 3,679 replays with zero
 differences. Sixty previously excluded cases now fit the adapter. The
 remaining 101 exceed a single primitive generator's input range. The
 comparison checks callback values, verdicts and terminal status only.
+
+### Filtered counted draws
+
+The 131st default family combines variable-length sequences with
+divisibility checks on the count. The [first 192 inputs](properties/reports/counted-filter.json),
+three original campaigns and reductions in [F109](FINDINGS.md#f109-count-filters-must-inspect-the-first-draw-after-consuming-the-sequence)
+and [96 fresh inputs](properties/reports/count-filter-fresh.json)
+give 384 generated programs plus three reductions. Each of the
+[ten worker paths](properties/README.md#filtered-counted-draws) matched
+19,035 callbacks, including 14,038 rejections, with 274 passing runs and
+113 filter health checks. These are generation checks only.
+
+Julia 1.11.9 and Nim 2.2.4 also matched 512 historical counted programs
+and one reduction across 9,366 callbacks. Each native verifier passed
+739 fixture runs, 25,261 callbacks and 198 independent failure replays.
+The counted programs use zero-based ranges with maxima through 32.
+General counted shrinking and replay of counted failures remain open.

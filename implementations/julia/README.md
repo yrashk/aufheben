@@ -74,3 +74,22 @@ Python reference environment.
 The [fixed pair checks](../../properties/README.md#fixed-pair-worker-rechecks)
 cover two equally bounded integers in 0…hi with a positive sum threshold,
 including interrupted attempts, redistribution and prefix replay.
+
+### Counted draws
+
+The portable worker supports a zero-based count followed by that many
+integers, optionally narrowing the element range with the count.
+It checks divisibility after consuming all draws. The native tests
+cover prefix extension, repair after a copied count, malformed replay
+and self-hosted range and verdict properties. Counted failure shrinking
+is still unsupported. To check the historical mutations from
+`properties/`, build the workers and run
+
+```bash
+python recheck.py reports/lean-{counted-before,counted,sized}.json \
+  --worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl' \
+  --worker ../implementations/nim/build/worker
+```
+
+See the [filtered campaign](../../properties/README.md#filtered-counted-draws)
+for the rejection and health check comparisons.

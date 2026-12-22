@@ -152,3 +152,24 @@ end
         end
     end
 end
+
+@testset "Counted mutations and filtering" begin
+    p = A.Object("kind"=>"counted","lo"=>0,"hi"=>2)
+    trace = A.runprogram(p,4,11)["trace"]
+    @test trace[end-1]["draws"] == [1,2]
+    @test trace[end]["draws"] == [2,2,1]
+    @test_throws ArgumentError A.replay(p,A.blob(Any[2,2]))
+    p["hi"],p["sized"] = 30,true
+    trace = A.runprogram(p,64,11)["trace"]
+    @test trace[end]["draws"][1:3] == [28,1,0]
+    p["multiple_of"] = 3
+    check(integers(1,32),seed=48,cases=32) do hi
+        p["hi"] = hi
+        all(A.runprogram(p,hi,12)["trace"]) do e
+            n = first(e["draws"])
+            length(e["draws"]) == n+1 &&
+                all(x -> 0 <= x <= hi ÷ max(1,n),e["draws"][2:end]) &&
+                e["verdict"] == (n % 3 == 0 ? "pass" : "reject")
+        end
+    end
+end

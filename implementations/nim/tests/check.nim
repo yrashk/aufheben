@@ -147,3 +147,27 @@ block fixedPairShrink:
         let probe = run["trace"][index]
         doAssert probe["verdict"].str == "interrupted"
         doAssert probe["choice_nodes"].len == 1 and probe["draws"].len == 0
+
+block counted:
+  let p = %*{"kind":"counted","lo":0,"hi":2}
+  let trace = generate(p,seeded(4),11)["trace"]
+  doAssert trace[^2]["draws"] == %*[1,2]
+  doAssert trace[^1]["draws"] == %*[2,2,1]
+  var rejected = false
+  try: discard replay(p,blob(@[%2,%2]))
+  except ValueError: rejected = true
+  doAssert rejected
+  p["hi"] = %30
+  p["sized"] = %true
+  let last = generate(p,seeded(64),11)["trace"][^1]["draws"]
+  doAssert last.elems[0..2] == @[%28,%1,%0]
+  p["multiple_of"] = %3
+  integers(1,32).check(proc(hi:int):bool =
+    p["hi"] = %hi
+    for e in generate(p,seeded(hi.uint64),12)["trace"]:
+      let n = e["draws"][0].asInt
+      if e["draws"].len != n+1: return false
+      for i in 1..n:
+        if e["draws"][i].asInt notin 0..(hi div max(1,n)): return false
+      if e["verdict"].str != (if n mod 3 == 0: "pass" else: "reject"): return false
+    true, seed=48, cases=32)

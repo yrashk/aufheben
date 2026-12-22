@@ -2290,6 +2290,30 @@ and both native Python paths each reject 253 exhausted tapes and
 [selection regression](properties/test_clone_streams.py) uses an
 unknown family name to check this independently of the current catalog.
 
+## F109 Count filters must inspect the first draw after consuming the sequence
+
+Draw a count n in 0..2 followed by n integers in 0..2. Require n to be
+even. The pinned Python 0.6.1 oracle with libhegel 0.53.8 rejects the
+following callbacks. The original native workers returned the same
+values but marked them as passing.
+
+| Worker and preserved report | Seed | Budget | Callback (zero-based) | Draws | Differing runs |
+|---|---:|---:|---:|---|---:|
+| [Lean](properties/reports/lean-count-filter-before.json) | 10708086180225292435 | 3 | 2 | `[1,2]` | 27/32 |
+| [Odin](properties/reports/odin-count-filter-before.json) | 10708086180225292436 | 8 | 3 | `[1,1]` | 30/32 |
+| [Swift](properties/reports/swift-count-filter-before.json) | 10708086180225292437 | 8 | 3 | `[1,1]` | 30/32 |
+
+Lean and Swift tried to read an integer from the complete array, so
+they skipped the predicate. Odin left the tested value at zero.
+The fix retains the count as the predicate input while preserving all
+element draws before rejection. Rejecting immediately after drawing n
+would change the trace. Miscounting valid callbacks can also mask
+`filter_too_much`.
+
+These were native worker errors. Racket, Julia, Nim and both Python
+paths agree with the oracle. See the [new inputs](properties/reports/count-filter-fresh.json)
+and [reproduction commands](properties/README.md#filtered-counted-draws).
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

@@ -851,7 +851,7 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 130 default families include `clone-streams` and `clone-failures`.
+The 131 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step begins with an operation and
@@ -986,3 +986,39 @@ python clone_replay.py /tmp/primitive.json "${workers[@]}"
 The [original binding comparison](../baselines/README.md#rust-and-python-clone-streams)
 checks the same generated inputs. The replay checker selects stream
 programs by kind, including reductions in newly added families.
+
+### Filtered counted draws
+
+Draw n from 0..hi, then n more integers. When `sized` is true, use
+0..floor(hi/max(n,1)) for each element. Check divisibility of n only
+after all elements have been drawn. Compare every rejected callback
+and the final health check or pass result. The
+[semantic test](test_differential.py) independently checks cardinality,
+bounds, choice values and the verdict.
+
+With all workers built, run from this directory in Bash.
+
+```bash
+python differential.py --family counted-filter --cases 192 --vary-budget \
+  --seed 582379714411 --out /tmp/counted-filter.json
+python differential.py --family counted-filter --cases 96 --vary-budget \
+  --seed 8300438179 --out /tmp/count-filter-fresh.json \
+  --worker ../implementations/odin/build/check
+base=../implementations
+workers=(
+  --worker "racket $base/racket/worker.rkt"
+  --worker "python -S $base/python/worker.py"
+  --worker "python -S $base/python/frontend_worker.py"
+  --worker "julia --project=$base/julia $base/julia/worker.jl"
+  --worker "$base/nim/build/worker"
+  --worker "$base/lean/.lake/build/bin/checker"
+  --worker "$base/odin/build/check"
+  --worker "$base/swift/.build/debug/Check"
+  --worker "$base/swift/nassersala/.build/debug/Check"
+  --worker "$base/swift/semantical/.build/debug/Check"
+)
+python recheck.py reports/{counted-filter,*-count-filter-before,count-filter-fresh}.json "${workers[@]}"
+```
+
+These programs exercise generation, mutation, rejection and health
+checks. They do not raise property failures or produce failure blobs.
