@@ -248,3 +248,33 @@ python replay_constraints.py --float-split --seed 338126711053667570 --cases 64 
 
 The reference prints 68 expected rejection diagnostics. For offline
 use pass `--offline reports/replay-float-split.json` with the worker options.
+
+### Changing float width on replay
+
+The [width campaign](reports/replay-width.json) changes one unbounded
+float width at a time in 96 generated tuples with two floats each.
+Fourteen directed controls include both zero and infinity behavior,
+a noncanonical NaN, overflow remapping and subnormal rejection. The
+recorder independently computes callback bits from the raw choice and
+compares them with Rust replay. Unedited fields and consumed tape bytes
+must stay identical. See [F56](../FINDINGS.md#f56-replaying-a-float-at-another-width-can-reverse-its-sign).
+
+```sh
+python replay_constraints.py --width-change --cases 96 --seed 15954261213066504461 \
+  --out /tmp/replay-width.json \
+  --worker ../implementations/nim/build/worker \
+  --worker ../implementations/cpp/build/check \
+  --worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl' \
+  --worker /tmp/go-worker \
+  --worker 'node ../implementations/typescript/dist/worker.js' \
+  --worker 'ruby --disable-gems ../implementations/ruby/worker.rb' \
+  --worker 'dotnet ../implementations/csharp/Check/bin/Release/net8.0/Check.dll' \
+  --worker 'dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll' \
+  --worker 'python -S ../implementations/python/worker.py' \
+  --worker 'python -S ../implementations/python/frontend_worker.py' \
+  --worker 'racket ../implementations/racket/worker.rkt' \
+  --worker ../implementations/java/worker.sh
+```
+
+The reference prints 18 expected rejection diagnostics. For offline use
+pass `--offline reports/replay-width.json` with the worker options.

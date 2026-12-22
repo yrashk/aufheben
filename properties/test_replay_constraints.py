@@ -58,3 +58,36 @@ class ConstraintControls(unittest.TestCase):
                 zero = bounds["lo" if expected > 0 else "hi"]
                 self.assertEqual(zero, 0.)
                 self.assertEqual(math.copysign(1, zero), expected)
+
+    def test_width_boundary(self):
+        from replay_constraints import width_edit
+        part = dict(kind="float", width=64)
+        for sign in (-1, 1):
+            for x, valid in [(0., True), (2.**-150, False), (2.**-149, True), (2.**128, True)]:
+                self.assertEqual(width_edit(part, sign*x), (valid, dict(width=32)))
+
+    def test_width_projections(self):
+        from replay_constraints import project_unbounded, width_edit
+        report = Path(__file__).parent / "reports/replay-width.json"
+        for case in json.loads(report.read_text())["cases"]:
+            for edit in case["variants"]:
+                i = edit["index"]
+                source = case["program"]["parts"][i]
+                raw = case["event"]["choice_nodes"][i]["value"]
+                self.assertEqual(width_edit(source, raw), (edit["accepts"], edit["patch"]))
+                before = case["event"]["draws"][0][i]
+                self.assertEqual(project_unbounded(raw, source["width"]), before)
+                if edit["accepts"]:
+                    self.assertEqual(project_unbounded(raw, edit["patch"]["width"]), edit["projection"])
+
+    def test_rejects_stale_projection(self):
+        report = Path(__file__).parent / "reports/replay-width.json"
+        case = next(c for c in json.loads(report.read_text())["cases"]
+                    if len(c["program"]["parts"]) == 2 and c["seed"] == 1)
+        original = dict(event=case["event"], blob=case["blob"])
+        nodes = case["event"]["choice_nodes"].copy()
+        nodes[0] = dict(nodes[0], constraints=case["variants"][0]["constraints"])
+        stale = dict(original, event=dict(case["event"], choice_nodes=nodes))
+        with patch("replay_constraints.request", side_effect=[original, stale]):
+            with self.assertRaisesRegex(ValueError, "changed choices"):
+                verify(None, case)

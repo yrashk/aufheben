@@ -5,6 +5,7 @@ from contextlib import ExitStack
 import json
 from pathlib import Path
 import shlex
+import struct
 import subprocess
 
 from conformance import difference, request
@@ -59,12 +60,48 @@ def float_changes(part, value):
     return (left, right) if negative else (right, left)
 
 
-def generate(seed, count, overlap=False, float_split=False):
+def width_edit(part, raw):
+    """A narrower draw disallows nonzero magnitudes below its least subnormal."""
+    target = 96 - part["width"]
+    too_small = target == 32 and isinstance(raw, float) and 0 < abs(raw) < 2.0**-149
+    return not too_small, dict(width=target)
+
+
+def project_unbounded(raw, width):
+    """Calculate callback bits from an unbounded raw choice without invoking a worker."""
+    if isinstance(raw, list):
+        # Infinity, NaN payloads and negative zero are already bit-tagged.
+        tag, bits = raw
+        if tag != "float":
+            raise ValueError("expected float tag")
+        n = int(bits[1]) if isinstance(bits, list) else bits
+        return ["f64", f"{n:016x}"]
+    if width == 32:
+        try:
+            packed = struct.pack(">f", raw)
+        except OverflowError:
+            # The core maps the significand fraction into the finite f32 interval.
+            mask = (1 << 52) - 1
+            mantissa = int.from_bytes(struct.pack(">d", raw), "big") & mask
+            limit = float.fromhex("0x1.fffffep127")
+            packed = struct.pack(">f", -limit + 2 * limit * (mantissa / mask))
+        raw, = struct.unpack(">f", packed)
+    return ["f64", struct.pack(">d", raw).hex()]
+
+
+def generate(seed, count, overlap=False, float_split=False, width_change=False):
     import reference as ref
     from hegel.errors import DidNotReproduce
     versions = ref.corpus(seeds=())
     cases = []
-    items = programs(seed, count)
+    items = programs(seed, count, unbounded=width_change, repeated=width_change)
+    if width_change:
+        # Keep the generated pairs and replace the mixed campaign's controls.
+        items = items[:count]
+        for width in (32, 64):
+            for child_seed in (0, 1, 2, 25, 77, 84, 203):
+                parts = [dict(kind="float", width=width), dict(kind="boolean")]
+                items.append(dict(program=dict(kind="tuple", parts=parts), seed=child_seed))
     if float_split:
         for item in items:
             for part in item["program"]["parts"]:
@@ -82,13 +119,19 @@ def generate(seed, count, overlap=False, float_split=False):
         for index, part in enumerate(parts):
             if part["kind"] == "boolean":
                 continue
-            if float_split:
-                edits = float_changes(part, event["choice_nodes"][index]["value"])
+            raw = event["choice_nodes"][index]["value"]
+            if width_change:
+                if part["kind"] != "float":
+                    continue
+                variants_to_check = [width_edit(part, raw)]
+            elif float_split:
+                variants_to_check = zip((True, False), float_changes(part, raw))
             elif overlap:
                 edits = overlap_changes(part, event["draws"][0][index])
+                variants_to_check = zip((True, False), edits)
             else:
-                edits = changes(part)
-            for accepts, patch in zip((True, False), edits):
+                variants_to_check = zip((True, False), changes(part), strict=True)
+            for accepts, patch in variants_to_check:
                 updated = parts.copy()
                 updated[index] = dict(part, **patch)
                 changed = dict(item, program=dict(kind="tuple", parts=updated))
@@ -98,13 +141,18 @@ def generate(seed, count, overlap=False, float_split=False):
                     if accepts:
                         raise
                 else:
-                    if not accepts or difference(event["draws"], result["draws"]):
+                    projected = event["draws"][0].copy()
+                    if width_change:
+                        projected[index] = project_unbounded(raw, patch["width"])
+                    if not accepts or difference([projected], result["draws"]):
                         raise ValueError(("unexpected reference replay", changed, result))
                 variant = dict(index=index, patch=ref.encode(patch), accepts=accepts)
                 if accepts:
                     # Rust replay omits nodes. Get the new constraints from
                     # an independent Rust generation under the changed bounds.
                     fresh, _ = reference(changed)
+                    if width_change:
+                        variant["projection"] = projected[index]
                     variant["constraints"] = fresh["choice_nodes"][index]["constraints"]
                 variants.append(variant)
         cases.append(dict(ref.encode(item), blob=blob, event=event, variants=variants))
@@ -138,7 +186,10 @@ def verify(worker, case):
         if not difference(nodes[i]["constraints"], constraints):
             raise ValueError(("ignored constraint change", where))
         nodes[i] = dict(nodes[i], constraints=constraints)
-        diff = difference(dict(case["event"], choice_nodes=nodes), event)
+        draws = case["event"]["draws"][0].copy()
+        if "projection" in variant:
+            draws[i] = variant["projection"]
+        diff = difference(dict(case["event"], choice_nodes=nodes, draws=[draws]), event)
         if diff or payload(response["blob"]) != payload(case["blob"]):
             raise ValueError(("changed choices", where, diff))
 
@@ -150,14 +201,15 @@ def main():
     mode.add_argument("--seed", type=int)
     parser.add_argument("--cases", type=int, default=16)
     edits = parser.add_mutually_exclusive_group()
+    edits.add_argument("--width-change", action="store_true", help="switch one float width on each replay")
     edits.add_argument("--float-split", action="store_true", help="split float bounds by the sign of zero")
     edits.add_argument("--overlap", action="store_true", help="split integer and size ranges at their midpoints")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--worker", action="append", required=True)
     args = parser.parse_args()
-    if args.offline and (args.out or args.overlap or args.float_split):
+    if args.offline and (args.out or args.overlap or args.float_split or args.width_change):
         parser.error("offline runs use only the saved variants")
-    data = json.loads(args.offline.read_text()) if args.offline else generate(args.seed, args.cases, args.overlap, args.float_split)
+    data = json.loads(args.offline.read_text()) if args.offline else generate(args.seed, args.cases, args.overlap, args.float_split, args.width_change)
     if not data["cases"]:
         parser.error("no inputs")
     if args.out:

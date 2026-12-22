@@ -1052,6 +1052,35 @@ All of these can affect the next draw. F# now matches both fields.
 Racket, C# and F# matched the reference on these inputs. Arbitrary-size
 failure minimization remains a separate question.
 
+## F56. Replaying a float at another width can reverse its sign
+
+**Reference behavior.** With hegeltest 0.6.1 and libhegel 0.53.8,
+draw a tuple of an unbounded width-32 float and a Boolean at seed 1,
+budget 1. Replay the same tape `AAIAAAAC96dDwobG5m0BAA==` with width
+64. The Boolean stays false. These are the binary64 bit patterns of
+the choice and the callback values.
+
+| Path | Stored choice | Width 32 callback | Width 64 replay |
+| --- | --- | --- | --- |
+| Rust through Python | `6de6c686c243a7f7` | `c7c39793c0000000` | `6de6c686c243a7f7` |
+| All twelve native worker paths | `6de6c686c243a7f7` | `c7c39793c0000000` | `6de6c686c243a7f7` |
+
+The positive recorded number is about 2.57 × 10²²¹. An ordinary
+binary32 cast would yield positive infinity. The Rust core deliberately
+keeps finite inputs finite. [The narrowing step](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/draws/mod.rs#L168-L194)
+uses [the mantissa fraction](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1326-L1339)
+to choose a point across the whole finite interval. A fraction below
+one half lands on the negative side. Widening retrieves the original
+positive choice. A recorder saving only the callback value would lose it.
+
+In the opposite direction, width 64 seed 2 records about 4.90 × 10⁻²⁹⁹.
+Width 32 rejects that nonzero choice below its least positive subnormal.
+The [width campaign](properties/reports/replay-width.json) checks both
+examples, exceptional values and two independently edited float fields.
+[Reproduction commands](properties/README.md#changing-float-width-on-replay)
+cover the portable worker contract. Typed frontend conversions have
+separate behavior, including [F50](#f50-java-narrows-a-nan-payload-in-the-typed-float-generator).
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

@@ -1036,3 +1036,21 @@ Each matched the 68 original tapes, accepted 68 compatible edits and
 rejected 68 incompatible edits live and offline. Both zero signs were
 forced at each float width. Replaying across changes in width, general
 mixed shrinking and arbitrary-precision reduction remain open.
+
+### Cross-width replay of unbounded floats
+
+All twelve workers matched the [width campaign](properties/README.md#changing-float-width-on-replay)
+live and offline. Each replayed 110 original programs and 206 width
+changes, one float at a time. The table counts edits per worker.
+
+| Direction | Callback bits changed | Callback bits identical | Rejected |
+| --- | ---: | ---: | ---: |
+| 32 to 64 | 73 | 30 | 0 |
+| 64 to 32 | 72 | 13 | 18 |
+
+All 188 accepted edits preserved the binary tape payload. The
+recorder independently calculated the projected values, including
+[F56](FINDINGS.md#f56-replaying-a-float-at-another-width-can-reverse-its-sign).
+The negative control rejects a worker that updates constraints but
+returns stale callback bits. These cases leave bounded width changes
+and mixed failure minimization open.
