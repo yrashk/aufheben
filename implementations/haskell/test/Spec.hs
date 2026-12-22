@@ -6,6 +6,7 @@ import Control.Monad.IO.Class
 import Data.Function
 import Data.Int
 import Data.IORef
+import Data.Set qualified as Set
 import Hegel.Runner qualified as R
 import Data.List.NonEmpty qualified as NE
 import Data.Text qualified as T
@@ -158,3 +159,38 @@ main = hspec $ do
       H.check_ opts{H.testCases=Just 128} $ do
         xs <- H.forAll (G.list 2 5 leaf)
         H.assert (length xs >= 2 && length xs <= 5 && all (`elem` [0,1,3,4,5,6]) xs) "bounds"
+    it "preserves all five attempts before interrupting a fixed distinct draw" $ do
+      events <- newIORef []
+      let observe _ xs verdict _ = modifyIORef' events ((xs,verdict):)
+          body = void $ H.forAll (G.uniqueList 2 2 (G.integer 0 0))
+      r <- R.checkWith observe opts body
+      H.Aborted (H.UnhealthyInput "filter_too_much") <- pure r.result
+      r.stats.invalid `shouldBe` 50
+      readIORef events `shouldReturn` replicate 50 (replicate 5 (R.IntNode 0 0 0),R.Interrupted)
+    it "distinguishes adjacent large integers in sets and unique lists" $ do
+      let lo = 2^(64::Int)
+          element = G.integer lo (lo+1)
+          expected = Set.fromList [lo,lo+1]
+      H.check_ opts $ do
+        xs <- H.forAll (G.uniqueList 2 2 element)
+        ys <- H.forAll (G.set 2 2 element)
+        H.assert (length xs == 2 && Set.fromList xs == expected && ys == expected) "precision"
+    it "forces a stop after duplicate exhaustion and preserves retries on replay" $ do
+      events <- newIORef []
+      let observe _ xs _ _ = modifyIORef' events (xs:)
+          g = G.uniqueList 1 3 (G.integer 0 0)
+          body = H.forAll g >>= \xs -> H.assert (xs /= [0]) "singleton"
+      H.Ok <- H.result <$> R.checkWith observe opts{H.testCases=Just 100} (void (H.forAll g))
+      history <- readIORef events
+      let marker = R.ContinuationNode (1-1/3)
+          value = R.IntNode 0 0 0
+          tape = [marker True True,value] ++ concat (replicate 4 [marker False True,value]) ++ [marker True False]
+      history `shouldContain` [tape]
+      H.Failures fs <- H.result <$> R.replayBlob observe (R.consumedBlob tape) body
+      Just token <- pure (NE.head fs).failureReplayToken
+      H.Failures replayed <- H.result <$> H.replay opts token body
+      (NE.head replayed).failureReplayToken `shouldBe` Just token
+      H.Failures changed <- H.result <$> H.replay opts token (void (H.forAll g))
+      case (NE.head changed).failureEvidence of
+        H.Diverged (H.ReplayDivergence H.DidNotReproduce) -> pure ()
+        _ -> expectationFailure "changed predicate reproduced"

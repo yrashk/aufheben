@@ -83,4 +83,53 @@
   (assert (= count 128)))
 (assert (rejects (lambda () (vectors (booleans) 2 1))))
 (assert (rejects (lambda () (one-of nil))))
+;; Distinguish incomplete draws from rejected property values.
+(let ((g (vectors (integers 0 3) 2 5 :unique t)) (valid 0) (interruptions 0))
+  (check (lambda ()
+           (let ((xs (draw g)))
+             (assert (<= 2 (length xs) 4))
+             (assert (= (length xs) (length (remove-duplicates xs))))
+             (incf valid)))
+         :seed 17 :test-cases 80
+         :observe (lambda (e)
+                    (when (equal "interrupted" (getf e :verdict))
+                      (incf interruptions)
+                      (assert (zerop (length (getf e :draws))))
+                      (assert (= 10 (length (getf e :choice-nodes)))))))
+  (assert (and (= valid 80) (plusp interruptions))))
+
+(let ((g (vectors (integers 0 2) 1 2 :unique t))
+      (prefix '(t 1 t 1 t 1 t 1 t 1)))
+  (flet ((property () (draw g) (fail)))
+    (let* ((blob (encode-tape (append prefix '(nil)))) (r (replay #'property blob)))
+      (assert (equalp '(#(1)) (failure-values r)))
+      (assert (equal blob (failure-blob r))))
+    (dolist (bad (list prefix (append prefix '(t 2 nil))))
+      (assert (rejects (lambda () (replay #'property (encode-tape bad))))))))
+
+(let ((g (filtered #'oddp (integers 0 6))))
+  (flet ((property () (draw g) (fail)))
+    (assert (equal '(3) (failure-values (replay #'property (encode-tape '(0 2 3))))))
+    (assert (rejects (lambda () (replay #'property (encode-tape '(0 2 4 3))))))))
+
+(let ((g (filtered #'plusp (integers 0 0))))
+  (assert (eq :health-check (check (lambda () (draw g)))))
+  (assert (eq :unsatisfiable (check (lambda () (draw g)) :suppress-filter t))))
+
+;; Positions 2 then 0 pick equal values without reusing either position.
+(let ((g (selections #(a b a) 2 2 :ordered t)))
+  (flet ((property () (draw g) (fail)))
+    (assert (equalp '(#(a a)) (failure-values (replay #'property (encode-tape '(2 0))))))
+    (assert (equalp '(#(b a)) (failure-values (replay #'property (encode-tape '(2 1))))))
+    (assert (rejects (lambda () (replay #'property (encode-tape '(2 2))))))))
+
+(let ((g (selections #("a" "b") 1 2 :values (booleans))))
+  (flet ((property () (draw g) (fail)))
+    (let ((table (first (failure-values (replay #'property (encode-tape '(t 1 nil t 0 t)))))))
+      (assert (= 2 (hash-table-count table)))
+      (assert (gethash "a" table))
+      (assert (not (gethash "b" table))))))
+
+(let ((g (bind-generator (integers 1 5) (lambda (n) (integers n n)))))
+  (assert (eq :pass (check (lambda () (assert (<= 1 (draw g) 5))) :seed 19))))
 (format t "Native SBCL checks passed.~%")

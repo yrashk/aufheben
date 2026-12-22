@@ -52,7 +52,8 @@ invoke counts observe (Property body) phase src eligible = do
     Pass -> s{valid=s.valid+1}
     Fail -> s{failing=s.failing+1}
     Rejected -> s{invalid=s.invalid+1}
-    Interrupted -> s
+    Interrupted | phase == "generate" -> s{invalid=s.invalid+1}
+                | otherwise -> s
   observe phase xs status (eligible && status == Fail)
   pure (Row status xs (groups ctx) key (FailureEvidence msg (reverse ctx.journal)))
 
@@ -128,11 +129,10 @@ checkWith observe opts body = report $ \counts -> do
                          more | v >= 9 && isNothing prefix && not (null r.ranges) = Just (xs,r.ranges,5)
                               | otherwise = remaining
                      in generate next (v+1) i (Set.insert (map snd xs) seen) more
-            Rejected | v < 10 && i+1 >= 50 && not suppressed -> pure (Aborted (UnhealthyInput "filter_too_much"))
-                     | i+1 > 458+100*v -> pure (if v == 0 then GaveUp "unsatisfiable" else Ok)
-                     | otherwise -> generate next v (i+1) seen remaining
             Fail -> finish r
-            Interrupted -> throwIO (Invalid "unexpected overrun")
+            _ | v < 10 && i+1 >= 50 && not suppressed -> pure (Aborted (UnhealthyInput "filter_too_much"))
+              | i+1 > 458+100*v -> pure (if v == 0 then GaveUp "unsatisfiable" else Ok)
+              | otherwise -> generate next v (i+1) (Set.insert (map value r.choices) seen) remaining
   when (budget <= 0 || active `notElem` [[Generate],[Generate,Shrink]] ||
         opts.derandomize == Just True || opts.reportMultipleFailures == Just True)
     (throwIO (Invalid "unsupported settings"))

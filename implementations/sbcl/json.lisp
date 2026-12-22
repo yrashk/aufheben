@@ -95,6 +95,13 @@
                        (loop for v across x for i from 0 do
                          (when (plusp i) (write-char #\, out)) (emit v))
                        (write-char #\] out))
+               (hash-table
+                (write-char #\{ out)
+                (loop for key being the hash-keys of x using (hash-value v)
+                      for i from 0 do
+                        (when (plusp i) (write-char #\, out))
+                        (quoted key) (write-char #\: out) (emit v))
+                (write-char #\} out))
                (cons (write-char #\{ out)
                      (loop for (name v) on x by #'cddr for i from 0 do
                        (when (plusp i) (write-char #\, out))

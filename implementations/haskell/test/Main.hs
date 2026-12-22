@@ -85,7 +85,7 @@ supported p = case kind p of
   "branch" -> all supported (parts p)
   "sequence" -> supported (get p "element" KM.empty)
   "list" -> not (KM.member "fail_at" p)
-  k -> k `elem` ["boolean","weighted","integer","affine","dependent","constant","sample"]
+  k -> k `elem` ["boolean","weighted","integer","affine","dependent","constant","sample","unique","set"]
 
 generator :: J.Object -> G.Gen (J.Value,Integer)
 generator p = case kind p of
@@ -99,6 +99,10 @@ generator p = case kind p of
   "branch" -> group $ G.oneOf (map generator (parts p))
   "list" -> group $ (\xs -> (J.toJSON (map wire xs),sum xs)) <$>
     G.list (get p "minimum" 0) (get p "maximum" 0) gen
+  "unique" -> group $ (\xs -> (J.toJSON (map wire xs),0)) <$>
+    G.uniqueList (get p "minimum" 0) (get p "maximum" 0) gen
+  "set" -> group $ (\xs -> (J.toJSON [J.String "set",J.toJSON (map wire (toList xs))],0)) <$>
+    G.set (get p "minimum" 0) (get p "maximum" 0) gen
   "sequence" -> collection (generator (get p "element" KM.empty))
   _ -> error "unsupported program"
   where

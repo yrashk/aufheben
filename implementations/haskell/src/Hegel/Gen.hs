@@ -2,12 +2,13 @@
 module Hegel.Gen
   ( Gen, Build(..), HasMin(..), HasMax(..), IntegralBuilder, integral, int, int8, int16,
     int32, int64, word, word8, word16, word32, word64, integer, BoolBuilder, bool, weighted,
-    grouped, dependentInteger, list, sampledFrom, oneOf, constant ) where
+    grouped, dependentInteger, list, uniqueList, set, sampledFrom, oneOf, constant ) where
 
 import Control.Exception (throwIO)
 import Control.Monad.IO.Class
 import Data.Int
 import Data.Maybe
+import Data.Set qualified as Set
 import Data.Word
 import Hegel.Internal
 import Hegel.Stream qualified as S
@@ -99,19 +100,41 @@ oneOf :: [Gen a] -> Gen a
 oneOf xs = index xs >>= id
 
 list :: Int -> Int -> Gen a -> Gen [a]
-list lo hi element
+list = collection () (\() _ -> Just ())
+
+-- Preserve draw order and consume every duplicate, even on a fixed-length tape.
+uniqueList :: Ord a => Int -> Int -> Gen a -> Gen [a]
+uniqueList = collection Set.empty insertNew
+  where
+    insertNew seen x
+      | Set.member x seen = Nothing
+      | otherwise = Just (Set.insert x seen)
+
+set :: Ord a => Int -> Int -> Gen a -> Gen (Set.Set a)
+set lo hi element = Set.fromList <$> uniqueList lo hi element
+
+collection :: s -> (s -> a -> Maybe s) -> Int -> Int -> Gen a -> Gen [a]
+collection initial insertNew lo hi element
   | lo < 0 || hi < lo = Gen $ liftIO $ throwIO (Invalid "invalid length bounds")
-  | otherwise = go 0
+  | otherwise = go initial 0 0
   where
     gap = P.min (fromIntegral (P.max lo 5)) (fromIntegral (hi-lo)/2)
     p = 1 - 1/(2+gap)
-    go i = do
-      more <- if lo == hi then pure (i < hi) else marker i
-      if more then (:) <$> element <*> go (i+1) else pure []
-    marker i = (== Flag True) <$> choose (Flag required) (Flag (i < hi)) draw validNode
+    go seen i duplicates = do
+      let exhausted = duplicates > P.max 3 (2*i)
+      -- Below the minimum no stop choice is emitted on exhaustion.
+      more <- if exhausted && i < lo then Gen $ liftIO $ throwIO Overrun
+              else if lo == hi then pure (i < hi)
+              else marker i (exhausted || i == hi)
+      if not more then pure [] else do
+        x <- element
+        case insertNew seen x of
+          Nothing -> go seen i (duplicates+1)
+          Just next -> (x:) <$> go next (i+1) duplicates
+    marker i stop = (== Flag True) <$> choose (Flag required) (Flag (not stop)) draw validNode
       where
         required = i < lo
-        forced = required || i == hi
+        forced = required || stop
         draw s | forced = (Flag required,s)
                | otherwise = let (x,t) = S.continuation p s in (Flag x,t)
         validNode (Flag x) | not forced || x == required = Just (ContinuationNode p forced x)

@@ -46,6 +46,16 @@ length decisions separately from element spans. A fixed-length list has
 no length decisions. Generated copies may shift a choice into an
 incompatible slot, which the engine repairs. Replay rejects that change.
 
+`G.uniqueList 2 4 (G.integer 0 3)` returns distinct elements in first-draw
+order. `G.set` takes the same arguments and returns a `Data.Set.Set`. Both
+require an `Ord` instance. Rejected duplicates remain in the choice tape.
+When retries run out below the minimum, the generator interrupts that
+case. After reaching the minimum it stops with the elements already
+drawn. A fixed length omits all continuation markers. The Haskell API
+accepts arbitrary element generators, so an impossible minimum can reach
+the filter health check. The Python frontend can reject impossible
+integer bounds during construction.
+
 ## Verification
 
 Tested with GHC 9.12.2 on Linux x86-64. Run from this directory
@@ -58,11 +68,12 @@ w=$(cabal list-bin exe:check)
 ```
 
 The four verifier counts are complete runs, callbacks, independent
-failure replays and skipped runs. The verifier matched 550 runs,
-18,247 callbacks and 134 replays. It skipped 189 other runs. The sixteen
+failure replays and skipped runs. The verifier matched 556 runs,
+18,442 callbacks and 134 replays. It skipped 183 other runs. The nineteen
 Hspec examples include all three unchanged BasicProperties tests and
-thirteen local tests. These cover nested threshold checks, typed bounds,
-token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation, list replay and the
+sixteen local tests. These cover nested threshold checks, typed bounds,
+token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation,
+distinct integers beyond 64 bits, duplicate retries, list replay and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
 
 With the pinned oracle environment and the same Bash session
@@ -133,16 +144,33 @@ and list failures and 1,478 changed predicates, skipping 2,627
 nonfailures. For each changed predicate it checked the complete passing
 event and the consumed tape.
 
+## Distinct collection checks
+
+From `properties/` with the worker above, the four families matched
+192 fresh and 80 historical programs. The deliberate control removed
+one duplicate attempt while preserving the result in each of 16
+cases. All 16 alterations were detected. All original inputs and one
+reduction matched with corruption disabled.
+
+```bash
+python differential.py --family unique --family set --family unique-precision --family unique-pressure --cases 48 --vary-budget --seed 7351811 --out /tmp/hs181a.json --worker "$w"
+python recheck.py /tmp/hs181a.json reports/unique-pressure.json --worker "$w"
+# Deliberate duplicate removal, expect exit 1
+python differential.py --family unique-precision --control --cases 16 --budget 12 --seed 7351812 --out /tmp/hs181ctrl.json --worker "$w"
+python recheck.py /tmp/hs181ctrl.json --worker "$w"
+```
+
 ## Scope and attribution
 
 The adapter selects the smallest fitting Int or Word builder, then uses
 the additional `G.integer lo hi` for ranges wider than 64 bits. Run
 coverage includes booleans, weighted booleans, bounded and wide integers,
 affine maps, dependent integer draws, rejection, nested lists, tuples,
-sampling and branches. List sum failure blobs can be replayed and
+sampling, branches, ordered distinct lists and sets. List sum failure blobs
+can be replayed and
 checked against changed predicates. The worker declines list sum searches
 because the engine cannot yet shrink those failures.
-General shrinking across multiple draws, unique collections, floats,
+General shrinking across multiple draws, floats,
 text, recursive and stateful generators, targets, databases, concurrent
 properties, multiple failures and rich reporting remain open. Origins
 currently group by exception type. Replay runs once. The configured

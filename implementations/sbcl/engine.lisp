@@ -88,31 +88,72 @@
   (assert (plusp (length parts)))
   (grouped label (lambda () (funcall (elt parts (integer-choice 0 (1- (length parts))))))))
 
-(defun vectors (element minimum maximum &key (label (gensym)))
-  "Generate a vector with inclusive length bounds from a nullary generator."
+(defun continuation (minimum maximum)
   (check-type minimum (integer 0 *))
   (check-type maximum (integer 0 *))
   (assert (<= minimum maximum))
   (let* ((gap (min (max minimum 5) (/ (- maximum minimum) 2d0)))
          (p (- 1d0 (/ 1d0 (+ 2d0 gap))))
          (cutoff (max 1 (min 255 (truncate (* 256 (- 1d0 p)))))))
-    (labels ((more (i)
-               (when (= minimum maximum) (return-from more (< i maximum)))
-               ;; Structural choices use a low byte and have no mutation spans.
-               (let* ((required (< i minimum))
-                      (forced (or required (= i maximum)))
-                      (x (next-choice
-                          (lambda (y) (and (typep y 'boolean) (or (not forced) (eq y required))))
-                          (lambda (source)
-                            (or required (and source (not forced)
-                                              (>= (logand 255 (word (source-rng source))) cutoff))))
-                          (lambda () (< i maximum)))))
-                 (push (list :type "boolean" :value x :was-forced forced :constraints (list :p p))
-                       (trial-nodes *trial*))
-                 x)))
-      (grouped label
-               (lambda ()
-                 (coerce (loop for i from 0 while (more i) collect (funcall element)) 'vector))))))
+    (lambda (i &optional stop)
+      (cond ((and stop (< i minimum)) (throw *exit* :interrupted))
+            ((= minimum maximum) (< i maximum))
+            (t
+             ;; Structural choices use a low byte and have no mutation spans.
+             (let* ((required (< i minimum))
+                    (forced (or required stop (= i maximum)))
+                    (x (next-choice
+                        (lambda (y) (and (typep y 'boolean) (or (not forced) (eq y required))))
+                        (lambda (source)
+                          (or required (and source (not forced)
+                                            (>= (logand 255 (word (source-rng source))) cutoff))))
+                        (lambda () (not (or stop (= i maximum)))))))
+               (push (list :type "boolean" :value x :was-forced forced :constraints (list :p p))
+                     (trial-nodes *trial*))
+               x))))))
+
+(defun vectors (element minimum maximum &key unique (label (gensym)))
+  "Generate a bounded vector. UNIQUE discards repeats using EQUAL."
+  (let ((more (continuation minimum maximum)))
+    (grouped label
+             (lambda ()
+               (loop with seen = (when unique (make-hash-table :test 'equal))
+                     with n = 0 with retries = 0
+                     while (funcall more n (> retries (max 3 (* 2 n))))
+                     for x = (funcall element)
+                     if (and seen (gethash x seen)) do (incf retries)
+                     else collect x into xs and do
+                       (incf n)
+                       (when seen (setf (gethash x seen) t))
+                     finally (return (coerce xs 'vector)))))))
+
+(defun filtered (predicate element)
+  "Keep the first matching draw. Three misses interrupt the current case."
+  (let ((attempt (grouped :attempt element)))
+    (lambda ()
+      (loop repeat 3 for x = (funcall attempt)
+            when (funcall predicate x) return x
+            finally (throw *exit* :interrupted)))))
+
+(defun bind-generator (element next)
+  "Use the first draw to construct the next generator."
+  (lambda () (funcall (funcall next (funcall element)))))
+
+(defun selections (population minimum maximum &key ordered values)
+  "Sample positions without replacement, optionally drawing a value for each key."
+  (let* ((n (length population))
+         (more (continuation minimum (min n maximum))))
+    (lambda ()
+      (loop with remaining = (loop for i below n collect i)
+            with table = (when values (make-hash-table :test 'equal))
+            for size downfrom n above 0
+            while (funcall more (- n size))
+            for i = (nth (integer-choice 0 (1- size)) remaining)
+            do (setf remaining (delete i remaining))
+            if table do (setf (gethash (elt population i) table) (funcall values))
+            else collect i into indices
+            finally (return (or table (map 'vector (lambda (i) (elt population i))
+                                           (if ordered (sort indices #'<) indices))))))))
 
 (defun map-generator (fn generator)
   (lambda () (record-span :mapped) (funcall fn (funcall generator))))
@@ -192,17 +233,17 @@
           for source = (unless (and (zerop (+ valid invalid)) (> test-cases 1)) (child root))
           do (multiple-value-bind (verdict trial) (invoke property source prefix :generate observe)
                (let ((nodes (trial-nodes trial)))
+                 (setf (gethash (loop for node in nodes collect (getf node :value)) seen) t)
                  (ecase verdict
                    (:pass
                     (unless nodes (return :pass))
                     (incf valid)
-                    (setf (gethash (loop for node in nodes collect (getf node :value)) seen) t)
                     (when (and (>= valid 10) (null prefix))
                       (setf groups (loop for entry in (reverse (trial-spans trial))
                                          when (cddr entry) collect (sort (copy-list (cdr entry)) #'< :key #'car))
                             previous nodes tries (if groups 5 0))))
                    (:fail (return (shrink-failure property nodes observe)))
-                   (:reject
+                   ((:reject :interrupted)
                     (incf invalid)
                     (when (and (not suppress-filter) (< valid 10) (>= invalid 50))
                       (return :health-check))

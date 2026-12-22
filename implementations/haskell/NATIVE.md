@@ -30,3 +30,13 @@ miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
 48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+
+## Distinct collections
+
+The native [generators](src/Hegel/Gen.hs) extend the local list API with
+`uniqueList` and `set`. Both track accepted elements using `Data.Set` and
+keep duplicate attempts on the tape. The [runner](src/Hegel/Runner.hs)
+counts generation interruptions toward the invalid budget and remembers
+interrupted tapes during mutation, following the
+[native Python engine](../python/hegel/engine.py). The adapter normalizes
+sets to sorted wire values after generation.

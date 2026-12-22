@@ -6,7 +6,8 @@
     (cond ((member kind '("tuple" "branch") :test #'equal) (every #'supported (field p "parts")))
           ((equal kind "list") (not (field p "fail_at")))
           ((equal kind "sequence") (and (not (field p "fail_at")) (supported (field p "element"))))
-          (t (member kind '("integer" "affine" "boolean" "weighted" "dependent" "constant" "sample")
+          (t (member kind '("integer" "affine" "boolean" "weighted" "dependent" "constant" "sample"
+                            "unique" "set" "filter" "flatmap" "dict" "permutation" "subsequence")
                      :test #'equal)))))
 
 (defun read-file (path)
