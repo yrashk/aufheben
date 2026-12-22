@@ -89,6 +89,14 @@ function generatevalue!(tc,p)
     ints() = integerdraw!(tc,p["lo"],p["hi"])
     boolean() = draw!(tc,Object("kind"=>"boolean"))
     kind == "ipv4" && return ipv4!(tc,p)
+    if kind == "uuid"
+        p["allow_nil"] && flag!(tc,0.1) && return repeat("0",32)
+        x = (host!(tc,64) << 64) | host!(tc,64)
+        v = p["version"]
+        x = iszero(v) ? max(x,one(UInt128)) :
+            (x & 0xffffffffffff0fff3fffffffffffffff) | (UInt128(v) << 76) | (UInt128(1) << 63)
+        return string(x,base=16,pad=32)
+    end
     kind == "ipv6" && return ipv6!(tc,p)
     kind == "tree" && return tree!(tc,p)
     kind == "float" && return ["f64",string(bits(floatdraw!(tc,p)),base=16,pad=16)]

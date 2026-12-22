@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 43 families. Sparse and exhausted use a
+The default campaign covers 44 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -245,4 +245,20 @@ mask independently of the ports' network tables.
 python -m unittest test_oracle.OracleProperties.test_ipv6_offset_and_word_order
 python differential.py --replay-all reports/ipv6.json
 python differential.py --family ipv6 --cases 500 --vary-budget --out fresh.json
+```
+
+## UUIDs
+
+The portable program uses version 0 for an unspecified version, or 1–5
+for a requested version. Only unspecified versions may set allow_nil.
+When enabled, a separate 0.1 boolean can terminate the draw at nil.
+Otherwise two unsigned 64-bit choices supply the high and low words.
+The trace preserves these words before any edits. The result is 32
+lowercase hexadecimal digits. An unversioned zero becomes one, while
+versioned draws overwrite the version nibble and two variant bits.
+
+```sh
+python -m unittest test_oracle.OracleProperties.test_uuid_fields_and_nil_branch
+python differential.py --replay-all reports/uuid.json
+python differential.py --family uuid --cases 500 --vary-budget --out fresh.json
 ```

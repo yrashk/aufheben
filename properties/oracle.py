@@ -3,6 +3,7 @@ import argparse
 import base64
 import json
 import ipaddress
+import uuid
 from pathlib import Path
 import struct
 
@@ -42,6 +43,8 @@ PROGRAMS = [
     dict(kind="filter", lo=-50, hi=50, divisor=3),
     dict(kind="ipv6", mixed=False),
     dict(kind="ipv6", mixed=True),
+    *(dict(kind="uuid", version=v, allow_nil=False) for v in range(6)),
+    dict(kind="uuid", version=0, allow_nil=True),
     dict(kind="ipv4"),
     dict(kind="ipv4", base=0xfffffffe, prefix=31),
     dict(kind="ipv4", base=0xc0000201, prefix=32),
@@ -51,6 +54,8 @@ PROGRAMS = [
 def generator(p):
     kind = p["kind"]
     sizes = dict(min_size=p.get("minimum", 0), max_size=p.get("maximum"))
+    if kind == "uuid":
+        return g.uuids(version=p["version"] or None, allow_nil=p["allow_nil"])
     if kind == "ipv6":
         return g.ip_addresses(v=None if p["mixed"] else 6)
     if kind == "ipv4":
@@ -86,6 +91,8 @@ def generator(p):
 
 
 def portable(x):
+    if isinstance(x, uuid.UUID):
+        return x.hex
     if isinstance(x, ipaddress.IPv6Address):
         return x.packed.hex()
     if isinstance(x, ipaddress.IPv4Address):

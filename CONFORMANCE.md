@@ -176,3 +176,14 @@ and their mixture. The frozen suite totals 716 runs, 24,485 calls and
 196 failure replays. This checks offsets up to 121 bits in the supported
 IPv6 networks. General big-integer generation, explicit IPv6 network
 filters and IP shrinking remain outside this evidence.
+
+## UUIDs and conditional nil
+
+All six worker paths across Racket, Python, Julia, Nim and Go matched
+[500 generated UUID inputs](properties/reports/uuid.json) and the expanded
+44-family corpus of 737 runs, 25,157 calls and 196 failure replays.
+The [semantic check](properties/test_oracle.py) reconstructs bytes from
+the raw choices, including the unversioned zero correction. Racket also
+checks the v4 layout independently. This covers Python's public version
+range 1–5 and optional nil. Core-only versions, UUID shrinking and the
+Go 1.27 public UUID API remain open.

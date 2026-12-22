@@ -22,20 +22,22 @@ const networks6 = Tuple{UInt128,Int}[
     (0xfe800000000000000000000000000000, 118),
 ]
 
-function ipv6!(tc,p)
-    function host(n)
-        hi = (Int128(1) << n) - 1
-        x = if tc.rng === nothing
-            0
-        elseif n <= 64
-            integer!(tc.rng,0,hi)
-        else
-            sampleinteger!(tc.rng,Int128(0),hi,unsigned_diffuse)
-        end
-        canonical(v) = v <= typemax(Int) ? Int(v) : Int128(v)
-        push!(tc.nodes,intnode(0,canonical(hi),canonical(x)))
-        UInt128(x)
+function host!(tc,n)
+    hi = (Int128(1) << n) - 1
+    x = if tc.rng === nothing
+        0
+    elseif n <= 64
+        integer!(tc.rng,0,hi)
+    else
+        sampleinteger!(tc.rng,Int128(0),hi,unsigned_diffuse)
     end
+    canonical(v) = v <= typemax(Int) ? Int(v) : Int128(v)
+    push!(tc.nodes,intnode(0,canonical(hi),canonical(x)))
+    UInt128(x)
+end
+
+function ipv6!(tc,p)
+    host(n) = host!(tc,n)
     p["mixed"] && iszero(host(1)) && return ipv4!(tc,p)
     address = if iszero(host(1))
         (host(64) << 64) | host(64)

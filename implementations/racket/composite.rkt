@@ -1,10 +1,10 @@
 #lang racket/base
-(require racket/list "random.rkt" "engine.rkt" "atoms.rkt" "floats.rkt" "tree.rkt" "ipv4.rkt" "ipv6.rkt")
+(require racket/format racket/list "random.rkt" "engine.rkt" "atoms.rkt" "floats.rkt" "tree.rkt" "ipv4.rkt" "ipv6.rkt")
 (provide composed? generate-composite)
 
 (define (composed? p)
   (member (hash-ref p 'kind) '("constant" "sample" "branch" "tuple" "sequence" "float" "weighted" "binary" "text"
-                               "permutation" "subsequence" "unique" "set" "dict" "flatmap" "filter" "tree" "ipv4" "ipv6")))
+                               "permutation" "subsequence" "unique" "set" "dict" "flatmap" "filter" "tree" "uuid" "ipv4" "ipv6")))
 
 ;; Labels express structural equality between spans. The actual numeric
 ;; labels never enter the random stream, only ordered groups of equal labels.
@@ -74,6 +74,22 @@
     (wrap (label spec)
           (lambda ()
             (case (hash-ref spec 'kind)
+              [("uuid")
+               (define (word)
+                 (define hi (sub1 (expt 2 64)))
+                 (choose (lambda () (if r (integer-draw r params 0 hi) 0))
+                         (lambda (x) (int-node (hash 'lo 0 'hi hi) x))))
+               (define version (hash-ref spec 'version))
+               (define n
+                 (if (and (hash-ref spec 'allow_nil)
+                          (choose (lambda () (and r (< (unit r) 0.1)))
+                                  (lambda (x) (bool-node x 0.1 #f))))
+                     0
+                     (let ([raw (+ (arithmetic-shift (word) 64) (word))])
+                       (if (zero? version) (max 1 raw)
+                           (bitwise-ior (bitwise-and raw #xffffffffffff0fff3fffffffffffffff)
+                                        (arithmetic-shift version 76) (expt 2 63))))))
+               (~r n #:base 16 #:min-width 32 #:pad-string "0")]
               [("ipv4" "ipv6")
                ((if (equal? (hash-ref spec (quote kind)) "ipv6") draw-ipv6 draw-ipv4) spec (lambda (lo hi)
                  (choose (lambda () (if r (integer-draw r params lo hi) lo))

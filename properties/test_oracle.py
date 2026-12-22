@@ -20,6 +20,30 @@ class OracleProperties(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dynamic constraints"):
             oracle.validate_dependent(p, event)
 
+    def test_uuid_fields_and_nil_branch(self):
+        seen_nil = False
+        for p in oracle.PROGRAMS:
+            if p["kind"] != "uuid":
+                continue
+            for event in oracle.record(p, 73, 100)["trace"]:
+                nodes = iter(event["choice_nodes"])
+                value = event["draws"][0]
+                if p["allow_nil"] and next(nodes)["value"]:
+                    self.assertEqual(list(nodes), [])
+                    self.assertEqual(value, "0" * 32)
+                    seen_nil = True
+                    continue
+                hi, lo = [int(v[1]) if isinstance(v, list) else v
+                          for v in (n["value"] for n in nodes)]
+                raw = bytearray(hi.to_bytes(8) + lo.to_bytes(8))
+                if p["version"]:
+                    raw[6] = p["version"] * 16 + raw[6] % 16
+                    raw[8] = 128 + raw[8] % 64
+                elif not any(raw):
+                    raw[-1] = 1
+                self.assertEqual(value, raw.hex())
+        self.assertTrue(seen_nil)
+
     def test_ipv6_offset_and_word_order(self):
         def integer(x):
             return int(x[1]) if isinstance(x, list) and x[0] == "integer" else x

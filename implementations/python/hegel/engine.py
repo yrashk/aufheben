@@ -86,6 +86,16 @@ class Case:
         with self.span("int"):
             return self.raw_integer(lo, hi, dependent)
 
+    def uuid_bytes(self, version):
+        hi = self.raw_integer(0, 2**64 - 1)
+        lo = self.raw_integer(0, 2**64 - 1)
+        if version is not None:
+            hi = (hi & ~0xf000) | version << 12
+            lo = (lo & ((1 << 62) - 1)) | 1 << 63
+        elif hi == lo == 0:
+            lo = 1
+        return hi.to_bytes(8) + lo.to_bytes(8)
+
     def raw_integer(self, lo, hi, dependent=False):
         """Internal choices have nodes but no standalone mutation span."""
         center = max(lo, min(hi, 0))
@@ -186,6 +196,10 @@ class Case:
             return self._draw(p)
 
     def _draw(self, p):
+        if p["kind"] == "uuid":
+            if p["allow_nil"] and self.boolean(0.1):
+                return "0" * 32
+            return self.uuid_bytes(p["version"] or None).hex()
         if p["kind"] == "ipv6":
             if p["mixed"] and self.integer(0, 1) == 0:
                 return self._draw(dict(kind="ipv4"))

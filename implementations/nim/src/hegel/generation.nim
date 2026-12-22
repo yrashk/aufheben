@@ -89,6 +89,16 @@ proc draw*(tc: TestCase, p: JsonNode): JsonNode =
     case kind
     of "text","binary": result = tc.sized(p)
     of "ipv4": result = tc.ipv4(p)
+    of "uuid":
+      if p["allow_nil"].getBool and tc.flag(0.1): return %repeat("0",32)
+      var hi = tc.host(64).lo
+      var lo = tc.host(64).lo
+      let v = uint64(p["version"].getInt)
+      if v != 0:
+        hi = (hi and not 0xf000'u64) or (v shl 12)
+        lo = (lo and 0x3fffffffffffffff'u64) or (1'u64 shl 63)
+      elif hi == 0 and lo == 0: lo = 1
+      result = %(toHex(hi,16) & toHex(lo,16)).toLowerAscii
     of "ipv6": result = tc.ipv6(p)
     of "tree": result = tc.tree(p)
     of "float": result = tc.drawFloat(p)

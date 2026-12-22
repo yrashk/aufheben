@@ -43,6 +43,18 @@ func (tc *testCase) draw(p object) any {
 	switch k {
 	case "float":
 		return []string{"f64", fmt.Sprintf("%016x", math.Float64bits(tc.floating(p)))}
+	case "uuid":
+		if p["allow_nil"] == true && tc.boolean(0.1, false, false, false) {
+			return strings.Repeat("0", 32)
+		}
+		hi, lo := tc.host(64).Uint64(), tc.host(64).Uint64()
+		if v := uint64(p["version"].(int64)); v != 0 {
+			hi = hi&^0xf000 | v<<12
+			lo = lo&^(3<<62) | (1 << 63)
+		} else if hi == 0 && lo == 0 {
+			lo = 1
+		}
+		return fmt.Sprintf("%016x%016x", hi, lo)
 	case "ipv6":
 		if p["mixed"] == true && tc.integer(0, 1, false) == 0 {
 			return tc.ipv4(nil).String()

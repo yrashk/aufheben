@@ -36,23 +36,24 @@ proc encoded(value:Wide):JsonNode =
       if carry > 0: digits.add(carry)
   %*["integer",digits.reversed.mapIt($it).join("")]
 
+proc host(tc:TestCase,n:int):Wide =
+  let hi = hostMask(n)
+  result = tc.rng.hostValue(n)
+  tc.nodes.add(%*{"type":"integer","value":encoded(result),"was_forced":false,
+    "constraints":{"min_value":0,"max_value":encoded(hi),"weights":nil,"shrink_towards":0}})
+
 proc ipv6(tc:TestCase,p:JsonNode):JsonNode =
   proc integer(hi:int):int =
     result = tc.rng.integer(0,hi)
     tc.nodes.add(intNode(0,hi,result))
-  proc host(n:int):Wide =
-    let hi = hostMask(n)
-    result = tc.rng.hostValue(n)
-    tc.nodes.add(%*{"type":"integer","value":encoded(result),"was_forced":false,
-      "constraints":{"min_value":0,"max_value":encoded(hi),"weights":nil,"shrink_towards":0}})
   if p["mixed"].getBool and integer(1) == 0: return tc.ipv4(p)
   var address:Wide
   if integer(1) == 0:
-    address.hi = host(64).lo
-    address.lo = host(64).lo
+    address.hi = tc.host(64).lo
+    address.lo = tc.host(64).lo
   else:
     let (base,n) = networks6[integer(networks6.high)]
-    address = host(n)
+    address = tc.host(n)
     address.hi = address.hi or fromHex[uint64](base[0..<16])
     address.lo = address.lo or fromHex[uint64](base[16..^1])
   %(toHex(address.hi,16) & toHex(address.lo,16)).toLowerAscii

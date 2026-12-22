@@ -129,3 +129,5 @@
           (lambda (ip) (or (equal? ip "255.255.255.254") (equal? ip "255.255.255.255"))))
 (property 'ipv6-width (hash 'kind "ipv6" 'mixed #f)
           (lambda (ip) (regexp-match? #px"^[0-9a-f]{32}$" ip)))
+(property 'uuid-v4 (hash 'kind "uuid" 'version 4 'allow_nil #f)
+          (lambda (s) (regexp-match? #px"^[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$" s)))
