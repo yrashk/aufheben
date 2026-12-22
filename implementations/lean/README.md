@@ -153,3 +153,18 @@ python differential.py --family dependent --family dependent-edges \
 
 The fresh campaign matched 200 generated inputs. The regression report
 matched all 24 generated cases and one reduced witness.
+
+### Replaying integer list sums
+
+The replay worker draws the list from the supplied tape, evaluates the
+sum as an exact Lean integer and reports the actual verdict. With the
+same blob, increasing the threshold beyond the sum changes a failure
+to a pass. The [native test](Tests.lean) uses a five-element list with
+sum four. Full list shrinking remains unsupported.
+
+From `properties/`, the command below matched 109 failure replays and
+109 increased thresholds. Two passing programs had no failure to replay.
+
+```bash
+python recheck.py reports/{list-minima-before,ruby-list-minima-before,list-minima-multiple}.json --replay-only --check-fixed --worker ../implementations/lean/.lake/build/bin/checker
+```

@@ -167,7 +167,13 @@ private def body (p : Json) (g : Gen Json) (reproducing : Bool)
   draws.set (.arr #[])
   let value ← draw g
   draws.set (if ["counted", "dependent"].contains (text p "kind") then value else .arr #[value])
-  let subject := if text p "kind" == "counted" then (value.getArrVal? 0).toOption.getD Json.null else value
+  let mut subject := value
+  if text p "kind" == "counted" then
+    subject := (value.getArrVal? 0).toOption.getD Json.null
+  if text p "kind" == "list" && getVal p "fail_at" != .null then
+    let .arr xs := value | Hegel.Property.failure "expected an integer list"
+    let some ints := xs.mapM number | Hegel.Property.failure "expected integer choices"
+    subject := wire (ints.foldl (· + ·) 0)
   if let some x := number subject then
     if flag p "even_only" then assume (x%2 == 0)
     if let some k := number (getVal p "multiple_of") then assume (x%k == 0)
@@ -181,8 +187,13 @@ private def err (message : String) := Json.mkObj [("error",.str message)]
 
 private def run (req : Json) (defaultBudget := 32) : IO Json := do
   let p := getVal req "program"
-  let some g := generator p | return err "unsupported"
   let op := text req "op"
+  -- Replay needs the list generator and a fresh evaluation of the sum.
+  -- Full generation still requires the variable-list reducer.
+  let sumReplay := op == "replay" && text p "kind" == "list" && getVal p "fail_at" != .null
+  if sumReplay && (number (getVal p "fail_at")).isNone then return err "invalid threshold"
+  let recipeInput := if sumReplay then p.setObjVal! "fail_at" .null else p
+  let some g := generator recipeInput | return err "unsupported"
   unless ["","run","replay"].contains op do return err "unsupported operation"
   let seed := ((number (getVal req "seed")).getD 0).toNat
   let budget := ((getVal req "budget").getNat?).toOption.getD defaultBudget
@@ -201,7 +212,8 @@ private def run (req : Json) (defaultBudget := 32) : IO Json := do
   let prop := body p g (op == "replay") draws
   if op == "replay" then
     let e ← replayObserved (text req "blob") prop settings observe
-    if e.result.status != .failed then return err "replay mismatch"
+    if e.result.status != .failed && e.result.status != .passed then
+      return err "replay mismatch"
     return Json.mkObj [("event",(← events.get)[0]!),("blob",.str (encode (e.nodes.map Node.value)))]
   let report ← checkObserved "portable" prop settings observe
   let mut result := Json.mkObj [("status",.str "pass")]

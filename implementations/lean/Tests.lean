@@ -31,6 +31,13 @@ private def wide : Property Unit := do
   assertThat (Internal.decode (Internal.encode values) == some values) "tape round trip"
 
 private def probes : IO Unit := do
+  let blob := "AXicfcahAQAABATAe5H99xU17QaJjhd1sAkyAFI="
+  let listSum (threshold : Int) : Property Unit := do
+    let xs ← draw (Gen.array (Gen.int 0 2) 5 7)
+    assertThat (xs == #[0,0,0,2,2]) "wrong list"
+    assertThat (xs.foldl (· + ·) 0 < threshold) "list sum"
+  ensure ((← replay blob (listSum 4)).status == .failed) "missed list failure"
+  ensure ((← replay blob (listSum 5)).status == .passed) "stale list failure"
   let calls ← IO.mkRef #[]
   let prop : Property Unit := do
     let n ← draw (Gen.int (-170) (-1))
