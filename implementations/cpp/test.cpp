@@ -77,4 +77,33 @@ int main() {
                     {}, {"AAEAAAAACgEAAAAK"});
     });
     expect<std::invalid_argument>([&] { hegel::test(fail, {}, {"AAEAAAAACgEAAAAK"}); });
+    struct Threshold { int value; };
+    hegel::test([](hegel::TestCase& outer) {
+        const int threshold = outer.draw(gs::integers<int>({1,40}));
+        auto body = [=](hegel::TestCase& tc) {
+            int x = tc.draw(gs::integers<int>({-100,100}));
+            tc.assume(x%2 == 0);
+            if (x >= threshold) throw Threshold{x};
+        };
+        try {
+            hegel::test(body, {.test_cases = 100, .seed = 42});
+            assert(false);
+        } catch (const Threshold& failure) {
+            assert(failure.value == threshold + threshold%2);
+            auto blob = hegel::detail::integer_blob(failure.value);
+            expect<Threshold>([&] { hegel::test(body, {}, {blob}); });
+        }
+    }, {.test_cases = 64, .seed = 729});
+    int rejected = 0;
+    auto impossible = [&](hegel::TestCase& tc) {
+        ++rejected;
+        tc.assume(tc.draw(gs::integers<int>({1,10})) == 0);
+    };
+    expect<hegel::FailedHealthCheck>([&] { hegel::test(impossible, {.seed = 42}); });
+    assert(rejected == 50);
+    rejected = 0;
+    expect<hegel::Unsatisfiable>([&] {
+        hegel::test(impossible, {.seed = 42, .suppress_health_check = {hegel::HealthCheck::FilterTooMuch}});
+    });
+    assert(rejected == 459);
 }

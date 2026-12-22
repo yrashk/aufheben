@@ -471,3 +471,12 @@ the corresponding shrink sequences. All eleven workers matched
 [320 fresh integer programs](properties/reports/cpp-integers.json)
 and [144 landmark cases](properties/reports/integer-landmarks.json).
 The default suite now includes 61 families.
+
+### C++ scalar reduction
+
+The native C++ runner matched 390 frozen runs, 13,310 callbacks and 126
+integer failure replays. All eleven workers matched [432 fresh programs](properties/reports/cpp-shrink.json)
+in nine families, including divisible-window. The default suite has
+62 families. The comparisons cover scalar positive thresholds with a
+zero in range, rejection, health checks, exhaustion and failure windows.
+One-sided ranges excluding zero still need separate checks.

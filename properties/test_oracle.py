@@ -34,6 +34,21 @@ class OracleProperties(unittest.TestCase):
             self.assertIsInstance(tc.draw(oracle.generator(p)), bool)
         self.check(prop)
 
+    def test_divisible_window(self):
+        cases = []
+        def prop(tc):
+            cases.append(program(tc, "divisible-window"))
+        self.check(prop)
+        for p in cases:
+            run = oracle.record(p, 42, 5)
+            for event in run["trace"]:
+                x, = event["draws"]
+                verdict = ("reject" if x % p["multiple_of"] else
+                           "fail" if p["fail_at"] <= x <= p["fail_through"] else "pass")
+                self.assertEqual(event["verdict"], verdict)
+                if event.get("accepted"):
+                    self.assertEqual(verdict, "fail")
+
     def test_integer_landmarks(self):
         landmarks = {10**k for k in range(5, 19)} | {math.factorial(k) for k in range(9, 21)}
         landmarks.update((510510, 6469693230, 304250263527210))

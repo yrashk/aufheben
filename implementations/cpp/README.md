@@ -31,9 +31,9 @@ python differential.py --family boolean --family weighted --family probability-n
 
 GCC 14.2.0 on Linux x64 matched 144 historical inputs and
 [320 fresh programs](../../properties/reports/cpp-booleans.json).
-The checked trace scope is one Boolean or integer draw per passing callback.
+The checked trace scope is one Boolean or integer draw per callback.
 The test function propagates the first exception and can replay one raw or compressed
-Boolean or integer tape (16 MiB decoded limit). Mutation, general shrinking, assumptions,
+Boolean or integer tape (16 MiB decoded limit). Mutation, general shrinking,
 databases, profiles and the upstream test suite remain open.
 
 ## Integers
@@ -44,7 +44,7 @@ are supported. See the [SunPro notice](LICENSE.expm1) for the inverse
 distribution tail. The native tests generate dependent bounds, check
 the result and replay Rust failures at both 64-bit extremes. The standalone
 verifier separately checks 126 frozen failure tapes, including the original
-assumptions and failure predicates. This verifies replay only for those runs.
+assumptions and failure predicates. The current runner also regenerates those traces.
 
 From properties, reproduce historical checks and the negative control with
 
@@ -58,3 +58,25 @@ python differential.py --family integer --control --vary-budget --cases 32 --see
 The first two commands matched 1,020 generated and two reduced historical
 inputs, then 784 fresh programs. The last deliberately corrupts forced
 flags and exited nonzero with 21 differences.
+
+## Scalar shrinking
+
+The public test runner retries failed scalar integer cases, caches
+shrink attempts, and rethrows the final exception. TestCase::assume
+rejects a case. Settings::suppress_health_check can disable FilterTooMuch.
+The verifier compares the complete callback sequence and independently
+replays the frozen blobs. The native tests generate thresholds and
+check accepted even values and the 50 and 459 rejection limits.
+
+From properties, the following campaign matched 432 fresh inputs.
+Another 676 saved inputs and two reduced witnesses matched from the
+unsigned-threshold-before, unsigned-threshold, sparse-threshold and
+fsharp-all reports.
+
+```sh
+python differential.py --family threshold --family even --family window --family divisible --family unsigned-threshold --family sparse-threshold --family sparse --family exhausted --family divisible-window --vary-budget --cases 48 --out /tmp/shrink.json --worker ../implementations/cpp/build/check
+```
+
+Shrinking assumes one deterministic integer choice and one failure class.
+The writer emits raw integer blobs. Compression, multiple failures,
+changing generator shape and negative failure predicates remain open.

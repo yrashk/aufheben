@@ -1,6 +1,8 @@
 #pragma once
 // Public API subset based on hegeldev/hegel's C++ frontend (LICENSE.hegel).
 #include "integers.h"
+#include "shrink.h"
+#include <exception>
 #include <variant>
 #include <zlib.h>
 #include <array>
@@ -16,12 +18,15 @@
 
 namespace hegel {
 using std::uint64_t;
+enum class HealthCheck { FilterTooMuch };
 struct Settings {
     uint64_t test_cases = 100;
     std::optional<uint64_t> seed = std::nullopt;
+    std::vector<HealthCheck> suppress_health_check = {};
 };
 
 namespace detail {
+struct Rejected {};
 class Stream {
     std::array<uint64_t, 4> state;
     std::array<double,4> weights{};
@@ -242,6 +247,7 @@ class TestCase {
 public:
     explicit TestCase(std::optional<detail::Stream> rng, const detail::Tape* replay = nullptr)
         : stream(rng), tape(replay) {}
+    void assume(bool condition) const { if (!condition) throw detail::Rejected{}; }
     const auto& choices() const { return nodes; }
     template<class T> T draw(Generator<T> generator) {
         T value;
@@ -277,6 +283,67 @@ public:
     }
 };
 
+struct FailedHealthCheck : std::runtime_error { using runtime_error::runtime_error; };
+struct Unsatisfiable : std::runtime_error { using runtime_error::runtime_error; };
+
+namespace detail {
+enum class Status { pass, reject, fail };
+template<class Body, class Observer>
+void run(Body& body, Settings settings, Observer observe) {
+    if (!settings.test_cases) throw std::invalid_argument("zero budget");
+    Stream root(settings.seed ? *settings.seed : std::random_device{}());
+    std::exception_ptr failure;
+    auto evaluate = [&](TestCase& tc, const char* phase, bool eligible = false) {
+        Status status = Status::pass;
+        try { body(tc); }
+        catch (const Rejected&) { status = Status::reject; }
+        catch (...) {
+            failure = std::current_exception();
+            status = Status::fail;
+        }
+        observe(tc,phase,status,eligible && status == Status::fail);
+        return status;
+    };
+    uint64_t valid = 0, invalid = 0;
+    while (valid < settings.test_cases) {
+        std::optional<Stream> rng;
+        if (valid || invalid || settings.test_cases == 1) rng = root.spawn();
+        TestCase tc(rng);
+        auto status = evaluate(tc,"generate");
+        if (status == Status::fail) {
+            if (tc.choices().size() != 1 || !std::holds_alternative<IntegerChoice>(tc.choices()[0]))
+                std::rethrow_exception(failure);
+            auto choice = std::get<IntegerChoice>(tc.choices()[0]);
+            auto retry = [&](Wide x, const char* phase, bool eligible = false) {
+                Tape tape{x};
+                TestCase candidate(std::nullopt, &tape);
+                return evaluate(candidate,phase,eligible) == Status::fail;
+            };
+            for (int i = 0; i < 5; ++i)
+                if (!retry(choice.value,"unreported")) throw std::runtime_error("unstable failure");
+            Wide best = shrink(choice.lo,choice.hi,choice.value,[&](Wide x, bool eligible) {
+                return retry(x,"shrink",eligible);
+            });
+            if (!retry(best,"final")) throw std::runtime_error("failure did not reproduce");
+            std::rethrow_exception(failure);
+        }
+        if (status == Status::pass) ++valid;
+        else {
+            ++invalid;
+            if (valid < 10 && invalid >= 50 &&
+                std::find(settings.suppress_health_check.begin(),settings.suppress_health_check.end(),
+                          HealthCheck::FilterTooMuch) == settings.suppress_health_check.end())
+                throw FailedHealthCheck("filter_too_much");
+            if (invalid > 458 + 100*valid) {
+                if (!valid) throw Unsatisfiable("no valid cases");
+                break;
+            }
+        }
+        if (tc.choices().empty()) break;
+    }
+}
+} // namespace detail
+
 template<class Body>
 void test(Body body, Settings settings = {}, const std::vector<std::string>& blobs = {}) {
     if (!blobs.empty()) {
@@ -291,14 +358,6 @@ void test(Body body, Settings settings = {}, const std::vector<std::string>& blo
         }
         throw std::runtime_error("failure did not reproduce");
     }
-    if (!settings.test_cases) throw std::invalid_argument("zero budget");
-    detail::Stream root(settings.seed ? *settings.seed : std::random_device{}());
-    for (uint64_t i = 0; i < settings.test_cases; ++i) {
-        std::optional<detail::Stream> rng;
-        if (i || settings.test_cases == 1) rng = root.spawn();
-        TestCase tc(rng);
-        body(tc);
-        if (tc.choices().empty()) break;
-    }
+    detail::run(body,settings,[](const TestCase&,const char*,detail::Status,bool) {});
 }
 } // namespace hegel

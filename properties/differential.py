@@ -27,7 +27,7 @@ EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
-              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks")
+              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -193,6 +193,13 @@ def program(tc, family):
         else:
             p["multiple_of"] = num(2, 9)
         return p
+    if family == "divisible-window":
+        # Both rejected gaps and passing values above the failure window.
+        divisor = num(2, 12)
+        width = num(5, 35) * divisor
+        start = num(1, width - divisor)
+        return dict(kind="integer", lo=-width, hi=width, multiple_of=divisor,
+                    fail_at=start, fail_through=num(start, width - 1), suppress_filter=True)
     if family == "sparse-threshold":
         # Larger divisors leave holes throughout bisection and neighbor probes.
         divisor = num(10, 32)
