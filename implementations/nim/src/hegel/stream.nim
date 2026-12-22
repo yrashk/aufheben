@@ -195,3 +195,42 @@ proc between*(r:Stream, a,b:uint64):uint64 =
   let rem = x*size
   if rem > 0'u64-size:
     result += uint64(rem+mulHigh(r.word,size) < rem)
+
+type Wide* = tuple[hi,lo:uint64]
+
+proc hostMask*(n:int):Wide =
+  if n < 64: return (0'u64,(1'u64 shl n)-1)
+  ((1'u64 shl (n-64))-1,high(uint64))
+
+proc hostValue*(r:Stream,n:int):Wide =
+  ## IPv6 special ranges only require zero-based masks, with wide
+  ## prefixes leaving 80 to 121 bits. All curated values then fit.
+  if n <= 64: return (0'u64,r.integer(0'u64,hostMask(n).lo))
+  if n < 80 or n > 121: raise newException(ValueError,"unsupported host width")
+  if r == nil: return
+  let mask = hostMask(n)
+  let u = r.unit
+  var cutoff = r.ints[0]
+  if u < cutoff:
+    return [(0'u64,0'u64),mask,(0'u64,1'u64),(mask.hi,mask.lo-1)][r.index(4)]
+  cutoff += r.ints[1]
+  if u < cutoff: return (0'u64,unsignedSpecial[r.index(unsignedSpecial.len)])
+  cutoff += r.ints[2]
+  if u < cutoff:
+    # The three remaining bases are 2^64, the first primorial above
+    # 2^64 and 2^65. The preceding table already includes 2^64-1.
+    const lowPart = 14142414403480493114'u64
+    const extra = [(1'u64,0'u64),(1'u64,1'u64),
+      (1'u64,lowPart-1),(1'u64,lowPart),(1'u64,lowPart+1),
+      (1'u64,high(uint64)),(2'u64,0'u64),(2'u64,1'u64)]
+    let j = r.index(unsignedDiffuse.len+extra.len)
+    if j < unsignedDiffuse.len: return (0'u64,unsignedDiffuse[j])
+    return extra[j-unsignedDiffuse.len]
+  let upper = pow(2.0,n.float)
+  let a = cdf(-0.5)
+  let x = round(inverse(a + r.unit*(cdf(upper)-a)))
+  if x <= 0: return
+  if x >= upper: return mask
+  const radix = 18446744073709551616.0
+  result.hi = uint64(x/radix)
+  result.lo = uint64(x-result.hi.float*radix)

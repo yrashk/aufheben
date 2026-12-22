@@ -120,6 +120,9 @@ func boolNode(q float64, v, forced bool) node { return node{"boolean", v, forced
 func (tc *testCase) integer(lo, hi int64, dep bool) int64 {
 	tc.startSpan(labelFromName("int"))
 	defer tc.stopSpan(false)
+	return tc.rawInteger(lo, hi, dep)
+}
+func (tc *testCase) rawInteger(lo, hi int64, dep bool) int64 {
 	var v int64
 	if i := len(tc.nodes); i < len(tc.prefix) {
 		x, ok := tc.prefix[i].(int64)

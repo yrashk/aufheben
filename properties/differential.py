@@ -18,13 +18,15 @@ EXTENDED = ("flags", "palette", "product", "branch", "records", "nested", "mappe
 VALUES = ("weighted", "binary", "text", "permutation", "subsequence", "dict",
           "unique", "set", "flatmap", "filter")
 FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exhausted", "discard",
-                                         "window", "divisible", "alphabet", "probability-edges", "float-bounds", "unicode", "tree", "integer-edges", "dependent-edges", "unsigned64", "ipv4")
+                                         "window", "divisible", "alphabet", "probability-edges", "float-bounds", "unicode", "tree", "integer-edges", "dependent-edges", "unsigned64", "ipv4", "ipv6")
 
 
 def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
+    if family == "ipv6":
+        return dict(kind="ipv6", mixed=tc.draw(g.booleans()))
     if family == "ipv4":
         if tc.draw(g.booleans()):
             prefix = num(0, 32)

@@ -127,3 +127,5 @@
 
 (property 'ipv4-host-bounds (hash 'kind "ipv4" 'base #xfffffffe 'prefix 31)
           (lambda (ip) (or (equal? ip "255.255.255.254") (equal? ip "255.255.255.255"))))
+(property 'ipv6-width (hash 'kind "ipv6" 'mixed #f)
+          (lambda (ip) (regexp-match? #px"^[0-9a-f]{32}$" ip)))

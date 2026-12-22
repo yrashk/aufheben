@@ -43,6 +43,11 @@ func (tc *testCase) draw(p object) any {
 	switch k {
 	case "float":
 		return []string{"f64", fmt.Sprintf("%016x", math.Float64bits(tc.floating(p)))}
+	case "ipv6":
+		if p["mixed"] == true && tc.integer(0, 1, false) == 0 {
+			return tc.ipv4(nil).String()
+		}
+		return fmt.Sprintf("%x", tc.ipv6().As16())
 	case "ipv4":
 		return tc.ipv4(p).String()
 	case "tree":

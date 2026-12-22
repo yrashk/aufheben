@@ -126,7 +126,7 @@ function inverse(u)
 end
 
 const unsigned_diffuse = sort!(unique!(vcat(Int128.(diffuse),
-    [base+d for base in (Int128(1)<<63,Int128(10)^19,Int128(1)<<64) for d in -1:1])))
+    [base+d for base in (Int128(1)<<63,Int128(10)^19,Int128(1)<<64,Int128(32589158477190044730),Int128(1)<<65) for d in -1:1])))
 
 function integer!(r,lo::Integer,hi::Integer)
     if hi > typemax(Int)

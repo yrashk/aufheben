@@ -50,3 +50,10 @@ python -S conformance.py --worker /tmp/go-worker
 python differential.py --replay-all reports/go-41.json --worker /tmp/go-worker
 python differential.py --cases 40 --vary-budget --out /tmp/fresh.json --worker /tmp/go-worker
 ```
+
+The IP generator supports both versions and automatic selection.
+The complete upstream OneOf, Optional and IPAddresses test file brings
+the selection to 91 upstream tests plus two local tests. IP generation
+uses network-order bytes and math/big for large host offsets. All 716
+frozen cases and 196 replays pass at 43 families. General integer ranges
+above uint64 and IP failure shrinking are still open.

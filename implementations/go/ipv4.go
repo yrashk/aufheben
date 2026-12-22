@@ -20,9 +20,7 @@ var networks = [][2]int64{
 func (tc *testCase) ipv4(p object) netip.Addr {
 	// Octets are internal choices, not standalone generator spans.
 	integer := func(lo, hi int64) int64 {
-		v := tc.rng.integer(lo, hi)
-		tc.nodes = append(tc.nodes, intNode(lo, hi, v))
-		return v
+		return tc.rawInteger(lo, hi, false)
 	}
 	var n int64
 	if base, ok := p["base"].(int64); ok {

@@ -176,6 +176,56 @@ func TestOptionalNonBasicE2E(t *testing.T) {
 // =============================================================================
 // IPAddresses
 // =============================================================================
+
+// TestIPAddressesV4E2E verifies IPv4 addresses are v4.
+func TestIPAddressesV4E2E(t *testing.T) {
+	t.Parallel()
+
+	g := IPAddresses().IPv4()
+	Test(t, func(ht *T) {
+		v := Draw(ht, g)
+		if !v.Is4() {
+			panic(fmt.Sprintf("IPv4 address should be v4: %v", v))
+		}
+	}, WithTestCases(50))
+}
+
+// TestIPAddressesV6E2E verifies IPv6 addresses are v6.
+func TestIPAddressesV6E2E(t *testing.T) {
+	t.Parallel()
+
+	g := IPAddresses().IPv6()
+	Test(t, func(ht *T) {
+		v := Draw(ht, g)
+		if !v.Is6() {
+			panic(fmt.Sprintf("IPv6 address should be v6: %v", v))
+		}
+	}, WithTestCases(50))
+}
+
+// TestIPAddressesDefaultE2E verifies default produces both IPv4 and IPv6.
+func TestIPAddressesDefaultE2E(t *testing.T) {
+	t.Parallel()
+
+	sawV4 := false
+	sawV6 := false
+	g := IPAddresses()
+	Test(t, func(ht *T) {
+		v := Draw(ht, g)
+		if v.Is4() {
+			sawV4 = true
+		} else if v.Is6() {
+			sawV6 = true
+		}
+	})
+	if !sawV4 {
+		t.Error("IPAddresses default: no IPv4 address generated")
+	}
+	if !sawV6 {
+		t.Error("IPAddresses default: no IPv6 address generated")
+	}
+}
+
 // TestOneOfWithMapMixedTypesE2E verifies that OneOf combining a mapped and a
 // constant generator produces correct values.
 func TestOneOfWithMapMixedTypesE2E(t *testing.T) {

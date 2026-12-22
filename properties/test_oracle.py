@@ -20,6 +20,25 @@ class OracleProperties(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dynamic constraints"):
             oracle.validate_dependent(p, event)
 
+    def test_ipv6_offset_and_word_order(self):
+        def integer(x):
+            return int(x[1]) if isinstance(x, list) and x[0] == "integer" else x
+
+        # Observe the reference independently of every port's network table.
+        seen = set()
+        for event in oracle.record(dict(kind="ipv6", mixed=False), 42, 300)["trace"]:
+            first, second, third = event["choice_nodes"]
+            address = int(event["draws"][0], 16)
+            offset = integer(third["value"])
+            maximum = integer(third["constraints"]["max_value"])
+            self.assertTrue(0 <= offset <= maximum)
+            if first["value"] == 0:
+                self.assertEqual(address, (integer(second["value"]) << 64) | offset)
+            else:
+                self.assertEqual(address & maximum, offset)
+                seen.add(maximum.bit_length())
+        self.assertIn(121, seen)
+
     def test_ipv4_network_membership(self):
         def prop(tc):
             prefix = tc.draw(g.integers(0, 32))

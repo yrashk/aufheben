@@ -89,6 +89,7 @@ function generatevalue!(tc,p)
     ints() = integerdraw!(tc,p["lo"],p["hi"])
     boolean() = draw!(tc,Object("kind"=>"boolean"))
     kind == "ipv4" && return ipv4!(tc,p)
+    kind == "ipv6" && return ipv6!(tc,p)
     kind == "tree" && return tree!(tc,p)
     kind == "float" && return ["f64",string(bits(floatdraw!(tc,p)),base=16,pad=16)]
     kind in ("text","binary") && return sized!(tc,p)

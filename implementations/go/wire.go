@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"math/big"
 	"strconv"
 	"strings"
 )
@@ -32,6 +33,9 @@ func decode(v any) any {
 			if s == "-9223372036854775808" {
 				return int64(math.MinInt64)
 			}
+			if large, ok := new(big.Int).SetString(s, 10); ok && large.Sign() > 0 && !large.IsUint64() && large.String() == s {
+				return large
+			}
 			n, e := strconv.ParseUint(s, 10, 64)
 			if e != nil || n <= math.MaxInt64 || strconv.FormatUint(n, 10) != s {
 				panic("invalid integer tag")
@@ -46,6 +50,11 @@ func decode(v any) any {
 }
 func wire(v any) any {
 	switch x := v.(type) {
+	case *big.Int:
+		if x.IsInt64() {
+			return wire(x.Int64())
+		}
+		return []string{"integer", x.String()}
 	case int64:
 		if x == math.MinInt64 {
 			return []string{"integer", strconv.FormatInt(x, 10)}

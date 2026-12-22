@@ -186,6 +186,11 @@ class Case:
             return self._draw(p)
 
     def _draw(self, p):
+        if p["kind"] == "ipv6":
+            if p["mixed"] and self.integer(0, 1) == 0:
+                return self._draw(dict(kind="ipv4"))
+            from .ipv6 import address
+            return address(self).packed.hex()
         if p["kind"] == "ipv4":
             from .ipv4 import address
             return str(address(self, p))

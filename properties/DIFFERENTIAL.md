@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 42 families. Sparse and exhausted use a
+The default campaign covers 43 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -229,4 +229,20 @@ python differential.py --replay reports/ipv4-before.json
 python differential.py --replay-all reports/ipv4-before.json
 python differential.py --replay-all reports/ipv4.json
 python differential.py --family ipv4 --cases 400 --vary-budget --out fresh.json
+```
+
+## IPv6 and mixed address families
+
+The IPv6 program either requests version six directly or lets Hegel
+choose the version for each example. IPv6 results use 32 lowercase hex
+digits in network byte order to preserve IPv4-mapped IPv6 addresses.
+Unrestricted addresses consist of two unsigned 64-bit draws. The
+special-purpose branch selects one of 20 networks and draws an offset
+of up to 121 bits. The semantic test checks word order and the host
+mask independently of the ports' network tables.
+
+```sh
+python -m unittest test_oracle.OracleProperties.test_ipv6_offset_and_word_order
+python differential.py --replay-all reports/ipv6.json
+python differential.py --family ipv6 --cases 500 --vary-budget --out fresh.json
 ```

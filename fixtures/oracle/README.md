@@ -22,3 +22,8 @@ Filter accepts integers not divisible by divisor. Permutation and subsequence
 operate on the supplied values in order. Text draws Unicode code points from
 the given alphabet. The pinned generator constructors in properties/oracle.py
 define the remaining defaults.
+
+IPv4 addresses use dotted decimal. The ipv6 program with mixed=true
+draws either version. IPv6 uses 32 lowercase hex digits of network-order
+bytes. The selected address version is retained even for IPv4-mapped
+IPv6. Host offsets and their maxima use the usual lossless integer tags.

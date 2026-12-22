@@ -167,3 +167,12 @@ the 240 original and [400 fresh cases](properties/reports/ipv4.json)
 after the fix. Nine frozen runs include /31 and /32 networks. The suite
 now covers 710 runs, 24,293 calls and 196 failure replays. See
 [the minimized witness](properties/DIFFERENTIAL.md#ipv4-addresses).
+
+## IPv6 and mixed versions
+
+All six worker paths passed the [500-input campaign](properties/reports/ipv6.json)
+for family 43. Go's public IPAddresses tests now cover both versions
+and their mixture. The frozen suite totals 716 runs, 24,485 calls and
+196 failure replays. This checks offsets up to 121 bits in the supported
+IPv6 networks. General big-integer generation, explicit IPv6 network
+filters and IP shrinking remain outside this evidence.

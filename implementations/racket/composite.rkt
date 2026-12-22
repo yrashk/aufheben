@@ -1,10 +1,10 @@
 #lang racket/base
-(require racket/list "random.rkt" "engine.rkt" "atoms.rkt" "floats.rkt" "tree.rkt" "ipv4.rkt")
+(require racket/list "random.rkt" "engine.rkt" "atoms.rkt" "floats.rkt" "tree.rkt" "ipv4.rkt" "ipv6.rkt")
 (provide composed? generate-composite)
 
 (define (composed? p)
   (member (hash-ref p 'kind) '("constant" "sample" "branch" "tuple" "sequence" "float" "weighted" "binary" "text"
-                               "permutation" "subsequence" "unique" "set" "dict" "flatmap" "filter" "tree" "ipv4")))
+                               "permutation" "subsequence" "unique" "set" "dict" "flatmap" "filter" "tree" "ipv4" "ipv6")))
 
 ;; Labels express structural equality between spans. The actual numeric
 ;; labels never enter the random stream, only ordered groups of equal labels.
@@ -74,8 +74,8 @@
     (wrap (label spec)
           (lambda ()
             (case (hash-ref spec 'kind)
-              [("ipv4")
-               (draw-ipv4 spec (lambda (lo hi)
+              [("ipv4" "ipv6")
+               ((if (equal? (hash-ref spec (quote kind)) "ipv6") draw-ipv6 draw-ipv4) spec (lambda (lo hi)
                  (choose (lambda () (if r (integer-draw r params lo hi) lo))
                          (lambda (v) (int-node (hash (quote lo) lo (quote hi) hi) v)))))]
               [("tree") (draw-tree spec r choose wrap draw interrupt)]

@@ -248,6 +248,10 @@ class TestCase(Case):
         return draw_float(self, dict(width=width, lo=min_value, hi=max_value, allow_nan=allow_nan,
                                      allow_infinity=allow_infinity, snm=smallest_nonzero_magnitude))
 
+    def generate_ipv6(self):
+        from .ipv6 import address
+        return address(self).packed
+
     def generate_ipv4(self):
         from .ipv4 import address
         return address(self, {}).packed
