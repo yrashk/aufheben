@@ -2,7 +2,7 @@ namespace Hegel.FSharp
 
 open System.Collections.Generic
 
-type internal Value = Bit of bool | Number of bigint
+type internal Value = Bit of bool | Number of bigint | Bytes of byte[] | Text of string
 
 // List passes operate on values. Chunk deletion instead works on the
 // interleaved continuation flags and integer choices, including partial tapes.
@@ -13,7 +13,7 @@ module internal Lists =
         Array.init (2*xs.Length+1) (fun i ->
             if i%2=0 then Bit (i<2*xs.Length) else Number xs[i/2])
 
-    let numeric = function Bit true -> 1I | Bit false -> 0I | Number x -> x
+    let numeric = function Bit true -> 1I | Bit false -> 0I | Number x -> x | _ -> invalidOp "Non-numeric choice"
     let cut i n (xs:'a[]) = Array.append xs[..i-1] xs[i+n..]
 
     let reduce (initial:bigint[]) limit high (stream:Stream) evaluate =
@@ -114,7 +114,7 @@ module internal Lists =
                     let shorter = cut i k original
                     raw shorter
                     if i>0 && numeric original[i-1]<>0I then
-                        shorter[i-1] <- match original[i-1] with Bit _ -> Bit false | Number x -> Number (x-1I)
+                        shorter[i-1] <- match original[i-1] with Bit _ -> Bit false | Number x -> Number (x-1I) | _ -> invalidOp "Non-numeric choice"
                         raw shorter
             let current = tape best
             let mutable k = current.Length

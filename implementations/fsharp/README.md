@@ -59,8 +59,8 @@ The verifier compares Boolean, weighted Boolean, integer, affine, dependent,
 filter, flatmap and collection programs.
 It checks every choice and callback, including rejection, filter health
 checks, exhaustion, shrink attempts, final results and actual tape replay.
-It matched 679 runs, 23,402 callbacks and 198 replays. It skips 60 programs
-covering text, binary data, and floats.
+It matched 707 runs, 24,237 callbacks and 198 replays. It skips 32 programs
+covering floats.
 
 Gen supports bool, weightedBool, int, int64, bigint, constant, item, oneOf,
 map, filter, bind, tuple2, tuple3, list, array, set, mapOf and gen expressions.
@@ -125,3 +125,14 @@ the trees, tree-budgets, typescript-trees, ruby-tree and csharp-tree
 reports and [144 fresh programs](../../properties/reports/fsharp-trees.json).
 The portable comparison covers binary trees with integer leaves.
 Shrinking trees and arbitrary branching still need differential tests.
+
+## Unicode and binary data
+
+Gen.string measures length in Unicode scalars and supports alphabets,
+codepoint ranges and ASCII, Latin-1 and UTF-8 filters. Gen.char draws a
+single non-surrogate UTF-16 code unit. Gen.bytes returns a copy so caller
+mutation cannot corrupt the tape. The native checks replay a mixed byte
+and supplementary scalar failure after changing the returned array.
+The worker matched 586 saved inputs from csharp-strings, ruby-strings
+and unicode-seams plus [288 fresh ones](../../properties/reports/fsharp-strings.json).
+Character categories and regular expression generators remain open.

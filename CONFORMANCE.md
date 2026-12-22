@@ -426,3 +426,9 @@ also cover 606 historical inputs and four reduced examples.
 The F# verifier matched 679 runs, 23,402 callbacks and 198 replays.
 The [tree campaign](properties/reports/fsharp-trees.json) adds 144
 inputs to 842 prior tree checks. Tree reduction remains open.
+
+## F# text and binary data
+
+The [string campaign](properties/reports/fsharp-strings.json) added 288
+inputs to 586 saved cases. The verifier matched 707 runs, 24,237 callbacks
+and 198 replays, skipping the 32 float runs.

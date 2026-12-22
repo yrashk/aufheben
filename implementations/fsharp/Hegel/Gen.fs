@@ -40,6 +40,12 @@ module Gen =
         if not (p>=0. && p<=1.) then invalidArg "p" "Probability outside [0,1]"
         let forced = if p=0. || p=1. then Some (p=1.) else None
         Generator("boolean",fun tc -> tc.Span("bool",fun () -> tc.Boolean(p,forced,false)))
+    let string = TextGenerator(Strings.defaults)
+    let bytes = BinaryGenerator(0,None)
+    let char =
+        IntegerGenerator<int>(bigint,int,0I,65535I)
+        |> filter (fun n -> not (Char.IsSurrogate(char n)))
+        |> map char
     let bool = weightedBool 0.5
     let int = IntegerGenerator<int>(bigint,int,bigint Int32.MinValue,bigint Int32.MaxValue)
     let int64 = IntegerGenerator<int64>(bigint,int64,bigint Int64.MinValue,bigint Int64.MaxValue)

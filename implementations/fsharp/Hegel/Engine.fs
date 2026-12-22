@@ -9,7 +9,11 @@ exception DidNotReproduceException of string
 exception internal Rejected
 exception internal Interrupted
 
-type internal Constraint = Probability of float | Bounds of bigint * bigint
+type internal Constraint =
+    | Probability of float
+    | Bounds of bigint * bigint
+    | BinarySize of int * int
+    | TextSize of int * int * int[][]
 type internal Node = { Value:Value; Constraint:Constraint; Forced:bool }
 
 module internal Blob =
@@ -21,6 +25,15 @@ module internal Blob =
         for v in values do
             match v with
             | Bit b -> w.Write(1uy); w.Write(b)
+            | Bytes xs ->
+                w.Write(3uy)
+                w.Write(xs.Length)
+                w.Write(xs)
+            | Text s ->
+                let scalars = s.EnumerateRunes() |> Seq.toArray
+                w.Write(4uy)
+                w.Write(scalars.Length)
+                for cp in scalars do w.Write(cp.Value)
             | Number n ->
                 let data = n.ToByteArray()
                 w.Write(0uy)
@@ -41,6 +54,19 @@ module internal Blob =
             let values = Array.init count (fun _ ->
                 match r.ReadByte(),r.ReadByte() with
                 | 1uy,b when b<2uy -> Bit (b=1uy)
+                | (3uy | 4uy) as tag,_ ->
+                    stream.Position <- stream.Position-1L
+                    let n = r.ReadInt32()
+                    let width = if tag=3uy then 1L else 4L
+                    if n<0 || width*int64 n>stream.Length-stream.Position then invalid()
+                    if tag=3uy then Bytes (r.ReadBytes n)
+                    else
+                        let sb = System.Text.StringBuilder()
+                        for _ in 1..n do
+                            let cp = r.ReadInt32()
+                            if not (System.Text.Rune.IsValid cp) then invalid()
+                            sb.Append(Char.ConvertFromUtf32 cp) |> ignore
+                        Text (sb.ToString())
                 | 0uy,10uy ->
                     let n = r.ReadInt32()
                     if n<1 || int64 n > stream.Length-stream.Position then invalid()
@@ -119,6 +145,9 @@ type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option) =
         let x = g.Generate tc
         draws.Add(defaultArg label $"draw_{draws.Count+1}",box x)
         x
+    member internal _.Sized(constraints,valid,sample) =
+        choose constraints false valid (fun _ -> sample rng) (fun () -> sample rng)
+
     member internal _.Boolean(p,forced:bool option,collection) =
         let valid = function Bit b -> forced.IsNone || forced=Some b | _ -> false
         let repair x = Bit (defaultArg forced (x<>Bit false))

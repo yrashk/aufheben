@@ -22,6 +22,10 @@ let private node (choice:Node) =
     | Bit b,Probability p ->
         let value = if p=0. then "0.0" elif p=1. then "1.0" else JsonSerializer.Serialize p
         make "boolean" (box b) (box {|p=JsonNode.Parse value|})
+    | Bytes xs,BinarySize(lo,hi) ->
+        make "bytes" (box [|"bytes";Convert.ToBase64String xs|]) (box {|min_size=lo;max_size=hi|})
+    | Text s,TextSize(lo,hi,intervals) ->
+        make "string" (box s) (box {|min_size=lo;max_size=hi;intervals=intervals|})
     | Number n,Bounds(lo,hi) ->
         let limits = {| min_value=wire lo; max_value=wire hi; weights=(null:obj); shrink_towards=0 |}
         make "integer" (wire n) (box limits)
@@ -30,6 +34,7 @@ let private node (choice:Node) =
 let draws (pairs:(string*obj)[]) =
     pairs |> Array.map (fun (_,x) ->
         match x with
+        | :? (byte[]) as data -> box [|"bytes";Convert.ToBase64String data|]
         | :? bigint as n -> wire n
         | :? (bigint list) as xs -> box (List.map wire xs)
         | _ -> x)
@@ -44,6 +49,12 @@ let rec private compile (p:JsonNode) : Generator<obj> =
     let ints () = IntegerGenerator<bigint>(id,id,num "lo",num "hi")
     let integer (g:Generator<bigint>) = Generator(g.Label,fun tc -> wire (g.Generate tc))
     match kind with
+    | "binary" -> boxed (Gen.bytes.MinSize(low).MaxSize(high))
+    | "text" ->
+        let g = Gen.string.MinSize(low).MaxSize(high)
+        if isNull p["alphabet"] then boxed g
+        elif p["alphabet"].GetValue<string>()="" && low=0 then boxed (Gen.constant "")
+        else boxed (g.Alphabet(p["alphabet"].GetValue<string>()))
     | "tree" ->
         let extend (child:Generator<obj>) =
             Generator("tuple:recursive,recursive",fun tc -> box [|child.Generate tc;child.Generate tc|])
@@ -190,7 +201,7 @@ let verify path =
             match row["program"].["kind"].GetValue<string>() with
             | "boolean" | "weighted" | "integer" | "affine" | "dependent" | "filter" | "flatmap"
             | "list" | "sequence" | "unique" | "set" | "dict" | "subsequence" | "permutation"
-            | "branch" | "tuple" | "constant" | "sample" | "ipv4" | "ipv6" | "uuid" | "tree" ->
+            | "branch" | "tuple" | "constant" | "sample" | "ipv4" | "ipv6" | "uuid" | "tree" | "text" | "binary" ->
                 let actual = run row budget None
                 count <- count+1
                 calls <- calls+actual["trace"].AsArray().Count
@@ -241,6 +252,13 @@ let tests () =
     with :? ArgumentException -> ()
     try trees.MaxLeaves(0) |> ignore; failwith "Invalid leaf budget accepted"
     with :? ArgumentException -> ()
+    holds (Gen.bytes.MinSize(1).MaxSize(4)) (fun xs -> xs.Length>=1 && xs.Length<=4)
+    holds (Gen.string.MinSize(2).MaxSize(3)) (fun s ->
+        let n = s.EnumerateRunes() |> Seq.length
+        n=2 || n=3)
+    holds (Gen.string.Alphabet("🙂🙂").MinSize(1).MaxSize(1)) ((=) "🙂")
+    holds (Gen.string.Codec("ascii")) (Seq.forall (fun c -> int c<128))
+    holds Gen.char (Char.IsSurrogate >> not)
     holds (Gen.ipAddress.V4()) (fun x -> Net.IPAddress.Parse(x).GetAddressBytes().Length=4)
     holds (Gen.ipAddress.V6()) (fun x -> Net.IPAddress.Parse(x).GetAddressBytes().Length=16)
     require (Addresses.formatV6 (Net.IPAddress.Parse("::ffff:192.0.2.1").GetAddressBytes())="::ffff:c000:201")
@@ -269,6 +287,18 @@ let tests () =
     invalid failure.ReproduceBlob (fun tc -> tc.Draw Gen.bool |> ignore)
     invalid failure.ReproduceBlob (fun _ -> raise Counterexample)
     invalid failure.ReproduceBlob (fun tc -> tc.Draw Gen.int |> ignore)
+    let originals = ResizeArray<byte>()
+    let mixed (tc:TestCase) =
+        let data = tc.Draw(Gen.bytes.MinSize(1).MaxSize(1))
+        originals.Add(data[0])
+        data[0] <- data[0] ^^^ 255uy
+        require (tc.Draw(Gen.string.Alphabet("🙂").MinSize(1).MaxSize(1))="🙂")
+        raise Counterexample
+    let mixedFailure = Hegel.run(settings,mixed).Failures |> Array.exactlyOne
+    try replay mixedFailure.ReproduceBlob mixed; failwith "Missed mixed failure"
+    with Counterexample -> ()
+    require (originals.ToArray()=[|0uy;0uy;0uy|])
+    invalid mixedFailure.ReproduceBlob (fun tc -> tc.Draw Gen.string |> ignore)
     let values = (Gen.list (Gen.int.Min(0).Max(9))).MaxSize(3)
     let sum (tc:TestCase) =
         if List.sum (tc.Draw(values,"xs")) >= 9 then raise Counterexample
