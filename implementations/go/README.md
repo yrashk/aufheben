@@ -207,3 +207,11 @@ Pair reduction supports identical bounds or two ranges beginning at zero.
 The search permits distances up to 2⁶⁰ from the closest legal value to
 zero. This leaves room for sums and coordinated moves. Larger search
 distances, arbitrary pairs of bounds and longer leaves remain open.
+
+### Repeated choices in required lists
+
+The [larger minimum campaign](../../properties/README.md#required-list-elements-and-repeated-choices)
+checks 88 generated programs and two reductions with three to five
+required integers. All 90 traces, independent failure replays and
+changed thresholds matched. The smallest examples include three
+identical interruptions before the engine finishes shrinking.

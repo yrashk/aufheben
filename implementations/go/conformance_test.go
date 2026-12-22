@@ -137,3 +137,23 @@ func TestFixedPairTape(t *testing.T) {
 		}
 	}
 }
+
+func TestRequiredMarkerDeletions(t *testing.T) {
+	for _, threshold := range []int64{1, 2} {
+		p := object{"kind": "list", "lo": int64(0), "hi": int64(2), "minimum": int64(3), "maximum": int64(4), "fail_at": threshold}
+		out := program(p, 1451875, 1)
+		trace := out["trace"].([]object)
+		for _, e := range trace[36:39] {
+			if e["verdict"] != "interrupted" || e["accepted"] != false {
+				t.Fatal(e)
+			}
+			var vs []any
+			for _, n := range e["choice_nodes"].([]node) {
+				vs = append(vs, n.Value)
+			}
+			if !reflect.DeepEqual(vs, []any{true, int64(0), true, int64(2), true}) {
+				t.Fatalf("%#v", vs)
+			}
+		}
+	}
+}

@@ -473,6 +473,47 @@ func (s *reducer) raw(ts []any) {
 	}
 	s.trace = append(s.trace, object{"phase": "shrink", "draws": []any{}, "verdict": "interrupted", "choice_nodes": partial, "accepted": false})
 }
+
+// Repeated windows propose deleting the choices between their starts.
+// Group by value, then check that forced markers agree at both positions.
+func (s *reducer) repeatCuts(ts []any) {
+	type cut struct{ start, end int }
+	seen := make(map[cut]bool)
+	var cuts []cut
+	forced := func(i int) bool { return i%2 == 0 && (i < 2*s.minimum || i == 2*s.limit) }
+	for width := 4; width > 0; width-- {
+		last := make(map[[4]any]int)
+		for i := 0; i+width <= len(ts); i++ {
+			var key [4]any
+			copy(key[:], ts[i:i+width])
+			j, ok := last[key]
+			last[key] = i
+			c := cut{j, i}
+			if !ok || i-j < 2 || seen[c] {
+				continue
+			}
+			same := true
+			for k := range width {
+				if forced(i+k) != forced(j+k) {
+					same = false
+					break
+				}
+			}
+			if same {
+				seen[c] = true
+				cuts = append(cuts, c)
+			}
+		}
+	}
+	slices.SortFunc(cuts, func(a, b cut) int { return cmp.Or(cmp.Compare(b.start, a.start), cmp.Compare(b.end, a.end)) })
+	for _, c := range cuts {
+		live := s.tape(s.best)
+		if c.end <= len(live) {
+			s.raw(slices.Concat(live[:c.start], live[c.end:]))
+		}
+	}
+}
+
 func (s *reducer) chunks() {
 	ts := s.tape(s.best)
 	for k := 5; k > 0; k-- {
@@ -480,7 +521,7 @@ func (s *reducer) chunks() {
 			s.raw(slices.Concat(ts[:i], ts[i+k:]))
 		}
 	}
-	for k := len(ts) - 1; k > 0; k-- {
+	for k := min(8, len(ts)-1); k > 0; k-- {
 		for i := len(ts) - k - 1; i >= 0; i-- {
 			shorter := slices.Concat(ts[:i], ts[i+k:])
 			s.raw(shorter)
@@ -494,9 +535,7 @@ func (s *reducer) chunks() {
 			}
 		}
 	}
-	if s.minimum == 2 && len(s.best) == 2 {
-		s.raw(ts[2:])
-	}
+	s.repeatCuts(ts)
 	ts = s.tape(s.best)
 	for k := len(ts); k > 0; k /= 2 {
 		for i := 0; i+k <= len(ts); {
@@ -744,10 +783,16 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 		if s.minimum > 0 && !s.fixedPair {
 			s.attempt(make([]int64, s.minimum), reduce)
 		}
-		for i := range s.best {
-			s.replace(i, 0, reduce)
-			if s.best[i] < 0 {
-				s.replace(i, -s.best[i], reduce)
+		for {
+			before := s.best
+			for i := range s.best {
+				s.replace(i, 0, reduce)
+				if s.best[i] < 0 {
+					s.replace(i, -s.best[i], reduce)
+				}
+			}
+			if s.fixedPair || slices.Equal(before, s.best) {
+				break
 			}
 		}
 		if s.lists && len(s.best) > 1 {
