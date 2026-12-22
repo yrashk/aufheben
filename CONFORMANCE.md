@@ -2517,3 +2517,20 @@ covered both paths and Racket with 3,540 generated inputs, ten reductions,
 [BigInt size regression](properties/reports/clojure-flatmap-before.json).
 Variable-length sum failures support independent replay. General collection
 shrinking beyond fixed integer pairs remains open.
+
+## Fixed pairs and Zig replay (F154)
+
+The 30-path matrix now has 19,276 matching programs, 10,784 unavailable
+or errored runs and zero differences among completed comparisons.
+Zig 0.14.1 gained three complete families (18 cases), reaching 58/167
+families and 355/1,002 matches. Its [pair and tape checks](implementations/zig/README.md#replay-and-pair-checks)
+include 384 new varied-budget programs, 906 strict replay controls and
+128 fresh integer tapes. General variable-length shrinking remains open.
+
+With hegeltest 0.6.1 and libhegel 0.53.8, the [reduced Zig failure](properties/reports/zig-pair-limit-before.json)
+showed that all 24 pair-capable paths could exceed 500 accepted improvements.
+After the fixes at f85c4a9 and 2745384, all 24 matched the six scored
+wide-pair programs and the [nine supplemental cases](properties/README.md#fixed-pair-improvement-limit),
+including 216 independent replays and 216 changed predicates across paths.
+Neither Swift path, Haskell, Lean, SBCL nor Odin has complete wide-pair
+coverage. The supplemental cases do not increase the ranking denominator.

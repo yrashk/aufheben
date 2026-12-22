@@ -2378,3 +2378,42 @@ All 21 paths matched 112 generated programs and four reductions. Each
 path also replayed 113 failure tapes and stopped reporting the original
 failure for 113 changed predicates. Some paths share an engine. This
 check counts worker paths and covers just these two property families.
+
+## Fixed pair improvement limit
+
+The first Zig pair campaign exposed a missing stopping condition in
+`fixed-pair-wide` (F154). The supplemental probes keep the reduced seed
+and budget while moving the upper bound from 2^54 through 2^61. They also
+retain the original failure. Count accepted improvements separately from
+callbacks. At 500 improvements the very next callback must be the final
+one with unchanged choices, values and verdict.
+
+Run from this directory in Bash with the pinned oracle. Build the workers
+as in their implementation guides, using `/tmp/auf-native-rust` as the Cargo
+target directory for both Rust builds. The two groups can run separately.
+
+```bash
+python pair_limit.py >/tmp/pair-limit.json && cmp /tmp/pair-limit.json reports/pair-limit.json
+(cd ../implementations/go && go build -o /tmp/go174 ./cmd/worker)
+python recheck.py reports/pair-limit.json --replay --check-fixed \
+  --worker "racket ../implementations/racket/worker.rkt" \
+  --worker "python -S ../implementations/python/worker.py" \
+  --worker "python -S ../implementations/python/frontend_worker.py" \
+  --worker /tmp/go174 \
+  --worker ../implementations/zig/zig-out/bin/worker \
+  --worker "ruby --disable-gems ../implementations/ruby/worker.rb" \
+  --worker "ruby --disable-gems ../implementations/ruby/meganemura-adapted/worker.rb" \
+  --worker "../implementations/nim/build/worker" \
+  --worker "julia --project=../implementations/julia ../implementations/julia/worker.jl"
+b=../implementations;oc=$b/ocaml/_build/default;rust=/tmp/auf-native-rust/debug
+workers=(--worker "$b/erlang/worker.sh" --worker "$b/elixir/worker.sh" --worker "$b/elixir/adapted/worker.sh" --worker "$oc/check.exe" --worker "$oc/adapted/check.exe"
+ --worker "$rust/check" --worker "$rust/check-adapted" --worker "$b/cpp/build/check" --worker "$b/cpp/build/adapted-worker"
+ --worker "$b/clojure/worker.sh" --worker "$b/clojure/adapted/worker.sh"
+ --worker "$b/java/worker.sh" --worker "node $b/typescript/dist/worker.js" --worker "dotnet $b/csharp/Check/bin/Release/net8.0/Check.dll" --worker "dotnet $b/fsharp/Check/bin/Release/net8.0/Check.dll")
+python recheck.py reports/pair-limit.json --replay --check-fixed "${workers[@]}"
+```
+
+Each of the 24 workers matched nine traces, nine independent failure
+replays and nine changed predicates. Five probes reach the cap. These
+supplement the six scored examples. They do not test elapsed-time limits
+or the separate guard for stalled searches.

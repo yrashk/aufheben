@@ -1,4 +1,4 @@
-# Native Zig scalar engine
+# Native Zig engine
 
 Build with Zig 0.14.1. From this directory run
 
@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, eleven native tests passed. The verifier matched 537 runs, 17,830 callbacks and 134 independent replays, skipping 202 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, fifteen native tests passed. The verifier matched 537 runs, 17,830 callbacks and 134 independent replays, skipping 202 unsupported runs.
 
 ## Native properties
 
@@ -88,11 +88,43 @@ lengths. Fixed lengths have no continuation choices. Mutation tracks the
 element count so a short list and a longer zero-padded list stay distinct.
 
 The [generation checks](../../properties/README.md#zig-bounded-lists)
-exercise integers, booleans and sampled values. The worker skips failure
-thresholds on lists. Scalar failure replay is still available.
+exercise integers, booleans and sampled values. The worker can also shrink
+fixed pairs of nonnegative integers with a lower bound of zero and a sum
+threshold. The reducer tries individual simplifications and redistributes
+values across the pair. It stops after 500 accepted improvements.
+
+## Replay and pair checks
+
+`replayBlob` requires a failing verdict. Use `replayEvent` to inspect a
+passing callback after changing the predicate. Replay checks the types
+and bounds of consumed choices and re-encodes only that prefix. A tape
+holds up to 129 integer or Boolean records, enough for 64 elements and
+65 continuation choices. The reader accepts raw and zlib bodies. The
+writer tries fixed-code compression for bodies up to 48 bytes and emits
+longer bodies raw. Longer outputs can differ from Rust's compression.
+
+Run these checks from `properties/` using the pinned oracle environment.
+
+```bash
+w=../implementations/zig/zig-out/bin/worker
+python differential.py --family fixed-pair-sum --family fixed-pair-bytes --family fixed-pair-wide --cases 128 --vary-budget --seed 1451743 --out /tmp/z174after.json --worker "$w"
+python recheck.py reports/zig-pair-limit-before.json reports/{fixed-pair-before,fixed-pair-bytes,fixed-pair-fresh,fixed-pair-wide,fixed-pair,ocaml-pairs-small,ocaml-pairs}.json --worker "$w" --replay --check-fixed
+python pair_replay.py reports/fixed-pair-wide.json --worker "$w"
+python -S mixed_campaign.py --offline reports/prefix-integers.json --worker "$w"
+python mixed_campaign.py --integer-tapes --cases 128 --seed 1451741 --worker "$w"
+python recheck.py reports/{erlang-sum-before,elixir-list-before,elixir-deletion-before,sum-continuation-before,sum-required-triples-before,sum-pairs-before,sum-triplets-fresh,java-sums-fixed,java-sum-bytes,fixed-pair-wide}.json --replay-only --check-fixed --worker "$w"
+```
+
+All 384 fresh pair programs matched. The saved campaigns matched 1,600
+generated programs and four reductions, with 1,008 failure replays and
+1,008 changed predicates. Fourteen wide failures yielded 42 prefix checks
+and 42 negative controls. The mixed campaigns covered 64 saved and 128
+fresh tapes. The final command checked 906 replays and 906 changed
+predicates including passing callbacks and consumed bytes. It skipped
+414 nonfailures. See the [limit regression](../../properties/README.md#fixed-pair-improvement-limit).
 
 ## Limits
 
-Supported programs cover ordinary and weighted booleans, signed i128 integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i128, nested tuples, list shrinking and replay, unique collections, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
+Supported programs cover ordinary and weighted booleans, signed i128 integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i128, nested tuples, variable-length list shrinking, unique collections, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
 
 See the [implementation notes](NATIVE.md) for source provenance.

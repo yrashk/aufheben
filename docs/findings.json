@@ -1071,6 +1071,13 @@
       "title": "Clojure rejected a valid vector length drawn as a BigInt",
       "case": "Draw an integer from 0 to 1, then draw that many Booleans. Use budget 1.",
       "body": "**Fixed in both Clojure frontends.** The wide integer generator can return a Clojure `BigInt` even when its value is zero. The vector constructor used `nat-int?`, which excludes that representation. Both examples stopped after the length choice.\n\n| Seed | Rust draw | First Clojure result |\n| --- | --- | --- |\n| 15362738631831492740 | `[0, []]` | No completed draw |\n| 15362738631831492736 | `[1, [false]]` | Missing Boolean choice |\n\nThe constructor now checks that the length is an integer in the supported range. It preserves the original value without rounding. The [campaign](properties/reports/clojure-flatmap-before.json) reduced 12 mismatches to these two cases. The [native tests](implementations/clojure/test/aufheben/properties.clj) also exercise a literal `1N` length."
+    },
+    {
+      "id": "F154",
+      "category": "Shrinking",
+      "title": "Fixed-pair reducers continued after 500 improvements",
+      "case": "Draw two integers from 0 through 2⁶⁰. Fail when their sum reaches 2⁶⁰ + 1. Use seed 17511437125488159440 and budget 31.",
+      "body": "**Fixed in all 24 paths that support this property.** The [first campaign](properties/reports/zig-pair-limit-before.json) found a Zig trace that kept shrinking after Rust had stopped. The same reduced case exposed the missing limit in 23 other paths.\n\nAt callback 1,124 the two engines made different decisions.\n\n| Engine | Action | Pair |\n| --- | --- | --- |\n| Rust reference | Report the final failure | `[33554432, 1152921504573292545]` |\n| Earlier Zig | Try improvement 501 | `[16777216, 1152921504590069761]` |\n\nBoth pairs fail. The Rust core in `libhegel 0.53.8` stops at 500 **accepted improvements**. The 592 unsuccessful shrink attempts cost no improvements. Counting callbacks would stop too early.\n\nThe [boundary probes](properties/reports/pair-limit.json) show why this matters. With the same seed and a threshold one above the maximum, 2⁵⁷ takes 486 improvements and 1,165 callbacks. At 2⁵⁸ the cap ends the search after just 1,104 callbacks. The [regression check](properties/pair_limit.py) verifies that the next callback after improvement 500 reports the same failure and choices."
     }
   ]
 }
