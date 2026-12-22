@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "properties"))
 from prepare import CORES, DEFAULT, PINS, verify, version
 from conformance import difference, request
 
+PEERS = {"erlang": "odin", "nassersala": "lean"}
 BASIC = {"integer", "affine", "boolean", "weighted", "dependent", "list"}
 
 
@@ -49,7 +50,7 @@ def expected(run, full, replay):
 def command(name, cache):
     if name == "python":
         return [sys.executable, "-I", "-B", HERE / "workers/python.py"]
-    if name in ("rust", "odin", "lean"):
+    if name in ("rust", "odin", "lean", "semantical", "nassersala"):
         return [cache / f"{name}-baseline"]
     source = cache / f"{name}-{PINS[name]}"
     if name == "clojure":
@@ -81,7 +82,7 @@ def command(name, cache):
 
 
 def final_replay(name, mode, target, actual):
-    permitted = (name in ("go", "hiasinho") and mode == "run") or (name == "elixir" and mode == "replay")
+    permitted = (name in ("go", "hiasinho") and mode == "run") or (name in ("elixir", "semantical") and mode == "replay")
     if not permitted or target["status"] != "fail":
         return False
     trace = target["trace"]
@@ -94,13 +95,13 @@ def run_all(name, worker, peer=None):
     identity = json.loads(worker.stdout.readline())
     if identity.get("core", version(name)) != version(name):
         raise ValueError(identity)
-    if name not in ("python", "rust", "erlang", "elixir", "clojure", "odin", "lean"):
+    if name not in ("python", "rust", "erlang", "elixir", "clojure", "odin", "lean", "semantical", "nassersala"):
         identity.update(core_binary_sha256=CORES[version(name)][2], core=version(name))
     if peer:
         peer_id = json.loads(peer.stdout.readline())
-        if name != "erlang" or peer_id["core"] != identity["core"]:
-            raise ValueError("expected Erlang and Odin on the same core")
-        identity["compared_to"] = dict(project="odin", revision=PINS["odin"], identity=peer_id)
+        if peer_id["core"] != identity["core"]:
+            raise ValueError("expected the same core")
+        identity["compared_to"] = dict(project=PEERS[name], revision=PINS[PEERS[name]], identity=peer_id)
     counts, skipped, issues, examples = Counter(), Counter(), Counter(), {}
     known = Counter()
     digest = hashlib.sha256()
@@ -124,10 +125,10 @@ def run_all(name, worker, peer=None):
             if name == "elixir" and p["kind"] == "weighted":
                 skipped["weighted"] += 1
                 continue
-            if name == "erlang" and p.get("suppress_filter"):
+            if name in ("erlang", "nassersala") and p.get("suppress_filter"):
                 skipped["suppression"] += 1
                 continue
-            if outside and (name in ("hiasinho", "erlang", "clojure", "odin") or (name in ("cpp", "go", "rust") and not unsigned)):
+            if outside and (name in ("hiasinho", "erlang", "clojure", "odin", "semantical", "nassersala") or (name in ("cpp", "go", "rust") and not unsigned)):
                 skipped["outside_i64"] += 1
                 continue
             case = dict(program=p, seed=decode(run["seed"]),
@@ -170,10 +171,10 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--control", action="store_true", help="Clojure vs its own Java backend")
-    parser.add_argument("--peer", action="store_true", help="compare Erlang directly with Odin")
+    parser.add_argument("--peer", action="store_true", help="compare Erlang with Odin or nassersala with Lean")
     args = parser.parse_args()
-    if args.peer and args.name != "erlang":
-        parser.error("--peer requires erlang")
+    if args.peer and args.name not in PEERS:
+        parser.error("--peer requires erlang or nassersala")
     cache = args.cache.resolve()
     if args.control and args.name != "clojure":
         parser.error("--control requires clojure")
@@ -185,13 +186,13 @@ def main():
             return stack.enter_context(subprocess.Popen(
                 argv, stdin=-1, stdout=-1, text=True, cwd=cache if args.name != "python" else HERE))
         worker = start(cmd)
-        peer = start(command("odin", cache)) if args.peer else None
+        peer = start(command(PEERS[args.name], cache)) if args.peer else None
         report = run_all(args.name, worker, peer)
         for process in [worker, peer] if peer else [worker]:
             process.stdin.close()
             if process.wait(timeout=30):
                 raise RuntimeError("worker failed")
-    suffix = "-vs-odin" if args.peer else ""
+    suffix = "-vs-" + PEERS[args.name] if args.peer else ""
     output = args.out or HERE / "reports" / (args.name + suffix + ".json")
     output.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
     print(args.name, report["counts"], report["frontend_differences"], report["differences"])

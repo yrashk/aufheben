@@ -14,6 +14,8 @@ HERE = Path(__file__).resolve().parent
 DEFAULT = Path.home() / ".cache/aufheben/baselines"
 PIN = "d5c3c7388768de8c039a46bc09edb44344ec438f"
 PINS = dict(python="hegeltest==0.6.1", cpp=PIN, csharp=PIN, fsharp=PIN, go=PIN, java=PIN, rust=PIN, typescript=PIN,
+            nassersala="4aa279f81b67a4905a75ab9f6ebad1b86577b302",
+            semantical="5ae3a97bbaa1829662be08beed6f4b5761a20b3f",
             lean="541e32b510be1ac99050ac752e857ca4d4d4c59b",
             odin="19fa871022c614961d6f68794f0a13675f6a5086",
             clojure="6da98b8c715140eab3d84114f5d5fed25f62abc5",
@@ -22,6 +24,8 @@ PINS = dict(python="hegeltest==0.6.1", cpp=PIN, csharp=PIN, fsharp=PIN, go=PIN, 
             meganemura="cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c",
             hiasinho="35927a2f4bde5af2de485ad9b4495ba6da108e6d")
 ARCHIVES = {
+    PINS["nassersala"]: ("nassersala/hegel-swift", "1a4c9208e3e528640ef6d3d0dc8e2fbf007cd58ff7f0b47e1fa6499a310c984f"),
+    PINS["semantical"]: ("Semantical/hegel-swift", "6026117b427eeea6c0fa36219b266187eab270813f7893cfd3c0fcde3bbd0ec3"),
     PINS["lean"]: ("alok/hegel-lean", "37e8d6241b47447732bd65e235f39b365d288788b5610e5ab9303e88bd4c59d8"),
     PINS["odin"]: ("deepankarsharma/hegel-odin", "243619ff28d63d0cb3963105f2c3c518c893d9c40b448c19a692b61002f07c91"),
     PINS["clojure"]: ("aphyr/hegel-clj", "4b6205c488712e7a5d44d7d9a6ef4bcd8b524277fcffa1c112224d8efc1cced6"),
@@ -40,7 +44,7 @@ CORES = {
 
 
 def version(name):
-    return {"lean": "0.43.1", "odin": "0.43.7", "clojure": "0.51.0", "hiasinho": "0.44.0", "erlang": "0.43.7", "elixir": "0.44.1"}.get(name, "0.53.8")
+    return {"nassersala": "0.43.1", "semantical": "0.53.3", "lean": "0.43.1", "odin": "0.43.7", "clojure": "0.51.0", "hiasinho": "0.44.0", "erlang": "0.43.7", "elixir": "0.44.1"}.get(name, "0.53.8")
 
 
 def verify(path, digest):
@@ -97,7 +101,7 @@ def build_java(source, work, cache):
 
 
 def prepare(name, cache):
-    if name not in ("rust", "erlang", "elixir", "clojure", "odin", "lean"):
+    if name not in ("rust", "erlang", "elixir", "clojure", "odin", "lean", "semantical", "nassersala"):
         filename, release, sha = CORES[version(name)]
         fetch(cache / filename, f"https://github.com/hegeldev/{release}/libhegel-linux-amd64.so", sha)
     pin = PINS[name]
@@ -127,6 +131,44 @@ serde_json = "1"
             subprocess.run(["cargo", "build", "--locked", "--target-dir", target],
                            cwd=adapter, check=True)
             shutil.copy(target / "debug/aufheben-baseline", cache / "rust-baseline")
+            return
+        if name == "nassersala":
+            lib = cache / "libhegel-0.43.1.a"
+            fetch(lib, "https://github.com/hegeldev/hegel-rust/releases/download/libhegel-v0.43.1/"
+                  "libhegel-linux-amd64.a", "636277ef6c0a1520abeffc303f58fdf1683f0dba048afd76494a346bb366e2d8")
+            header = source / "Vendor/CHegel.xcframework/macos-arm64/CHegel.framework/Headers/hegel.h"
+            verify(header, "39fe7b089ecb0aea5638bb28b50adfb59de4ecd86cc46fb9d71ced3428709add")
+            shutil.copy(header, base)
+            (base / "module.modulemap").write_text('module CHegel { header "hegel.h" export * }')
+            (base / "Darwin.swift").write_text("@_exported import Glibc\n")
+            subprocess.run(["swiftc", "-emit-module", "-module-name", "Darwin", "Darwin.swift"],
+                           cwd=base, check=True)
+            opts = ["swiftc", "-parse-as-library", "-I", "."]
+            subprocess.run([*opts, "-package-name", "hegel_swift", "-swift-version", "6",
+                            "-module-name", "Hegel", "-emit-module", "-emit-library", "-static",
+                            *sorted((source / "Sources/Hegel").glob("*.swift"))], cwd=base, check=True)
+            subprocess.run([*opts, HERE / "workers/Protocol.swift", HERE / "workers/Nassersala.swift",
+                            "libHegel.a", lib, "-o", cache / "nassersala-baseline"], cwd=base, check=True)
+            return
+        if name == "semantical":
+            bundle = cache / "ch.zip"
+            fetch(bundle, "https://github.com/valwalt/hegel-swift/releases/download/artifacts-0.53.3/"
+                  "CHegel-0.53.3.artifactbundle.zip",
+                  "43f0a54c971fff90bfa4132e2c3300825b7aeae6fccf570eb4e9206a01ae943a")
+            with zipfile.ZipFile(bundle) as z:
+                z.extractall(base)
+            root = base / "CHegel.artifactbundle"
+            opts = ["swiftc", "-parse-as-library", "-I", root / "include"]
+            features = ("ExistentialAny", "InternalImportsByDefault", "MemberImportVisibility",
+                        "InferIsolatedConformances", "NonisolatedNonsendingByDefault", "ImmutableWeakCaptures")
+            flags = [arg for feature in features for arg in ("-enable-upcoming-feature", feature)]
+            subprocess.run([*opts, "-package-name", "hegel_swift", "-swift-version", "6",
+                            "-module-name", "Hegel", "-emit-module", "-emit-library", "-static",
+                            *flags, *sorted((source / "Sources/Hegel").glob("*.swift"))],
+                           cwd=base, check=True)
+            subprocess.run([*opts, "-I", ".", HERE / "workers/Protocol.swift", HERE / "workers/Semantical.swift", "libHegel.a",
+                            root / "x86_64-unknown-linux-gnu/libhegel_c.a", "-o",
+                            cache / "semantical-baseline"], cwd=base, check=True)
             return
         if name == "lean":
             source.rename(base / "upstream")

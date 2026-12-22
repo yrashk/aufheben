@@ -1,0 +1,90 @@
+{
+  "comparison": "callback draws, verdicts, run status",
+  "corpus_sha256": "f60a61f5c6eab5afe05eeda4f3ea0076abde6d32990a94ce96db68e0b082924a",
+  "counts": {
+    "replay_matches": 198,
+    "replays": 198,
+    "run_matches": 516,
+    "runs": 580
+  },
+  "differences": {
+    "run/list/.trace[].draws.length": 9,
+    "run/list/.trace[].draws[].length": 55
+  },
+  "frontend_differences": {},
+  "identity": {
+    "compared_to": {
+      "identity": {
+        "compiler": "4.37.1",
+        "core": "0.43.1"
+      },
+      "project": "lean",
+      "revision": "541e32b510be1ac99050ac752e857ca4d4d4c59b"
+    },
+    "core": "0.43.1",
+    "platform": "Linux source build"
+  },
+  "project": "nassersala",
+  "revision": "4aa279f81b67a4905a75ab9f6ebad1b86577b302",
+  "skipped": {
+    "binary": 9,
+    "branch": 5,
+    "dict": 3,
+    "filter": 5,
+    "flatmap": 3,
+    "float": 32,
+    "ipv4": 9,
+    "ipv6": 6,
+    "outside_i64": 5,
+    "permutation": 3,
+    "sequence": 14,
+    "set": 3,
+    "subsequence": 3,
+    "suppression": 1,
+    "text": 19,
+    "tree": 6,
+    "tuple": 9,
+    "unique": 3,
+    "uuid": 21
+  },
+  "witnesses": {
+    "run/list/.trace[].draws.length": {
+      "actual": 0,
+      "expected": 1,
+      "field": ".trace[5].draws.length",
+      "file": "fixtures/extra.json",
+      "index": 419,
+      "request": {
+        "budget": 32,
+        "program": {
+          "fail_at": 7,
+          "hi": 9,
+          "kind": "list",
+          "lo": 0,
+          "maximum": 6,
+          "minimum": 0
+        },
+        "seed": 5
+      }
+    },
+    "run/list/.trace[].draws[].length": {
+      "actual": 5,
+      "expected": 0,
+      "field": ".trace[10].draws[0].length",
+      "file": "fixtures/extra.json",
+      "index": 416,
+      "request": {
+        "budget": 32,
+        "program": {
+          "fail_at": 7,
+          "hi": 9,
+          "kind": "list",
+          "lo": 0,
+          "maximum": 6,
+          "minimum": 0
+        },
+        "seed": 2
+      }
+    }
+  }
+}

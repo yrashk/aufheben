@@ -20,6 +20,8 @@ projects](../implementations/PORTS.md).
 | Elixir | 0.44.1 | 252 / 568 | 0 / 198 | [callbacks](reports/elixir.json) |
 | Erlang | 0.43.7 | 263 / 580 | 198 / 198 | [callbacks](reports/erlang.json) |
 | Odin | 0.43.7 | 265 / 581 | 198 / 198 | [callbacks](reports/odin.json) |
+| Swift, Semantical | 0.53.3 | 383 / 581 | 0 / 198 | [callbacks](reports/semantical.json) |
+| Swift, nassersala | 0.43.1 | 73 / 580 | 198 / 198 | [Linux source build](reports/nassersala.json) |
 | Lean | 0.43.1 | 74 / 586 | 198 / 198 | [callbacks](reports/lean.json) |
 | hiasinho Ruby 0.1.0 | 0.44.0 | 188 / 495 | 190 / 190 | [cross-version callbacks](reports/hiasinho.json) |
 
@@ -84,6 +86,27 @@ in this report come from Odin. They agree on 456 of 580 seeded runs and all
 198 replays. Every one of the 124 differences involves lists. This isolates
 a difference between the frontends that the core version alone cannot explain.
 
+### Swift build scope
+
+Both adapters use signed bounds. Semantical runs inside Swift Testing with
+the public trait and the pinned CHegel artifact. We compile the original
+library without its optional macro plugin. Like Elixir it confirms each blob
+with another identical failing callback. All 198 seeded failures differ
+earlier in the trace.
+
+Nassersala bundles an Apple-only XCFramework. We compile its complete
+unchanged Hegel sources for Linux with Swift 6.4.2, the matching upstream
+Linux Rust 0.43.1 archive and the package's byte-identical C header. An
+external module re-exports Glibc for the two Darwin imports. The Apple
+binary, Apple platforms and HegelTesting extension remain untested. The public
+replay API returns a value, so the adapter evaluates the predicate on it.
+The adapter skips the unavailable suppression option. Instrumenting the outer
+generator captures interruptions before the property body.
+
+Run `python run.py nassersala --peer` for [a comparison with Lean](reports/nassersala-vs-lean.json)
+on 0.43.1. They agree on 516 of 580 seeded traces and all 198 replays.
+All 64 disagreements are list programs.
+
 ## Reproduce on Linux x86-64
 
 Run inside this directory. Python 3.12 in a fresh virtual environment works.
@@ -93,6 +116,7 @@ use OTP 28 and Cargo. Elixir uses 1.19.7 with Mix and Hex installed.
 The BEAM workers increase scheduler stack sizes for native calls.
 Odin uses dev-2026-08, GCC and Cargo.
 Lean needs Lake and Lean 4.37.1. Lake verifies the upstream engine lock.
+Both Swift workers use Swift 6.4.2.
 Select any subset of the names for preparation. The default cache is
 `~/.cache/aufheben/baselines`. Use the same `--cache PATH` for both commands
 if overriding it. Preparation verifies SHA-256 pins, extracts into scratch
@@ -103,8 +127,8 @@ python -m pip install hegeltest==0.6.1
 python -m unittest test_baseline
 python run.py python
 gem install ffi -v 1.17.4
-CGO_ENABLED=0 python prepare.py rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir odin lean
-for name in rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir odin lean; do
+CGO_ENABLED=0 python prepare.py rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir odin lean nassersala semantical
+for name in rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir odin lean nassersala semantical; do
   python run.py "$name"
 done
 ```
