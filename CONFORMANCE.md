@@ -2441,3 +2441,11 @@ include 263 replays and changed predicates per worker. Erlang passed 18
 tests, standalone Elixir 11 and adapted Elixir 23. Variable-length
 reductions remain open. The matrix now has 18,597 matching inputs,
 11,463 unsupported or errored inputs and zero completed differences.
+
+## Zig bounded lists
+
+[Zig 0.14.1](implementations/zig/README.md) now completes 55 families
+with 337 matching inputs. The seven new families cover bounded lists,
+fixed vectors, Boolean flags and sampled sequences. Eleven native tests
+passed. The frozen verifier matched 537 runs, 17,830 callbacks and
+134 replays, with 202 skips. See [fresh and historical checks](properties/README.md#zig-bounded-lists).

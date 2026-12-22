@@ -2269,3 +2269,26 @@ both coordinates to stay positive. For a shared upper bound H and threshold
 T, the smallest pair starts with max(0, T − H). Its second element supplies
 the remainder. The full trace also checks interrupted deletion attempts,
 probe order and whether each candidate was accepted.
+
+## Zig bounded lists
+
+Build the [Zig worker](../implementations/zig/README.md) with Zig 0.14.1.
+From this directory, run
+
+```bash
+w=../implementations/zig/zig-out/bin/worker
+python differential.py --family list --family list-boundaries --family list-precision \
+  --family list-saturation --family fixed-vector-copies --family flags --family palette \
+  --cases 128 --vary-budget --seed 415670176 --out /tmp/zig167fresh.json --worker "$w"
+python recheck.py /tmp/zig167fresh.json \
+  reports/{erlang-list-before,java-list-precision,java-lists,zig-product-before,dependent-compact-before}.json \
+  --worker "$w"
+# Expected failure on 19 traces with a changed forced continuation.
+python differential.py --family list --cases 32 --control --vary-budget --seed 79510476 \
+  --out /tmp/zig167negative.json --worker "$w"
+```
+
+Zig matched all 896 fresh programs. With historical inputs, the worker
+matched 1,624 generated cases and six reductions. The sequence checks
+cover generation through length 64 in the native API. List failure
+replay and reduction remain open.

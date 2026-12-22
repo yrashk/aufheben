@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, eight native tests passed. The verifier matched 466 runs, 15,644 callbacks and 134 independent replays, skipping 273 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, eleven native tests passed. The verifier matched 537 runs, 17,830 callbacks and 134 independent replays, skipping 202 unsupported runs.
 
 ## Native properties
 
@@ -66,7 +66,7 @@ The original three campaigns plus the compact dependent regression yielded 1,656
 
 ## Flat tuples
 
-A program with `.kind = .tuple` accepts up to 16 scalar programs in
+A program with `.kind = .tuple` accepts up to 64 scalar programs in
 `.parts`. The native callback receives a sample index for `.sample` and the
 configured `.offset` for `.constant`. The JSON worker resolves the sample
 index against the supplied values. Constants occupy draw slots without
@@ -75,11 +75,24 @@ Singleton integer ranges and samples still record a choice.
 
 The [mixed tuple campaign](../../properties/README.md#zig-mixed-tuples-and-empty-tapes)
 checks repeated integers, affine copies, booleans and mixed samples.
-The fixed-size `Values` array now has 16 slots. Use `event.count` for the
+The fixed-size `Values` array now has 64 slots. Use `event.count` for the
 active length and `h.scalar(x)` to prepare a single replay value.
+
+## Bounded lists
+
+Use `.kind = .list`, `.minimum` and `.maximum` for lists up to 64
+elements. Set `.bounds` for an integer list or provide one scalar
+element program in `.parts`. The callback receives exactly the elements
+drawn. The observer also receives continuation metadata for variable
+lengths. Fixed lengths have no continuation choices. Mutation tracks the
+element count so a short list and a longer zero-padded list stay distinct.
+
+The [generation checks](../../properties/README.md#zig-bounded-lists)
+exercise integers, booleans and sampled values. The worker skips failure
+thresholds on lists. Scalar failure replay is still available.
 
 ## Limits
 
-Supported programs cover ordinary and weighted booleans, signed i128 integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i128, nested tuples, variable-size collections, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
+Supported programs cover ordinary and weighted booleans, signed i128 integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i128, nested tuples, list shrinking and replay, unique collections, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
 
 See the [implementation notes](NATIVE.md) for source provenance.
