@@ -1589,3 +1589,29 @@ exhausted tape and two substitutions of a Boolean for an integer per
 failure. The earlier 768 nonnegative pair programs and one reduction
 passed with 618 replays, as did the 3,680 programs in the 115-family
 historical check.
+
+## Child pairs with bounds excluding zero
+
+Three new families bring the default suite to 127. Racket and both
+native Python paths matched Rust 0.53.8 on these sets, including the
+choice constraints and interrupted child observations. Counts are per
+worker.
+
+| Check | Programs | Callbacks | Failure replays |
+|---|---:|---:|---:|
+| [Above and below zero](properties/reports/clone-pair-offsets.json) | 768 | 47,646 | 506 |
+| [Wide integer boundaries](properties/reports/clone-pair-wide.json) | 192 | 16,790 | 130 |
+| [Finite offset check](properties/signed_pairs.py) | 480 | 26,752 | 480 |
+
+Each worker rejected 3,348 incompatible replays across these sets.
+The finite check covers 124 combinations of range and starting pair in
+12 ranges. It includes singletons, mirrored ranges and three-value
+windows centered at positive and negative powers of two with exponents
+53, 63, 127 and 256. Each minimum was verified by enumeration.
+See [F103](FINDINGS.md#f103-a-child-pair-can-shrink-across-the-integer-encoding-boundary)
+and [commands](properties/README.md#cloned-choice-streams). The two child
+draws still share bounds. Different bounds and longer sequences remain open.
+
+The previous 1,792 signed and nonnegative pair programs plus the
+reduced F101 case still matched on all three paths, including 1,252
+independent failure replays per worker.

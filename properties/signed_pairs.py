@@ -10,6 +10,12 @@ import reference as ref
 RANGES = [(-1, 1), (-2, 2), (-3, 1), (-1, 3), (-3, 3), (-4, 2), (-5, 5)]
 
 
+OFFSET_RANGES = [(1, 1), (-1, -1), (3, 7), (-7, -3)]
+for power in (53, 63, 127, 256):
+    base = 1 << power
+    OFFSET_RANGES.extend([(base-1, base+1), (-base-1, 1-base)])
+
+
 def starts(lo, hi):
     """Find an actual generation seed for every ordered pair, including ties."""
     missing = set(product(range(lo, hi+1), repeat=2))
@@ -24,12 +30,14 @@ def starts(lo, hi):
     raise RuntimeError((lo, hi, sorted(missing)))
 
 
-def thresholds(pair, lo):
-    # Include both directions at zero. Each case fails on its first draw.
+def thresholds(pair, lo, hi):
+    # Sweep toward the sum of the two simplest allowed values. Include
+    # both directions at that sum. Every case fails on its first callback.
     total = sum(pair)
-    for target in range(total+1):
+    center = 2 * max(lo, min(0, hi))
+    for target in range(center, total+1):
         yield dict(fail_at=target)
-    for target in range(total, 1):
+    for target in range(total, center+1):
         yield dict(fail_at=2*lo, fail_through=target)
 
 
@@ -44,14 +52,16 @@ def minimum(program):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--offsets", action="store_true", help="test bounds excluding zero")
     args = parser.parse_args()
+    ranges = OFFSET_RANGES if args.offsets else RANGES
     ref.corpus(seeds=())
     inputs = []
     count = calls = 0
-    for lo, hi in RANGES:
+    for lo, hi in ranges:
         for program, pair, seed in starts(lo, hi):
             count += 1
-            for predicate in thresholds(pair, lo):
+            for predicate in thresholds(pair, lo, hi):
                 p = dict(program, shrink=True, **predicate)
                 run = oracle.record(p, seed, 1)
                 calls += len(run["trace"])
@@ -61,8 +71,10 @@ def main():
                 inputs.append(dict(program=p, seed=seed, budget=1))
     batch = dict(family="clone-pair-grid", inputs=inputs, findings=[], cases=len(inputs))
     report = dict(hegeltest=ref.h.__version__, libhegel=ref.h._native.version(), batches=[batch])
-    args.out.write_text(json.dumps(ref.encode(report), sort_keys=True) + "\n")
-    print(f"{count} distinct starts across {len(RANGES)} ranges, {len(inputs)} runs, {calls} calls")
+    # Recheck reads report inputs as Python integers and applies wire
+    # tags only when dispatching to a worker.
+    args.out.write_text(json.dumps(report, sort_keys=True) + "\n")
+    print(f"{count} distinct starts across {len(ranges)} ranges, {len(inputs)} runs, {calls} calls")
 
 
 if __name__ == "__main__":

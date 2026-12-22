@@ -95,8 +95,7 @@ def sibling_integers(nodes):
 
 def integer_pair(leaf):
     return (len(leaf) == 2 and all(n["type"] == "integer" for n in leaf)
-            and leaf[0]["constraints"] == leaf[1]["constraints"]
-            and leaf[0]["constraints"]["min_value"] <= 0 <= leaf[0]["constraints"]["max_value"])
+            and leaf[0]["constraints"] == leaf[1]["constraints"])
 
 
 def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
@@ -145,7 +144,7 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         for _ in range(depth):
             current = current.clone()
         for x in xs:
-            current.record_node(int_node(lo, hi, x))
+            current.record_node(int_node(p["lo"], p["hi"], restore(x)))
         if len(xs) < 2:
             current.record_spans("integer", 0)
         return root.nodes
@@ -165,7 +164,7 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
 
     def event(xs, phase, cached=None):
         if pair:
-            draws = list(xs)
+            draws = list(map(restore, xs))
         elif lists:
             draws = [list(xs)]
         elif p["kind"] == "affine":
@@ -539,7 +538,7 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
             if evaluate:
                 evaluate(partial, "interrupted")
                 report(False)
-            trace.append(dict(phase="shrink", draws=list(xs), choice_nodes=partial,
+            trace.append(dict(phase="shrink", draws=list(map(restore, xs)), choice_nodes=partial,
                               verdict="interrupted", accepted=False))
 
         def deletions():

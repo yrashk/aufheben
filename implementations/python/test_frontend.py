@@ -113,6 +113,23 @@ class NativeProperties(unittest.TestCase):
 
         hegel.run(check, database=None, seed=68, test_cases=32)
 
+    def test_shifted_child_pair(self):
+        for seed, sign in [(5, 1), (0, -1)]:
+            center = sign * 2**63
+            expected = [center-sign, center+sign]
+
+            def prop(tc):
+                child = tc.clone()
+                pair = [child.draw(g.integers(center-1, center+1)) for _ in range(2)]
+                if sign * (sum(pair) - 2*center) >= 0:
+                    raise ValueError(pair)
+
+            for options in (dict(seed=seed, test_cases=1),
+                            dict(reproduce_blob=blob([tuple(expected)]))):
+                with self.assertRaises(ValueError) as failure:
+                    hegel.run(prop, database=None, **options)
+                self.assertEqual(failure.exception.args[0], expected)
+
     def test_short_deflate(self):
         import zlib
         from hegel.short_deflate import compress

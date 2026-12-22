@@ -111,11 +111,19 @@
   (define minimum (if list-mode? (hash-ref p 'minimum) 0))
   (define fixed-pair? (and list-mode? (= 2 (hash-ref p 'minimum) (hash-ref p 'maximum))))
   (define nested-pair? (and fixed-pair? (positive? depth)))
-  (define reflected? (and (not list-mode?) (negative? (hash-ref p 'hi))))
-  (define origin (cond [list-mode? 0] [reflected? (hash-ref p 'hi)] [else (max 0 (hash-ref p 'lo))]))
+  ;; Scalar and cloned integer passes work in distances from the
+  ;; nearest allowed value to zero. Callbacks and tapes use real values.
+  (define plain-list? (and list-mode? (not nested-pair?)))
+  (define reflected? (and (not plain-list?) (negative? (hash-ref p 'hi))))
+  (define origin (cond [plain-list? 0] [reflected? (hash-ref p 'hi)] [else (max 0 (hash-ref p 'lo))]))
   (define sign (if reflected? -1 1))
-  (define (draws vs) (if list-mode? (list vs) (list (+ origin (* sign (car vs))))))
-  (define best (if list-mode? (car initial) (list (* sign (- (car initial) origin)))))
+  (define (restore v) (+ origin (* sign v)))
+  (define (draws vs)
+    (cond [plain-list? (list vs)] [nested-pair? (list (map restore vs))]
+          [else (list (restore (car vs)))]))
+  (define best
+    (if plain-list? (car initial)
+        (map (lambda (v) (* sign (- v origin))) (if nested-pair? (car initial) initial))))
   (define lo (if reflected? 0 (- (hash-ref p 'lo) origin)))
   (define hi (if reflected? (- origin (hash-ref p 'lo)) (- (hash-ref p 'hi) origin)))
   ;; Track changed positions against a stable checkpoint, as Hegel
@@ -376,8 +384,9 @@
       (for ([i 2]) (replace i 0))
       (unless (equal? best before) (trivial)))
     (define (cut xs)
-      (define partial (map (lambda (v) (int-node p v)) xs))
-      (emit (hash 'phase "shrink" 'draws xs 'verdict "interrupted"
+      (define values (map restore xs))
+      (define partial (map (lambda (v) (int-node p v)) values))
+      (emit (hash 'phase "shrink" 'draws values 'verdict "interrupted"
                   'choice_nodes (chain-nodes depth depth partial 2)) #f))
     (define (deletions)
       ;; The two node programs remove both, then either single slot.

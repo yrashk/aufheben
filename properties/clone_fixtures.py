@@ -55,6 +55,12 @@ def main():
         steps = [["clone", 0], ["int", 1], ["int", 1]]
         p = dict(kind="streams", steps=steps, lo=-3, hi=3, shrink=True, **predicate)
         corpus["runs"].append(dict(oracle.record(p, seed, 1), budget=1))
+    for seed, midpoint in [(5, 2**63), (0, -(2**63))]:
+        predicate = (dict(fail_at=2*midpoint) if midpoint > 0 else
+                     dict(fail_at=2*midpoint-2, fail_through=2*midpoint))
+        p = dict(kind="streams", steps=[["clone", 0], ["int", 1], ["int", 1]],
+                 lo=midpoint-1, hi=midpoint+1, shrink=True, **predicate)
+        corpus["runs"].append(dict(oracle.record(p, seed, 1), budget=1))
     save(ROOT / "fixtures/clone-shrink.json",
          json.dumps(ref.encode(corpus), sort_keys=True, indent=2) + "\n", args.check)
 

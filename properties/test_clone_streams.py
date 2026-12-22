@@ -115,7 +115,7 @@ class CloneStreams(unittest.TestCase):
         self.assertEqual(len(cases), 49)
         p, pair, seed = next(case for case in cases if case[1] == (-3, -1))
         self.assertEqual(seed, 68)
-        for predicate in thresholds(pair, -3):
+        for predicate in thresholds(pair, -3, 3):
             spec = dict(p, shrink=True, **predicate)
             run = oracle.record(spec, seed, 1)
             self.assertEqual(run["result"]["draws"], minimum(spec))
@@ -125,6 +125,30 @@ class CloneStreams(unittest.TestCase):
         self.assertEqual([e["draws"] for e in trace[24:28]],
                          [[1, -3], [-1, 3], [0, -2], [0, 2]])
         self.assertTrue(all(not e["accepted"] for e in trace[24:28]))
+
+    def test_offset_pair_integer_tags(self):
+        from signed_pairs import minimum
+        for seed, sign in [(5, 1), (0, -1)]:
+            mid = sign * 2**63
+            p = dict(kind="streams", steps=[["clone", 0], ["int", 1], ["int", 1]],
+                     lo=mid-1, hi=mid+1, shrink=True)
+            if sign > 0:
+                p.update(fail_at=2*mid)
+            else:
+                p.update(fail_at=2*mid-2, fail_through=2*mid)
+            run = oracle.record(p, seed, 1)
+            self.assertEqual(run["result"]["draws"], minimum(p))
+            self.assertEqual(len(run["trace"]), 59)
+            self.assertEqual([e["draws"] for e in run["trace"] if e.get("accepted")],
+                             [[mid, mid], [mid-sign, mid+sign]])
+            interrupted = run["trace"][12]
+            self.assertEqual(interrupted["verdict"], "interrupted")
+            self.assertEqual(interrupted["draws"], [mid])
+            node, = interrupted["choice_nodes"][0]["value"]
+            self.assertEqual(node["value"], ["integer", str(mid)])
+            final = run["trace"][-1]["choice_nodes"][0]["value"]
+            self.assertEqual([n["value"] for n in final],
+                             [mid-sign, ["integer", str(mid+sign)]])
 
     def test_parent_mutation(self):
         p = dict(kind="streams", lo=0, hi=1,

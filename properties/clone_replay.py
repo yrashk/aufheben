@@ -81,7 +81,8 @@ def main():
                 parser.error("wrong oracle version")
             families = ["clone-failures", "clone-shrink", "clone-window", "clone-siblings",
                         "clone-sibling-window", "clone-pair", "clone-pair-nested",
-                        "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-grid"]
+                        "clone-pair-positive", "clone-pair-negative", "clone-pair-window",
+                        "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-grid"]
             for _, case in cases(report, families):
                 run = oracle.record(case["program"], case["seed"], case["budget"])
                 if run["result"]["status"] == "fail":

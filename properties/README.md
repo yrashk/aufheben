@@ -851,7 +851,7 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 124 default families include `clone-streams` and `clone-failures`.
+The 127 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step is a pair of operation and stream
@@ -895,7 +895,7 @@ last child, add `"shrink":true` to the program. The `clone-shrink` family tests
 nonnegative thresholds. The `clone-window` family varies signed bounds
 and uses an inclusive failure interval from `fail_at` to `fail_through`.
 Both vary depth from one to four. Compare the [phase regression](test_clone_streams.py)
-and [eight frozen reductions](fixtures/clone-shrink.json).
+and [ten frozen reductions](fixtures/clone-shrink.json).
 
 The same flag enables two root children created before drawing a single
 integer from each. The `clone-siblings` and `clone-sibling-window` families
@@ -903,8 +903,7 @@ test both draw orders and compare thresholds or inclusive failure windows
 on the sum. The blob stores children in creation order. Replay checks
 swap the draws and verify partial observations separately from final values.
 
-For two draws within one child, use the same flag and identical bounds
-containing zero. The `clone-pair` family uses a single child, and `clone-pair-nested`
+For two draws within one child, use the same flag and identical bounds. The `clone-pair` family uses a single child, and `clone-pair-nested`
 uses chains of depth two through four with upper bounds including 255,
 256 and 257. The oracle fails on the sum. Verify partial interrupted
 draws and the zero-length spans of an attempted second integer.
@@ -931,3 +930,18 @@ The grid finds a real seed for every ordered starting pair in each of
 seven small ranges. For each start it tests every immediately failing
 one-sided sum threshold between the starting sum and zero. It checks
 the final draws by exhaustive search before exporting cases for replay.
+
+For positive-only and negative-only bounds, the finite check enumerates
+thresholds between each starting sum and twice the allowed value nearest
+zero. The wide campaign varies sign and depth around powers of two,
+including the integer tag boundary. Use the same worker array.
+
+```bash
+python differential.py --family clone-pair-above --family clone-pair-below \
+  --cases 384 --seed 8493206167 --vary-budget --out /tmp/offsets.json
+python differential.py --family clone-pair-wide --cases 192 --seed 87746413992 \
+  --vary-budget --out /tmp/wide.json
+python signed_pairs.py --offsets --out /tmp/grid-offsets.json
+python recheck.py reports/clone-pair-{offsets,wide}.json /tmp/grid-offsets.json --replay "${workers[@]}"
+python clone_replay.py reports/clone-pair-{offsets,wide}.json /tmp/grid-offsets.json "${workers[@]}"
+```

@@ -387,3 +387,17 @@
             (define right (max -3 (min 3 target)))
             (and (equal? (hash-ref result 'draws) (list (- target right) right))
                  (equal? (last trace) (replay spec (hash-ref result 'blob))))))
+
+(property 'offset-child-pair (integers -2 2)
+          (lambda (delta)
+            (for/and ([sign '(1 -1)] [seed '(5 0)])
+              (define center (* sign (expt 2 63)))
+              (define gen (cloned-draws (integers (sub1 center) (add1 center))
+                                        '((clone 0) (int 1) (int 1)) #:shrink? #t))
+              (define spec
+                (hash-set gen 'predicate (lambda (x y) (< (* sign (- (+ x y) (* 2 center))) delta))))
+              (define-values (trace result) (run spec seed 1))
+              (define right (max -1 (min 1 (add1 delta))))
+              (and (equal? (hash-ref result 'draws)
+                           (list (+ center (* sign (- delta right))) (+ center (* sign right))))
+                   (equal? (last trace) (replay spec (hash-ref result 'blob)))))))

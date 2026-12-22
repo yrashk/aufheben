@@ -2128,8 +2128,37 @@ The [regression](properties/test_clone_streams.py) checks these attempts.
 The native engines now agree with [signed thresholds](properties/reports/clone-pair-signed.json)
 and [bounded failure intervals](properties/reports/clone-pair-window.json).
 The [finite check](properties/signed_pairs.py) enumerates ordered values to
-verify the oracle's minimum independently. Bounds excluding zero and
-different constraints on the two draws still need comparison.
+verify the oracle's minimum independently. F103 covers bounds excluding zero.
+Different constraints on the two draws still need comparison.
+
+## F103 A child pair can shrink across the integer encoding boundary
+
+Let `m = 2**63`. Create one child and draw two integers from `m-1`
+through `m+1`. Fail when their sum is at least `2*m`. Use seed 5 and
+budget 1. The first failure is `[m+1, m+1]`.
+
+| Path | Observed behavior |
+|---|---|
+| Rust 0.53.8 through Python 0.6.1 | Accepts `[m, m]` and then `[m-1, m+1]` in 59 callbacks |
+| Native Python frontend at `e9ad531` | Confirms the initial pair and stops after six callbacks |
+| Standalone Python and Racket at `e9ad531` | Both reject the shrink schedule |
+| Current native paths | All 59 callbacks and the final blob match Rust |
+
+The closest allowed value to zero is `m-1`. Shrinking the offsets
+`[2, 2]` to `[1, 1]` and then `[0, 2]` preserves the sum threshold.
+The reducers have to convert those offsets back to actual values on
+every callback, including interrupted draws. At callback 12, counting
+from zero, the child consumes just `m` before exhaustion. The observation
+encodes that value as `["integer", "9223372036854775808"]`. In the
+final pair the first value is the bare integer `9223372036854775807`
+and the second uses the tag.
+
+The [frozen examples](properties/fixtures/clone-shrink.json) and
+[regression](properties/test_clone_streams.py) include a reflected
+case around `-2**63` with seed 0. The [offset campaign](properties/reports/clone-pair-offsets.json)
+and [wide campaign](properties/reports/clone-pair-wide.json) cover
+identical bounds on both draws. Separate bounds may change which
+swaps or redistributions are legal.
 
 ## Maintaining this file
 
