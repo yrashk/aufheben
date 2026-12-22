@@ -490,8 +490,7 @@ seven, the oracle accepts `[1,3,3]` at callback 43. C++ at e6f9d26 tries
 `[3,2,3]` without accepting it. With maximum four, [0, 2] and threshold
 five, callback 54 draws `[0,2,1]` in the oracle while C++ interrupts.
 Both require at least three elements. The pair passes alone cannot
-address the choice of positions and deletion order. Keep this open
-until longer lists match across the whole trace.
+address the choice of positions and deletion order. Longer lists and arbitrary predicates remain open.
 
 The [36-program C++ campaign](properties/reports/sum-required-triples-before.json)
 at 97fa169 found 26 mismatches. Two reduced examples use budget 32.
@@ -506,7 +505,10 @@ and skips them in others. Lowering an integer and raising a later
 continuation can exhaust a prefix. The [Rust pass list](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/mod.rs#L754-L780)
 also tries five-slot deletions before shorter cuts. Racket, Python and C++ now
 exercise these passes. Compare the [128 varied-budget programs](properties/reports/sum-required-triples-python.json).
-The other ports still need the same checks and repairs.
+At 062e94a all eleven workers matched the 420 generated cases and two
+reduced witnesses, including [160 fresh cases](properties/reports/sum-required-triples-fresh.json).
+The checked programs cap length at four and use nonnegative integers
+through six. They do not establish general list shrinking.
 
 ## F33 Different level-six encoders produce different bytes
 
@@ -545,8 +547,9 @@ together. When the pass succeeds it can also move ahead of deletion
 in the [next sweep](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/scheduling.rs#L228-L247).
 For example, seed `11772612783605501880`, budget 32 and threshold 13
 elicits `[1,3,3]` at callback 125. A fixed deletion-first order in the
-intermediate Python reducer tried `[6,6]` there. Both examples are now
-[Python regression tests](implementations/python/test_engine.py).
+intermediate Python reducer tried `[6,6]` there. Both examples now match on all eleven workers. They are
+[Python regression tests](implementations/python/test_engine.py) and
+[oracle checks](properties/test_oracle.py).
 
 ## Maintaining this file
 

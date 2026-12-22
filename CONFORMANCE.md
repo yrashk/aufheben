@@ -17,7 +17,7 @@ recording a fix and link the verification run.
 | --- | --- | --- |
 | Case budgets | [1,560 generated inputs](properties/reports/budgets.json) across 26 families, 12 frozen budgets from 1 to 64 | Larger budgets |
 | Bounded integers, booleans, dependent bounds, lists | Frozen, differential and self-hosted | Unbounded and weighted integers |
-| Integer and affine thresholds, failure windows, divisibility assumptions, list sums | Exact shrink attempts and blob replay on covered predicates, including bounded pairs | Three required elements, general predicates and composite failure replay |
+| Integer and affine thresholds, failure windows, divisibility assumptions, list sums | Exact shrink attempts and blob replay on covered predicates, including two or three required positive elements | Larger failing lists, general predicates and composite failure replay |
 | Tuples, samples, constants, branches, nested sequences | Generated compositions and frozen traces | Arbitrary nesting across all families |
 | Weighted booleans, bytes and Unicode | Frozen and differential, including fixed sizes and forced probabilities | General Unicode categories, shrinking |
 | Permutations, subsequences, dictionaries | Frozen and differential | Keys beyond finite string domains, values beyond flags |
@@ -565,3 +565,14 @@ The encoders now compare raw and compressed body sizes. They preserve
 raw on a tie. Short DEFLATE streams can vary by compressor, even at the
 same level. General byte equivalence remains open. See [F31](FINDINGS.md#f31-repeated-choices-can-make-compressed-replay-shorter)
 and [F33](FINDINGS.md#f33-different-level-six-encoders-produce-different-bytes).
+
+### Three required positive elements
+
+At 062e94a the same eleven workers matched 420 generated cases and two
+reduced witnesses across four reports. The [campaign log](properties/DIFFERENTIAL.md#three-required-elements)
+lists seeds, input files and commands. All five hand-picked examples
+for F31, F32 and F34 also matched across the eleven paths. Hegel's
+`sum-required-triples` family samples h in [1, 6], length caps three
+and four, and thresholds from 2h+1 through 3h. The frozen counts are
+unchanged. Larger lists, signed element ranges, general pass scheduling
+and arbitrary failure predicates remain open.

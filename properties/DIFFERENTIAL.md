@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 70 families. Sparse and exhausted use a
+The default campaign covers 71 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -637,8 +637,8 @@ matches those 48, the three reductions, [384 more](reports/sum-pairs.json),
 See [F30 through F33](../FINDINGS.md#f30-a-sum-that-requires-two-elements-changes-shrink-order)
 for callback-level examples and compression boundaries.
 
-The opt-in `sum-required-triples` family raises the length cap to three
-or four and requires a sum in [2h+1, 3h]. It still detects discrepancies.
+The default `sum-required-triples` family raises the length cap to three
+or four and requires a sum in [2h+1, 3h]. It exposed the differences below.
 
 ### Three required elements
 
@@ -665,4 +665,16 @@ It also matched [96 additional generated cases](reports/sum-required-triples-rac
 
 ```sh
 python differential.py --family sum-required-triples --cases 96 --vary-budget --seed 9681122573468894274 --out /tmp/racket-triples.json
+```
+
+After Racket, Python and C++ matched the three reports above, each
+remaining worker disagreed on 115 of those 262 inputs. The repairs
+covered five-choice cuts, partial prefixes, integer transfers over
+multiple positions and duplicate group ordering. All eleven workers
+then matched these inputs and the [160-case holdout](reports/sum-required-triples-fresh.json).
+The 71st default family retains its original salt.
+
+```sh
+python differential.py --family sum-required-triples --cases 160 --vary-budget --seed 4139187488042134167 --out /tmp/fresh-triples.json --worker python -S ../implementations/python/worker.py
+python recheck.py reports/sum-required-triples*.json --worker 'racket ../implementations/racket/worker.rkt'
 ```
