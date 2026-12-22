@@ -46,6 +46,7 @@ public final class Check {
     private static boolean supported(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
             case "list" -> p.size()==5 && p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi");
+            case "dependent" -> p.has("lo") && p.has("hi") && p.size()==3;
             case "integer", "affine" -> p.has("lo") && p.has("hi") &&
                 Set.of("kind","lo","hi","scale","offset","even_only","multiple_of","fail_at",
                        "fail_through","suppress_filter").containsAll(p.keySet());
@@ -79,6 +80,12 @@ public final class Check {
         if (p.has("suppress_filter") && p.get("suppress_filter").getAsBoolean())
             settings = settings.suppressHealthCheck(HealthCheck.FILTER_TOO_MUCH);
         var report = Hegel.run(tc -> {
+            if (p.get("kind").getAsString().equals("dependent")) {
+                var source = integers(p);
+                BigInteger a = tc.draw(source), b = tc.draw(source);
+                tc.draw(Generators.bigIntegers().min(a.min(b)).max(a.max(b)));
+                return;
+            }
             Object value = tc.draw(gen);
             if (value instanceof BigInteger x) predicate(p,tc,x,failure);
         },settings,(tc,phase,outcome,accepted) -> {

@@ -120,6 +120,17 @@ class NativeTest {
         assertThrows(FlakyTestException.class,report::throwIfFailed);
     }
 
+    @Test void dependentBounds() {
+        Hegel.test(tc -> {
+            var source = bigIntegers().min(BigInteger.ONE.shiftLeft(63).subtract(BigInteger.TEN))
+                .max(BigInteger.ONE.shiftLeft(63).add(BigInteger.TEN));
+            var a = tc.draw(source);
+            var b = tc.draw(source);
+            var x = tc.draw(bigIntegers().min(a.min(b)).max(a.max(b)));
+            assertTrue(a.min(b).compareTo(x)<=0 && x.compareTo(a.max(b))<=0);
+        },new Settings().seed(42).testCases(128));
+    }
+
     @Test void integerControls() {
         assertFalse(Check.same(JsonParser.parseString("[9007199254740992]"),
                                JsonParser.parseString("[9007199254740993]")));

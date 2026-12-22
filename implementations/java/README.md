@@ -32,14 +32,15 @@ JSON-lines protocol. With the oracle environment active in `properties/`
 
 ```sh
 python recheck.py reports/java-booleans.json reports/cpp-booleans.json --worker ../implementations/java/worker.sh
+python recheck.py reports/java-dependent.json --worker ../implementations/java/worker.sh
 python recheck.py reports/java-scalar.json reports/java-mapped-window.json --worker ../implementations/java/worker.sh
 python recheck.py reports/java-lists.json reports/java-list-precision.json --worker ../implementations/java/worker.sh
 python recheck.py reports/java-integers*.json reports/java-bigint.json --worker ../implementations/java/worker.sh
 ```
 
-OpenJDK 21.0.13 passed 459 frozen runs and 15,485 callbacks. The verifier
-explicitly skips 280 inputs outside the current subset. Four original
-label tests and eight native tests passed. The native suite generates
+OpenJDK 21.0.13 passed 522 frozen runs and 17,381 callbacks. The verifier
+explicitly skips 217 inputs outside the current subset. Four original
+label tests and nine native tests passed. The native suite generates
 probability pairs with Java itself, replays two Rust Boolean failures,
 tests invalid probabilities, conflicting forced values, malformed and
 non-reproducing tapes, and checks the rejection health check.
@@ -68,8 +69,20 @@ The public API is partial. There is no JUnit extension yet. Pretty
 printing, generator spans and settings are limited. Only single integer choices shrink,
 including those underlying mapped values. Other shapes stop at the first
 failure. Failure identity currently uses the exception class. Mutation has only been
-compared for flat integer lists. Replay keeps
+compared for flat integer lists and dependent draws. Replay keeps
 the incoming blob. New compressed failures can differ in bytes from
 Rust ([F40](../../FINDINGS.md#f40-java-recompression-changes-a-boolean-blob)).
 Other generator families,
 database, targeting, stateful testing and observation APIs are open.
+
+## Dependent draws
+
+The worker draws two arbitrary-precision endpoints, then constructs a
+third generator bounded by their minimum and maximum. Java matched 2,055
+generated and three reduced programs from 24 prior reports and 256 new
+varied-budget programs. These include endpoints near the signed 64-bit
+boundary and mutation of prior draws. Reproduce from `properties/`.
+
+```sh
+python differential.py --family dependent --family dependent-span --family dependent-edges --family dependent-unsigned --cases 64 --vary-budget --seed 8576266687624439494 --out /tmp/java-dependent.json --worker ../implementations/java/worker.sh
+```

@@ -754,3 +754,11 @@ Both Python paths and Racket passed all 739 frozen runs, including
 frontend passed 14 local tests and 108 selected upstream tests.
 The harness now separates premature health checks from other trace
 length differences during reduction.
+
+### Java dependent draws
+
+Java passed 522 frozen traces (17,381 calls), skipped 217 and passed
+all 198 failure replays plus 13 JUnit tests. Twenty-four prior reports
+provided 2,055 generated cases and three reduced witnesses, all matching.
+All twelve workers matched [256 new dependent programs](properties/reports/java-dependent.json)
+across four families. See [the Java commands](implementations/java/README.md#dependent-draws).
