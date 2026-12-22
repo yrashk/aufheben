@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 68 families. Sparse and exhausted use a
+The default campaign covers 70 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -611,3 +611,31 @@ exceed it. The oracle checks the returned order for sets, duplicate
 exclusion and size limits, including interruptions before a value exists.
 See [80 Racket inputs](reports/unique-pressure.json) and the
 [collection campaign](reports/cpp-vectors.json).
+
+### Failures that need at least two positive elements
+
+The default families `sum-pairs` and `sum-wide-pairs` draw up to two
+integers in [0, h]. The threshold ranges from h+1 to 2h. The first
+family uses h in [1, 6] and the second uses [7, 127]. Short budgets
+can pass without reaching a failing pair. We compare those traces too.
+
+Run these commands from `properties/` with the pinned oracle. The default
+worker is Racket. Repeat `--worker` on `recheck.py` for other builds.
+
+```sh
+python differential.py --family sum-pairs --cases 48 --seed 10827724538278907796 --out /tmp/pairs.json
+python differential.py --family sum-pairs --cases 384 --vary-budget --seed 3247378229399819876 --out /tmp/more.json
+python differential.py --family sum-wide-pairs --cases 256 --vary-budget --seed 14397752132449926904 --out /tmp/wide.json
+python recheck.py reports/sum-pairs-before.json reports/sum-pairs.json reports/sum-wide-pairs.json reports/cpp-sums.json --worker 'racket ../implementations/racket/worker.rkt'
+```
+
+[The C++ discovery report](reports/sum-pairs-before.json) contains 46
+disagreements in 48 cases at e6f9d26 and one reduced witness per category.
+All eleven workers originally disagreed on the same 46 inputs. Each now
+matches those 48, the three reductions, [384 more](reports/sum-pairs.json),
+[256 wider cases](reports/sum-wide-pairs.json) and [192 older sum cases](reports/cpp-sums.json).
+See [F30 through F33](../FINDINGS.md#f30-a-sum-that-requires-two-elements-changes-shrink-order)
+for callback-level examples and compression boundaries.
+
+The opt-in `sum-required-triples` family raises the length cap to three
+or four and requires a sum in [2h+1, 3h]. It still detects discrepancies.

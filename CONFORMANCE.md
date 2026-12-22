@@ -17,7 +17,7 @@ recording a fix and link the verification run.
 | --- | --- | --- |
 | Case budgets | [1,560 generated inputs](properties/reports/budgets.json) across 26 families, 12 frozen budgets from 1 to 64 | Larger budgets |
 | Bounded integers, booleans, dependent bounds, lists | Frozen, differential and self-hosted | Unbounded and weighted integers |
-| Integer and affine thresholds, failure windows, divisibility assumptions, list sums | Exact shrink attempts and blob replay on covered predicates | General predicates and composite failure replay |
+| Integer and affine thresholds, failure windows, divisibility assumptions, list sums | Exact shrink attempts and blob replay on covered predicates, including bounded pairs | Three required elements, general predicates and composite failure replay |
 | Tuples, samples, constants, branches, nested sequences | Generated compositions and frozen traces | Arbitrary nesting across all families |
 | Weighted booleans, bytes and Unicode | Frozen and differential, including fixed sizes and forced probabilities | General Unicode categories, shrinking |
 | Permutations, subsequences, dictionaries | Frozen and differential | Keys beyond finite string domains, values beyond flags |
@@ -550,3 +550,18 @@ plus 934 historical programs and three reduced cases. Native tests passed
 under GCC 14.2.0 with undefined behavior sanitization. The checked thresholds
 allow a one-element failure. Requiring a pair exposes additional probes
 that the current reducers miss.
+
+### Bounded pair failures and compressed output
+
+At 262e2ba, eleven workers matched 880 generated cases and three reduced
+witnesses each. The [campaign commands](properties/DIFFERENTIAL.md#failures-that-need-at-least-two-positive-elements)
+cover Racket, both Python paths, Go, Nim, Julia, TypeScript, Ruby, C#, F#
+and C++. The oracle was hegeltest 0.6.1 with libhegel 0.53.8. The new
+programs exercise redistribution, joint lowering, suffix probes and
+byte-for-byte failure output. Native tests also check compressed replay.
+The frozen corpus remains unchanged. C++ still skips 142 traces.
+
+The encoders now compare raw and compressed body sizes. They preserve
+raw on a tie. Short DEFLATE streams can vary by compressor, even at the
+same level. General byte equivalence remains open. See [F31](FINDINGS.md#f31-repeated-choices-can-make-compressed-replay-shorter)
+and [F33](FINDINGS.md#f33-different-level-six-encoders-produce-different-bytes).

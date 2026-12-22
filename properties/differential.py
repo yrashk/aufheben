@@ -27,9 +27,10 @@ EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
-              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure")
+              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
+              "sum-pairs", "sum-wide-pairs")
 # Keep newly discovered gaps runnable without moving historical salt indices.
-OPEN = ("sum-pairs",)
+OPEN = ("sum-required-triples",)
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL + OPEN
 FAMILIES += ADDITIONAL
 
@@ -346,8 +347,12 @@ def program(tc, family):
         width = num(2, 120)
         return dict(kind="integer", lo=-width, hi=width, fail_at=num(1, width),
                     even_only=family == "even")
-    if family == "sum-pairs":
+    if family == "sum-required-triples":
         hi = num(1, 6)
+        return dict(kind="list", lo=0, hi=hi, minimum=0, maximum=num(3, 4),
+                    fail_at=num(2*hi+1, 3*hi))
+    if family in ("sum-pairs", "sum-wide-pairs"):
+        hi = num(1, 6) if family == "sum-pairs" else num(7, 127)
         return dict(kind="list", lo=0, hi=hi, minimum=0, maximum=2,
                     fail_at=num(hi+1, 2*hi))
     if family == "sum-triplets":

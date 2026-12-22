@@ -13,16 +13,33 @@ from oracle import g, h
 
 
 class OracleProperties(unittest.TestCase):
-    def test_pair_threshold(self):
-        def prop(tc):
-            p = program(tc, "sum-pairs")
-            self.assertLess(p["hi"], p["fail_at"])
-            self.assertLessEqual(p["fail_at"], 2*p["hi"])
-            xs = tc.draw(g.lists(g.integers(0, p["hi"]), min_size=0, max_size=2))
-            if sum(xs) >= p["fail_at"]:
-                self.assertEqual(len(xs), 2)
-                self.assertGreater(min(xs), 0)
-        self.check(prop)
+    def test_required_elements(self):
+        for family, count in [("sum-pairs", 2), ("sum-wide-pairs", 2),
+                              ("sum-required-triples", 3)]:
+            def prop(tc):
+                p = program(tc, family)
+                self.assertLess((count-1)*p["hi"], p["fail_at"])
+                self.assertLessEqual(p["fail_at"], count*p["hi"])
+                xs = tc.draw(g.lists(g.integers(0, p["hi"]), min_size=0,
+                                    max_size=p["maximum"]))
+                if sum(xs) >= p["fail_at"]:
+                    self.assertGreaterEqual(sum(x > 0 for x in xs), count)
+            self.check(prop)
+
+    def test_three_element_witnesses(self):
+        import reference
+        for hi, maximum, threshold, index, probe, accepted in [
+            (3, 3, 7, 42, [1, 3, 3], True),
+            (2, 4, 5, 53, [0, 2, 1], False),
+        ]:
+            p = dict(kind="list", lo=0, hi=hi, minimum=0, maximum=maximum, fail_at=threshold)
+            run = reference.record(p, 42, budget=64)
+            self.assertEqual(run["trace"][index]["draws"], [probe])
+            self.assertIs(run["trace"][index]["accepted"], accepted)
+            result = run["result"]
+            self.assertEqual(result["draws"], [[1, hi, hi]])
+            replay = reference.record(p, 0, blob=result["blob"])
+            self.assertEqual(replay["trace"][-1]["draws"], result["draws"])
 
     def test_sum_pair_shrink_and_replay(self):
         import reference

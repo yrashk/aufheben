@@ -464,7 +464,7 @@ Of [48 generated programs](properties/reports/sum-pairs-before.json),
 worker paths. A singleton could satisfy the older sum tests. Here both
 positions must survive. The Rust core [transfers weight and lowers pairs](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L363-L465)
 and [probes shorter suffixes and neighboring increases](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/index_passes.rs#L49-L145).
-Python and C++ now exercise those passes for the bounded pair family.
+All eleven workers now match the bounded pair family.
 See [384 additional varied-budget programs](properties/reports/sum-pairs.json).
 
 ## F31 Repeated choices can make compressed replay shorter
@@ -479,7 +479,7 @@ Both decode to true, 1, true, 1, false. This accounted for the other
 uses level six with a zlib wrapper when the body shrinks and its original
 size is at most 64 MiB. In this example 24 bytes become 21. With seed 42,
 budget 64, [0, 4] and threshold six, the failure `[2,4]` uses 24 bytes
-either way and stays raw. Python and C++ now encode and replay these
+either way and stays raw. All eleven workers now emit the expected bytes for these
 examples. Different DEFLATE implementations can still differ on other
 inputs. Exact byte comparison stays enabled.
 
