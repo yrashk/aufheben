@@ -230,3 +230,17 @@ func sampleInteger[T int64 | uint64](r *stream, lo, hi T, special, diffuse []T, 
 	}
 	return min(hi, max(lo, T(math.Round(v))))
 }
+
+func (r *stream) between(a, b uint64) uint64 {
+	n := b - a + 1
+	if n == 0 {
+		return r.word()
+	}
+	hi, lo := bits.Mul64(r.word(), n)
+	if lo > -n {
+		next, _ := bits.Mul64(r.word(), n)
+		_, carry := bits.Add64(lo, next, 0)
+		hi += carry
+	}
+	return a + hi
+}

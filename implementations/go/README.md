@@ -34,3 +34,19 @@ go build -o /tmp/go-worker ./cmd/worker
 cd ../../properties
 python audit.py --out /tmp/go-audit.json --worker /tmp/go-worker
 ```
+
+## Complete frozen corpus at 41 families
+
+Adding binary, Unicode, bounded recursive trees and both float widths
+removed the verifier's skip list. All 701 runs, 24,005 calls and 196
+replays passed. The [new campaign](../../properties/reports/go-41.json)
+covered 1,640 fresh programs. The native suite includes 88 upstream tests
+and two local tests. Additional selections cover maps, dependent flat maps,
+OneOf, Optional, recursive limits and primitive generation. The recursive
+mutation labels must distinguish leaf callbacks from subtree callbacks.
+
+```sh
+python -S conformance.py --worker /tmp/go-worker
+python differential.py --replay-all reports/go-41.json --worker /tmp/go-worker
+python differential.py --cases 40 --vary-budget --out /tmp/fresh.json --worker /tmp/go-worker
+```

@@ -3,6 +3,7 @@ package hegel
 import (
 	"cmp"
 	"fmt"
+	"math"
 	"reflect"
 	"slices"
 	"strings"
@@ -40,6 +41,34 @@ func (tc *testCase) draw(p object) any {
 	}
 	flag := func() any { return tc.draw(object{"kind": "boolean"}) }
 	switch k {
+	case "float":
+		return []string{"f64", fmt.Sprintf("%016x", math.Float64bits(tc.floating(p)))}
+	case "tree":
+		leaf := genFunc[any](func(tc TestCase) (any, error) {
+			return tc.native().integer(p["lo"].(int64), p["hi"].(int64), false), nil
+		})
+		tree := Recursive[any](leaf, func(child Generator[any]) Generator[any] {
+			return Composite(func(tc TestCase) any { return []any{Draw(tc, child), Draw(tc, child)} })
+		}).MaxDepth(int(p["depth"].(int64))).MaxLeaves(int(p["leaves"].(int64)))
+		v, err := tree.draw(tc)
+		if err != nil {
+			tc.abort(err)
+		}
+		return v
+	case "text", "binary":
+		var alphabet *string
+		if chars, ok := p["alphabet"].(string); ok {
+			alphabet = &chars
+		}
+		start := len(tc.nodes)
+		raw, err := tc.sized(k == "binary", int(p["minimum"].(int64)), int(p["maximum"].(int64)), alphabet)
+		if err != nil {
+			panic(err)
+		}
+		if len(tc.nodes) == start {
+			return raw
+		}
+		return tc.nodes[start].Value
 	case "integer":
 		if hi, ok := p["hi"].(uint64); ok {
 			return tc.unsigned(unsigned(p["lo"]), hi)

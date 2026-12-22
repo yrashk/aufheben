@@ -144,3 +144,12 @@ on Racket, Python (both paths), Julia, Nim and the initial Go worker.
 bringing the suite to 701 runs, 24,005 calls and 196 failure replays.
 This covers unsigned generation. Shrinking failures on unsigned ranges
 and arbitrary-precision generation remain open.
+
+## Native Go gate
+
+Go 1.26.12 with cgo disabled matched 701 frozen runs, 24,005 calls and
+196 actual failure replays. [Historical inputs](properties/reports/go-audit.json)
+and [1,640 fresh programs](properties/reports/go-41.json) passed. See
+[the Go test record](implementations/go/README.md) for public API coverage,
+adapted tests, settings limits and the distinction between portable
+shrinking and callback shrinking.

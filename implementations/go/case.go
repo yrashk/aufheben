@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"slices"
+	"reflect"
 )
 
 type label uint64
@@ -201,7 +201,7 @@ func (tc *testCase) tape() []any {
 	}
 	return vs
 }
-func (tc *testCase) matches(prefix []any) bool { return slices.Equal(tc.tape(), prefix) }
+func (tc *testCase) matches(prefix []any) bool { return reflect.DeepEqual(tc.tape(), prefix) }
 
 func (tc *testCase) unsigned(lo, hi uint64) uint64 {
 	tc.startSpan(labelFromName("int"))

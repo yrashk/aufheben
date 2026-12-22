@@ -25,7 +25,7 @@ func checkOutput(t *testing.T, where string, out object, want object) {
 	}
 }
 func TestPortableCorpus(t *testing.T) {
-	var matched, calls, blobs, skipped int
+	var matched, calls, blobs int
 	err := filepath.WalkDir("../../fixtures", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -45,11 +45,6 @@ func TestPortableCorpus(t *testing.T) {
 		for i, raw := range runs {
 			run := raw.(object)
 			p := run["program"].(object)
-			switch p["kind"] {
-			case "float", "tree", "text", "binary":
-				skipped++
-				continue
-			}
 			budget, ok := run["budget"].(int64)
 			if !ok {
 				budget = corpus["settings"].(object)["test_cases"].(int64)
@@ -94,7 +89,7 @@ func TestPortableCorpus(t *testing.T) {
 	if matched == 0 || blobs == 0 {
 		t.Fatal("empty coverage")
 	}
-	t.Logf("%d runs, %d calls, %d actual failure replays, %d skipped", matched, calls, blobs, skipped)
+	t.Logf("%d runs, %d calls, %d actual failure replays", matched, calls, blobs)
 }
 
 func TestGeneratedReplayRoundTrip(t *testing.T) {

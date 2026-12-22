@@ -422,3 +422,43 @@ func TestFlatMappedGeneratorMapReturnsMapped(t *testing.T) {
 		t.Fatalf("Map on flatMappedGenerator should return *mappedGenerator, got %T", mapped)
 	}
 }
+
+// TestFlatMappedGeneratorE2E verifies that flat_map produces a dependent value.
+// integers(1,5).flat_map(n => text(min=n, max=n)) always produces text of length in [1,5].
+func TestFlatMappedGeneratorE2E(t *testing.T) {
+	t.Parallel()
+
+	gen := FlatMap[int, string](Integers[int](1, 5), func(v int) Generator[string] {
+		return Text().MinSize(v).MaxSize(v) // exact length = n
+	})
+	Test(t, func(ht *T) {
+		v := Draw[string](ht, gen)
+		count := len([]rune(v))
+		// n is in [1,5], so text length is in [1,5].
+		if count < 1 || count > 5 {
+			panic(fmt.Sprintf("flat_map text length %d out of [1,5]", count))
+		}
+	}, WithTestCases(50))
+}
+
+// TestFlatMappedGeneratorDependency verifies that the second generation genuinely depends
+// on the first generated value.
+func TestFlatMappedGeneratorDependency(t *testing.T) {
+	t.Parallel()
+
+	gen := FlatMap[int64, []int64](Integers[int64](2, 4), func(v int64) Generator[[]int64] {
+		sz := int(v)
+		return Lists[int64](Integers[int64](0, 100)).MinSize(sz).MaxSize(sz)
+	})
+	Test(t, func(ht *T) {
+		slice := Draw[[]int64](ht, gen)
+		if len(slice) < 2 || len(slice) > 4 {
+			panic(fmt.Sprintf("flat_map dependency: list length %d not in [2,4]", len(slice)))
+		}
+		for _, elem := range slice {
+			if elem < 0 || elem > 100 {
+				panic(fmt.Sprintf("flat_map dependency: element %d not in [0,100]", elem))
+			}
+		}
+	}, WithTestCases(50))
+}

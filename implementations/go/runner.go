@@ -114,6 +114,10 @@ func runNative(fn testBody, o runOptions) error {
 				return nil
 			}
 		case failed(err):
+			// Unsupported blob kinds still surface the original property failure.
+			if _, e := blob(tc.tape()); e != nil {
+				return fmt.Errorf("%w: %s", errPropTestFailed, err)
+			}
 			return report(fn, minimizeCallback(fn, tc), o, true)
 		default:
 			return fmt.Errorf("%w: %w", errRunFailed, err)

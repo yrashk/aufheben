@@ -8,6 +8,9 @@ import (
 var labelSeed = maphash.MakeSeed()
 
 func labelFor[T any](g Generator[T]) label {
+	if _, ok := g.(subtreeGenerator[T]); ok {
+		return labelFromName("tree")
+	}
 	var h maphash.Hash
 	h.SetSeed(labelSeed)
 	maphash.WriteComparable(&h, reflect.TypeOf(g))
