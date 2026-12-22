@@ -14,7 +14,7 @@ flags, verdicts, phases, final result and replay blob where present.
 | Bounded integers, booleans, dependent bounds, lists | Frozen, differential and self-hosted | Unbounded and weighted integers |
 | Integer and affine thresholds, failure windows, divisibility assumptions, list sums | Exact shrink attempts and blob replay on covered predicates | General predicates and composite failure replay |
 | Tuples, samples, constants, branches, nested sequences | Generated compositions and frozen traces | Arbitrary nesting across all families |
-| Weighted booleans, bytes and Unicode | Frozen and differential, including fixed sizes and forced probabilities | Empty alphabets, general Unicode categories, shrinking |
+| Weighted booleans, bytes and Unicode | Frozen and differential, including fixed sizes and forced probabilities | General Unicode categories, shrinking |
 | Permutations, subsequences, dictionaries | Frozen and differential | Keys beyond finite string domains, values beyond flags |
 | Unique lists and sets | Integer elements, duplicate retries and interruptions | Other element types, custom equality |
 | Exhaustion | Assumptions and interrupted draws, filter health checks and suppression | Time and size limits |
@@ -50,3 +50,20 @@ each. Keep ports here under `implementations/`. Preserve compatible public
 APIs and implement the engine in each host language, including independent
 Rust code for the Rust frontend. Add idiomatic Julia and Nim implementations.
 Keep the shared specification and witnesses portable across all ports.
+
+## Continuing coverage
+
+The initial 33 families are a baseline. Each port should contribute portable
+properties as it uncovers untested behavior. Keep negative controls and
+regression witnesses, and rerun new checks on earlier ports. The current
+[35-family harness](properties/differential.py) adds generated Unicode
+alphabets and probability edges. Both Racket and the Python port matched
+[200 inputs](properties/reports/edges.json), including variable budgets.
+The expanded frozen suite has 669 runs. An empty alphabet has no choice
+node, whereas a nonempty alphabet with maximum length zero emits a node.
+
+Track further work across numerical domains, general shrinking and replay,
+recursive and stateful programs, collections, Unicode, exceptions, settings,
+health checks, observation metadata, database behavior, multiple failures
+and target search. Separate platform-specific behavior and nondeterminism
+from differences that should reproduce exactly.

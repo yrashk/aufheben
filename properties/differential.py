@@ -18,13 +18,20 @@ EXTENDED = ("flags", "palette", "product", "branch", "records", "nested", "mappe
 VALUES = ("weighted", "binary", "text", "permutation", "subsequence", "dict",
           "unique", "set", "flatmap", "filter")
 FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exhausted", "discard",
-                                         "window", "divisible")
+                                         "window", "divisible", "alphabet", "probability-edges")
 
 
 def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
+    if family == "alphabet":
+        alphabet = tc.draw(g.text("00AZa!β\x00🙂\u0301\U0010ffff", min_size=0, max_size=14))
+        minimum = num(0, 3) if alphabet else 0
+        return dict(kind="text", alphabet=alphabet, minimum=minimum, maximum=num(minimum, 16))
+    if family == "probability-edges":
+        q = 2.0 ** -num(1, 70)
+        return dict(kind="weighted", p=q if tc.draw(g.booleans()) else 1.0 - q)
     if family in ("window", "divisible"):
         width = num(10, 120)
         lower = num(1, width)

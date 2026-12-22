@@ -11,6 +11,12 @@ from reference import g, h
 FILE = Path(__file__).resolve().parents[1] / "fixtures" / "oracle" / "values.json"
 PROGRAMS = [
     *(dict(kind="weighted", p=p) for p in (0.0, 0.125, 0.7, 1.0)),
+    dict(kind="weighted", p=2.0**-65),
+    dict(kind="weighted", p=1.0 - 2.0**-53),
+    dict(kind="text", alphabet="", minimum=0, maximum=5),
+    dict(kind="text", alphabet="α", minimum=0, maximum=0),
+    dict(kind="text", alphabet="🙂🙂AZ0\x00\U0010ffff", minimum=1, maximum=5),
+    dict(kind="binary", minimum=0, maximum=0),
     dict(kind="binary", minimum=0, maximum=12),
     dict(kind="binary", minimum=3, maximum=3),
     dict(kind="text", alphabet="aβ🙂\u0301\x00", minimum=1, maximum=8),

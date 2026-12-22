@@ -74,7 +74,11 @@
           (lambda ()
             (case (hash-ref spec 'kind)
               [("float") (draw-float spec r params choose)]
-              [("text" "binary") (draw-sized spec r choose)]
+              [("text" "binary")
+               (if (equal? (hash-ref spec 'alphabet #f) "")
+                   (if (zero? (hash-ref spec 'minimum)) ""
+                       (error 'text "empty alphabet requires a zero minimum"))
+                   (draw-sized spec r choose))]
               [("weighted")
                (define q (hash-ref spec (quote p)))
                (choose (lambda () (or (= q 1) (and r (> q 0) (< (r) (* (inexact->exact q) (expt 2 64))))))

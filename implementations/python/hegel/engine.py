@@ -1,0 +1,301 @@
+"""Independent generation, mutation and choice replay."""
+from contextlib import contextmanager
+from math import log
+import struct
+
+from .constants import STRINGS
+from .randomness import Stream
+from .wire import choices
+
+
+class Interrupted(Exception):
+    pass
+
+
+def probability(p):
+    a, b = p["minimum"], p["maximum"]
+    return 0.99 if a == b else 1 - 1 / (2 + min(max(a, 5), (b-a)/2))
+
+
+def label(p):
+    kind = p["kind"]
+    if kind in ("branch", "tuple"):
+        return kind, tuple(map(label, p["parts"]))
+    if kind == "sequence":
+        return kind, label(p["element"])
+    return kind
+
+
+def verdict(p, draws):
+    value = draws[0]
+    if p["kind"] == "list":
+        value = sum(value)
+    if p.get("even_only") and value % 2:
+        return "reject"
+    if "multiple_of" in p and value % p["multiple_of"]:
+        return "reject"
+    if "fail_at" in p and p["fail_at"] <= value <= p.get("fail_through", value):
+        return "fail"
+    return "pass"
+
+
+def int_node(lo, hi, x):
+    return dict(type="integer", value=x, was_forced=False,
+                constraints=dict(min_value=lo, max_value=hi, weights=None, shrink_towards=0))
+
+
+def bool_node(x, q, forced):
+    return dict(type="boolean", value=x, was_forced=forced, constraints=dict(p=q))
+
+
+class Case:
+    def __init__(self, r, prefix=()):
+        self.r = r
+        self.prefix = prefix
+        self.nodes = []
+        self.spans = {}
+        if r:
+            r.parameters()
+
+    @contextmanager
+    def span(self, key):
+        group = self.spans.setdefault(key, [])
+        slot = len(group)
+        group.append(None)
+        start = len(self.nodes)
+        yield
+        group[slot] = (start, len(self.nodes))
+
+    def integer(self, lo, hi, dependent=False):
+        with self.span("int"):
+            center = max(lo, min(hi, 0))
+            if len(self.nodes) < len(self.prefix):
+                v = self.prefix[len(self.nodes)]
+                if type(v) is not int or not lo <= v <= hi:
+                    v = center if dependent else center + (center < hi) - (center == hi > lo)
+            else:
+                v = self.r.integer(lo, hi) if self.r else center
+            self.nodes.append(int_node(lo, hi, v))
+            return v
+
+    def boolean(self, q, forced=None, collection=False):
+        if forced is not None:
+            v = forced
+        elif len(self.nodes) < len(self.prefix):
+            v = self.prefix[len(self.nodes)] is not False
+        elif not self.r:
+            v = False
+        else:
+            v = self.r.coin(q) if collection else self.r.word() < int(q * (1 << 64))
+        self.nodes.append(bool_node(v, q, forced is not None))
+        return v
+
+    def more(self, p, i, stop=False):
+        a, b = p["minimum"], p["maximum"]
+        if a == b:
+            return i < a
+        forced = False if stop or i >= b else True if i < a else None
+        return self.boolean(probability(p), forced, True)
+
+    def sized(self, p):
+        a, b, r = p["minimum"], p["maximum"], self.r
+        constraints = dict(min_size=a, max_size=b)
+
+        def length():
+            if a == b:
+                return a
+            u = r.unit()
+            return min(b, a + int(log(u) / log(probability(p)))) if u else b
+
+        if p["kind"] == "binary":
+            kind = "bytes"
+            pool = [bytes(a)]
+            if a == 0 < b:
+                pool.append(b"\x00")
+            if a <= 1 <= b:
+                pool.append(b"\xff")
+
+            def sample():
+                return bytes((r.word() >> 32) & 255 for _ in range(length()))
+        else:
+            kind = "string"
+            chars = sorted(set(p["alphabet"]))
+            if not chars:
+                if a:
+                    raise ValueError("empty alphabet requires a zero minimum")
+                return ""
+            intervals = constraints["intervals"] = []
+            for n in map(ord, chars):
+                if intervals and intervals[-1][1] == n - 1:
+                    intervals[-1][1] = n
+                else:
+                    intervals.append([n, n])
+            start = sum(c < "0" for c in chars)
+            end = sum(c < "Z" for c in chars) + 1
+            order = chars[start:end] + chars[:start][::-1] + chars[end:]
+            pool = [order[0] * a]
+            if a == 0 < b:
+                pool.append("")
+            pool.extend(order[0] * n for n in (1, 2) if a <= n <= b)
+            pool.extend(s for s in STRINGS if a <= len(s) <= b and set(s) <= set(chars))
+
+            def sample():
+                n = len(order)
+                def position():
+                    if n <= 256:
+                        return r.index(n)
+                    return 256 + r.index(n-256) if r.unit() < 0.2 else r.index(256)
+                subset = [order[position()] for _ in range(1 + r.index(min(10, n)))]
+                return "".join(r.pick(subset) for _ in range(length()))
+        if not r:
+            v = pool[0]
+        elif r.unit() < min(0.5, len(pool)*0.01):
+            v = r.pick(pool)
+        else:
+            v = sample()
+        self.nodes.append(dict(type=kind, value=v, was_forced=False, constraints=constraints))
+        return v
+
+    def draw(self, p):
+        with self.span(label(p)):
+            return self._draw(p)
+
+    def _draw(self, p):
+        kind = p["kind"]
+        if kind == "constant":
+            return p["value"]
+        if kind == "integer":
+            return self.integer(p["lo"], p["hi"])
+        if kind in ("boolean", "weighted"):
+            q = p.get("p", 0.5)
+            with self.span("bool"):
+                return self.boolean(q, bool(q) if q in (0, 1) else None)
+        if kind in ("binary", "text"):
+            return self.sized(p)
+        if kind == "sample":
+            return p["values"][self.integer(0, len(p["values"])-1)]
+        if kind == "tuple":
+            return tuple(map(self.draw, p["parts"]))
+        if kind == "branch":
+            return self.draw(p["parts"][self.integer(0, len(p["parts"])-1)])
+        ints = dict(p, kind="integer")
+        if kind == "affine":
+            return p["offset"] + p["scale"] * self.draw(ints)
+        if kind in ("list", "sequence", "set", "unique"):
+            xs, rejected = [], 0
+            while True:
+                stop = rejected > max(3, 2 * len(xs))
+                if stop and len(xs) < p["minimum"]:
+                    raise Interrupted
+                if not self.more(p, len(xs), stop):
+                    return set(xs) if kind == "set" else xs
+                x = self.draw(p.get("element", ints))
+                if kind in ("set", "unique") and x in xs:
+                    rejected += 1
+                else:
+                    xs.append(x)
+        if kind == "filter":
+            for _ in range(3):
+                with self.span("attempt"):
+                    x = self.draw(ints)
+                if x % p["divisor"]:
+                    return x
+            raise Interrupted
+        if kind == "flatmap":
+            n = self.draw(ints)
+            return n, [self.draw(dict(kind="boolean")) for _ in range(n)]
+        if kind in ("permutation", "subsequence", "dict"):
+            values = p["values"]
+            left, picked = list(range(len(values))), []
+            while left and (kind == "permutation" or self.more(p, len(picked))):
+                i = left.pop(self.integer(0, len(left)-1))
+                if kind == "dict":
+                    picked.append((values[i], self.draw(dict(kind="boolean"))))
+                else:
+                    picked.append(i)
+            if kind == "dict":
+                return dict(picked)
+            if kind == "subsequence":
+                picked.sort()
+            return [values[i] for i in picked]
+        raise ValueError(f"unsupported generator {kind}")
+
+    def event(self, p, phase="generate"):
+        try:
+            if p["kind"] == "dependent":
+                a, b = (self.draw(dict(p, kind="integer")) for _ in range(2))
+                with self.span("integer"):
+                    c = self.integer(min(a,b), max(a,b), dependent=True)
+                draws = [a, b, c]
+            else:
+                draws = [self.draw(p)]
+            status = verdict(p, draws)
+        except Interrupted:
+            draws, status = [], "interrupted"
+        return dict(phase=phase, draws=draws, verdict=status, choice_nodes=self.nodes)
+
+
+def key(values):
+    # bool and int must stay distinct in the prefix cache.
+    return tuple((type(x), x) for x in values)
+
+
+def mutate(case, rng, seen):
+    groups = [list(dict.fromkeys(g)) for g in case.spans.values()]
+    groups = [g for g in groups if len(g) > 1]
+    if not groups:
+        return
+    values = [n["value"] for n in case.nodes]
+    for _ in range(5):
+        group = rng.pick(groups)
+        i, j = rng.index(len(group)), rng.index(len(group)-1)
+        j += j >= i
+        (a,b), (c,d) = group[min(i,j)], group[max(i,j)]
+        if a == b or c == d or case.nodes[a]["constraints"] != case.nodes[c]["constraints"]:
+            continue
+        src = values[a:b] if rng.word() >> 63 else values[c:d]
+        prefix = values[:a] + src + values[b:c] + src + values[d:]
+        if key(prefix) not in seen:
+            yield prefix
+
+
+def replay(p, encoded):
+    tape = choices(encoded)
+    case = Case(None, tape)
+    event = case.event(p, "final")
+    if key(tape) != key(n["value"] for n in case.nodes):
+        raise ValueError("invalid choice shape or value")
+    return event
+
+
+def run_program(program, seed, budget=32):
+    if type(budget) is not int or budget < 1:
+        raise ValueError("invalid test case budget")
+    rng = Stream.seeded(seed)
+    seen, trace = set(), []
+    valid = invalid = 0
+    proposals = iter(())
+    while valid < budget:
+        prefix = next(proposals, None)
+        case = Case(None if not trace and budget > 1 else rng.spawn(), prefix or ())
+        e = case.event(program)
+        trace.append(e)
+        vs = [n["value"] for n in case.nodes]
+        if all(type(x) in (int, bool) for x in vs):
+            seen.add(key(vs))
+        if e["verdict"] == "fail":
+            from .shrink import shrink
+            return shrink(program, trace, rng)
+        if e["verdict"] == "pass":
+            valid += 1
+            if prefix is None and valid >= 10:
+                proposals = mutate(case, rng, seen)
+        else:
+            invalid += 1
+            if valid < 10 and invalid >= 50 and not program.get("suppress_filter"):
+                return trace, dict(status="health_check", check="filter_too_much")
+            if invalid > 458 + 100 * valid:
+                return trace, dict(status="pass" if valid else "unsatisfiable")
+        if not vs:
+            break
+    return trace, dict(status="pass")
