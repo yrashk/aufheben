@@ -78,7 +78,7 @@ search is tested for positive sum thresholds. Other shapes stop at
 the first failure. Failure identity currently uses the exception class. Mutation has been
 compared for flat lists, dependent draws, sets, maps and nested records. Replay keeps
 the incoming blob. New compressed failures can differ in bytes from
-Rust ([F40](../../FINDINGS.md#f40-java-recompression-changes-a-boolean-blob)).
+Rust ([F40](https://yrashk.com/aufheben/findings.html#F40)).
 Other generator families,
 database, targeting, stateful testing and observation APIs are open.
 
@@ -104,7 +104,7 @@ The native worker keeps two distinct map programs.
 * `dict` samples from remaining keys and interleaves Boolean draws using
   the native collection and primitive APIs. This matches the portable oracle.
 * `java-map` uses `maps(sampledFrom(keys), booleans())`. A duplicate key
-  retries the entry, as in [the original](../../FINDINGS.md#f47-java-maps-retry-keys-that-the-portable-oracle-removes).
+  retries the entry, as in [the original](https://yrashk.com/aufheben/findings.html#F47).
 
 Run `python compare_maps.py` here after `./test.sh` and preparing the
 [Java baseline](../../baselines/README.md). Pass the same `--cache`
@@ -172,7 +172,7 @@ under [LICENSE.hegel](LICENSE.hegel). The public generator and size
 test derive from the Java frontend's `TextGenerator` and
 `GenerationQualityTest`. The public API rejects an empty alphabet with
 positive maximum size. The portable worker follows Python's empty-string
-shortcut in [F04](../../FINDINGS.md#f04-typescript-rejects-an-empty-alphabet-with-room-for-one-character).
+shortcut in [F04](https://yrashk.com/aufheben/findings.html#F04).
 
 The generated comparisons cover alphabets, ranges, codec limits, and
 explicit inclusions and exclusions. Category filters use the JDK Unicode
@@ -191,7 +191,7 @@ frontend. Four tests adapt `FloatVsDoubleTest` and `GenerationQualityTest`.
 The Java sampler draws a category using per-case weights, samples
 magnitudes and signs within bounds, and stores the raw binary64 choice
 before finite width conversion. The public width-32 generator narrows
-NaN payloads like the original Java API. See [F50](../../FINDINGS.md#f50-java-narrows-a-nan-payload-in-the-typed-float-generator)
+NaN payloads like the original Java API. See [F50](https://yrashk.com/aufheben/findings.html#F50)
 for the portable adapter's handling of NaNs.
 
 From `properties/` run
@@ -209,7 +209,7 @@ The [mixed campaign](../../properties/README.md#mixed-primitive-replay)
 checks generation, public failure replay and re-encoding of all five
 primitive types together. The JUnit suite also replays two minimized Rust
 tuple failures through the typed API. The [unbounded campaign](../../properties/reports/mixed-unbounded.json)
-includes a width-32 NaN payload control for [F53](../../FINDINGS.md#f53-javas-tuple-adapter-lost-the-raw-nan-payload).
+includes a width-32 NaN payload control for [F53](https://yrashk.com/aufheben/findings.html#F53).
 Arbitrary tuple shrinking remains open.
 
 The [fixed pair checks](../../properties/README.md#fixed-pair-worker-rechecks)

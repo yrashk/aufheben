@@ -65,7 +65,7 @@ is limited to one integer. Multi-choice failures receive confirmation and
 final replay. List, map, tuple, bind, frequency and filter combinators can
 generate values but lack general reduction and portable mutation coverage.
 This engine follows the pinned oracle search, including the behavior in
-[F80](../../FINDINGS.md#f80-nine-empty-callbacks-on-a-two-value-integer-range).
+[F80](https://yrashk.com/aufheben/findings.html#F80).
 Upstream float, binary, text, event, target, database, multiple failures,
 Antithesis reporting and full settings and printer compatibility remain
 open. Location is accepted for macro compatibility and has no effect.

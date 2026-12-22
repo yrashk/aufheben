@@ -110,7 +110,7 @@ limits. Only the binary-tree family has differential evidence for recursion.
 The native frontend supports `g.characters` and `g.text` with ASCII,
 Latin-1 or UTF-8, code point bounds, inclusions and exclusions. Intervals
 exclude surrogate code points. Named category selection remains open.
-See [F35](../../FINDINGS.md#f35-a-character-filter-can-select-just-nul).
+See [F35](https://yrashk.com/aufheben/findings.html#F35).
 
 ## Mixed primitive failure replay
 

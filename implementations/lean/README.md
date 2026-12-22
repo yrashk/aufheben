@@ -44,7 +44,7 @@ one reduction and 464 independent replays. Historical reports matched on 4,928 g
 five reduced cases. The prefix campaign covers 64 raw, compressed and
 malformed inputs. The last command deliberately perturbs results and
 detected nine differences. The [campaign notes](../../properties/README.md)
-give fresh seeds and the [findings](../../FINDINGS.md) cover F90–F93.
+give fresh seeds and the [findings](https://yrashk.com/aufheben/findings.html) cover F90–F93.
 
 The native tests exercise registered properties, replay tokens, 32 nested
 threshold searches with changed predicates, 64 wide signed tape round trips,

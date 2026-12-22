@@ -480,7 +480,7 @@ another worker command. Each of 5,000 requests is compared against the
 [same oracle trace](reports/repeatability.json) in a single process.
 This deliberately bypasses the campaign cache. It tests whether the same
 program, seed and budget still yield identical traces after runtime warm-up.
-All ten workers passed. See [F21](../FINDINGS.md#f21-native-f-shifted-the-stream-after-warm-up).
+All ten workers passed. See [F21](https://yrashk.com/aufheben/findings.html#F21).
 
 ## Unsigned dependent bounds
 
@@ -488,7 +488,7 @@ The dependent-unsigned family draws two integers around 2⁶³, 10¹⁹ or
 2⁶⁴ − 1 and a third between them. Case budgets cross the first mutation
 opportunity. The semantic test checks the third choice's bounds against
 the first two draws and independently constructs decimal integer tags.
-See [F22 and F23](../FINDINGS.md#f22-go-and-nim-rejected-unsigned-dependent-bounds).
+See [F22 and F23](https://yrashk.com/aufheben/findings.html#F22).
 
 Run from properties with the pinned oracle and built workers. The saved
 campaigns contain 96 initial and 128 fresh inputs.
@@ -526,7 +526,7 @@ python differential.py --family float-subnormal --family float-fraction --cases 
 python recheck.py reports/float-rank-before.json reports/float-rank.json --worker 'racket ../implementations/racket/worker.rkt' --worker 'python -S ../implementations/python/worker.py'
 ```
 
-See [F24 and F25](../FINDINGS.md#f24-native-engines-chose-the-wrong-first-bounded-float)
+See [F24 and F25](https://yrashk.com/aufheben/findings.html#F24)
 for the two distinct causes. The [original F# run](reports/float-rank-before.json)
 contains 128 inputs and two reduced cases. The [Racket holdout](reports/float-rank.json)
 adds 192 fresh inputs.
@@ -559,7 +559,7 @@ See the [C++ shrinking campaign](reports/cpp-shrink.json).
 The offset-threshold family puts both the integer range and failure
 threshold above zero. Widths include 255, 256 and 257. The [original
 campaign](reports/offset-threshold-before.json) reduced two discrepancy
-categories independently. See [F26](../FINDINGS.md#f26-scalar-reduction-started-from-zero-outside-the-interval)
+categories independently. See [F26](https://yrashk.com/aufheben/findings.html#F26)
 and [192 fresh inputs](reports/offset-threshold.json). Reproduce from properties with
 
 ```sh
@@ -583,7 +583,7 @@ python recheck.py reports/{negative-window,offset-threshold}{,-before}.json --wo
 The crossing-window family varies the nonnegative endpoint independently
 of the negative failure interval, including zero and values just above
 and below equal magnitudes. This tests sign swaps and neighbor selection
-when the two sides have different lengths. See [F28 and F29](../FINDINGS.md#f28-mixed-sign-ranges-lost-the-sign-swap-attempt),
+when the two sides have different lengths. See [F28 and F29](https://yrashk.com/aufheben/findings.html#F28),
 the [original C++ report](reports/crossing-window-before.json) and the
 [Python holdout](reports/crossing-window.json). From properties run
 
@@ -639,7 +639,7 @@ disagreements in 48 cases at e6f9d26 and one reduced witness per category.
 All eleven workers originally disagreed on the same 46 inputs. Each now
 matches those 48, the three reductions, [384 more](reports/sum-pairs.json),
 [256 wider cases](reports/sum-wide-pairs.json) and [192 older sum cases](reports/cpp-sums.json).
-See [F30 through F33](../FINDINGS.md#f30-a-sum-that-requires-two-elements-changes-shrink-order)
+See [F30 through F33](https://yrashk.com/aufheben/findings.html#F30)
 for callback-level examples and compression boundaries.
 
 The default `sum-required-triples` family raises the length cap to three
@@ -650,7 +650,7 @@ or four and requires a sum in [2h+1, 3h]. It exposed the differences below.
 The [discovery campaign](reports/sum-required-triples-before.json)
 found 26 differences in 36 C++ inputs at 97fa169. Seven first diverged
 on acceptance and 19 on choice nodes. Hegel reduced both categories.
-[Two fixes](../FINDINGS.md#f32-larger-failing-lists-still-need-general-shrinking)
+[Two fixes](https://yrashk.com/aufheben/findings.html#F32)
 cover structural probes and group membership. The Python engine, its
 frontend and C++ then matched the discovery cases, the two reductions
 and [128 varied-budget cases](reports/sum-required-triples-python.json).
@@ -716,7 +716,7 @@ Racket worker rejected all 256 character programs. The repaired workers
 matched those, [280 string and binary inputs](reports/cpp-text.json)
 and [128 fresh filter programs](reports/racket-characters.json).
 Hegel generated the inputs for both campaigns. The second campaign
-ran against Racket first. See [F35](../FINDINGS.md#f35-a-character-filter-can-select-just-nul).
+ran against Racket first. See [F35](https://yrashk.com/aufheben/findings.html#F35).
 
 ```sh
 python differential.py --family character-filters --vary-budget --cases 128 --seed 8191588788382323589 --out /tmp/racket-characters.json
@@ -763,8 +763,8 @@ one-sided negative-zero upper bounds and windows reaching up to 32
 subnormal steps from zero. The initial C++ run had 11 differences in 16
 programs. After the bound correction, Python exposed a second issue in
 7 of 192 programs. Each report includes a Hegel-reduced witness. Racket
-matched the fresh 192-program holdout. See [F37](../FINDINGS.md#f37-negative-zero-as-an-upper-bound)
-and [F38](../FINDINGS.md#f38-the-successor-of-negative-zero-depends-on-the-sampling-path).
+matched the fresh 192-program holdout. See [F37](https://yrashk.com/aufheben/findings.html#F37)
+and [F38](https://yrashk.com/aufheben/findings.html#F38).
 The reports preserve the original mismatches and the input sign in JSON.
 
 ```sh
@@ -852,13 +852,13 @@ python recheck.py reports/java-booleans.json reports/cpp-booleans.json --worker 
 ### Integer encoding boundary
 
 Family 80, `integer-upper-seam`, straddles positive 2^63. The opt-in
-`integer-seam` also tests the negative boundary ([F42](../FINDINGS.md#f42-four-native-workers-reject-bounds-below-signed-64-bit-minimum)).
+`integer-seam` also tests the negative boundary ([F42](https://yrashk.com/aufheben/findings.html#F42)).
 Both use
 widths from 1 through 4096 including 255, 256 and 257. The semantic
 test checks both endpoints and a draw. Absolute values from 2^63
 onward need the decimal integer tag, including the signed minimum.
 The [original campaign](reports/java-integers-before.json) found
-[F41](../FINDINGS.md#f41-java-logarithm-rounding-changes-wide-integers)
+[F41](https://yrashk.com/aufheben/findings.html#F41)
 in two other families. Reproduce the follow-up from this directory.
 
 ```sh
@@ -957,7 +957,7 @@ Family 86 draws dictionaries containing all or all but one key, with
 populations of up to 16 keys. The semantic test walks the observed
 choices in order. It checks that each key index refers to the remaining
 population, every value corresponds to the selected key and no extra
-termination flag is consumed once all keys are used. See [F47](../FINDINGS.md#f47-java-maps-retry-keys-that-the-portable-oracle-removes)
+termination flag is consumed once all keys are used. See [F47](https://yrashk.com/aufheben/findings.html#F47)
 for the difference from Java's public map generator.
 
 ```sh

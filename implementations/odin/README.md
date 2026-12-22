@@ -7,7 +7,7 @@ Import `hegel` from this directory. The stream, property runner, scalar
 shrinker and tape codec run in Odin. The only system library calls for
 sampling and compression are to libm and zlib. The original
 [Odin baseline](../../baselines/reports/odin.json) retains its own Rust
-engine. See [F12](../../FINDINGS.md#f12-a-property-with-no-valid-examples-can-pass)
+engine. See [F12](https://yrashk.com/aufheben/findings.html#F12)
 for the different outcome when filtering rejects every input.
 
 ```odin
@@ -63,7 +63,7 @@ python differential.py --control --family integer --cases 16 --seed 372099174 --
 ```
 
 The [initial campaign](../../properties/reports/odin-scalars-before.json)
-at seed 8137632663215161832 exposed [F86](../../FINDINGS.md#f86-odin-narrowed-large-integral-samples-during-conversion).
+at seed 8137632663215161832 exposed [F86](https://yrashk.com/aufheben/findings.html#F86).
 The corrected sampler matched 10,448 historical programs and six reductions.
 The [second campaign](../../properties/reports/odin-scalars.json)
 matched 1,536 new programs in 16 families. Mixed generation and replay

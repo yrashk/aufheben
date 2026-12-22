@@ -116,7 +116,7 @@ The fresh [engine](../../properties/reports/swift-scalars.json),
 matched 1,632, 1,440 and 1,632 programs respectively. The two frontend
 paths matched 4,320 historical cases and two reductions. The engine
 matched 4,608 historical cases and three reductions, plus 64 mixed
-tapes with prefix and malformed controls. See [F89](../../FINDINGS.md#f89-equal-mapped-values-concealed-different-integer-choices)
+tapes with prefix and malformed controls. See [F89](https://yrashk.com/aufheben/findings.html#F89)
 for the initial mutation discrepancy.
 
 ## Limits and attribution

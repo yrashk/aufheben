@@ -100,7 +100,7 @@ and omit `--out /tmp/unbounded.json`.
 The [repeated-field campaign](reports/mixed-repeated.json) permutes
 two float widths, two binary fields, two Unicode fields, an integer and a
 Boolean. One float is bounded and the other is unrestricted. A two-field
-control isolates [F54](../FINDINGS.md#f54-f-omitted-the-bytes-tag-inside-a-tuple).
+control isolates [F54](https://yrashk.com/aufheben/findings.html#F54).
 Build the native workers first. Run the six paths together with
 
 ```sh
@@ -257,7 +257,7 @@ Fourteen directed controls include both zero and infinity behavior,
 a noncanonical NaN, overflow remapping and subnormal rejection. The
 recorder independently computes callback bits from the raw choice and
 compares them with Rust replay. Unedited fields and consumed tape bytes
-must stay identical. See [F56](../FINDINGS.md#f56-replaying-a-float-at-another-width-can-reverse-its-sign).
+must stay identical. See [F56](https://yrashk.com/aufheben/findings.html#F56).
 
 ```sh
 python replay_constraints.py --width-change --cases 96 --seed 15954261213066504461 \
@@ -485,7 +485,7 @@ python pair_replay.py reports/fixed-pair-wide.json "${workers[@]}"
 `sum-span` draws lists with maximum sizes from three to eight and values
 in 0…hi, where hi is between one and three. Repeated integers exercise
 deletion after a successful attempt. The semantic test checks single-element
-minima and the callback order for [F06](../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths).
+minima and the callback order for [F06](https://yrashk.com/aufheben/findings.html#F06).
 The separate comparison requires the [original OCaml adapter](../baselines/README.md)
 in the supplied cache and a built native OCaml worker. It checks draws,
 verdicts and status in both modes, including the original ungrouped default.
@@ -522,7 +522,7 @@ one to five and a threshold greater than 3 × hi. No shorter list can
 fail. In the [96 generated programs](reports/rust-four.json), 26 failed
 and 70 completed without finding a failure. The [other 256 programs](reports/rust-multi.json)
 include two- and three-element minima and byte boundaries. See
-[F71](../FINDINGS.md#f71-native-rust-and-ocaml-stopped-at-a-balanced-pair)
+[F71](https://yrashk.com/aufheben/findings.html#F71)
 for an earlier counterexample. With the Rust worker from `aa4364a`,
 the same four families in the same order, 24 cases each and seed
 374375403724213 produced [31 discrepancies](reports/rust-multi-before.json).
@@ -543,8 +543,8 @@ python recheck.py reports/{sum-pairs*,sum-required-triples*,sum-wide-pairs,java-
 `sum-nonempty` and `sum-min-two` require one and two elements respectively.
 The maximum is one to three larger. The element range is 0…hi with hi
 in 1…9. The threshold is in 1…hi, so a minimum-length counterexample can
-put the whole threshold in its last slot. [F72](../FINDINGS.md#f72-shrinking-dropped-the-forced-continuation-marker)
-and [F73](../FINDINGS.md#f73-a-forced-choice-invalidates-the-entire-replacement)
+put the whole threshold in its last slot. [F72](https://yrashk.com/aufheben/findings.html#F72)
+and [F73](https://yrashk.com/aufheben/findings.html#F73)
 document the earlier workers. The reports whose names end in `before`
 retain those failures. Recheck the inputs against a current worker.
 
@@ -563,7 +563,7 @@ python recheck.py reports/{rust-multi,rust-four,ocaml-span-sums,rust-lists}.json
 twelve further elements and fails when any element is one. The maximum
 varies around the point where the probability stops increasing.
 The [reduction](reports/sum-continuation-before.json) exposed the
-16-choice probe limit in [F74](../FINDINGS.md#f74-list-extension-ran-past-the-shrink-probe-budget).
+16-choice probe limit in [F74](https://yrashk.com/aufheben/findings.html#F74).
 The [second campaign](reports/sum-continuation.json) used Racket.
 A [third salt](reports/sum-continuation-ocaml.json) puts the outer
 generator's simplest seeds in the original OCaml binding's signed range.
@@ -652,7 +652,7 @@ draws, a passing predicate and incompatible bounds.
 of the 64-bit BEAM. Both endpoints pass or are rejected. A failure
 window includes the even pivot, so filtering still permits a failure.
 The semantic tests check bounds and verdicts independently, plus an
-exact negative-side trace from [F79](../FINDINGS.md#f79-the-first-difference-at-the-beam-integer-boundary-occurs-after-generation).
+exact negative-side trace from [F79](https://yrashk.com/aufheben/findings.html#F79).
 
 ```bash
 # Use the pairs array from Fixed pair worker rechecks after building Elixir.
@@ -678,14 +678,14 @@ python recheck.py reports/byte-window.json "${pairs[@]}" --worker ../implementat
 
 All 17 worker paths matched the [192 programs](reports/byte-window.json).
 The [Erlang instructions](../implementations/erlang/README.md) include a
-second seed. [F80](../FINDINGS.md#f80-nine-empty-callbacks-on-a-two-value-integer-range)
+second seed. [F80](https://yrashk.com/aufheben/findings.html#F80)
 compares the original bindings.
 
 ### Bounded integral builders
 
 `bounded-integral` samples signed and unsigned 8-, 16- and 32-bit endpoints,
 places the failure interval within four values of a limit, and varies the
-span across the small sampler cutoff. [F81](../FINDINGS.md#f81-a-zero-probe-can-become-the-minimum-without-an-accepted-callback)
+span across the small sampler cutoff. [F81](https://yrashk.com/aufheben/findings.html#F81)
 explains why the first shrink observation can report a failing zero as
 unaccepted. The stored pre-fix Erlang report includes the reduction.
 
@@ -740,7 +740,7 @@ python recheck.py reports/odin-scalars.json --family bounded-integral --family s
   "${pairs[@]}" "${more[@]}" --worker "$odin"
 ```
 
-All eight additional workers matched the 96 wide cases after [F87](../FINDINGS.md#f87-ocaml-rejected-wide-intervals-before-sampling).
+All eight additional workers matched the 96 wide cases after [F87](https://yrashk.com/aufheben/findings.html#F87).
 All 19 paths matched 192 bounded and shifted cases. See the
 [Odin verification commands](../implementations/odin/README.md#verification)
 for the fresh campaign, historical recheck and negative control.
@@ -751,8 +751,8 @@ for the fresh campaign, historical recheck and negative control.
 The scales include zero and negative values. The semantic test checks
 every mapped result against the original integer choice, with a separate
 seeded regression for callback 11. The initial Odin campaign found
-[F88](../FINDINGS.md#f88-odin-applied-the-outer-tuple-parameters-to-each-field).
-Repeating it after fixing the map exposed [F89](../FINDINGS.md#f89-equal-mapped-values-concealed-different-integer-choices).
+[F88](https://yrashk.com/aufheben/findings.html#F88).
+Repeating it after fixing the map exposed [F89](https://yrashk.com/aufheben/findings.html#F89).
 
 From properties/ after building [Swift](../implementations/swift/README.md)
 and [Odin](../implementations/odin/README.md)
@@ -847,7 +847,7 @@ extension and zero-length magnitudes, undeclared bytes, declared unused
 Boolean and clone suffixes, excessive nesting, wrong types, out-of-range
 values, unknown tags and truncation. Integer widths determine which variants
 apply. A zero-valued draw triggers the depth and empty-magnitude probes.
-The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
+The [findings](https://yrashk.com/aufheben/findings.html) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
@@ -910,7 +910,7 @@ uses chains of depth two through four with upper bounds including 255,
 draws and the zero-length spans of an attempted second integer.
 Replay controls replace each integer with a Boolean separately and
 append an extra integer draw. The original Python frontend campaign
-used seed 8793778914 with 384 varied budgets. See [F101](../FINDINGS.md#f101-a-discarded-attempt-at-lowering-both-child-values).
+used seed 8793778914 with 384 varied budgets. See [F101](https://yrashk.com/aufheben/findings.html#F101).
 
 The signed child pair families use bounds containing zero. They test a
 minimum positive sum, a maximum negative sum, and an inclusive interval
@@ -1069,7 +1069,7 @@ python recheck.py reports/counted-zero-*.json --replay \
   --worker ../implementations/nim/build/worker
 ```
 
-The [findings](../FINDINGS.md#f113-an-empty-sequence-still-has-a-count-choice)
+The [findings](https://yrashk.com/aufheben/findings.html#F113)
 explain the original failures. The checks include interrupted draws,
 the 16-choice continuation limit, fresh suffixes after an improvement
 and actual replay of the final failure. Positive count thresholds still
@@ -1104,7 +1104,7 @@ python counted_replay.py reports/counted-replay-shrunk.json --history-minimum 1 
 The last command checks the live oracle against the saved first failure,
 callback count, accepted count, minimum and blob for the 36 threshold-one
 runs. It compares every callback and result with each worker and still
-runs the replay controls for all 64 programs. See [F116 and F117](../FINDINGS.md#f116-a-minimal-first-failure-still-triggers-shrinking).
+runs the replay controls for all 64 programs. See [F116 and F117](https://yrashk.com/aufheben/findings.html#F116).
 
 ### Shrinking counted draws to two
 
@@ -1129,7 +1129,7 @@ python counted_replay.py reports/counted-replay-shrunk.json --history-minimum 2 
 
 The history command selects 15 earlier threshold-two failures for live
 comparison and exercises edited replay tapes for all 64 saved programs.
-See [F118 and F119](../FINDINGS.md#f118-a-passing-shorter-branch-gets-three-random-continuations).
+See [F118 and F119](https://yrashk.com/aufheben/findings.html#F118).
 
 ### Count filters and failure windows
 
@@ -1157,7 +1157,7 @@ completion, rejection before failure, accepted attempts and agreement
 between the final failure and decoded blob. It also asks the live oracle
 to reject each changed-predicate replay. The separate [boundary witnesses](reports/filtered-minimum-before.json)
 include a minimum of three outside this family's supported history
-range. See [F120–F122](../FINDINGS.md#f120-a-filter-can-remove-the-lower-endpoint-or-the-entire-window).
+range. See [F120–F122](https://yrashk.com/aufheben/findings.html#F120).
 
 ### Three-element counted minima
 
@@ -1186,7 +1186,7 @@ generation enabled and stops when every initial failing triple has
 appeared once per bound rule. The 64 fixed-bound and eight count-dependent
 starts are then rerun with shrinking enabled. This exhausts the possible
 starting triples under those bounds. It does not exhaust random suffixes,
-seeds, budgets or predicates. See [F123](../FINDINGS.md#f123-a-generation-prefix-does-not-suppress-a-shrink-probe).
+seeds, budgets or predicates. See [F123](https://yrashk.com/aufheben/findings.html#F123).
 
 ### Wider count bounds
 
@@ -1212,7 +1212,7 @@ python counted_replay.py reports/counted-replay-shrunk.json --history-minimum 3 
 The last command checks all eight threshold-three histories from the
 older positive-threshold corpus, plus replay controls for all 64 runs.
 The [paired boundary cases](reports/counted-bound-shift.json) start
-with identical choices but different constraints. See [F124](../FINDINGS.md#f124-a-one-step-bound-change-adds-77-callbacks).
+with identical choices but different constraints. See [F124](https://yrashk.com/aufheben/findings.html#F124).
 
 ### Four- and five-element counted minima
 
@@ -1239,7 +1239,7 @@ The last command checks every saved failure against the live oracle
 and compares its full callback trace with each worker. It also checks
 the edited tapes. To isolate one threshold, replace `--all-histories`
 with `--history-minimum 4` or another saved threshold. Offline mode
-checks replay only. See [F125](../FINDINGS.md#f125-redistribution-visits-intermediate-counts).
+checks replay only. See [F125](https://yrashk.com/aufheben/findings.html#F125).
 
 ### Six-element counted minima
 
@@ -1262,7 +1262,7 @@ python -m unittest test_counted_replay
 
 The [original campaign](reports/counted-six-before.json) used seed
 836155309, 32 cases and varied budgets. Its reduced input also exposes
-[F126](../FINDINGS.md#f126-six-elements-change-the-replay-block).
+[F126](https://yrashk.com/aufheben/findings.html#F126).
 The oracle test checks later count probes at seven and eight even
 though native support ends at six.
 

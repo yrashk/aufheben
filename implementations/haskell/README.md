@@ -46,7 +46,7 @@ failure replays and skipped runs. The scalar subset matched 398 runs,
 Hspec examples include all three unchanged BasicProperties tests and
 seven local tests. These cover nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion and the
-[F81–F85 regressions](../../FINDINGS.md#f81-a-zero-probe-can-become-the-minimum-without-an-accepted-callback).
+[F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
 
 With the pinned oracle environment and the same Bash session
 
@@ -94,5 +94,5 @@ The first recheck command matched 11,696 generated cases and five
 reductions. The third Haskell campaign added 1,536 cases and one
 time-limited reduction. All matched after the individual pass fix.
 Counts include historical reports with overlapping seeds. The
-[findings log](../../FINDINGS.md#f85-a-reflected-interval-exposed-a-missing-individual-shrink-probe)
+[findings log](https://yrashk.com/aufheben/findings.html#F85)
 also records a smaller independent witness.

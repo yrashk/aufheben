@@ -16,7 +16,9 @@ from run import ROOT, PEERS, difference, fits_i64_stream, fits_stream, peer_case
 class Battery(unittest.TestCase):
     def test_findings_cover_baseline_witnesses(self):
         # These are review categories, not evidence that the causes are identical.
-        findings = (ROOT / "FINDINGS.md").read_text()
+        data = json.loads((ROOT / "docs/findings.json").read_text())
+        ids = {entry["id"] for entry in data["findings"]}
+        findings = data["introduction"] + "\n".join(entry["body"] for entry in data["findings"])
         reviewed = {
             "run/dict/.trace[].draws[].a": "F47",
             "run/dict/.trace[].draws[].b": "F47",
@@ -55,9 +57,9 @@ class Battery(unittest.TestCase):
                 categories = set(report["witnesses"])
                 categories.update(report.get("failure_campaign", {}).get("witnesses", {}))
                 for category in categories:
-                    self.assertIn(category, reviewed, f"Review {path.name} in FINDINGS.md")
+                    self.assertIn(category, reviewed, f"Review {path.name} in docs/findings.json")
                     for entry in reviewed[category].split():
-                        self.assertIn(f"\n## {entry} ", findings)
+                        self.assertIn(entry, ids)
         for link in re.findall(r"\]\(([^)]+)\)", findings):
             if not link.startswith(("https://", "#")):
                 self.assertTrue((ROOT / link.split("#")[0]).is_file(), link)
@@ -89,7 +91,7 @@ class Battery(unittest.TestCase):
         self.assertEqual(clj["replay.trace.length"], 2)
         self.assertEqual(clj["replay.trace[].draws[]"], 141)
         self.assertEqual(clj["run.trace[].draws.length"], 143)
-        self.assertIn("## F75 ", (ROOT / "FINDINGS.md").read_text())
+        self.assertIn("F75", {f["id"] for f in json.loads((ROOT / "docs/findings.json").read_text())["findings"]})
 
     def test_checks_more_than_counts(self):
         report = dict(

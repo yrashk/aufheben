@@ -132,7 +132,7 @@ replay consumes exactly the supplied choices, checks types, bounds,
 alphabet membership and forced values, and evaluates the predicate.
 The [mixed replay checks](../../properties/README.md#mixed-primitive-replay)
 exercise generated tuples, float width conversion and byte and scalar
-lengths. The [nested float regression](../../FINDINGS.md#f52-racket-used-integer-weights-for-nested-floats)
+lengths. The [nested float regression](https://yrashk.com/aufheben/findings.html#F52)
 checks the distribution of the first field. General tuple shrinking
 and broad replay of nested collections remain open.
 

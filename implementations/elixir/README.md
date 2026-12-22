@@ -30,7 +30,7 @@ end
 ```
 
 The public replay API confirms the failing example twice, following
-[F11](../../FINDINGS.md#f11-elixir-and-semantical-swift-confirm-explicit-replay-twice).
+[F11](https://yrashk.com/aufheben/findings.html#F11).
 A passing replay returns `:ok`. The JSON-lines adapter checks a single
 engine replay and treats a passing body as a failed reproduction.
 A local `:observe` callback sees phase, values, verdict, choice nodes

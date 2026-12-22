@@ -2,7 +2,7 @@ const rows = [...document.querySelectorAll('[data-group]')];
 const search = document.querySelector('#q');
 const group = document.querySelector('#group');
 const empty = document.querySelector('#empty');
-const labels = rows.map(row => (row.querySelector('summary') || row).innerText.toLowerCase());
+const labels = rows.map(row => (row.closest('.findings') ? row.textContent : (row.querySelector('summary') || row).innerText).toLowerCase());
 function filter() {
   const term = search.value.trim().toLowerCase();
   let visible = 0;

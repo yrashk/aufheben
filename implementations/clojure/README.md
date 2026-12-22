@@ -68,7 +68,7 @@ python differential.py --family integer --cases 16 --seed 47213938 --control --o
 The combined recheck matched 5,456 generated inputs and one reduced case.
 Mixed replay passed 21 raw and 43 compressed programs plus malformed and
 prefix controls. The forced-flag control detected all 12 affected cases
-and reduced the first to 0…5. See [F75 and F76](../../FINDINGS.md#f75-clojure-replay-can-start-at-the-correct-value-by-chance).
+and reduced the first to 0…5. See [F75 and F76](https://yrashk.com/aufheben/findings.html#F75).
 
 ### Fixed vectors and pair shrinking
 

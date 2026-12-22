@@ -51,7 +51,7 @@ python differential.py --control --family integer --seed 4628297716282153373 --v
 The final command deliberately corrupts forced flags. It exited nonzero
 with nine differences. The native tests also reject truncated, incompatible
 and nonfailing tapes. A failure may occur before the last choice. The [first campaign](../../properties/reports/fsharp-scalar-before.json)
-records a warm-up bug. See [F21](../../FINDINGS.md#f21-native-f-shifted-the-stream-after-warm-up)
+records a warm-up bug. See [F21](https://yrashk.com/aufheben/findings.html#F21)
 for the reduced input and fix. The [holdout](../../properties/reports/fsharp-holdout.json)
 adds 456 inputs from 19 families. The [original audit](../../properties/reports/fsharp-audit.json)
 covered five families. The command above now exercises all eight historical families.

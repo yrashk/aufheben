@@ -10,7 +10,7 @@ Which is almost exactly what we're doing:
 
 [Read the property guide](https://yrashk.com/aufheben/properties.html) for explanations and highlighted source for each differential family. [Compare the original bindings](https://yrashk.com/aufheben/baselines.html) or [build the site locally](docs/README.md).
 
-[Conformance findings](FINDINGS.md) collect reproducible differences between the original bindings, the Rust-backed oracle and native ports.
+[Conformance findings](https://yrashk.com/aufheben/findings.html) collect reproducible differences between the original bindings, the Rust-backed oracle and native ports.
 
 ## How it works
 

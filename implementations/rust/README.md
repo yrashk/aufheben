@@ -56,7 +56,7 @@ threshold. Tested cases include minima requiring up to four elements. It replays
 passes by their success and probes longer vectors on fresh child streams.
 The [tests](tests/native.rs) check 32 minima and exact replay, incompatible
 forced flags and stream advancement when all mutations are duplicates.
-See [F71](../../FINDINGS.md#f71-native-rust-and-ocaml-stopped-at-a-balanced-pair)
+See [F71](https://yrashk.com/aufheben/findings.html#F71)
 for the coordinated reductions. Interacting vectors remain outside the tested scope.
 See the [vector campaigns](../../properties/README.md#duplicate-vector-mutations).
 
@@ -88,4 +88,4 @@ python differential.py --family exhausted --family sparse --cases 64 --vary-budg
 python differential.py --control --family integer --cases 16 --vary-budget --seed 4628297716282153373 --out /tmp/rust-control.json --worker "$worker"
 ```
 
-For the tail regression see [F57](../../FINDINGS.md#f57-platform-rounding-changed-native-rust-integer-draws).
+For the tail regression see [F57](https://yrashk.com/aufheben/findings.html#F57).

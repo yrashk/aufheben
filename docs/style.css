@@ -93,3 +93,17 @@ thead th{font-size:10px;letter-spacing:.4px}.results td{white-space:nowrap}
 footer .brand{width:100%}footer{gap:12px;font-size:11px}
 }
 .external{vertical-align:baseline}.github .external{margin-left:6px}
+.findings strong{font:500 24px/1.08 var(--serif);letter-spacing:-.025em}
+.methods>summary{position:relative;padding:15px 40px 15px 16px;border-block:1px solid var(--line);font-weight:600}
+.methods>summary:after{top:10px}
+.prose{font-size:18px;line-height:1.6;max-width:850px;padding:14px 24px 28px;margin:auto;overflow-wrap:anywhere}
+.prose strong{display:inline;font:inherit;font-weight:650;letter-spacing:0}
+.prose a{color:var(--red)}
+.prose code{font-size:.86em}
+.prose pre{font-size:16px;overflow:auto}
+.prose table{display:block;overflow:auto}
+.prose th,.prose td{font:16px/1.4 var(--sans);letter-spacing:0;text-transform:none;padding:9px;text-align:left}
+.prose th{font-weight:bold}
+.prose td{vertical-align:top}
+.prose :not(pre)>code{background:#e6e1d3;padding:1px 3px;border-radius:3px}
+@media(max-width:560px){.prose{padding:8px 10px 14px;font-size:16px}.prose td,.prose th{font-size:14px}}

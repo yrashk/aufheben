@@ -106,4 +106,4 @@ for the rejection and health check comparisons.
 Short replay bodies up to 128 bytes use a native single-block encoder
 following miniz_oxide 0.8.9 ([license](LICENSE.miniz)). Longer bodies
 and exceptional Huffman tables use zlib, which may produce different
-strings for the same choices. See [F126](../../FINDINGS.md#f126-six-elements-change-the-replay-block).
+strings for the same choices. See [F126](https://yrashk.com/aufheben/findings.html#F126).

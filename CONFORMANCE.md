@@ -6,7 +6,7 @@ implementation. Give workers only a program, a seed and a case budget.
 Compare every call in order, including partial choices, constraints, forced
 flags, verdicts, phases, final result and replay blob where present.
 
-Record each new finding in [FINDINGS.md](FINDINGS.md) with a reproducible
+Record each new finding in [docs/findings.json](docs/findings.json) with a reproducible
 example, a comparison against Rust or another binding, and analysis of the
 likely cause and remaining uncertainty. Retain the original witness when
 recording a fix and link the verification run.
@@ -384,7 +384,7 @@ The [native F# library](implementations/fsharp/README.md) matched 398
 frozen runs, 13,587 calls and 134 failure replays. It skips 341 runs.
 The [five-family audit](properties/reports/fsharp-audit.json) matched
 2,015 historical inputs and five reduced examples. After the
-[warm-up correction](FINDINGS.md#f21-native-f-shifted-the-stream-after-warm-up),
+[warm-up correction](https://yrashk.com/aufheben/findings.html#F21),
 F# and Racket matched 1,032 generated inputs and ten reduced witnesses.
 All ten paths passed the new probability-neighbors and repeatability checks.
 At this stage the F# port still needed multi-draw mutation, collections,
@@ -398,7 +398,7 @@ filters and flatmap. It matched 469 frozen runs, 16,200 callbacks and
 matched 2,418 generated cases and five reduced examples. A separate
 [240-program campaign](properties/reports/fsharp-dependent.json) tested
 dynamic bounds, filtering, interruption and dependent Boolean sequences.
-The 56th family found [unsigned conversion and mutation errors](FINDINGS.md#f22-go-and-nim-rejected-unsigned-dependent-bounds)
+The 56th family found [unsigned conversion and mutation errors](https://yrashk.com/aufheben/findings.html#F22)
 in Go, Nim and Julia. All ten paths matched all 224 unsigned dependent
 cases after correction. This does not cover unsigned failure shrinking.
 
@@ -448,7 +448,7 @@ These samples left narrow nonintegral intervals underexplored.
 The default suite now has 59 families. On the
 [original inputs](properties/reports/float-rank-before.json), the ten
 workers at e5ea427 produced 1,090 differing comparisons across 128
-generated and two reduced cases. See [F24 and F25](FINDINGS.md#f24-native-engines-chose-the-wrong-first-bounded-float).
+generated and two reduced cases. See [F24 and F25](https://yrashk.com/aufheben/findings.html#F24).
 After both fixes, all ten workers matched those traces and
 [192 fresh ones](properties/reports/float-rank.json). This covers
 finite dyadic bounds and narrow subnormal intervals at both widths.
@@ -484,7 +484,7 @@ One-sided ranges excluding zero still need separate checks.
 
 ### Positive offsets
 
-All eleven workers disagreed on the two reduced [F26](FINDINGS.md#f26-scalar-reduction-started-from-zero-outside-the-interval)
+All eleven workers disagreed on the two reduced [F26](https://yrashk.com/aufheben/findings.html#F26)
 examples. Before the fix there were 512 differences across 64 generated
 and two reduced programs. After the fix all eleven matched those traces
 and [192 fresh ones](properties/reports/offset-threshold.json). The 63rd
@@ -494,7 +494,7 @@ family covers bounded positive intervals and threshold failures.
 
 The 64th family probes negative-only intervals and bounded failure
 windows. Across the eleven workers the original 64 generated inputs
-and one reduced witness produced 496 differences. With [F27](FINDINGS.md#f27-negative-failure-windows-skipped-or-reordered-probes)
+and one reduced witness produced 496 differences. With [F27](https://yrashk.com/aufheben/findings.html#F27)
 fixed, all eleven matched 512 generated and three reduced inputs across
 the positive and negative campaigns. That includes [192 new negative
 inputs](properties/reports/negative-window.json). These runs leave
@@ -504,7 +504,7 @@ negative counterexamples in ranges spanning zero unverified.
 
 The 65th family covers negative failure windows in ranges containing
 zero. C++ differed on 42 of the first 64 generated programs. See
-[F28 and F29](FINDINGS.md#f28-mixed-sign-ranges-lost-the-sign-swap-attempt).
+[F28 and F29](https://yrashk.com/aufheben/findings.html#F28).
 After the fixes, all eleven workers matched 832 generated inputs and
 five reduced examples across crossing-window, negative-window and
 offset-threshold. That includes the [256-input holdout](properties/reports/crossing-window.json).
@@ -564,8 +564,8 @@ The frozen corpus remains unchanged. C++ still skips 142 traces.
 
 The encoders now compare raw and compressed body sizes. They preserve
 raw on a tie. Short DEFLATE streams can vary by compressor, even at the
-same level. General byte equivalence remains open. See [F31](FINDINGS.md#f31-repeated-choices-can-make-compressed-replay-shorter)
-and [F33](FINDINGS.md#f33-different-level-six-encoders-produce-different-bytes).
+same level. General byte equivalence remains open. See [F31](https://yrashk.com/aufheben/findings.html#F31)
+and [F33](https://yrashk.com/aufheben/findings.html#F33).
 
 ### Three required positive elements
 
@@ -633,12 +633,12 @@ magnitudes. All eleven paths matched 576 fresh programs. C++ now matches
 693 frozen runs, 23,357 calls and 198 failure replays with 46 runs
 skipped. A separate native test replays a width-32 Rust failure blob.
 The worker preserves binary64 NaN payloads via the observation API
-([F36](FINDINGS.md#f36-a-finite-width-32-draw-can-change-sign)).
+([F36](https://yrashk.com/aufheben/findings.html#F36)).
 Public float shrinking and complete coverage of signed bounds remain open.
 
 The [75th family](properties/DIFFERENTIAL.md#signed-zero-bounds) covers
-signed zero bounds on both widths. After the fixes in [F37](FINDINGS.md#f37-negative-zero-as-an-upper-bound)
-and [F38](FINDINGS.md#f38-the-successor-of-negative-zero-depends-on-the-sampling-path),
+signed zero bounds on both widths. After the fixes in [F37](https://yrashk.com/aufheben/findings.html#F37)
+and [F38](https://yrashk.com/aufheben/findings.html#F38),
 eleven worker paths matched 400 generated signed-zero programs, two
 reduced witnesses and 576 float controls. Racket also passed native
 negative-zero singleton properties at both widths. This campaign covers
@@ -689,7 +689,7 @@ family](properties/DIFFERENTIAL.md#half-probability-thresholds) targets
 the unsigned threshold around 0.5. All twelve paths matched 384 fresh
 programs across six Boolean families. Java also matched those families
 in the versioned history, 2,621 cases including the fresh campaign.
-See [F40](FINDINGS.md#f40-java-recompression-changes-a-boolean-blob) for
+See [F40](https://yrashk.com/aufheben/findings.html#F40) for
 the distinction between replay and byte-identical compression.
 
 ### Java integer generation and replay
@@ -699,11 +699,11 @@ The native Java 21 verifier passed 261 frozen traces (8,118 calls) and
 reports Java matched 5,676 generated and nine reduced integer programs
 including 128 [arbitrary-width cases](properties/reports/java-bigint.json).
 The [first campaign](properties/reports/java-integers-before.json)
-caught a [rounding error](FINDINGS.md#f41-java-logarithm-rounding-changes-wide-integers).
+caught a [rounding error](https://yrashk.com/aufheben/findings.html#F41).
 The [second](properties/reports/java-integers.json) matched on all 672 cases.
 Across these two reports the twelve workers ran 1,120 programs and two
 reduced witnesses. Four workers rejected bounds below the signed minimum
-([F42](FINDINGS.md#f42-four-native-workers-reject-bounds-below-signed-64-bit-minimum)).
+([F42](https://yrashk.com/aufheben/findings.html#F42)).
 The other eight matched every case.
 All twelve matched the [128 positive controls](properties/reports/upper-seam.json)
 in the new 80th default family.
@@ -746,9 +746,9 @@ includes the new 480-case scalar campaign.
 
 Across twelve workers, 640 programs first exposed 19 trace differences.
 Eight mapped-zero failures each affected the native Python frontend and
-Racket ([F43](FINDINGS.md#f43-a-failing-zero-still-has-a-shrink-trace)).
+Racket ([F43](https://yrashk.com/aufheben/findings.html#F43)).
 Three more Racket cases lost filter suppression
-([F44](FINDINGS.md#f44-mapping-an-integer-lost-filter-suppression-in-racket)).
+([F44](https://yrashk.com/aufheben/findings.html#F44)).
 After correction the same 640 inputs matched on all twelve paths.
 Both Python paths and Racket passed all 739 frozen runs, including
 25,261 callbacks and 198 replays in the Racket verifier. The Python
@@ -770,7 +770,7 @@ The native Java worker matched 586 frozen traces and 19,992 callbacks,
 including the complete searches for all 198 replayed failures. It skipped
 153 traces. Fifteen JUnit tests passed. The new tests cover generated
 two-element minima, final replay and an interrupted list prefix.
-The [forced stop regression](FINDINGS.md#f45-java-completed-a-list-after-its-shrink-prefix-ran-out)
+The [forced stop regression](https://yrashk.com/aufheben/findings.html#F45)
 came from treating a determined continuation flag as free to supply.
 
 Java matched 2,907 generated cases and nine reduced witnesses from 30
@@ -820,7 +820,7 @@ Native Java passed 637 complete traces (22,058 callbacks), 198 failure
 replays and 21 JUnit tests. The remaining 102 frozen traces cover binary,
 text, floating point, IP addresses, UUIDs and recursive trees. Java matched
 3,439 generated and two reduced cases across 23 reports, including the
-[set encoding control](FINDINGS.md#f46-java-worker-dropped-the-portable-set-tag).
+[set encoding control](https://yrashk.com/aufheben/findings.html#F46).
 All twelve native worker paths matched [336 fresh finite collections](properties/reports/java-collections.json)
 and [96 dictionary capacity programs](properties/reports/java-dict-capacity.json).
 
@@ -829,7 +829,7 @@ values, verdicts and status. It matched 634 of 637 runs and all 198
 replays. Its three map differences are preserved in the report.
 [The separate public API comparison](implementations/java/compare_maps.py)
 matched the original Java maps on 145 cases. Portable dictionary equality
-uses a separate adapter, as described in [F47](FINDINGS.md#f47-java-maps-retry-keys-that-the-portable-oracle-removes).
+uses a separate adapter, as described in [F47](https://yrashk.com/aufheben/findings.html#F47).
 
 ### Recursive tree generation in Java
 
@@ -842,7 +842,7 @@ using Python's retry policy. General recursive shrinking remains open.
 With its default public policy, Java matched the original Java binding
 on 241 tree cases and 145 map cases. The original Rust and Java workers
 agreed on all 240 generated tree programs. Each differs from the Python
-oracle on three frozen tree runs. [F48](FINDINGS.md#f48-python-retries-a-completed-tree-twice)
+oracle on three frozen tree runs. [F48](https://yrashk.com/aufheben/findings.html#F48)
 isolates a retry after the core has discarded a completed tree.
 
 ### Java UUID and address generation
@@ -880,7 +880,7 @@ Unicode category parity and string shrinking remain open.
 
 The [Java baseline](baselines/reports/java.json) matched 16 of 19 text
 runs. All three differences reproduce the empty alphabet behavior
-documented for TypeScript in [F04](FINDINGS.md#f04-typescript-rejects-an-empty-alphabet-with-room-for-one-character).
+documented for TypeScript in [F04](https://yrashk.com/aufheben/findings.html#F04).
 
 ### Java floating point and frozen corpus milestone
 
@@ -888,11 +888,11 @@ Native Java 21.0.13 matched all 739 frozen runs, 25,261 callbacks and
 198 stored failure replays. Its verifier now fails on skipped inputs.
 All 61 JUnit cases passed. Java matched 5,206 historical float programs
 and four reduced examples from 25 reports. After correcting the nested
-integer encoding in [F51](FINDINGS.md#f51-java-emitted-untagged-high-float-bits),
+integer encoding in [F51](https://yrashk.com/aufheben/findings.html#F51),
 all five new reduced witnesses and [512 new inputs](properties/DIFFERENTIAL.md#normal-and-subnormal-boundary)
 matched. The [original Java binding](baselines/reports/java.json) matched
 720 of 730 applicable runs and 198 replays. A typed NaN difference is
-isolated in [F50](FINDINGS.md#f50-java-narrows-a-nan-payload-in-the-typed-float-generator).
+isolated in [F50](https://yrashk.com/aufheben/findings.html#F50).
 The frozen corpus leaves general shrinking, stateful generation, database
 behavior, richer settings, multiple failures and target search open.
 
@@ -902,7 +902,7 @@ behavior, richer settings, multiple failures and target search open.
 on both workers, including 32 raw and 96 compressed failure tapes.
 Generation, reconstructed final nodes, uncompressed bytes and reverse
 replay through libhegel 0.53.8 all agreed. Both workers rejected shortened,
-extended and reversed programs. [F52](FINDINGS.md#f52-racket-used-integer-weights-for-nested-floats)
+extended and reversed programs. [F52](https://yrashk.com/aufheben/findings.html#F52)
 records a corrected float distribution error. Racket passed the frozen
 suite and the self-hosted mixed checks. Java passed 62 JUnit cases and
 all 739 frozen runs. See the [reproduction commands](properties/README.md#mixed-primitive-replay).
@@ -916,7 +916,7 @@ Both native Python workers passed the 128 bounded mixed programs and
 Racket and Java also passed [256 generated programs and four controls](properties/reports/mixed-unbounded.json),
 including 82 raw and 178 compressed tapes. The live check verified
 reverse replay using the original Python binding with libhegel 0.53.8.
-[The seed-84 control](FINDINGS.md#f53-javas-tuple-adapter-lost-the-raw-nan-payload)
+[The seed-84 control](https://yrashk.com/aufheben/findings.html#F53)
 caught a Java tuple serialization error missed by the two canonical NaNs
 in the fresh sample. These comparisons cover single generated cases,
 with shrinking disabled. They do not establish general failure reduction.
@@ -931,7 +931,7 @@ control cases](properties/reports/mixed-repeated.json), 53 raw and 76
 compressed. Each worker regenerated the draws, replayed the Rust tape,
 re-encoded consumed choices for Rust replay and rejected three altered
 programs. These runs exercise single cases without shrinking.
-[F54 and F55](FINDINGS.md#f54-f-omitted-the-bytes-tag-inside-a-tuple)
+[F54 and F55](https://yrashk.com/aufheben/findings.html#F54)
 document two native F# fixes. Recheck the additional integer evidence
 from properties with
 
@@ -1051,7 +1051,7 @@ changes, one float at a time. The table counts edits per worker.
 
 All 188 accepted edits preserved the binary tape payload. The
 recorder independently calculated the projected values, including
-[F56](FINDINGS.md#f56-replaying-a-float-at-another-width-can-reverse-its-sign).
+[F56](https://yrashk.com/aufheben/findings.html#F56).
 The negative control rejects a worker that updates constraints but
 returns stale callback bits. These cases leave bounded width changes
 and mixed failure minimization open.
@@ -1064,7 +1064,7 @@ tests, 261 generation traces (8,118 calls) and 134 final failure replays.
 open. The [scalar campaign](properties/reports/rust-scalars.json) matched
 1,248 varied-budget programs across 13 families. A deliberate perturbation
 diverged on 13 of 16 integer programs. Rechecking 2,054 historical inputs
-and two reductions found [a tail rounding issue](FINDINGS.md#f57-platform-rounding-changed-native-rust-integer-draws)
+and two reductions found [a tail rounding issue](https://yrashk.com/aufheben/findings.html#F57)
 that the fresh campaign missed. All matched after correction.
 
 The [integer tape campaign](properties/reports/mixed-integer-tapes.json)
@@ -1093,7 +1093,7 @@ and distinguishing separate panic causes are still open.
 
 ### Fixed-size pair sums and mutation
 
-[Procedure](properties/README.md#fixed-pair-sum) and [findings F58–F60](FINDINGS.md#f58-pair-mutation-changes-which-failures-generation-discovers).
+[Procedure](properties/README.md#fixed-pair-sum) and [findings F58–F60](https://yrashk.com/aufheben/findings.html#F58).
 Native Rust and Racket matched the original 128 inputs, three reductions,
 the 256-input rerun and 256 inputs with a separate seed. Counts overlap.
 Both standalone verifiers checked 9,590 callbacks and 226 blob replays
@@ -1106,17 +1106,17 @@ covers arbitrary lengths or heterogeneous choice constraints.
 
 ### Fixed pair replay and byte boundaries
 
-[F60](FINDINGS.md#f60-fixed-size-lists-have-no-continuation-choices) is fixed
+[F60](https://yrashk.com/aufheben/findings.html#F60) is fixed
 in the Go portable reducer and both Python paths. The five workers including
 Rust and Racket matched 640 historical entries and three reductions (with
 overlap), then 128 fresh byte-boundary cases. The [replay checks](properties/README.md#fixed-pair-replay)
 covered 47 failures with 141 positive and 141 negative cases per worker.
-[F61](FINDINGS.md#f61-a-shorter-failing-callback-can-reproduce-a-longer-choice-tape)
+[F61](https://yrashk.com/aufheben/findings.html#F61)
 corrects the earlier assumption that a replay must use every valid choice.
 
 ### Replaying failures before the last choice
 
-[F61](FINDINGS.md#f61-a-shorter-failing-callback-can-reproduce-a-longer-choice-tape)
+[F61](https://yrashk.com/aufheben/findings.html#F61)
 is fixed for all 13 tuple workers. Each matched generation, full replay
 and 320 shorter callbacks on 64 new integer tapes (21 raw, 43 compressed).
 Each of the 12 mixed-type workers also matched 490 shorter callbacks
@@ -1128,7 +1128,7 @@ encoder output.
 
 ### V1 decoder compatibility
 
-[F62–F64](FINDINGS.md#f62-the-v1-boolean-decoder-accepts-nonzero-bytes-other-than-one)
+[F62–F64](https://yrashk.com/aufheben/findings.html#F62)
 are fixed on the 13 paths above. The [decoder battery](properties/README.md#v1-decoder-boundaries)
 matched all 648 cases per worker, including 640 accepted tapes, eight
 rejections and exact canonical re-encoding. The 64 integer programs
@@ -1138,7 +1138,7 @@ replay and prefix checks ran alongside the edits. The later checks below extend 
 
 ### Historical integer replay
 
-[F65 and F66](FINDINGS.md#f65-legacy-integer-width-tags-remain-readable)
+[F65 and F66](https://yrashk.com/aufheben/findings.html#F65)
 are fixed in the same 13 workers. Each matched all 426 [integer decoder cases](properties/README.md#historical-integer-records),
 including fixed-width signed and unsigned 128-bit endpoints, redundant
 sign extension, empty zero, truncation and invalid tags. The 396 successful
@@ -1151,7 +1151,7 @@ fields. Its random generation and shrinking limits are unchanged.
 A second live run with `--seed 1408273620712 --cases 96` matched 554
 cases per worker, including the repeated boundary controls. The 648
 Boolean decoder cases and 64 prefix integer programs also passed on
-all 13 workers after the [zero writer correction](FINDINGS.md#f67-native-rust-encoded-zero-with-an-empty-payload).
+all 13 workers after the [zero writer correction](https://yrashk.com/aufheben/findings.html#F67).
 
 ### OCaml scalar subset and signed 63-bit boundaries
 
@@ -1163,7 +1163,7 @@ The new worker matched all 648 Boolean and 426 integer decoder cases and
 64 prefix integer programs. Its seeded negative control detected 13 of
 16 runs with the deliberate perturbation.
 
-After [F68](FINDINGS.md#f68-native-ocaml-rounded-a-tail-draw-by-16),
+After [F68](https://yrashk.com/aufheben/findings.html#F68),
 the worker matched 5,062 generated report entries and three reductions
 with overlap. This includes [1,440 fresh cases](properties/reports/ocaml-scalars.json)
 over 15 families. The [signed 63-bit campaign](properties/reports/integer-int63.json)
@@ -1180,7 +1180,7 @@ The scalar reducer matched 3,992 generated entries and eight reductions,
 including [1,200 new inputs](properties/reports/ocaml-shrink.json)
 over 15 families. Counts overlap earlier reports.
 
-[F69](FINDINGS.md#f69-a-smaller-failing-neighbor-was-ignored-during-shrinking)
+[F69](https://yrashk.com/aufheben/findings.html#F69)
 exposed 19 disagreements per worker on the [new family](properties/README.md#shifted-divisibility)
 before the fixes. OCaml, Racket, Rust and both Python workers matched
 1,584 generated entries and one reduction each. This combines the 1,200
@@ -1189,7 +1189,7 @@ and [256 more programs](properties/reports/ocaml-shifted-divisible-second.json).
 The subsequent fixes cover all 14 native paths. Each matched the
 480 generated inputs and three reduced witnesses across the two shifted
 reports above and [96 fresh inputs](properties/reports/shifted-divisible-verified.json).
-This includes [F70](FINDINGS.md#f70-two-scalar-bisections-became-visible-after-pass-reordering).
+This includes [F70](https://yrashk.com/aufheben/findings.html#F70).
 The unmodified [Rust and Python bindings](baselines/README.md#shifted-failure-windows)
 matched on 25,896 callbacks and 425 additional replays. The native
 scheduler changes apply to one integer choice. Multi-choice mutation,
@@ -1213,7 +1213,7 @@ seeds exceed OCaml's signed machine range. Both replayed all 252 failures.
 
 ### Original OCaml element grouping
 
-[F06](FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths) now
+[F06](https://yrashk.com/aufheben/findings.html#F06) now
 has an isolated grouping control. Adding a composite span in the original
 OCaml test program brought 65/94 histories to 94/94 and 56/93 [new
 histories](properties/reports/ocaml-span-sums.json) to 93/93. Rust and
@@ -1249,7 +1249,7 @@ caught all eight deliberately missing forced flags.
 
 Both ports matched 1,796 earlier variable-list sum inputs, eight reductions
 and 864 list generation and single-element threshold inputs. The correction
-in [F71](FINDINGS.md#f71-native-rust-and-ocaml-stopped-at-a-balanced-pair)
+in [F71](https://yrashk.com/aufheben/findings.html#F71)
 covers partial transfers, joint reductions, prefixes and neighbor increases.
 Both ports still pass 523 complete fixture runs and 198 explicit replays.
 
@@ -1266,8 +1266,8 @@ Racket, Rust, OCaml and both Python workers matched 784 generated cases
 and three reductions in the [required-element campaigns](properties/README.md#required-list-elements).
 They also matched 736 earlier inputs across four list reports.
 The [original baseline](baselines/reports/minimum.json) used grouped
-OCaml elements and the original Rust frontend. [F72](FINDINGS.md#f72-shrinking-dropped-the-forced-continuation-marker)
-and [F73](FINDINGS.md#f73-a-forced-choice-invalidates-the-entire-replacement)
+OCaml elements and the original Rust frontend. [F72](https://yrashk.com/aufheben/findings.html#F72)
+and [F73](https://yrashk.com/aufheben/findings.html#F73)
 cover the forced flags and the order of replacement attempts.
 
 The other nine workers initially differed on all 16 inputs and one
@@ -1285,7 +1285,7 @@ and general nested lists remain open.
 
 All 14 native worker paths matched [352 generated inputs and one
 reduction](properties/README.md#list-extension-budget) after correcting
-[F74](FINDINGS.md#f74-list-extension-ran-past-the-shrink-probe-budget).
+[F74](https://yrashk.com/aufheben/findings.html#F74).
 The new checks reach the sixteenth extra choice with both a forced stop
 and an unforced continuation. Original Rust matched 353 histories and
 grouped OCaml matched 98. Both matched 345 [failure replays](baselines/reports/continuation.json).
@@ -1304,7 +1304,7 @@ health checks, exhaustion, affine windows, integer shrinking and final replay.
 Mixed scalar replay passed 64 tapes. The [fresh scalar campaign](properties/reports/clojure-scalars.json)
 covers 832 programs across 13 families. The combined replay of fresh and
 historical campaigns includes 5,456 generated and one reduced input.
-See [F76](FINDINGS.md#f76-native-clojure-skipped-the-upper-half-of-a-shrink-interval)
+See [F76](https://yrashk.com/aufheben/findings.html#F76)
 for a fixed search-order error. General shrinking, collections, floats,
 text, stateful tests and full frontend compatibility remain open.
 
@@ -1324,7 +1324,7 @@ The 96 fixed-vector generation cases matched all 15 native worker paths.
 For the other 288 programs only Clojure, OCaml, Rust, Racket, Go and both
 Python paths matched all searches and shrinks. The first full recheck
 reported 864 unsupported requests and 595 differences in five workers.
-See [F77](FINDINGS.md#f77-fixed-pair-confirmations-expose-choices-on-three-native-paths)
+See [F77](https://yrashk.com/aufheben/findings.html#F77)
 and the [originals](baselines/reports/vectors.json). No variable-size
 Clojure vectors or general multi-choice shrinkers are claimed here.
 
@@ -1346,7 +1346,7 @@ copy mutation and pair sums around small, byte and binary64 boundaries.
 C# and F# now route two integer choices through confirmation and reduction.
 Java, C++ and TypeScript now accept these sum predicates. The C++ adapter
 also encodes the final consumed choices directly, as documented in
-[F78](FINDINGS.md#f78-the-c-worker-reconstructed-the-wrong-blob-after-a-correct-shrink).
+[F78](https://yrashk.com/aufheben/findings.html#F78).
 
 All 15 worker paths matched all 384 programs on the final rerun.
 Each of these five ports matched 1,600 generated cases and three reductions
@@ -1368,7 +1368,7 @@ blob replays. 341 runs remain unsupported. Four native tests and 26
 selected upstream tests passed. Historical comparison matched 5,456
 programs and one reduction. [Fresh differential coverage](properties/reports/elixir-scalars.json)
 adds 1,344 inputs covering 14 families. All 16 worker paths agreed on
-96 new integer windows. [F79](FINDINGS.md#f79-the-first-difference-at-the-beam-integer-boundary-occurs-after-generation)
+96 new integer windows. [F79](https://yrashk.com/aufheben/findings.html#F79)
 compares the four original binding paths. Elixir public replay preserves
 the additional reporting callback. General shrinking, collection mutation,
 non-scalar generation, settings and full API compatibility remain open.
@@ -1382,7 +1382,7 @@ Historical comparison matched 6,992 generated programs and one reduction.
 The [fresh campaign](properties/reports/erlang-scalars.json) matched 1,440
 programs across 15 families. All 17 worker paths matched the same 192
 [signed byte windows](properties/reports/byte-window.json).
-[F80](FINDINGS.md#f80-nine-empty-callbacks-on-a-two-value-integer-range)
+[F80](https://yrashk.com/aufheben/findings.html#F80)
 records the original binding comparison. Multi-choice shrinking, mutation,
 non-scalar parity, broader settings and Antithesis integration remain open.
 
@@ -1395,7 +1395,7 @@ seven local tests passed. The [unmodified baseline](baselines/reports/bounded.js
 keeps its own 0.48.0 dependency. Both originals replayed 139 failures.
 The native engine targets the 0.53.8 oracle and has a separate versioned
 replay envelope. Its [fresh 16-family campaign](properties/reports/haskell-scalars.json)
-matched 1,536 programs. [F81–F85](FINDINGS.md#f81-a-zero-probe-can-become-the-minimum-without-an-accepted-callback)
+matched 1,536 programs. [F81–F85](https://yrashk.com/aufheben/findings.html#F81)
 cover scalar probes, serialization and tail rounding. General multi-draw
 search, precise origin tracking, settings, stateful and concurrent
 properties and full Zizek API parity remain open.
@@ -1412,10 +1412,10 @@ The portable oracle supplies the finer-grained acceptance observations.
 callbacks and 134 explicit replays with 341 unsupported runs. All 28
 selected upstream tests and five local tests passed. The historical
 recheck matched 10,448 generated cases and six reductions, including
-the [F86 conversion witness](FINDINGS.md#f86-odin-narrowed-large-integral-samples-during-conversion).
+the [F86 conversion witness](https://yrashk.com/aufheben/findings.html#F86).
 The [fresh campaign](properties/reports/odin-scalars.json) matched 1,536
 programs in 16 families. The separate original baseline still uses
-0.43.7. Its suppressed empty runs are covered in [F12](FINDINGS.md#f12-a-property-with-no-valid-examples-can-pass).
+0.43.7. Its suppressed empty runs are covered in [F12](https://yrashk.com/aufheben/findings.html#F12).
 
 The new [signed-wide-tail](properties/README.md#wide-integer-tails)
 family exposed a range guard in OCaml. All 96 programs now match on
@@ -1448,7 +1448,7 @@ precision, floats, text, collections and stateful behavior remain open.
 
 [Mapped tuples](properties/README.md#mapped-tuple-mutation) extend the
 Odin verifier to 399 runs, 13,619 callbacks and 134 replays. All 34 Odin
-tests passed. [F88 and F89](FINDINGS.md#f88-odin-applied-the-outer-tuple-parameters-to-each-field)
+tests passed. [F88 and F89](https://yrashk.com/aufheben/findings.html#F88)
 separate a worker mapping error from engine mutation behavior.
 
 ## Lean, mutation and independent replay
@@ -1460,7 +1460,7 @@ separate a worker mapping error from engine mutation behavior.
 | Count-dependent draws | Lean, Racket, both Python paths, Odin, shared Swift and both Swift APIs matched 512 generated and one reduced case | Heterogeneous mutations and shrinking variable shapes |
 | Bounded integers, shifted divisibility and affine windows | 23 paths matched 288 generated runs, 209 independent replays and 209 changed predicates each after F94 | Rejection reasons, malformed input and richer predicates |
 
-See [the regression notes](FINDINGS.md) and [commands](properties/README.md).
+See [the regression notes](https://yrashk.com/aufheben/findings.html) and [commands](properties/README.md).
 Worker paths include multiple APIs and shared engines. Passing these
 campaigns does not imply full API or trace conformance.
 
@@ -1517,7 +1517,7 @@ All three workers also matched the previous 3,680 programs and the
 576 earlier clone programs with three reductions. Across the four clone
 reports each worker rejected 479 exhausted and 479 wrong-type replays
 and reproduced 162 rescheduled draws. The two new frozen cases exercise
-177 callbacks. See [F99](FINDINGS.md#f99-deleting-a-cloned-integer-repeats-interrupted-callbacks)
+177 callbacks. See [F99](https://yrashk.com/aufheben/findings.html#F99)
 for the deletion schedule. Coverage here stops at a single bounded
 integer in the innermost stream. Sibling reductions, multi-draw
 children and arbitrary concurrent schedules remain open.
@@ -1535,7 +1535,7 @@ campaigns. Counts are per worker.
 
 Each worker also reproduced 387 reordered schedules and rejected 387
 exhausted and 387 wrong-type replays. The [paired examples](properties/fixtures/clone-shrink.json)
-add 222 frozen callbacks. See [F100](FINDINGS.md#f100-sibling-shrinking-follows-creation-order)
+add 222 frozen callbacks. See [F100](https://yrashk.com/aufheben/findings.html#F100)
 and [commands](properties/README.md#cloned-choice-streams). The tested
 scope creates both children before drawing one integer from each. Larger
 sibling sets, multiple child draws and interleaved creation remain open.
@@ -1552,7 +1552,7 @@ rechecks. Counts include the reduced regression and are per worker.
 | [Fresh single and nested children](properties/reports/clone-pairs.json) | 384 | 46,443 | 31,444 | 1,338 | 270 | 322 |
 
 The first report preserves six frontend mismatches before the fix.
-See [F101](FINDINGS.md#f101-a-discarded-attempt-at-lowering-both-child-values)
+See [F101](https://yrashk.com/aufheben/findings.html#F101)
 and [reproduction commands](properties/README.md#cloned-choice-streams).
 All three paths also matched the preceding 1,376 clone programs and
 three reductions, with 866 failure replays each. The new scope uses
@@ -1582,7 +1582,7 @@ The grid covers all 303 combinations of range and starting pair for
 was independently checked by enumeration. These are one-child cases
 with two draws using identical bounds. Different bounds per draw,
 ranges excluding zero and longer tapes remain open.
-See [F102](FINDINGS.md#f102-signed-child-pairs-shrink-in-order-of-magnitude)
+See [F102](https://yrashk.com/aufheben/findings.html#F102)
 and [reproduction commands](properties/README.md#cloned-choice-streams).
 
 Each path rejected 5,484 incompatible replays across these sets, one
@@ -1609,7 +1609,7 @@ The finite check covers 124 combinations of range and starting pair in
 12 ranges. It includes singletons, mirrored ranges and three-value
 windows centered at positive and negative powers of two with exponents
 53, 63, 127 and 256. Each minimum was verified by enumeration.
-See [F103](FINDINGS.md#f103-a-child-pair-can-shrink-across-the-integer-encoding-boundary)
+See [F103](https://yrashk.com/aufheben/findings.html#F103)
 and [commands](properties/README.md#cloned-choice-streams). The two child
 draws still share bounds. Different bounds and longer sequences remain open.
 
@@ -1636,7 +1636,7 @@ are per worker for Racket and the two native Python paths against Rust
 The original limits report preserves three discrepancies in the initial
 Python reducer. The original sibling report preserves 24 Racket
 discrepancies across two categories. All rows passed recheck with explicit replay, widening
-and exclusion of the recorded value. See [F104–F106](FINDINGS.md#f104-shrinking-repairs-an-incompatible-swap)
+and exclusion of the recorded value. See [F104–F106](https://yrashk.com/aufheben/findings.html#F104)
 and [commands](properties/README.md#cloned-choice-streams). The previous
 3,488 generated clone programs and three reductions also matched, with
 2,277 independent failure replays per worker. Different lower bounds in
@@ -1646,7 +1646,7 @@ The [original Rust frontend comparison](baselines/README.md#rust-and-python-clon
 agreed with the original Python binding on 5,191 clone programs and
 3,505 explicit replays across 16 reports. This covers draws, verdicts
 and terminal status. Another 161 programs exceed the adapter's signed
-64-bit range. See [F107](FINDINGS.md#f107-the-rust-clone-adapter-must-check-both-draws-and-their-sum).
+64-bit range. See [F107](https://yrashk.com/aufheben/findings.html#F107).
 
 ### Clone sums beyond primitive widths
 
@@ -1654,7 +1654,7 @@ The 130th default family [clone-pair-primitive](properties/reports/clone-pair-pr
 adds 192 programs and 11,960 callbacks near signed and unsigned limits.
 Racket and both native Python paths matched the oracle, including 132
 independent failure replays and 132 negative controls each for exhaustion
-and wrong types at either draw. See [F108](FINDINGS.md#f108-a-family-list-hid-missing-replay-checks).
+and wrong types at either draw. See [F108](https://yrashk.com/aufheben/findings.html#F108).
 
 The [expanded original Rust comparison](baselines/reports/rust-clones.json)
 covers 5,443 programs, 381,657 callbacks and 3,679 replays with zero
@@ -1666,7 +1666,7 @@ comparison checks callback values, verdicts and terminal status only.
 
 The 131st default family combines variable-length sequences with
 divisibility checks on the count. The [first 192 inputs](properties/reports/counted-filter.json),
-three original campaigns and reductions in [F109](FINDINGS.md#f109-count-filters-must-inspect-the-first-draw-after-consuming-the-sequence)
+three original campaigns and reductions in [F109](https://yrashk.com/aufheben/findings.html#F109)
 and [96 fresh inputs](properties/reports/count-filter-fresh.json)
 give 384 generated programs plus three reductions. Each of the
 [ten worker paths](properties/README.md#filtered-counted-draws) matched
@@ -1688,7 +1688,7 @@ All ten paths passed 657 positive replays and 1,577 negative variants
 per worker, plus three removed-predicate controls per report, both live
 and offline. The original Rust and Python bindings also matched on
 [579 runs](baselines/reports/rust-counted.json). See F110–F112 in the
-[findings register](FINDINGS.md). The native checks establish replay
+[findings register](https://yrashk.com/aufheben/findings.html). The native checks establish replay
 of the resulting failures. Exact native counted shrink histories remain open.
 
 ### Counted failure histories with an empty minimum
@@ -1701,7 +1701,7 @@ Julia, Nim and both native Python paths each matched 936 generated
 programs plus three reductions, 20,405 callbacks, 13,663 interruptions
 and 646 actual replays. In 66 failing runs the initial count exceeded
 the coarse pass cutoff of 10. See [commands](properties/README.md#shrinking-counted-draws-to-zero)
-and [F113–F115](FINDINGS.md#f113-an-empty-sequence-still-has-a-count-choice).
+and [F113–F115](https://yrashk.com/aufheben/findings.html#F113).
 
 The [original Rust comparison](baselines/reports/rust-counted.json)
 now covers 1,518 counted programs, 50,387 callbacks and 838 replays.
@@ -1742,7 +1742,7 @@ rerun these tests with the live Python oracle.
 
 The [original bindings](baselines/reports/rust-counted.json) agreed
 on draws, verdicts and status across 2,402 counted programs, 145,858
-callbacks and 1,506 replays. See [F118–F119](FINDINGS.md#f118-a-passing-shorter-branch-gets-three-random-continuations)
+callbacks and 1,506 replays. See [F118–F119](https://yrashk.com/aufheben/findings.html#F118)
 for the two Racket fixes. Full positive-count histories for larger
 thresholds, larger bounds, combined filters, arbitrary callbacks
 and remaining ports are still open.
@@ -1770,7 +1770,7 @@ coverage for this family stops at minimum two with bounds through ten.
 At c710593 four paths declined the minimum-three example and the Python
 public API reproduced the final tape with a different history. The next
 campaign closes that specific gap. See [commands](properties/README.md#count-filters-and-failure-windows)
-and [F120–F122](FINDINGS.md#f120-a-filter-can-remove-the-lower-endpoint-or-the-entire-window).
+and [F120–F122](https://yrashk.com/aufheben/findings.html#F120).
 
 ### Counted failure histories with a three-element minimum
 
@@ -1791,7 +1791,7 @@ also matched independently, including all 31 calls and the final tape
 for F121. The five paths also passed the 2,336 earlier counted histories
 and 1,594 replays. The [original Rust comparison](baselines/reports/rust-counted.json)
 now covers 3,535 programs, 187,799 callbacks and 2,245 replays.
-See [F123](FINDINGS.md#f123-a-generation-prefix-does-not-suppress-a-shrink-probe)
+See [F123](https://yrashk.com/aufheben/findings.html#F123)
 for a cache distinction. At this stage higher count limits for this minimum,
 larger minima and arbitrary predicates remained open.
 
@@ -1814,7 +1814,7 @@ contributes eight more live comparisons at threshold three. Of its
 64 histories, the three at threshold four and two at threshold five
 had replay coverage only at this stage. Larger bounds, other predicates and
 other ports remain open. See [commands](properties/README.md#wider-count-bounds)
-and [F124](FINDINGS.md#f124-a-one-step-bound-change-adds-77-callbacks).
+and [F124](https://yrashk.com/aufheben/findings.html#F124).
 
 The [unmodified Rust and Python comparison](baselines/reports/rust-counted.json)
 now covers 3,890 counted runs, 223,051 callbacks and 2,478 explicit replays
@@ -1840,7 +1840,7 @@ now match in full on these paths, including the five remaining
 four- and five-element histories. Each path also matched 3,311 earlier histories
 (3,296 generated, 10 reduced and five witnesses) and 2,286 independent
 replays across the previous counted campaigns. Reproduce with [these commands](properties/README.md#four-and-five-element-counted-minima).
-See [F125](FINDINGS.md#f125-redistribution-visits-intermediate-counts) for a
+See [F125](https://yrashk.com/aufheben/findings.html#F125) for a
 case where the ordering of intermediate attempts matters.
 
 The [unmodified Rust and Python comparison](baselines/reports/rust-counted.json)
@@ -1858,7 +1858,7 @@ reduction, [varied budgets](properties/reports/counted-six.json) and
 [single-case budgets](properties/reports/counted-six-single.json),
 the six-element suite has 305 histories, 17,078 callbacks and 193
 failures. The native Julia and Nim encoders each differed on 193
-replay strings before the [short-block fix](FINDINGS.md#f126-six-elements-change-the-replay-block).
+replay strings before the [short-block fix](https://yrashk.com/aufheben/findings.html#F126).
 
 [Rechecking four through six](properties/README.md#six-element-counted-minima)
 matched 896 generated histories and three reductions on Racket, Julia,
@@ -1866,7 +1866,7 @@ Nim and both native Python paths against libhegel 0.53.8. Each path
 also matched 550 independent replays and 550 changed predicates.
 The [unmodified Rust and Python baselines](baselines/reports/rust-counted.json)
 matched 4,789 counted runs, 285,456 callbacks and 3,028 replays on
-draws, verdicts and status. [F127](FINDINGS.md#f127-seven-changes-the-count-search-order)
+draws, verdicts and status. [F127](https://yrashk.com/aufheben/findings.html#F127)
 records the original search-order gap above six. Wider bounds, other
 predicates and the remaining ports still need trace comparisons.
 

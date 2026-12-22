@@ -45,3 +45,12 @@ families. Standalone port tests and historical witnesses are tracked separately.
 The site serves Latin WOFF2 files locally from Fontsource. Newsreader
 5.3.1 is the display serif, Source Sans 3 5.3.2 is the text face and IBM
 Plex Mono 5.3.2 is the code face. Each [font](fonts/) ships with its license.
+
+## Findings
+
+[findings.json](findings.json) is the source for the searchable case studies.
+Append a unique sequential ID, a title, a topic in `category`, a plain-language
+`case` and a Markdown `body` with inputs, observed outcomes, comparison,
+evidence and analysis. Use repository-relative paths from the project root.
+Use `#F01` for a cross-reference. Raw HTML is disabled. The publisher checks
+IDs and local evidence links. The baseline witness test checks the reports.

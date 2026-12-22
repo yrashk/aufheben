@@ -1,6 +1,6 @@
 # Original binding baselines
 
-See the [findings register](../FINDINGS.md) for individual examples, peer comparisons and analysis.
+See the [findings register](https://yrashk.com/aufheben/findings.html) for individual examples, peer comparisons and analysis.
 
 These external consumers run the original frontends with their own Rust
 dependencies. No native Aufheben implementation participates. The reports
@@ -34,16 +34,16 @@ tuples, nested lists, filters, permutations, subsequences, unique lists,
 sets, maps, binary arrays, text, recursive trees, UUIDs and IP addresses. The 27 UUID and IP
 runs match the portable oracle. Java lacks public selectors for nil UUIDs
 and IPv4 subnet bounds, so the baseline skips those nine runs.
-Java matches 31 of 32 floating-point runs. [F50](../FINDINGS.md#f50-java-narrows-a-nan-payload-in-the-typed-float-generator)
+Java matches 31 of 32 floating-point runs. [F50](https://yrashk.com/aufheben/findings.html#F50)
 compares the original primitive and typed callbacks. Run `python java_float.py`
 with the prepared Java worker and the same `--cache` as preparation.
 All nine binary array runs match. Three text runs differ on
-[empty alphabets](../FINDINGS.md#f04-typescript-rejects-an-empty-alphabet-with-room-for-one-character).
+[empty alphabets](https://yrashk.com/aufheben/findings.html#F04).
 Run `python java_text.py` using the pinned oracle environment to compare
 265 generated text inputs and two controls with the original Java worker.
-Three differences involve [map key sampling](../FINDINGS.md#f47-java-maps-retry-keys-that-the-portable-oracle-removes).
+Three differences involve [map key sampling](https://yrashk.com/aufheben/findings.html#F47).
 Java and Rust also differ from Python on the same three recursive tree runs.
-See [F48](../FINDINGS.md#f48-python-retries-a-completed-tree-twice). Run
+See [F48](https://yrashk.com/aufheben/findings.html#F48). Run
 `python tree_retry.py` in this directory with the oracle environment
 and both workers prepared, passing the same `--cache` if customized.
 
@@ -113,7 +113,7 @@ oracle, although 17 differ in callback count. Checking only the final
 counterexample would have missed every one. The [element span control](reports/ocaml-spans.json) explains the
 difference. The original leaf and identity-map variant both matched
 65/94 fixture and 56/93 fresh histories. Wrapping just the element in
-an OCaml composite matched all 187. See [F06](../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths).
+an OCaml composite matched all 187. See [F06](https://yrashk.com/aufheben/findings.html#F06).
 The ordinary baseline still draws the original integer directly.
 
 After preparing both workers, run the following commands from this directory.
@@ -264,7 +264,7 @@ worker crashes. Add `--strict` to fail on the extra reporting callbacks too.
 
 Run `python shifted.py --cache /tmp/battery` with the prepared Rust
 worker and the pinned Python environment. Change the cache path to the
-one used for preparation. The [F69 comparison](../FINDINGS.md#f69-a-smaller-failing-neighbor-was-ignored-during-shrinking)
+one used for preparation. The [F69 comparison](https://yrashk.com/aufheben/findings.html#F69)
 checks raw callback draws, verdicts, final status and original Python
 blobs replayed by original Rust. The Rust adapter does not expose shrink
 acceptance metadata. With Python 0.6.1 and Rust 0.54.8 on libhegel 0.53.8
@@ -287,7 +287,7 @@ Run `python pairs.py --variable --cache /tmp/battery --out /tmp/multi.json`
 after preparing the Rust and OCaml adapters. The [recorded run](reports/multi.json)
 compares [352 generated programs](../properties/README.md#multi-element-sums)
 against pinned Python. The original OCaml test program uses the composite
-element control from [F06](../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths).
+element control from [F06](https://yrashk.com/aufheben/findings.html#F06).
 It matched 225 runs. The other 127 seeds do not fit its signed machine
 integer. Original Rust matched all 352 runs. Both reproduced 136 failures,
 including replays independent of the original seed. The comparison checks
@@ -324,10 +324,10 @@ diff -u reports/int32.json /tmp/int32-baseline.json
 ```
 
 The [report](reports/int32.json) covers 160 generated cases and the
-[F76 bisection example](../FINDINGS.md#f76-native-clojure-skipped-the-upper-half-of-a-shrink-interval).
+[F76 bisection example](https://yrashk.com/aufheben/findings.html#F76).
 Original Rust matched 161 searches and 143 replays. Original Clojure
 matched the 18 nonfailing runs. All 143 replay traces equal the full
-search trace for the same seed. [F75](../FINDINGS.md#f75-clojure-replay-can-start-at-the-correct-value-by-chance)
+search trace for the same seed. [F75](https://yrashk.com/aufheben/findings.html#F75)
 shows how the first callback can conceal the missing replay setting.
 
 ### Fixed vector copies and pair sums
@@ -344,7 +344,7 @@ provided blob, so an out-of-range seed does not prevent that check.
 Prepare Rust, Erlang, Odin and Elixir. Run `python tagged.py > /tmp/tagged.json`
 and compare with [the report](reports/tagged.json). Erlang and Odin share
 core 0.43.7 and agreed on all searches and replays. Elixir’s 89 explicit
-replays each repeated the final event. [F79](../FINDINGS.md#f79-the-first-difference-at-the-beam-integer-boundary-occurs-after-generation)
+replays each repeated the final event. [F79](https://yrashk.com/aufheben/findings.html#F79)
 compares callback histories and distinguishes this reporting convention
 from integer precision.
 
@@ -359,7 +359,7 @@ python lean_seam.py --cache /tmp/battery | cmp - reports/lean-seam.json
 
 The original Lean binding uses Rust 0.43.1. The direct control uses the
 same static library and a checksum-verified C header from the pinned
-Nassersala archive. [F90](../FINDINGS.md) separates version-dependent
+Nassersala archive. [F90](https://yrashk.com/aufheben/findings.html#F90) separates version-dependent
 generation from failure replay.
 
 ### Python clone scheduling
@@ -393,7 +393,7 @@ It does not expose the choice tree or phase labels. The adapter
 uses the binding's signed 64-bit, signed 128-bit and unsigned 128-bit
 generators. It transports tagged integers and uses num-bigint 0.4.8
 for sums and thresholds. The 101 exclusions require an integer draw
-outside those generator ranges. See [F107](../FINDINGS.md#f107-the-rust-clone-adapter-must-check-both-draws-and-their-sum)
+outside those generator ranges. See [F107](https://yrashk.com/aufheben/findings.html#F107)
 for the original mismatches and the width regression.
 
 ### Counted callbacks in Rust and Python

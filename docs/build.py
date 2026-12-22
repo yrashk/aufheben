@@ -10,9 +10,11 @@ from pathlib import Path
 
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
-from pygments.lexers import PythonLexer
+from pygments.lexers import PythonLexer, get_lexer_by_name
+from pygments.util import ClassNotFound
+from markdown_it import MarkdownIt
 
-from catalog import DOCS, ROOT, SOURCE, catalog, differential, ports
+from catalog import DOCS, ROOT, SOURCE, catalog, differential, ports, require
 
 SITE = DOCS / '_site'
 SHA = subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip()
@@ -42,7 +44,7 @@ def plate():
 
 def page(file, title, body):
     nav = [('index.html#implementations','Implementations'), ('properties.html','Properties'),
-           ('baselines.html','Baselines'), (BLOB+'/FINDINGS.md','Findings ↗')]
+           ('baselines.html','Baselines'), ('findings.html','Findings')]
     links = ''.join(f'<a href="{url}" class="{"here" if url == file else ""}">{label}</a>' for url,label in nav)
     html = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -163,6 +165,60 @@ def guide(items, branches, source):
     <div class="cards">{''.join(cards)}</div></section>''')
 
 
+def findings():
+    data = json.loads((DOCS/'findings.json').read_text())
+    entries = data['findings']
+    ids = {e['id'] for e in entries}
+    require(len(ids) == len(entries) and ids == {f'F{i:02d}' for i in range(1, len(entries)+1)},
+            'Duplicate or missing finding ID')
+
+    def colored(code, lang, attrs):
+        try:
+            lexer = get_lexer_by_name(lang)
+        except ClassNotFound:
+            return esc(code)
+        return highlight(code,lexer,FORMATTER)
+
+    md = MarkdownIt('commonmark', {'html': False, 'highlight': colored}).enable('table')
+
+    def render(text):
+        tokens = md.parse(text)
+        for token in tokens:
+            for child in token.children or []:
+                if child.type != 'link_open':
+                    continue
+                url = child.attrGet('href')
+                if url.startswith('https://'):
+                    continue
+                if url.startswith('#'):
+                    key = url[1:].partition('-')[0].upper()
+                    require(key in ids, f'Missing finding {key}')
+                    child.attrSet('href', '#'+key)
+                else:
+                    path = ROOT / url.partition('#')[0]
+                    require(path.is_file() and path.resolve().is_relative_to(ROOT), f'Bad evidence link {url}')
+                    child.attrSet('href', BLOB+'/'+url)
+        return md.renderer.render(tokens,md.options,{})
+
+    cards = []
+    for e in reversed(entries):
+        key = e['id']
+        require(all(e[k].strip() for k in ['category','title','case','body']), f'Incomplete {key}')
+        cards.append(f'''<details id="{key}" data-group="{esc(e['category'])}">
+        <summary><span class="topic">{key} · {esc(e['category'])}</span>
+        <strong>{esc(e['title'])}</strong><span class="desc">{esc(e['case'])}</span></summary>
+        <div class="excerpt prose"><a class="perma" href="#{key}">Link to {key} #</a>
+        {render(e['body'])}</div></details>''')
+    page('findings.html','Findings',f'''<section class="sub"><div class="kicker">04 / Case studies</div>
+    <h1>Findings<span>.</span></h1>
+    <p class="intro">The same seed can lead to different choices. Explore {len(entries)} cases, from
+    <a href="#F01">one lost integer</a> to <a href="#F126">two encodings of the same failure</a>.</p>
+    <details class="methods"><summary>How to read the evidence</summary>
+    <div class="prose">{render(data['introduction'])}</div></details>
+    {toolbar('findings',sorted({e['category'] for e in entries}),len(entries))}
+    <div class="cards findings">{''.join(cards)}</div></section>''')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--review', nargs='+', default=[], metavar='ID')
@@ -181,6 +237,7 @@ def main():
     home(data,items)
     guide(items,branches,source)
     baselines(data)
+    findings()
     print(f"Published locally to {SITE}: {len(data)} APIs, {len(items)} properties, {sum('report' in p for p in data)} baselines")
 
 

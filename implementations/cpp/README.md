@@ -90,7 +90,7 @@ changing generator shape and general predicates remain open.
 
 The reducer also covers positive offsets and negative failure
 windows, including ranges that cross zero. In these cases it measures distance from the closest valid value
-to zero. See [F26 and F27](../../FINDINGS.md#f26-scalar-reduction-started-from-zero-outside-the-interval)
+to zero. See [F26 and F27](https://yrashk.com/aufheben/findings.html#F26)
 for minimized examples. The native tests exercise both signs through
 the public test function.
 
@@ -228,7 +228,7 @@ filters, and alphabet mismatches. Text shrinking remains open.
 remaps a finite overflow. Float replay also stores the original bits.
 The portable worker uses that observation for width-32 NaN payloads,
 which the public C++ float type cannot preserve in full. See
-[F36](../../FINDINGS.md#f36-a-finite-width-32-draw-can-change-sign).
+[F36](https://yrashk.com/aufheben/findings.html#F36).
 
 The native verifier matched 693 frozen runs and 198 failure replays.
 Native tests additionally replay a Rust float failure, check generation
@@ -246,7 +246,7 @@ The portable dictionary adapter draws a Boolean immediately after each
 finite key selection. The upstream general-purpose `maps` API remains open.
 
 The verifier matched 715 frozen runs, 24,491 callbacks and 198 failure
-replays. See [F39](../../FINDINGS.md#f39-a-boolean-draw-contributes-two-mutation-labels)
+replays. See [F39](https://yrashk.com/aufheben/findings.html#F39)
 for the dictionary mutation regression. Arbitrary mixed-type shrinking
 and replay still need separate coverage.
 

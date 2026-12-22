@@ -33,7 +33,7 @@ Other failures still propagate immediately. The runner does not yet
 separate distinct exception origins. Unbounded and unique lists,
 PPX, databases and stateful tests are unsupported.
 Labels and source locations are accepted but ignored. The original
-binding's [list shrink discrepancy](../../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths)
+binding's [list shrink discrepancy](https://yrashk.com/aufheben/findings.html#F06)
 is explained by how it groups primitive elements.
 
 ## Verification
@@ -110,7 +110,7 @@ forced below the minimum and at the maximum. Mutation copies individual
 integers. The public API follows the original primitive draw convention.
 The local option `~group_elements:true` selects the additional span used
 in portable traces. The worker defaults to that convention. See
-[F06](../../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths).
+[F06](https://yrashk.com/aufheben/findings.html#F06).
 
 The tested variable-length shrink scope is one list with minimum zero, one or two,
 integer bounds 0…hi and a sum threshold. [Coordinated reductions](../../properties/README.md#multi-element-sums)
