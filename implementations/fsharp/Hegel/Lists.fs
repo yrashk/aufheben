@@ -2,7 +2,7 @@ namespace Hegel.FSharp
 
 open System.Collections.Generic
 
-type internal Value = Bit of bool | Number of bigint | Bytes of byte[] | Text of string
+type internal Value = Bit of bool | Number of bigint | Bytes of byte[] | Text of string | FloatBits of uint64
 
 // List passes operate on values. Chunk deletion instead works on the
 // interleaved continuation flags and integer choices, including partial tapes.

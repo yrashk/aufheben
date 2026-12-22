@@ -432,3 +432,12 @@ inputs to 842 prior tree checks. Tree reduction remains open.
 The [string campaign](properties/reports/fsharp-strings.json) added 288
 inputs to 586 saved cases. The verifier matched 707 runs, 24,237 callbacks
 and 198 replays, skipping the 32 float runs.
+
+### F# floating-point and replay milestone
+
+On .NET 8.0.34 F# matched 739 frozen runs, 25,261 callbacks and 198
+failure replays. Native checks include raw and compressed mixed Rust tapes.
+F# also matched 1,702 saved float inputs. All ten workers matched the
+[288 float programs](properties/reports/fsharp-floats.json) and
+[912 programs across 57 families](properties/reports/fsharp-all.json).
+These samples left narrow nonintegral intervals underexplored.

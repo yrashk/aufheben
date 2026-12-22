@@ -12,6 +12,7 @@ exception internal Interrupted
 type internal Constraint =
     | Probability of float
     | Bounds of bigint * bigint
+    | FloatBounds of float * float * bool * bool * float
     | BinarySize of int * int
     | TextSize of int * int * int[][]
 type internal Node = { Value:Value; Constraint:Constraint; Forced:bool }
@@ -25,6 +26,7 @@ module internal Blob =
         for v in values do
             match v with
             | Bit b -> w.Write(1uy); w.Write(b)
+            | FloatBits bits -> w.Write(2uy); w.Write(bits)
             | Bytes xs ->
                 w.Write(3uy)
                 w.Write(xs.Length)
@@ -42,10 +44,34 @@ module internal Blob =
                 w.Write(data)
         Convert.ToBase64String(stream.ToArray())
 
+    let private inflate (data:byte[]) =
+        if data.Length<7 then raise (DidNotReproduceException "Truncated compressed tape")
+        use input = new MemoryStream(data,1,data.Length-1)
+        use zlib = new Compression.ZLibStream(input,Compression.CompressionMode.Decompress)
+        use output = new MemoryStream()
+        output.WriteByte(0uy)
+        let buffer = Array.zeroCreate<byte> 8192
+        let mutable n = zlib.Read(buffer,0,buffer.Length)
+        // ZLibStream can stop at EOF without a complete checksum trailer.
+        let mutable a,b = 1u,0u
+        while n>0 do
+            if output.Length+int64 n>16777216L then
+                raise (DidNotReproduceException "Expanded tape exceeds 16 MiB")
+            for i in 0..n-1 do
+                a <- (a+uint32 buffer[i])%65521u
+                b <- (b+a)%65521u
+            output.Write(buffer,0,n)
+            n <- zlib.Read(buffer,0,buffer.Length)
+        let checksum = Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(ReadOnlySpan<byte>(data,data.Length-4,4))
+        if checksum<>((b <<< 16) ||| a) then raise (DidNotReproduceException "Invalid zlib checksum")
+        output.ToArray()
+
     let decode (blob:string) =
         let invalid () = raise (DidNotReproduceException "Invalid tape")
         try
-            let data = Convert.FromBase64String(blob)
+            let input = Convert.FromBase64String(blob)
+            if input.Length=0 || Convert.ToBase64String(input)<>blob then invalid()
+            let data = if input[0]=1uy then inflate input else input
             use stream = new MemoryStream(data)
             use r = new BinaryReader(stream)
             if r.ReadByte() <> 0uy then invalid()
@@ -53,6 +79,9 @@ module internal Blob =
             if count<0 || count>data.Length/2 then invalid()
             let values = Array.init count (fun _ ->
                 match r.ReadByte(),r.ReadByte() with
+                | 2uy,_ ->
+                    stream.Position <- stream.Position-1L
+                    FloatBits (r.ReadUInt64())
                 | 1uy,b when b<2uy -> Bit (b=1uy)
                 | (3uy | 4uy) as tag,_ ->
                     stream.Position <- stream.Position-1L
@@ -72,10 +101,10 @@ module internal Blob =
                     if n<1 || int64 n > stream.Length-stream.Position then invalid()
                     Number (BigInteger(r.ReadBytes n))
                 | _ -> invalid())
-            if encode values <> blob then invalid()
+            if encode values <> Convert.ToBase64String(data) then invalid()
             values
         with
-        | :? FormatException | :? EndOfStreamException -> invalid()
+        | :? FormatException | :? InvalidDataException | :? EndOfStreamException -> invalid()
 
 type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option) =
     let nodes = ResizeArray<Node>()

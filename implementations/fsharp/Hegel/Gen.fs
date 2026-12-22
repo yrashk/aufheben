@@ -7,6 +7,8 @@ open System
 module Gen =
     let recursive (baseCase:Generator<'T>) (extend:Generator<'T> -> Generator<'T>) =
         RecursiveGenerator(baseCase,extend,32,100)
+    let float32 = FloatingGenerator<float32>(Floats.defaults true,float,float32)
+    let float = FloatingGenerator<float>(Floats.defaults false,id,id)
     let guid = UuidGenerator(None)
     let ipAddress = IpAddressGenerator(None)
     let constant value = Generator("constant",fun _ -> value)

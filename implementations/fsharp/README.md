@@ -1,7 +1,7 @@
 # Native F# engine
 
 The .NET 8 library in Hegel implements its own stream, choice sampling,
-property loop, scalar and list reducers, and raw replay. The separate Check project
+property loop, scalar and list reducers, and failure replay. The separate Check project
 hosts tests, the fixture verifier and the JSON-lines worker. Neither project
 references C# Hegel or a native engine. Tested on Linux x64 with SDK 9.0.321
 and runtime 8.0.34.
@@ -59,8 +59,7 @@ The verifier compares Boolean, weighted Boolean, integer, affine, dependent,
 filter, flatmap and collection programs.
 It checks every choice and callback, including rejection, filter health
 checks, exhaustion, shrink attempts, final results and actual tape replay.
-It matched 707 runs, 24,237 callbacks and 198 replays. It skips 32 programs
-covering floats.
+It matched 739 runs, 25,261 callbacks and 198 replays including floats.
 
 Gen supports bool, weightedBool, int, int64, bigint, constant, item, oneOf,
 map, filter, bind, tuple2, tuple3, list, array, set, mapOf and gen expressions.
@@ -68,7 +67,7 @@ Integer bounds must fit signed 128 bits.
 Shrinking specializes in scalar thresholds and nonnegative list sums.
 More complex failures
 can replay without minimization. Repeated draw names, arbitrary composite mutation,
-compressed tapes, broad exception classification, multiple failures,
+broad exception classification, multiple failures,
 databases, printed examples, profiles, target search, stateful tests,
 temporal generators, auto derivation and other
 upstream APIs remain outside this initial scope.
@@ -136,3 +135,12 @@ and supplementary scalar failure after changing the returned array.
 The worker matched 586 saved inputs from csharp-strings, ruby-strings
 and unicode-seams plus [288 fresh ones](../../properties/reports/fsharp-strings.json).
 Character categories and regular expression generators remain open.
+
+## Floating point and replay
+
+Gen.float and Gen.float32 sample binary64 choices before width projection.
+The verifier checks IEEE bits, including signed zero. The engine emits raw
+tapes and accepts raw and zlib input up to 16 MiB decoded. Native checks
+exercise both Rust encodings from [mixed replay](../../properties/reports/mixed-replay.json).
+See [the float campaign](../../properties/reports/fsharp-floats.json) and
+[the 57-family campaign](../../properties/reports/fsharp-all.json).

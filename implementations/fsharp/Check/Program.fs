@@ -15,6 +15,15 @@ let wire (x:bigint) =
     if abs x < (1I <<< 63) then box (int64 x)
     else box [|"integer";string x|]
 
+let private floatWire (x:float) =
+    let bits = BitConverter.DoubleToUInt64Bits x
+    if not (Double.IsFinite x) || bits=(1UL <<< 63) then
+        box [|box "float"; wire (bigint bits)|]
+    else
+        let value = x.ToString("R",Globalization.CultureInfo.InvariantCulture)
+        let token = if value.IndexOfAny([|'.';'E';'e'|])<0 then value+".0" else value
+        box (JsonNode.Parse token)
+
 let private node (choice:Node) =
     let make t value constraints =
         dict ["type",box t; "value",value; "was_forced",box choice.Forced; "constraints",constraints]
@@ -22,6 +31,10 @@ let private node (choice:Node) =
     | Bit b,Probability p ->
         let value = if p=0. then "0.0" elif p=1. then "1.0" else JsonSerializer.Serialize p
         make "boolean" (box b) (box {|p=JsonNode.Parse value|})
+    | FloatBits b,FloatBounds(lo,hi,nan,inf,snm) ->
+        let limits = {| min_value=floatWire lo; max_value=floatWire hi; allow_nan=nan
+                        allow_infinity=inf; smallest_nonzero_magnitude=floatWire snm |}
+        make "float" (floatWire (BitConverter.UInt64BitsToDouble b)) (box limits)
     | Bytes xs,BinarySize(lo,hi) ->
         make "bytes" (box [|"bytes";Convert.ToBase64String xs|]) (box {|min_size=lo;max_size=hi|})
     | Text s,TextSize(lo,hi,intervals) ->
@@ -49,6 +62,13 @@ let rec private compile (p:JsonNode) : Generator<obj> =
     let ints () = IntegerGenerator<bigint>(id,id,num "lo",num "hi")
     let integer (g:Generator<bigint>) = Generator(g.Label,fun tc -> wire (g.Generate tc))
     match kind with
+    | "float" ->
+        let bound (key:string) = if isNull p[key] then None else Some (p[key].GetValue<float>())
+        let opts = Floats.defaults (size "width"=32)
+        let draw = Floats.create {opts with Low=bound "lo";High=bound "hi"}
+        Generator("float",fun tc ->
+            let value = BitConverter.DoubleToUInt64Bits(draw tc)
+            box [|"f64";value.ToString("x16")|])
     | "binary" -> boxed (Gen.bytes.MinSize(low).MaxSize(high))
     | "text" ->
         let g = Gen.string.MinSize(low).MaxSize(high)
@@ -193,28 +213,23 @@ let rec same (a:JsonNode) (b:JsonNode) =
     | _ -> JsonNode.DeepEquals(a,b)
 
 let verify path =
-    let mutable count,calls,replays,skips,errors = 0,0,0,0,0
+    let mutable count,calls,replays,errors = 0,0,0,0
     for file in Directory.EnumerateFiles(path,"*.json",SearchOption.AllDirectories) do
         let corpus = JsonNode.Parse(File.ReadAllText file)
         for i,row in corpus["runs"].AsArray() |> Seq.indexed do
             let budget = (if isNull row["budget"] then corpus["settings"].["test_cases"] else row["budget"]).GetValue<int>()
-            match row["program"].["kind"].GetValue<string>() with
-            | "boolean" | "weighted" | "integer" | "affine" | "dependent" | "filter" | "flatmap"
-            | "list" | "sequence" | "unique" | "set" | "dict" | "subsequence" | "permutation"
-            | "branch" | "tuple" | "constant" | "sample" | "ipv4" | "ipv6" | "uuid" | "tree" | "text" | "binary" ->
-                let actual = run row budget None
-                count <- count+1
-                calls <- calls+actual["trace"].AsArray().Count
-                if not (same actual["trace"] row["trace"] && same actual["result"] row["result"]) then
-                    errors <- errors+1
-                    eprintfn "%s[%d] differs" file i
-                let blob = row["result"].["blob"]
-                if not (isNull blob) then
-                    let replay = run row budget (Some (blob.GetValue<string>()))
-                    if not (same replay["trace"].[0] (Seq.last (row["trace"].AsArray()))) then failwith $"Replay mismatch {file}[{i}]"
-                    replays <- replays+1
-            | _ -> skips <- skips+1
-    printfn "%d runs, %d calls, %d replays, %d skipped, %d differences" count calls replays skips errors
+            let actual = run row budget None
+            count <- count+1
+            calls <- calls+actual["trace"].AsArray().Count
+            if not (same actual["trace"] row["trace"] && same actual["result"] row["result"]) then
+                errors <- errors+1
+                eprintfn "%s[%d] differs" file i
+            let blob = row["result"].["blob"]
+            if not (isNull blob) then
+                let replay = run row budget (Some (blob.GetValue<string>()))
+                if not (same replay["trace"].[0] (Seq.last (row["trace"].AsArray()))) then failwith $"Replay mismatch {file}[{i}]"
+                replays <- replays+1
+    printfn "%d runs, %d calls, %d replays, %d differences" count calls replays errors
     if count=0 || errors>0 then 1 else 0
 
 // Adapted from Hegel.FSharp.Tests/GenTests.fs at d5c3c738.
@@ -259,6 +274,12 @@ let tests () =
     holds (Gen.string.Alphabet("🙂🙂").MinSize(1).MaxSize(1)) ((=) "🙂")
     holds (Gen.string.Codec("ascii")) (Seq.forall (fun c -> int c<128))
     holds Gen.char (Char.IsSurrogate >> not)
+    holds (Gen.float.MinExclusive(0.).MaxExclusive(1.)) (fun n -> n>0. && n<1.)
+    holds (Gen.float32.Min(1.f).Max(MathF.BitIncrement 1.f)) (fun n -> n=1.f || n=MathF.BitIncrement 1.f)
+    holds (Gen.float32.AllowInfinity(false).AllowNan(false).AllowSubnormal(false))
+        (fun n -> Single.IsFinite n && not (Single.IsSubnormal n))
+    try Gen.float.AllowNan(true).Min(0.) |> ignore; failwith "Incompatible NaN setting"
+    with :? ArgumentException -> ()
     holds (Gen.ipAddress.V4()) (fun x -> Net.IPAddress.Parse(x).GetAddressBytes().Length=4)
     holds (Gen.ipAddress.V6()) (fun x -> Net.IPAddress.Parse(x).GetAddressBytes().Length=16)
     require (Addresses.formatV6 (Net.IPAddress.Parse("::ffff:192.0.2.1").GetAddressBytes())="::ffff:c000:201")
@@ -287,6 +308,18 @@ let tests () =
     invalid failure.ReproduceBlob (fun tc -> tc.Draw Gen.bool |> ignore)
     invalid failure.ReproduceBlob (fun _ -> raise Counterexample)
     invalid failure.ReproduceBlob (fun tc -> tc.Draw Gen.int |> ignore)
+    // Pinned Rust mixed tapes from properties/mixed_replay.py.
+    for n,blob in [1,"AAMAAAACAAAAAAAA8D8DAQAAAAAEAQAAAEL2AQA="
+                   32,"AXicxcoxDQAwCADBb6mQOiHBvxgmZgIGGLnktxfg0lzlM3s1WZzVEvEfKJw="] do
+        let mixedTape (tc:TestCase) =
+            require (tc.Draw(Gen.float32.Min(0.5f).Max(1.5f))=1.f)
+            require (tc.Draw(Gen.bytes.MinSize(n).MaxSize(n))=Array.zeroCreate<byte> n)
+            require (tc.Draw(Gen.string.Alphabet("🙂").MinSize(n).MaxSize(n))=String.replicate n "🙂")
+            raise Counterexample
+        try replay blob mixedTape; failwith "Missed mixed replay"
+        with Counterexample -> ()
+        let data = Convert.FromBase64String blob
+        invalid (Convert.ToBase64String(data[..data.Length-2])) mixedTape
     let originals = ResizeArray<byte>()
     let mixed (tc:TestCase) =
         let data = tc.Draw(Gen.bytes.MinSize(1).MaxSize(1))
