@@ -5,6 +5,7 @@ require_relative "strings"
 require_relative "floats"
 require_relative "shrink"
 require_relative "siblings"
+require_relative "branch_pair"
 
 module Hegel
   class Engine
@@ -89,6 +90,13 @@ module Hegel
           depth += 1
           leaf = leaf.first[:value]
         end
+      end
+      if depth.positive? && BranchPair.supported?(leaf)
+        confirm(tape, 5)
+        reducer = BranchPair.new(leaf, depth, @rng) do |choices, eligible, partial|
+          invoke(nil, choices, "shrink", eligible, partial).verdict == "fail"
+        end
+        return replay(Blob.encode(reducer.run))
       end
       if branched && !(depth.positive? && leaf.size == 1 && leaf.first[:type] == "integer")
         confirm(tape, 4)

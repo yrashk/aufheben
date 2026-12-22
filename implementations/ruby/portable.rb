@@ -48,7 +48,14 @@ module Portable
         singleton = chain && !prefix.empty? && p[:steps].last.take(2) == ["int", prefix.size]
         siblings = p[:steps].take(2) == [["clone", 0], ["clone", 0]] &&
                    p[:steps].drop(2).map { |step| step.take(2) }.sort == [["int", 1], ["int", 2]]
-        unless singleton || siblings
+        stem = p[:steps][0...-2]
+        pair = !stem.empty? && stem.each_with_index.all? { |step, i| step == ["clone", i] } &&
+               p[:steps].last(2).all? { |step| step.take(2) == ["int", stem.size] }
+        if pair
+          a, b = p[:steps].last(2).map { |step| step.size == 2 ? [lo,hi] : step.drop(2) }
+          pair = a == b || (a.first.zero? && b.first.zero?)
+        end
+        unless singleton || siblings || pair
           raise NotImplementedError, "unsupported clone shrink"
         end
       end

@@ -47,6 +47,38 @@ class BranchApiTest < Minitest::Test
     assert_equal 119, calls
   end
 
+  def test_pair_in_one_child_with_unequal_bounds
+    [[3, 10, [0, 7], 75], [10, 3, [4, 3], 88]].each do |a, b, expected, count|
+      calls = 0
+      output = StringIO.new
+      blob = nil
+      options = if Hegel.respond_to?(:integers)
+                  {on_failure: ->(report) { blob = report.blob }}
+                else
+                  {output: output}
+                end
+      body = lambda do |tc|
+        calls += 1
+        child = tc.branch
+        pair = [a, b].map do |hi|
+          if child.respond_to?(:draw_integer)
+            child.draw_integer(0, hi)
+          else
+            child.draw(Hegel.integers(min_value: 0, max_value: hi))
+          end
+        end
+        raise Found, pair.inspect if pair.sum >= 7
+      end
+      error = assert_raises(Found) { Hegel.test(seed: 1, test_cases: 1, **options, &body) }
+      assert_equal expected.inspect, error.message
+      assert_equal count, calls
+      blob ||= output.string[/Reproduction blob: (\S+)/, 1]
+      error = assert_raises(Found) { Hegel.test(reproduce_failure: blob, **options, &body) }
+      assert_equal expected.inspect, error.message
+      assert_equal count+1, calls
+    end
+  end
+
   def test_sibling_shrinking_preserves_creation_order
     blobs = [false, true].map do |reverse|
       calls = 0

@@ -928,5 +928,11 @@
     "group": "Cloned streams",
     "description": "Give two sibling streams opposite integer bounds near the same power of two. Swap their signs and draw order independently. Shrink a failure on the small sum and check the exact values, partial draws, interrupted choices and replay order for both children.",
     "reviewed": "24fb6383046f92e5109e287ffbf968922774e14160d7ce4ac0083fc258ac11e1"
+  },
+  {
+    "id": "clone-pair-limit-window",
+    "group": "Cloned streams",
+    "description": "Draw two integers inside a nested clone. One range is small enough to be a singleton. The other reaches a larger boundary. Check how shrinking reorders or deletes choices when a value no longer fits its new position, and require the replayed sum to stay within the failure window.",
+    "reviewed": "1213f3b87c4c0874be4d3c52d50c7acb51a27ddb4ba14f1c7092a129e4c6a295"
   }
 ]

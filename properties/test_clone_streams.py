@@ -205,6 +205,34 @@ class CloneStreams(unittest.TestCase):
         self.assertEqual(left["trace"][9]["draws"], [])
         self.assertEqual(right["trace"][9]["draws"], [14])
 
+    def test_nested_pair_limits_and_windows(self):
+        cases = []
+        h.run(lambda tc: cases.append(draw(tc, "clone-pair-limit-window", 443, True)),
+              seed=443, database=None, test_cases=64)
+        shapes = set()
+        for case in cases:
+            p = case["program"]
+            a, b = p["hi"], p["steps"][-1][-1]
+            run = oracle.record(p, case["seed"], case["budget"])
+            if run["result"]["status"] != "fail":
+                continue
+            shapes.add((a > b, min(a,b) == 0))
+            # Minimize the first draw, then the second, under x+y >= start.
+            start = p["fail_at"]
+            self.assertEqual(run["result"]["draws"], [max(0,start-b), min(start,b)])
+            for event in run["trace"]:
+                draws = event["draws"]
+                for x, limit in zip(draws, (a,b)):
+                    self.assertTrue(0 <= x <= limit)
+                if event["verdict"] == "interrupted":
+                    self.assertLess(len(draws), 2)
+                    self.assertFalse(event["accepted"])
+                else:
+                    self.assertEqual(len(draws), 2)
+                    fails = start <= sum(draws) <= p["fail_through"]
+                    self.assertEqual(event["verdict"], "fail" if fails else "pass")
+        self.assertEqual(shapes, {(x,y) for x in (True,False) for y in (True,False)})
+
     def test_pair_exhaustion_and_joint_lowering(self):
         steps = [["clone", 0], ["int", 1], ["int", 1]]
         p = dict(kind="streams", steps=steps, lo=0, hi=10, fail_at=4, shrink=True)

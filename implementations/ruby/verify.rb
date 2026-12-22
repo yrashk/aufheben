@@ -21,20 +21,13 @@ def compare(expected, actual, path = "")
   raise "#{path}: expected #{expected.inspect[0,200]}, got #{actual.inspect[0,200]}"
 end
 
-runs = calls = replays = skipped = 0
+runs = calls = replays = 0
 files = Dir.glob("../../fixtures/**/*.json", base: __dir__)
 files.concat(%w[../../properties/fixtures/clone-streams.json ../../properties/fixtures/clone-shrink.json])
 files.each do |name|
   corpus = JSON.parse(File.read(File.join(__dir__,name)), symbolize_names: true)
   corpus.fetch(:runs).each_with_index do |example,i|
     request = Portable.decode(example.slice(:program,:seed))
-    # Only the two-integer leaf reducer is still missing in this corpus.
-    p = request[:program]
-    if p[:kind] == "streams" && p[:shrink] && p[:steps].last(2).all? { |op,| op == "int" } &&
-       p[:steps][-1][1] == p[:steps][-2][1]
-      skipped += 1
-      next
-    end
     request[:budget] = example.fetch(:budget, corpus[:settings].fetch(:test_cases))
     actual = Portable.run(request)
     label = "#{name}[#{i}]"
@@ -50,4 +43,4 @@ files.each do |name|
   end
 end
 raise "empty corpus" if runs.zero?
-p runs:, calls:, replays:, skipped:
+p runs:, calls:, replays:

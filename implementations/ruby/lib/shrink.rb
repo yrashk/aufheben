@@ -437,8 +437,10 @@ module Hegel
       tape(@best).first.children.first
     end
 
+    def leaf_passes = scalar
+
     def descend(level)
-      return scalar if level == @depth
+      return leaf_passes if level == @depth
       schedule([-> { delete_child(level) },
                 -> { @evaluate.call(nest([], level+1), false, true) },
                 -> { repeat { descend(level+1) } }])
