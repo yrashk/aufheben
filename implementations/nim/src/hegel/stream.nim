@@ -1,0 +1,151 @@
+## SplitMix64, xoshiro256++ and per-case distributions.
+## Derived from Hegel and Aufheben's Racket port. See LICENSE.hegel.
+import std/[math, bitops, algorithm, sequtils]
+
+static: doAssert sizeof(int) == 8
+
+type Stream* = ref object
+  words: array[4, uint64]
+  ints: array[4, float]
+  floats*: array[17, float]
+
+proc seeded*(seed: uint64): Stream =
+  result = Stream()
+  for i in 0..3:
+    var z = seed + (i+1).uint64 * 0x9e3779b97f4a7c15'u64
+    z = (z xor (z shr 30)) * 0xbf58476d1ce4e5b9'u64
+    z = (z xor (z shr 27)) * 0x94d049bb133111eb'u64
+    result.words[i] = z xor (z shr 31)
+
+proc word*(r: Stream): uint64 =
+  template w: untyped = r.words
+  result = w[0] + rotateLeftBits(w[0]+w[3], 23)
+  let t = w[1] shl 17
+  w[2] = w[2] xor w[0]
+  w[3] = w[3] xor w[1]
+  w[1] = w[1] xor w[2]
+  w[0] = w[0] xor w[3]
+  w[2] = w[2] xor t
+  w[3] = rotateLeftBits(w[3], 45)
+
+proc unit*(r: Stream): float = float(r.word shr 11) / 9007199254740992.0
+proc index*(r: Stream, n: int): int = int((n.uint64 * (r.word shr 32)) shr 32)
+proc coin*(r: Stream, p: float): bool =
+  int(r.word and 255) >= clamp(int(256*(1-p)), 1, 255)
+
+proc gamma(r: Stream, a: float): float =
+  if a < 1:
+    let larger = r.gamma(a+1)
+    return larger * pow(r.unit, 1/a)
+  let d = a - 1/3
+  let c = 1/sqrt(9*d)
+  while true:
+    let radius = sqrt(-2*ln(1-r.unit))
+    let x = radius * cos(2*PI*r.unit)
+    let t = 1+c*x
+    if t <= 0: continue
+    let v = t*t*t
+    let u = r.unit
+    if u < 1-0.0331*x*x*x*x or ln(u) < 0.5*x*x + d*(1-v+ln(v)):
+      return d*v
+
+proc spawn*(r: Stream): Stream =
+  result = Stream()
+  for x in result.words.mitems: x = r.word
+  var total = 0.0
+  for i, a in [0.08, 0.8, 0.12, 2.2]:
+    result.ints[i] = result.gamma(a)
+    total += result.ints[i]
+  for x in result.ints.mitems: x /= total
+  total = 0
+  for i in 0..16:
+    let a = if i == 16: 4.0 elif i in 9..13: 0.125 else: 0.25
+    result.floats[i] = result.gamma(a)
+    total += result.floats[i]
+  for x in result.floats.mitems: x /= total
+
+proc specialValues(): seq[int] =
+  for i in -8..8: result.add(i)
+  for i in 4..13:
+    let n = 1 shl i
+    result.add([-n, 1-n, n-1, n])
+  for i in [15, 31]: result.add([-(1 shl i), (1 shl i)-1])
+  result.add([low(int), high(int)])
+  result.sort()
+
+proc diffuseValues(): seq[int] =
+  var bases = @[510510, 6469693230.int, 304250263527210.int]
+  for i in 16..62: bases.add(1 shl i)
+  var f = 1
+  for i in 1..20:
+    f *= i
+    if i >= 9: bases.add(f)
+  var ten = 10000
+  for i in 5..18:
+    ten *= 10
+    bases.add(ten)
+  for n in bases:
+    for v in n-1..n+1: result.add([v, -v])
+  result.add([low(int), low(int)+1, high(int)])
+  result.sort()
+  result = result.deduplicate(true)
+
+let special = specialValues()
+let diffuse = diffuseValues()
+
+proc outer(x: float): float =
+  let z = log2(1+abs(x))/13
+  0.5 + (if x < 0: -0.5 else: 0.5) * (z/sqrt(2+z*z))
+
+let left = outer(-256)
+let right = outer(256)
+let density = 0.35355339059327423 * pow(1.0 + pow(log2(257.0)/13, 2)/2, -1.5) / (13*257*ln(2.0))
+let alpha = 1/(512*density+(1-(right-left)))
+let beta = alpha*density*512
+let edge = alpha*left
+
+proc cdf(x: float): float =
+  if x < -256: return alpha*outer(x)
+  if x <= 256: return edge + beta*((x+256)/512)
+  edge + beta + alpha*(outer(x)-right)
+
+proc expm1(x: float): float {.importc, header: "<math.h>".}
+
+proc inverse(u: float): float =
+  if u > edge and u < edge+beta: return -256 + 512*((u-edge)/beta)
+  let p = if u <= edge: u/alpha else: right+(u-edge-beta)/alpha
+  let y = 13*((2*p-1)/sqrt(2*p*(1-p)))
+  (if y < 0: -1.0 else: 1.0) * expm1(abs(y)*ln(2.0))
+
+proc integer*(r: Stream, lo, hi: int): int =
+  if lo > hi: raise newException(ValueError, "empty integer range")
+  if lo == hi: return lo
+  if r.isNil: return clamp(0, lo, hi)
+  let u = r.unit
+  let width = cast[uint64](hi) - cast[uint64](lo)
+  if width < 256:
+    var pool = @[lo, hi]
+    for xs in [special, diffuse]:
+      pool.add(xs[xs.lowerBound(lo)..<xs.upperBound(hi)])
+    pool.sort()
+    pool = pool.deduplicate(true)
+    if u < min(0.5, 0.01*pool.len.float):
+      return pool[r.index(pool.len)]
+  else:
+    var cutoff = r.ints[0]
+    if u < cutoff: return [lo, hi, lo+1, hi-1][r.index(4)]
+    for i, xs in [special, diffuse]:
+      cutoff += r.ints[i+1]
+      let a = xs.lowerBound(lo)
+      let b = xs.upperBound(hi)
+      if u < cutoff and a < b:
+        return xs[a+r.index(b-a)]
+  let a = cdf(lo.float-0.5)
+  let b = cdf(hi.float+0.5)
+  let t = r.unit
+  if b-a < 1e-13:
+    return cast[int](cast[uint64](lo) + uint64(t * (width+1).float))
+  let x = inverse(a + t*(b-a))
+  if x >= high(int).float: return hi
+  if x <= low(int).float: return lo
+  clamp(int(round(x)), lo, hi)

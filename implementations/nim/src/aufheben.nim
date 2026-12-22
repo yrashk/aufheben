@@ -1,0 +1,34 @@
+## Typed generators and deterministic single-case draws.
+import std/json
+import hegel/[generation, stream, wire]
+
+type
+  PropertyFailure* = object of CatchableError
+  Generator*[T] = proc(tc: TestCase): T {.closure.}
+  Property*[T] = proc(value: T): bool {.closure.}
+
+proc integers*(lo = low(int), hi = high(int)): Generator[int] =
+  if lo > hi: raise newException(ValueError, "empty integer range")
+  let p = %*{"kind":"integer","lo":number(lo),"hi":number(hi)}
+  result = proc(tc: TestCase): int = tc.draw(p).asInt
+
+proc booleans*(p = 0.5): Generator[bool] =
+  if not (p >= 0 and p <= 1): raise newException(ValueError,"invalid probability")
+  let spec = %*{"kind":"weighted","p":p}
+  result = proc(tc: TestCase): bool = tc.draw(spec).getBool
+
+proc map*[T,U](g:Generator[T], f:proc(x:T):U):Generator[U] =
+  result = proc(tc:TestCase):U = f(g(tc))
+
+proc sample*[T](g:Generator[T], seed:uint64):T =
+  g(initCase(seeded(seed).spawn))
+
+proc check*[T](g: Generator[T], property: Property[T], seed = 0'u64, cases = 100) =
+  ## Checks independent draws, reporting the first failure. No callback shrinking yet.
+  if cases < 1: raise newException(ValueError,"invalid case count")
+  let rng = seeded(seed)
+  for i in 0..<cases:
+    let tc = initCase(if i == 0 and cases > 1: nil else: rng.spawn)
+    let value = g(tc)
+    if not property(value):
+      raise newException(PropertyFailure,"seed " & $seed & ", case " & $i & ", value " & $value)

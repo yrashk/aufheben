@@ -1,0 +1,232 @@
+import std/[json, tables, sets, algorithm, sequtils, math]
+import stream, wire
+
+type
+  Span = tuple[a,b: int]
+  Interrupted = object of CatchableError
+  TestCase* = ref object
+    rng*: Stream
+    prefix: seq[JsonNode]
+    nodes*: seq[JsonNode]
+    groups: OrderedTable[string, seq[Span]]
+
+proc initCase*(r: Stream, prefix: seq[JsonNode] = @[]): TestCase =
+  TestCase(rng: r, prefix: prefix)
+
+template span(tc: TestCase, name: string, body: untyped) =
+  block:
+    let key = name
+    let slot = tc.groups.mgetOrPut(key, @[]).len
+    tc.groups[key].add((tc.nodes.len, 0))
+    try:
+      body
+    finally:
+      tc.groups[key][slot].b = tc.nodes.len
+
+proc intNode*(lo, hi, v: int): JsonNode =
+  %*{"type": "integer", "value": number(v), "was_forced": false,
+     "constraints": {"min_value": number(lo), "max_value": number(hi),
+                     "shrink_towards": 0, "weights": nil}}
+
+proc boolNode*(q: float, v, forced: bool): JsonNode =
+  %*{"type": "boolean", "value": v, "was_forced": forced, "constraints": {"p": q}}
+
+proc integer(tc: TestCase, lo, hi: int, dependent = false): int =
+  tc.span("int"):
+    if tc.nodes.len < tc.prefix.len:
+      let x = tc.prefix[tc.nodes.len]
+      let center = clamp(0, lo, hi)
+      if x.kind != JBool and x.asInt in lo..hi:
+        result = x.asInt
+      elif dependent or lo == hi: result = center
+      elif center < hi: result = center+1
+      else: result = center-1
+    else: result = tc.rng.integer(lo, hi)
+    tc.nodes.add(intNode(lo, hi, result))
+
+proc flag(tc: TestCase, q: float, forced = -1, collection = false): bool =
+  if forced >= 0: result = forced == 1
+  elif tc.nodes.len < tc.prefix.len: result = tc.prefix[tc.nodes.len] != %false
+  elif tc.rng != nil:
+    if collection: result = tc.rng.coin(q)
+    else: result = tc.rng.word < uint64(q * 18446744073709551616.0)
+  tc.nodes.add(boolNode(q, result, forced >= 0))
+
+proc probability*(a,b: int): float =
+  if a == b: 0.99 else: 1.0 - 1.0/(2.0 + min(max(a,5).float, (b-a)/2))
+
+proc more(tc: TestCase, p: JsonNode, i: int, stop = false): bool =
+  let a = p["minimum"].asInt
+  let b = p["maximum"].asInt
+  if a == b: return i < a
+  let forced = if stop or i >= b: 0 elif i < a: 1 else: -1
+  tc.flag(probability(a,b), forced, true)
+
+proc label(p: JsonNode): string =
+  result = p["kind"].str
+  case result
+  of "branch", "tuple":
+    for child in p["parts"]: result.add("(" & child.label & ")")
+  of "sequence": result.add("(" & p["element"].label & ")")
+  else: discard
+
+proc intDraw(tc: TestCase, lo, hi: int, dependent = false): int =
+  tc.span("integer"):
+    result = tc.integer(lo, hi, dependent)
+
+proc draw*(tc: TestCase, p: JsonNode): JsonNode =
+  template lo: int = p["lo"].asInt
+  template hi: int = p["hi"].asInt
+  let kind = p["kind"].str
+  tc.span(p.label):
+    case kind
+    of "constant": result = p["value"]
+    of "integer": result = number(tc.integer(lo,hi))
+    of "boolean","weighted":
+      let q = if kind == "boolean": 0.5 else: p["p"].getFloat
+      tc.span("bool"):
+        result = %tc.flag(q, if q == 0: 0 elif q == 1: 1 else: -1)
+    of "affine":
+      result = number(p["offset"].asInt + p["scale"].asInt * tc.intDraw(lo,hi))
+    of "sample","branch":
+      let items = if kind == "sample": p["values"] else: p["parts"]
+      let choice = items[tc.integer(0,items.len-1)]
+      result = if kind == "sample": choice else: tc.draw(choice)
+    of "tuple":
+      result = newJArray()
+      for part in p["parts"]: result.add(tc.draw(part))
+    of "list","sequence","unique","set":
+      result = newJArray()
+      var rejected = 0
+      while true:
+        let stop = rejected > max(3, 2*result.len)
+        if stop and result.len < p["minimum"].asInt: raise newException(Interrupted,"short")
+        if not tc.more(p, result.len, stop): break
+        let x = if kind == "sequence": tc.draw(p["element"]) else: number(tc.intDraw(lo,hi))
+        if kind in ["unique","set"] and x in result.elems: inc rejected
+        else: result.add(x)
+      if kind == "set":
+        result.elems.sort(proc(a,b: JsonNode): int = cmp(a.asInt,b.asInt))
+        result = %*["set",result]
+    of "flatmap":
+      let n = tc.intDraw(lo,hi)
+      let xs = newJArray()
+      for i in 0..<n: xs.add(tc.draw(%*{"kind":"boolean"}))
+      result = %*[n,xs]
+    of "filter":
+      for i in 0..2:
+        var x: int
+        tc.span("attempt"): x = tc.intDraw(lo,hi)
+        if x mod p["divisor"].asInt != 0: return number(x)
+      raise newException(Interrupted,"filter")
+    of "permutation","subsequence","dict":
+      let values = p["values"]
+      var left = toSeq(0..<values.len)
+      var chosen: seq[int]
+      result = if kind == "dict": newJObject() else: newJArray()
+      while left.len > 0 and (kind == "permutation" or tc.more(p, chosen.len)):
+        let idx = tc.integer(0,left.len-1)
+        let j = left[idx]
+        left.delete(idx)
+        chosen.add(j)
+        if kind == "dict": result[values[j].str] = tc.draw(%*{"kind":"boolean"})
+      if kind == "subsequence": chosen.sort()
+      if kind != "dict":
+        for i in chosen: result.add(values[i])
+    else: raise newException(ValueError, "unsupported generator " & kind)
+
+proc verdict*(p, draws: JsonNode): string =
+  if not (p.hasKey("even_only") or p.hasKey("multiple_of") or p.hasKey("fail_at")):
+    return "pass"
+  var x = 0
+  if p["kind"].str == "list":
+    for item in draws[0]: x += item.asInt
+  else: x = draws[0].asInt
+  if p{"even_only"}.getBool and x mod 2 != 0: return "reject"
+  if p.hasKey("multiple_of") and x mod p["multiple_of"].asInt != 0: return "reject"
+  if p.hasKey("fail_at") and x >= p["fail_at"].asInt and
+      (not p.hasKey("fail_through") or x <= p["fail_through"].asInt): return "fail"
+  "pass"
+
+proc event*(tc: TestCase, p: JsonNode, phase = "generate"): JsonNode =
+  let draws = newJArray()
+  var status: string
+  try:
+    if p["kind"].str == "dependent":
+      let a = tc.draw(%*{"kind":"integer", "lo":p["lo"], "hi":p["hi"]}).asInt
+      let b = tc.intDraw(p["lo"].asInt,p["hi"].asInt)
+      let x = tc.intDraw(min(a,b),max(a,b),true)
+      for v in [a,b,x]: draws.add(number(v))
+    else: draws.add(tc.draw(p))
+    status = verdict(p, draws)
+  except Interrupted: status = "interrupted"
+  %*{"draws":draws, "verdict":status, "phase":phase, "choice_nodes":tc.nodes}
+
+proc tape*(tc: TestCase): seq[JsonNode] = tc.nodes.mapIt(it["value"])
+
+iterator mutations(tc: TestCase, rng: Stream): seq[JsonNode] =
+  var groups: seq[seq[Span]]
+  for spans in tc.groups.values:
+    let unique = spans.sorted.deduplicate(true)
+    if unique.len > 1: groups.add(unique)
+  if groups.len > 0:
+    let vs = tc.tape
+    for k in 0..<5:
+      let group = groups[rng.index(groups.len)]
+      let i = rng.index(group.len)
+      var j = rng.index(group.len-1)
+      if j >= i: inc j
+      let (a,b) = group[min(i,j)]
+      let (c,d) = group[max(i,j)]
+      if a == b or c == d or tc.nodes[a]["constraints"] != tc.nodes[c]["constraints"]: continue
+      if d <= b:
+        yield vs[0..<c] & vs[a..^1]
+      else:
+        let src = if rng.word shr 63 != 0: vs[a..<b] else: vs[c..<d]
+        yield vs[0..<a] & src & vs[b..<c] & src & vs[d..^1]
+
+include shrink
+
+proc generate*(p: JsonNode, rng: Stream, budget: int): JsonNode =
+  if budget <= 0: raise newException(ValueError,"invalid budget")
+  var valid, invalid = 0
+  var seen = initHashSet[seq[JsonNode]]()
+  let trace = newJArray()
+  var done = false
+  var outcome = %*{"status":"pass"}
+  proc emit(tc: TestCase) =
+    let e = tc.event(p)
+    trace.add(e)
+    seen.incl(tc.tape)
+    case e["verdict"].str
+    of "pass": inc valid
+    of "fail":
+      outcome = %*{"status":"fail", "draws":e["draws"]}
+      done = true
+    else:
+      inc invalid
+      if valid < 10 and invalid >= 50 and not p{"suppress_filter"}.getBool:
+        outcome = %*{"status":"health_check","check":"filter_too_much"}
+        done = true
+      elif invalid > 458 + 100*valid:
+        if valid == 0: outcome = %*{"status":"unsatisfiable"}
+        done = true
+    if valid >= budget or tc.nodes.len == 0: done = true
+
+  if budget > 1: emit(initCase(nil))
+  while not done:
+    let tc = initCase(rng.spawn)
+    emit(tc)
+    if not done and valid >= 10 and trace[^1]["verdict"].str == "pass":
+      for proposal in tc.mutations(rng):
+        if proposal notin seen:
+          emit(initCase(rng.spawn, proposal))
+          if done: break
+  if outcome["status"].str == "fail": outcome = shrink(p,trace,rng)
+  %*{"trace": trace, "result": outcome}
+
+proc replay*(p:JsonNode, encoded:string): JsonNode =
+  let prefix = choices(encoded)
+  let tc = initCase(nil,prefix)
+  result = tc.event(p,"final")
+  if tc.tape != prefix: raise newException(ValueError,"invalid choice shape or value")
