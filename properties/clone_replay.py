@@ -21,6 +21,13 @@ def edits(p, event):
     op, stream = steps[-1][:2]
     assert op == "int" and stream > 0
     yield "exhausted", steps + [steps[-1]], None
+    # The last choice belongs to a child. Check the clone tag in both
+    # directions, and exhaustion at the root after all prior draws succeeded.
+    child = 1 + sum(step[0] == "clone" for step in steps)
+    yield "integer-as-child", steps[:-1] + [["clone", stream], ["int", child]], None
+    yield "missing-sibling", steps + [["clone", 0], ["int", child]], None
+    first = next(i for i, step in enumerate(steps) if step[0] == "clone")
+    yield "child-as-integer", steps[:first] + [["int", steps[first][1]]], None
     yield "wrong-type", steps[:-1] + [["boolean", stream]], None
     if steps[-2][:2] == steps[-1][:2]:
         yield "wrong-first", steps[:-2] + [["boolean", stream], steps[-1]], None

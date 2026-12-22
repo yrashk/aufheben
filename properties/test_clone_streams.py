@@ -254,3 +254,27 @@ class CloneStreams(unittest.TestCase):
                 for label, steps, draws in edits(p, run["trace"][-1]):
                     if label == "rescheduled":
                         self.assertEqual(sum(draws), sum(run["result"]["draws"]))
+
+    def test_repeated_deletions_after_scalar_improvement(self):
+        p = dict(kind="streams", steps=[["clone",0],["int",1]], lo=0, hi=1,
+                 fail_at=0, shrink=True)
+        for seed, length, partial in [(0,18,10), (1,46,38)]:
+            run = oracle.record(p,seed,1)
+            self.assertEqual(len(run["trace"]),length)
+            self.assertEqual(sum(e["verdict"] == "interrupted" for e in run["trace"]),partial)
+            self.assertEqual(run["result"]["draws"],[0])
+
+    def test_child_tag_and_exhaustion(self):
+        from contextlib import redirect_stderr
+        from io import StringIO
+        p = dict(kind="streams", steps=[["clone",0],["clone",1],["int",2]],
+                 lo=0, hi=1, fail_at=0)
+        run = oracle.record(p,1,1)
+        invalid = {"integer-as-child", "child-as-integer", "missing-sibling"}
+        for label, steps, draws in edits(p,run["trace"][-1]):
+            if label in invalid:
+                invalid.remove(label)
+                self.assertIsNone(draws)
+                with redirect_stderr(StringIO()), self.assertRaises(ref.h.DidNotReproduce):
+                    ref.record(dict(p,steps=steps),1,run["result"]["blob"])
+        self.assertFalse(invalid)

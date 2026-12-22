@@ -1981,3 +1981,13 @@ and 198 replays. Together with Racket and direct Python they each matched
 changed predicates. Scalar search translates arbitrary-precision choices
 to machine-sized distances before shrinking. This checks narrow intervals
 around both signed boundaries. Large search distances remain unverified.
+
+### Nim clone streams
+
+Nim 2.2.4 passed all 739 frozen runs, 25,261 callbacks and 198 replays.
+The [stream campaigns](properties/README.md#nim-clone-streams) matched 504
+fresh programs, 338 failure replays and 2,197 edited requests per worker
+on Nim, Julia, Racket and direct Python. Nim also matched 1,024 historical
+programs and eight reductions. The full sample now includes all 108 stream
+checks on Nim. General tree shrinking outside the listed schedules and
+shrinking of public Nim callbacks remain open.

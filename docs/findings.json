@@ -917,6 +917,13 @@
       "category": "Integers",
       "case": "Choose between 2¹²⁷ − 1 and 2¹²⁷. Only the larger value fails.",
       "body": "Use seed `4054718686258508388` and budget `1` with [i128-failure](properties/differential.py). The first draw is `170141183460469231731687303715884105728`. It needs 17 signed bytes, even though its distance from the lower bound is just **one**.\n\n| Path | Before the fix |\n| --- | --- |\n| Rust reference | Reports the larger value and replays it exactly |\n| Julia | Converting the absolute choice to `Int64` raises `InexactError` |\n| Nim | Evaluating the predicate requires a signed 64-bit value |\n\n**Resolved in both native workers.** Keep the predicate, bounds and choices at full precision. Subtract the nearest bound before narrowing the distance, then restore the original value when recording the choice. On a negative interval, measure from the upper bound instead.\n\nThe [regression campaign](properties/README.md#signed-128-bit-shrink-boundary) covers both signs. It checks the shrink attempts, serialized failure and replay under a changed predicate. Intervals with distances beyond the machine integer range remain outside this check."
+    },
+    {
+      "id": "F132",
+      "category": "Shrinking",
+      "title": "The same minimum can take 18 or 46 callbacks",
+      "case": "Draw one bit as an integer from a child stream. Always fail. Both seeds shrink to zero.",
+      "body": "Create a child, draw an integer in `0..1` and fail on any nonnegative value. Set the budget to one and enable shrinking.\n\n| Seed | First draw | Reference calls | Interrupted calls | Final draw |\n| --- | --- | --- | --- | --- |\n| 0 | 0 | 18 | 10 | 0 |\n| 1 | 1 | 46 | 38 | 0 |\n\nWith seed `1`, shrinking the child improves the incumbent. The reference runs the successful passes again and retries deletions. Those interrupted callbacks are observable even when no further improvement is possible.\n\n**Resolved in Nim.** The original pass comparison borrowed the current choices. When a pass updated them, the comparison missed the change and stopped after 18 calls for seed `1`. Saving a separate copy before each pass restores the full sequence. The [oracle test](properties/test_clone_streams.py) and [Nim test](implementations/nim/tests/check.nim) check both seeds."
     }
   ]
 }

@@ -1388,3 +1388,23 @@ the entire search and replay it again after changing the predicate.
 python differential.py --seed 873602412 --cases 128 --family i128-failure --vary-budget --out /tmp/wide412.json --worker ../implementations/nim/build/worker
 python recheck.py /tmp/wide412.json reports/lean-wide-failures.json --family i128-failure --worker ../implementations/nim/build/worker --worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl' --worker 'racket ../implementations/racket/worker.rkt' --worker 'python -S ../implementations/python/worker.py' --replay --check-fixed
 ```
+
+### Nim clone streams
+
+The two campaigns below cover all 18 stream families. Run from this directory
+after compiling the Nim worker. Each failure also runs with edited tapes or
+programs. The additional shape checks replace an integer with a new child,
+read a child as an integer and request a missing sibling after the final draw.
+
+```bash
+python differential.py --seed 875634233 --cases 48 --vary-budget --family clone-streams --family clone-failures --family clone-cancellation --out /tmp/nclone1.json --worker ../implementations/nim/build/worker
+args=()
+for f in shrink window pair pair-nested pair-positive pair-negative pair-window pair-above pair-below pair-wide pair-limits pair-primitive siblings sibling-window sibling-bounds; do
+  args+=(--family clone-$f)
+done
+python differential.py --seed 728461910835 --cases 24 --vary-budget "${args[@]}" --out /tmp/nclone2.json --worker ../implementations/nim/build/worker
+workers=(--worker ../implementations/nim/build/worker --worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl' --worker 'racket ../implementations/racket/worker.rkt' --worker 'python -S ../implementations/python/worker.py')
+python recheck.py /tmp/nclone{1,2}.json --replay "${workers[@]}" && python clone_replay.py /tmp/nclone{1,2}.json "${workers[@]}"
+python recheck.py --replay reports/clone-{before,limits-before,pair-before,sibling-bounds-before}.json --worker ../implementations/nim/build/worker
+python -m unittest test_clone_streams
+```

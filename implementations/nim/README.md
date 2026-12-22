@@ -107,3 +107,16 @@ Short replay bodies up to 128 bytes use a native single-block encoder
 following miniz_oxide 0.8.9 ([license](LICENSE.miniz)). Longer bodies
 and exceptional Huffman tables use zlib, which may produce different
 strings for the same choices. See [F126](https://yrashk.com/aufheben/findings.html#F126).
+
+### Cloned streams
+
+`cloned(g)` draws from a new child stream with its own replay tape.
+For example, `cloned(pairs(integers(1,10),booleans()))` keeps the two
+choices together in a single child. Wrapping it again creates a grandchild.
+Sibling replay consumes children in creation order even if reads are interleaved.
+
+The [worker campaigns](../../properties/README.md#nim-clone-streams)
+cover chains with one or two integer leaves and two siblings with one
+integer each. Search distances are limited to one eighth of the maximum
+machine integer to leave room for rank and sum arithmetic. Absolute
+choices can be larger. The public `check` API still reports the first failure.
