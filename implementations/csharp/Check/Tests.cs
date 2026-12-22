@@ -92,6 +92,26 @@ internal static class Tests
         var sum = Property.Run(Sum, listSettings).Failures.Single();
         Require(((List<int>)sum.Draws["values"]!).SequenceEqual(new[] { 9 }));
         Throws<Counterexample>(() => Property.Test(Sum, listSettings with { ReproduceFailure = [sum.ReproduceBlob] }));
+        var required = Generators.Lists(Generators.Integers().Min(0).Max(2)).MinSize(3).MaxSize(4);
+        foreach (int threshold in new[] { 1, 2 })
+        {
+            void RequiredSum(TestCase tc)
+            {
+                if (tc.Draw(required, "xs").Sum() >= threshold) throw new Counterexample();
+            }
+            List<(Outcome Case, string Phase, bool? Accepted)> history = [];
+            var options = settings with { Seed = 1451875 };
+            var requiredFailure = new Engine(RequiredSum, options, (o, p, a) => history.Add((o, p, a))).Run().Failures.Single();
+            Require(((List<int>)requiredFailure.Draws["xs"]!).SequenceEqual(new[] { 0, 0, threshold }));
+            for (int i = 36; i <= 38; i++)
+            {
+                var (attempt, phase, accepted) = history[i];
+                Require(phase == "shrink" && accepted == false && attempt.Verdict == "interrupted");
+                Require(attempt.Case.Draws.Count == 0);
+                Require(attempt.Case.Values.SequenceEqual(new object[] { true, BigInteger.Zero, true, (BigInteger)2, true }));
+            }
+            Throws<Counterexample>(() => Property.Test(RequiredSum, options with { ReproduceFailure = [requiredFailure.ReproduceBlob] }));
+        }
         var pair = Generators.Lists(Generators.Integers().Min(0).Max(9)).MinSize(2).MaxSize(2);
         void PairSum(TestCase tc)
         {

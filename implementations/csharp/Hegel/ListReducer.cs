@@ -150,13 +150,40 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
         evaluate(prefix, false, true);
     }
 
+    // Compare each typed window with its previous occurrence. Only cuts
+    // between equally forced windows are eligible. Different cuts can
+    // exhaust the same prefix, so de-duplicate positions, not callbacks.
+    void RepeatCuts(object[] tape)
+    {
+        bool Forced(int i) => i % 2 == 0 && (i / 2 < minimum || i / 2 == limit);
+        HashSet<(int Start, int End)> cuts = [];
+        for (int width = 4; width > 0; width--)
+        {
+            Dictionary<(object, object?, object?, object?), int> last = [];
+            for (int i = 0; i + width <= tape.Length; i++)
+            {
+                var key = (tape[i], width >= 2 ? tape[i+1] : null,
+                    width >= 3 ? tape[i+2] : null, width >= 4 ? tape[i+3] : null);
+                if (last.TryGetValue(key, out int j) && i-j >= 2 &&
+                    Enumerable.Range(0, width).All(k => Forced(i+k) == Forced(j+k)))
+                    cuts.Add((j, i));
+                last[key] = i;
+            }
+        }
+        foreach (var (start, end) in cuts.OrderDescending())
+        {
+            var current = Tape(best);
+            if (end <= current.Length) Raw([.. current[..start], .. current[end..]]);
+        }
+    }
+
     void Chunks()
     {
         var tape = Tape(best);
         int n = tape.Length;
         for (int k = 5; k > 0; k--)
             for (int i = 0; i + k <= n; i++) Raw([.. tape[..i], .. tape[(i + k)..]]);
-        for (int k = n - 1; k > 0; k--)
+        for (int k = Math.Min(8, n - 1); k > 0; k--)
             for (int i = n - k - 1; i >= 0; i--)
             {
                 object[] shorter = [.. tape[..i], .. tape[(i + k)..]];
@@ -165,7 +192,7 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
                 shorter[i - 1] = tape[i - 1] is bool ? false : Numeric(tape[i - 1]) - 1;
                 Raw(shorter);
             }
-        if (minimum == 2 && best.Length == 2) Raw(tape[2..]);
+        RepeatCuts(tape);
         tape = Tape(best);
         for (int k = tape.Length; k > 0; k /= 2)
             for (int i = 0; i + k <= tape.Length;)
@@ -342,7 +369,8 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
             }
             if (afterDelete) Binary();
             if (minimum > 0) Attempt(new I[minimum]);
-            for (int i = 0; i < best.Length; i++) Replace(i, 0);
+            void Zero() { for (int i = 0; i < best.Length; i++) Replace(i, 0); }
+            if (Pair) Zero(); else Repeat(Zero);
             if (Pair)
             {
                 if (Attempt(best.Order().ToArray())) { Replace(0,0); Replace(1,0); }

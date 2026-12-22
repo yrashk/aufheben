@@ -114,7 +114,7 @@ bits. The verifier matched 739 runs, 25,261 callbacks and 198 replays
 without skipping programs. The native tests also replay both
 [mixed tapes](../../properties/reports/mixed-replay.json) and reject
 truncated copies. The reader accepts raw and zlib input, limiting expanded
-tapes to 16 MiB including the raw prefix. The writer emits raw tapes.
+tapes to 16 MiB including the raw prefix. The writer compresses tapes when the encoded result is shorter.
 
 Recheck the 256 targeted and 648 general inputs from properties.
 
@@ -136,3 +136,20 @@ cover one fixed-size collection with two integers in 0…hi and a positive
 sum threshold. The reducer confirms failures, replays interrupted attempts
 and redistributes values. The worker can also replay a shorter failing
 prefix and return its consumed choices.
+
+## Repeated choices during list shrinking
+
+Variable lists with more than two required elements now enter the
+integer list reducer. In the [required-list campaign](../../properties/README.md#required-list-elements-and-repeated-choices)
+the old engine skipped confirmation and went straight to the final
+callback. That made the first comparison report unexpected choice nodes.
+
+The reducer finds repeated sequences of one to four typed choices and
+checks whether corresponding flags are forced in the same positions.
+Different deletions may consume the same incomplete tape. At seed 1451875
+with one case and three or four integers in 0–2, the native tests check
+three interruptions in a row and replay both reduced sum failures.
+This check covers nonnegative integer lists with a sum threshold.
+
+With SDK 9.0.321 the worker matched all 88 generated programs, both
+reductions, 90 independent replays and 90 changed thresholds.

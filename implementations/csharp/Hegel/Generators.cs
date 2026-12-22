@@ -72,7 +72,7 @@ public sealed class ListGenerator<T>(Generator<T> element, int min, int max, Fun
     : PrintableGenerator<List<T>>((key == null ? "list:" : "unique:") + element.Label, tc =>
     {
         if (min < 0 || max < min) throw new HegelException("Invalid list bounds");
-        if (tc.Nodes.Count == 0 && min <= 2 && (min < max || min == 2) && key == null && element.Label == "integer")
+        if (tc.Nodes.Count == 0 && (min < max || min == 2) && key == null && element.Label == "integer")
             (tc.ListMinimum, tc.ListLimit) = (min, max);
         List<T> xs = [];
         HashSet<object?> seen = [];
