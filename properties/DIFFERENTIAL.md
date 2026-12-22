@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 49 families. Sparse and exhausted use a
+The default campaign covers 50 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -350,3 +350,20 @@ The pinned frontend shrinks an always-failing tuple of a binary32 value,
 bytes and supplementary Unicode text, then replays each resulting blob.
 The short example uses raw bytes and the longer one uses zlib. These are
 replay checks only. They do not assert a particular shrink transcript.
+
+## Wide integer rounding
+
+The integer-tails family samples positive or negative intervals whose
+magnitudes cross binary64's unit-spacing boundary. Of [160 original
+inputs](reports/integer-tails-before.json), four exposed a difference in
+Python and Nim. The reduced witness uses seed 11941615908667851908 and
+31 cases in the interval from −2⁶¹ to −2⁵¹. On call 30 the expected
+integer is −427015873581530304. The system expm1 produced −427015873581530240.
+Using the same SunPro range reduction as Racket fixes both affected engines.
+Run each command with the target worker appended after `--worker`.
+
+```sh
+python differential.py --replay reports/integer-tails-before.json
+python differential.py --replay-all reports/integer-tails-before.json
+python differential.py --family integer-tails --cases 160 --vary-budget --out fresh.json
+```

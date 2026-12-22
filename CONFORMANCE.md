@@ -287,3 +287,12 @@ steps apart. The [mixed replay oracle](properties/mixed_replay.py) checks
 both raw and compressed deterministic input in TypeScript. Output is still
 raw. General float, text and byte shrinking, nondeterministic replay and
 full frontend behavior are outside the tested scope.
+
+## Integer distribution tails
+
+The 50th default family probes integer intervals across binary64 spacing
+changes. Racket, Julia, Go, TypeScript, Ruby, Nim and both Python workers
+matched [160 inputs](properties/reports/integer-tails.json). Nim and Python
+initially differed on four inputs. The [reduced example](properties/reports/integer-tails-before.json)
+is now checked directly by both native test suites. This corrects the
+rounding of the inverse distribution before integer conversion.

@@ -46,3 +46,7 @@ for width in [32,64]:
     x >= -1.0 and x <= 1.0 and (width == 64 or float(float32(x)) == x))
 unsignedIntegers(1'u64 shl 63).check(proc(x:uint64):bool =
   x >= (1'u64 shl 63) and unsigned(x).asSeed == x)
+
+let tail = %*{"kind":"integer","lo": -2305843009213693952,"hi": -2251799813685248}
+let tailRun = generate(tail, seeded(11941615908667851908'u64), 31)
+doAssert tailRun["trace"][29]["draws"][0].asInt == -427015873581530304

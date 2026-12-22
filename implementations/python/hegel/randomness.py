@@ -1,5 +1,5 @@
 """The deterministic case stream and generation distributions, see LICENSE.hegel."""
-from math import cos, expm1, factorial, log, log2, pi, sqrt, trunc
+from math import cos, factorial, log, log2, pi, sqrt, trunc
 from functools import lru_cache
 
 MASK = (1 << 64) - 1
@@ -195,4 +195,26 @@ def inverse(u):
         return -256 + 512 * ((u - EDGE) / BETA)
     p = u / ALPHA if u <= EDGE else RIGHT + (u - EDGE - BETA) / ALPHA
     y = 13 * ((2*p - 1) / sqrt(2*p*(1-p)))
-    return (-1 if y < 0 else 1) * expm1(abs(y) * log(2))
+    return (-1 if y < 0 else 1) * tail_expm1(abs(y) * log(2))
+
+
+def tail_expm1(v):
+    # SunPro reduction for the positive inverse-CDF tail. See LICENSE.expm1.
+    k = round(v * 1.4426950408889634)
+    hi = v - k * 0.6931471803691238
+    lo = k * 1.9082149292705877e-10
+    x = hi - lo
+    c = hi - x - lo
+    h = 0.5 * x * x
+    poly = 0.0
+    for a in (-2.0109921818362437e-7, 4.008217827329362e-6, -7.936507578674879e-5,
+              0.0015873015872548146, -0.03333333333333313, 1.0):
+        poly = a + h * poly
+    t = 3.0 - poly * 0.5 * x
+    e = x * (h * ((poly - t) / (6.0 - x * t)) - c) - c - h
+    scale = 2.0 ** k
+    if k > 56:
+        return (x - e + 1.0) * scale - 1.0
+    if k < 20:
+        return (x - e + (1.0 - 1.0 / scale)) * scale
+    return (x - (e + 1.0 / scale) + 1.0) * scale

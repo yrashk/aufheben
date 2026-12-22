@@ -8,6 +8,11 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_inverse_tail_rounding(self):
+        p = dict(kind="integer", lo=-(2**61), hi=-(2**51))
+        trace, _ = run_program(p, 11941615908667851908, 31)
+        self.assertEqual(trace[29]["draws"], [-427015873581530304])
+
     def test_blob(self):
         tape = [True, False, -129, -128, -1, 0, 127, 128, 2**64-1]
         self.assertEqual(choices(blob(tape)), tape)

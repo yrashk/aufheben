@@ -24,7 +24,8 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
 # Some ports still have fixed-width integer bounds.
 EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
-ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent")
+ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
+              "integer-tails")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -33,6 +34,13 @@ def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
+    if family == "integer-tails":
+        # Concentrate inverse-CDF samples around the transition from unit
+        # spacing to coarser binary64 steps. Stay inside the signed i64 API.
+        a = 2**num(51, 56) + num(-3, 3)
+        b = 2**num(57, 62) + num(-3, 3)
+        lo, hi = (a, b) if tc.draw(g.booleans()) else (-b, -a)
+        return dict(kind="integer", lo=lo, hi=hi)
     if family == "float-adjacent":
         # One to four ULPs above an exact power of two. Reflect the whole
         # interval to probe both rounding directions without rounding inputs.

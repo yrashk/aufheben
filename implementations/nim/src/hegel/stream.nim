@@ -115,13 +115,30 @@ proc cdf(x: float): float =
   if x <= 256: return edge + beta*((x+256)/512)
   edge + beta + alpha*(outer(x)-right)
 
-proc expm1(x: float): float {.importc, header: "<math.h>".}
+# SunPro reduction for the positive inverse-CDF tail. See LICENSE.expm1.
+proc tailExpm1(v: float): float =
+  let k = round(v * 1.4426950408889634)
+  let hi = v - k * 0.6931471803691238
+  let lo = k * 1.9082149292705877e-10
+  let x = hi - lo
+  let c = hi - x - lo
+  let h = 0.5 * x * x
+  var poly = 0.0
+  for a in [-2.0109921818362437e-7, 4.008217827329362e-6, -7.936507578674879e-5,
+            0.0015873015872548146, -0.03333333333333313, 1.0]:
+    poly = a + h * poly
+  let t = 3.0 - poly * 0.5 * x
+  let e = x * (h * ((poly - t) / (6.0 - x * t)) - c) - c - h
+  let scale = pow(2.0, k)
+  if k > 56: return (x - e + 1.0) * scale - 1.0
+  if k < 20: return (x - e + (1.0 - 1.0 / scale)) * scale
+  (x - (e + 1.0 / scale) + 1.0) * scale
 
 proc inverse(u: float): float =
   if u > edge and u < edge+beta: return -256 + 512*((u-edge)/beta)
   let p = if u <= edge: u/alpha else: right+(u-edge-beta)/alpha
   let y = 13*((2*p-1)/sqrt(2*p*(1-p)))
-  (if y < 0: -1.0 else: 1.0) * expm1(abs(y)*ln(2.0))
+  (if y < 0: -1.0 else: 1.0) * tailExpm1(abs(y)*ln(2.0))
 
 proc mulHigh(a,b:uint64):uint64 =
   const mask = 0xffffffff'u64
