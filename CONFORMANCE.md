@@ -327,3 +327,12 @@ correction. Address and UUID generation then matched another 192
 [fresh inputs](properties/reports/ruby-addresses-fresh.json).
 The portable campaigns exercise the shared engine. The upstream API
 tests exercise each entry point separately.
+
+The [next 96 cases](properties/reports/sum-triplets-fresh.json) found
+two more differences. The small-divisor pass skips zero quotients, and
+the standalone common-offset pass follows bisection. The corrected
+[repeat](properties/reports/sum-triplets-repeat.json) matches all 96.
+After the duplicate-group, quotient and ordering corrections, all eight
+worker paths matched the combined 376 generated inputs and four reduced
+witnesses across the three reports. Use [recheck.py](properties/recheck.py)
+as shown in the [comparison instructions](properties/DIFFERENTIAL.md#check-several-workers-against-the-same-live-oracle).

@@ -43,7 +43,8 @@ def minimize(current, attempt):
         before = current()
         search(lambda k: attempt(before >> k))
         for d in (3, 5, 7, 10):
-            attempt(current() // d)
+            if current() >= d:
+                attempt(current() // d)
         for d in factors(current()):
             if d > 7:
                 attempt(current() // d)
@@ -292,7 +293,6 @@ def shrink(p, trace, rng, evaluate=None, report=None):
         if not early:
             binary()
         early = len(original) == len(best) > 1 and before != best
-        lower_offset()
         while True:
             old = best
             for i in range(len(best)):
@@ -305,6 +305,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                         a = mid
             if old == best:
                 break
+        lower_offset()
         if lists and best:
             redistribute()
         for i in range(len(best)):

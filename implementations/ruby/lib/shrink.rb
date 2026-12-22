@@ -47,7 +47,7 @@ module Hegel
       while @best[i] > 0
         before = @best[i]
         search { |k| yield(before >> k) }
-        [3,5,7,10].each { |d| yield @best[i]/d }
+        [3,5,7,10].each { |d| yield @best[i]/d if @best[i] >= d }
         factors(@best[i]) { |d| yield @best[i]/d if d > 7 }
         [10,2].each do |radix|
           n, power = @best[i], radix
@@ -276,7 +276,6 @@ module Hegel
         before = @best
         binary unless early
         early = start.size == @best.size && @best.size > 1 && before != @best
-        lower_offset
         repeat do
           @best.each_index do |i|
             a, b = 0, @best[i]
@@ -286,6 +285,7 @@ module Hegel
             end
           end
         end
+        lower_offset
         redistribute if @maximum && !@best.empty?
         probe
       end

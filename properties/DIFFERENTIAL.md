@@ -404,3 +404,20 @@ productive pass. Always run both commands when a report contains findings.
 python differential.py --replay reports/sum-triplets.json
 python differential.py --replay-all reports/sum-triplets.json
 ```
+
+## Check several workers against the same live oracle
+
+Use recheck.py to include every generated input and reduced witness in
+the selected families. Each command is one quoted argument. The harness
+starts a process directly for each command, records one Rust run per
+input, then compares every worker against that run. A difference produces
+a JSON line naming the worker, input, origin and first differing field.
+A failing worker or an empty selection also exits nonzero.
+
+```sh
+python recheck.py --family sum --family sum-triplets \
+  reports/ruby-holdout.json reports/sum-triplets.json reports/sum-triplets-fresh.json \
+  --worker 'racket ../implementations/racket/worker.rkt' \
+  --worker 'python -S ../implementations/python/worker.py' \
+  --worker 'ruby --disable-gems ../implementations/ruby/worker.rb'
+```

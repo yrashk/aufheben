@@ -1,9 +1,19 @@
 import unittest
 
+from recheck import cases
 from differential import compare, difference, draw, h
 
 
 class HarnessTests(unittest.TestCase):
+    def test_recheck_keeps_reduced_and_generated_inputs(self):
+        report = dict(batches=[
+            dict(family="sum", inputs=[1, 2], findings=[dict(reduced=3)]),
+            dict(family="integer", inputs=[4], findings=[]),
+        ])
+        self.assertEqual(list(cases(report, ["sum"])),
+                         [("reduced", 3), ("generated", 1), ("generated", 2)])
+        self.assertEqual(list(cases(report, None))[-1], ("generated", 4))
+
     def test_type_and_missing_field(self):
         self.assertIsNotNone(difference(True, 1))
         self.assertIsNotNone(difference(1, 1.0))

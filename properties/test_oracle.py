@@ -32,6 +32,17 @@ class OracleProperties(unittest.TestCase):
         self.assertEqual(events[14]["draws"], [[3, 3, 3]])
         self.assertEqual([e["draws"] for e in events[16:19]], [[[n] * 3] for n in range(3)])
 
+    def test_bisection_precedes_common_offset(self):
+        p = dict(kind="list", lo=0, hi=29, minimum=0, maximum=3, fail_at=24)
+        events = oracle.record(p, 7585866680429664562, 11)["trace"]
+        self.assertEqual([e["draws"] for e in events[38:41]], [[[6, 15]], [[9, 11]], [[8, 14]]])
+
+    def test_no_zero_quotient_probe(self):
+        p = dict(kind="list", lo=0, hi=18, minimum=0, maximum=3, fail_at=18)
+        events = oracle.record(p, 7585866819726832802, 8)["trace"]
+        self.assertEqual(events[33]["draws"], [[3, 0]])
+        self.assertEqual(events[41]["draws"], [[0, 15]])
+
     def test_prefix_order_after_redistribution(self):
         p = dict(kind="list", lo=0, hi=7, minimum=0, maximum=3, fail_at=6)
         events = oracle.record(p, 18012348902572729743, 1)["trace"]

@@ -35,7 +35,7 @@
     (define before (current))
     (when (> before 0)
       (search (lambda (k) (attempt (arithmetic-shift before (- k)))))
-      (for ([d '(3 5 7 10)]) (attempt (quotient (current) d)))
+      (for ([d '(3 5 7 10)] #:when (>= (current) d)) (attempt (quotient (current) d)))
       (for ([factor (factors (current))] #:when (> factor 7))
         (attempt (quotient (current) factor)))
       (for ([radix '(10 2)])
@@ -265,7 +265,6 @@
     (unless early-search? (binary-pass))
     (define promote? (and (= (length original) (length best))
                           (not (equal? best before-search)) (> (length best) 1)))
-    (lower-common-offset)
     ;; Bind deletion bisects each integer before redistribution.
     ;; Each accepted bisection changes the starting point of the
     ;; next pass. A sparse predicate can improve more than once here.
@@ -277,6 +276,7 @@
             (define mid (quotient (+ a b) 2))
             (if (replace i mid) (bisect a mid) (bisect mid b)))))
       (unless (equal? checkpoint best) (repeat)))
+    (lower-common-offset)
     (when (and list-mode? (> (length best) 1))
       (let redistribute ()
         (define start best)

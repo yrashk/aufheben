@@ -67,7 +67,9 @@ func minimize(current func() int64, try func(int64) bool) {
 		before := current()
 		search(func(k int64) bool { return try(before >> k) })
 		for _, d := range []int64{3, 5, 7, 10} {
-			try(current() / d)
+			if current() >= d {
+				try(current() / d)
+			}
 		}
 		n := current()
 		for d := int64(2); d <= 1000 && d*d <= n; d++ {
@@ -494,7 +496,6 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 			s.binary()
 		}
 		early = len(original) == len(s.best) && len(s.best) > 1 && !slices.Equal(before, s.best)
-		s.offset()
 		for {
 			old := s.best
 			for i := range s.best {
@@ -512,6 +513,7 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 				break
 			}
 		}
+		s.offset()
 		if s.lists && len(s.best) > 0 {
 			s.redistribute()
 		}

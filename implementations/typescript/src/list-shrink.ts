@@ -185,7 +185,6 @@ export function shrinkList(
     const before = best;
     if (!early) binary();
     early = original.length === best.length && best.length > 1 && before !== best;
-    lowerOffset();
     let old;
     do {
       old = best;
@@ -199,6 +198,7 @@ export function shrinkList(
         }
       }
     } while (old !== best);
+    lowerOffset();
     if (best.length) redistribute();
     for (let i = 0; i < best.length; i++) {
       replace(i, best[i] + 1n, "probe");

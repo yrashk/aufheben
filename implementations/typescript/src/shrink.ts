@@ -35,7 +35,7 @@ export function minimize(current: () => bigint, attempt: (x: bigint) => boolean)
   while (current() > 0n) {
     const before = current();
     search((k) => attempt(before >> k));
-    for (const d of [3n, 5n, 7n, 10n]) attempt(current() / d);
+    for (const d of [3n, 5n, 7n, 10n]) if (current() >= d) attempt(current() / d);
     for (const d of factors(current())) if (d > 7n) attempt(current() / d);
     for (const radix of [10n, 2n]) {
       const n = current();

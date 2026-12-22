@@ -34,7 +34,8 @@ proc minimize(current: proc():int, attempt: proc(v:int):bool) =
   while current() > 0:
     let before = current()
     search(proc(k:int):bool = attempt(before shr k))
-    for d in [3,5,7,10]: discard attempt(current() div d)
+    for d in [3,5,7,10]:
+      if current() >= d: discard attempt(current() div d)
     for d in factors(current()):
       if d > 7: discard attempt(current() div d)
     for radix in [10,2]:
@@ -258,7 +259,6 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
     let before = best[0..^1]
     if not early: binary()
     early = original.len == best.len and best.len > 1 and before != best
-    lowerOffset()
     while true:
       let old = best[0..^1]
       for i in 0..<best.len:
@@ -269,6 +269,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
           if replace(i,mid): b = mid
           else: a = mid
       if old == best: break
+    lowerOffset()
     if lists and best.len > 0: redistribute()
     for i in 0..<best.len:
       byIndex(i,1,"probe")

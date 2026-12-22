@@ -47,7 +47,7 @@ function minimize!(current,attempt)
         before = current()
         search!(k->attempt(before >> k))
         for d in (3,5,7,10)
-            attempt(current() ÷ d)
+            current() >= d && attempt(current() ÷ d)
         end
         for d in divisors(current())
             d > 7 && attempt(current() ÷ d)
@@ -315,7 +315,6 @@ function shrink!(p,trace,r)
         before = best
         early || binary!()
         early = length(original) == length(best) > 1 && before != best
-        offset!()
         while true
             old = best
             for i in eachindex(best)
@@ -331,6 +330,7 @@ function shrink!(p,trace,r)
             end
             old == best && break
         end
+        offset!()
         lists && !isempty(best) && redistribute!()
         for i in eachindex(best)
             byindex(i,1,:probe)
