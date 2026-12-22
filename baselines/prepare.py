@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 DEFAULT = Path.home() / ".cache/aufheben/baselines"
 PIN = "d5c3c7388768de8c039a46bc09edb44344ec438f"
 PINS = dict(python="hegeltest==0.6.1", cpp=PIN, csharp=PIN, fsharp=PIN, go=PIN, java=PIN, rust=PIN, typescript=PIN,
+            lean="541e32b510be1ac99050ac752e857ca4d4d4c59b",
             odin="19fa871022c614961d6f68794f0a13675f6a5086",
             clojure="6da98b8c715140eab3d84114f5d5fed25f62abc5",
             elixir="82706da487e508097b87bebd283b0daf02149ecb",
@@ -21,6 +22,7 @@ PINS = dict(python="hegeltest==0.6.1", cpp=PIN, csharp=PIN, fsharp=PIN, go=PIN, 
             meganemura="cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c",
             hiasinho="35927a2f4bde5af2de485ad9b4495ba6da108e6d")
 ARCHIVES = {
+    PINS["lean"]: ("alok/hegel-lean", "37e8d6241b47447732bd65e235f39b365d288788b5610e5ab9303e88bd4c59d8"),
     PINS["odin"]: ("deepankarsharma/hegel-odin", "243619ff28d63d0cb3963105f2c3c518c893d9c40b448c19a692b61002f07c91"),
     PINS["clojure"]: ("aphyr/hegel-clj", "4b6205c488712e7a5d44d7d9a6ef4bcd8b524277fcffa1c112224d8efc1cced6"),
     PINS["elixir"]: ("mvkvc/hegel-elixir", "b12f0cbeeb9cc81bc2c62e352245bd99c0a4e16efbcc1fbf71d7cff6cdb66db7"),
@@ -38,7 +40,7 @@ CORES = {
 
 
 def version(name):
-    return {"odin": "0.43.7", "clojure": "0.51.0", "hiasinho": "0.44.0", "erlang": "0.43.7", "elixir": "0.44.1"}.get(name, "0.53.8")
+    return {"lean": "0.43.1", "odin": "0.43.7", "clojure": "0.51.0", "hiasinho": "0.44.0", "erlang": "0.43.7", "elixir": "0.44.1"}.get(name, "0.53.8")
 
 
 def verify(path, digest):
@@ -95,7 +97,7 @@ def build_java(source, work, cache):
 
 
 def prepare(name, cache):
-    if name not in ("rust", "erlang", "elixir", "clojure", "odin"):
+    if name not in ("rust", "erlang", "elixir", "clojure", "odin", "lean"):
         filename, release, sha = CORES[version(name)]
         fetch(cache / filename, f"https://github.com/hegeldev/{release}/libhegel-linux-amd64.so", sha)
     pin = PINS[name]
@@ -125,6 +127,14 @@ serde_json = "1"
             subprocess.run(["cargo", "build", "--locked", "--target-dir", target],
                            cwd=adapter, check=True)
             shutil.copy(target / "debug/aufheben-baseline", cache / "rust-baseline")
+            return
+        if name == "lean":
+            source.rename(base / "upstream")
+            for file in ("lakefile.toml", "Main.lean"):
+                shutil.copy(HERE / "workers" / file, base)
+            shutil.copy(base / "upstream/lean-toolchain", base)
+            subprocess.run(["lake", "build", "baseline"], cwd=base, check=True)
+            shutil.copy(base / ".lake/build/bin/baseline", cache / "lean-baseline")
             return
         if name == "odin":
             core = cache / "odin-core.tar.gz"

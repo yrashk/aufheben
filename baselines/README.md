@@ -20,6 +20,7 @@ projects](../implementations/PORTS.md).
 | Elixir | 0.44.1 | 252 / 568 | 0 / 198 | [callbacks](reports/elixir.json) |
 | Erlang | 0.43.7 | 263 / 580 | 198 / 198 | [callbacks](reports/erlang.json) |
 | Odin | 0.43.7 | 265 / 581 | 198 / 198 | [callbacks](reports/odin.json) |
+| Lean | 0.43.1 | 74 / 586 | 198 / 198 | [callbacks](reports/lean.json) |
 | hiasinho Ruby 0.1.0 | 0.44.0 | 188 / 495 | 190 / 190 | [cross-version callbacks](reports/hiasinho.json) |
 
 Python uses an isolated interpreter and checks the installed wheel and PyO3
@@ -68,6 +69,10 @@ frontend bug. Check the adapter and compare with a same-version core first.
   explicitly confirms the failure. The exact-match column excludes these.
   The binding has no weighted boolean entry point. The suppressed all-reject
   case reports pass on this stack and unsatisfiable in the oracle.
+* **Lean replay remains compatible across these examples.** All 198 blobs
+  replay exactly despite 512 differing seeded runs. Its runner converts a
+  passing campaign with zero valid cases to an error, which the adapter
+  records as unsatisfiable.
 * **Erlang chooses list length via a bounded integer.** See
   [hegel_gen:list/3](https://github.com/ghuntley/hegel-erlang/blob/44b4c8e109313f14733b06f2025e64f3c65a0bc9/src/hegel_gen.erl#L30).
   Its public runner has no phase or suppression controls. We use its default
@@ -87,6 +92,7 @@ Clojure needs Java 22+ with native access (tested on 25). Erlang and Elixir
 use OTP 28 and Cargo. Elixir uses 1.19.7 with Mix and Hex installed.
 The BEAM workers increase scheduler stack sizes for native calls.
 Odin uses dev-2026-08, GCC and Cargo.
+Lean needs Lake and Lean 4.37.1. Lake verifies the upstream engine lock.
 Select any subset of the names for preparation. The default cache is
 `~/.cache/aufheben/baselines`. Use the same `--cache PATH` for both commands
 if overriding it. Preparation verifies SHA-256 pins, extracts into scratch
@@ -97,8 +103,8 @@ python -m pip install hegeltest==0.6.1
 python -m unittest test_baseline
 python run.py python
 gem install ffi -v 1.17.4
-CGO_ENABLED=0 python prepare.py rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir odin
-for name in rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir odin; do
+CGO_ENABLED=0 python prepare.py rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir odin lean
+for name in rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir odin lean; do
   python run.py "$name"
 done
 ```

@@ -1,0 +1,8 @@
+name = "baseline"
+[[require]]
+name = "hegel-lean"
+path = "upstream"
+
+[[lean_exe]]
+name = "baseline"
+root = "Main"

@@ -1,0 +1,183 @@
+{
+  "comparison": "callback draws, verdicts, run status",
+  "corpus_sha256": "f60a61f5c6eab5afe05eeda4f3ea0076abde6d32990a94ce96db68e0b082924a",
+  "counts": {
+    "replay_matches": 198,
+    "replays": 198,
+    "run_matches": 74,
+    "runs": 586
+  },
+  "differences": {
+    "run/affine/.trace[].draws[]": 8,
+    "run/boolean/.trace[].draws[]": 59,
+    "run/dependent/.trace[].draws[]": 63,
+    "run/integer/.status": 1,
+    "run/integer/.trace[].draws[]": 252,
+    "run/list/.trace[].draws[].length": 18,
+    "run/list/.trace[].draws[][]": 105,
+    "run/weighted/.trace[].draws[]": 6
+  },
+  "frontend_differences": {},
+  "identity": {
+    "compiler": "4.37.1",
+    "core": "0.43.1"
+  },
+  "project": "lean",
+  "revision": "541e32b510be1ac99050ac752e857ca4d4d4c59b",
+  "skipped": {
+    "binary": 9,
+    "branch": 5,
+    "dict": 3,
+    "filter": 5,
+    "flatmap": 3,
+    "float": 32,
+    "ipv4": 9,
+    "ipv6": 6,
+    "permutation": 3,
+    "sequence": 14,
+    "set": 3,
+    "subsequence": 3,
+    "text": 19,
+    "tree": 6,
+    "tuple": 9,
+    "unique": 3,
+    "uuid": 21
+  },
+  "witnesses": {
+    "run/affine/.trace[].draws[]": {
+      "actual": -250,
+      "expected": -35,
+      "field": ".trace[1].draws[0]",
+      "file": "fixtures/composition.json",
+      "index": 24,
+      "request": {
+        "budget": 32,
+        "program": {
+          "even_only": false,
+          "fail_at": 54,
+          "hi": 63,
+          "kind": "affine",
+          "lo": -63,
+          "offset": 40,
+          "scale": 5
+        },
+        "seed": 15382063327439704463
+      }
+    },
+    "run/boolean/.trace[].draws[]": {
+      "actual": true,
+      "expected": false,
+      "field": ".trace[1].draws[0]",
+      "file": "fixtures/extra.json",
+      "index": 0,
+      "request": {
+        "budget": 32,
+        "program": {
+          "kind": "boolean"
+        },
+        "seed": 2
+      }
+    },
+    "run/dependent/.trace[].draws[]": {
+      "actual": -19,
+      "expected": 3,
+      "field": ".trace[1].draws[0]",
+      "file": "fixtures/extra.json",
+      "index": 312,
+      "request": {
+        "budget": 32,
+        "program": {
+          "hi": 20,
+          "kind": "dependent",
+          "lo": -20
+        },
+        "seed": 2
+      }
+    },
+    "run/integer/.status": {
+      "actual": "pass",
+      "expected": "fail",
+      "field": ".status",
+      "file": "fixtures/oracle/unsigned-threshold.json",
+      "index": 1,
+      "request": {
+        "budget": 1,
+        "program": {
+          "fail_at": 132,
+          "hi": 1023,
+          "kind": "integer",
+          "lo": 0
+        },
+        "seed": 2416530330386447361
+      }
+    },
+    "run/integer/.trace[].draws[]": {
+      "actual": -97,
+      "expected": -44,
+      "field": ".trace[1].draws[0]",
+      "file": "fixtures/extra.json",
+      "index": 104,
+      "request": {
+        "budget": 32,
+        "program": {
+          "hi": -1,
+          "kind": "integer",
+          "lo": -100
+        },
+        "seed": 2
+      }
+    },
+    "run/list/.trace[].draws[].length": {
+      "actual": 4,
+      "expected": 0,
+      "field": ".trace[1].draws[0].length",
+      "file": "fixtures/extra.json",
+      "index": 418,
+      "request": {
+        "budget": 32,
+        "program": {
+          "fail_at": 7,
+          "hi": 9,
+          "kind": "list",
+          "lo": 0,
+          "maximum": 6,
+          "minimum": 0
+        },
+        "seed": 4
+      }
+    },
+    "run/list/.trace[].draws[][]": {
+      "actual": -3,
+      "expected": 0,
+      "field": ".trace[1].draws[0][0]",
+      "file": "fixtures/extra.json",
+      "index": 364,
+      "request": {
+        "budget": 32,
+        "program": {
+          "hi": 3,
+          "kind": "list",
+          "lo": -3,
+          "maximum": 5,
+          "minimum": 2
+        },
+        "seed": 2
+      }
+    },
+    "run/weighted/.trace[].draws[]": {
+      "actual": true,
+      "expected": false,
+      "field": ".trace[7].draws[0]",
+      "file": "fixtures/oracle/values.json",
+      "index": 3,
+      "request": {
+        "budget": 32,
+        "program": {
+          "kind": "weighted",
+          "p": 0.125
+        },
+        "seed": 0
+      }
+    }
+  }
+}

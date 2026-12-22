@@ -49,7 +49,7 @@ def expected(run, full, replay):
 def command(name, cache):
     if name == "python":
         return [sys.executable, "-I", "-B", HERE / "workers/python.py"]
-    if name in ("rust", "odin"):
+    if name in ("rust", "odin", "lean"):
         return [cache / f"{name}-baseline"]
     source = cache / f"{name}-{PINS[name]}"
     if name == "clojure":
@@ -94,7 +94,7 @@ def run_all(name, worker, peer=None):
     identity = json.loads(worker.stdout.readline())
     if identity.get("core", version(name)) != version(name):
         raise ValueError(identity)
-    if name not in ("python", "rust", "erlang", "elixir", "clojure", "odin"):
+    if name not in ("python", "rust", "erlang", "elixir", "clojure", "odin", "lean"):
         identity.update(core_binary_sha256=CORES[version(name)][2], core=version(name))
     if peer:
         peer_id = json.loads(peer.stdout.readline())
