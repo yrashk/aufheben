@@ -298,6 +298,29 @@ sequence of candidate deletions and element replacements against each
 project's own core before assigning a frontend cause. Run
 `python battery.py clojure haskell`.
 
+## F21 Native F# shifted the stream after warm-up
+
+**Fixed in Aufheben · .NET 8.0.34 on Linux x64.** Seed 2501919288530311054,
+budget 1, draw an integer in −5…5 and reject odd values. Keep sending the
+same request in one worker. The oracle draws −4 and passes. The original
+native F# prototype also started at −4, then drew 5 and rejected it.
+The [repeatability check](properties/repeatability.py) caught the change on
+request 1,742 in one run. The transition point varies.
+
+The four starting words stayed identical. Distribution setup consumed 69
+words instead of 82 after warm-up. Disabling tiered compilation or dynamic
+PGO prevented the observed change. That evidence does not identify a
+particular compiler optimization. The prototype discarded the results of
+17 gamma samples. Computing and storing the normalized float weights
+restored stable word consumption with default runtime settings.
+
+The [initial scalar campaign](properties/reports/fsharp-scalar-before.json)
+had 293 mismatches in 576 inputs. Cold single-case checks could miss them.
+F# and Racket matched all original inputs, ten reduced examples and the
+[456-input holdout](properties/reports/fsharp-holdout.json) after the fix.
+All ten worker paths matched 5,000 repeated requests each.
+See [F# commands](implementations/fsharp/README.md#checks).
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

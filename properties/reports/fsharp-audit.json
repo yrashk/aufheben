@@ -1,0 +1,68 @@
+{
+  "reports": [
+    {
+      "name": "baseline",
+      "generated": 200,
+      "unique_seeds": 187,
+      "seed_overlap": 0,
+      "historical_mismatches": 17,
+      "reduced": 3,
+      "remaining": []
+    },
+    {
+      "name": "validation",
+      "generated": 375,
+      "unique_seeds": 343,
+      "seed_overlap": 0,
+      "historical_mismatches": 0,
+      "reduced": 0,
+      "remaining": []
+    },
+    {
+      "name": "holdout",
+      "generated": 500,
+      "unique_seeds": 464,
+      "seed_overlap": 0,
+      "historical_mismatches": 2,
+      "reduced": 1,
+      "remaining": []
+    },
+    {
+      "name": "final-check",
+      "generated": 300,
+      "unique_seeds": 286,
+      "seed_overlap": 0,
+      "historical_mismatches": 0,
+      "reduced": 0,
+      "remaining": []
+    },
+    {
+      "name": "independent",
+      "generated": 320,
+      "unique_seeds": 293,
+      "seed_overlap": 0,
+      "historical_mismatches": 1,
+      "reduced": 1,
+      "remaining": []
+    },
+    {
+      "name": "unseen",
+      "generated": 320,
+      "unique_seeds": 305,
+      "seed_overlap": 0,
+      "historical_mismatches": 0,
+      "reduced": 0,
+      "remaining": []
+    }
+  ],
+  "distinct_programs": 1158,
+  "fresh_seeds": 1878,
+  "unique_comparisons": 1994,
+  "families": [
+    "boolean",
+    "integer",
+    "wide",
+    "threshold",
+    "even"
+  ]
+}

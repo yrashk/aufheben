@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 54 families. Sparse and exhausted use a
+The default campaign covers 55 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -461,3 +461,18 @@ plane boundary and the last scalar. It includes NUL and a combining
 mark. All nine worker paths matched [96 fresh programs](reports/unicode-seams.json).
 The oracle suite independently checks scalar counts, alphabet membership
 and UTF-16 round trips.
+
+## Probability neighbors and worker repeatability
+
+The probability-neighbors family draws the nearest binary64 probabilities
+on either side of zero, the smallest normal, 2⁻⁶⁴, one half and one,
+clipping to the unit interval. The semantic test checks the exact recorded
+probability and that only the endpoints are forced. All ten worker paths
+matched the [80-case campaign](reports/probability-neighbors.json).
+
+Run `python repeatability.py` for Racket or pass `--worker` followed by
+another worker command. Each of 5,000 requests is compared against the
+[same oracle trace](reports/repeatability.json) in a single process.
+This deliberately bypasses the campaign cache. It tests whether the same
+program, seed and budget still yield identical traces after runtime warm-up.
+All ten workers passed. See [F21](../FINDINGS.md#f21-native-f-shifted-the-stream-after-warm-up).

@@ -13,6 +13,19 @@ from oracle import g, h
 
 
 class OracleProperties(unittest.TestCase):
+    def test_probability_neighbors(self):
+        for pivot in (0.0, 2.0**-1022, 2.0**-64, 0.5, 1.0):
+            for direction in (0.0, pivot, 1.0):
+                p = math.nextafter(pivot, direction)
+                run = oracle.record(dict(kind="weighted", p=p), 1, 4)
+                for event in run["trace"]:
+                    node, = event["choice_nodes"]
+                    self.assertEqual(node["constraints"]["p"], p)
+                    self.assertIs(node["was_forced"], p in (0.0, 1.0))
+                    self.assertEqual(event["draws"], [node["value"]])
+                    if p in (0.0, 1.0):
+                        self.assertIs(node["value"], bool(p))
+
     def test_unicode_seams(self):
         def prop(tc):
             p = program(tc, "unicode-seams")

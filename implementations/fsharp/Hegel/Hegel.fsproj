@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Check" />
+    <Compile Include="Stream.fs" />
+    <Compile Include="Scalar.fs" />
+    <Compile Include="Engine.fs" />
+  </ItemGroup>
+</Project>

@@ -376,3 +376,15 @@ and a [648-input holdout across 54 families](properties/reports/csharp-all.json)
 The C# native tests also replay the two mixed float, byte and text tapes,
 including compressed input. C# emits only raw tapes and has no general
 shrinker for those types.
+
+## F# scalar subset
+
+The [native F# library](implementations/fsharp/README.md) matched 398
+frozen runs, 13,587 calls and 134 failure replays. It skips 341 runs.
+The [five-family audit](properties/reports/fsharp-audit.json) matched
+2,015 historical inputs and five reduced examples. After the
+[warm-up correction](FINDINGS.md#f21-native-f-shifted-the-stream-after-warm-up),
+F# and Racket matched 1,032 generated inputs and ten reduced witnesses.
+All ten paths passed the new probability-neighbors and repeatability checks.
+The independent F# port still needs multi-draw mutation, collections,
+general shrinking and the other generators and settings listed in its guide.

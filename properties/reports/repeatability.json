@@ -1,0 +1,39 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "case": {
+    "program": {
+      "kind": "integer",
+      "lo": -5,
+      "hi": 5,
+      "multiple_of": 2
+    },
+    "seed": 2501919288530311054,
+    "budget": 1
+  },
+  "trace": [
+    {
+      "draws": [
+        -4
+      ],
+      "verdict": "pass",
+      "phase": "generate",
+      "choice_nodes": [
+        {
+          "constraints": {
+            "max_value": 5,
+            "min_value": -5,
+            "shrink_towards": 0,
+            "weights": null
+          },
+          "type": "integer",
+          "value": -4,
+          "was_forced": false
+        }
+      ]
+    }
+  ],
+  "result": {
+    "status": "pass"
+  }
+}

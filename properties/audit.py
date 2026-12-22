@@ -13,9 +13,10 @@ NAMES = ("baseline", "validation", "holdout", "final-check", "independent", "uns
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--family", choices=ORIGINAL, action="append")
     parser.add_argument("--worker", nargs=argparse.REMAINDER, default=DEFAULT_WORKER)
     args = parser.parse_args()
-    if args.worker != DEFAULT_WORKER and not args.out:
+    if (args.family or args.worker != DEFAULT_WORKER) and not args.out:
         parser.error("use --out before --worker to keep the Racket audit separate")
     corpus = ref.corpus(seeds=())
     summaries = []
@@ -34,6 +35,9 @@ def main():
             cases = [x for batch in batches for x in batch["inputs"]]
             if len(cases) != report["cases"] * len(ORIGINAL):
                 raise ValueError("incomplete inputs")
+            if args.family:
+                batches = [b for b in batches if b["family"] in args.family]
+                cases = [x for b in batches for x in b["inputs"]]
             seeds = {x["seed"] for x in cases}
             findings = [f for b in batches for f in b["findings"]]
             witnesses = [f["reduced"] for f in findings]
@@ -56,6 +60,8 @@ def main():
                   "remaining mismatches", flush=True)
     result = dict(reports=summaries, distinct_programs=len(programs),
                   fresh_seeds=len(previous - original_seeds), unique_comparisons=len(campaign.cache))
+    if args.family:
+        result["families"] = args.family
     (args.out or REPORTS / "audit.json").write_text(json.dumps(result, indent=2) + "\n")
     if mismatches:
         raise SystemExit(1)

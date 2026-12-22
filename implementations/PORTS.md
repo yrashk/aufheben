@@ -23,7 +23,7 @@ and [engine notice](racket/LICENSE.hegel) for adapted code.
 | [Java][java] | @HegelTest, dev.hegel.lowlevel.Libhegel | native backend providers including JNA | Maven, JUnit, hegel/src/test/ and shared/ |
 | [OCaml][ocaml] | draw, integers, PPX | libhegel shared library | dune runtest, test/ and ppx/ |
 | [C#][csharp] | HegelTest, TestCase.Draw, Generators | NativeMethods and LibraryLoader | [Native subset](csharp/README.md), .NET 8+, xUnit tests/Hegel.Tests/ |
-| [F#][csharp] | Hegel.test, Hegel.run, Gen, gen builder | Hegel.FSharp via C# TestCase | .NET, tests/Hegel.FSharp.Tests/ |
+| [F#][csharp] | Hegel.test, Hegel.run, Gen, gen builder | Hegel.FSharp via C# TestCase | [Native scalar subset](fsharp/README.md), .NET 8, tests/Hegel.FSharp.Tests/ |
 
 ## Community projects
 
