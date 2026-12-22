@@ -2,6 +2,7 @@
 import argparse
 import json
 import math
+import re
 import shutil
 import subprocess
 import textwrap
@@ -83,9 +84,10 @@ def home(data, items):
         folder = p['directory']
         origin = p['origin']
         suffix = f"#{folder}-{p['project']}" if p['project'] else ''
+        path = folder + ('/adapted' if folder == 'cpp' and p['project'] else '')
         tag = 'adapt' if origin=='Native adaptation' else 'new'
         bridge = esc(p['bridge'] or '—')
-        rows.append(f'''<tr data-group="{origin}"><th scope="row"><a href="{TREE}/implementations/{folder}">{name(p)}</a></th>
+        rows.append(f'''<tr data-group="{origin}"><th scope="row"><a href="{TREE}/implementations/{path}">{name(p)}</a></th>
         <td><span class="tag {tag}">{origin}</span></td><td class="bridge">{bridge}</td>
         <td><a href="{BLOB}/implementations/{folder}/NATIVE.md{suffix}">Notes ↗</a></td></tr>''')
     n = len({p['directory'] for p in data})
@@ -145,11 +147,18 @@ def matrix_data(data, ids):
     labels = {}
     for p in data:
         key = p['project'] if p['directory']=='swift' else p['directory']
+        if key == 'cpp' and p['project']:
+            key = 'cpp-' + p['project']
         labels[key] = name(p)
+    labels['cpp'] = 'C++ <small>from scratch</small>'
     labels['ruby'] = 'Ruby <small>shared engine</small>'
     labels['python'] = 'Python <small>engine</small>'
     labels['python-frontend'] = 'Python <small>frontend</small>'
     require(set(report['workers']) <= labels.keys(), 'Unlisted matrix worker')
+    revisions = report.get('revisions', {})
+    require(revisions.keys() <= report['workers'].keys(), 'Unknown worker revision')
+    require(all(re.fullmatch('[0-9a-f]{40}', rev) for rev in [report['revision'], *revisions.values()]),
+            'Invalid matrix revision')
     inputs = report['inputs']
     for key, worker in report['workers'].items():
         require(set(worker) <= ids, f'Stale property ID in {key}')
@@ -182,6 +191,8 @@ def matrix(family, labels, report):
         if not row:
             status,rank,fraction = 'Untested', 3, '—'
         else:
+            revision = report.get('revisions', {}).get(key, report['revision'])
+            label = f'<a href="{REPO}/commit/{revision}" title="Tested at {revision[:8]}">{label}</a>'
             fraction = f'{row["matched"]} / {report["count"]}'
             status,rank = 'Matched', 2
             if row['errors']:
@@ -202,8 +213,8 @@ def matrix(family, labels, report):
     table = ''.join(html for _,_,html in sorted(rows))
     summary = ' · '.join(f'{n} {kind}' for n,kind in zip(totals,('differ','incomplete','matched','untested')) if n)
     return f'''<details class="matrix"><summary>Implementation results <small>{summary}</small></summary>
-    <p class="note">Same {report["count"]} generated inputs per worker at
-    <a href="{REPO}/commit/{report["revision"]}">{report["revision"][:8]}</a>.
+    <p class="note">Same {report["count"]} generated inputs per worker.
+    Worker names link to tested revisions. Both C++ frontends share one engine.
     Counts show exact trace matches. Open a difference for the input and first discrepancy.
     Callback numbers start at one. The raw call index starts at zero.</p>
     <table><thead><tr><th>Worker</th><th>Outcome</th><th>Matches</th><th>First issue</th></tr></thead>

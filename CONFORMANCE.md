@@ -1886,3 +1886,12 @@ predicate controls per path on Julia, Nim, Racket and both native Python
 paths. Rechecking the earlier wide three, four and five campaigns matched
 947 histories and 588 replays per path. Higher bounds, arbitrary predicates
 and additional ports still need comparisons.
+
+### Two C++ frontends on the same sample
+
+At [bf82c6f](https://github.com/yrashk/aufheben/commit/bf82c6f), the
+[shared sample](properties/reports/matrix.json) covers 146 families with six
+inputs each. The standalone C++ worker matched 672 and declined 204.
+The [upstream adaptation](implementations/cpp/adapted/README.md) matched
+300 and declined 576. Neither returned an unequal trace. They share an
+engine and differ in the public generator path and supported programs.

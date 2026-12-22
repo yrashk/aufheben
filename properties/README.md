@@ -1309,3 +1309,9 @@ A difference is a witness to investigate, never an automatic attribution of
 fault. Missing rows are untested. The Pages job rebuilds the tables from the
 checked-in sample. It does not install every language runtime or rerun the
 sample on each push. The source revision on the table dates the evidence.
+
+The two C++ workers use IDs `cpp` (standalone) and `cpp-adapted` (upstream
+generators). They share an engine. For a partial refresh, verify identical
+`inputs`, `seed`, `count`, `hegeltest` and `libhegel` before replacing worker
+rows. Record the new commit in `revisions` for each refreshed worker.
+Other workers retain the top-level `revision` unless separately overridden.

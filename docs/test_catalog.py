@@ -36,3 +36,16 @@ class CatalogTest(unittest.TestCase):
         for missing in ('racket', 'hiasinho'):
             with self.assertRaises(ValueError):
                 ports([p for p in data if missing not in (p['directory'], p['baseline'])])
+
+    def test_matrix_for_every_property(self):
+        from build import matrix, matrix_data
+        ids = {item['id'] for item in self.items}
+        labels, report = matrix_data(ports(json.loads((DOCS/'ports.json').read_text())), ids)
+        self.assertTrue({'cpp', 'cpp-adapted'} <= labels.keys())
+        for family in ids:
+            html = matrix(family, labels, report)
+            self.assertIn('<details class="matrix">', html)
+            self.assertEqual(html.count('<th scope="row">'), len(labels))
+            self.assertEqual(html.count('class="evidence"'), sum(
+                bool(worker.get(family, {}).get(key))
+                for worker in report['workers'].values() for key in ('errors', 'differences')))

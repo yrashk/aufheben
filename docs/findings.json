@@ -896,6 +896,13 @@
       "body": "Draw a count in 0..9 and that many elements in 0..1 when the count\nis nine, using the floor quotient of nine by the positive count at\nother sizes. Fail at nine. With seed 1 and budget 16, callback 65 via\nPython on libhegel 0.53.8 is a nine-element probe beginning with one.\nThe initial Python extension to larger counts tried eight elements\nending in one instead.\n\nThe reference redistribution loop uses an exclusive gap bound of eight.\nOnly positions one through seven can receive a unit from the count.\nEarlier minima never reached this boundary. The five paths now respect\nthe bound and [match the expanded campaigns](CONFORMANCE.md#counted-minima-of-seven-through-ten).",
       "category": "Counted draws",
       "case": "Require nine elements. Count units can move to the seventh position but never to the eighth."
+    },
+    {
+      "id": "F129",
+      "title": "Six workers choose a different first integer on callback 11",
+      "body": "Draw five integers in `[-8, -7]`. Transform each with `scale × value + offset`, using the pairs below in order. Run with seed `18146777195031111974` and budget **33**.\n\n```text\n(-3, -8)  (5, -2)  (-4, 8)  (-3, 1)  (2, 10)\n```\n\n| Path | First choice | Tuple on callback 11 |\n| --- | --- | --- |\n| Reference core | −8 | `[16, -42, 36, 22, -4]` |\n| Clojure, Elixir, Erlang, Haskell, OCaml and native Rust | −7 | `[13, -42, 40, 22, -6]` |\n\n**What this tells us.** The first divergence occurs during generation, before applying the map. Both first outputs are correct for the integer each worker chose. Investigate the choice sequence before changing arithmetic. The native Rust port is separate from the reference core.\n\nSixteen other paths, including Racket and standalone C++, matched all six samples. The adapted C++ worker declined tuple programs. See input `652` in the [matrix report](properties/reports/matrix.json) under `affine-copies`.",
+      "category": "Generation",
+      "case": "Five two-valued draws agree for ten callbacks. The next tuple differs in three positions."
     }
   ]
 }
