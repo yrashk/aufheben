@@ -4,10 +4,13 @@
   "counts": {
     "replay_matches": 198,
     "replays": 198,
-    "run_matches": 586,
-    "runs": 586
+    "run_matches": 589,
+    "runs": 592
   },
-  "differences": {},
+  "differences": {
+    "run/tree/.trace[].draws[]": 2,
+    "run/tree/.trace[].draws[][]": 1
+  },
   "frontend_differences": {},
   "identity": {
     "binding": "0.54.8",
@@ -29,11 +32,56 @@
     "set": 3,
     "subsequence": 3,
     "text": 19,
-    "tree": 6,
     "tuple": 9,
     "unique": 3,
     "uuid": 21
   },
-  "transcript_sha256": "4de9fddc731a38d96aa37b7b1c8b76aa5ee290373a0af4452b3ca6dd4980a9a8",
-  "witnesses": {}
+  "transcript_sha256": "aa0e0a459570a24c1bcf8ad3ad2b0eb5133ef4883127ee9b2a51493fb4c5c5e0",
+  "witnesses": {
+    "run/tree/.trace[].draws[]": {
+      "actual": [
+        1,
+        0
+      ],
+      "expected": 0,
+      "field": ".trace[11].draws[0]",
+      "file": "fixtures/oracle/values.json",
+      "index": 45,
+      "request": {
+        "budget": 32,
+        "program": {
+          "depth": 3,
+          "hi": 2,
+          "kind": "tree",
+          "leaves": 5,
+          "lo": -2
+        },
+        "seed": 0
+      }
+    },
+    "run/tree/.trace[].draws[][]": {
+      "actual": [
+        [
+          2,
+          1
+        ],
+        1
+      ],
+      "expected": -2,
+      "field": ".trace[9].draws[0][0]",
+      "file": "fixtures/oracle/values.json",
+      "index": 46,
+      "request": {
+        "budget": 32,
+        "program": {
+          "depth": 3,
+          "hi": 2,
+          "kind": "tree",
+          "leaves": 5,
+          "lo": -2
+        },
+        "seed": 42
+      }
+    }
+  }
 }

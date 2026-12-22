@@ -1,4 +1,4 @@
-"""Compare callbacks of both Java maps() APIs, separate from the portable dict oracle."""
+"""Compare callbacks of public Java maps() and recursive() APIs against the original binding."""
 import argparse
 from contextlib import ExitStack
 import json
@@ -23,6 +23,12 @@ def main():
         data = json.loads((ROOT / "properties/reports" / (name + ".json")).read_text())
         for batch in data["batches"]:
             cases.extend(x for x in batch["inputs"] if x["program"]["kind"] == "dict")
+    for name in ("java-trees", "java-tree-capacity"):
+        data = json.loads((ROOT / "properties/reports" / (name + ".json")).read_text())
+        for batch in data["batches"]:
+            cases.extend(batch["inputs"])
+    cases.append(dict(program=dict(kind="tree", depth=1, leaves=3, lo=0, hi=1),
+                      seed=7, budget=1))
     with ExitStack() as stack:
         def start(argv, cwd):
             return stack.enter_context(subprocess.Popen(
@@ -36,7 +42,8 @@ def main():
         failures = 0
         for case in cases:
             expected = request(original, case)
-            response = request(native, dict(case, program=dict(case["program"], kind="java-map")))
+            kind = {"dict": "java-map", "tree": "java-tree"}[case["program"]["kind"]]
+            response = request(native, dict(case, program=dict(case["program"], kind=kind)))
             actual = dict(status=response["result"]["status"],
                           trace=[dict(draws=e["draws"], verdict=e["verdict"]) for e in response["trace"]])
             diff = difference(expected, actual)
@@ -47,7 +54,7 @@ def main():
             worker.stdin.close()
             if worker.wait():
                 raise RuntimeError("worker failed")
-    print(f"{len(cases)} Java map cases, {failures} differences")
+    print(f"{len(cases)} Java map and tree cases, {failures} differences")
     return int(bool(failures))
 
 

@@ -20,6 +20,8 @@ class Battery(unittest.TestCase):
             "run/dict/.trace[].draws[].a": "F47",
             "run/dict/.trace[].draws[].b": "F47",
             "run/dict/.trace[].draws[].d": "F47",
+            "run/tree/.trace[].draws[]": "F48",
+            "run/tree/.trace[].draws[][]": "F48",
             "replay/affine/.trace[].draws[]": "F02",
             "replay/integer/.trace[].draws[]": "F02",
             "replay/list/.trace[].draws[].length": "F02",

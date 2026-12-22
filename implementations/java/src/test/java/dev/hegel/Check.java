@@ -45,6 +45,7 @@ public final class Check {
 
     private static boolean supported(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
+            case "tree", "java-tree" -> p.size()==5 && p.has("leaves") && p.has("depth") && p.has("lo") && p.has("hi");
             case "set", "unique" -> p.size()==5 && p.has("lo") && p.has("hi") &&
                 p.has("minimum") && p.has("maximum");
             case "permutation" -> p.size()==2 && p.has("values");
@@ -118,11 +119,22 @@ public final class Check {
         return draw.printAsRepr();
     }
 
+    // Widen the producer without introducing a map span around each leaf.
+    @SuppressWarnings("unchecked")
+    private static Generator<Object> tree(JsonObject p) {
+        var leaves = (Generator<Object>)(Generator<?>)integers(p);
+        var generator = Generators.recursive(leaves, child ->
+            new dev.hegel.generators.TupleGenerator<>(List.of(child,child),parts -> parts))
+            .maxDepth(p.get("depth").getAsInt()).maxLeaves(p.get("leaves").getAsInt());
+        return p.get("kind").getAsString().equals("tree") ? generator.retryAfterFinish() : generator;
+    }
+
     private static Generator<?> compile(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
             case "boolean" -> Generators.booleans();
             case "weighted" -> Generators.weightedBooleans(p.get("p").getAsDouble());
             case "list" -> list(p);
+            case "tree", "java-tree" -> tree(p);
             case "unique" -> Generators.lists(integers(p)).minSize(p.get("minimum").getAsInt())
                 .maxSize(p.get("maximum").getAsInt()).unique();
             case "set" -> Generators.sets(integers(p)).minSize(p.get("minimum").getAsInt())

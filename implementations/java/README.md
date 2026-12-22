@@ -40,9 +40,9 @@ python recheck.py reports/java-lists.json reports/java-list-precision.json --wor
 python recheck.py reports/java-integers*.json reports/java-bigint.json --worker ../implementations/java/worker.sh
 ```
 
-OpenJDK 21.0.13 passed 637 frozen runs and 22,058 callbacks. The verifier
-explicitly skips 102 inputs outside the current subset. Four original
-label tests and seventeen native tests passed. The native suite generates
+OpenJDK 21.0.13 passed 643 frozen runs and 22,250 callbacks. The verifier
+explicitly skips 96 inputs outside the current subset. Four original
+label tests, four adapted recursion tests and 21 native tests passed. The native suite generates
 probability pairs with Java itself, replays two Rust Boolean failures,
 tests invalid probabilities, conflicting forced values, malformed and
 non-reproducing tapes, and checks the rejection health check.
@@ -61,8 +61,8 @@ metadata matched when regenerated with libhegel 0.53.8.
 
 The source is based on the [MIT Java frontend at d5c3c738](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/java/shared/src).
 See [LICENSE.hegel](LICENSE.hegel). The generator interfaces, classes
-under `generators/`, tuple records, selection, collection and tuple factories, reports, failure and exception classes, label
-constants and `LabelTest` derive from that source. Label hashing and
+under `generators/`, tuple records, selection, collection, recursion and tuple factories, reports, failure and exception classes, label
+constants, `LabelTest` and parts of `RecursiveGeneratorTest` derive from that source. Label hashing and
 the filter attempt limit are local. The case stream, runner, tape
 codec and test adapter are implemented in Java here.
 
@@ -106,3 +106,25 @@ Run `python compare_maps.py` here after `./test.sh` and preparing the
 [Java baseline](../../baselines/README.md). Pass the same `--cache`
 directory if using a custom baseline cache. Only this optional comparison
 runs the Rust-backed Java worker alongside the native one.
+
+## Recursive generators
+
+Java implements `recursive()`, `maxDepth()`, `maxLeaves()` and `deferred()`.
+Four tests adapted from the original recursive suite use a fixed seed in
+place of the database setting. The native size model tracks observed
+branch arity, abandoned attempts and repricing. The default handles
+completed retries like the Java binding. A leaf budget violation
+explicitly retries. A completed but mispriced tree restarts directly.
+
+The worker uses this default for `java-tree`. For `tree` it opts into
+`retryAfterFinish()` to match the pinned Python oracle (F48). The
+seed-7 test guards both outcomes. The comparison command above also
+checks the public API against 241 original Java tree runs. Recheck the
+portable traces from `properties/` with
+
+```sh
+python recheck.py reports/java-tree*.json --worker ../implementations/java/worker.sh
+```
+
+The differential campaigns cover binary integer trees. Recursive
+shrinking and arbitrary mutually recursive structures remain open.

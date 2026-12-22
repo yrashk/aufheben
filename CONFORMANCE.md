@@ -829,3 +829,17 @@ replays. Its three map differences are preserved in the report.
 [The separate public API comparison](implementations/java/compare_maps.py)
 matched the original Java maps on 145 cases. Portable dictionary equality
 uses a separate adapter, as described in [F47](FINDINGS.md#f47-java-maps-retry-keys-that-the-portable-oracle-removes).
+
+### Recursive tree generation in Java
+
+Native Java passed 643 of 739 frozen runs (22,250 callbacks), all 198
+failure replays and 29 JUnit tests. The 96 unimplemented inputs cover
+binary, text, floating point, IP addresses and UUIDs. Java matched
+1,486 historical recursive inputs and [240 fresh programs](properties/DIFFERENTIAL.md#recursive-tree-capacity)
+using Python's retry policy. General recursive shrinking remains open.
+
+With its default public policy, Java matched the original Java binding
+on 241 tree cases and 145 map cases. The original Rust and Java workers
+agreed on all 240 generated tree programs. Each differs from the Python
+oracle on three frozen tree runs. [F48](FINDINGS.md#f48-python-retries-a-completed-tree-twice)
+isolates a retry after the core has discarded a completed tree.

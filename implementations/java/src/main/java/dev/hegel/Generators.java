@@ -3,6 +3,7 @@ package dev.hegel;
 import dev.hegel.generators.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 public final class Generators {
     private Generators() {}
@@ -389,5 +390,44 @@ public final class Generators {
      */
     public static <K, V> MapGenerator<K, V> maps(Generator<K> keys, Generator<V> values) {
         return new MapGenerator<>(keys, values, 0, -1L);
+    }
+
+    /**
+     * Creates a forward reference for building self-recursive or mutually recursive generators. Pass
+     * the returned {@link Deferred} into other generators, then call {@link Deferred#set} once with
+     * the real implementation.
+     *
+     * @param <T> the value type
+     * @return a deferred generator reference
+     */
+    public static <T> Deferred<T> deferred() {
+        return new Deferred<>();
+    }
+
+    /**
+     * Generates recursively defined data, such as trees or JSON documents. {@code base} generates
+     * the leaves; {@code extend} builds one level of structure: given a generator of sub-values of
+     * the same type, it returns a generator that combines some number of them into a compound
+     * value. It is called afresh for each branch.
+     *
+     * <pre>{@code
+     * Generator<Tree> trees = recursive(
+     *         integers().map(Leaf::new),
+     *         subtrees -> lists(subtrees).maxSize(3).map(Node::new));
+     * }</pre>
+     *
+     * <p>Sizes range from a single leaf up to the limits set by {@link RecursiveGenerator#maxDepth}
+     * and {@link RecursiveGenerator#maxLeaves}. For mutually recursive generators, use {@link
+     * #deferred()}.
+     *
+     * @param base the leaf generator
+     * @param extend builds a branch from a generator of sub-values
+     * @param <T> the value type
+     * @return a recursive generator
+     */
+    public static <T> RecursiveGenerator<T> recursive(
+            Generator<T> base, Function<Generator<T>, ? extends Generator<T>> extend) {
+        return new RecursiveGenerator<>(
+                base, extend, RecursiveGenerator.DEFAULT_MAX_DEPTH, RecursiveGenerator.DEFAULT_MAX_LEAVES);
     }
 }

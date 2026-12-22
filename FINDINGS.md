@@ -851,6 +851,59 @@ workers, run `python implementations/java/compare_maps.py` with the same
 `--cache` directory used by `baselines/prepare.py`. The fixed-size control
 also runs in `implementations/java/test.sh`.
 
+## F48 Python retries a completed tree twice
+
+**Likely Python frontend bug on libhegel 0.53.8.** Draw one binary
+tree with seed 7, depth 1, at most 3 leaves and integer leaves in
+[0, 1]. Python 0.6.1 returns `0`. Rust 0.54.8 and Java JNA return
+`[0, 0]`. A depth-one binary tree can have at most two leaves, so it
+cannot exhaust this budget. Both the [Rust report](baselines/reports/rust.json)
+and the [Java report](baselines/reports/java.json) differ from Python
+on three of the six frozen tree traces.
+
+The [core contract](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/include/hegel.h#L365-L372)
+uses one signal for two situations. A rejected leaf needs an explicit
+retry. A completed tree whose size misses the target has already been
+discarded by `finish`. The caller starts again directly.
+[Rust](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust/src/generators/recursive.rs#L243-L261)
+and [Java](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/java/shared/src/main/java/dev/hegel/generators/RecursiveGenerator.java#L104-L122)
+distinguish those paths.
+[Python](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python/python/hegel/generators/recursive.py#L48-L94)
+catches both signals together and calls `retry`. That extra call
+[advances the attempt counter](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/draws/mod.rs#L771-L789),
+lowering the target and changing the next branch probability.
+
+Run `python tree_retry.py` in `baselines/` with the pinned Python
+environment and prepared Java and Rust workers. Use the same `--cache`
+as for preparation. The [control](baselines/workers/Baseline.java)
+uses Java's recursion primitives. Restarting directly returns `[0, 0]`.
+Adding just the extra retry returns `0`. Native Java defaults to the
+original Java policy and explicitly opts into the Python behavior when
+verifying portable traces. Keep both witnesses when updating the oracle.
+
+## F49 Mapping tree nodes for JSON alters mutation
+
+**Corrected baseline adapter error.** With the original Rust 0.54.8
+binding on libhegel 0.53.8, generate binary trees at depth limit 1 with
+one leaf, bounds [0, 1], seed 9 and budget 11. The first ten callbacks
+agree. Callback 11 returns `0` with transparent conversion and `1` with
+`.map()` conversion. The two adapters use the same integer, tuple and
+recursive generators and draw silently.
+
+The initial Rust adapter wrapped leaves and branches in `.map()` just
+to represent the result as JSON. These are real generator operations
+with their own spans, which affect mutation of prior draws. Rust's
+[generator contract](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust/src/generators/generators.rs)
+describes how a forwarding layer avoids adding a span. The corrected
+[adapter](baselines/workers/rust.rs) forwards labels and `do_draw`.
+This removed three additional differences on the frozen one-leaf
+trees. Rust and Java now agree on all 240 fresh tree programs.
+
+The [reproducer](baselines/tree_retry.py) checks the mapped variant
+as a negative control alongside the F48 comparison. Preserve the
+original span structure in future adapters and test any conversion
+using budgets long enough to reach mutation.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

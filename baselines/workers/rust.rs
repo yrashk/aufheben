@@ -3,6 +3,23 @@ use serde_json::{Value, json};
 use std::io::{self, BufRead};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
+// Forward the underlying generator's span. A map just for serialization
+// would add a mutation candidate for each node.
+struct Leaf<G>(G);
+impl<G: Generator<i64>> Generator<Value> for Leaf<G> {
+    fn label(&self) -> u64 { self.0.label() }
+    fn do_draw(&self, tc: &hegel::TestCase) -> Value { self.0.do_draw(tc).into() }
+}
+
+struct Pair<G>(G);
+impl<G: Generator<(Value, Value)>> Generator<Value> for Pair<G> {
+    fn label(&self) -> u64 { self.0.label() }
+    fn do_draw(&self, tc: &hegel::TestCase) -> Value {
+        let (a, b) = self.0.do_draw(tc);
+        Value::Array(vec![a, b])
+    }
+}
+
 fn check(request: Value) -> Value {
     let p = &request["program"];
     let mut settings = Settings::new()
@@ -26,6 +43,20 @@ fn check(request: Value) -> Value {
         let ints = |lo, hi| gs::integers::<i64>().min_value(lo).max_value(hi);
         let gen_int = || ints(i("lo"), i("hi"));
         let draws = match p["kind"].as_str().unwrap() {
+            // F49 negative control. Converting with map changes mutation spans.
+            "tree-mapped" => {
+                let tree = gs::recursive(gen_int().map(Value::from), |child| {
+                    hegel::tuples!(child.clone(), child)
+                        .map(|(a, b)| Value::Array(vec![a, b]))
+                }).max_depth(i("depth") as usize).max_leaves(i("leaves") as usize);
+                json!([tc.draw_silent(tree)])
+            }
+            "tree" => {
+                let tree = gs::recursive(Leaf(gen_int()), |child| {
+                    Pair(hegel::tuples!(child.clone(), child))
+                }).max_depth(i("depth") as usize).max_leaves(i("leaves") as usize);
+                json!([tc.draw_silent(tree)])
+            }
             "boolean" => json!([tc.draw(gs::booleans())]),
             "weighted" => json!([tc.draw(gs::weighted_booleans(p["p"].as_f64().unwrap()))]),
             "integer" if p["hi"].as_i64().is_none() => {
@@ -49,6 +80,10 @@ fn check(request: Value) -> Value {
             _ => unreachable!(),
         };
         event["draws"] = draws;
+        if p["kind"] == "tree" || p["kind"] == "tree-mapped" {
+            event["verdict"] = json!("pass");
+            return;
+        }
         let first = &event["draws"][0];
         let value = if let Some(list) = first.as_array() {
             list.iter().map(|v| v.as_i64().unwrap()).sum::<i64>()

@@ -79,6 +79,51 @@ public final class TestCase {
         return value;
     }
 
+    private final Map<Long,Recursion> recursions = new HashMap<>();
+    private long recursionId;
+
+    public long newRecursion(long maxDepth, long maxLeaves) {
+        var state = new Recursion(this,maxDepth,maxLeaves);
+        recursions.put(++recursionId,state);
+        return recursionId;
+    }
+
+    public boolean recursionBranch(long id, long depth) { return recursions.get(id).branch(this,depth); }
+    public boolean recursionLeaf(long id) { return recursions.get(id).leaf(); }
+    public void recursionRetry(long id) { recursions.get(id).retry(); }
+    public boolean recursionFinish(long id) { return recursions.get(id).finish(this); }
+    public void recursionFree(long id) { recursions.remove(id); }
+
+    // Recursive targets are uniform, unlike ordinary integer draws.
+    long uniformTarget(long maximum) {
+        BigInteger hi = BigInteger.valueOf(maximum);
+        Object proposal = proposed();
+        long value = 2;
+        if (tape!=null) value = tape.integer(BigInteger.TWO,hi).longValueExact();
+        else if (proposal!=null)
+            value = proposal instanceof BigInteger n && n.compareTo(BigInteger.TWO)>=0 &&
+                n.compareTo(hi)<=0 ? n.longValueExact() : Math.min(3,maximum);
+        else if (rng!=null) {
+            long size = maximum-1, word = rng.word(), low = word*size;
+            value += Math.unsignedMultiplyHigh(word,size);
+            if (Long.compareUnsigned(low,-size)>0 &&
+                Long.compareUnsigned(low+Math.unsignedMultiplyHigh(rng.word(),size),low)<0) value++;
+        }
+        spans.add(new Span(INT_SLOT,choices.size(),choices.size()+1,false));
+        choices.add(new IntegerChoice(BigInteger.TWO,hi,BigInteger.valueOf(value)));
+        return value;
+    }
+
+    // The end-of-attempt decision is observable but consumes no random word.
+    boolean retryDecision(boolean retry, boolean forced) {
+        Object proposal = proposed();
+        boolean again = tape!=null ? tape.next(forced ? 0 : .5) :
+            !forced && (proposal!=null ? !Boolean.FALSE.equals(proposal) : rng!=null && retry);
+        spans.add(new Span(BOOL_SLOT,choices.size(),choices.size()+1,false));
+        choices.add(new Choice(.5,again,forced));
+        return again;
+    }
+
     private static final class CollectionState {
         final long min, max;
         final double probability;
@@ -166,9 +211,17 @@ public final class TestCase {
     public <T> T drawSilent(Generator<T> g) {
         return span(g.label(), () -> g.doDraw(this));
     }
+    public static IllegalArgumentException unprintable(Generator<?> generator) {
+        return new InvalidArgument(generator.getClass().getName()
+                + " cannot print the values it draws: implement PrintableGenerator, or make it printable"
+                + " with .printWith((value, printer) -> ...) or .printAsRepr(); a map whose input is"
+                + " printable can print the call with .printAsCall(\"Type.factory\"); or draw it with"
+                + " tc.drawSilent(...)");
+    }
+
     public <T> T drawAndPrint(Generator<T> g, PrettyPrinter printer) {
         if (!(g instanceof PrintableGenerator<T> printable))
-            throw new IllegalArgumentException("Expected a printable generator");
+            throw unprintable(g);
         return span(g.label(), () -> printable.doDrawAndPrint(this, printer));
     }
     public <T> T draw(Generator<T> g) { return draw(g, null); }

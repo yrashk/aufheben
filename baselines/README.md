@@ -10,13 +10,13 @@ status](../implementations/PORTS.md).
 | Original | Core | Exact seeded runs / compared | Blob matches / tried | Report |
 | --- | --- | --- | --- | --- |
 | Python 0.6.1 | 0.53.8 | 739 / 739 | 198 / 198 | [full](reports/python.json) |
-| Rust 0.54.8 | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/rust.json) |
+| Rust 0.54.8 | 0.53.8 | 589 / 592 | 198 / 198 | [callbacks](reports/rust.json) |
 | OCaml 0.28.3 | 0.53.8 | 372 / 401 | 198 / 198 | [callbacks](reports/ocaml.json) |
 | Go | 0.53.8 | 388 / 586 | 198 / 198 | [callbacks](reports/go.json) |
 | C++ | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/cpp.json) |
 | C# | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/csharp.json) |
 | F# | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/fsharp.json) |
-| Java JNA | 0.53.8 | 634 / 637 | 198 / 198 | [callbacks](reports/java.json) |
+| Java JNA | 0.53.8 | 637 / 643 | 198 / 198 | [callbacks](reports/java.json) |
 | TypeScript | 0.53.8 | 641 / 646 | 198 / 198 | [callbacks](reports/typescript.json) |
 | meganemura Ruby 0.5.11 | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/meganemura.json) |
 | Clojure | 0.51.0 | 382 / 581 | 0 / 198 | [callbacks](reports/clojure.json) |
@@ -31,8 +31,11 @@ status](../implementations/PORTS.md).
 
 The Java baseline uses the original public factories for selection,
 tuples, nested lists, filters, permutations, subsequences, unique lists,
-sets and maps. Its three differences are all [map key sampling](../FINDINGS.md#f47-java-maps-retry-keys-that-the-portable-oracle-removes).
-The report retains them so the baseline battery can detect a change.
+sets, maps and recursive trees. Three differences involve [map key sampling](../FINDINGS.md#f47-java-maps-retry-keys-that-the-portable-oracle-removes).
+Java and Rust also differ from Python on the same three recursive tree runs.
+See [F48](../FINDINGS.md#f48-python-retries-a-completed-tree-twice). Run
+`python tree_retry.py` in this directory with the oracle environment
+and both workers prepared, passing the same `--cache` if customized.
 
 Python uses an isolated interpreter and checks the installed wheel and PyO3
 extension. It shares the fixture producer, so it detects drift but cannot

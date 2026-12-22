@@ -19,6 +19,37 @@ public final class Baseline {
         return p.getAsJsonArray("values").asList().stream().map(Baseline::literal).toList();
     }
 
+    @SuppressWarnings("unchecked")
+    static Generator<?> tree(JsonObject p, Generator<?> leaf) {
+        return recursive((Generator<Object>)leaf,
+            child -> new dev.hegel.generators.TupleGenerator<>(List.of(child,child),parts -> parts))
+            .maxDepth(p.get("depth").getAsInt()).maxLeaves(p.get("leaves").getAsInt());
+    }
+
+    // F48 control. At depth one a binary tree cannot exhaust three leaves.
+    static Generator<?> retryProbe(boolean extraRetry) {
+        Generator<Object> probe = tc -> {
+            long id = tc.newRecursion(1, 3);
+            try {
+                while (true) {
+                    Object tree = subtree(tc, id, 0);
+                    if (tc.recursionFinish(id)) return tree;
+                    if (extraRetry) tc.recursionRetry(id);
+                }
+            } finally {
+                tc.recursionFree(id);
+            }
+        };
+        return probe.printAsRepr();
+    }
+
+    static Object subtree(TestCase tc, long id, long depth) {
+        if (tc.recursionBranch(id, depth))
+            return List.of(subtree(tc,id,depth+1), subtree(tc,id,depth+1));
+        if (!tc.recursionLeaf(id)) throw new AssertionError("unexpected leaf exhaustion");
+        return tc.drawSilent(bigIntegers().min(BigInteger.ZERO).max(BigInteger.ONE));
+    }
+
     static Generator<?> generator(JsonObject p) {
         var kind = p.get("kind").getAsString();
         int min = p.has("minimum") ? p.get("minimum").getAsInt() : 0;
@@ -26,6 +57,8 @@ public final class Baseline {
         var ints = p.has("lo") ? bigIntegers().min(p.get("lo").getAsBigInteger())
             .max(p.get("hi").getAsBigInteger()) : null;
         return switch (kind) {
+            case "retry-probe" -> retryProbe(p.get("extra").getAsBoolean());
+            case "tree" -> tree(p,ints);
             case "integer" -> ints;
             case "boolean" -> booleans();
             case "affine" -> ints.map(v -> v.multiply(p.get("scale").getAsBigInteger())

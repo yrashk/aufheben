@@ -133,9 +133,11 @@ def unsupported(name, p):
     kind = p["kind"]
     if name == "java" and kind in {
         "filter", "flatmap", "permutation", "subsequence", "dict", "set", "unique",
-        "sequence", "tuple", "branch", "sample", "constant",
+        "sequence", "tuple", "branch", "sample", "constant", "tree",
     }:
         return None
+    if name == "rust" and kind == "tree":
+        return None if -(1 << 63) <= p["lo"] <= p["hi"] < 1 << 63 else "outside_i64"
     if name == "typescript" and kind in {"binary", "text", "float"}:
         return None
     if kind not in BASIC or (name == "elixir" and kind == "weighted"):
