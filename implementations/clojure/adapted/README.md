@@ -9,7 +9,7 @@ sh implementations/clojure/adapted/test.sh
 implementations/clojure/adapted/worker.sh ../../fixtures
 ```
 
-The first command checks both frontends, three selected upstream tests,
+The first command checks both frontends, five selected upstream tests,
 the adapted classpath, passing and failing report capture, and exhaustion.
 The second runs the adapted verifier alone after dependency setup.
 Omit the fixture argument for JSON lines.
@@ -25,7 +25,8 @@ must precede the shared sources.
     (assert (< x 127))))
 ```
 
-The native subset covers scalar draws, fixed vectors, selected settings,
+The native subset covers scalar draws, bounded and unique vectors, sets,
+filtering, tuples, alternatives, selected settings, scalar and fixed-pair
 shrinking and replay. Stateful tests, target search, databases and the
 complete upstream generator catalog remain open. See the [local guide](../README.md)
 for shared engine limits.

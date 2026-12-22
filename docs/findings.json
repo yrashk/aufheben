@@ -1064,6 +1064,13 @@
       "title": "Changing a branch shifted an integer into a Boolean slot in SBCL",
       "case": "Generate zero to two zeros, each from a constant, a bounded integer or a one-item sample. Use seed 878018371029002110 and budget 31.",
       "body": "**Fixed in SBCL.** Rust returned `[0, 0]` at callback 23. SBCL returned `[0]`. The third choice was a continuation flag.\n\nA constant consumes fewer choices than a sample. After a mutation, a former integer choice could land at an optional continuation. Rust continues on this incompatible value. SBCL stopped, as it would for an empty initial draw.\n\nThe engine now repairs incompatible generated choices separately from empty draws. Strict replay still rejects malformed tapes. The [six reduced examples](properties/reports/sbcl-prefix-before.json) cover 67 mismatches, including branches where all paths produce the same visible value."
+    },
+    {
+      "id": "F153",
+      "category": "Collections",
+      "title": "Clojure rejected a valid vector length drawn as a BigInt",
+      "case": "Draw an integer from 0 to 1, then draw that many Booleans. Use budget 1.",
+      "body": "**Fixed in both Clojure frontends.** The wide integer generator can return a Clojure `BigInt` even when its value is zero. The vector constructor used `nat-int?`, which excludes that representation. Both examples stopped after the length choice.\n\n| Seed | Rust draw | First Clojure result |\n| --- | --- | --- |\n| 15362738631831492740 | `[0, []]` | No completed draw |\n| 15362738631831492736 | `[1, [false]]` | Missing Boolean choice |\n\nThe constructor now checks that the length is an integer in the supported range. It preserves the original value without rounding. The [campaign](properties/reports/clojure-flatmap-before.json) reduced 12 mismatches to these two cases. The [native tests](implementations/clojure/test/aufheben/properties.clj) also exercise a literal `1N` length."
     }
   ]
 }

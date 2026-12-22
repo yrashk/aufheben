@@ -1,4 +1,4 @@
-# Native Clojure scalar and fixed-vector subset
+# Native Clojure generators and property tests
 
 **From scratch.** This frontend independently implements part of an existing API.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
@@ -32,22 +32,22 @@ checksum-pinned jars to build/deps and works offline once cached.
 ./upstream.sh
 ```
 
-On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 303 assertions,
-463 complete fixture runs (15,516 callbacks) and 134 separate failure replays.
-276 unsupported runs were skipped. The optional upstream script downloads
+On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 317 assertions,
+564 complete fixture runs (19,159 callbacks) and 134 separate failure replays.
+175 unsupported runs were skipped. The optional upstream script downloads
 the pinned generator test source into build/, verifies its hash and runs
-the original just, boolean and integer test forms with local imports.
+the original filter, just, sampled-from, boolean and integer test forms with local imports.
 The clojure.test integration suppresses intermediate reports, so the summary
-counts only one direct assertion across these three tests. It checks 34
+counts only one direct assertion across these five tests. It checks 34
 true values among 1,000 samples at seed 28 and probability 3/100.
 The full upstream suite still requires other APIs and Java classes.
 
 Supported settings are seed, test-cases, reproduce-failure and filter
 suppression. The local :observe hook exposes callback events.
 The worker uses g/wide-integer for bounds outside signed long. It supports
-boolean, weighted, integer, affine and fixed-vector programs plus mixed scalar tuple
-replay. Exact shrinking covers a single integer choice and the pair sums below. Other failures
-receive confirmation and final replay without general shrinking. Variable-length collections, floating-point and text generators, state machines, statistics,
+booleans, weighted booleans, integer and affine draws, filtering, tuples,
+alternatives, bounded vectors, unique vectors, sets and dependent draws. Exact shrinking covers a single integer choice and the pair sums below. Other failures
+receive confirmation and final replay without general shrinking. Unbounded collections, floating-point and text generators, state machines, statistics,
 database, targeting, multiple failures, unsupported settings and complete
 exception/report compatibility remain open.
 
@@ -82,8 +82,7 @@ The verified shrinking scope is a single vector of two integers in 0…hi
 with a sum threshold. At seed 1, budget 128, hi 9 and threshold 12, two
 attempts interrupt the draw. A later redistribution reaches [3 9].
 The property checks the final vector and replays its blob for 16 seeds.
-Larger fixed vectors have generation and replay coverage only. Unique
-vectors and general nested shrinking remain open.
+Larger fixed vectors have generation and replay coverage only. General nested shrinking remains open.
 
 ```bash
 # From properties/
@@ -109,3 +108,60 @@ Explicit replay rejects incompatible values. See the
 and [F141](https://yrashk.com/aufheben/findings.html#F141).
 This coverage concerns generation. General shrinking of dependent
 failures remains open.
+
+## Nested collections and replay
+
+```clojure
+(def field (g/one-of [(g/just 0) (g/sampled-from [1 2 3])]))
+(h/sample {:seed 18 :test-cases 32}
+          (g/vector {:min-size 1 :max-size 4}
+                    (g/tuple field (g/boolean))))
+```
+
+Both frontends share the generator and runner namespaces. Each worker loads
+its own property macros. The engine groups spans by generator shape so it
+can copy a whole tuple or change the number of choices in a branch. A
+generated prefix can be repaired or extended, while a replay must supply
+compatible choices. The public vector and set generators require a size or
+a maximum. Filtered draws interrupt after three rejected attempts. Unique
+draws count duplicates and may interrupt before reaching the minimum.
+
+From `properties/` use Bash with the pinned oracle, Racket and both workers.
+The control command deliberately corrupts flags and should exit with status 1.
+
+```bash
+w=../implementations/clojure/worker.sh
+wa=../implementations/clojure/adapted/worker.sh
+python differential.py --family list --family list-boundaries --family list-precision --family list-saturation \
+  --family fixed-vector-copies --family flags --family palette \
+  --cases 128 --vary-budget --seed 8451721 --out /tmp/cl172a.json --worker "$w"
+python differential.py --family affine-copies --family product --family tuple-copies --family records --family nested --family branch \
+  --family alias-branches --family nested-alias-paths --family mixed-records --family nested-limits \
+  --cases 128 --vary-budget --seed 8451722 --out /tmp/cl172b.json --worker "$wa"
+python differential.py --family flatmap --family unique --family set --family unique-precision \
+  --family unique-pressure --family filter --family filter-boundaries \
+  --cases 64 --vary-budget --seed 8451723 --out /tmp/cl172c.json --worker "$w"
+python recheck.py /tmp/cl172{a,b,c}.json reports/{clojure-flatmap-before,sbcl-records-before,sbcl-prefix-before,clojure-vectors,dependent-compact-before}.json \
+  --worker "$w" --worker "$wa" --worker "racket ../implementations/racket/worker.rkt" --replay --check-fixed
+python recheck.py reports/{erlang-sum-before,elixir-list-before,elixir-deletion-before,sum-continuation-before,sum-required-triples-before,sum-pairs-before,sum-triplets-fresh,java-sums-fixed,java-sum-bytes,elixir-scalars,haskell-scalars-third}.json \
+  --replay-only --check-fixed \
+  --worker "$w" --worker "$wa"
+python differential.py --family discard --family dependent-pool --family fixed-pair-wide --family signed-endpoints \
+  --cases 48 --vary-budget --seed 8451726 --out /tmp/cl172d.json --worker "$wa"
+python recheck.py /tmp/cl172d.json --worker "$w" --worker "$wa" --replay --check-fixed
+python differential.py --family list-saturation --family product \
+  --cases 24 --vary-budget --seed 8451725 --control --out /tmp/cl172ctrl.json --worker "$wa"
+python recheck.py /tmp/cl172ctrl.json \
+  --worker "$w" --worker "$wa"
+```
+
+The first three campaigns matched 896, 1,280 and 448 programs. With
+historical examples, both frontends and Racket matched 3,540 generated
+inputs, ten reductions, 119 replays and 119 changed predicates each.
+The fourth campaign added 192 programs, 31 replays and 31 changed
+predicates on each Clojure path. Each Clojure worker
+also matched 1,478 scalar and list failure replays and the complete passing
+events and consumed tapes for 1,478 changed predicates. The replay-only
+check skipped 2,627 nonfailures. The control detected 24 altered list flags
+and 13 altered tuple flags. All 48 unmodified inputs and two reductions
+matched on both paths.

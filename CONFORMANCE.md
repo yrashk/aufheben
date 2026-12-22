@@ -2499,3 +2499,21 @@ Haskell gained 15 complete families, reaching 69 of 167, and 89 exact
 inputs, reaching 414 of 1,002. The 30-path matrix now has 19,010 exact
 matches and 11,050 unsupported or errored cases. There were no completed
 differences on these inputs.
+
+## Clojure bounded collections and retries
+
+The independent and adapted frontends now match 80 of 167 families each,
+up from 58. Each matched 480 of 1,002 matrix inputs. They share one
+Clojure engine and run in separate JVMs. The 30-path matrix totals
+19,258 exact matches, 10,802 unsupported or errored inputs and zero
+completed differences.
+
+On Clojure 1.12.6 and OpenJDK 21.0.13, each frontend passed 317 assertions
+in 11 tests and five selected unmodified upstream test forms. Each
+verifier matched 564 runs, 19,159 callbacks and 134 failure replays with
+175 skips. The [cross-check](implementations/clojure/README.md#nested-collections-and-replay)
+covered both paths and Racket with 3,540 generated inputs, ten reductions,
+119 replays and 119 changed predicates per path. It includes the
+[BigInt size regression](properties/reports/clojure-flatmap-before.json).
+Variable-length sum failures support independent replay. General collection
+shrinking beyond fixed integer pairs remains open.

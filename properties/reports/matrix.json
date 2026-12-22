@@ -19859,6 +19859,8 @@
  "libhegel": "0.53.8",
  "revision": "26c43dced3fb9a5480c271b4f58eec2d7388b69d",
  "revisions": {
+  "clojure": "b58716f4454199a05a5cf4b4ab14f03724210bdd",
+  "clojure-adapted": "b58716f4454199a05a5cf4b4ab14f03724210bdd",
   "elixir": "411535cd9a54e47d88d2511dc05fee467b8756a9",
   "elixir-adapted": "411535cd9a54e47d88d2511dc05fee467b8756a9",
   "erlang": "411535cd9a54e47d88d2511dc05fee467b8756a9",
@@ -19881,18 +19883,14 @@
    },
    "alias-branches": {
     "differences": 0,
-    "error": {
-     "index": 276,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet": {
     "differences": 0,
     "error": {
      "index": 198,
-     "message": "java.lang.IllegalArgumentException: No matching clause: text"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
     },
     "errors": 6,
     "matched": 0
@@ -19901,7 +19899,7 @@
     "differences": 0,
     "error": {
      "index": 528,
-     "message": "java.lang.IllegalArgumentException: No matching clause: text"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
     },
     "errors": 6,
     "matched": 0
@@ -19915,7 +19913,7 @@
     "differences": 0,
     "error": {
      "index": 102,
-     "message": "java.lang.IllegalArgumentException: No matching clause: binary"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"binary\"}"
     },
     "errors": 6,
     "matched": 0
@@ -19932,18 +19930,14 @@
    },
    "branch": {
     "differences": 0,
-    "error": {
-     "index": 66,
-     "message": "java.lang.IllegalArgumentException: No matching clause: branch"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-lengths": {
     "differences": 0,
     "error": {
      "index": 426,
-     "message": "java.lang.IllegalArgumentException: No matching clause: binary"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"binary\"}"
     },
     "errors": 6,
     "matched": 0
@@ -19952,7 +19946,7 @@
     "differences": 0,
     "error": {
      "index": 522,
-     "message": "java.lang.IllegalArgumentException: No matching clause: binary"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"binary\"}"
     },
     "errors": 6,
     "matched": 0
@@ -19961,7 +19955,7 @@
     "differences": 0,
     "error": {
      "index": 432,
-     "message": "java.lang.IllegalArgumentException: No matching clause: characters"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"characters\"}"
     },
     "errors": 6,
     "matched": 0
@@ -19970,7 +19964,7 @@
     "differences": 0,
     "error": {
      "index": 870,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -19979,7 +19973,7 @@
     "differences": 0,
     "error": {
      "index": 684,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -19988,7 +19982,7 @@
     "differences": 0,
     "error": {
      "index": 936,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -19997,7 +19991,7 @@
     "differences": 0,
     "error": {
      "index": 900,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20006,7 +20000,7 @@
     "differences": 0,
     "error": {
      "index": 906,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20015,7 +20009,7 @@
     "differences": 0,
     "error": {
      "index": 714,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20024,7 +20018,7 @@
     "differences": 0,
     "error": {
      "index": 744,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20033,7 +20027,7 @@
     "differences": 0,
     "error": {
      "index": 750,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20042,7 +20036,7 @@
     "differences": 0,
     "error": {
      "index": 918,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20051,7 +20045,7 @@
     "differences": 0,
     "error": {
      "index": 762,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20060,7 +20054,7 @@
     "differences": 0,
     "error": {
      "index": 732,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20069,7 +20063,7 @@
     "differences": 0,
     "error": {
      "index": 720,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20078,7 +20072,7 @@
     "differences": 0,
     "error": {
      "index": 726,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20087,7 +20081,7 @@
     "differences": 0,
     "error": {
      "index": 774,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20096,7 +20090,7 @@
     "differences": 0,
     "error": {
      "index": 954,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20105,7 +20099,7 @@
     "differences": 0,
     "error": {
      "index": 756,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20114,7 +20108,7 @@
     "differences": 0,
     "error": {
      "index": 738,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20123,7 +20117,7 @@
     "differences": 0,
     "error": {
      "index": 690,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20132,7 +20126,7 @@
     "differences": 0,
     "error": {
      "index": 768,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20141,7 +20135,7 @@
     "differences": 0,
     "error": {
      "index": 912,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20150,7 +20144,7 @@
     "differences": 0,
     "error": {
      "index": 948,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20159,7 +20153,7 @@
     "differences": 0,
     "error": {
      "index": 708,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20168,7 +20162,7 @@
     "differences": 0,
     "error": {
      "index": 702,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20177,7 +20171,7 @@
     "differences": 0,
     "error": {
      "index": 678,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20186,7 +20180,7 @@
     "differences": 0,
     "error": {
      "index": 942,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20195,7 +20189,7 @@
     "differences": 0,
     "error": {
      "index": 696,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20204,7 +20198,7 @@
     "differences": 0,
     "error": {
      "index": 924,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20213,7 +20207,7 @@
     "differences": 0,
     "error": {
      "index": 666,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20222,7 +20216,7 @@
     "differences": 0,
     "error": {
      "index": 846,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20231,7 +20225,7 @@
     "differences": 0,
     "error": {
      "index": 930,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20240,7 +20234,7 @@
     "differences": 0,
     "error": {
      "index": 780,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20249,7 +20243,7 @@
     "differences": 0,
     "error": {
      "index": 804,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20258,7 +20252,7 @@
     "differences": 0,
     "error": {
      "index": 828,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20267,7 +20261,7 @@
     "differences": 0,
     "error": {
      "index": 822,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20276,7 +20270,7 @@
     "differences": 0,
     "error": {
      "index": 852,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20285,7 +20279,7 @@
     "differences": 0,
     "error": {
      "index": 792,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20294,7 +20288,7 @@
     "differences": 0,
     "error": {
      "index": 840,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20303,7 +20297,7 @@
     "differences": 0,
     "error": {
      "index": 834,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20312,7 +20306,7 @@
     "differences": 0,
     "error": {
      "index": 858,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20321,7 +20315,7 @@
     "differences": 0,
     "error": {
      "index": 810,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20330,7 +20324,7 @@
     "differences": 0,
     "error": {
      "index": 816,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20339,7 +20333,7 @@
     "differences": 0,
     "error": {
      "index": 798,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20348,7 +20342,7 @@
     "differences": 0,
     "error": {
      "index": 786,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20397,7 +20391,7 @@
     "differences": 0,
     "error": {
      "index": 126,
-     "message": "java.lang.IllegalArgumentException: No matching clause: dict"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"dict\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20406,19 +20400,15 @@
     "differences": 0,
     "error": {
      "index": 510,
-     "message": "java.lang.IllegalArgumentException: No matching clause: dict"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"dict\"}"
     },
     "errors": 6,
     "matched": 0
    },
    "discard": {
     "differences": 0,
-    "error": {
-     "index": 180,
-     "message": "java.lang.IllegalArgumentException: No matching clause: filter"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "divisible": {
     "differences": 0,
@@ -20442,21 +20432,13 @@
    },
    "filter": {
     "differences": 0,
-    "error": {
-     "index": 150,
-     "message": "java.lang.IllegalArgumentException: No matching clause: filter"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "filter-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 498,
-     "message": "java.lang.IllegalArgumentException: No matching clause: filter"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-bytes": {
     "differences": 0,
@@ -20480,27 +20462,19 @@
    },
    "flags": {
     "differences": 0,
-    "error": {
-     "index": 48,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "flatmap": {
     "differences": 0,
-    "error": {
-     "index": 144,
-     "message": "java.lang.IllegalArgumentException: No matching clause: flatmap"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-adjacent": {
     "differences": 0,
     "error": {
      "index": 288,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20509,7 +20483,7 @@
     "differences": 0,
     "error": {
      "index": 210,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20518,7 +20492,7 @@
     "differences": 0,
     "error": {
      "index": 438,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20527,7 +20501,7 @@
     "differences": 0,
     "error": {
      "index": 348,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20536,7 +20510,7 @@
     "differences": 0,
     "error": {
      "index": 534,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20545,7 +20519,7 @@
     "differences": 0,
     "error": {
      "index": 342,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20554,7 +20528,7 @@
     "differences": 0,
     "error": {
      "index": 444,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20563,7 +20537,7 @@
     "differences": 0,
     "error": {
      "index": 156,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20572,7 +20546,7 @@
     "differences": 0,
     "error": {
      "index": 162,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20641,7 +20615,7 @@
     "differences": 0,
     "error": {
      "index": 246,
-     "message": "java.lang.IllegalArgumentException: No matching clause: ipv4"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"ipv4\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20650,7 +20624,7 @@
     "differences": 0,
     "error": {
      "index": 336,
-     "message": "java.lang.IllegalArgumentException: No matching clause: ipv4"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"ipv4\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20659,46 +20633,30 @@
     "differences": 0,
     "error": {
      "index": 252,
-     "message": "java.lang.IllegalArgumentException: No matching clause: ipv6"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"ipv6\"}"
     },
     "errors": 6,
     "matched": 0
    },
    "list": {
     "differences": 0,
-    "error": {
-     "index": 25,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "list-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 271,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "list-precision": {
     "differences": 0,
-    "error": {
-     "index": 481,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "list-saturation": {
     "differences": 0,
-    "error": {
-     "index": 582,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "mapped": {
     "differences": 0,
@@ -20717,12 +20675,8 @@
    },
    "mixed-records": {
     "differences": 0,
-    "error": {
-     "index": 456,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "negative-window": {
     "differences": 0,
@@ -20731,30 +20685,18 @@
    },
    "nested": {
     "differences": 0,
-    "error": {
-     "index": 78,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "nested-alias-paths": {
     "differences": 0,
-    "error": {
-     "index": 966,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "nested-limits": {
     "differences": 0,
-    "error": {
-     "index": 504,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "offset-threshold": {
     "differences": 0,
@@ -20763,18 +20705,14 @@
    },
    "palette": {
     "differences": 0,
-    "error": {
-     "index": 54,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "permutation": {
     "differences": 0,
     "error": {
      "index": 114,
-     "message": "java.lang.IllegalArgumentException: No matching clause: permutation"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"permutation\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20801,27 +20739,19 @@
    },
    "product": {
     "differences": 0,
-    "error": {
-     "index": 61,
-     "message": "java.lang.IllegalArgumentException: No matching clause: constant"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "records": {
     "differences": 0,
-    "error": {
-     "index": 72,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "repeated-populations": {
     "differences": 0,
     "error": {
      "index": 450,
-     "message": "java.lang.IllegalArgumentException: No matching clause: subsequence"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"subsequence\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20838,12 +20768,8 @@
    },
    "set": {
     "differences": 0,
-    "error": {
-     "index": 138,
-     "message": "java.lang.IllegalArgumentException: No matching clause: set"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "shifted-divisible": {
     "differences": 0,
@@ -20869,7 +20795,7 @@
     "differences": 0,
     "error": {
      "index": 672,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20888,7 +20814,7 @@
     "differences": 0,
     "error": {
      "index": 282,
-     "message": "java.lang.IllegalArgumentException: No matching clause: text"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20897,7 +20823,7 @@
     "differences": 0,
     "error": {
      "index": 120,
-     "message": "java.lang.IllegalArgumentException: No matching clause: subsequence"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"subsequence\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20906,7 +20832,7 @@
     "differences": 0,
     "error": {
      "index": 42,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20915,7 +20841,7 @@
     "differences": 0,
     "error": {
      "index": 492,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20924,7 +20850,7 @@
     "differences": 0,
     "error": {
      "index": 606,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20933,7 +20859,7 @@
     "differences": 0,
     "error": {
      "index": 600,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20942,7 +20868,7 @@
     "differences": 0,
     "error": {
      "index": 594,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20951,7 +20877,7 @@
     "differences": 0,
     "error": {
      "index": 408,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20960,7 +20886,7 @@
     "differences": 0,
     "error": {
      "index": 588,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20969,7 +20895,7 @@
     "differences": 0,
     "error": {
      "index": 420,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20978,7 +20904,7 @@
     "differences": 0,
     "error": {
      "index": 576,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20987,7 +20913,7 @@
     "differences": 0,
     "error": {
      "index": 300,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -20996,7 +20922,7 @@
     "differences": 0,
     "error": {
      "index": 414,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21005,7 +20931,7 @@
     "differences": 0,
     "error": {
      "index": 108,
-     "message": "java.lang.IllegalArgumentException: No matching clause: text"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21019,7 +20945,7 @@
     "differences": 0,
     "error": {
      "index": 222,
-     "message": "java.lang.IllegalArgumentException: No matching clause: tree"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21028,7 +20954,7 @@
     "differences": 0,
     "error": {
      "index": 306,
-     "message": "java.lang.IllegalArgumentException: No matching clause: tree"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21037,7 +20963,7 @@
     "differences": 0,
     "error": {
      "index": 516,
-     "message": "java.lang.IllegalArgumentException: No matching clause: tree"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21046,7 +20972,7 @@
     "differences": 0,
     "error": {
      "index": 462,
-     "message": "java.lang.IllegalArgumentException: No matching clause: tree"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21060,7 +20986,7 @@
     "differences": 0,
     "error": {
      "index": 216,
-     "message": "java.lang.IllegalArgumentException: No matching clause: text"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21069,37 +20995,25 @@
     "differences": 0,
     "error": {
      "index": 318,
-     "message": "java.lang.IllegalArgumentException: No matching clause: text"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
     },
     "errors": 6,
     "matched": 0
    },
    "unique": {
     "differences": 0,
-    "error": {
-     "index": 132,
-     "message": "java.lang.IllegalArgumentException: No matching clause: unique"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique-precision": {
     "differences": 0,
-    "error": {
-     "index": 960,
-     "message": "java.lang.IllegalArgumentException: No matching clause: unique"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique-pressure": {
     "differences": 0,
-    "error": {
-     "index": 402,
-     "message": "java.lang.IllegalArgumentException: No matching clause: unique"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unsigned-threshold": {
     "differences": 0,
@@ -21115,7 +21029,7 @@
     "differences": 0,
     "error": {
      "index": 258,
-     "message": "java.lang.IllegalArgumentException: No matching clause: uuid"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"uuid\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21154,18 +21068,14 @@
    },
    "alias-branches": {
     "differences": 0,
-    "error": {
-     "index": 276,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet": {
     "differences": 0,
     "error": {
      "index": 198,
-     "message": "java.lang.IllegalArgumentException: No matching clause: text"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21174,7 +21084,7 @@
     "differences": 0,
     "error": {
      "index": 528,
-     "message": "java.lang.IllegalArgumentException: No matching clause: text"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21188,7 +21098,7 @@
     "differences": 0,
     "error": {
      "index": 102,
-     "message": "java.lang.IllegalArgumentException: No matching clause: binary"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"binary\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21205,18 +21115,14 @@
    },
    "branch": {
     "differences": 0,
-    "error": {
-     "index": 66,
-     "message": "java.lang.IllegalArgumentException: No matching clause: branch"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-lengths": {
     "differences": 0,
     "error": {
      "index": 426,
-     "message": "java.lang.IllegalArgumentException: No matching clause: binary"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"binary\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21225,7 +21131,7 @@
     "differences": 0,
     "error": {
      "index": 522,
-     "message": "java.lang.IllegalArgumentException: No matching clause: binary"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"binary\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21234,7 +21140,7 @@
     "differences": 0,
     "error": {
      "index": 432,
-     "message": "java.lang.IllegalArgumentException: No matching clause: characters"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"characters\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21243,7 +21149,7 @@
     "differences": 0,
     "error": {
      "index": 870,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21252,7 +21158,7 @@
     "differences": 0,
     "error": {
      "index": 684,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21261,7 +21167,7 @@
     "differences": 0,
     "error": {
      "index": 936,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21270,7 +21176,7 @@
     "differences": 0,
     "error": {
      "index": 900,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21279,7 +21185,7 @@
     "differences": 0,
     "error": {
      "index": 906,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21288,7 +21194,7 @@
     "differences": 0,
     "error": {
      "index": 714,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21297,7 +21203,7 @@
     "differences": 0,
     "error": {
      "index": 744,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21306,7 +21212,7 @@
     "differences": 0,
     "error": {
      "index": 750,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21315,7 +21221,7 @@
     "differences": 0,
     "error": {
      "index": 918,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21324,7 +21230,7 @@
     "differences": 0,
     "error": {
      "index": 762,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21333,7 +21239,7 @@
     "differences": 0,
     "error": {
      "index": 732,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21342,7 +21248,7 @@
     "differences": 0,
     "error": {
      "index": 720,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21351,7 +21257,7 @@
     "differences": 0,
     "error": {
      "index": 726,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21360,7 +21266,7 @@
     "differences": 0,
     "error": {
      "index": 774,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21369,7 +21275,7 @@
     "differences": 0,
     "error": {
      "index": 954,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21378,7 +21284,7 @@
     "differences": 0,
     "error": {
      "index": 756,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21387,7 +21293,7 @@
     "differences": 0,
     "error": {
      "index": 738,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21396,7 +21302,7 @@
     "differences": 0,
     "error": {
      "index": 690,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21405,7 +21311,7 @@
     "differences": 0,
     "error": {
      "index": 768,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21414,7 +21320,7 @@
     "differences": 0,
     "error": {
      "index": 912,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21423,7 +21329,7 @@
     "differences": 0,
     "error": {
      "index": 948,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21432,7 +21338,7 @@
     "differences": 0,
     "error": {
      "index": 708,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21441,7 +21347,7 @@
     "differences": 0,
     "error": {
      "index": 702,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21450,7 +21356,7 @@
     "differences": 0,
     "error": {
      "index": 678,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21459,7 +21365,7 @@
     "differences": 0,
     "error": {
      "index": 942,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21468,7 +21374,7 @@
     "differences": 0,
     "error": {
      "index": 696,
-     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"streams\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21477,7 +21383,7 @@
     "differences": 0,
     "error": {
      "index": 924,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21486,7 +21392,7 @@
     "differences": 0,
     "error": {
      "index": 666,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21495,7 +21401,7 @@
     "differences": 0,
     "error": {
      "index": 846,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21504,7 +21410,7 @@
     "differences": 0,
     "error": {
      "index": 930,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21513,7 +21419,7 @@
     "differences": 0,
     "error": {
      "index": 780,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21522,7 +21428,7 @@
     "differences": 0,
     "error": {
      "index": 804,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21531,7 +21437,7 @@
     "differences": 0,
     "error": {
      "index": 828,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21540,7 +21446,7 @@
     "differences": 0,
     "error": {
      "index": 822,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21549,7 +21455,7 @@
     "differences": 0,
     "error": {
      "index": 852,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21558,7 +21464,7 @@
     "differences": 0,
     "error": {
      "index": 792,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21567,7 +21473,7 @@
     "differences": 0,
     "error": {
      "index": 840,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21576,7 +21482,7 @@
     "differences": 0,
     "error": {
      "index": 834,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21585,7 +21491,7 @@
     "differences": 0,
     "error": {
      "index": 858,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21594,7 +21500,7 @@
     "differences": 0,
     "error": {
      "index": 810,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21603,7 +21509,7 @@
     "differences": 0,
     "error": {
      "index": 816,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21612,7 +21518,7 @@
     "differences": 0,
     "error": {
      "index": 798,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21621,7 +21527,7 @@
     "differences": 0,
     "error": {
      "index": 786,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21670,7 +21576,7 @@
     "differences": 0,
     "error": {
      "index": 126,
-     "message": "java.lang.IllegalArgumentException: No matching clause: dict"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"dict\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21679,19 +21585,15 @@
     "differences": 0,
     "error": {
      "index": 510,
-     "message": "java.lang.IllegalArgumentException: No matching clause: dict"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"dict\"}"
     },
     "errors": 6,
     "matched": 0
    },
    "discard": {
     "differences": 0,
-    "error": {
-     "index": 180,
-     "message": "java.lang.IllegalArgumentException: No matching clause: filter"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "divisible": {
     "differences": 0,
@@ -21715,21 +21617,13 @@
    },
    "filter": {
     "differences": 0,
-    "error": {
-     "index": 150,
-     "message": "java.lang.IllegalArgumentException: No matching clause: filter"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "filter-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 498,
-     "message": "java.lang.IllegalArgumentException: No matching clause: filter"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-bytes": {
     "differences": 0,
@@ -21753,27 +21647,19 @@
    },
    "flags": {
     "differences": 0,
-    "error": {
-     "index": 48,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "flatmap": {
     "differences": 0,
-    "error": {
-     "index": 144,
-     "message": "java.lang.IllegalArgumentException: No matching clause: flatmap"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-adjacent": {
     "differences": 0,
     "error": {
      "index": 288,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21782,7 +21668,7 @@
     "differences": 0,
     "error": {
      "index": 210,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21791,7 +21677,7 @@
     "differences": 0,
     "error": {
      "index": 438,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21800,7 +21686,7 @@
     "differences": 0,
     "error": {
      "index": 348,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21809,7 +21695,7 @@
     "differences": 0,
     "error": {
      "index": 534,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21818,7 +21704,7 @@
     "differences": 0,
     "error": {
      "index": 342,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21827,7 +21713,7 @@
     "differences": 0,
     "error": {
      "index": 444,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21836,7 +21722,7 @@
     "differences": 0,
     "error": {
      "index": 156,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21845,7 +21731,7 @@
     "differences": 0,
     "error": {
      "index": 162,
-     "message": "java.lang.IllegalArgumentException: No matching clause: float"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21914,7 +21800,7 @@
     "differences": 0,
     "error": {
      "index": 246,
-     "message": "java.lang.IllegalArgumentException: No matching clause: ipv4"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"ipv4\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21923,7 +21809,7 @@
     "differences": 0,
     "error": {
      "index": 336,
-     "message": "java.lang.IllegalArgumentException: No matching clause: ipv4"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"ipv4\"}"
     },
     "errors": 6,
     "matched": 0
@@ -21932,46 +21818,30 @@
     "differences": 0,
     "error": {
      "index": 252,
-     "message": "java.lang.IllegalArgumentException: No matching clause: ipv6"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"ipv6\"}"
     },
     "errors": 6,
     "matched": 0
    },
    "list": {
     "differences": 0,
-    "error": {
-     "index": 25,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "list-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 271,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "list-precision": {
     "differences": 0,
-    "error": {
-     "index": 481,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "list-saturation": {
     "differences": 0,
-    "error": {
-     "index": 582,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "mapped": {
     "differences": 0,
@@ -21990,12 +21860,8 @@
    },
    "mixed-records": {
     "differences": 0,
-    "error": {
-     "index": 456,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "negative-window": {
     "differences": 0,
@@ -22004,30 +21870,18 @@
    },
    "nested": {
     "differences": 0,
-    "error": {
-     "index": 78,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "nested-alias-paths": {
     "differences": 0,
-    "error": {
-     "index": 966,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "nested-limits": {
     "differences": 0,
-    "error": {
-     "index": 504,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "offset-threshold": {
     "differences": 0,
@@ -22036,18 +21890,14 @@
    },
    "palette": {
     "differences": 0,
-    "error": {
-     "index": 54,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "permutation": {
     "differences": 0,
     "error": {
      "index": 114,
-     "message": "java.lang.IllegalArgumentException: No matching clause: permutation"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"permutation\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22074,27 +21924,19 @@
    },
    "product": {
     "differences": 0,
-    "error": {
-     "index": 61,
-     "message": "java.lang.IllegalArgumentException: No matching clause: constant"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "records": {
     "differences": 0,
-    "error": {
-     "index": 72,
-     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "repeated-populations": {
     "differences": 0,
     "error": {
      "index": 450,
-     "message": "java.lang.IllegalArgumentException: No matching clause: subsequence"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"subsequence\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22111,12 +21953,8 @@
    },
    "set": {
     "differences": 0,
-    "error": {
-     "index": 138,
-     "message": "java.lang.IllegalArgumentException: No matching clause: set"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "shifted-divisible": {
     "differences": 0,
@@ -22142,7 +21980,7 @@
     "differences": 0,
     "error": {
      "index": 672,
-     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22161,7 +21999,7 @@
     "differences": 0,
     "error": {
      "index": 282,
-     "message": "java.lang.IllegalArgumentException: No matching clause: text"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22170,7 +22008,7 @@
     "differences": 0,
     "error": {
      "index": 120,
-     "message": "java.lang.IllegalArgumentException: No matching clause: subsequence"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"subsequence\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22179,7 +22017,7 @@
     "differences": 0,
     "error": {
      "index": 42,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22188,7 +22026,7 @@
     "differences": 0,
     "error": {
      "index": 492,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22197,7 +22035,7 @@
     "differences": 0,
     "error": {
      "index": 606,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22206,7 +22044,7 @@
     "differences": 0,
     "error": {
      "index": 600,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22215,7 +22053,7 @@
     "differences": 0,
     "error": {
      "index": 594,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22224,7 +22062,7 @@
     "differences": 0,
     "error": {
      "index": 408,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22233,7 +22071,7 @@
     "differences": 0,
     "error": {
      "index": 588,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22242,7 +22080,7 @@
     "differences": 0,
     "error": {
      "index": 420,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22251,7 +22089,7 @@
     "differences": 0,
     "error": {
      "index": 576,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22260,7 +22098,7 @@
     "differences": 0,
     "error": {
      "index": 300,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22269,7 +22107,7 @@
     "differences": 0,
     "error": {
      "index": 414,
-     "message": "java.lang.IllegalArgumentException: requires a fixed size and nonunique elements"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22278,7 +22116,7 @@
     "differences": 0,
     "error": {
      "index": 108,
-     "message": "java.lang.IllegalArgumentException: No matching clause: text"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22292,7 +22130,7 @@
     "differences": 0,
     "error": {
      "index": 222,
-     "message": "java.lang.IllegalArgumentException: No matching clause: tree"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22301,7 +22139,7 @@
     "differences": 0,
     "error": {
      "index": 306,
-     "message": "java.lang.IllegalArgumentException: No matching clause: tree"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22310,7 +22148,7 @@
     "differences": 0,
     "error": {
      "index": 516,
-     "message": "java.lang.IllegalArgumentException: No matching clause: tree"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22319,7 +22157,7 @@
     "differences": 0,
     "error": {
      "index": 462,
-     "message": "java.lang.IllegalArgumentException: No matching clause: tree"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22333,7 +22171,7 @@
     "differences": 0,
     "error": {
      "index": 216,
-     "message": "java.lang.IllegalArgumentException: No matching clause: text"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
     },
     "errors": 6,
     "matched": 0
@@ -22342,37 +22180,25 @@
     "differences": 0,
     "error": {
      "index": 318,
-     "message": "java.lang.IllegalArgumentException: No matching clause: text"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
     },
     "errors": 6,
     "matched": 0
    },
    "unique": {
     "differences": 0,
-    "error": {
-     "index": 132,
-     "message": "java.lang.IllegalArgumentException: No matching clause: unique"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique-precision": {
     "differences": 0,
-    "error": {
-     "index": 960,
-     "message": "java.lang.IllegalArgumentException: No matching clause: unique"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique-pressure": {
     "differences": 0,
-    "error": {
-     "index": 402,
-     "message": "java.lang.IllegalArgumentException: No matching clause: unique"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unsigned-threshold": {
     "differences": 0,
@@ -22388,7 +22214,7 @@
     "differences": 0,
     "error": {
      "index": 258,
-     "message": "java.lang.IllegalArgumentException: No matching clause: uuid"
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"uuid\"}"
     },
     "errors": 6,
     "matched": 0
