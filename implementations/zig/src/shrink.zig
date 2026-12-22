@@ -84,7 +84,7 @@ fn search(s: anytype, mode: Search) !void {
         if (try testStep(s, mode, base, m)) a = m else k = m;
     }
 }
-fn simplify(s: anytype) !void {
+pub fn simplify(s: anytype) !void {
     _ = try s.magnitude(0);
     _ = try s.magnitude(1);
     try search(s, .mask);

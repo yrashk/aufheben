@@ -168,11 +168,11 @@ const Trace = struct {
         if (e.phase == .unreported) return w.writeAll("null}");
         try w.writeByte('[');
         var first = true;
-        for (0..e.count + @as(usize, @intFromBool(e.continuation != null and !self.p.exhausted(e.count)))) |i| {
+        for (0..e.count + @as(usize, @intFromBool(e.partial != .marker and e.continuation != null and !self.p.exhausted(e.count)))) |i| {
             if (if (i % self.p.width() == 0) e.continuation else null) |c| {
                 if (!first) try w.writeByte(',');
                 first = false;
-                try std.json.stringify(.{ .type = "boolean", .value = i < e.count, .was_forced = c.forced(i / self.p.width()), .constraints = .{ .p = c.p } }, .{}, w);
+                try std.json.stringify(.{ .type = "boolean", .value = i < e.count or e.partial == .element, .was_forced = c.forced(i / self.p.width()), .constraints = .{ .p = c.p } }, .{}, w);
                 if (i == e.count) break;
             }
             const leaf = self.p.part(i);

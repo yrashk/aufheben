@@ -112,6 +112,9 @@ pub const Program = struct {
     fn transform(self: Program, x: i128) !i128 {
         return std.math.cast(i128, @as(i256, x) * self.scale + self.offset) orelse error.Unsupported;
     }
+    fn variableIntegers(self: Program) bool {
+        return self.kind == .list and self.minimum < self.maximum and self.parts.len == 0 and self.bounds.lo == 0;
+    }
     fn fixedPair(self: Program) bool {
         return self.kind == .list and self.minimum == 2 and self.maximum == 2 and
             self.parts.len == 0 and self.bounds.lo == 0;
@@ -205,6 +208,7 @@ pub const Event = struct {
     bounds: [capacity]Range,
     count: usize,
     accepted: bool = false,
+    partial: enum { complete, marker, element } = .complete,
     // Variable lists interleave a true marker before every element and
     // one final false marker. Indexing starts at zero, including the stop.
     continuation: ?Continuation = null,
@@ -222,7 +226,7 @@ pub const Settings = struct {
 
 // Two lists with identical zero-padded values can have different continuation
 // tapes. Include the element count both in the mutation key and in replay.
-const Prefix = struct { values: Values, count: usize };
+pub const Prefix = struct { values: Values, count: usize };
 
 pub const Runner = struct {
     p: Program,
@@ -276,6 +280,21 @@ pub const Runner = struct {
         if (self.settings.observe) |observe| try observe(self.settings.context, e);
         return e;
     }
+    pub fn listProbe(self: Runner, xs: Prefix, eligible: bool) !bool {
+        return (try self.invoke(.shrink, null, xs, eligible)).verdict == .fail;
+    }
+    pub fn interrupt(self: Runner, xs: Prefix, waiting_for_element: bool) !void {
+        if (self.settings.observe) |observe| try observe(self.settings.context, .{
+            .phase = .shrink,
+            .verdict = .interrupted,
+            .values = xs.values,
+            .count = xs.count,
+            .draws = zeros,
+            .bounds = @splat(self.p.bounds),
+            .continuation = self.p.continuation(),
+            .partial = if (waiting_for_element) .element else .marker,
+        });
+    }
     pub fn pairProbe(self: Runner, xs: []const i256, eligible: bool) anyerror!bool {
         var prefix = Prefix{ .values = zeros, .count = xs.len };
         for (xs, 0..) |x, i| prefix.values[i] = @intCast(x);
@@ -297,7 +316,7 @@ pub fn replay(p: Program, settings: Settings, values: Values) !Event {
 
 pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Result {
     try p.validate();
-    if (p.kind == .list and p.fail_at != null and !p.fixedPair()) return error.Unsupported;
+    if (p.kind == .list and p.fail_at != null and !p.fixedPair() and !p.variableIntegers()) return error.Unsupported;
     if (settings.budget == 0) return error.InvalidBudget;
     const r = Runner{ .p = p, .settings = settings };
     var root = Stream.root(settings.seed);
@@ -345,8 +364,14 @@ pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Resu
             },
 
             .fail => {
-                if (p.kind != .integer and p.kind != .affine and !p.fixedPair()) return error.Unsupported;
+                if (p.kind != .integer and p.kind != .affine and !p.fixedPair() and !p.variableIntegers()) return error.Unsupported;
                 for (0..5) |_| if ((try r.invoke(.unreported, null, .{ .values = e.values, .count = e.count }, false)).verdict != .fail) return error.UnstableFailure;
+                if (p.variableIntegers()) {
+                    const xs = try @import("list_shrink.zig").minimize(allocator, r, &root, .{ .values = e.values, .count = e.count });
+                    const final = try r.invoke(.final, null, xs, false);
+                    if (final.verdict != .fail) return error.DidNotReproduce;
+                    return .{ .status = .fail, .final = final };
+                }
                 if (p.fixedPair()) {
                     const pair = try @import("shrink.zig").minimizePair(allocator, r, p.bounds.hi, e.values[0..2].*);
                     var values = zeros;
@@ -425,7 +450,7 @@ pub fn encodeEvent(p: Program, e: Event, buf: *tape.Buffer) []const u8 {
         if (leaf.kind == .constant) continue;
         records.append(if (leaf.isBool()) .{ .boolean = e.values[i] != 0 } else .{ .integer = e.values[i] });
     }
-    if (e.continuation != null and !p.exhausted(e.count)) records.append(.{ .boolean = false });
+    if (e.partial != .marker and e.continuation != null and !p.exhausted(e.count)) records.append(.{ .boolean = e.partial == .element });
     return records.encode(buf);
 }
 
@@ -794,4 +819,47 @@ test "filter replay rejects a missing retry and ignores choices after a success"
     try testing.expectEqual(Verdict.pass, e.verdict);
     records.items[1] = .{ .integer = 4 };
     try testing.expectEqual(Verdict.interrupted, (try replayEvent(p, .{ .seed = 0 }, records.encode(&buf))).verdict);
+}
+
+test "deleting to the minimum still tries the next incomplete span" {
+    const Log = struct {
+        n: usize = 0,
+        fn record(ctx: ?*anyopaque, e: Event) !void {
+            const self: *@This() = @ptrCast(@alignCast(ctx.?));
+            defer self.n += 1;
+            if (self.n == 18 or self.n == 19) {
+                try testing.expect(e.verdict == .interrupted and e.partial == .element and !e.accepted);
+                try testing.expectEqualSlices(i128, &.{1}, e.values[0..e.count]);
+            }
+            if (self.n == 20) try testing.expect(e.verdict == .pass);
+            if (self.n == 23) try testing.expect(e.verdict == .interrupted and e.partial == .marker);
+        }
+    };
+    var log = Log{};
+    const p = Program{ .kind = .list, .minimum = 2, .maximum = 10, .bounds = .{ .lo = 0, .hi = 1 }, .fail_at = 1 };
+    const settings = Settings{ .seed = 12128749746589158075, .budget = 1, .context = &log, .observe = Log.record };
+    const e = (try check(testing.allocator, p, settings)).final.?;
+    try testing.expect(log.n > 23);
+    try testing.expectEqualSlices(i128, &.{ 0, 1 }, e.draws[0..e.count]);
+}
+test "variable lists shrink through a native property and replay with a new threshold" {
+    const Sum = struct {
+        fn property(xs: []const i128) Verdict {
+            var sum: i128 = 0;
+            for (xs) |x| sum += x;
+            return if (sum >= 13) .fail else .pass;
+        }
+    };
+    for (0..12) |seed| {
+        var p = Program{ .kind = .list, .minimum = seed % 3, .maximum = 5, .bounds = .{ .lo = 0, .hi = 6 } };
+        const opts = Settings{ .seed = seed, .budget = 128, .property = Sum.property };
+        const e = (try check(testing.allocator, p, opts)).final.?;
+        try testing.expectEqualSlices(i128, &.{ 1, 6, 6 }, e.draws[0..e.count]);
+        var buf: tape.Buffer = undefined;
+        const blob = encodeEvent(p, e, &buf);
+        const played = try replayBlob(p, opts, blob);
+        try testing.expectEqualSlices(i128, e.values[0..e.count], played.values[0..played.count]);
+        p.fail_at = 14;
+        try testing.expectEqual(Verdict.pass, (try replayEvent(p, .{ .seed = seed }, blob)).verdict);
+    }
 }
