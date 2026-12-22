@@ -97,15 +97,15 @@ of strings are pending. Binary strings use Encoding::BINARY throughout.
 
 ## Floating point and full corpus
 
-The verifier checks all 739 frozen runs, including 25,261 callbacks
-and 198 failure replays. The [float campaign](../../properties/reports/ruby-floats.json)
+The verifier checks all 763 runs in the selected frozen files, including 26,554 callbacks
+and 220 failure replays. The [float campaign](../../properties/reports/ruby-floats.json)
 matched 256 inputs including adjacent bounds, one-sided bounds and
 widths 32 and 64. Width 32 is a portable extension. The original modern
 Ruby API uses binary64. The engine keeps the binary64 choice before
 rounding a width-32 draw. Native tests also exercise signed zero, NaN
 payloads, and both raw and compressed Rust mixed-type blobs.
 
-Recheck all 52 default families from properties with the pinned oracle.
+Recheck the original 52-family sample from properties with the pinned oracle.
 
 ```sh
 python recheck.py reports/ruby-all.json --worker 'ruby --disable-gems ../implementations/ruby/worker.rb'
@@ -162,9 +162,9 @@ takes 118 calls to reach and confirm four. Replaying the resulting blob
 takes one callback. The hiasinho API retains its signed 64-bit bounds.
 The shared engine can use wider bounds in the portable worker.
 
-The worker honors generation-only schedules. Multiple choices inside a
-single branch still use generation-only confirmation and replay in public
-callbacks. The worker declines explicit reduction for those shapes. See the
+The worker honors generation-only schedules. Public callbacks with more
+than two choices in a branch use generation-only confirmation and replay.
+The worker declines explicit reduction for those shapes. See the
 [nested shrink checks](../../properties/README.md#nested-scalar-shrinking).
 Count-dependent integer generation supports fixed and scaled
 element bounds. Filtered counted failures and counted reduction remain open.
@@ -191,6 +191,31 @@ The example deliberately fails. In callback order the final draws are
 `[4, 0]`. Drawing left first gives `[0, 4]` and the same replay blob.
 Both public APIs check both orders in [the API tests](test/branch_api_test.rb).
 The [standalone verifier](verify.rb) includes the two frozen clone corpora.
-It reports nine skips for pairs drawn from a single child. See the
+It now checks all 24 clone examples. See the
 [wide sibling campaign](../../properties/README.md#opposite-sibling-offsets)
 for additional bounds checked through the shared engine.
+
+## Two integers in one branch
+
+The [pair reducer](lib/branch_pair.rb) supports two draws with equal
+integer bounds or with both lower bounds zero. Create a chain of branches,
+then make both draws on its last child. For example, using the meganemura API,
+
+```ruby
+require "hegel"
+Hegel.test(seed: 1, test_cases: 1) do |tc|
+  child = tc.branch
+  x = child.draw_integer(0, 10)
+  y = child.draw_integer(0, 3)
+  raise "sum reached seven" if x + y >= 7
+end
+```
+
+The example fails and shrinks to `[4, 3]`. The second value cannot exceed
+three, so reducing the first below four would lose the failure. Reversing
+the two upper bounds gives `[0, 7]`. The [public tests](test/branch_api_test.rb)
+check the callback counts and replay the failures under both APIs.
+The [nested window campaign](../../properties/README.md#nested-pair-limits)
+also checks partial draws when a deletion leaves the second choice missing.
+Unequal lower bounds and arbitrary multi-branch shapes remain outside
+the reduction claim.

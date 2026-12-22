@@ -2108,3 +2108,20 @@ requiring reduction of two integer draws from a single child. Larger sibling
 groups, dynamic branch creation and concurrent schedules remain open.
 The wide campaign measures the shared worker. The hiasinho generator still
 enforces its original signed 64-bit bounds.
+
+### Two integer choices in one Ruby branch
+
+The [nested pair checks](properties/README.md#nested-pair-limits) matched
+608 fresh programs on Ruby 3.4.6, Racket, Julia, Nim and both Python paths.
+Each path matched 443 independent replays, 443 changed predicates and 2,928
+replay edits. Those edits include 135 wider ranges and 135 ranges excluding
+the recorded value. Ruby also matched 3,712 archived inputs and three
+reductions, with 2,604 independent replays and as many changed predicates.
+
+Run `sh implementations/ruby/test.sh` for the standalone verifier and
+both Ruby API suites. All nine previously skipped clone cases now run.
+The selected frozen files cover 763 runs, 26,554 callbacks and 220 replays.
+The branch reducer supports a single chain ending in two integers with
+equal bounds or two zero lower bounds. The hiasinho API retains its signed
+64-bit limit. Larger leaves, more general branch trees, and counted failures
+are still outside this claim.

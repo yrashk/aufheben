@@ -1633,3 +1633,30 @@ python clone_replay.py /tmp/{ruby138,wide138}.json "${workers[@]}"
 python recheck.py reports/clone-{siblings,sibling-window,sibling-bounds-before,sibling-ranges}.json \
   --replay --check-fixed --worker "ruby --disable-gems $b/ruby/worker.rb"
 ```
+
+### Nested pair limits
+
+The `clone-pair-limit-window` family adds two or three levels of clone
+nesting and an upper failure threshold to the asymmetric-limit checks.
+One integer can have a singleton range. The other has an upper bound
+between 32 and 257. For the generated windows the first possible sum is
+`fail_at`, so the smallest first draw is `max(0, fail_at - second_max)`.
+The [semantic test](test_clone_streams.py) also checks every interrupted
+prefix against its position's bounds.
+
+Use the six-worker array from [interleaved clone schedules](#interleaved-clone-schedules).
+
+```bash
+pairs=()
+for name in clone-pair clone-pair-{above,below,positive,negative,window,nested,wide,limits,primitive}; do
+  pairs+=(--family "$name")
+done
+python differential.py "${pairs[@]}" --vary-budget --cases 48 --seed 1858443841 \
+  --out /tmp/ruby139.json --worker ruby --disable-gems "$b/ruby/worker.rb"
+python differential.py --family clone-pair-limit-window --vary-budget --cases 128 \
+  --seed 252092075 --out /tmp/wide139.json --worker ruby --disable-gems "$b/ruby/worker.rb"
+python recheck.py /tmp/{ruby139,wide139}.json --replay --check-fixed "${workers[@]}"
+python clone_replay.py /tmp/{ruby139,wide139}.json "${workers[@]}"
+python recheck.py reports/clone-{pair*,limits*}.json --replay --check-fixed \
+  --worker "ruby --disable-gems $b/ruby/worker.rb"
+```

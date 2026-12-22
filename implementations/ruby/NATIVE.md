@@ -65,3 +65,11 @@ calls the original property on interrupted attempts. It reuses the
 [scalar passes](lib/shrink.rb) on one child at a time. The [test case](lib/choices.rb)
 tracks whether the property began drawing before it created both branches.
 Only two root children with one integer each enter this reducer.
+
+## Pair reduction inside one branch
+
+The [pair passes](lib/branch_pair.rb) use the shared nested deletion
+schedule and integer minimizer. They check each position's bounds,
+move value between the draws while preserving their sum, and retry
+both draw and primitive spans when reordering hits an invalid value.
+The [verifier](verify.rb) now runs the entire frozen clone suite.

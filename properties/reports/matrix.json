@@ -17303,6 +17303,234 @@
   },
   {
    "budget": 1,
+   "family": "clone-pair-limit-window",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 0,
+    "kind": "streams",
+    "lo": 0,
+    "shrink": true,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "int",
+      2
+     ],
+     [
+      "int",
+      2,
+      0,
+      32
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "14670110000707701227"
+   ]
+  },
+  {
+   "budget": 31,
+   "family": "clone-pair-limit-window",
+   "program": {
+    "fail_at": 58,
+    "fail_through": 63,
+    "hi": 0,
+    "kind": "streams",
+    "lo": 0,
+    "shrink": true,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "clone",
+      2
+     ],
+     [
+      "int",
+      3
+     ],
+     [
+      "int",
+      3,
+      0,
+      63
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "14670110000707701012"
+   ]
+  },
+  {
+   "budget": 33,
+   "family": "clone-pair-limit-window",
+   "program": {
+    "fail_at": 75,
+    "fail_through": 256,
+    "hi": 2,
+    "kind": "streams",
+    "lo": 0,
+    "shrink": true,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "clone",
+      2
+     ],
+     [
+      "int",
+      3
+     ],
+     [
+      "int",
+      3,
+      0,
+      256
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "14670110000707705454"
+   ]
+  },
+  {
+   "budget": 31,
+   "family": "clone-pair-limit-window",
+   "program": {
+    "fail_at": 54,
+    "fail_through": 61,
+    "hi": 9,
+    "kind": "streams",
+    "lo": 0,
+    "shrink": true,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "int",
+      2
+     ],
+     [
+      "int",
+      2,
+      0,
+      63
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "14670110000707701218"
+   ]
+  },
+  {
+   "budget": 64,
+   "family": "clone-pair-limit-window",
+   "program": {
+    "fail_at": 150,
+    "fail_through": 150,
+    "hi": 31,
+    "kind": "streams",
+    "lo": 0,
+    "shrink": true,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "clone",
+      2
+     ],
+     [
+      "int",
+      3
+     ],
+     [
+      "int",
+      3,
+      0,
+      128
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "14670110000707701139"
+   ]
+  },
+  {
+   "budget": 31,
+   "family": "clone-pair-limit-window",
+   "program": {
+    "fail_at": 31,
+    "fail_through": 42,
+    "hi": 10,
+    "kind": "streams",
+    "lo": 0,
+    "shrink": true,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "int",
+      2
+     ],
+     [
+      "int",
+      2,
+      0,
+      32
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "14670110000535964113"
+   ]
+  },
+  {
+   "budget": 1,
    "family": "bigint",
    "program": {
     "hi": [
@@ -17477,7 +17705,7 @@
   }
  ],
  "libhegel": "0.53.8",
- "revision": "92844a44c4c59ce0db6ae5bfffa5609defbafdb6",
+ "revision": "54587967000814c1b2db12af646917161b4d7497",
  "seed": 8019339572,
  "workers": {
   "clojure": {
@@ -17631,6 +17859,15 @@
     "differences": 0,
     "error": {
      "index": 750,
+     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
      "message": "java.lang.IllegalArgumentException: No matching clause: streams"
     },
     "errors": 6,
@@ -18797,6 +19034,15 @@
     "errors": 6,
     "matched": 0
    },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "clone-pair-limits": {
     "differences": 0,
     "error": {
@@ -19749,6 +19995,15 @@
     "differences": 0,
     "error": {
      "index": 750,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -20875,6 +21130,15 @@
     "errors": 6,
     "matched": 0
    },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
+     "message": "streams"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "clone-pair-limits": {
     "differences": 0,
     "error": {
@@ -21827,6 +22091,15 @@
     "differences": 0,
     "error": {
      "index": 750,
+     "message": "no function clause matching in Portable.generator/1"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
      "message": "no function clause matching in Portable.generator/1"
     },
     "errors": 6,
@@ -23041,6 +23314,15 @@
     "errors": 6,
     "matched": 0
    },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
+     "message": "function_clause"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "clone-pair-limits": {
     "differences": 0,
     "error": {
@@ -24218,6 +24500,15 @@
     "errors": 6,
     "matched": 0
    },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
+     "message": "streams"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "clone-pair-limits": {
     "differences": 0,
     "error": {
@@ -25138,6 +25429,15 @@
     "differences": 0,
     "error": {
      "index": 750,
+     "message": "unsupported generator streams"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
      "message": "unsupported generator streams"
     },
     "errors": 6,
@@ -26095,6 +26395,15 @@
     "differences": 0,
     "error": {
      "index": 750,
+     "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
      "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
     },
     "errors": 6,
@@ -27277,6 +27586,15 @@
     "errors": 6,
     "matched": 0
    },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
+     "message": "java.lang.IllegalArgumentException: Unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "clone-pair-limits": {
     "differences": 0,
     "error": {
@@ -28174,6 +28492,11 @@
     "errors": 0,
     "matched": 6
    },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "clone-pair-limits": {
     "differences": 0,
     "errors": 0,
@@ -29006,6 +29329,15 @@
     "differences": 0,
     "error": {
      "index": 750,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
      "message": "unsupported"
     },
     "errors": 6,
@@ -30036,7 +30368,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 918,
+     "index": 924,
      "message": "unsupported"
     },
     "errors": 6,
@@ -30155,6 +30487,15 @@
     "differences": 0,
     "error": {
      "index": 750,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
      "message": "unsupported"
     },
     "errors": 6,
@@ -30658,7 +30999,7 @@
    "integer-seam": {
     "differences": 0,
     "error": {
-     "index": 924,
+     "index": 930,
      "message": "unsupported"
     },
     "errors": 6,
@@ -31281,6 +31622,11 @@
     "matched": 6
    },
    "clone-pair-below": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair-limit-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -32117,6 +32463,15 @@
     "differences": 0,
     "error": {
      "index": 750,
+     "message": "Invalid_argument(\"unsupported generator\")"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
      "message": "Invalid_argument(\"unsupported generator\")"
     },
     "errors": 6,
@@ -33135,7 +33490,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 918,
+     "index": 924,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -33254,6 +33609,15 @@
     "differences": 0,
     "error": {
      "index": 750,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -34364,6 +34728,11 @@
     "errors": 0,
     "matched": 6
    },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "clone-pair-limits": {
     "differences": 0,
     "errors": 0,
@@ -35137,6 +35506,11 @@
     "matched": 6
    },
    "clone-pair-below": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair-limit-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -35918,6 +36292,11 @@
     "errors": 0,
     "matched": 6
    },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "clone-pair-limits": {
     "differences": 0,
     "errors": 0,
@@ -36682,93 +37061,58 @@
    },
    "clone-pair": {
     "differences": 0,
-    "error": {
-     "index": 714,
-     "message": "unsupported clone shrink"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-above": {
     "differences": 0,
-    "error": {
-     "index": 744,
-     "message": "unsupported clone shrink"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-below": {
     "differences": 0,
-    "error": {
-     "index": 750,
-     "message": "unsupported clone shrink"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-limits": {
     "differences": 0,
-    "error": {
-     "index": 762,
-     "message": "unsupported clone shrink"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-negative": {
     "differences": 0,
-    "error": {
-     "index": 732,
-     "message": "unsupported clone shrink"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-nested": {
     "differences": 0,
-    "error": {
-     "index": 720,
-     "message": "unsupported clone shrink"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-positive": {
     "differences": 0,
-    "error": {
-     "index": 726,
-     "message": "unsupported clone shrink"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-primitive": {
     "differences": 0,
-    "error": {
-     "index": 774,
-     "message": "unsupported clone shrink"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 756,
-     "message": "unsupported clone shrink"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-window": {
     "differences": 0,
-    "error": {
-     "index": 738,
-     "message": "unsupported clone shrink"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-shrink": {
     "differences": 0,
@@ -37623,6 +37967,15 @@
     "differences": 0,
     "error": {
      "index": 750,
+     "message": "unsupported generator"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
      "message": "unsupported generator"
     },
     "errors": 6,
@@ -38641,7 +38994,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 918,
+     "index": 924,
      "message": "unsupported"
     },
     "errors": 6,
@@ -38760,6 +39113,15 @@
     "differences": 0,
     "error": {
      "index": 750,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
      "message": "unsupported"
     },
     "errors": 6,
@@ -39897,6 +40259,15 @@
     "differences": 0,
     "error": {
      "index": 750,
+     "message": "Error: unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "error": {
+     "index": 918,
      "message": "Error: unsupported program"
     },
     "errors": 6,
