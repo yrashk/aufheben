@@ -8,12 +8,13 @@ import (
 	h "hegel.dev/go/hegel"
 	"os"
 	"runtime"
+	"strconv"
 	"strings"
 )
 
 type program struct {
 	Kind             string
-	Lo, Hi           int64
+	Lo, Hi           json.Number
 	Minimum, Maximum int
 	P                float64
 	Scale, Offset    int64
@@ -48,7 +49,28 @@ func run(req request) (response object) {
 		events = append(events, event)
 		var draws []any
 		var x int64
-		ints := h.Integers(p.Lo, p.Hi)
+		var lo, hi int64
+		if p.Kind != "boolean" && p.Kind != "weighted" {
+			var err error
+			hi, err = p.Hi.Int64()
+			if err != nil && p.Kind == "integer" {
+				minVal, e1 := strconv.ParseUint(p.Lo.String(), 10, 64)
+				maxVal, e2 := strconv.ParseUint(p.Hi.String(), 10, 64)
+				if e1 != nil || e2 != nil {
+					panic("invalid unsigned range")
+				}
+				event["draws"], event["verdict"] = []any{h.Draw(tc, h.Integers(minVal, maxVal))}, "pass"
+				return
+			}
+			if err != nil {
+				panic(err)
+			}
+			lo, err = p.Lo.Int64()
+			if err != nil {
+				panic(err)
+			}
+		}
+		ints := h.Integers(lo, hi)
 		switch p.Kind {
 		case "boolean":
 			draws = []any{h.Draw(tc, h.Booleans())}

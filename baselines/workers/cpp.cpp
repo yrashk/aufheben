@@ -36,6 +36,13 @@ json check(const json& request) {
             event["verdict"] = "pass";
             return;
         }
+        if (kind == "integer" && p.at("hi").is_number_unsigned() &&
+            p.at("hi").get<uint64_t>() > INT64_MAX) {
+            draws.push_back(tc.draw(gs::integers<uint64_t>({.min_value = p.at("lo").get<uint64_t>(),
+                                                           .max_value = p.at("hi").get<uint64_t>()})));
+            event["verdict"] = "pass";
+            return;
+        }
         auto ints = gs::integers<int64_t>({.min_value = p.at("lo").get<int64_t>(),
                                            .max_value = p.at("hi").get<int64_t>()});
         int64_t x;

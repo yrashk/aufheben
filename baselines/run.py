@@ -48,6 +48,8 @@ def expected(run, full, replay):
 def command(name, cache):
     if name == "python":
         return [sys.executable, "-I", "-B", HERE / "workers/python.py"]
+    if name == "rust":
+        return [cache / "rust-baseline"]
     filename, _, sha = CORES[version(name)]
     core = cache / filename
     verify(core, sha)
@@ -79,7 +81,7 @@ def run_all(name, worker):
     identity = json.loads(worker.stdout.readline())
     if identity.get("core", version(name)) != version(name):
         raise ValueError(identity)
-    if not full:
+    if name not in ("python", "rust"):
         identity.update(core_binary_sha256=CORES[version(name)][2], core=version(name))
     counts, skipped, issues, examples = Counter(), Counter(), Counter(), {}
     known = Counter()
@@ -98,7 +100,10 @@ def run_all(name, worker):
             if name == "hiasinho" and (p["kind"] not in {"integer", "list", "dependent"} or p.get("suppress_filter")):
                 skipped["suppression" if p.get("suppress_filter") else p["kind"]] += 1
                 continue
-            if name in ("cpp", "go", "hiasinho") and any(not -(1<<63) <= p[k] < 1<<63 for k in ("lo","hi") if k in p):
+            outside = any(not -(1 << 63) <= p[k] < 1 << 63 for k in ("lo", "hi") if k in p)
+            unsigned = (set(p) == {"kind", "lo", "hi"} and p["kind"] == "integer"
+                        and 0 <= p["lo"] <= p["hi"] < 1 << 64)
+            if outside and (name == "hiasinho" or (name in ("cpp", "go", "rust") and not unsigned)):
                 skipped["outside_i64"] += 1
                 continue
             case = dict(program=p, seed=decode(run["seed"]),

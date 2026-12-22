@@ -11,7 +11,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 DEFAULT = Path.home() / ".cache/aufheben/baselines"
 PIN = "d5c3c7388768de8c039a46bc09edb44344ec438f"
-PINS = dict(python="hegeltest==0.6.1", cpp=PIN, csharp=PIN, fsharp=PIN, go=PIN, java=PIN, typescript=PIN,
+PINS = dict(python="hegeltest==0.6.1", cpp=PIN, csharp=PIN, fsharp=PIN, go=PIN, java=PIN, rust=PIN, typescript=PIN,
             meganemura="cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c",
             hiasinho="35927a2f4bde5af2de485ad9b4495ba6da108e6d")
 ARCHIVES = {
@@ -75,7 +75,8 @@ def build_java(source, work, cache):
 
 def prepare(name, cache):
     filename, release, sha = CORES[version(name)]
-    fetch(cache / filename, f"https://github.com/hegeldev/{release}/libhegel-linux-amd64.so", sha)
+    if name != "rust":
+        fetch(cache / filename, f"https://github.com/hegeldev/{release}/libhegel-linux-amd64.so", sha)
     pin = PINS[name]
     repo, sha = ARCHIVES[pin]
     archive = cache / (("pinned" if pin == PIN else name) + ".tar.gz")
@@ -85,6 +86,25 @@ def prepare(name, cache):
         with tarfile.open(archive) as tar:
             tar.extractall(base, filter="data")
         source, = base.iterdir()
+        if name == "rust":
+            adapter = base / "adapter"
+            (adapter / "src").mkdir(parents=True)
+            shutil.copy(HERE / "workers/rust.rs", adapter / "src/main.rs")
+            shutil.copy(HERE / "workers/Cargo.lock", adapter)
+            (adapter / "Cargo.toml").write_text(f"""[package]
+name = "aufheben-baseline"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+hegel = {{ package = "hegeltest", path = "../{source.name}/frontends/rust" }}
+serde_json = "1"
+""")
+            target = cache / "cargo-target"
+            subprocess.run(["cargo", "build", "--locked", "--target-dir", target],
+                           cwd=adapter, check=True)
+            shutil.copy(target / "debug/aufheben-baseline", cache / "rust-baseline")
+            return
         if name in ("csharp", "fsharp"):
             pkg = "fsharp.core.8.0.403.nupkg"
             fetch(cache / pkg, f"https://api.nuget.org/v3-flatcontainer/fsharp.core/8.0.403/{pkg}",
