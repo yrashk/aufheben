@@ -1,0 +1,8 @@
+cabal-version: 3.0
+name: baseline
+version: 0.1.0.0
+executable baseline
+  main-is: Main.hs
+  default-language: GHC2021
+  build-depends: base, zizek, aeson, bytestring, text
+  ghc-options: -threaded

@@ -1,4 +1,5 @@
 """Compare original bindings against frozen oracles without importing any port."""
+
 import argparse
 from contextlib import ExitStack
 from collections import Counter
@@ -13,10 +14,10 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "properties"))
-from prepare import CORES, DEFAULT, PINS, verify, version
+from prepare import CORES, DEFAULT, PINS, SHARED_CORE, verify, version
 from conformance import difference, request
 
-PEERS = {"erlang": "odin", "nassersala": "lean"}
+PEERS = {"ocaml": "rust", "erlang": "odin", "nassersala": "lean"}
 BASIC = {"integer", "affine", "boolean", "weighted", "dependent", "list"}
 
 
@@ -38,8 +39,10 @@ def expected(run, full, replay):
         draws = run["result"]["draws"]
         event = dict(draws=draws, verdict="fail")
         if full:
-            return dict(trace=[dict(event, phase="unreported", choice_nodes=None)],
-                        result=dict(status="fail", draws=draws, blob=None))
+            return dict(
+                trace=[dict(event, phase="unreported", choice_nodes=None)],
+                result=dict(status="fail", draws=draws, blob=None),
+            )
         return decode(dict(trace=[event], status="fail"))
     if full:
         return {k: run[k] for k in ("trace", "result")}
@@ -55,15 +58,39 @@ def command(name, cache):
     source = cache / f"{name}-{PINS[name]}"
     if name == "clojure":
         os.environ["HEGEL_LIBHEGEL_PATH"] = str(source / "libhegel.so")
-        return ["java", "--enable-native-access=ALL-UNNAMED", "-cp", f"{source}/src:{source}/*",
-                "clojure.main", HERE / "workers/clojure.clj"]
+        return [
+            "java",
+            "--enable-native-access=ALL-UNNAMED",
+            "-cp",
+            f"{source}/src:{source}/*",
+            "clojure.main",
+            HERE / "workers/clojure.clj",
+        ]
     if name == "elixir":
-        return ["elixir", "--erl", "+S 2 +sss 8192 +sssdcpu 8192", "-pa", source / "hegel/ebin",
-                HERE / "workers/elixir.exs"]
+        return [
+            "elixir",
+            "--erl",
+            "+S 2 +sss 8192 +sssdcpu 8192",
+            "-pa",
+            source / "hegel/ebin",
+            HERE / "workers/elixir.exs",
+        ]
     if name == "erlang":
         os.environ["HEGEL_NIF_PATH"] = str(source / "libhegel_nif")
-        return ["erl", "+S", "2", "+sss", "8192", "+sssdcpu", "8192", "-noshell",
-                "-pa", source, "-eval", "baseline:main(), halt()."]
+        return [
+            "erl",
+            "+S",
+            "2",
+            "+sss",
+            "8192",
+            "+sssdcpu",
+            "8192",
+            "-noshell",
+            "-pa",
+            source,
+            "-eval",
+            "baseline:main(), halt().",
+        ]
     filename, _, sha = CORES[version(name)]
     core = cache / filename
     verify(core, sha)
@@ -72,7 +99,12 @@ def command(name, cache):
         return ["dotnet", source / "Baseline.dll", name]
     if name == "java":
         return ["java", "-cp", f"{source}:{source}/*", "Baseline"]
-    if name in ("go", "cpp"):
+    if name == "haskell":
+        libs = cache / "haskell-libs"
+        for link in ("libhegel.so", "libhegel_c.so"):
+            verify(libs / link, sha)
+        os.environ["LD_LIBRARY_PATH"] = str(libs) + os.pathsep + os.environ.get("LD_LIBRARY_PATH", "")
+    if name in ("go", "cpp", "haskell", "ocaml"):
         return [cache / f"{name}-baseline"]
     if name == "typescript":
         return ["node", HERE / "workers/typescript.mjs", source]
@@ -82,27 +114,68 @@ def command(name, cache):
 
 
 def final_replay(name, mode, target, actual):
-    permitted = (name in ("go", "hiasinho") and mode == "run") or (name in ("elixir", "semantical") and mode == "replay")
+    permitted = (name in ("go", "hiasinho") and mode == "run") or (
+        name in ("elixir", "semantical") and mode == "replay"
+    )
     if not permitted or target["status"] != "fail":
         return False
     trace = target["trace"]
-    return bool(trace and trace[-1]["verdict"] == "fail" and
-                difference(dict(target, trace=trace + trace[-1:]), actual) is None)
+    return bool(
+        trace
+        and trace[-1]["verdict"] == "fail"
+        and difference(dict(target, trace=trace + trace[-1:]), actual) is None
+    )
+
+
+def unsupported(name, p):
+    if name == "python":
+        return None
+    kind = p["kind"]
+    if kind not in BASIC or (name == "elixir" and kind == "weighted"):
+        return kind
+    if name == "hiasinho" and kind not in {"integer", "list", "dependent"}:
+        return kind
+    if name in {"hiasinho", "erlang", "nassersala"} and p.get("suppress_filter"):
+        return "suppression"
+    if "lo" not in p:
+        return None
+    if name == "ocaml" and not -(1 << 62) <= p["lo"] <= p["hi"] < 1 << 62:
+        return "outside_ocaml_int"
+    if -(1 << 63) <= p["lo"] <= p["hi"] < 1 << 63:
+        return None
+    if name in {"hiasinho", "erlang", "clojure", "odin", "semantical", "nassersala", "haskell"}:
+        return "outside_i64"
+    if name in {"cpp", "go", "rust"}:
+        if kind != "integer" or set(p) != {"kind", "lo", "hi"} or not 0 <= p["lo"] <= p["hi"] < 1 << 64:
+            return "outside_i64"
+    return None
+
+
+def peer_case(name, case):
+    # OCaml passes signed machine ints to UInt64.of_int. Rust expects the
+    # identical bit pattern encoded as a JSON unsigned integer.
+    if name == "ocaml":
+        return dict(case, seed=case["seed"] % (1 << 64))
+    return case
 
 
 def run_all(name, worker, peer=None):
     full = name == "python"
     identity = json.loads(worker.stdout.readline())
+    if "core" not in identity and name not in {"go", "ocaml"}:
+        raise ValueError("missing engine identity")
     if identity.get("core", version(name)) != version(name):
         raise ValueError(identity)
-    if name not in ("python", "rust", "erlang", "elixir", "clojure", "odin", "lean", "semantical", "nassersala"):
+    if name in SHARED_CORE:
         identity.update(core_binary_sha256=CORES[version(name)][2], core=version(name))
     if peer:
         peer_id = json.loads(peer.stdout.readline())
         if peer_id["core"] != identity["core"]:
             raise ValueError("expected the same core")
         identity["compared_to"] = dict(project=PEERS[name], revision=PINS[PEERS[name]], identity=peer_id)
-    counts, skipped, issues, examples = Counter(), Counter(), Counter(), {}
+    counts = Counter(runs=0, run_matches=0, replays=0, replay_matches=0)
+    skipped, issues, examples = Counter(), Counter(), {}
+    transcript = hashlib.sha256()
     known = Counter()
     digest = hashlib.sha256()
     for path in sorted((ROOT / "fixtures").rglob("*.json")):
@@ -113,38 +186,41 @@ def run_all(name, worker, peer=None):
             raise ValueError(path)
         for index, run in enumerate(corpus["runs"]):
             p = decode(run["program"])
-            if not full and p["kind"] not in BASIC:
-                skipped[p["kind"]] += 1
+            reason = unsupported(name, p)
+            if reason:
+                skipped[reason] += 1
                 continue
-            if name == "hiasinho" and (p["kind"] not in {"integer", "list", "dependent"} or p.get("suppress_filter")):
-                skipped["suppression" if p.get("suppress_filter") else p["kind"]] += 1
-                continue
-            outside = any(not -(1 << 63) <= p[k] < 1 << 63 for k in ("lo", "hi") if k in p)
-            unsigned = (set(p) == {"kind", "lo", "hi"} and p["kind"] == "integer"
-                        and 0 <= p["lo"] <= p["hi"] < 1 << 64)
-            if name == "elixir" and p["kind"] == "weighted":
-                skipped["weighted"] += 1
-                continue
-            if name in ("erlang", "nassersala") and p.get("suppress_filter"):
-                skipped["suppression"] += 1
-                continue
-            if outside and (name in ("hiasinho", "erlang", "clojure", "odin", "semantical", "nassersala") or (name in ("cpp", "go", "rust") and not unsigned)):
-                skipped["outside_i64"] += 1
-                continue
-            case = dict(program=p, seed=decode(run["seed"]),
-                        budget=run.get("budget", corpus["settings"]["test_cases"]))
-            for replay in ([False, True] if "blob" in run["result"] else [False]):
+            case = dict(
+                program=p,
+                seed=decode(run["seed"]),
+                budget=run.get("budget", corpus["settings"]["test_cases"]),
+            )
+            for replay in [False, True] if "blob" in run["result"] else [False]:
                 mode = "replay" if replay else "run"
                 if replay:
                     case = dict(case, blob=run["result"]["blob"])
-                counts[mode+"s"] += 1
+                if name == "ocaml":
+                    seed = case["seed"]
+                    if seed >= 1 << 63:
+                        seed -= 1 << 64
+                    if not -(1 << 62) <= seed < 1 << 62:
+                        if not replay:
+                            skipped["outside_ocaml_seed"] += 1
+                            continue
+                        seed = 0
+                    case = dict(case, seed=seed)
+                counts[mode + "s"] += 1
                 actual = request(worker, case)
-                target = request(peer, case) if peer else expected(run, full, replay)
+                target = request(peer, peer_case(name, case)) if peer else expected(run, full, replay)
                 if peer and (not target.get("trace") or "error" in target):
                     raise ValueError((case, target))
+                payload = json.dumps(
+                    [case, actual], allow_nan=False, sort_keys=True, separators=(",", ":")
+                )
+                transcript.update(payload.encode() + b"\n")
                 diff = difference(target, actual)
                 if diff is None:
-                    counts[mode+"_matches"] += 1
+                    counts[mode + "_matches"] += 1
                     continue
                 field, a, b = diff
                 if final_replay(name, mode, target, actual):
@@ -154,14 +230,29 @@ def run_all(name, worker, peer=None):
                     key = "/".join((mode, p["kind"], re.sub(r"\[\d+\]", "[]", field)))
                     issues[key] += 1
                 if key not in examples:
-                    examples[key] = dict(file=str(path.relative_to(ROOT)), index=index,
-                                         request=case, field=field, expected=a, actual=b)
+                    examples[key] = dict(
+                        file=str(path.relative_to(ROOT)),
+                        index=index,
+                        request=case,
+                        field=field,
+                        expected=a,
+                        actual=b,
+                    )
     if not counts["runs"]:
         raise ValueError("empty comparison")
-    return dict(project=name, revision=PINS[name],
-                identity=identity, comparison="full" if full else "callback draws, verdicts, run status",
-                corpus_sha256=digest.hexdigest(), counts=counts, skipped=skipped,
-                frontend_differences=known, differences=issues, witnesses=examples)
+    return dict(
+        project=name,
+        revision=PINS[name],
+        identity=identity,
+        comparison="full" if full else "callback draws, verdicts, run status",
+        corpus_sha256=digest.hexdigest(),
+        transcript_sha256=transcript.hexdigest(),
+        counts=counts,
+        skipped=skipped,
+        frontend_differences=known,
+        differences=issues,
+        witnesses=examples,
+    )
 
 
 def main():
@@ -171,10 +262,12 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--control", action="store_true", help="Clojure vs its own Java backend")
-    parser.add_argument("--peer", action="store_true", help="compare Erlang with Odin or nassersala with Lean")
+    parser.add_argument(
+        "--peer", action="store_true", help="compare with another original on the same core"
+    )
     args = parser.parse_args()
     if args.peer and args.name not in PEERS:
-        parser.error("--peer requires erlang or nassersala")
+        parser.error("--peer requires one of " + ", ".join(sorted(PEERS)))
     cache = args.cache.resolve()
     if args.control and args.name != "clojure":
         parser.error("--control requires clojure")
@@ -182,9 +275,14 @@ def main():
     if args.control:
         return subprocess.run([*cmd[:-1], HERE / "workers/replay.clj"], cwd=cache).returncode
     with ExitStack() as stack:
+
         def start(argv):
-            return stack.enter_context(subprocess.Popen(
-                argv, stdin=-1, stdout=-1, text=True, cwd=cache if args.name != "python" else HERE))
+            return stack.enter_context(
+                subprocess.Popen(
+                    argv, stdin=-1, stdout=-1, text=True, cwd=cache if args.name != "python" else HERE
+                )
+            )
+
         worker = start(cmd)
         peer = start(command(PEERS[args.name], cache)) if args.peer else None
         report = run_all(args.name, worker, peer)
@@ -194,7 +292,7 @@ def main():
                 raise RuntimeError("worker failed")
     suffix = "-vs-" + PEERS[args.name] if args.peer else ""
     output = args.out or HERE / "reports" / (args.name + suffix + ".json")
-    output.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
+    output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(args.name, report["counts"], report["frontend_differences"], report["differences"])
     return int(bool(report["differences"] or args.strict and report["frontend_differences"]))
 

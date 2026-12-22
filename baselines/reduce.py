@@ -1,11 +1,12 @@
 """Reduce a same-core list discrepancy without modifying the frozen oracle."""
+
 import argparse
 from contextlib import ExitStack
 import json
 from pathlib import Path
 import subprocess
 
-from run import DEFAULT, HERE, PEERS, command, difference, request
+from run import peer_case, SHARED_CORE, version, DEFAULT, HERE, PEERS, command, difference, request
 
 
 def candidates(case):
@@ -46,28 +47,43 @@ def main():
     stem = "-vs-".join(names)
     directory = HERE / "reports"
     report = json.loads((directory / (stem + ".json")).read_text())
-    source = report["witnesses"]["run/list/.trace[].draws[].length"]["request"]
+    element = args.name == "ocaml"
+    key = "run/list/.trace[].draws[]" + ("[]" if element else ".length")
+    source = report["witnesses"][key]["request"]
     with ExitStack() as stack:
         processes = []
         for name in names:
-            worker = stack.enter_context(subprocess.Popen(
-                command(name, cache), cwd=cache, text=True, stdin=-1, stdout=-1))
+            worker = stack.enter_context(
+                subprocess.Popen(command(name, cache), cwd=cache, text=True, stdin=-1, stdout=-1)
+            )
             identity = json.loads(worker.stdout.readline())
+            if name in SHARED_CORE:
+                identity.setdefault("core", version(name))
             if identity["core"] != report["identity"]["core"]:
                 raise ValueError(identity)
             processes.append(worker)
 
         def compare(case):
-            left, right = [request(w, case) for w in processes]
+            left = request(processes[0], case)
+            right = request(processes[1], peer_case(args.name, case))
             if "error" in left or "error" in right:
                 raise RuntimeError((case, left, right))
             diff = difference(left, right)
-            if not diff or left["status"] != right["status"] or not diff[0].endswith(".draws[0].length"):
+            if not diff or left["status"] != right["status"]:
+                return None
+            if element:
+                if ".draws[0][" not in diff[0]:
+                    return None
+            elif not diff[0].endswith(".draws[0].length"):
                 return None
             index = int(diff[0].split("[")[1].split("]")[0])
-            return dict(field=diff[0], lengths=dict(zip(names, diff[1:])),
-                        events={name: run["trace"][index] for name, run in zip(names, (left, right))},
-                        status=left["status"], calls=dict(zip(names, (len(left["trace"]), len(right["trace"])))))
+            return dict(
+                field=diff[0],
+                **{"values" if element else "lengths": dict(zip(names, diff[1:]))},
+                events={name: run["trace"][index] for name, run in zip(names, (left, right))},
+                status=left["status"],
+                calls=dict(zip(names, (len(left["trace"]), len(right["trace"])))),
+            )
 
         if not compare(source):
             raise RuntimeError("original difference did not reproduce")

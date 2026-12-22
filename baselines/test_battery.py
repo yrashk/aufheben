@@ -1,0 +1,85 @@
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from battery import behavior, check
+from prepare import HERE, PINS, version
+from run import ROOT, PEERS, difference, peer_case, unsupported
+
+
+class Battery(unittest.TestCase):
+    def test_checks_more_than_counts(self):
+        report = dict(
+            identity=dict(runtime="1", core="0.53.8"),
+            counts=dict(runs=1, run_matches=1),
+            transcript_sha256="abc",
+        )
+        changed = dict(report, identity=dict(runtime="2", core="0.53.8"))
+        self.assertIsNone(difference(behavior(changed), behavior(report)))
+        changed["transcript_sha256"] = "def"
+        self.assertIsNotNone(difference(behavior(changed), behavior(report)))
+
+    def test_failed_worker_cannot_reuse_a_previous_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            previous = directory / "python.json"
+            previous.write_bytes((HERE / "reports/python.json").read_bytes())
+            with patch("battery.subprocess.run", return_value=subprocess.CompletedProcess([], 1)):
+                with self.assertRaisesRegex(RuntimeError, "worker failed"):
+                    check("python", directory, directory)
+
+    def test_protect_reference_reports(self):
+        with self.assertRaisesRegex(ValueError, "separate output"):
+            check("python", HERE, HERE / "reports")
+
+    def test_rust_peer_receives_unsigned_bits(self):
+        case = dict(seed=-1)
+        self.assertEqual(peer_case("ocaml", case), dict(seed=2**64 - 1))
+        self.assertEqual(case["seed"], -1)
+
+    def test_width_checks(self):
+        wide = dict(kind="integer", lo=0, hi=2**64 - 1)
+        for name in ("go", "rust", "cpp"):
+            self.assertIsNone(unsupported(name, wide))
+            self.assertIsNotNone(unsupported(name, dict(wide, fail_at=2)))
+            self.assertIsNotNone(unsupported(name, dict(wide, lo=-1)))
+        self.assertIsNotNone(unsupported("ocaml", dict(wide, hi=2**62)))
+        self.assertIsNone(unsupported("ocaml", dict(wide, hi=2**62 - 1)))
+
+    def test_reports_account_for_the_entire_corpus(self):
+        digest = hashlib.sha256()
+        total = 0
+        for path in sorted((ROOT / "fixtures").rglob("*.json")):
+            data = path.read_bytes()
+            digest.update(data)
+            total += len(json.loads(data)["runs"])
+        for name in PINS:
+            self.check_report(name, name, digest.hexdigest(), total)
+        for name, peer in PEERS.items():
+            report = self.check_report(name, name + "-vs-" + peer, digest.hexdigest(), total)
+            target = report["identity"]["compared_to"]
+            self.assertEqual(target["revision"], PINS[peer])
+            self.assertEqual(target["identity"]["core"], version(name))
+
+    def check_report(self, name, stem, digest, total):
+        report = json.loads((HERE / "reports" / (stem + ".json")).read_bytes())
+        self.assertEqual(report["project"], name)
+        self.assertEqual(report["revision"], PINS[name])
+        self.assertEqual(report["identity"]["core"], version(name))
+        self.assertEqual(report["corpus_sha256"], digest)
+        self.assertRegex(report["transcript_sha256"], "^[a-f0-9]{64}$")
+        c = report["counts"]
+        self.assertGreater(c["runs"], 0)
+        self.assertEqual(c["runs"] + sum(report["skipped"].values()), total)
+        known = report["frontend_differences"]
+        issues = report["differences"]
+        self.assertEqual(set(report["witnesses"]), set(known) | set(issues))
+        self.assertEqual(
+            c["runs"] + c["replays"] - c["run_matches"] - c["replay_matches"],
+            sum(known.values()) + sum(issues.values()),
+        )
+        return report

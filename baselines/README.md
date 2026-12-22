@@ -2,13 +2,14 @@
 
 These external consumers run the original frontends with their own Rust
 dependencies. No native Aufheben implementation participates. The reports
-compare against the frozen 0.53.8 corpus. See [source links and remaining
-projects](../implementations/PORTS.md).
+compare against the frozen 0.53.8 corpus. See [source links and native port
+status](../implementations/PORTS.md).
 
 | Original | Core | Exact seeded runs / compared | Blob matches / tried | Report |
 | --- | --- | --- | --- | --- |
 | Python 0.6.1 | 0.53.8 | 739 / 739 | 198 / 198 | [full](reports/python.json) |
 | Rust 0.54.8 | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/rust.json) |
+| OCaml 0.28.3 | 0.53.8 | 372 / 401 | 198 / 198 | [callbacks](reports/ocaml.json) |
 | Go | 0.53.8 | 388 / 586 | 198 / 198 | [callbacks](reports/go.json) |
 | C++ | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/cpp.json) |
 | C# | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/csharp.json) |
@@ -17,6 +18,7 @@ projects](../implementations/PORTS.md).
 | TypeScript | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/typescript.json) |
 | meganemura Ruby 0.5.11 | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/meganemura.json) |
 | Clojure | 0.51.0 | 382 / 581 | 0 / 198 | [callbacks](reports/clojure.json) |
+| Haskell, zizek | 0.48.0 | 383 / 581 | 198 / 198 | [callbacks](reports/haskell.json) |
 | Elixir | 0.44.1 | 252 / 568 | 0 / 198 | [callbacks](reports/elixir.json) |
 | Erlang | 0.43.7 | 263 / 580 | 198 / 198 | [callbacks](reports/erlang.json) |
 | Odin | 0.43.7 | 265 / 581 | 198 / 198 | [callbacks](reports/odin.json) |
@@ -57,7 +59,27 @@ also replays failures, but 307 comparisons diverge earlier or otherwise differ.
 Treat these as unresolved across versions. A mismatch alone cannot identify a
 frontend bug. Check the adapter and compare with a same-version core first.
 
+### OCaml and Rust on 0.53.8
+
+OCaml exposes signed 63-bit machine integers for bounds and seeds.
+The worker skips 66 intervals and 119 additional seeds that do not fit.
+For high unsigned seeds that fit after two’s-complement conversion, OCaml
+passes the signed value to UInt64.of_int. Rust receives the original bits.
+Blob replay can use seed zero when the original seed cannot be passed.
+
+The [direct Rust comparison](reports/ocaml-vs-rust.json) reproduces the same
+29 differences as the oracle. Each first difference occurs during list
+shrinking. All 29 runs end with the same last failing callback as the
+oracle, although 17 differ in callback count. Checking only the final
+counterexample would have missed every one. The cause remains open.
+
 ## Findings with older cores
+
+* **Haskell reproduces every tested blob.** The adapter gets the assertion
+  origin and core version from a one-case failure, then inserts each fixture
+  blob into that envelope and calls zizek’s public replay API. The 198 seeded
+  failures all differ from the oracle during the run. We skip the five
+  unsigned intervals outside the adapter’s signed Int range.
 
 * **Clojure ignores replay.** [The original API](https://github.com/aphyr/hegel-clj/blob/6da98b8c715140eab3d84114f5d5fed25f62abc5/src/hegel_clj/core.clj#L46-L148)
   documents `:reproduce-failure` but omits it from destructuring and the Java settings.
@@ -111,12 +133,16 @@ All 64 disagreements are list programs.
 
 ### Reduce a discrepancy
 
-Run `python reduce.py erlang` or `python reduce.py nassersala` after the
-corresponding peer comparison. The reducer preserves a first difference in
-list length and equal terminal statuses. It tries removing the predicate,
+Run `python run.py PROJECT --peer` then `python reduce.py PROJECT` with
+`ocaml`, `erlang` or `nassersala`. The reducer preserves a first difference
+in list length or element value and equal terminal statuses. It tries removing the predicate,
 then smaller budgets, seeds, bounds and thresholds, and reruns the result.
 These are local minima under the implemented reductions.
 
+* [OCaml and Rust](reports/ocaml-vs-rust-reduced.json) use seed 0, a budget
+  of one, up to three bits and failure on a positive sum. On callback ten,
+  OCaml draws `[0]` and passes, Rust draws `[1]` and fails. Both finish
+  after 15 calls.
 * [Erlang and Odin](reports/erlang-vs-odin-reduced.json) disagree on the very
   first draw with seed 0 and a budget of one. A list of zeroes of length
   zero or one produces `[0]` in Erlang and `[]` in Odin. Both pass.
@@ -133,7 +159,15 @@ use OTP 28 and Cargo. Elixir uses 1.19.7 with Mix and Hex installed.
 The BEAM workers increase scheduler stack sizes for native calls.
 Odin uses dev-2026-08, GCC and Cargo.
 Lean needs Lake and Lean 4.37.1. Lake verifies the upstream engine lock.
-Both Swift workers use Swift 6.4.2.
+Both Swift workers use Swift 6.4.2. Haskell uses GHC 9.12.2, Cabal 3.14.2
+with a current package index, pkg-config and the checked-in dependency freeze.
+OCaml uses a 5.3.0 opam switch and libffi development headers. Install the
+OCaml build dependencies in that switch before preparing the adapter.
+
+```sh
+opam install dune cppo yojson sexplib0 ctypes ctypes-foreign ipaddr cmdliner dune-site ocplib-endian ppx_js_style ppxlib
+```
+
 Select any subset of the names for preparation. The default cache is
 `~/.cache/aufheben/baselines`. Use the same `--cache PATH` for both commands
 if overriding it. Preparation verifies SHA-256 pins, extracts into scratch
@@ -141,21 +175,37 @@ space, and builds consumers separately from the upstream checkout.
 
 ```sh
 python -m pip install hegeltest==0.6.1
-python -m unittest test_baseline
-python run.py python
+python -m unittest test_baseline test_battery
+python battery.py python
 gem install ffi -v 1.17.4
 CGO_ENABLED=0 python prepare.py rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir odin lean nassersala semantical
-for name in rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir odin lean nassersala semantical; do
-  python run.py "$name"
-done
+python prepare.py ocaml haskell
+python battery.py
 ```
+
+### Detect regressions
+
+`battery.py` runs all originals by default. Pass project names for a subset,
+for example `python battery.py python go java`. Selecting both sides of a
+peer comparison runs that comparison too. New results go to the cache under
+`results/` or a separate directory supplied with `--out`. The command fails
+if any selected worker fails, is unavailable or changes its baseline.
+An unchanged discrepancy still counts as a discrepancy in the table above.
+
+Each report pins the fixture digest and hashes every ordered request and
+response as newline-delimited, key-sorted compact JSON. A single changed
+draw can thus trigger a regression even if the first witness and match
+totals are unchanged. The comparison checks the full report except for
+runtime, Java runtime and compiler version metadata. Unit tests check that
+each report accounts for every fixture, including explicit skips.
+
+### Investigate a binding
 
 After preparation, run the isolated Clojure control with `python run.py clojure --control`.
 It exits nonzero if either replay or suppression differs from Java.
 
-Each run replaces its JSON report. Use `--out PATH` for a separate result.
+Each `python run.py PROJECT` replaces its checked-in JSON report. Use `--out PATH` for a separate result.
 Reports group the first differing field by program family and preserve a
 representative request with its fixture path and index. Exit status is nonzero
-for unexpected differences (currently all older stacks), preparation errors and
+for unexpected differences (including OCaml and older stacks), preparation errors and
 worker crashes. Add `--strict` to fail on the extra reporting callbacks too.
-Remaining original projects are untested until a report is linked here.

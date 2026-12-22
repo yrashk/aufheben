@@ -1,0 +1,73 @@
+{
+  "comparison": "callback draws, verdicts, run status",
+  "corpus_sha256": "f60a61f5c6eab5afe05eeda4f3ea0076abde6d32990a94ce96db68e0b082924a",
+  "counts": {
+    "replay_matches": 198,
+    "replays": 198,
+    "run_matches": 372,
+    "runs": 401
+  },
+  "differences": {
+    "run/list/.trace[].draws[][]": 29
+  },
+  "frontend_differences": {},
+  "identity": {
+    "binding": "0.28.3",
+    "compared_to": {
+      "identity": {
+        "binding": "0.54.8",
+        "core": "0.53.8"
+      },
+      "project": "rust",
+      "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f"
+    },
+    "compiler": "5.3.0",
+    "core": "0.53.8",
+    "core_binary_sha256": "148139caa60916fc1106f206e385f06b6823b039167d5db3aef144ab8f7164c5"
+  },
+  "project": "ocaml",
+  "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f",
+  "skipped": {
+    "binary": 9,
+    "branch": 5,
+    "dict": 3,
+    "filter": 5,
+    "flatmap": 3,
+    "float": 32,
+    "ipv4": 9,
+    "ipv6": 6,
+    "outside_ocaml_int": 66,
+    "outside_ocaml_seed": 119,
+    "permutation": 3,
+    "sequence": 14,
+    "set": 3,
+    "subsequence": 3,
+    "text": 19,
+    "tree": 6,
+    "tuple": 9,
+    "unique": 3,
+    "uuid": 21
+  },
+  "transcript_sha256": "3f76148344e3c6ca05ad27dd4640a8b263566ab4033ce749800976cd5752fa16",
+  "witnesses": {
+    "run/list/.trace[].draws[][]": {
+      "actual": 5,
+      "expected": 7,
+      "field": ".trace[15].draws[0][0]",
+      "file": "fixtures/extra.json",
+      "index": 416,
+      "request": {
+        "budget": 32,
+        "program": {
+          "fail_at": 7,
+          "hi": 9,
+          "kind": "list",
+          "lo": 0,
+          "maximum": 6,
+          "minimum": 0
+        },
+        "seed": 2
+      }
+    }
+  }
+}
