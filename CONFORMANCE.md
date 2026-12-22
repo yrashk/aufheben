@@ -23,6 +23,7 @@ recording a fix and link the verification run.
 | Permutations, subsequences, dictionaries | Frozen and differential | Keys beyond finite string domains, values beyond flags |
 | Unique lists and sets | Integer elements, duplicate retries and interruptions | Other element types, custom equality |
 | Exhaustion | Assumptions and interrupted draws, filter health checks and suppression | Time and size limits |
+| Counted integer sequences | [Empty minima through bound 32](#counted-failure-histories-with-an-empty-minimum), [positive minima through five](#counted-minima-of-four-and-five) at bounds through ten, divisibility filters and explicit replay | Larger minima, wider bounds, element-dependent predicates |
 | Filter and flat map | Divisibility rejection and dependent flag counts | Arbitrary generator callbacks |
 | Floats | [1,000 generated inputs](properties/reports/floats.json), both widths, unbounded, integer, [fractional and subnormal intervals](properties/reports/float-rank.json), raw choices and returned bits | Exclusive endpoints, repeated nested floats, shrinking |
 
@@ -1811,10 +1812,39 @@ The shared sweep for one through three surviving elements also passed
 [older failure corpus](properties/reports/counted-replay-shrunk.json)
 contributes eight more live comparisons at threshold three. Of its
 64 histories, the three at threshold four and two at threshold five
-still have replay coverage only. Larger bounds, other predicates and
+had replay coverage only at this stage. Larger bounds, other predicates and
 other ports remain open. See [commands](properties/README.md#wider-count-bounds)
 and [F124](FINDINGS.md#f124-a-one-step-bound-change-adds-77-callbacks).
 
 The [unmodified Rust and Python comparison](baselines/reports/rust-counted.json)
 now covers 3,890 counted runs, 223,051 callbacks and 2,478 explicit replays
 on draws, verdicts and status.
+
+### Counted minima of four and five
+
+Families 138 and 139 cover fixed and count-dependent bounds through
+ten, with and without divisibility filters. The [pre-fix reductions](properties/reports/counted-long-before.json),
+[varied budgets](properties/reports/counted-long.json) and
+[single-case budgets](properties/reports/counted-long-single.json)
+exercise the following histories on Racket, Julia, Nim and both native
+Python paths. All five matched the Python oracle on libhegel 0.53.8.
+
+| Minimum | Histories including one reduction each | Failures | Started longer | Interrupted calls |
+| --- | ---: | ---: | ---: | ---: |
+| Four | 297 | 188 | 41 | 14,621 |
+| Five | 297 | 169 | 30 | 7,330 |
+
+Each path matched 45,327 callbacks, 357 blob replays and 357
+changed-predicate controls. All 64 [earlier failures](properties/reports/counted-replay-shrunk.json)
+now match in full on these paths, including the five remaining
+four- and five-element histories. Each path also matched 3,311 earlier histories
+(3,296 generated, 10 reduced and five witnesses) and 2,286 independent
+replays across the previous counted campaigns. Reproduce with [these commands](properties/README.md#four-and-five-element-counted-minima).
+See [F125](FINDINGS.md#f125-redistribution-visits-intermediate-counts) for a
+case where the ordering of intermediate attempts matters.
+
+The [unmodified Rust and Python comparison](baselines/reports/rust-counted.json)
+matched 4,484 programs, 268,378 callbacks and 2,835 replays on draws,
+verdicts and status. Positive minima above five, count limits above
+ten for positive minima, other predicate shapes and the remaining
+native ports still need full history comparisons.

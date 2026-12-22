@@ -496,8 +496,14 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
   let empty = verdict(p,%*[0]) == "fail"
   let single = not empty and verdict(p,%*[1,0]) == "fail"
   let pair = not empty and not single and verdict(p,%*[2,0,0]) == "fail"
-  let triple = not (empty or single or pair) and verdict(p,%*[3,0,0,0]) == "fail"
-  if p["lo"].asInt != 0 or (not empty and (hi > 10 or not (single or pair or triple))):
+  proc blank(k: int): seq[int] = @[k] & newSeq[int](k)
+  var m = 0
+  if not (empty or single or pair):
+    for k in 3..min(n,5):
+      if verdict(p,%blank(k)) == "fail":
+        m = k
+        break
+  if p["lo"].asInt != 0 or (not empty and (hi > 10 or not (single or pair or m > 0))):
     raise newException(ValueError, "unsupported counted minimum")
   proc sweep(size: int, prior: HashSet[seq[int]]) =
     let changed = initial[1..size].anyIt(it != 0)
@@ -532,14 +538,14 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
               probe(xs)
         for i in 1..size:
           for v in 1..min(bound(size),5): element(i,v,false)
-  if triple:
+  if m > 0:
     var tapes = toHashSet([initial])
     proc fresh(xs: seq[int], accepted = false) =
       if xs in tapes: return
       tapes.incl(xs)
       probe(xs,accepted)
     probe(@[0])
-    for k in 1..2:
+    for k in 1..<m:
       fresh(@[k] & initial[1..k])
       for _ in 1..3:
         let child = rng.spawn
@@ -547,44 +553,53 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
         for _ in 1..k: xs.add(child.integer(0,bound(k)))
         tapes.incl(xs)
         probe(xs)
-    let current = @[3] & initial[1..3]
+    var current = @[m] & initial[1..m]
     fresh(current,true)
-    for i in 1..3:
+    for i in 1..m:
       var xs = current
       xs[i] = 0
       fresh(xs)
-    # Retry the count group after reducing a duplicate among the elements.
-    var tail = initial[1..3]
+    # Retry the count group when another group changes the suffix.
     while true:
-      if 3 in tail:
-        for k in 1..2:
-          fresh(@[k] & tail[0..<k].mapIt(if it == 3: k else: it))
-      var duplicate = 0
-      for x in tail:
-        if x != 0 and tail.countIt(it == x) > 1: duplicate = x
-      if duplicate == 0: break
-      tail = tail.mapIt(if it == duplicate: 0 else: it)
-      fresh(@[3] & tail,true)
-    if 0 notin tail: fresh(@[3,0,0,tail[^1]],true)
-    fresh(@[3,0,0,0],true)
-    # Completed prefixes predict an overrun during chunk deletion.
-    if not tapes.anyIt(it[0] == 2 and it[1] == 0): fresh(@[2,0])
-    fresh(@[2,0,0])
-    fresh(@[1,0])
-    if bound(3) >= 2: fresh(@[1,2])
-    for i in 1..2:
-      var xs = @[2,0,0]
-      xs[i] = 1
-      fresh(xs)
-    for i in 1..2:
-      for v in [2,4,3,7,8,bound(3)]:
-        if v > bound(3): continue
-        var xs = @[2,0,0]
+      let before = current
+      for x in current.deduplicate:
+        if x == 0: continue
+        let occurrences = current[1..m].countIt(it == x)
+        if x == m and occurrences > 0:
+          for k in [m div 2,m-2,m-1]:
+            fresh(current[0..k].mapIt(if it == m: k else: it))
+        if occurrences >= 2:
+          current = @[m] & current[1..m].mapIt(if it == x: 0 else: it)
+          fresh(current,true)
+      if before == current: break
+    for i in 1..m:
+      current[i] = 0
+      fresh(current,true)
+    # A known prefix predicts the overrun during chunk deletion.
+    for i in 2..m:
+      let prefix = blank(m-1)[0..<i]
+      if not tapes.anyIt(it.len >= i and it[0..<i] == prefix): fresh(prefix)
+    for k in 1..m-2: fresh(blank(k))
+    # Redistribute count units into later elements before relative bumps.
+    for i in 1..<m:
+      var k = m div 2
+      while k < m:
+        if i <= k and m-k <= bound(m):
+          var xs = blank(k)
+          xs[i] = m-k
+          fresh(xs)
+        k = max(k+1,(m+k) div 2)
+    for i in 1..min(3,m-1):
+      for v in [2,4,3,7,8,bound(m)]:
+        if v > bound(m): continue
+        var xs = blank(m-1)
         xs[i] = v
         fresh(xs)
-    sweep(3,tapes)
-    trace.add(initCase(nil,@[%3,%0,%0,%0]).event(p,"final"))
-    return %*{"status":"fail","draws":[3,0,0,0],"blob":blob(@[%3,%0,%0,%0])}
+    sweep(m,tapes)
+    let best = blank(m)
+    let tape = best.mapIt(%it)
+    trace.add(initCase(nil,tape).event(p,"final"))
+    return %*{"status":"fail","draws":best,"blob":blob(tape)}
   if pair:
     let a = initial[1]
     let b = initial[2]

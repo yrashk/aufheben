@@ -1,4 +1,4 @@
-"""Reduction of a counted integer sequence with a minimum count of up to three."""
+"""Reduction of a counted integer sequence with a minimum count of up to five."""
 from .engine import int_node, verdict
 from .wire import blob
 
@@ -8,10 +8,8 @@ def shrink_counted(p, trace, rng):
     initial = trace[-1]["draws"]
     n = initial[0]
     empty = verdict(p, [0]) == "fail"
-    single = not empty and hi <= 10 and verdict(p, [1, 0]) == "fail"
-    pair = not (empty or single) and hi <= 10 and verdict(p, [2, 0, 0]) == "fail"
-    triple = hi <= 10 and not (empty or single or pair) and verdict(p, [3, 0, 0, 0]) == "fail"
-    if p["lo"] != 0 or not (empty or single or pair or triple):
+    size = next((k for k in range(1, min(n, 5)+1) if verdict(p, [k] + [0]*k) == "fail"), None)
+    if p["lo"] != 0 or (not empty and (hi > 10 or size is None)):
         raise ValueError("unsupported counted predicate")
 
     def event(xs, phase, accepted=False):
@@ -41,17 +39,18 @@ def shrink_counted(p, trace, rng):
             event(xs, "shrink", accepted)
             return xs
 
-        if pair or triple:
-            shorter = [probe([1, initial[1]], 0, False)]
-            shorter.extend(probe([1], 16, False) for _ in range(3))
-            if n > 2:
-                shorter.append(probe([2, *initial[1:3]], 0, pair))
-            if triple:
-                three_elements(initial, hi, limit, probe, shorter)
-                best = [3, 0, 0, 0]
-            else:
+        if size >= 2:
+            shorter = []
+            for k in range(1, size):
+                shorter.append(probe([k, *initial[1:k+1]], 0, False))
+                shorter.extend(probe([k], 16, False) for _ in range(3))
+            best = [size] + [0]*size
+            if n > size:
+                shorter.append(probe([size, *initial[1:size+1]], 0, True))
+            if size == 2:
                 two_elements(initial, hi, limit, probe, shorter)
-                best = [2, 0, 0]
+            else:
+                many_elements(initial, size, hi, limit, probe, shorter)
         else:
             for xs, extra, accepted in one_element(initial, hi, lambda k: p.get("sized")):
                 probe(xs, extra, accepted)
@@ -177,56 +176,62 @@ def sweep(initial, size, hi, bound, diverges, known):
             yield from elements(range(1, min(5, bound)+1), 0)
 
 
-def three_elements(initial, hi, limit, probe, shorter):
-    """Counts one and two did not fail. Preserve the first three elements."""
-    seen = {tuple(initial), *map(tuple, shorter)}
-    for _ in range(3):
-        seen.add(tuple(probe([2], 16, False)))
-
+def many_elements(initial, size, hi, limit, probe, prior):
+    """After the coarse pass, shrink equal values, spans and shorter counts."""
+    seen = {tuple(initial), *map(tuple, prior)}
     def attempt(xs, accepted=False):
         key = tuple(xs)
         if key not in seen:
             seen.add(key)
             probe(xs, 0, accepted)
 
-    current = [3, *initial[1:4]]
-    attempt(current, True)
-    for i in range(1, 4):
-        attempt(current[:i] + [0] + current[i+1:])
+    def zeros(n):
+        return [n] + [0]*n
 
-    # Each equal-value group is tried together, including the count.
-    # Revisit the count group after simplifying a different duplicate.
-    best = current
-    for _ in range(2):
-        if 3 in best[1:]:
-            for n in (1, 2):
-                attempt([n if x == 3 else x for x in best[:n+1]])
-        duplicate = next((x for x in best[1:] if x and best[1:].count(x) > 1), None)
-        if duplicate is None:
+    best = [size, *initial[1:size+1]]
+    for i in range(1, size+1):
+        attempt(best[:i] + [0] + best[i+1:])
+
+    # Retry equal-value groups in first-occurrence order after improvements.
+    while True:
+        before = best
+        for x in dict.fromkeys(best):
+            if not x or best.count(x) < 2:
+                continue
+            if x == size:
+                for k in (size//2, size-2, size-1):
+                    attempt([k if v == size else v for v in best[:k+1]])
+            if best[1:].count(x) >= 2:
+                best = [size] + [0 if v == x else v for v in best[1:]]
+                attempt(best, True)
+        if before == best:
             break
-        best = [3] + [0 if x == duplicate else x for x in best[1:]]
+    for i in range(1, size+1):
+        best = best[:i] + [0] + best[i+1:]
         attempt(best, True)
-    if all(best):
-        attempt([3, 0, 0, best[3]], True)
-    attempt([3, 0, 0, 0], True)
 
-    # Chunk deletion can expose an incomplete prefix. Previously completed
-    # prefixes let the shrinker predict that overrun without a callback.
-    if not any(xs[:2] == (2, 0) for xs in seen):
-        attempt([2, 0])
-    attempt([2, 0, 0])
-    attempt([1, 0])
-    if limit(3) >= 2:
-        attempt([1, 2])
-    for i in (1, 2):
-        xs = [2, 0, 0]
-        xs[i] = 1
-        attempt(xs)
-    for i in (1, 2):
-        for x in (2, 4, 3, 7, 8, limit(3)):
-            if x <= limit(3):
-                xs = [2, 0, 0]
+    # A previously completed tape with this prefix predicts an overrun.
+    for i in range(1, size):
+        xs = zeros(size-1)[:i+1]
+        if not any(t[:len(xs)] == tuple(xs) for t in seen):
+            attempt(xs)
+    for k in range(1, size-1):
+        attempt(zeros(k))
+
+    # Redistribute the count into a later choice, then lower and bump.
+    for i in range(1, size):
+        k = size//2
+        while k < size:
+            if i <= k and size-k <= limit(size):
+                xs = zeros(k)
+                xs[i] = size-k
+                attempt(xs)
+            k = max(k+1, (size+k)//2)
+    for i in range(1, min(size, 4)):
+        for x in (2, 4, 3, 7, 8, limit(size)):
+            if x <= limit(size):
+                xs = zeros(size-1)
                 xs[i] = x
                 attempt(xs)
-    for args in sweep(initial, 3, hi, limit(3), lambda k: limit(k) != limit(3), seen):
+    for args in sweep(initial, size, hi, limit(size), lambda k: limit(k) != limit(size), seen):
         probe(*args)

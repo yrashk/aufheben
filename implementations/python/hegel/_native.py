@@ -618,8 +618,8 @@ class Run:
         return best
 
     def try_counted_branch(self, callback, case, original, rng, tape):
-        """Try a minimum with up to three elements. Only the callback can confirm the shape."""
-        from .counted import reductions, neighbors, one_element, two_elements, three_elements
+        """Try a minimum with up to five elements. Only the callback can confirm the shape."""
+        from .counted import reductions, neighbors, one_element, two_elements, many_elements
         from .errors import Flaky
         from .wire import blob
 
@@ -669,20 +669,27 @@ class Run:
             minimum = 2
             shorter = [[1, tape[1]]]
             try:
-                shorter.extend(probe([1], 16, False) for _ in range(3))
-                if tape[0] > 2:
-                    prefix = [2, *tape[1:3]]
+                # Every nonfailing count gets three random continuations.
+                # Stop at the first shorter tape reproducing this origin.
+                while True:
+                    shorter.extend(probe([minimum-1], 16, False) for _ in range(3))
+                    if tape[0] == minimum:
+                        break
+                    prefix = [minimum, *tape[1:minimum+1]]
                     test, _, matched = attempt(prefix, "shrink", accept=True)
                     if node_values(test.nodes) != prefix:
                         return None
                     shorter.append(prefix)
-                    second[2] = test.nodes[1]["constraints"]
-                    if not matched:
-                        minimum = 3
-                if minimum == 3:
-                    three_elements(tape, hi, limit, probe, shorter)
-                else:
+                    second[minimum] = test.nodes[1]["constraints"]
+                    if matched:
+                        break
+                    if minimum == 5:
+                        return None
+                    minimum += 1
+                if minimum == 2:
                     two_elements(tape, hi, limit, probe, shorter)
+                else:
+                    many_elements(tape, minimum, hi, limit, probe, shorter)
             except ShapeChanged:
                 return None
             final, outcome, _ = attempt([minimum] + [0]*minimum, "final")

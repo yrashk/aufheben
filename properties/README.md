@@ -851,7 +851,7 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 137 default families include `clone-streams` and `clone-failures`.
+The 139 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step begins with an operation and
@@ -1213,3 +1213,30 @@ The last command checks all eight threshold-three histories from the
 older positive-threshold corpus, plus replay controls for all 64 runs.
 The [paired boundary cases](reports/counted-bound-shift.json) start
 with identical choices but different constraints. See [F124](../FINDINGS.md#f124-a-one-step-bound-change-adds-77-callbacks).
+
+### Four- and five-element counted minima
+
+The `counted-four` and `counted-five` families draw counts and elements
+as in the wider three-element campaign. Each chooses an upper count
+bound from its minimum through ten. Filtered programs reject counts
+that are not multiples of the minimum. Unfiltered programs start their
+failure window at the minimum. Both vary its upper endpoint. Generation
+may miss the failure.
+
+From `properties/`, use the five-worker array above.
+
+```bash
+python differential.py --family counted-four --family counted-five \
+  --seed 2796175431 --vary-budget --cases 160 --out /tmp/long.json
+python differential.py --family counted-four --family counted-five \
+  --seed 4869381757 --budget 1 --cases 112 --out /tmp/long-single.json \
+  --worker python -S ../implementations/python/frontend_worker.py
+python recheck.py reports/counted-long*.json --replay --check-fixed "${workers[@]}"
+python counted_replay.py reports/counted-replay-shrunk.json --all-histories "${workers[@]}"
+```
+
+The last command checks every saved failure against the live oracle
+and compares its full callback trace with each worker. It also checks
+the edited tapes. To isolate one threshold, replace `--all-histories`
+with `--history-minimum 4` or another saved threshold. Offline mode
+checks replay only. See [F125](../FINDINGS.md#f125-redistribution-visits-intermediate-counts).

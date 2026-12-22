@@ -575,8 +575,17 @@ function shrink_counted!(p,trace,rng)
     empty = verdict(p,[0]) == "fail"
     single = !empty && verdict(p,[1,0]) == "fail"
     pair = !empty && !single && verdict(p,[2,0,0]) == "fail"
-    triple = !(empty || single || pair) && verdict(p,[3,0,0,0]) == "fail"
-    if p["lo"] != 0 || (!empty && (hi > 10 || !(single || pair || triple)))
+    blank(k) = [k; zeros(Int,k)]
+    m = 0
+    if !(empty || single || pair)
+        for k in 3:min(n,5)
+            if verdict(p,blank(k)) == "fail"
+                m = k
+                break
+            end
+        end
+    end
+    if p["lo"] != 0 || (!empty && (hi > 10 || !(single || pair || m > 0)))
         throw(ArgumentError("unsupported counted minimum"))
     end
     function sweep(size,known)
@@ -618,7 +627,7 @@ function shrink_counted!(p,trace,rng)
             end
         end
     end
-    if triple
+    if m > 0
         visited_tapes = Set{Tuple}([Tuple(initial)])
         function fresh(xs,accepted=false)
             Tuple(xs) in visited_tapes && return
@@ -626,7 +635,7 @@ function shrink_counted!(p,trace,rng)
             probe(xs,accepted)
         end
         probe([0])
-        for k in 1:2
+        for k in 1:m-1
             fresh([k;initial[2:k+1]])
             for _ in 1:3
                 child = spawn!(rng)
@@ -635,40 +644,59 @@ function shrink_counted!(p,trace,rng)
                 probe(xs)
             end
         end
-        current = [3;initial[2:4]]
+        current = [m;initial[2:m+1]]
         fresh(current,true)
-        for i in 2:4
+        for i in 2:m+1
             fresh(setindex!(copy(current),0,i))
         end
-        # Try the count group again after reducing an equal pair of elements.
-        tail = initial[2:4]
+        # Equal choices shrink together. Retry the count group when
+        # another group changes the suffix.
         while true
-            if 3 in tail
-                for k in 1:2
-                    fresh([k; [x == 3 ? k : x for x in tail[1:k]]])
+            before = current
+            for x in unique(current)
+                x == 0 && continue
+                occurrences = count(==(x),current[2:end])
+                if x == m && occurrences > 0
+                    for k in (m ÷ 2,m-2,m-1)
+                        fresh(replace(current[1:k+1],m=>k))
+                    end
+                end
+                if occurrences >= 2
+                    current = [m;replace(current[2:end],x=>0)]
+                    fresh(current,true)
                 end
             end
-            duplicate = findfirst(x -> x != 0 && count(==(x),tail) > 1,tail)
-            isnothing(duplicate) && break
-            tail = replace(tail,tail[duplicate]=>0)
-            fresh([3;tail],true)
+            before == current && break
         end
-        all(>(0),tail) && fresh([3,0,0,last(tail)],true)
-        fresh([3,0,0,0],true)
-        # Skip a truncated deletion if a completed tape predicts overrun.
-        any(xs -> xs[1] == 2 && xs[2] == 0,visited_tapes) || fresh([2,0])
-        fresh([2,0,0])
-        fresh([1,0])
-        bound(3) >= 2 && fresh([1,2])
-        for i in 2:3
-            fresh(setindex!([2,0,0],1,i))
+        for i in 2:m+1
+            current = setindex!(copy(current),0,i)
+            fresh(current,true)
         end
-        for i in 2:3, v in (2,4,3,7,8,bound(3))
-            v <= bound(3) && fresh(setindex!([2,0,0],v,i))
+        # A known prefix predicts the overrun during chunk deletion.
+        for i in 2:m
+            prefix = blank(m-1)[1:i]
+            any(xs -> length(xs) >= i && xs[1:i] == Tuple(prefix),visited_tapes) || fresh(prefix)
         end
-        sweep(3,visited_tapes)
-        push!(trace,event!(Case(nothing,Any[3,0,0,0]),p,"final"))
-        return Object("status"=>"fail","draws"=>[3,0,0,0],"blob"=>blob([3,0,0,0]))
+        for k in 1:m-2
+            fresh(blank(k))
+        end
+        # Redistribute count units into later elements before relative bumps.
+        for i in 1:m-1
+            k = m ÷ 2
+            while k < m
+                if i <= k && m-k <= bound(m)
+                    fresh(setindex!(blank(k),m-k,i+1))
+                end
+                k = max(k+1,(m+k) ÷ 2)
+            end
+        end
+        for i in 1:min(3,m-1), v in (2,4,3,7,8,bound(m))
+            v <= bound(m) && fresh(setindex!(blank(m-1),v,i+1))
+        end
+        sweep(m,visited_tapes)
+        best = blank(m)
+        push!(trace,event!(Case(nothing,Any[best...]),p,"final"))
+        return Object("status"=>"fail","draws"=>best,"blob"=>blob(best))
     end
     if pair
         a,b = initial[2:3]

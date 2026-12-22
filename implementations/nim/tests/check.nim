@@ -230,9 +230,15 @@ block countedFilterWindow:
     for e in outp["trace"]:
       if e["verdict"].str == "interrupted" and e["draws"][0].asInt == 4: inc partial
     doAssert partial == fours
-  three["hi"] = %4
-  three["multiple_of"] = %4
+  for (minimum,calls) in [(4,120),(5,127)]:
+    let longCase = %*{"kind":"counted","lo":0,"hi":9,"fail_at":minimum}
+    let run = generate(longCase,seeded(0),32)
+    doAssert run["trace"].len == calls
+    doAssert run["result"]["draws"] == %(@[minimum] & newSeq[int](minimum))
+    doAssert replay(longCase,run["result"]["blob"].str) == run["trace"][^1]
+  three["hi"] = %6
+  three["multiple_of"] = %6
   var unsupported = false
-  try: discard generate(three,seeded(4),1)
+  try: discard generate(three,seeded(16),1)
   except ValueError: unsupported = true
   doAssert unsupported

@@ -2556,7 +2556,7 @@ so a successful replay alone cannot detect this error. The
 choices. The subsequent three-element reducer also matched all 31
 callbacks for F121. The public frontend also matches the 42 calls at bound four with
 the same divisor. The [fallback test](implementations/python/test_frontend.py)
-now uses a divisor of four to keep exercising larger minima.
+now uses a divisor of six to keep exercising larger minima.
 
 ## F123 A generation prefix does not suppress a shrink probe
 
@@ -2612,6 +2612,31 @@ At hi=9 that probe moves to nine and the count-eight mutation makes
 two extra completed probes at count two and three at count three.
 Together these explain all 77 calls. The [regression](properties/test_counted_replay.py)
 checks the count-four constraints and final minimum separately.
+
+## F125 Redistribution visits intermediate counts
+
+Draw n in 0..5 and then n elements in 0..5. Fail at five. With seed
+9680084366991532033 and budget 8, the first failure is
+`[5,5,2,5,3,5]`. Python 0.6.1 and Rust 0.54.8 on libhegel 0.53.8
+make 91 calls and finish at `[5,0,0,0,0,0]`. The
+[initial Racket campaign](properties/reports/counted-long-before.json)
+reduced 14 unsupported five-element histories to this example. It also
+found 16 unsupported four-element histories. The earlier native reducers
+only handled minima through three.
+
+During [integer redistribution](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs),
+zero-based calls 45 through 47 try `[2,3,0]`, `[3,2,0,0]` and
+`[4,1,0,0,0]`. Each preserves the sum of choices at five. All
+three pass because the predicate depends on the count alone.
+Rounding the next midpoint up after two skips three. The same search
+repeats for later element positions, where only counts large enough
+to reach that position can expose the transferred value.
+
+The [oracle regression](properties/test_counted_replay.py) checks all
+nine calls in order, including the position receiving the difference.
+The [original binding comparison](baselines/reports/rust-counted.json)
+covers draws, verdicts and status. The five native paths additionally
+compare choice nodes, acceptance flags and replay tapes against Python.
 
 ## Maintaining this file
 

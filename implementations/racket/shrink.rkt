@@ -190,7 +190,7 @@
   (counted-sweep 2 hi initial limit seen rng probe))
 
 ;; Keep complete tapes in the cache, including random continuations.
-(define (shrink-three p rng initial probe)
+(define (shrink-many p rng initial probe size)
   (define hi (hash-ref p 'hi))
   (define (limit k) (if (hash-ref p 'sized #f) (quotient hi k) hi))
   (define seen (make-hash (list (cons initial #t))))
@@ -199,7 +199,7 @@
       (hash-set! seen xs #t)
       (probe xs accepted?)))
   (probe '(0))
-  (for ([k '(1 2)])
+  (for ([k (in-range 1 size)])
     (fresh (cons k (take (cdr initial) k)))
     (for ([_ 3])
       (define child (spawn rng))
@@ -207,32 +207,43 @@
       (define xs (cons k (for/list ([_ k]) (integer-draw child params 0 (limit k)))))
       (hash-set! seen xs #t)
       (probe xs)))
-  (define current (cons 3 (take (cdr initial) 3)))
+  (define current (cons size (take (cdr initial) size)))
+  (define (zeros k) (cons k (make-list k 0)))
   (fresh current #t)
-  (for ([i '(1 2 3)]) (fresh (list-set current i 0)))
-  ;; A group containing the count must be tried as a shorter sequence.
-  ;; Revisit it after shrinking equal elements separately.
-  (let duplicates ([tail (cdr current)])
-    (when (member 3 tail)
-      (for ([n '(1 2)])
-        (fresh (cons n (for/list ([x (take tail n)]) (if (= x 3) n x))))))
-    (define dup (check-duplicates (filter positive? tail)))
-    (cond [dup
-           (define next (for/list ([x tail]) (if (= x dup) 0 x)))
-           (fresh (cons 3 next) #t)
-           (duplicates next)]
-          [(andmap positive? tail) (fresh (list 3 0 0 (last tail)) #t)]))
-  (fresh '(3 0 0 0) #t)
+  (for ([i (in-range 1 (add1 size))]) (fresh (list-set current i 0)))
+  ;; Repeat equal-value groups in first-occurrence order. A group that
+  ;; includes the count can also shrink separately from the count.
+  (let duplicates ()
+    (define before current)
+    (for ([x (remove-duplicates current)] #:when (positive? x))
+      (define occurrences (count (lambda (v) (= v x)) (cdr current)))
+      (when (and (= x size) (positive? occurrences))
+        (for ([k (list (quotient size 2) (- size 2) (sub1 size))])
+          (fresh (for/list ([v (take current (add1 k))]) (if (= v size) k v)))))
+      (when (> occurrences 1)
+        (set! current (cons size (for/list ([v (cdr current)]) (if (= v x) 0 v))))
+        (fresh current #t)))
+    (unless (equal? before current) (duplicates)))
+  (for ([i (in-range 1 (add1 size))])
+    (set! current (list-set current i 0))
+    (fresh current #t))
   ;; A completed prefix predicts the overrun during chunk deletion.
-  (unless (for/or ([xs (in-hash-keys seen)]) (and (= (car xs) 2) (zero? (cadr xs))))
-    (fresh '(2 0)))
-  (fresh '(2 0 0))
-  (fresh '(1 0))
-  (when (>= (limit 3) 2) (fresh '(1 2)))
-  (for ([i '(1 2)]) (fresh (list-set '(2 0 0) i 1)))
-  (for* ([i '(1 2)] [x (list 2 4 3 7 8 (limit 3))] #:when (<= x (limit 3)))
-    (fresh (list-set '(2 0 0) i x)))
-  (counted-sweep 3 hi initial limit seen rng probe))
+  (for ([i (in-range 2 (add1 size))])
+    (define prefix (take (zeros (sub1 size)) i))
+    (unless (for/or ([xs (in-hash-keys seen)]) (list-prefix? prefix xs))
+      (fresh prefix)))
+  (for ([k (in-range 1 (sub1 size))]) (fresh (zeros k)))
+  ;; Transfer count units to a later element, then try relative bumps.
+  (for ([i (in-range 1 size)])
+    (let redistribute ([k (quotient size 2)])
+      (when (< k size)
+        (when (and (<= i k) (<= (- size k) (limit size)))
+          (fresh (list-set (zeros k) i (- size k))))
+        (redistribute (max (add1 k) (quotient (+ size k) 2))))))
+  (for* ([i (in-range 1 (min 4 size))]
+         [x (list 2 4 3 7 8 (limit size))] #:when (<= x (limit size)))
+    (fresh (list-set (zeros (sub1 size)) i x)))
+  (counted-sweep size hi initial limit seen rng probe))
 
 (define (shrink-counted p rng generated initial)
   (define log (make-list 5 (evaluate p initial "unreported")))
@@ -244,8 +255,12 @@
     (cond [(equal? (verdict p '(0)) "fail") (shrink-zero p rng initial probe) '(0)]
           [(equal? (verdict p '(1 0)) "fail") (shrink-one p rng initial probe) '(1 0)]
           [(equal? (verdict p '(2 0 0)) "fail") (shrink-two p rng initial probe) '(2 0 0)]
-          [(equal? (verdict p '(3 0 0 0)) "fail") (shrink-three p rng initial probe) '(3 0 0 0)]
-          [else (error 'shrink-counted "unsupported counted minimum")]))
+          [else
+           (define size (for/first ([k (in-range 3 (add1 (min 5 (car initial))))]
+                                    #:when (equal? (verdict p (cons k (make-list k 0))) "fail")) k))
+           (unless size (error 'shrink-counted "unsupported counted minimum"))
+           (shrink-many p rng initial probe size)
+           (cons size (make-list size 0))]))
   (values (append generated (reverse log) (list (evaluate p minimum "final")))
           (hash 'status "fail" 'draws minimum 'blob (failure-blob minimum))))
 

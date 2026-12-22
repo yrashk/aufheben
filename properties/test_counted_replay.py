@@ -6,6 +6,20 @@ from counted_replay import check, expected, oracle_check, raw, validate_history,
 
 
 class CountedReplay(unittest.TestCase):
+    def test_five_element_redistribution(self):
+        import reference as ref
+        p = dict(kind="counted", lo=0, hi=5, fail_at=5, fail_through=5)
+        run = ref.record(p, 9680084366991532033, budget=8)
+        validate_history(p, run)
+        self.assertEqual(len(run["trace"]), 91)
+        probes = run["trace"][45:54]
+        self.assertEqual([e["draws"][0] for e in probes], [2, 3, 4, 2, 3, 4, 3, 4, 4])
+        for event, position in zip(probes, (1, 1, 1, 2, 2, 2, 3, 3, 4)):
+            xs = event["draws"]
+            self.assertEqual(xs[position], 5 - xs[0])
+            self.assertEqual(sum(xs), 5)
+            self.assertEqual(event["verdict"], "pass")
+
     def test_count_change_with_and_without_a_bound_change(self):
         import reference as ref
         for hi, calls, partial, eights, completed in ((8, 309, 0, 60, 15), (9, 386, 60, 72, 20)):
