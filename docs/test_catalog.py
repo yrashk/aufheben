@@ -60,6 +60,8 @@ class CatalogTest(unittest.TestCase):
         inputs, workers = supplemental_data(report, directory)
         self.assertEqual(len(inputs), 75)
         self.assertEqual(inputs[26]['seed'], 1451880)
+        with self.assertRaisesRegex(ValueError, 'Oracle version mismatch'):
+            supplemental_data(dict(report, libhegel='other'), directory)
         self.assertEqual(workers['ruby']['matched'], 75)
         for field, value in [('sha256', 'stale'), ('count', 27), ('start', 1)]:
             bad = deepcopy(report)

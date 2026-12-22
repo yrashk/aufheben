@@ -641,6 +641,8 @@ def supplemental_data(report, directory):
         require(hashlib.sha256(raw).hexdigest() == source['sha256'], f'Stale campaign {name}')
         start = len(inputs)
         campaign = json.loads(raw)
+        require(all(campaign.get(k) == report[k] for k in ('hegeltest', 'libhegel')),
+                f'Oracle version mismatch for {name}')
         if 'examples' in campaign:
             inputs.extend(item['case'] for item in campaign['examples'])
         else:

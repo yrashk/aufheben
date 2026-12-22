@@ -19,6 +19,8 @@ def prepare(paths):
             raise ValueError(f"Duplicate report name {key}")
         data = path.read_bytes()
         report = json.loads(data)
+        if (report.get('hegeltest'), report.get('libhegel')) != (h.__version__, h._native.version()):
+            raise ValueError(f"{path} uses a different oracle")
         start = len(examples)
         for _, case in cases(report, None):
             case = dict(case, budget=case.get('budget', ref.OPTIONS['test_cases']))
