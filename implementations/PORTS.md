@@ -19,6 +19,7 @@ and [engine notice](racket/LICENSE.hegel) for adapted code.
 | [Python][python] | `@hegel.test`, run, tc.draw, observe, stateful | PyO3 hegel._native | Python, pytest tests/, maturin for upstream |
 | [Go][go] | hegel.Test, Draw, Lists, stateful | internal/libhegel, purego and cgo | [Native subset](go/README.md), Go 1.26.12, go test ./... |
 | [C++][cpp] | HEGEL_TEST, tc.draw, gs::vectors | linked C ABI | [Native subset](cpp/README.md), CMake, tests/ |
+| [C++ adapted](cpp/adapted/README.md) | upstream Generator, compose and filter | linked C ABI | [Native adaptation](cpp/NATIVE.md#cpp-adapted) |
 | [TypeScript][typescript] | hegel.test, tc.draw | native library or Wasm | [Native subset](typescript/README.md), npm, TypeScript, Vitest tests/ |
 | [Java][java] | @HegelTest, dev.hegel.lowlevel.Libhegel | native backend providers including JNA | [Native subset](java/README.md), Java 21, Maven, JUnit, hegel/src/test/ and shared/ |
 | [OCaml][ocaml] | draw, integers, PPX | libhegel shared library | [Native scalar and bounded-list subset](ocaml/README.md), OCaml 5.3.0, dune runtest. Upstream test/ and ppx/ |

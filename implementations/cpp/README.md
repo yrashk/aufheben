@@ -1,6 +1,7 @@
 # Native C++20 subset
 
 [Origin and native implementation](NATIVE.md)
+See also the [adapted upstream C++ frontend](adapted/README.md) sharing this engine.
 
 
 Include hegel/hegel.h from include/ and compile with C++20 and

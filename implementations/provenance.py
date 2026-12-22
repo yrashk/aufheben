@@ -38,8 +38,13 @@ def paths(name, local):
 
 
 def sources(name, cache, offline):
-    pin = PIN if name == 'python' else PINS[name]
-    repo, digest = ARCHIVES[pin]
+    if name == 'cpp-adapted':
+        pin = 'd3a78cb7d2339888c7e6e9fd1d6ce68dbf784ccf'
+        repo = 'hegeldev/hegel'
+        digest = '6916c62b16ff2085c6a9e78031bd186490415bedc543c4443e9b7f0e35842954'
+    else:
+        pin = PIN if name == 'python' else PINS[name]
+        repo, digest = ARCHIVES[pin]
     archive = cache / (('pinned' if pin == PIN else name) + '.tar.gz')
     if offline:
         verify(archive, digest)
@@ -47,6 +52,8 @@ def sources(name, cache, offline):
         cache.mkdir(parents=True, exist_ok=True)
         fetch(archive, f'https://codeload.github.com/{repo}/tar.gz/{pin}', digest)
     prefix = 'frontends/' + ('csharp' if name == 'fsharp' else name) + '/' if pin == PIN else ''
+    if name == 'cpp-adapted':
+        prefix = 'frontends/cpp/'
     result = {}
     with tarfile.open(archive) as tar:
         for member in tar:
@@ -72,9 +79,11 @@ def compare(root, name, files, originals):
 
 
 def audit(language, cache, offline, diff):
-    directory = HERE / language
+    directory = HERE / ('cpp/adapted' if language == 'cpp-adapted' else language)
     tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=directory)
     files = [directory / f.decode() for f in tracked.split(b'\0') if f]
+    if language == 'cpp':
+        files = [f for f in files if not f.is_relative_to(directory / 'adapted')]
     for name in SHARED.get(language, (language,)):
         root = directory / name if language in SHARED else directory
         originals = sources(name, cache, offline)
@@ -91,7 +100,7 @@ def audit(language, cache, offline, diff):
                 sys.stdout.writelines(difflib.unified_diff(old, new, name+'/'+source, str(local)))
 
 
-LANGUAGES = sorted(p.name for p in HERE.iterdir() if (p/"README.md").is_file() and p.name not in NEW)
+LANGUAGES = sorted(p.name for p in HERE.iterdir() if (p/"README.md").is_file() and p.name not in NEW) + ['cpp-adapted']
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)

@@ -557,9 +557,14 @@ public:
         if (tape && (!source || nodes.size() < tape->size())) {
             check_remaining();
             auto x = std::get_if<detail::FloatBits>(&(*tape)[nodes.size()]);
-            if (!x || !spec.valid(std::bit_cast<double>(x->bits)))
+            if (x && spec.valid(std::bit_cast<double>(x->bits))) {
+                spec.value = std::bit_cast<double>(x->bits);
+            } else if (source) {
+                // A filter retry can shift a proposed prefix across types.
+                spec.value = detail::simple_float(spec);
+            } else {
                 throw std::invalid_argument("incompatible float choice");
-            spec.value = std::bit_cast<double>(x->bits);
+            }
         } else if (stream) {
             spec.value = detail::FloatSampler<T>{*stream,spec}.sample();
         } else spec.value = detail::simple_float(spec);

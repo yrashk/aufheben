@@ -20,3 +20,23 @@ From the repository root, compare tracked source files to the pinned
 archive with `python3 implementations/provenance.py cpp --diff`.
 The [comparison guide](PORTS.md#comparing-source-files) explains which
 paths are mapped and how to interpret the output.
+
+<a id="cpp-adapted"></a>
+## C++ adapted
+
+**Native adaptation.** [Upstream frontend at d3a78cb7](https://github.com/hegeldev/hegel/tree/d3a78cb7d2339888c7e6e9fd1d6ce68dbf784ccf/frontends/cpp)
+· [native header](adapted/include/hegel/hegel.h) · [build and tests](adapted/README.md)
+· [MIT license](LICENSE.hegel). The original binding report above uses an older pin.
+
+Five headers are verbatim (config, repr, primitives, numeric and temporal types).
+The generator part of core.h retains upstream type erasure and uses scoped
+native spans for retries. Combinators stop after deferred. The boolean
+implementation moves from src/generators.cpp into the umbrella header.
+Local TestCase, printing and internal draw functions replace the C ABI.
+Both frontends share the native C++ engine and trace codec, so agreement
+between them provides no independent check of the engine.
+
+Run `python -S implementations/provenance.py cpp-adapted --diff` from the
+repository root to compare each retained header to the pinned archive.
+The standalone tests adapt bodies from upstream tests/test_generators_numeric.cpp
+and tests/test_generators_combinators.cpp.
