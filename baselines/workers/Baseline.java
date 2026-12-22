@@ -75,6 +75,7 @@ public final class Baseline {
             .max(p.get("hi").getAsBigInteger()) : null;
         return switch (kind) {
             case "retry-probe" -> retryProbe(p.get("extra").getAsBoolean());
+            case "binary" -> binary().minSize(min).maxSize(max);
             case "ipv4" -> Generators.ipAddresses().v4();
             case "ipv6" -> p.get("mixed").getAsBoolean() ? Generators.ipAddresses() : Generators.ipAddresses().v6();
             case "uuid" -> p.get("version").getAsInt()==0 ? Generators.uuids() :
@@ -132,6 +133,7 @@ public final class Baseline {
                 if (!List.of("list","dependent","integer","affine").contains(kind)) {
                     Object value = tc.draw(generator(p));
                     if (kind.equals("uuid") || kind.equals("ipv6")) value = specialValue(value);
+                    if (value instanceof byte[] bytes) value = List.of("bytes", Base64.getEncoder().encodeToString(bytes));
                     if (value instanceof Set<?> xs)
                         value = List.of("set",xs.stream().map(BigInteger.class::cast).sorted().toList());
                     event.put("draws",List.of(value));

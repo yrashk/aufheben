@@ -785,6 +785,22 @@ class OracleProperties(unittest.TestCase):
             self.assertEqual(base64.b64decode(encoded, validate=True), data)
         self.check(prop)
 
+    def test_byte_plateau_trace(self):
+        def prop(tc):
+            p = program(tc, "byte-plateau")
+            seed = tc.draw(g.integers(0, 2**64-1))
+            lo, hi = p["minimum"], p["maximum"]
+            for event in oracle.record(p, seed, 12)["trace"]:
+                value, = event["draws"]
+                node, = event["choice_nodes"]
+                self.assertEqual(node, dict(type="bytes", value=value, was_forced=False,
+                                            constraints=dict(min_size=lo, max_size=hi)))
+                self.assertEqual(value[0], "bytes")
+                raw = base64.b64decode(value[1], validate=True)
+                self.assertTrue(lo <= len(raw) <= hi)
+                self.assertEqual(oracle.portable(raw), value)
+        self.check(prop)
+
     def test_byte_failure_replay(self):
         for n, blob in [(1, "AAEAAAADAQAAAAA="), (40, "AXicjcABDQAACAKwO8vQPyEV+OFjVwfJAC0=")]:
             seen = []

@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -133,6 +133,11 @@ def program(tc, family):
             exclude = ""
         return dict(kind="characters", codec=codec, min_codepoint=lo, max_codepoint=hi,
                     include_characters=include, exclude_characters=exclude)
+    if family == "byte-plateau":
+        # Width/2 stops affecting the length distribution at max(minimum, 5).
+        a = tc.draw(g.sampled_from([0, 1, 4, 5, 6, 15, 31, 63, 127, 255, 341]))
+        width = 2 * max(a, 5) + num(-1, 1)
+        return dict(kind="binary", minimum=a, maximum=a+width)
     if family == "byte-lengths":
         # Cover size limits around the one-byte boundary, base64 padding,
         # and pool entries restricted to sizes zero and one.

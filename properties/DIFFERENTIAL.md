@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 87 families. Sparse and exhausted use a
+The default campaign covers 88 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -999,4 +999,21 @@ Hegel-generated seeds without consulting a port's network tables.
 ```sh
 python -m unittest test_oracle.OracleProperties.test_mixed_ip_choice_structure
 python differential.py --family ipv4 --family ipv6 --family uuid --family ipv4-boundaries --cases 64 --vary-budget --seed 6697632519450442141 --out /tmp/java-addresses.json --worker ../implementations/java/worker.sh
+```
+
+### Binary length distribution
+
+The `byte-plateau` family places the difference between maximum and
+minimum length one below, at or one above twice the larger of five and
+the minimum. Beyond that point the length probability stays constant.
+The semantic check verifies one unforced byte choice, exact bounds,
+payload equality with the callback and canonical base64 round trips.
+
+[The campaign](reports/java-binary.json) matched all 192 programs on
+Racket, both Python workers, Ruby, Nim, Go, Julia, TypeScript, C#, F#,
+C++ and Java. Reproduce from this directory with
+
+```sh
+python -m unittest test_oracle.OracleProperties.test_byte_plateau_trace
+python differential.py --family binary --family byte-lengths --family byte-plateau --cases 64 --vary-budget --seed 10229494520406760855 --out /tmp/java-binary.json --worker ../implementations/java/worker.sh
 ```

@@ -7,6 +7,7 @@ import java.util.function.Function;
 
 public final class Generators {
     private Generators() {}
+    public static BinaryGenerator binary() { return new BinaryGenerator(0,-1); }
     public static UuidGenerator uuids() { return new UuidGenerator(); }
     public static IpAddressGenerator ipAddresses() { return new IpAddressGenerator(null); }
     public static <T> ListGenerator<T> lists(Generator<T> element) { return new ListGenerator<>(element,0,-1); }

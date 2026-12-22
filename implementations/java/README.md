@@ -3,7 +3,7 @@
 The engine runs on Java 21 using the JDK alone. It implements Boolean
 and weighted Boolean draws, `integers()`, `longs()`, `bigIntegers()`,
 `lists()`, `oneOf()`, `sampledFrom()`, typed and variadic tuples, deterministic case streams, span mutation, filters, mapping,
-basic settings, rejection, integer and list shrinking, first-failure reports and mixed integer/Boolean tape replay.
+basic settings, rejection, integer and list shrinking, first-failure reports and mixed integer, Boolean and byte tape replay.
 The [original Java baseline](../../baselines/reports/java.json) runs in
 a separate process with the original Rust-backed JNA binding.
 
@@ -40,9 +40,9 @@ python recheck.py reports/java-lists.json reports/java-list-precision.json --wor
 python recheck.py reports/java-integers*.json reports/java-bigint.json --worker ../implementations/java/worker.sh
 ```
 
-OpenJDK 21.0.13 passed 679 frozen runs and 23,402 callbacks. The verifier
-explicitly skips 60 inputs outside the current subset. Four original
-label tests, four adapted recursion tests, twelve adapted UUID cases and 23 native tests passed. The native suite generates
+OpenJDK 21.0.13 passed 688 frozen runs and 23,690 callbacks. The verifier
+explicitly skips 51 inputs outside the current subset. Four original
+label tests, four adapted recursion tests, twelve adapted UUID cases, one adapted binary test and 28 native tests passed. The native suite generates
 probability pairs with Java itself, replays two Rust Boolean failures,
 tests invalid probabilities, conflicting forced values, malformed and
 non-reproducing tapes, and checks the rejection health check.
@@ -145,3 +145,16 @@ Run from `properties/` after building Java
 ```sh
 python recheck.py reports/java-addresses.json --worker ../implementations/java/worker.sh
 ```
+
+## Binary arrays
+
+`binary().minSize(a).maxSize(b)` draws an inclusive-length `byte[]`.
+A single byte choice stores the original contents independently of the
+mutable array. The tape codec reads and writes length-prefixed byte
+payloads. Tests replay both raw and compressed Rust failures and reject
+truncated, negative and incompatible lengths. The generator and the
+arbitrary-size test derive from the MIT Java frontend's `BinaryGenerator`
+and `GenerationQualityTest`. Byte-specific shrinking remains open.
+
+From `properties/` run
+`python recheck.py reports/java-binary.json --worker ../implementations/java/worker.sh`.

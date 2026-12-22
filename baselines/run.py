@@ -137,7 +137,7 @@ def unsupported(name, p):
         return None
     if name == "java" and kind in {
         "filter", "flatmap", "permutation", "subsequence", "dict", "set", "unique",
-        "sequence", "tuple", "branch", "sample", "constant", "tree",
+        "sequence", "tuple", "branch", "sample", "constant", "tree", "binary",
     }:
         return None
     if name == "rust" and kind == "tree":

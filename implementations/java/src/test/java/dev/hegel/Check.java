@@ -45,6 +45,7 @@ public final class Check {
 
     private static boolean supported(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
+            case "binary" -> p.size()==3 && p.has("minimum") && p.has("maximum");
             case "ipv4" -> p.size()==1 || (p.size()==3 && p.has("base") && p.has("prefix"));
             case "ipv6" -> p.size()==2 && p.has("mixed");
             case "uuid" -> p.size()==3 && p.has("allow_nil") && p.has("version");
@@ -75,6 +76,7 @@ public final class Check {
     }
 
     private static Object encoded(Object draw) {
+        if (draw instanceof byte[] bytes) return List.of("bytes",Base64.getEncoder().encodeToString(bytes));
         if (draw instanceof BigInteger x) return wire(x);
         if (draw instanceof Set<?> xs)
             return List.of("set",xs.stream().map(BigInteger.class::cast).sorted().map(Check::wire).toList());
@@ -154,6 +156,8 @@ public final class Check {
             case "boolean" -> Generators.booleans();
             case "weighted" -> Generators.weightedBooleans(p.get("p").getAsDouble());
             case "list" -> list(p);
+            case "binary" -> Generators.binary().minSize(p.get("minimum").getAsInt())
+                .maxSize(p.get("maximum").getAsInt());
             case "ipv4" -> {
                 if (!p.has("base")) yield Generators.ipAddresses().v4();
                 long base = p.get("base").getAsLong();
@@ -229,6 +233,9 @@ public final class Check {
             var nodes = new JsonArray();
             for (var node : tc.choices) {
                 switch (node) {
+                    case TestCase.ByteChoice n -> nodes.add(JSON.toJsonTree(Map.of(
+                        "type", "bytes", "constraints", Map.of("min_size",n.min(),"max_size",n.max()),
+                        "value", encoded(n.value()), "was_forced", false)));
                     case TestCase.Choice n -> nodes.add(JSON.toJsonTree(Map.of(
                         "type", "boolean", "constraints", Map.of("p", n.p()),
                         "value", n.value(), "was_forced", n.forced())));

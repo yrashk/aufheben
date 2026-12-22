@@ -49,6 +49,17 @@ final class Tape {
         }
     }
 
+    byte[] bytes(int min, int max) {
+        if (count-- <= 0 || data.remaining()<5 || data.get()!=3)
+            throw new DidNotReproduceException("Expected bytes");
+        int n = data.getInt();
+        if (n<min || n>max || n>data.remaining())
+            throw new DidNotReproduceException("Invalid byte length");
+        byte[] result = new byte[n];
+        data.get(result);
+        return result;
+    }
+
     boolean next(double p) {
         if (count-- <= 0 || data.remaining() < 2 || data.get() != 1)
             throw new DidNotReproduceException("Expected Boolean");
@@ -85,6 +96,12 @@ final class Tape {
         writeInt(out,choices.size());
         for (var node : choices) {
             switch (node) {
+                case TestCase.ByteChoice c -> {
+                    out.write(3);
+                    byte[] bytes = c.value();
+                    writeInt(out,bytes.length);
+                    out.writeBytes(bytes);
+                }
                 case TestCase.Choice c -> {
                     out.write(1);
                     out.write(c.value() ? 1 : 0);

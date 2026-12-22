@@ -1,12 +1,23 @@
 package dev.hegel;
 
 import java.util.*;
+import java.nio.ByteBuffer;
 import java.math.BigInteger;
 import java.util.function.Supplier;
 
 public final class TestCase {
     sealed interface Node {}
     record IntegerChoice(BigInteger lo, BigInteger hi, BigInteger value) implements Node {}
+    record ByteChoice(int min, int max, ByteBuffer data) implements Node {
+        ByteChoice(int min, int max, byte[] bytes) {
+            this(min,max,ByteBuffer.wrap(bytes.clone()).asReadOnlyBuffer());
+        }
+        byte[] value() {
+            byte[] copy = new byte[data.remaining()];
+            data.duplicate().get(copy);
+            return copy;
+        }
+    }
     record Choice(double p, boolean value, boolean forced) implements Node {}
     record Span(long label, int start, int end, boolean discarded) {}
     private final Stream rng;
@@ -70,6 +81,47 @@ public final class TestCase {
         if (span) spans.add(new Span(INT_SLOT, choices.size(), choices.size()+1, false));
         choices.add(new IntegerChoice(min,max,x));
         return x;
+    }
+
+    public byte[] generateBytes(long minimum, long maximum) {
+        if (maximum==-1) maximum = minimum<=100 ? 100 : Math.addExact(minimum,100);
+        if (minimum<0 || maximum<minimum || maximum>Integer.MAX_VALUE)
+            throw new IllegalArgumentException("Invalid byte length");
+        int min = (int)minimum, max = (int)maximum;
+        byte[] bytes;
+        Object proposal = proposed();
+        if (proposal instanceof ByteBuffer b && b.remaining()>=min && b.remaining()<=max) {
+            bytes = new byte[b.remaining()];
+            b.duplicate().get(bytes);
+        } else if (proposal!=null || (rng==null && tape==null)) bytes = new byte[min];
+        else if (tape!=null) bytes = tape.bytes(min,max);
+        else bytes = sampleBytes(min,max);
+        choices.add(new ByteChoice(min,max,bytes));
+        return bytes;
+    }
+
+    private byte[] sampleBytes(int min, int max) {
+        // Special values are the shortest zero string, a single zero if
+        // distinct and permitted, and a single 0xff if permitted.
+        int pool = min>1 || max==0 ? 1 : min==1 ? 2 : 3;
+        if (rng.unit()<.01*pool) {
+            int i = rng.index(pool);
+            if (i==0) return new byte[min];
+            return new byte[]{i==pool-1 ? (byte)0xff : 0};
+        }
+        int size = min;
+        if (min<max) {
+            double u = rng.unit();
+            double p = continuation(min,max);
+            size += (int)Math.min(max-min,Math.log(u)/Math.log(p));
+        }
+        byte[] bytes = new byte[size];
+        for (int i=0; i<size; i++) bytes[i] = (byte)(rng.word()>>>32);
+        return bytes;
+    }
+
+    private static double continuation(long min, long max) {
+        return 1 - 1/(2 + Math.min(Math.max(min,5),(max-min)/2.0));
     }
 
     private static final BigInteger U64 = BigInteger.ONE.shiftLeft(64).subtract(BigInteger.ONE);
@@ -231,7 +283,7 @@ public final class TestCase {
         CollectionState(long min, long max) {
             this.min = min;
             this.max = max;
-            probability = 1 - 1/(2 + Math.min(Math.max(min,5),(max-min)/2.0));
+            probability = continuation(min,max);
         }
     }
 

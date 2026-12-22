@@ -856,3 +856,14 @@ Tests also replay IPv4 and IPv6 endpoint failures through the public API.
 The [original Java binding](baselines/reports/java.json) matched all 27
 applicable new runs. It lacks selectors for nil UUIDs and IPv4 networks.
 Those nine portable programs are checked separately in native Java.
+
+### Java binary arrays
+
+Java matched 688 of 739 frozen runs (23,690 callbacks), all 198 stored
+failure replays and 49 JUnit cases. The 51 remaining skips cover text
+and floating point. Byte generation matched 1,081 prior inputs from
+20 reports and [192 fresh programs](properties/DIFFERENTIAL.md#binary-length-distribution).
+Two additional Rust failures exercise raw and compressed byte replay.
+Byte minimization remains unverified. The [original Java binding](baselines/reports/java.json)
+matched all nine binary runs and retains the six earlier differences
+on map sampling and recursive retries.
