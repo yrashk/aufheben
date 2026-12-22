@@ -916,5 +916,11 @@
     "group": "Cloned streams",
     "description": "Draw from a parent between two sibling clones, then revisit both siblings and a grandchild. Check callback order against the nested replay tape, including empty clones, Boolean choices and distinct positive and negative bounds.",
     "reviewed": "a1e92881d90248649c0c8aaa6bcec1b0a4d157dfea65fc89a151440e58248526"
+  },
+  {
+    "id": "clone-offset-window",
+    "group": "Cloned streams",
+    "description": "Shrink a single integer inside one to three cloned streams. Place the failure window just beyond a power of two and mirror it across zero. Compare interrupted branch deletions, accepted moves and the full nested replay blob, including offsets above 2⁵¹¹.",
+    "reviewed": "7b4aa0bb7232f79951f2e198bc7da8013d225bea6e4c60768d2f61192ae534fc"
   }
 ]

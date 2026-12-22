@@ -42,7 +42,13 @@ module Portable
     case p[:kind]
     when "boolean", "weighted" then booleans(p: p.fetch(:p,0.5))
     when "streams"
-      raise NotImplementedError, "unsupported clone shrink" if p[:shrink]
+      if p[:shrink]
+        prefix = p[:steps][0...-1]
+        chain = prefix.each_with_index.all? { |step, i| step == ["clone", i] }
+        unless chain && !prefix.empty? && p[:steps].last.take(2) == ["int", prefix.size]
+          raise NotImplementedError, "unsupported clone shrink"
+        end
+      end
       nil
     when "counted"
       raise NotImplementedError, "unsupported counted reduction" if p[:fail_at] || p[:multiple_of]
@@ -112,7 +118,7 @@ module Portable
     gen = compile(p)
     trace = []
     engine = Hegel::Engine.new(seed: replay ? 0 : request[:seed], test_cases: request.fetch(:budget,32),
-                               suppress: p[:suppress_filter], observer: trace.method(:<<)) do |tc|
+                               suppress: p[:suppress_filter], shrink_branches: p[:shrink], observer: trace.method(:<<)) do |tc|
       x = case p[:kind]
           when "streams"
             streams = [tc]

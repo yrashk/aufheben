@@ -10,12 +10,13 @@ module Hegel
     Outcome = Data.define(:tc, :verdict, :error)
     attr_reader :final, :blob
 
-    def initialize(seed:, test_cases:, suppress: false, observer: nil, &property)
+    def initialize(seed:, test_cases:, suppress: false, shrink_branches: false, observer: nil, &property)
       raise ArgumentError, "property required" unless property
       unless test_cases.is_a?(Integer) && test_cases.between?(1, Stream::MASK)
         raise ArgumentError, "expected a positive test_cases budget"
       end
       @rng = Stream.seeded(seed || Random.new_seed & Stream::MASK)
+      @shrink_branches = shrink_branches
       @budget, @suppress, @observer, @property = test_cases, suppress, observer, property
     end
 
@@ -40,7 +41,7 @@ module Hegel
         tc.close
       end
       expected = phase == "final" && tape ? tape.first(tc.values.size) : tape
-      if !stream && tape && Blob.encode(tc.values) != Blob.encode(expected)
+      if !stream && tape && Blob.encode(tc.values, compress: false) != Blob.encode(expected, compress: false)
         raise ReproductionMismatch, "unused or invalid replay choices"
       end
       if @observer
@@ -64,7 +65,17 @@ module Hegel
 
     def reduce(tc)
       tape = tc.values
-      if tape.any? { |v| v.is_a?(Blob::CloneRecord) }
+      depth, leaf = 0, tc.nodes
+      branched = tape.any? { |v| v.is_a?(Blob::CloneRecord) }
+      if branched && @shrink_branches
+        while leaf.size == 1 && leaf.first[:type] == "clone"
+          depth += 1
+          leaf = leaf.first[:value]
+        end
+        unless depth.positive? && leaf.size == 1 && leaf.first[:type] == "integer"
+          raise Error, "unsupported branch reduction"
+        end
+      elsif branched
         4.times do
           raise ReproductionMismatch, "unstable failure" unless invoke(nil, tape, "unreported").error
         end
@@ -77,15 +88,16 @@ module Hegel
              end
       pair = tc.root == [:list,:integer,2,2] && tape.size == 2 &&
              tc.nodes.all? { |node| node[:constraints][:min_value] == 0 }
-      if pair || list || (tape.size == 1 && tape.first.is_a?(Integer))
+      if depth.positive? || pair || list || (tape.size == 1 && tape.first.is_a?(Integer))
         5.times do
           outcome = invoke(nil, tape, "unreported")
           raise ReproductionMismatch, "unstable failure" unless outcome.error
         end
-        bounds = tc.nodes[list ? 1 : 0][:constraints]
-        shrinker = Shrink.new(tape.grep(Integer), bounds[:min_value], bounds[:max_value],
-                              (pair || list) ? tc.root.last : nil, @rng, (pair || list) ? tc.root[2] : 0) do |choices, eligible, partial|
-          coarse = !pair && !list && bounds[:min_value].zero? && tape.first <= 10 && choices == [0]
+        bounds = leaf[list ? 1 : 0][:constraints]
+        values = depth.zero? ? tape.grep(Integer) : [leaf.first[:value]]
+        shrinker = Shrink.new(values, bounds[:min_value], bounds[:max_value],
+                              (pair || list) ? tc.root.last : nil, @rng, (pair || list) ? tc.root[2] : 0, depth:) do |choices, eligible, partial|
+          coarse = depth.zero? && !pair && !list && bounds[:min_value].zero? && tape.first <= 10 && choices == [0]
           invoke(nil, choices, "shrink", eligible && !coarse, partial).verdict == "fail"
         end
         tape = shrinker.run

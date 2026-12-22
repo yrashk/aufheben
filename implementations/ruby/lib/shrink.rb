@@ -3,7 +3,8 @@ module Hegel
   # Reducer for a scalar or an array of nonnegative integers. All candidates
   # are evaluated by running the original property with a replacement tape.
   class Shrink
-    def initialize(values, low, high, maximum, stream, minimum = 0, &evaluate)
+    def initialize(values, low, high, maximum, stream, minimum = 0, depth: 0, &evaluate)
+      @depth = depth
       @fixed = minimum == maximum
       @minimum, @partials = minimum, {}
       @reflected = !maximum && high.negative?
@@ -86,7 +87,12 @@ module Hegel
     def tape(xs)
       return xs if @fixed
       return xs.flat_map { |x| [true,x] } + [false] if @maximum
-      [@reflected ? @origin-xs.first : @origin+xs.first]
+      nest([@reflected ? @origin-xs.first : @origin+xs.first], @depth)
+    end
+
+    def nest(values, level)
+      level.times { values = [Blob::CloneRecord.new(values)] }
+      values
     end
 
     def attempt(xs, mode = :reduce)
@@ -401,6 +407,11 @@ module Hegel
       # Bind deletion and individual minimization both bisect.
       passes = [-> { replace(0, 0) }, -> { replace(0, -@best.first) if @best.first.negative? },
                 method(:binary), method(:bisect), individual, shorten, mutate]
+      passes.insert(1, -> { delete_child(@depth) }) if @depth.positive?
+      schedule(passes)
+    end
+
+    def schedule(passes)
       loop do
         improved, idle = passes.partition do |step|
           before = @best
@@ -410,11 +421,28 @@ module Hegel
         break if improved.empty?
         passes = improved + idle
       end
-      tape(@best)
+    end
+
+    # A deletion that interrupts the callback does not enter the cache.
+    # At a singleton level, deleting one node and each of the eight
+    # descending chunk sizes all leave the same empty child.
+    def delete_child(level)
+      return if level.zero?
+      9.times { @evaluate.call(nest([], level), false, true) }
+    end
+
+    def descend(level)
+      return scalar if level == @depth
+      schedule([-> { delete_child(level) },
+                -> { @evaluate.call(nest([], level+1), false, true) },
+                -> { repeat { descend(level+1) } }])
     end
 
     def run
-      return scalar unless @maximum
+      unless @maximum
+        descend(0)
+        return tape(@best)
+      end
       @best.each_index { |i| replace(i, 0, :inspect) if @best[i] <= 10 } if @maximum
       attempt([0,0]) if @fixed
       early = after_delete = groups_first = false

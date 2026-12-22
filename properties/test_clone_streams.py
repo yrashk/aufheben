@@ -9,6 +9,43 @@ from differential import draw, h
 
 
 class CloneStreams(unittest.TestCase):
+    def test_nested_offset_windows(self):
+        from mixed_campaign import payload
+        cases = []
+        h.run(lambda tc: cases.append(draw(tc, "clone-offset-window", 2817, True)),
+              seed=2817, database=None, test_cases=48)
+        shapes = set()
+        for case in cases:
+            p = case["program"]
+            run = oracle.record(p, case["seed"], case["budget"])
+            if run["result"]["status"] != "fail":
+                continue
+            depth = len(p["steps"]) - 1
+            target = p["fail_at"] if p["lo"] > 0 else p["fail_through"]
+            self.assertEqual(run["result"]["draws"], [target])
+            shapes.add((depth, target > 0))
+            width = target.bit_length() // 8 + 1
+            expected = bytes([1,0,0,0,5]) * depth + bytes([1,0,0,0,0,10])
+            expected += width.to_bytes(4, "little") + target.to_bytes(width, "little", signed=True)
+            self.assertEqual(payload(run["result"]["blob"]), expected)
+            deleted = set()
+            for event in run["trace"]:
+                if event["verdict"] == "interrupted":
+                    nodes = event["choice_nodes"]
+                    level = 0
+                    while nodes:
+                        node, = nodes
+                        self.assertEqual(node["type"], "clone")
+                        nodes = node["value"]
+                        level += 1
+                    deleted.add(level)
+                    self.assertFalse(event["accepted"])
+                elif event.get("accepted"):
+                    x, = event["draws"]
+                    self.assertTrue(p["fail_at"] <= x <= p["fail_through"])
+            self.assertEqual(deleted, set(range(1, depth + 1)))
+        self.assertEqual(shapes, {(d, sign) for d in (1,2,3) for sign in (True,False)})
+
     def test_changed_clone_predicate_encodes_only_worker_input(self):
         from recheck import changed_predicate
         n = 2**256
