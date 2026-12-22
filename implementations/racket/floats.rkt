@@ -26,10 +26,12 @@
   (define high (exact->inexact (hash-ref p 'hi +inf.0)))
   (define open? (and (infinite? low) (infinite? high)))
   (define snm (if (<= low 0 high) tiny normal))
-  (define simplest (cond [(positive? low) low] [(negative? high) high] [else 0.0]))
+  (define simplest (cond [(positive? low) (if (<= (ceiling low) high) (ceiling low) low)]
+                         [(negative? high) (if (>= (floor high) low) (floor high) high)]
+                         [else 0.0]))
   (define constraints
     (hash 'min_value (wire low) 'max_value (wire high) 'allow_nan open?
-          'allow_infinity open? 'smallest_nonzero_magnitude snm))
+          'allow_infinity (or (infinite? low) (infinite? high)) 'smallest_nonzero_magnitude snm))
   (define (valid? x)
     (or (and (nan? x) open?)
         (and (<= low x high) (not (and (eqv? low 0.0) (eqv? x -0.0)))

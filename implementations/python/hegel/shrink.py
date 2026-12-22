@@ -65,7 +65,7 @@ def order(xs):
     return len(xs), tuple(map(rank, xs))
 
 
-def shrink(p, trace, rng):
+def shrink(p, trace, rng, evaluate=None):
     lists = p["kind"] == "list"
     lo, hi = p["lo"], p["hi"]
     best = tuple(n["value"] for n in trace[-1]["choice_nodes"] if n["type"] == "integer")
@@ -82,24 +82,28 @@ def shrink(p, trace, rng):
             out.extend((bool_node(True, q, False), int_node(lo, hi, x)))
         return out + [bool_node(False, q, len(xs) == p["maximum"])]
 
-    def event(xs, phase):
+    def event(xs, phase, cached=None):
         if lists:
             draws = [list(xs)]
         elif p["kind"] == "affine":
             draws = [p["offset"] + p["scale"] * xs[0]]
         else:
             draws = list(xs)
-        return dict(phase=phase, draws=draws, verdict=verdict(p, draws),
+        status = cached or (evaluate(xs, phase) if evaluate else verdict(p, draws))
+        return dict(phase=phase, draws=draws, verdict=status,
                     choice_nodes=None if phase == "unreported" else nodes(xs))
 
     trace.extend(event(best, "unreported") for _ in range(5))
+
+    outcomes = {best: "fail"}
 
     def attempt(xs, mode="reduce"):
         nonlocal best
         better = order(xs) < order(best)
         if not better and mode == "reduce":
             return False
-        e = event(xs, "shrink")
+        e = event(xs, "shrink", outcomes.get(xs) if mode != "continuation" else None)
+        outcomes[xs] = e["verdict"]
         ok = better and mode != "inspect" and e["verdict"] == "fail"
         if xs not in seen or mode == "continuation":
             if mode == "probe":

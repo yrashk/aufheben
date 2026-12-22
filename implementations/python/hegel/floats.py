@@ -33,13 +33,21 @@ def draw_float(case, p):
     e, m, largest = (127, 23, MAX32) if narrow else (1023, 52, MAX64)
     normal, tiny = 2.0**(1-e), 2.0**(1-e-m)
     low, high = float(p.get("lo", -inf)), float(p.get("hi", inf))
-    unbounded = low == -inf and high == inf
-    snm = tiny if low <= 0 <= high else normal
-    simplest = low if low > 0 else high if high < 0 else 0.0
+    allow_nan = p.get("allow_nan", low == -inf and high == inf)
+    allow_infinity = p.get("allow_infinity", low == -inf or high == inf)
+    snm = p.get("snm", tiny if low <= 0 <= high else normal)
+    if low > 0:
+        simplest = float(ceil(low)) if isfinite(low) and ceil(low) <= high else max(low, snm)
+    elif high < 0:
+        simplest = float(floor(high)) if isfinite(high) and floor(high) >= low else min(high, -snm)
+    else:
+        simplest = 0.0
 
     def valid(x):
         if isnan(x):
-            return unbounded
+            return allow_nan
+        if not isfinite(x) and not allow_infinity:
+            return False
         if not low <= x <= high:
             return False
         if x == 0:
@@ -144,7 +152,7 @@ def draw_float(case, p):
         if i in (7, 8):
             k = (1+e)//2 if i == 7 else (1-e)//2
             return band(2.0**(k-(1 if i == 7 else 2)), nextafter(2.0**(k+1), 0.0))
-        if i == 9 and unbounded:
+        if i == 9 and allow_nan:
             sign = int(flip()) << 63
             payload = (1 << 51) if flip() else between(1, MASK)
             return real(sign | 0x7ff0000000000000 | payload)
@@ -179,9 +187,14 @@ def draw_float(case, p):
         x = max(low, -MAX64) * (1-t) + min(high, MAX64) * t
         return x if valid(x) else simplest
 
-    raw = sample() if r else simplest
-    constraints = dict(min_value=wire(low), max_value=wire(high), allow_nan=unbounded,
-                       allow_infinity=unbounded, smallest_nonzero_magnitude=snm)
+    if len(case.nodes) < len(case.prefix):
+        raw = case.prefix[len(case.nodes)]
+        if type(raw) is not float or not valid(raw):
+            raw = simplest
+    else:
+        raw = sample() if r else simplest
+    constraints = dict(min_value=wire(low), max_value=wire(high), allow_nan=allow_nan,
+                       allow_infinity=allow_infinity, smallest_nonzero_magnitude=snm)
     case.nodes.append(dict(type="float", value=wire(raw), constraints=constraints, was_forced=False))
     if narrow and isfinite(raw):
         x = real(bits(raw, True), True)

@@ -10030,6 +10030,2736 @@
     },
     {
       "program": {
+        "kind": "text",
+        "maximum": 20,
+        "minimum": 0
+      },
+      "result": {
+        "status": "pass"
+      },
+      "seed": 0,
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ""
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00c9\u0093\u00c9\u00aa\u00aa\ud979\udcc9\u00aa\u0093\u0093\ud979\udcc9",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00c9\u0093\u00c9\u00aa\u00aa\ud979\udcc9\u00aa\u0093\u0093\ud979\udcc9"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ""
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "INF",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "INF"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "NaN",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "NaN"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\ud973\ude34",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\ud973\ude34"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00f9\u00f9\u0005\u008b\u0005\u0005\u00f9\u0005",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00f9\u00f9\u0005\u008b\u0005\u0005\u00f9\u0005"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00df\ud84e\uddbeQ\u00b9\u00df\u0099\u0099\ud84e\uddbe\ud84e\uddbe\u0099d\u00d1Q\u00d1\u00d1d\u00d1\ud84e\uddbe\uda57\udcef\u00b9",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00df\ud84e\uddbeQ\u00b9\u00df\u0099\u0099\ud84e\uddbe\ud84e\uddbe\u0099d\u00d1Q\u00d1\u00d1d\u00d1\ud84e\uddbe\uda57\udcef\u00b9"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\ud8bc\udc3d[\u0099\u0010\\m\uda56\udcd1\ud8bc\udc3d",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\ud8bc\udc3d[\u0099\u0010\\m\uda56\udcd1\ud8bc\udc3d"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ""
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "0..0",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "0..0"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\ud9a3\ude17H\u00f6H\ua2c2",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\ud9a3\ude17H\u00f6H\ua2c2"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "False",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "False"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "ll",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "ll"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\ud8ae\udf3e\ud8ae\udf3e\uda25\udeec\uda25\udeec\u00db\u00bb\u00dbR",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\ud8ae\udf3e\ud8ae\udf3e\uda25\udeec\uda25\udeec\u00db\u00bb\u00dbR"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u0093",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u0093"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "4RR",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "4RR"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "undefined",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "undefined"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00b3",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00b3"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "0",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "0"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00a6",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00a6"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\"\"\"\"\"",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\"\"\"\"\""
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\ud865\udf28",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\ud865\udf28"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00d2\u00d2\u00d2",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00d2\u00d2\u00d2"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "else",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "else"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "NaN",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "NaN"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "TRUE",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "TRUE"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ""
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00df",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00df"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00dd\u00dd",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00dd\u00dd"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u169b\u1684\u1693\u1690\u168b\u1692\u1684 \u1691\u1684\u1682\u1691\u168f\u1685\u169c",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u169b\u1684\u1693\u1690\u168b\u1692\u1684 \u1691\u1684\u1682\u1691\u168f\u1685\u169c"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "1/0",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "1/0"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "text",
+        "maximum": 20,
+        "minimum": 0
+      },
+      "result": {
+        "status": "pass"
+      },
+      "seed": 42,
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ""
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\ud9b9\udd2c\b\u00d3\ud9b9\udd2c\ud9b9\udd2c\b\u00d3\b\ud9b9\udd2c\u00d3",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\ud9b9\udd2c\b\u00d3\ud9b9\udd2c\ud9b9\udd2c\b\u00d3\b\ud9b9\udd2c\u00d3"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\ud83d\udc4d\ud83c\udffb",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\ud83d\udc4d\ud83c\udffb"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00bd\u00a3\u00bd\u00a3\u00bd",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00bd\u00a3\u00bd\u00a3\u00bd"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "0/0",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "0/0"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "undefined",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "undefined"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ""
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u169b\u1684\u1693\u1690\u168b\u1692\u1684 \u1691\u1684\u1682\u1691\u168f\u1685\u169c",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u169b\u1684\u1693\u1690\u168b\u1692\u1684 \u1691\u1684\u1682\u1691\u168f\u1685\u169c"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u169b\u1684\u1693\u1690\u168b\u1692\u1684 \u1691\u1684\u1682\u1691\u168f\u1685\u169c",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u169b\u1684\u1693\u1690\u168b\u1692\u1684 \u1691\u1684\u1682\u1691\u168f\u1685\u169c"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\uda9d\udc85",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\uda9d\udc85"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\ud83d\ude0d",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\ud83d\ude0d"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00ba",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00ba"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "<<",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "<<"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u023a",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u023a"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "UU\u00ba",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "UU\u00ba"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ""
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": ";\u0082\u0082",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ";\u0082\u0082"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "False",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "False"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00f0\u00e1\u00f0",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00f0\u00e1\u00f0"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u0085\u00e0\u008e\ud9f9\udd20\uda12\ude5dI\u008e\u00a0\u00e0\u00e0\u0085\u00a0\uda12\ude5d\u00d6\uda12\ude5d\u00d6",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u0085\u00e0\u008e\ud9f9\udd20\uda12\ude5dI\u008e\u00a0\u00e0\u00e0\u0085\u00a0\uda12\ude5d\u00d6\uda12\ude5d\u00d6"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "false",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "false"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "COM1",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "COM1"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "+0.0",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "+0.0"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\ud8f3\udee9\u00fde\ud8f3\udee9\u00ca\u00e3\u00e3",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\ud8f3\udee9\u00fde\ud8f3\udee9\u00ca\u00e3\u00e3"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\ud83c\udffb",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\ud83c\udffb"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00d4(\u00b2\u00b2\u00db",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00d4(\u00b2\u00b2\u00db"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": ",,,,",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ",,,,"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00b4\u00c6\ud9dd\ude13",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00b4\u00c6\ud9dd\ude13"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u092e\u0928\u0940\u0937 \u0645\u0646\u0634",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u092e\u0928\u0940\u0937 \u0645\u0646\u0634"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "L",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "L"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u023a",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u023a"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00f7",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00f7"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "text",
+        "maximum": 20,
+        "minimum": 0
+      },
+      "result": {
+        "status": "pass"
+      },
+      "seed": [
+        "integer",
+        "18446744073709551615"
+      ],
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ""
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5\udb29\udfb5"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u0e01\u0e32",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u0e01\u0e32"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\ud83c\uddfa\ud83c\uddf8",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\ud83c\uddfa\ud83c\uddf8"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "NUL",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "NUL"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00cf\u00e7\ud844\udd6f\u00cf\u00e7K\u00c3f\ud844\udd6ff\u00cf\ud844\udd6f\u00e9\u00c8",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00cf\u00e7\ud844\udd6f\u00cf\u00e7K\u00c3f\ud844\udd6ff\u00cf\ud844\udd6f\u00e9\u00c8"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "c\uda5c\ude99\ud8af\ude7f\u00d2\ud8af\ude7fc\ud8af\ude7f\uda57\udd79\ud8af\ude7f\ud8af\ude7f\u00c6\uda5c\ude99\u00d2\u00c6\uda57\udd79\u00c6\ud8af\ude7f\uda5c\ude99\u00d2\uda5c\ude99",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "c\uda5c\ude99\ud8af\ude7f\u00d2\ud8af\ude7fc\ud8af\ude7f\uda57\udd79\ud8af\ude7f\ud8af\ude7f\u00c6\uda5c\ude99\u00d2\u00c6\uda57\udd79\u00c6\ud8af\ude7f\uda5c\ude99\u00d2\uda5c\ude99"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "Inf",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "Inf"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ""
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "__dict__",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "__dict__"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "0/0",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "0/0"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u0627\u0644\u0643\u0644 \u0641\u064a \u0627\u0644\u0645\u062c\u0645\u0648 \u0639\u0629",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u0627\u0644\u0643\u0644 \u0641\u064a \u0627\u0644\u0645\u062c\u0645\u0648 \u0639\u0629"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "Scunthorpe",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "Scunthorpe"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ""
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "eeeeeehheeehhh",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "eeeeeehheeehhh"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "undefined",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "undefined"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ""
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u169b\u1684\u1693\u1690\u168b\u1692\u1684 \u1691\u1684\u1682\u1691\u168f\u1685\u169c",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u169b\u1684\u1693\u1690\u168b\u1692\u1684 \u1691\u1684\u1682\u1691\u168f\u1685\u169c"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u0004\udaa8\ude4c\udaa8\ude4c???\u0004",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u0004\udaa8\ude4c\udaa8\ude4c???\u0004"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\ud83c\udffb",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\ud83c\udffb"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "__proto__",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "__proto__"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u0096\ud84c\udf29\u0096tt\u00d2tt",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u0096\ud84c\udf29\u0096tt\u00d2tt"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00cc\u0087\u00cc\u00ed\u00ed",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00cc\u0087\u00cc\u00ed\u00ed"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\ud98d\udf93\t\u00e2\udb17\udc10",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\ud98d\udf93\t\u00e2\udb17\udc10"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ""
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            ""
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u00fb\u00fb",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u00fb\u00fb"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "LPT1",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "LPT1"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\u0e01 \u0e33\u0e01\u0e33",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\u0e01 \u0e33\u0e01\u0e33"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "00",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "00"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "\ud83d\udc4d\ud83c\udffb",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "\ud83d\udc4d\ud83c\udffb"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "intervals": [
+                  [
+                    0,
+                    55295
+                  ],
+                  [
+                    57344,
+                    1114111
+                  ]
+                ],
+                "max_size": 20,
+                "min_size": 0
+              },
+              "type": "string",
+              "value": "true",
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            "true"
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        }
+      ]
+    },
+    {
+      "program": {
         "alphabet": "",
         "kind": "text",
         "maximum": 5,

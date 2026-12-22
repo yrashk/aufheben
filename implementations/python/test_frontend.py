@@ -1,0 +1,59 @@
+"""Self-hosted checks using only the local frontend and the standard library."""
+import unittest
+import hegel
+from hegel import generators as g
+from hegel.wire import blob
+
+
+class NativeProperties(unittest.TestCase):
+    def test_nested(self):
+        calls = []
+
+        @hegel.test(seed=42, test_cases=100, database=None)
+        def prop(tc):
+            a, b = tc.draw(g.tuples(g.integers(-20, 0), g.integers(0, 20)))
+            x = tc.draw(g.integers(a, b))
+            flags = tc.draw(g.lists(g.booleans(), min_size=abs(x), max_size=abs(x)))
+            self.assertLessEqual(a, x)
+            self.assertLessEqual(x, b)
+            self.assertEqual(len(flags), abs(x))
+            calls.append(x)
+
+        prop()
+        self.assertEqual(len(calls), 100)
+        self.assertGreater(len(set(calls)), 1)
+
+    def test_shrink_and_reproduce(self):
+        def false_property(tc):
+            x = tc.draw(g.integers(-100, 100))
+            self.assertLess(x, 10)
+
+        with self.assertRaisesRegex(AssertionError, "10 not less than 10") as failure:
+            hegel.run(false_property, seed=0, database=None)
+        self.assertIn(blob([10]), failure.exception.__notes__[-1])
+        with self.assertRaisesRegex(AssertionError, "10 not less than 10"):
+            hegel.run(false_property, reproduce_blob=blob([10]), database=None)
+        with self.assertRaises(hegel.DidNotReproduce):
+            hegel.run(false_property, reproduce_blob=blob([9]), database=None)
+
+    def test_float_shrink_from_multiple_seeds(self):
+        def prop(tc):
+            x = tc.draw(g.floats())
+            if x > 1.5:
+                raise ValueError(x)
+
+        for seed in range(40):
+            with self.assertRaises(ValueError) as failure:
+                hegel.run(prop, seed=seed, database=None, test_cases=100)
+            self.assertEqual(failure.exception.args, (2.0,))
+
+    def test_smaller_unique_sample(self):
+        def prop(tc):
+            xs = tc.draw(g.sets(g.sampled_from([3, 2, 1]), min_size=2))
+            if 1 in xs:
+                raise ValueError(xs)
+
+        for seed in range(50):
+            with self.assertRaises(ValueError) as failure:
+                hegel.run(prop, seed=seed, database=None)
+            self.assertEqual(failure.exception.args, ({1, 3},))

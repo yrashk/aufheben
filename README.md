@@ -52,7 +52,7 @@ shrinking and historical results.
 - [properties/](properties/) holds the reference recorder, differential tests and reports.
 - [fixtures/](fixtures/) holds portable JSON traces, including reduced regressions.
 - [implementations/racket/](implementations/racket/) holds the independent engine and verifier.
-- Julia, Nim and Python directories reserve space for future independent implementations.
+- [Python](implementations/python/) has a native engine and partial frontend support. The [inventory](implementations/PORTS.md) tracks all target projects.
 
 The Python recorder requires the pinned reference wheel. The Racket engine
 reads no fixtures and calls no reference code.
@@ -66,7 +66,7 @@ across both widths, with 20 frozen runs covering exceptional values. From `prope
 to verify the value and float corpora against the pinned oracle.
 
 The [coverage matrix and porting gate](CONFORMANCE.md) records results
-for 33 families and remaining gaps. The [worker protocol](properties/README.md)
+for 37 families and remaining gaps. The [worker protocol](properties/README.md)
 lets new implementations run the same frozen and generated comparisons.
 
 ## Current conformance work

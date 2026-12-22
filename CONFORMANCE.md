@@ -19,7 +19,7 @@ flags, verdicts, phases, final result and replay blob where present.
 | Unique lists and sets | Integer elements, duplicate retries and interruptions | Other element types, custom equality |
 | Exhaustion | Assumptions and interrupted draws, filter health checks and suppression | Time and size limits |
 | Filter and flat map | Divisibility rejection and dependent flag counts | Arbitrary generator callbacks |
-| Floats | [1,000 generated inputs](properties/reports/floats.json), both widths, unbounded or paired integer endpoints, raw choices and returned bits | One-sided and fractional bounds, nested floats, shrinking |
+| Floats | [1,000 generated inputs](properties/reports/floats.json), both widths, unbounded or paired integer endpoints, raw choices and returned bits | Exclusive endpoints, nested floats, shrinking |
 
 ## Racket gate results
 
@@ -40,9 +40,9 @@ differential campaigns. Retain minimized failures and review all remaining
 gaps before claiming coverage. Finite agreement gives no guarantee on
 unseen programs or features in the open column.
 
-## Next goal
+## Porting work
 
-Inventory the official Rust, Python, Go, C++, TypeScript, Java, OCaml, C#
+See the [source inventory](implementations/PORTS.md) for the official Rust, Python, Go, C++, TypeScript, Java, OCaml, C#
 and F# APIs and the community Clojure, Elixir, Erlang, Haskell, Lean, Odin,
 Ruby and Swift bindings. Track both Ruby and both Swift projects separately.
 Record upstream revision, license, attribution, API and test coverage for
@@ -55,11 +55,11 @@ Keep the shared specification and witnesses portable across all ports.
 
 The initial 33 families are a baseline. Each port should contribute portable
 properties as it uncovers untested behavior. Keep negative controls and
-regression witnesses, and rerun new checks on earlier ports. The current
-[35-family harness](properties/differential.py) adds generated Unicode
+regression witnesses, and rerun new checks on earlier ports. The
+[shared harness](properties/differential.py) adds generated Unicode
 alphabets and probability edges. Both Racket and the Python port matched
 [200 inputs](properties/reports/edges.json), including variable budgets.
-The expanded frozen suite has 669 runs. An empty alphabet has no choice
+ An empty alphabet has no choice
 node, whereas a nonempty alphabet with maximum length zero emits a node.
 
 Track further work across numerical domains, general shrinking and replay,
@@ -67,3 +67,16 @@ recursive and stateful programs, collections, Unicode, exceptions, settings,
 health checks, observation metadata, database behavior, multiple failures
 and target search. Separate platform-specific behavior and nondeterminism
 from differences that should reproduce exactly.
+
+
+[Fractional and one-sided floats](properties/reports/float-bounds.json)
+and [full Unicode scalar alphabets](properties/reports/unicode.json) bring
+the total to 37 families. Both Racket and Python matched these 365 new cases.
+The frozen suite has 684 runs, 23,669 calls and 196 failure replays. See
+the [Python test record](implementations/python/README.md) for public API
+coverage, which is tracked separately from portable worker results.
+
+The [37-family cross-check](properties/reports/python-37.json) generated
+32 fresh cases per family with variable budgets. Python matched all 1,184
+inputs against the pinned oracle. Racket replayed the same inputs with
+zero differences.

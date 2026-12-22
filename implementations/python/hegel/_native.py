@@ -1,0 +1,506 @@
+"""Pure Python backend for the upstream hegel frontend."""
+import json
+import math
+import os
+import threading
+import time
+
+from ._protocol import *
+from .engine import Case
+from .render import Printer
+from .floats import bits, real, draw_float, MAX32
+from .randomness import MASK
+
+
+class HegelError(Exception):
+    pass
+
+
+class InvalidArgument(HegelError):
+    pass
+
+
+class BackendError(HegelError):
+    pass
+
+
+class InternalError(HegelError):
+    pass
+
+
+class StopTest(BaseException):
+    pass
+
+
+class AssumeFailed(BaseException):
+    pass
+
+
+class RetrySignal(BaseException):
+    pass
+
+
+def version():
+    return "aufheben-python-dev"
+
+
+def _fnv(data):
+    v = 0xcbf29ce484222325
+    for b in data:
+        v = ((v ^ b) * 0x100000001b3) & MASK
+    return v
+
+
+def label_from_name(name):
+    return _fnv(name.encode())
+
+
+def label_combine(labels):
+    return _fnv(b"".join(x.to_bytes(8, "little") for x in labels))
+
+
+def set_unicode_version(value):
+    global unicode_version
+    unicode_version = value
+
+
+_defaults = dict(backend=BACKEND_DEFAULT, database=None, derandomize=False,
+                 nondeterminism_strictness=0, observability=None, observability_phases=12,
+                 phases=31, print_blob=True, report_multiple_failures=False, seed=None,
+                 show_statistics=False, stop_on_first_failure=True, suppress_health_check=0,
+                 test_cases=100, unbounded_choices=False, verbosity=VERBOSITY_NORMAL)
+_profiles = {"development": _defaults, "ci": dict(_defaults, derandomize=True,
+                                                  suppress_health_check=HC_TOO_SLOW)}
+_default_profile = "development"
+
+
+def register_profile(name, settings):
+    _profiles[name] = settings.options.copy()
+
+
+def set_default_profile(name):
+    global _default_profile
+    if name is not None and name not in _profiles:
+        raise InvalidArgument(f"unknown profile {name!r}")
+    _default_profile = name or "development"
+
+
+class Settings:
+    def __init__(self, options):
+        self.options = options.copy()
+
+    @classmethod
+    def new(cls):
+        return cls.for_profile(_default_profile)
+
+    @classmethod
+    def for_profile(cls, name):
+        if name not in _profiles:
+            raise InvalidArgument(f"unknown profile {name!r}")
+        return cls(_profiles[name])
+
+    def set_test_location(self, *args):
+        self.location = args
+
+    def set_database_key(self, key):
+        self.database_key = key
+
+    def __getattr__(self, method):
+        key = method[4:]
+        if key in _defaults:
+            if method.startswith("get_"):
+                return lambda: self.options[key]
+            if method.startswith("set_"):
+                return lambda value: self.options.__setitem__(key, value)
+        raise AttributeError(method)
+
+
+class ObservationListener:
+    listeners = []
+
+    def __init__(self, sink, all_threads):
+        self.sink = sink
+        self.thread = None if all_threads else threading.get_ident()
+        self.listeners.append(self)
+
+    def remove(self):
+        self.listeners.remove(self)
+
+    @classmethod
+    def current(cls):
+        return [x for x in cls.listeners if x.thread in (None, threading.get_ident())]
+
+
+class TestCase(Case):
+    def __init__(self, stream=None, prefix=()):
+        super().__init__(stream, prefix)
+        self.stack = []
+        self.notes = []
+        self.document = None
+        self.listeners = []
+        self.features = {}
+
+    def start_span(self, label):
+        active = self.span(label)
+        active.__enter__()
+        self.stack.append(active)
+
+    def stop_span(self, discard):
+        self.stack.pop().__exit__(None, None, None)
+
+    def printer(self, max_width):
+        if self.document is None:
+            self.document = Printer(max_width)
+        return self.document
+
+    def wants_output(self):
+        return True
+
+    def wants_detail(self):
+        return False
+
+    def wants_observation(self):
+        return bool(self.listeners)
+
+    def set_observation_data(self, arguments, metadata):
+        self.arguments = json.loads(arguments)
+        self.metadata = json.loads(metadata)
+
+    def event(self, label):
+        self.features[label] = ""
+
+    def event_value(self, value, label):
+        self.features[label] = value
+
+    def emit_observation(self, summary, detail):
+        from .wire import encode
+        metadata = self.metadata
+        reason = metadata.pop("status_reason", summary or "")
+        timing = metadata.pop("timing")
+        status = {STATUS_VALID: "passed", STATUS_INTERESTING: "failed"}.get(self.status, "gave_up")
+        nodes = self.nodes if os.getenv("HEGEL_EXPERIMENTAL_OBSERVABILITY_CHOICES") == "1" else None
+        metadata.update({"os.getpid()": os.getpid()}, notes=self.notes, backend={},
+                        phase="generate", interesting_origin=self.origin, traceback=detail,
+                        reproduction_blob=None, data_status={STATUS_VALID: 2, STATUS_INTERESTING: 3,
+                        STATUS_INVALID: 1, STATUS_OVERRUN: 0}[self.status],
+                        choice_nodes=encode(nodes), choice_spans=None)
+        metadata.setdefault("status_reason_location", None)
+        output = self.document.value().decode().strip() if self.document else ""
+        line = json.dumps(dict(type="test_case", property=self.property, run_start=self.start,
+                               status=status, status_reason=reason, representation=output,
+                               arguments={k.removeprefix("generate:"): v for k,v in self.arguments.items()},
+                               how_generated="during generate phase", features=self.features,
+                               coverage=None, timing=timing, metadata=metadata))
+        for listener in self.listeners:
+            listener.sink(line)
+
+    def mark_complete(self, status, origin, summary, detail):
+        self.status = status
+        self.origin = origin
+        if self.listeners:
+            self.emit_observation(summary, detail)
+
+    def note(self, message):
+        self.notes.append(message)
+
+    def generate_integer(self, min_value, max_value):
+        return self.integer(min_value, max_value)
+
+    def generate_boolean(self, p, forced=None):
+        if forced is None and p in (0, 1):
+            forced = bool(p)
+        with self.span("bool"):
+            return self.boolean(p, forced)
+
+    def generate_float(self, width, min_value, max_value, allow_nan, allow_infinity,
+                       exclude_min, exclude_max, smallest_nonzero_magnitude):
+        narrow = width == 32
+        def successor(x):
+            if x == 0:
+                return real(1, narrow)
+            return real(bits(x, narrow) + (-1 if x < 0 else 1), narrow)
+        if exclude_min:
+            min_value = successor(min_value)
+        if exclude_max:
+            max_value = -successor(-max_value)
+        if narrow and not allow_infinity:
+            min_value, max_value = max(min_value, -MAX32), min(max_value, MAX32)
+        return draw_float(self, dict(width=width, lo=min_value, hi=max_value, allow_nan=allow_nan,
+                                     allow_infinity=allow_infinity, snm=smallest_nonzero_magnitude))
+
+    def generate_bytes(self, minimum, maximum):
+        return self.sized(dict(kind="binary", minimum=minimum,
+                               maximum=_maximum(minimum, maximum)))
+
+    def generate_string(self, generator):
+        return self.sized(generator).encode()
+
+    def new_collection(self, minimum, maximum):
+        return Collection(minimum, _maximum(minimum, maximum))
+
+
+def _maximum(a, b):
+    return (100 if a <= 100 else a+100) if b is None else b
+
+
+class Collection:
+    def __init__(self, a, b):
+        self.spec = dict(minimum=a, maximum=b)
+        self.count = self.rejected = 0
+        self.stop = False
+
+    def more(self, case):
+        v = case.more(self.spec, self.count, self.stop)
+        self.count += v
+        return v
+
+    def reject(self, case, why):
+        self.count -= 1
+        self.rejected += 1
+        if self.rejected > max(3, self.count*2):
+            if self.count < self.spec["minimum"]:
+                raise AssumeFailed
+            self.stop = True
+
+
+class StringGenerator:
+    @staticmethod
+    def text(a, b, codec, lo, hi, categories, excluded, include, exclude):
+        if (not codec and not lo and hi is None and categories is None
+                and excluded in (None, [], ["Cs"]) and not include and not exclude):
+            return dict(kind="text", minimum=a, maximum=_maximum(a,b))
+        if categories != [] or not include:
+            raise InvalidArgument("this backend requires an explicit nonempty alphabet")
+        return dict(kind="text", alphabet=include, minimum=a, maximum=_maximum(a,b))
+
+
+class ZoneSource:
+    def set_loader(self, loader):
+        self.loader = loader
+
+    def declare(self, names):
+        self.names = tuple(names)
+
+    def set_version(self, version):
+        self._version = version
+
+    def version(self):
+        return self._version
+
+
+def set_default_zone_source(source):
+    global default_zone_source
+    default_zone_source = source
+
+
+class Run:
+    """Schedule the existing frontend's property callback in-process."""
+
+    def __init__(self, settings, encoded=None):
+        self.settings = settings
+        self.encoded = encoded
+
+    @classmethod
+    def start(cls, settings, sink):
+        return cls(settings)
+
+    @classmethod
+    def start_blob(cls, settings, encoded, sink):
+        return cls(settings, encoded)
+
+    def execute(self, callback):
+        import secrets
+        from .engine import key, mutate
+        from .errors import FailedHealthCheck, Unsatisfiable
+        from .settings import HealthCheck
+        from .randomness import Stream
+        from .wire import blob, choices
+
+        options = self.settings.options
+        if self.encoded is not None:
+            prefix = choices(self.encoded)
+            case = TestCase(None, prefix)
+            outcome = callback(case)
+            if key(prefix) != key(n["value"] for n in case.nodes):
+                return None
+            return outcome.exception, self.encoded
+        if not options["phases"] & PHASE_GENERATE:
+            return None
+        seed = options["seed"]
+        if seed is None:
+            seed = 0 if options["derandomize"] else secrets.randbits(64)
+        rng = Stream.seeded(seed)
+        budget = options["test_cases"]
+        start = time.time()
+        valid = invalid = 0
+        proposals = iter(())
+        seen = set()
+        while valid < budget:
+            prefix = next(proposals, None)
+            case = TestCase(None if valid + invalid == 0 and budget > 1 else rng.spawn(),
+                            prefix or ())
+            if options["observability_phases"] & PHASE_GENERATE:
+                case.listeners = ObservationListener.current()
+                case.start = start
+                case.property = getattr(self.settings, "database_key", None) or "<unknown>"
+            outcome = callback(case)
+            tape = [n["value"] for n in case.nodes]
+            supported = all(type(x) in (int, bool) for x in tape)
+            if supported:
+                seen.add(key(tape))
+            if outcome.exception is not None:
+                if (options["phases"] & PHASE_SHRINK and len(tape) == 1
+                        and type(tape[0]) is int and tape[0] > 0
+                        and case.nodes[0]["constraints"]["min_value"] <= 0):
+                    return self.shrink_integer(callback, case, outcome, rng)
+                if options["phases"] & PHASE_SHRINK and len(tape) == 1:
+                    if type(tape[0]) is int and tape[0] < 0:
+                        return self.reduce_magnitude(callback, case, outcome, tape[0])
+                    if case.nodes[0]["type"] == "float":
+                        value = real(tape[0][1]) if isinstance(tape[0], list) else tape[0]
+                        if not math.isnan(value):
+                            return self.reduce_magnitude(callback, case, outcome, value)
+                if supported and options["phases"] & PHASE_SHRINK and len(tape) > 1:
+                    return self.reduce_tape(callback, case, outcome)
+                return outcome.exception, blob(tape) if supported else None
+            if outcome.status == STATUS_VALID:
+                valid += 1
+                if supported and prefix is None and valid >= 10:
+                    proposals = mutate(case, rng, seen)
+            else:
+                invalid += 1
+                if (valid < 10 and invalid >= 50
+                        and not options["suppress_health_check"] & HC_FILTER_TOO_MUCH):
+                    raise FailedHealthCheck("FilterTooMuch", HealthCheck.filter_too_much)
+                if invalid > 458 + 100*valid:
+                    if not valid:
+                        raise Unsatisfiable("No valid test cases")
+                    break
+            if not tape:
+                break
+        return None
+
+    def shrink_integer(self, callback, case, original, rng):
+        from .shrink import shrink
+        from .wire import blob
+
+        node, = case.nodes
+        bounds = node["constraints"]
+        failures = {node["value"]: original.exception}
+
+        def evaluate(xs, phase):
+            fresh = TestCase(None, xs)
+            outcome = callback(fresh)
+            if outcome.status == STATUS_INVALID:
+                return "reject"
+            if (outcome.exception is not None and outcome.origin == original.origin
+                    and len(fresh.nodes) == 1):
+                failures[xs[0]] = outcome.exception
+                return "fail"
+            return "pass"
+
+        program = dict(kind="integer", lo=bounds["min_value"], hi=bounds["max_value"])
+        _, result = shrink(program, [dict(choice_nodes=case.nodes)], rng, evaluate)
+        x, = result["draws"]
+        return failures[x], blob([x])
+
+    def reduce_magnitude(self, callback, case, outcome, value):
+        """Look for a smaller integral magnitude, keeping failure origin and sign."""
+        from math import ceil
+        from .wire import blob
+
+        sign = -1 if value < 0 else 1
+        def probe(magnitude):
+            x = type(value)(sign * magnitude)
+            fresh = TestCase(None, [x])
+            trial = callback(fresh)
+            if (trial.exception is not None and trial.origin == outcome.origin
+                    and len(fresh.nodes) == 1 and fresh.nodes[0]["value"] == x):
+                return trial.exception
+
+        best = outcome.exception
+        upper = ceil(min(abs(value), 1 << 53)) if type(value) is float else abs(value)
+        left, right = -1, upper
+        while right - left > 1:
+            mid = (left + right) // 2
+            if probe(mid) is None:
+                left = mid
+            else:
+                right = mid
+        final = probe(right)
+        if final is None:
+            final = probe(abs(value))
+        else:
+            value = type(value)(sign * right)
+        return (best if final is None else final), blob([value]) if type(value) is int else None
+
+    def reduce_tape(self, callback, case, outcome):
+        """Fallback for user-defined predicates with multiple discrete draws.
+
+        Probe shorter prefixes and simpler values. A replay may follow a
+        different branch, so always compare the resulting choices.
+        """
+        from .wire import blob
+        from .engine import key
+        from .shrink import order
+
+        best = tuple(n["value"] for n in case.nodes)
+        seen = {key(best)}
+        failure = outcome.exception
+
+        def probe(proposal):
+            nonlocal best, failure
+            identity = key(proposal)
+            if identity in seen or len(seen) >= 1000:
+                return False
+            seen.add(identity)
+            fresh = TestCase(None, proposal)
+            result = callback(fresh)
+            if result.exception is None or result.origin != outcome.origin:
+                return False
+            actual = tuple(n["value"] for n in fresh.nodes)
+            if all(type(x) in (bool, int) for x in actual) and order(actual) < order(best):
+                best, failure = actual, result.exception
+                return True
+            return False
+
+        while len(seen) < 1000:
+            previous = best
+            for i in range(len(best)):
+                if probe(best[:i]):
+                    break
+                # Without-replacement sampling uses indices in a shrinking
+                # domain. Dropping the last pick may require raising a
+                # preceding index to keep the same selected element.
+                if i and type(best[i-1]) is int and best[i] is True:
+                    if probe(best[:i-1] + (best[i-1]+1, False)):
+                        break
+            for i in range(len(best)):
+                swapped = False
+                for j in range(i+1, len(best)):
+                    if type(best[i]) is type(best[j]) and best[i] > best[j]:
+                        candidate = list(best)
+                        candidate[i], candidate[j] = candidate[j], candidate[i]
+                        if probe(tuple(candidate)):
+                            swapped = True
+                            break
+                if swapped:
+                    break
+            for i, x in enumerate(best):
+                if type(x) is bool:
+                    candidates = (False,)
+                elif abs(x) <= 32:
+                    candidates = (v for i in range(abs(x)+1) for v in (i, -i))
+                else:
+                    candidates = (0, 1, -1, 2, -2, x//2, x-1 if x > 0 else x+1)
+                for v in candidates:
+                    if probe(best[:i] + (v,) + best[i+1:]):
+                        break
+                if i >= len(best)-1:
+                    break
+            if previous == best:
+                break
+        final = callback(TestCase(None, best))
+        if final.exception is not None and final.origin == outcome.origin:
+            failure = final.exception
+        return failure, blob(best)

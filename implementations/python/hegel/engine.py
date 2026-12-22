@@ -9,6 +9,19 @@ from .randomness import Stream
 from .wire import choices
 
 
+class UnicodeOrder:
+    """All scalar values in shrink order, skipping the surrogate range."""
+    def __len__(self):
+        return 0x110000 - 0x800
+
+    def __getitem__(self, i):
+        if i < 43:
+            return chr(48 + i)
+        if i < 91:
+            return chr(90 - i)
+        return chr(i if i < 0xd800 else i + 0x800)
+
+
 class Interrupted(Exception):
     pass
 
@@ -120,25 +133,30 @@ class Case:
                 return bytes((r.word() >> 32) & 255 for _ in range(length()))
         else:
             kind = "string"
-            chars = sorted(set(p["alphabet"]))
-            if not chars:
-                if a:
-                    raise ValueError("empty alphabet requires a zero minimum")
-                return ""
-            intervals = constraints["intervals"] = []
-            for n in map(ord, chars):
-                if intervals and intervals[-1][1] == n - 1:
-                    intervals[-1][1] = n
-                else:
-                    intervals.append([n, n])
-            start = sum(c < "0" for c in chars)
-            end = sum(c < "Z" for c in chars) + 1
-            order = chars[start:end] + chars[:start][::-1] + chars[end:]
+            chars = None
+            if "alphabet" not in p:
+                constraints["intervals"] = [[0, 0xd7ff], [0xe000, 0x10ffff]]
+                order = UnicodeOrder()
+            else:
+                chars = sorted(set(p["alphabet"]))
+                if not chars:
+                    if a:
+                        raise ValueError("empty alphabet requires a zero minimum")
+                    return ""
+                intervals = constraints["intervals"] = []
+                for n in map(ord, chars):
+                    if intervals and intervals[-1][1] == n - 1:
+                        intervals[-1][1] = n
+                    else:
+                        intervals.append([n, n])
+                start = sum(c < "0" for c in chars)
+                end = sum(c < "Z" for c in chars) + 1
+                order = chars[start:end] + chars[:start][::-1] + chars[end:]
             pool = [order[0] * a]
             if a == 0 < b:
                 pool.append("")
             pool.extend(order[0] * n for n in (1, 2) if a <= n <= b)
-            pool.extend(s for s in STRINGS if a <= len(s) <= b and set(s) <= set(chars))
+            pool.extend(s for s in STRINGS if a <= len(s) <= b and (chars is None or set(s) <= set(chars)))
 
             def sample():
                 n = len(order)

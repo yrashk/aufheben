@@ -13,6 +13,7 @@ PROGRAMS = [
     *(dict(kind="weighted", p=p) for p in (0.0, 0.125, 0.7, 1.0)),
     dict(kind="weighted", p=2.0**-65),
     dict(kind="weighted", p=1.0 - 2.0**-53),
+    dict(kind="text", minimum=0, maximum=20),
     dict(kind="text", alphabet="", minimum=0, maximum=5),
     dict(kind="text", alphabet="α", minimum=0, maximum=0),
     dict(kind="text", alphabet="🙂🙂AZ0\x00\U0010ffff", minimum=1, maximum=5),
@@ -26,6 +27,9 @@ PROGRAMS = [
     dict(kind="float", width=64, lo=-100, hi=100),
     dict(kind="float", width=32, lo=1, hi=100),
     dict(kind="float", width=64, lo=-100, hi=-1),
+    dict(kind="float", width=32, lo=0.5),
+    dict(kind="float", width=64, hi=-1.75),
+    dict(kind="float", width=32, lo=-1.25, hi=3.75),
     dict(kind="permutation", values=list(range(7))),
     dict(kind="subsequence", values=list(range(9)), minimum=1, maximum=6),
     dict(kind="unique", lo=-8, hi=8, minimum=2, maximum=7),
@@ -44,7 +48,7 @@ def generator(p):
     if kind == "binary":
         return g.binary(**sizes)
     if kind == "text":
-        return g.text(p["alphabet"], **sizes)
+        return g.text(p.get("alphabet"), **sizes)
     if kind == "float":
         return g.floats(p.get("lo"), p.get("hi"), width=p["width"])
     if kind == "permutation":

@@ -38,4 +38,4 @@ class Conformance(unittest.TestCase):
                     if "blob" in result:
                         self.assertEqual(encode(replay(program, result["blob"])), run["trace"][-1])
                     count += 1
-        self.assertGreaterEqual(count, 669)
+        self.assertGreaterEqual(count, 684)

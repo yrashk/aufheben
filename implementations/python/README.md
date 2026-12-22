@@ -1,12 +1,75 @@
 # Native Python port
 
-Work in progress. The engine matches 669 frozen runs including 196 failure replays.
-The 35-family [fresh campaign](../../properties/reports/python-first.json) matched all 875 inputs.
-The public frontend is still pending. The engine uses the standard library. Its algorithms are
-adapted from Aufheben's Racket implementation and the MIT-licensed Hegel
-reference (see LICENSE.hegel). It does not load the reference package.
+This experimental package provides the `hegel` import using Python 3.11+
+and the standard library. Install it in its own environment because the
+upstream package also owns the `hegel` import.
 
-From this directory run `python -S -m unittest -q`. To compare the new
-alphabet and probability programs, run from the oracle environment in
-`properties/` with `python differential.py --replay-all reports/edges.json
---worker python -S ../implementations/python/worker.py`.
+```sh
+python3 -m venv /tmp/aufheben-python
+/tmp/aufheben-python/bin/python -m pip install .
+```
+
+```python
+import hegel
+from hegel import generators as g
+
+@hegel.test(seed=42, test_cases=100, database=None)
+def check(tc):
+    a = tc.draw(g.integers(-100, 0))
+    b = tc.draw(g.integers(0, 100))
+    assert a <= tc.draw(g.integers(a, b)) <= b
+
+check()
+```
+
+## Evidence
+
+From this directory, run the native corpus verifier and self-hosted
+properties without site packages. The selected upstream tests need pytest.
+
+```sh
+python3 -S -m unittest -q test_engine test_frontend
+/tmp/aufheben-python/bin/python -m pip install pytest
+/tmp/aufheben-python/bin/python -m pytest -q tests/test_labels.py \
+    tests/test_generators_numeric.py tests/test_generators_collections.py \
+    tests/test_generators_combinators.py tests/test_generators_composite.py
+```
+
+Tested on CPython 3.12.14. The worker and native verifier matched 684
+frozen runs. The verifier replays 196 failure blobs. The seven local tests
+include a false property that shrinks to 10, replay against a changed
+predicate, and seed sweeps for scalar float and unique set shrinking.
+The five upstream files passed 96 tests on the latest run. They use random
+seeds. Earlier runs exposed intermittent failures. Run them repeatedly.
+
+From the [oracle environment](../../properties/README.md), in `properties/`:
+
+```sh
+python -S conformance.py --worker python -S ../implementations/python/worker.py
+python differential.py --replay-all reports/python-37.json --worker python -S ../implementations/python/worker.py
+```
+
+The [first campaign](../../properties/reports/python-first.json) matched
+875 generated inputs. Historical replay also matched all 3,224 inputs
+from the six original campaigns and all 100 divisibility inputs.
+
+## Scope and origin
+
+The portable program interpreter and public frontend share the Python
+case stream, primitive samplers, mutation and replay code. The worker
+interprets the portable program directly. Its trace results do not imply
+full public API compatibility. The frontend has a separate callback
+scheduler. It supports basic properties, generation observations, integer
+shrinking and discrete replay. Its fallback shrinkers for compound and
+floating-point values have no exact trace guarantee. Unsupported settings
+may currently be ignored. Full reporting, profile and database semantics,
+targeting, multiple failures, arbitrary-size distributions, advanced Unicode
+filters, grammars, recursion, temporal and stateful operations still require
+implementation or verification. The full upstream suite has not passed.
+
+The MIT-licensed [Python frontend](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python)
+and its top-level tests are preserved here, excluding the separate Hypothesis
+port. See LICENSE. The upstream bridge contract is recorded in
+`upstream-native.pyi`. This package replaces PyO3 with `hegel/_native.py`
+and adapts the frontend runner and package metadata. Engine algorithms
+derive from Aufheben's Racket port and Hegel, see LICENSE.hegel.

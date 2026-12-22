@@ -35,23 +35,29 @@
              (lambda ()
                (tag (list->bytes (for/list ([i (size)]) (bitwise-bit-field (r) 32 40))))))]
     [("text")
-     (define chars (sort (remove-duplicates (string->list (hash-ref p 'alphabet))) char<?))
-     (define n (length chars))
+     (define all? (not (hash-has-key? p 'alphabet)))
+     (define chars (sort (remove-duplicates (string->list (hash-ref p 'alphabet ""))) char<?))
+     (define n (if all? (- #x110000 #x800) (length chars)))
      (define zero (count (lambda (c) (char<? c #\0)) chars))
-     (define end (min n (add1 (count (lambda (c) (char<? c #\Z)) chars))))
+     (define end (min (length chars) (add1 (count (lambda (c) (char<? c #\Z)) chars))))
      (define order (append (take (drop chars zero) (- end zero))
                            (reverse (take chars zero)) (drop chars end)))
-     (define (simple k) (make-string k (car order)))
+     (define (at i)
+       (if all?
+           (integer->char (cond [(< i 43) (+ 48 i)] [(< i 91) (- 90 i)]
+                                [(< i #xd800) i] [else (+ i #x800)]))
+           (list-ref order i)))
+     (define (simple k) (make-string k (at 0)))
      (define pool
        (append (list (simple a)) (optional (and (= a 0) (> b 0)) "")
                (optional (<= a 1 b) (simple 1)) (optional (<= a 2 b) (simple 2))
                (for/list ([s strings] #:when (and (<= a (string-length s) b)
-                                                  (for/and ([c s]) (memv c chars)))) s)))
-     (sample "string" (hash-set sizes 'intervals (ranges chars)) pool
+                                                  (or all? (for/and ([c s]) (memv c chars))))) s)))
+     (sample "string" (hash-set sizes 'intervals (if all? '((0 55295) (57344 1114111)) (ranges chars))) pool
              (lambda ()
                (define subset
                  (for/list ([i (add1 (index r (min n 10)))])
-                   (list-ref order (cond [(<= n 256) (index r n)]
+                   (at (cond [(<= n 256) (index r n)]
                                          [(< (unit r) 0.2) (+ 256 (index r (- n 256)))]
                                          [else (index r 256)]))))
                (list->string (for/list ([i (size)]) (pick subset)))))]))
