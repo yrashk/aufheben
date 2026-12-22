@@ -129,3 +129,9 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
 .matrix td:last-child{grid-column:1/-1}
 .matrix td:empty{display:none}
 }
+.sample{display:grid;grid-template-columns:repeat(3,1fr);max-width:850px;border-block:1px solid var(--line);margin:24px 0 0;padding:16px 0}
+.sample div{display:flex;flex-direction:column-reverse;justify-content:end}
+.sample div+div{border-left:1px solid var(--line);padding-left:clamp(8px,3vw,32px)}
+.sample dd{margin:0;font:500 clamp(26px,4vw,42px)/1.2 var(--serif);font-variant-numeric:tabular-nums}
+.sample dt{font-size:clamp(13px,2vw,16px);line-height:1.2;color:var(--dim);text-wrap:balance}
+@media(max-width:600px){.sample dt{min-height:2.4em}}

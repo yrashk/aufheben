@@ -223,6 +223,11 @@ def matrix(family, labels, report):
 
 def guide(items, branches, source, data):
     labels,report = matrix_data(data,{i['id'] for i in items})
+    rows = [row for worker in report['workers'].values() for row in worker.values()]
+    matched, different, errors = (sum(row[field] for row in rows)
+                                  for field in ('matched','differences','errors'))
+    complete = sum(all(report['workers'].get(key, {}).get(item['id'], {}).get('matched') == report['count']
+                       for key in labels) for item in items)
     lines = source.splitlines(keepends=True)
     cards = []
     for item in items:
@@ -242,7 +247,13 @@ def guide(items, branches, source, data):
     <h1>Property guide<span>.</span></h1>
     <p class="intro">Open a property to read the Python that generates its test programs.
     Each ID is also a <code>--family</code> argument. The suite has {len(differential.FAMILIES)} default families and {len(differential.EXPERIMENTAL)} opt-in families.</p>
-    <p class="note">For the same program, seed and budget, the <a href="{BLOB}/properties/conformance.py">shared comparison</a> checks choices, rejections, shrink attempts and final results against the <a href="{BLOB}/properties/oracle.py">oracle</a>.
+    <dl class="sample" aria-label="Results across the full sample">
+    <div><dt>Exact matches</dt><dd class="s2">{matched:,}</dd></div>
+    <div><dt>Trace differences</dt><dd>{different:,}</dd></div>
+    <div><dt>Unsupported or errors</dt><dd class="s1">{errors:,}</dd></div>
+    </dl>
+    <p class="note"><b>{complete} of {len(items)} properties matched on every input across all {len(labels)} worker paths.</b>
+    For the same program, seed and budget, the <a href="{BLOB}/properties/conformance.py">shared comparison</a> checks choices, rejections, shrink attempts and final results against the <a href="{BLOB}/properties/oracle.py">oracle</a>.
     The <a href="{BLOB}/properties/reports/matrix.json">comparison sample</a> measures these inputs only.
     An error means the worker could not provide a comparable trace. The Ruby APIs share one engine worker.
     <a href="{BLOB}/properties/README.md#property-matrix">Method and limits ↗</a></p>

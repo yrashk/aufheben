@@ -1945,3 +1945,16 @@ command's seed changed to 27991633451226 and the worker changed to
 `../implementations/odin/build/check`, it matched 156 fresh programs.
 Both Swift packages, Racket and native Python agreed, including 123
 independent replays and 123 changed predicates each.
+
+### Lean counted reduction
+
+Lean 4.37.1 passed `lake test` and 399 frozen runs, with 13,619 callbacks,
+134 replays and 340 skips. It matched the 728 generated inputs and five
+reductions from the Swift and Odin campaigns above, including 558 independent
+replays and changed-predicate checks. The next 208 cases (seed
+93205299604622182, 16 per family) matched across Lean, Odin, both Swift
+packages, Racket and direct Python. Each replayed 168 failures and checked
+168 changed predicates. The [Swift commands](properties/README.md#swift-counted-regressions)
+apply with the seed and count above and worker arguments
+`--worker ../implementations/lean/.lake/build/bin/checker` and
+`--worker ../implementations/odin/build/check` added to the cross-check.
