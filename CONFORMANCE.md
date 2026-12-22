@@ -312,9 +312,9 @@ sum threshold and does not establish general shrinking compatibility.
 ## Ruby
 
 The [Ruby engine and two API subsets](implementations/ruby/README.md)
-matched 679 of 739 frozen runs, covering 23,402 callbacks and all 198
-failure replays. The remaining 60 are explicitly skipped (32 float,
-19 text and 9 binary). Seven native tests and 62 selected
+matched 707 of 739 frozen runs, covering 24,237 callbacks and all 198
+failure replays. The remaining 32 float runs
+are explicitly skipped. Eight native tests and 78 selected
 upstream API tests passed on CRuby 3.4.6.
 
 The [initial campaign](properties/reports/ruby-before.json) caught

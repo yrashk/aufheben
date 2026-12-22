@@ -197,4 +197,80 @@ class TestGenerators < Minitest::Test
       end
     end
   end
+  def test_text_draws_against_the_real_engine
+    assert_all_examples(text) { |v| v.is_a?(String) }
+  end
+
+  def test_text_min_size_bounds_the_draw
+    assert_all_examples(text(min_size: 5)) { |v| v.length >= 5 }
+  end
+
+  def test_text_max_size_bounds_the_draw
+    assert_all_examples(text(max_size: 3)) { |v| v.length <= 3 }
+  end
+
+  def test_text_codec_restricts_the_alphabet
+    assert_all_examples(text(codec: "ascii")) { |v| v.ascii_only? }
+  end
+
+  def test_text_min_codepoint_bounds_the_alphabet
+    assert_all_examples(text(min_codepoint: 0x41)) { |v| v.codepoints.all? { |cp| cp >= 0x41 } }
+  end
+
+  def test_text_max_codepoint_bounds_the_alphabet
+    assert_all_examples(text(max_codepoint: 0x7A)) { |v| v.codepoints.all? { |cp| cp <= 0x7A } }
+  end
+
+  def test_text_max_size_less_than_min_size_raises_at_draw_time
+    error = assert_raises(Hegel::Error) do
+      Hegel.test(verbosity: :quiet) { |tc| tc.draw(text(min_size: 5, max_size: 1)) }
+    end
+
+    assert_includes error.message, "max_size < min_size"
+  end
+  def test_text_never_draws_a_surrogate
+    assert_all_examples(text(min_codepoint: 0xD700, max_codepoint: 0xE000)) do |v|
+      v.valid_encoding? && v.codepoints.none? { |cp| cp.between?(0xD800, 0xDFFF) }
+    end
+  end
+
+  def test_text_alphabet_string_restricts_the_alphabet
+    Hegel.test(seed: 17, **QUIET_SETTINGS) do |tc|
+      alphabet = tc.draw(text(codec: "ascii", min_size: 1))
+      value = tc.draw(text(alphabet: alphabet))
+      assert value.each_char.all? { |c| alphabet.include?(c) }, "#{value.inspect} left #{alphabet.inspect}"
+    end
+  end
+
+  def test_text_single_character_alphabet_draws_only_that_character
+    assert_all_examples(text(alphabet: "x", min_size: 1, max_size: 5)) { |v| v.match?(/\Ax{1,5}\z/) }
+  end
+  def test_text_empty_alphabet_draws_the_empty_string_when_max_size_is_zero
+    assert_all_examples(text(alphabet: "", max_size: 0)) { |v| v == "" }
+  end
+  def test_binary_draws_against_the_real_engine
+    assert_all_examples(binary) { |v| v.is_a?(String) && v.encoding == Encoding::BINARY }
+  end
+
+  def test_binary_min_size_bounds_the_draw
+    assert_all_examples(binary(min_size: 5)) { |v| v.bytesize >= 5 }
+  end
+
+  def test_binary_max_size_bounds_the_draw
+    assert_all_examples(binary(max_size: 3)) { |v| v.bytesize <= 3 }
+  end
+
+  def test_binary_max_size_less_than_min_size_raises_at_draw_time
+    error = assert_raises(Hegel::Error) do
+      Hegel.test(verbosity: :quiet) { |tc| tc.draw(binary(min_size: 5, max_size: 1)) }
+    end
+
+    assert_includes error.message, "max_size < min_size"
+  end
+
+  # max_size == min_size is the boundary the < check must not reject: it
+  # names an exact length, not an empty range.
+  def test_binary_max_size_equals_min_size_returns_that_length
+    assert_all_examples(binary(min_size: 3, max_size: 3)) { |v| v.bytesize == 3 }
+  end
 end

@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+require "zlib"
 require_relative "stream"
 
 module Hegel
@@ -19,6 +20,12 @@ module Hegel
           n = x.bit_length / 8 + 1
           data << [0, 10, n].pack("CCV")
           n.times { |i| data << ((x >> (8 * i)) & 255) }
+        when String
+          if x.encoding == Encoding::BINARY
+            data << [3, x.bytesize].pack("CV") << x
+          else
+            data << [4, x.length].pack("CV") << x.codepoints.pack("V*")
+          end
         when true, false
           data << 1 << (x ? 1 : 0)
         else
@@ -30,6 +37,21 @@ module Hegel
 
     def decode(blob)
       raw = blob.unpack1("m0")
+      raise ArgumentError unless [raw].pack("m0") == blob
+      if raw.getbyte(0) == 1
+        compressed = raw.byteslice(1..)
+        stream = Zlib::Inflate.new
+        begin
+          raw = "\0".b
+          stream.inflate(compressed) do |chunk|
+            raise ArgumentError if raw.bytesize + chunk.bytesize > (64 << 20)
+            raw << chunk
+          end
+          raise ArgumentError unless stream.finished? && stream.total_in == compressed.bytesize
+        ensure
+          stream.close
+        end
+      end
       raise ArgumentError unless raw.bytesize >= 5 && raw.getbyte(0).zero?
       pos = 5
       values = []
@@ -38,6 +60,19 @@ module Hegel
         pos += 2
         if tag == 1 && [0, 1].include?(sub)
           values << (sub == 1)
+        elsif tag == 3 || tag == 4
+          n = raw.unpack1("V", offset: pos - 1)
+          pos += 3
+          raise ArgumentError unless n
+          size = tag == 3 ? n : 4 * n
+          raise ArgumentError if pos + size > raw.bytesize
+          value = raw.byteslice(pos, size)
+          if tag == 4
+            value = value.unpack("V*").pack("U*")
+            raise ArgumentError unless value.valid_encoding?
+          end
+          values << value
+          pos += size
         elsif tag == 0 && sub == 10
           n = raw.unpack1("V", offset: pos)
           pos += 4
@@ -50,9 +85,9 @@ module Hegel
           raise ArgumentError
         end
       end
-      raise ArgumentError unless pos == raw.bytesize && encode(values) == blob
+      raise ArgumentError unless pos == raw.bytesize && encode(values) == [raw].pack("m0")
       values
-    rescue ArgumentError
+    rescue ArgumentError, RangeError, Zlib::Error
       raise Error, "reproduction run failed: blob could not be decoded"
     end
   end

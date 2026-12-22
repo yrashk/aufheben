@@ -37,6 +37,22 @@ class NativeTest < Minitest::Test
     end
   end
 
+  def test_binary_and_unicode_replay
+    tape = [[0,255].pack("C*"), "Ω🙂"]
+    blob = Hegel::Blob.encode(tape)
+    engine = Hegel::Engine.new(seed: 1, test_cases: 1) do |tc|
+      tc.draw(Portable.binary(min_size: 2, max_size: 2))
+      tc.draw(Portable.text(alphabet: "Ω🙂", min_size: 2, max_size: 2))
+      raise Portable::Failure
+    end
+    assert_equal tape, engine.replay(blob)[:draws]
+    compressed = "\x01".b + Zlib.deflate(blob.unpack1("m0").byteslice(1..))
+    assert_equal tape, engine.replay([compressed].pack("m0"))[:draws]
+    assert_raises(Hegel::Error) { Hegel::Blob.decode([compressed + "x"].pack("m0")) }
+    assert_raises(Hegel::ReproductionMismatch) { engine.replay(Hegel::Blob.encode(tape.reverse)) }
+    assert_raises(Hegel::Error) { Hegel::Blob.decode([[0, 1, 4, 1, 0xd800].pack("CVCVV")].pack("m0")) }
+  end
+
   def test_reduced_tail_witness
     p = {kind: "integer", lo: -2**57, hi: 2**57-1}
     actual = Portable.run({program: p, seed: 3516196492608082322, budget: 31})

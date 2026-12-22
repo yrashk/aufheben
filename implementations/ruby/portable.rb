@@ -10,6 +10,7 @@ module Portable
 
   def encode(x)
     case x
+    when String then x.encoding == Encoding::BINARY ? ["bytes", [x].pack("m0")] : x
     when Integer then x.abs >= 2**63 ? ["integer", x.to_s] : x
     when Array then x.map { |v| encode(v) }
     when Hash then x.transform_values { |v| encode(v) }
@@ -38,6 +39,10 @@ module Portable
     case p[:kind]
     when "boolean", "weighted" then booleans(p: p.fetch(:p,0.5))
     when "integer", "dependent" then ints
+    when "binary" then binary(min_size: a, max_size: b)
+    when "text"
+      return just("") if p[:alphabet] == "" && a.zero?
+      text(min_size: a, max_size: b, alphabet: p[:alphabet])
     when "tree"
       recursive(ints, max_depth: p[:depth], max_leaves: p[:leaves]) { |child| tuples(child, child) }
     when "ipv4"

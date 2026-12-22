@@ -31,7 +31,7 @@ Dir.glob("../../fixtures/**/*.json", base: __dir__).each do |name|
     begin
       actual = Portable.run(request)
     rescue NotImplementedError => e
-      raise unless %w[float text binary].include?(e.message)
+      raise unless %w[float].include?(e.message)
       skipped[e.message] += 1
       next
     end

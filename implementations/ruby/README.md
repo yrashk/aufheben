@@ -54,7 +54,7 @@ with 3,208 distinct comparisons.
 
 Shrinking specializes in scalar integers and sums of nonnegative integer
 lists. Other failures can replay without minimization. Replay currently
-accepts raw integer and boolean tapes. Floating point, text and binary
+accepts raw and zlib integer, boolean, text and byte tapes. Floating point
 programs are pending. Stateful testing, database
 persistence, multiple failures, target search, comprehensive health checks,
 reporting and framework integrations remain open. The two public API
@@ -82,3 +82,12 @@ Python requires a positive limit, so leafless cases stay in the native
 suite. The portable comparisons cover integer binary trees. General
 recursive shrinking, stream exhaustion and deferred generators remain
 open.
+
+## Text and bytes
+
+The [240 generated programs](../../properties/reports/ruby-strings.json)
+cover arbitrary bytes, explicit alphabets, Unicode scalars and size
+boundaries. The portable layer follows Python's empty alphabet shortcut.
+The Ruby builder additionally accepts ASCII, Latin-1 and UTF-8 codec
+limits and code point bounds. Category filters and general shrinking
+of strings are pending. Binary strings use Encoding::BINARY throughout.
