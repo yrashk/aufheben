@@ -1,5 +1,5 @@
 import std/[json, tables, sets, algorithm, sequtils, math]
-import stream, wire
+import stream, wire, bigints
 
 type
   Span = tuple[a,b: int]
@@ -118,9 +118,23 @@ proc draw*(tc: TestCase, p: JsonNode): JsonNode =
     of "float": result = tc.drawFloat(p)
     of "constant": result = p["value"]
     of "integer":
-      if p["hi"].kind == JArray and p["hi"] != number(low(int)):
-        result = unsigned(tc.unsignedChoice(p["lo"].asSeed,p["hi"].asSeed))
-      else: result = number(tc.integer(lo,hi))
+      if p["lo"].kind == JInt and p["hi"].kind == JInt:
+        result = number(tc.integer(lo,hi))
+      else:
+        let lower = p["lo"].asBig
+        let upper = p["hi"].asBig
+        if lower >= initBigInt(low(int)) and upper <= initBigInt(high(int)):
+          result = number(tc.integer(lo,hi))
+        elif lower >= initBigInt(0) and upper <= initBigInt(high(uint64)):
+          result = unsigned(tc.unsignedChoice(p["lo"].asSeed,p["hi"].asSeed))
+        else:
+          tc.span("int"):
+            let x = if tc.nodes.len < tc.prefix.len: tc.prefix[tc.nodes.len].asBig
+                    else: tc.rng.integer(lower,upper)
+            if x < lower or x > upper: raise newException(ValueError,"incompatible integer")
+            result = number(x)
+            tc.nodes.add(%*{"type":"integer","value":result,"was_forced":false,
+              "constraints":{"min_value":p["lo"],"max_value":p["hi"],"weights":nil,"shrink_towards":0}})
     of "boolean","weighted":
       let q = if kind == "boolean": 0.5 else: p["p"].getFloat
       tc.span("bool"):
@@ -276,3 +290,7 @@ proc replay*(p:JsonNode, encoded:string): JsonNode =
   let tc = initCase(nil,prefix)
   result = tc.event(p,"final")
   if tc.tape != prefix: raise newException(ValueError,"invalid choice shape or value")
+
+proc checkedTape*(tc: TestCase): string =
+  if tc.tape != tc.prefix: raise newException(ValueError,"invalid choice shape or value")
+  blob(tc.tape)

@@ -76,7 +76,17 @@ proc sized(tc:TestCase,p:JsonNode):JsonNode =
       if s.str.runeLen in a..b and s.str.toRunes.allIt(allowed(it.int)):
         pool.add(s.str)
   var value = ""
-  if r == nil: value = pool[0]
+  if tc.nodes.len < tc.prefix.len:
+    let x = tc.prefix[tc.nodes.len]
+    if binary:
+      if x.kind != JArray or x.len != 2 or x[0].getStr != "bytes":
+        raise newException(ValueError,"expected bytes")
+      value = decode(x[1].str)
+      if value.len notin a..b: raise newException(ValueError,"invalid byte length")
+    elif x.kind == JString and x.str.runeLen in a..b and x.str.toRunes.allIt(allowed(it.int)):
+      value = x.str
+    else: raise newException(ValueError,"incompatible text")
+  elif r == nil: value = pool[0]
   elif r.unit < min(0.5,pool.len.float*0.01): value = pool[r.index(pool.len)]
   elif binary:
     for i in 0..<length(): value.add(char((r.word shr 32) and 255))

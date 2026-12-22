@@ -1,20 +1,20 @@
 # Aufheben for Nim
 
-Tested with 64-bit Nim 2.2.4 on Linux. Uses the standard library and system math functions plus zlib 1.2.9 or later (headers and `-lz`) for replay. The package needs no Hegel installation. The verifier reads the shared corpus from this checkout.
+Tested with 64-bit Nim 2.2.4 on Linux. Uses the standard library, system math functions, the MIT-licensed pure Nim [bigints 1.1.0](https://github.com/nim-lang/bigints/tree/3b5a106b88ec1baa904a059a1430c8335d885075) package and zlib 1.2.9 or later (headers and `-lz`) for replay. The package needs no Hegel installation. The verifier reads the shared corpus from this checkout.
 
 ```nim
 import aufheben
 integers(-100,100).check(proc(x:int):bool = x*x >= 0, seed=123)
 ```
 
-Run from this directory with `nimble test` or directly with
+Install dependencies from this directory with `nimble install --depsOnly`. Run with `nimble test` or directly with
 
 ```sh
 nim c -r --path:src -o:build/check tests/check.nim
 nim c --path:src -o:build/worker worker.nim
 ```
 
-The worker accepts the [portable JSON-lines protocol](../../properties/README.md). Its scope covers 701 runs, 24,005 calls and 196 actual failure replays. The verifier includes both floating-point widths, comparing every raw binary64 choice and returned bit string. Portable shrinking covers the tested scalar, affine and nonnegative list-sum predicates. Raw blobs support booleans and signed 64-bit integers. The typed API currently offers integer, boolean, float, text and byte generators, mapping, sampling and first-failure checks. General callback shrinking, compressed replay and the broader [conformance gaps](../../CONFORMANCE.md) remain open.
+The worker accepts the [portable JSON-lines protocol](../../properties/README.md). Its scope covers 739 runs, 25,261 calls and 198 actual failure replays. The verifier includes both floating-point widths, comparing every raw binary64 choice and returned bit string. Portable shrinking covers the tested scalar, affine and nonnegative list-sum predicates. Raw and compressed tapes support booleans, arbitrarily large signed integers, floats, UTF-8 text and binary data. The typed API currently offers integer, boolean, float, text and byte generators, mapping, sampling and first-failure checks. General callback shrinking and the broader [conformance gaps](../../CONFORMANCE.md) remain open.
 
 Distribution algorithms and wire behavior derive from Hegel and the other Aufheben ports. See [the upstream license](LICENSE.hegel) and [source inventory](../PORTS.md).
 
@@ -34,3 +34,42 @@ python differential.py --control --family threshold --cases 10 --vary-budget --s
 ```
 
 The [historical audit](../../properties/reports/nim-audit.json) passed 3,224 inputs and 12 reduced witnesses. The [fresh campaign](../../properties/reports/nim-39.json) matched 1,248 inputs across 39 families. The control deliberately changes a forced flag in eligible traces. Expect eight detected differences for that seed.
+
+## Public replay
+
+`check` records the first failing draw in `PropertyFailure.blob`.
+`reproduce` checks that the current generator consumes the entire tape
+and the predicate still returns false. It raises `PropertyFailure` on
+success and `ValueError` for mismatches. Generator and predicate exceptions
+can also propagate.
+
+```nim
+import aufheben
+
+let limit = initBigInt(1) shl 511
+let g = pairs(bigIntegers(-limit, limit), binary(1, 8))
+proc property(x: (BigInt, seq[byte])): bool = x[1].len == 0
+try:
+  g.check(property, seed=37, cases=1)
+except PropertyFailure as failure:
+  g.reproduce(property, failure.blob)
+```
+
+From properties after the build, use
+
+```sh
+worker=../implementations/nim/build/worker
+for report in campaign unbounded repeated seams combined; do
+  python -S mixed_campaign.py --offline "reports/mixed-$report.json" --worker "$worker"
+done
+for report in constraints overlap float-split; do
+  python -S replay_constraints.py --offline "reports/replay-$report.json" --worker "$worker"
+done
+python recheck.py reports/nim-bigint.json --worker "$worker"
+```
+
+Only the last command needs the reference wheel. The native tests
+include 900 generated range checks through 2,048-bit boundaries, both
+Rust mixed replay examples, exceptional float bits and malformed tapes.
+The signed 64-bit threshold and list reducers still need extensions for
+arbitrary-precision failures.

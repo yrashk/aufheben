@@ -49,19 +49,45 @@ def overlap_changes(part, value):
     return (left, right) if x <= mid else (right, left)
 
 
-def generate(seed, count, overlap=False):
+def float_changes(part, value):
+    """Partition [-1, 1] between the two IEEE zeros using the stored choice sign."""
+    if part["kind"] != "float":
+        return ()
+    negative = value < 0 if isinstance(value, float) else value == ["float", ["integer", str(2**63)]]
+    left = dict(lo=-1., hi=-0.)
+    right = dict(lo=0., hi=1.)
+    return (left, right) if negative else (right, left)
+
+
+def generate(seed, count, overlap=False, float_split=False):
     import reference as ref
     from hegel.errors import DidNotReproduce
     versions = ref.corpus(seeds=())
     cases = []
-    for item in programs(seed, count):
+    items = programs(seed, count)
+    if float_split:
+        for item in items:
+            for part in item["program"]["parts"]:
+                if part["kind"] == "float":
+                    part.update(lo=-1., hi=1.)
+        # Force both signs independently of the random draw distribution.
+        for width in (32, 64):
+            for zero in (-0., 0.):
+                parts = [dict(kind="float", width=width, lo=zero, hi=zero), dict(kind="boolean")]
+                items.append(dict(program=dict(kind="tuple", parts=parts), seed=0))
+    for item in items:
         event, blob = reference(item)
         variants = []
         parts = item["program"]["parts"]
         for index, part in enumerate(parts):
             if part["kind"] == "boolean":
                 continue
-            edits = overlap_changes(part, event["draws"][0][index]) if overlap else changes(part)
+            if float_split:
+                edits = float_changes(part, event["choice_nodes"][index]["value"])
+            elif overlap:
+                edits = overlap_changes(part, event["draws"][0][index])
+            else:
+                edits = changes(part)
             for accepts, patch in zip((True, False), edits):
                 updated = parts.copy()
                 updated[index] = dict(part, **patch)
@@ -123,13 +149,15 @@ def main():
     mode.add_argument("--offline", type=Path)
     mode.add_argument("--seed", type=int)
     parser.add_argument("--cases", type=int, default=16)
-    parser.add_argument("--overlap", action="store_true", help="split integer and size ranges at their midpoints")
+    edits = parser.add_mutually_exclusive_group()
+    edits.add_argument("--float-split", action="store_true", help="split float bounds by the sign of zero")
+    edits.add_argument("--overlap", action="store_true", help="split integer and size ranges at their midpoints")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--worker", action="append", required=True)
     args = parser.parse_args()
-    if args.offline and (args.out or args.overlap):
+    if args.offline and (args.out or args.overlap or args.float_split):
         parser.error("offline runs use only the saved variants")
-    data = json.loads(args.offline.read_text()) if args.offline else generate(args.seed, args.cases, args.overlap)
+    data = json.loads(args.offline.read_text()) if args.offline else generate(args.seed, args.cases, args.overlap, args.float_split)
     if not data["cases"]:
         parser.error("no inputs")
     if args.out:

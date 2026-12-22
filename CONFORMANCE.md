@@ -1017,3 +1017,22 @@ tuples, accepted 134 edits preserving the recorded choices and rejected
 134 edits excluding them. This extends changed constraints to partially
 overlapping integer and size ranges. Floating-point overlap, dependent
 ranges, mutation and general mixed shrinking remain open.
+
+### Nim mixed replay and signed zero
+
+Nim 2.2.4 with pure Nim bigints 1.1.0 passed 739 frozen runs,
+25,261 callbacks and 198 replays. The worker passed all 778 mixed
+cases live and offline and 396 prior constraint edits offline. Nim,
+Go and Racket matched [256 fresh integer programs](properties/reports/nim-bigint.json).
+Generate them from properties with
+
+```sh
+python differential.py --seed 16996690373188190789 --family bigint --family integer-seam --cases 128 --vary-budget --out /tmp/nim-bigint.json --worker ../implementations/nim/build/worker
+```
+
+The [float split campaign](properties/README.md#float-replay-at-signed-zero)
+tested all twelve native worker paths, including both Python paths.
+Each matched the 68 original tapes, accepted 68 compatible edits and
+rejected 68 incompatible edits live and offline. Both zero signs were
+forced at each float width. Replaying across changes in width, general
+mixed shrinking and arbitrary-precision reduction remain open.

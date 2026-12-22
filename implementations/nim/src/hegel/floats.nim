@@ -12,7 +12,7 @@ proc real(n:uint64, narrow=false):float =
   if narrow: float(cast[float32](uint32(n))) else: cast[float](n)
 proc finite(x:float):bool = abs(x) <= maxDouble
 proc tagged(x:float):JsonNode =
-  if x.finite and x.bits != signBit: %x else: %*["float",unsigned(x.bits)]
+  floatNode(x.bits)
 
 proc drawFloat(tc:TestCase,p:JsonNode):JsonNode =
   let r = tc.rng
@@ -137,6 +137,10 @@ proc drawFloat(tc:TestCase,p:JsonNode):JsonNode =
     else: discard
 
   proc sample():float =
+    if tc.nodes.len < tc.prefix.len:
+      let x = real(tc.prefix[tc.nodes.len].floatBits)
+      if not valid(x): raise newException(ValueError,"incompatible float")
+      return x
     if r == nil: return simplest
     let u = r.unit
     var acc = 0.0

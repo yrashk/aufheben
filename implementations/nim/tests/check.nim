@@ -1,4 +1,4 @@
-import std/[os,json,strutils,unicode]
+import std/[os,json,strutils,unicode,base64]
 import aufheben, hegel/[stream,wire,generation]
 
 let root = currentSourcePath.parentDir.parentDir.parentDir.parentDir / "fixtures"
@@ -72,3 +72,63 @@ for invalid in [characters(codec="ascii",includeCharacters="😀"),
   try: discard invalid.sample(123)
   except ValueError: caught = true
   doAssert caught
+
+block mixedReplay:
+  type Mixed = (float,(seq[byte],string))
+  for (n,tape) in [(1,"AAMAAAACAAAAAAAA8D8DAQAAAAAEAQAAAEL2AQA="),
+                   (32,"AXicxcoxDQAwCADBb6mQOiHBvxgmZgIGGLnktxfg0lzlM3s1WZzVEvEfKJw=")]:
+    let g = pairs(floats(0.5,1.5,width=32),pairs(binary(n,n),text(n,n)))
+    var reproduced = false
+    try:
+      g.reproduce(proc(v:Mixed):bool =
+        doAssert v == (1.0,(newSeq[byte](n),repeat("🙂",n)))
+        false, tape)
+    except PropertyFailure as e:
+      doAssert choices(e.blob) == choices(tape)
+      reproduced = true
+    doAssert reproduced
+    var passed = false
+    try: g.reproduce(proc(v:Mixed):bool = true, tape)
+    except ValueError: passed = true
+    doAssert passed
+    let bad = pairs(floats(),pairs(binary(n+1,n+1),text()))
+    var rejected = false
+    try: bad.reproduce(proc(v:Mixed):bool = false, tape)
+    except ValueError: rejected = true
+    doAssert rejected
+    var unused = false
+    try: floats().reproduce(proc(v:float):bool = false, tape)
+    except ValueError: unused = true
+    doAssert unused
+
+block wideReplay:
+  type WidePair = (BigInt, bool)
+  for width in [63,64,127,128,129,255,511,1024,2048]:
+    let edge = initBigInt(1) shl width
+    let g = bigIntegers(-edge,edge)
+    g.check(proc(x:BigInt):bool = x >= -edge and x <= edge,seed=37,cases=100)
+    for v in [edge,-edge]:
+      let gen = pairs(bigIntegers(v,v),booleans())
+      let fails = proc(x:WidePair):bool = x[0] != v
+      var encoded = ""
+      try: gen.check(fails, seed=37, cases=1)
+      except PropertyFailure as e: encoded = e.blob
+      doAssert encoded.len > 0
+      var reproduced = false
+      try: gen.reproduce(fails,encoded)
+      except PropertyFailure as e: reproduced = e.blob == encoded
+      doAssert reproduced
+  for bits in [0x8000000000000000'u64,0xfff8123456789abc'u64,0x7ff0000000000000'u64]:
+    var reproduced = false
+    try:
+      floats().reproduce(proc(x:float):bool = cast[uint64](x) != bits, blob(@[floatNode(bits)]))
+    except PropertyFailure: reproduced = true
+    doAssert reproduced
+
+block malformedReplay:
+  for item in ["0200", "030200000001", "040100000000d80000", "000a020000000100", "0102"]:
+    let encoded = encode(parseHexStr("0001000000" & item))
+    var rejected = false
+    try: discard choices(encoded)
+    except ValueError: rejected = true
+    doAssert rejected

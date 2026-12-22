@@ -251,3 +251,5 @@ proc hostValue*(r:Stream,n:int):Wide =
   const radix = 18446744073709551616.0
   result.hi = uint64(x/radix)
   result.lo = uint64(x-result.hi.float*radix)
+
+include wide

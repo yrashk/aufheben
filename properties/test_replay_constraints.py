@@ -1,9 +1,10 @@
 import json
+import math
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from replay_constraints import overlap_changes, verify
+from replay_constraints import float_changes, overlap_changes, verify
 
 
 class ConstraintControls(unittest.TestCase):
@@ -47,3 +48,13 @@ class ConstraintControls(unittest.TestCase):
             self.assertEqual(reject, dict(minimum=2, maximum=3))
             part["minimum"] = 2
             self.assertEqual(overlap_changes(part, value), ())
+
+    def test_float_split_respects_signed_zero(self):
+        part = dict(kind="float", width=32, lo=-1., hi=1.)
+        for value, sign in [(0., 1), (["float", ["integer", str(1 << 63)]], -1),
+                            (-0.25, -1), (0.25, 1)]:
+            keep, reject = float_changes(part, value)
+            for bounds, expected in [(keep, sign), (reject, -sign)]:
+                zero = bounds["lo" if expected > 0 else "hi"]
+                self.assertEqual(zero, 0.)
+                self.assertEqual(math.copysign(1, zero), expected)

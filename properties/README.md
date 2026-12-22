@@ -219,3 +219,32 @@ python replay_constraints.py --overlap --seed 8569098848167704106 --cases 48 \
 
 The reference prints 134 expected rejection diagnostics. For offline
 use pass `--offline reports/replay-overlap.json` with the worker options.
+
+### Float replay at signed zero
+
+The [float split](reports/replay-float-split.json) draws 64 mixed
+programs with a float in `[-1, 1]` and adds four directed examples for
+positive and negative zero at both widths. Replay against `[-1, -0.0]`
+and `[+0.0, 1]` must accept exactly the half matching the recorded
+binary64 sign. The original Rust core checks both edits. A separate
+Rust generation supplies the expected revised constraints.
+
+```sh
+python replay_constraints.py --float-split --seed 338126711053667570 --cases 64 \
+  --out /tmp/replay-float-split.json \
+  --worker ../implementations/nim/build/worker \
+  --worker ../implementations/cpp/build/check \
+  --worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl' \
+  --worker /tmp/go-worker \
+  --worker 'node ../implementations/typescript/dist/worker.js' \
+  --worker 'ruby --disable-gems ../implementations/ruby/worker.rb' \
+  --worker 'dotnet ../implementations/csharp/Check/bin/Release/net8.0/Check.dll' \
+  --worker 'dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll' \
+  --worker 'python -S ../implementations/python/worker.py' \
+  --worker 'python -S ../implementations/python/frontend_worker.py' \
+  --worker 'racket ../implementations/racket/worker.rkt' \
+  --worker ../implementations/java/worker.sh
+```
+
+The reference prints 68 expected rejection diagnostics. For offline
+use pass `--offline reports/replay-float-split.json` with the worker options.

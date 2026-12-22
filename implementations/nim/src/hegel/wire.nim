@@ -1,5 +1,6 @@
 ## The wire format tags magnitudes at least 2^63 as decimal strings.
-import std/[json, strutils, base64]
+import std/[json, strutils, base64, unicode, options, math]
+import bigints
 
 proc number*(n: int): JsonNode =
   if n == low(int): %*["integer", $n] else: %n
@@ -18,6 +19,27 @@ proc asSeed*(n: JsonNode): uint64 =
     let v = parseBiggestUInt(n[1].getStr)
     if n == unsigned(v): return v
   raise newException(ValueError, "invalid u64 seed")
+
+proc number*(n: BigInt): JsonNode =
+  if n <= initBigInt(low(int)) or n > initBigInt(high(int)): %*["integer", $n]
+  else: %toInt[int](n).get
+
+proc asBig*(n: JsonNode): BigInt =
+  if n.kind == JInt: return initBigInt(n.num)
+  if n.kind == JArray and n.len == 2 and n[0].getStr == "integer":
+    let v = initBigInt(n[1].getStr)
+    if number(v) == n: return v
+  raise newException(ValueError,"invalid signed integer")
+
+proc floatNode*(bits: uint64): JsonNode =
+  let x = cast[float](bits)
+  if x.isNaN or abs(x) == Inf or bits == 1'u64 shl 63: %*["float",unsigned(bits)]
+  else: %x
+
+proc floatBits*(n: JsonNode): uint64 =
+  if n.kind == JFloat: return cast[uint64](n.fnum)
+  if n.kind == JArray and n.len == 2 and n[0].getStr == "float": return n[1].asSeed
+  raise newException(ValueError,"invalid float choice")
 
 proc appendCount(s: var string, n: int) =
   for i in 0..3: s.add(char((n shr (8*i)) and 255))
@@ -51,16 +73,30 @@ proc blob*(tape: seq[JsonNode]): string =
     if v.kind == JBool:
       data.add(char(1))
       data.add(char(ord(v.bval)))
+    elif v.kind == JFloat or (v.kind == JArray and v[0].getStr == "float"):
+      data.add(char(2))
+      let raw = v.floatBits
+      for i in 0..7: data.add(char((raw shr (8*i)) and 255))
+    elif v.kind == JArray and v[0].getStr == "bytes":
+      let raw = decode(v[1].str)
+      data.add(char(3))
+      data.appendCount(raw.len)
+      data.add(raw)
+    elif v.kind == JString:
+      if validateUtf8(v.str) != -1: raise newException(ValueError,"invalid text")
+      data.add(char(4))
+      data.appendCount(v.str.runeLen)
+      for c in v.str.runes: data.appendCount(int(c))
     else:
-      let x = v.asInt
-      var mag = if x < 0: not x else: x
-      var width = 1
-      while mag > 127:
-        inc width
-        mag = mag shr 8
+      let x = v.asBig
+      let negative = x < initBigInt(0)
+      let mag = if negative: not x else: x
+      let width = (mag.fastLog2+1) div 8 + 1
       data.add("\0\n")
       data.appendCount(width)
-      for i in 0..<width: data.add(char((x shr (8*i)) and 255))
+      for i in 0..<width:
+        let octet = toInt[uint8]((mag shr (8*i)) and initBigInt(255)).get
+        data.add(char(if negative: not octet else: octet))
   # Only need enough room to tell whether the compressed form wins.
   if data.len-1 <= maxBody:
     var packed = newString(data.len)
@@ -84,13 +120,42 @@ proc choices*(encoded: string): seq[JsonNode] =
   if read(1) != 0: raise newException(ValueError, "expected deterministic raw blob")
   let count = read(4).int
   for i in 0..<count:
-    case read(2)
-    of 1: result.add(%false)
-    of 257: result.add(%true)
-    of 2560:
-      let size = read(4).int
-      if size notin 1..8: raise newException(ValueError, "invalid integer width")
-      let shift = 64-8*size
-      result.add(number(cast[int](read(size) shl shift) shr shift))
+    case read(1)
+    of 1:
+      let x = read(1)
+      if x > 1: raise newException(ValueError, "invalid Boolean")
+      result.add(%(x == 1))
+    of 2: result.add(floatNode(read(8)))
+    of 3:
+      let n = int(read(4))
+      if n > data.len-pos: raise newException(ValueError,"short byte string")
+      result.add(%*["bytes",encode(data[pos..<pos+n])])
+      pos += n
+    of 4:
+      let n = int(read(4))
+      if n > (data.len-pos) div 4: raise newException(ValueError,"short text")
+      var text = ""
+      for j in 0..<n:
+        let cp = int(read(4))
+        if cp > 0x10ffff or cp in 0xd800..0xdfff:
+          raise newException(ValueError,"invalid scalar")
+        text.add(Rune(cp).toUTF8)
+      result.add(%text)
+    of 0:
+      if read(1) != 10: raise newException(ValueError,"invalid integer tag")
+      let size = int(read(4))
+      if size < 1 or size > data.len-pos: raise newException(ValueError,"invalid integer width")
+      let last = data[pos+size-1].ord
+      if size > 1:
+        let prev = data[pos+size-2].ord
+        if (last == 0 and prev < 128) or (last == 255 and prev >= 128):
+          raise newException(ValueError,"redundant sign byte")
+      var limbs = newSeq[uint32]((size+3) div 4)
+      for j in 0..<size:
+        var octet = uint32(read(1))
+        if last >= 128: octet = octet xor 255
+        limbs[j div 4] = limbs[j div 4] or (octet shl (8*(j mod 4)))
+      let mag = initBigInt(limbs)
+      result.add(number(if last >= 128: not mag else: mag))
     else: raise newException(ValueError, "unsupported choice kind")
   if pos != data.len: raise newException(ValueError, "trailing blob bytes")

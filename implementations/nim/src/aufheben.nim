@@ -1,9 +1,12 @@
 ## Typed generators and deterministic single-case draws.
 import std/[json,base64,strutils]
 import hegel/[generation, stream, wire]
+import bigints
+export bigints
 
 type
   PropertyFailure* = object of CatchableError
+    blob*: string
   Generator*[T] = proc(tc: TestCase): T {.closure.}
   Property*[T] = proc(value: T): bool {.closure.}
 
@@ -11,6 +14,14 @@ proc integers*(lo = low(int), hi = high(int)): Generator[int] =
   if lo > hi: raise newException(ValueError, "empty integer range")
   let p = %*{"kind":"integer","lo":number(lo),"hi":number(hi)}
   result = proc(tc: TestCase): int = tc.draw(p).asInt
+
+proc bigIntegers*(lo,hi: BigInt): Generator[BigInt] =
+  if lo > hi: raise newException(ValueError,"empty integer range")
+  let p = %*{"kind":"integer","lo":number(lo),"hi":number(hi)}
+  result = proc(tc:TestCase): BigInt = tc.draw(p).asBig
+
+proc pairs*[A,B](left:Generator[A],right:Generator[B]):Generator[(A,B)] =
+  result = proc(tc:TestCase):(A,B) = (left(tc),right(tc))
 
 proc booleans*(p = 0.5): Generator[bool] =
   if not (p >= 0 and p <= 1): raise newException(ValueError,"invalid probability")
@@ -31,7 +42,19 @@ proc check*[T](g: Generator[T], property: Property[T], seed = 0'u64, cases = 100
     let tc = initCase(if i == 0 and cases > 1: nil else: rng.spawn)
     let value = g(tc)
     if not property(value):
-      raise newException(PropertyFailure,"seed " & $seed & ", case " & $i & ", value " & $value)
+      let failure = newException(PropertyFailure,"seed " & $seed & ", case " & $i & ", value " & $value)
+      failure.blob = blob(tc.tape)
+      raise failure
+
+proc reproduce*[T](g: Generator[T], property: Property[T], encoded:string) =
+  ## Re-execute one failing draw. Reject a changed tape or a passing result.
+  let tc = initCase(nil, choices(encoded))
+  let value = g(tc)
+  let consumed = tc.checkedTape
+  if property(value): raise newException(ValueError,"failure did not reproduce")
+  let failure = newException(PropertyFailure,"reproduced failure, value " & $value)
+  failure.blob = consumed
+  raise failure
 
 proc text*(minimum=0, maximum=64):Generator[string] =
   if minimum < 0 or maximum < minimum: raise newException(ValueError,"invalid size range")
