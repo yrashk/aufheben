@@ -27,14 +27,14 @@ module Hegel
   def self.test(test_cases: nil, seed: nil, derandomize: nil, verbosity: nil, database: nil,
                 phases: nil, suppress_health_check: nil, report_multiple_failures: false,
                 stop_on_first_failure: nil, print_blob: nil, output: $stderr,
-                reproduce_failure: nil, shrink_branches: false, &block)
+                reproduce_failure: nil, &block)
     unless database.nil? && !report_multiple_failures && stop_on_first_failure != false &&
            (phases.nil? || phases == [:generate, :shrink]) &&
            (Array(suppress_health_check) - [:filter_too_much]).empty?
       raise ArgumentError, "unsupported run settings"
     end
     engine = Engine.new(seed: seed || (derandomize ? 0 : nil), test_cases: test_cases || 100,
-                        shrink_branches:, suppress: Array(suppress_health_check).include?(:filter_too_much), &block)
+                        suppress: Array(suppress_health_check).include?(:filter_too_much), &block)
     result = reproduce_failure ? engine.replay(reproduce_failure) : engine.run
     case result[:status]
     when "fail"

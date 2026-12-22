@@ -37,7 +37,7 @@ class BranchApiTest < Minitest::Test
       raise Found, x.to_s if x >= 4
     end
     error = assert_raises(Found) do
-      Hegel.test(seed: 1, test_cases: 20, shrink_branches: true, **options, &body)
+      Hegel.test(seed: 1, test_cases: 20, **options, &body)
     end
     assert_equal "4", error.message
     assert_equal 118, calls

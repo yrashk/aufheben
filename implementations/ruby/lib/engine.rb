@@ -10,7 +10,7 @@ module Hegel
     Outcome = Data.define(:tc, :verdict, :error)
     attr_reader :final, :blob
 
-    def initialize(seed:, test_cases:, suppress: false, shrink_branches: false, observer: nil, &property)
+    def initialize(seed:, test_cases:, suppress: false, shrink_branches: true, observer: nil, &property)
       raise ArgumentError, "property required" unless property
       unless test_cases.is_a?(Integer) && test_cases.between?(1, Stream::MASK)
         raise ArgumentError, "expected a positive test_cases budget"
@@ -72,10 +72,8 @@ module Hegel
           depth += 1
           leaf = leaf.first[:value]
         end
-        unless depth.positive? && leaf.size == 1 && leaf.first[:type] == "integer"
-          raise Error, "unsupported branch reduction"
-        end
-      elsif branched
+      end
+      if branched && !(depth.positive? && leaf.size == 1 && leaf.first[:type] == "integer")
         4.times do
           raise ReproductionMismatch, "unstable failure" unless invoke(nil, tape, "unreported").error
         end

@@ -47,8 +47,7 @@ module Hegel
   end
 
   class Runner
-    def initialize(test_cases: 100, seed: nil, on_failure: nil, shrink_branches: false)
-      @shrink_branches = shrink_branches
+    def initialize(test_cases: 100, seed: nil, on_failure: nil)
       @budget, @seed, @on_failure = test_cases, seed, on_failure
     end
 
@@ -58,7 +57,7 @@ module Hegel
       unless reproduce_failure.nil? || (reproduce_failure.is_a?(String) && !reproduce_failure.empty?)
         raise ArgumentError, "reproduce_failure must be nil or a non-empty String"
       end
-      engine = Engine.new(seed: @seed, test_cases: @budget, shrink_branches: @shrink_branches, &property)
+      engine = Engine.new(seed: @seed, test_cases: @budget, &property)
       result = reproduce_failure ? engine.replay(reproduce_failure) : engine.run
       case result[:status]
       when "fail"
@@ -87,7 +86,7 @@ module Hegel
     ArrayGenerator.new(elements, min_size:, max_size:)
   end
 
-  def test(test_cases: 100, seed: nil, reproduce_failure: nil, on_failure: nil, shrink_branches: false, &property)
-    Runner.new(test_cases:, seed:, on_failure:, shrink_branches:).test(reproduce_failure:, &property)
+  def test(test_cases: 100, seed: nil, reproduce_failure: nil, on_failure: nil, &property)
+    Runner.new(test_cases:, seed:, on_failure:).test(reproduce_failure:, &property)
   end
 end
