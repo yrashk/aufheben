@@ -9,7 +9,7 @@ public static partial class Generators
 }
 
 internal record TextOptions(int Min = 0, int? Max = null, string? Alphabet = null,
-    string? Codec = null, int? Low = null, int? High = null);
+    string? Codec = null, int? Low = null, int? High = null, string Include = "", string Exclude = "");
 
 public sealed class TextGenerator : PrintableGenerator<string>
 {
@@ -17,7 +17,7 @@ public sealed class TextGenerator : PrintableGenerator<string>
     internal TextGenerator(TextOptions options) : base("text", Create(options)) => this.options = options;
     static Func<TestCase,string> Create(TextOptions opts)
     {
-        if (opts.Alphabet != null && (opts.Codec != null || opts.Low != null))
+        if (opts.Alphabet != null && (opts.Codec != null || opts.Low != null || opts.Include.Length > 0 || opts.Exclude.Length > 0))
             throw new ArgumentException("Alphabet and character filters are mutually exclusive");
         var spec = new TextSpec(opts);
         return tc => tc.Sized<string>(spec.Constraints,spec.Valid,spec.Sample);
@@ -25,6 +25,8 @@ public sealed class TextGenerator : PrintableGenerator<string>
     public TextGenerator MinSize(int minSize) => new(options with {Min = minSize});
     public TextGenerator MaxSize(int maxSize) => new(options with {Max = maxSize});
     public TextGenerator Alphabet(string chars) => new(options with {Alphabet = chars ?? throw new ArgumentNullException(nameof(chars))});
+    public TextGenerator IncludeCharacters(string chars) => new(options with {Include = chars});
+    public TextGenerator ExcludeCharacters(string chars) => new(options with {Exclude = chars});
     public TextGenerator Codec(string codec) => new(options with {Codec = codec ?? throw new ArgumentNullException(nameof(codec))});
     public TextGenerator Codepoints(int min, int max)
     {
@@ -105,8 +107,31 @@ internal sealed class TextSpec
             int limit = opts.Codec switch { null or "utf-8" => 0x10ffff, "ascii" => 127, "latin-1" => 255,
                 _ => throw new ArgumentException("Unsupported codec") };
             int lo = opts.Low ?? 0, hi = Math.Min(opts.High ?? limit,limit);
-            if (lo <= hi && lo <= 0xd7ff) intervals.Add([lo,Math.Min(hi,0xd7ff)]);
-            if (lo <= hi && hi >= 0xe000) intervals.Add([Math.Max(lo,0xe000),hi]);
+            var excluded = opts.Exclude.EnumerateRunes().Select(x => x.Value).ToHashSet();
+            var parts = new List<int[]>();
+            void Slice(int first, int last)
+            {
+                foreach (int cp in excluded.Where(x => first <= x && x <= last).Order())
+                {
+                    if (first < cp) parts.Add([first,cp-1]);
+                    first = cp+1;
+                }
+                if (first <= last) parts.Add([first,last]);
+            }
+            Slice(lo,Math.Min(hi,0xd7ff));
+            Slice(Math.Max(lo,0xe000),hi);
+            foreach (var rune in opts.Include.EnumerateRunes())
+            {
+                int cp = rune.Value;
+                if (cp > limit || excluded.Contains(cp)) throw new ArgumentException("Invalid included character");
+                parts.Add([cp,cp]);
+            }
+            foreach (var pair in parts.OrderBy(x => x[0]))
+            {
+                if (intervals.Count > 0 && intervals[^1][1]+1 >= pair[0])
+                    intervals[^1][1] = Math.Max(intervals[^1][1],pair[1]);
+                else intervals.Add(pair);
+            }
         }
         Constraints = new {min_size = opts.Min, max_size = size.Max, intervals};
         int n = 0;

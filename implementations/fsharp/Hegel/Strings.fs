@@ -68,8 +68,8 @@ module internal Strings =
     |]
 
     type Options =
-        { Low:int; High:int option; Alphabet:string option; Codec:string option; Range:(int*int) option }
-    let defaults = {Low=0;High=None;Alphabet=None;Codec=None;Range=None}
+        { Low:int; High:int option; Alphabet:string option; Codec:string option; Range:(int*int) option; Include:string; Exclude:string }
+    let defaults = {Low=0;High=None;Alphabet=None;Codec=None;Range=None;Include="";Exclude=""}
 
     let private sizes low high =
         let limit =
@@ -105,7 +105,7 @@ module internal Strings =
     let private ranges opts =
         match opts.Alphabet with
         | Some chars ->
-            if opts.Range.IsSome || opts.Codec.IsSome then invalidArg "alphabet" "Incompatible character filters"
+            if opts.Range.IsSome || opts.Codec.IsSome || opts.Include<>"" || opts.Exclude<>"" then invalidArg "alphabet" "Incompatible character filters"
             let result = ResizeArray<int[]>()
             for cp in chars.EnumerateRunes() |> Seq.map _.Value |> Seq.distinct |> Seq.sort do
                 let i = result.Count-1
@@ -121,8 +121,27 @@ module internal Strings =
                 | _ -> invalidArg "codec" "Unknown codec"
             let lo,upper = defaultArg opts.Range (0,limit)
             let hi = min limit upper
-            [| if lo<=hi && lo<=0xd7ff then yield [|lo;min hi 0xd7ff|]
-               if lo<=hi && hi>=0xe000 then yield [|max lo 0xe000;hi|] |]
+            let excluded = opts.Exclude.EnumerateRunes() |> Seq.map _.Value |> Set.ofSeq
+            let pieces = ResizeArray<int[]>()
+            let slice first last =
+                let mutable start = first
+                for cp in excluded do
+                    if start<=cp && cp<=last then
+                        if start<cp then pieces.Add [|start;cp-1|]
+                        start <- cp+1
+                if start<=last then pieces.Add [|start;last|]
+            slice lo (min hi 0xd7ff)
+            slice (max lo 0xe000) hi
+            for rune in opts.Include.EnumerateRunes() do
+                let cp = rune.Value
+                if cp>limit || excluded.Contains cp then invalidArg "include" "Invalid included character"
+                pieces.Add [|cp;cp|]
+            let result = ResizeArray<int[]>()
+            for pair in pieces |> Seq.sortBy Array.head do
+                let i = result.Count-1
+                if i>=0 && result[i][1]+1>=pair[0] then result[i][1] <- max (result[i][1]) pair[1]
+                else result.Add pair
+            result.ToArray()
 
     let text opts =
         let low = opts.Low
@@ -192,3 +211,5 @@ type TextGenerator internal (opts:Strings.Options) =
     member _.Codepoints(lo,hi) =
         if lo<0 || lo>hi || hi>0x10ffff then invalidArg "range" "Invalid codepoint range"
         TextGenerator({opts with Range=Some (lo,hi)})
+    member _.IncludeCharacters chars = TextGenerator({opts with Include=chars})
+    member _.ExcludeCharacters chars = TextGenerator({opts with Exclude=chars})

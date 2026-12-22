@@ -70,6 +70,12 @@ let rec private compile (p:JsonNode) : Generator<obj> =
             let value = BitConverter.DoubleToUInt64Bits(draw tc)
             box [|"f64";value.ToString("x16")|])
     | "binary" -> boxed (Gen.bytes.MinSize(low).MaxSize(high))
+    | "characters" ->
+        let field (k:string) = p[k].GetValue<string>()
+        boxed (Gen.string.MinSize(1).MaxSize(1).Codec(field "codec")
+                   .Codepoints(size "min_codepoint",size "max_codepoint")
+                   .IncludeCharacters(field "include_characters")
+                   .ExcludeCharacters(field "exclude_characters"))
     | "text" ->
         let g = Gen.string.MinSize(low).MaxSize(high)
         if isNull p["alphabet"] then boxed g

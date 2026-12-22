@@ -76,6 +76,11 @@ internal static class Program
                     return new[] { "f64", BitConverter.DoubleToUInt64Bits(x).ToString("x16") };
                 });
             case "binary": return Box(Generators.Binary().MinSize(min).MaxSize(max));
+            case "characters":
+                return Box(Generators.Characters().Codec((string)p["codec"]!)
+                    .Codepoints((int)p["min_codepoint"]!, (int)p["max_codepoint"]!)
+                    .IncludeCharacters((string)p["include_characters"]!)
+                    .ExcludeCharacters((string)p["exclude_characters"]!));
             case "text":
                 if ((string?)p["alphabet"] == "" && min == 0) return Box(Generators.Just(""));
                 var text = Generators.Text().MinSize(min).MaxSize(max);
