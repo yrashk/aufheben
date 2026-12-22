@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 82 families. Sparse and exhausted use a
+The default campaign covers 83 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -895,4 +895,22 @@ worker=../implementations/java/worker.sh
 python differential.py --family threshold --family even --family mapped --family mapped-even --family descending-map --family sparse --family exhausted --family window --family divisible --family unsigned-threshold --family sparse-threshold --family divisible-window --family offset-threshold --family negative-window --family crossing-window --vary-budget --cases 32 --seed 14993668423662498869 --out /tmp/java-scalar.json --worker "$worker"
 python differential.py --family mapped-window --vary-budget --cases 160 --seed 2253364144097176190 --out /tmp/mapped.json --worker "$worker"
 python recheck.py reports/java-scalar.json reports/java-mapped-window.json --worker "$worker"
+```
+
+### List sum byte boundaries
+
+Family 83, `sum-byte-boundaries`, requires two positive integers to reach
+a failure threshold. Bounds near 127 and 128 stress signed little-endian
+integer encoding. Bounds near 255 and 256 also exercise the switch in
+sampling algorithms. The semantic checks verify that interrupted attempts
+have no completed draw, every failing list needs both elements and the
+final blob reproduces the reported values.
+
+Run from `properties/` with the Java test classes built.
+
+```sh
+worker=../implementations/java/worker.sh
+python differential.py --family sum --family sum-triplets --family sum-pairs --family sum-wide-pairs --family sum-required-triples --vary-budget --cases 48 --seed 4125690391702019371 --out /tmp/sums.json --worker "$worker"
+python differential.py --family sum-byte-boundaries --cases 96 --vary-budget --seed 2159487828286126665 --out /tmp/sum-bytes.json --worker "$worker"
+python recheck.py reports/java-sums-fixed.json reports/java-sum-bytes.json --worker "$worker"
 ```

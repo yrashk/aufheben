@@ -45,7 +45,9 @@ public final class Check {
 
     private static boolean supported(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
-            case "list" -> p.size()==5 && p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi");
+            case "list" -> p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi") &&
+                (p.size()==5 || p.size()==6 && p.has("fail_at") && p.get("minimum").getAsInt()==0 &&
+                 number(p.get("lo")).signum()==0 && number(p.get("fail_at")).signum()>0);
             case "dependent" -> p.has("lo") && p.has("hi") && p.size()==3;
             case "integer", "affine" -> p.has("lo") && p.has("hi") &&
                 Set.of("kind","lo","hi","scale","offset","even_only","multiple_of","fail_at",
@@ -88,6 +90,9 @@ public final class Check {
             }
             Object value = tc.draw(gen);
             if (value instanceof BigInteger x) predicate(p,tc,x,failure);
+            if (value instanceof List<?> xs && p.has("fail_at"))
+                predicate(p,tc,xs.stream().map(BigInteger.class::cast)
+                    .reduce(BigInteger.ZERO,BigInteger::add),failure);
         },settings,(tc,phase,outcome,accepted) -> {
             var nodes = new JsonArray();
             for (var node : tc.choices) {

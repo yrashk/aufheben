@@ -70,6 +70,8 @@ public final class Hegel {
                 observer.record(tc,"generate",CaseOutcome.INTERESTING,false);
                 if (tc.choices.size()==1 && tc.choices.getFirst() instanceof TestCase.IntegerChoice node)
                     return new IntegerShrink(body,observer,failure,node,valid,invalid).run();
+                if (ListShrink.supports(tc))
+                    return new ListShrink(tc,root,body,observer,failure,valid,invalid).run();
                 return failed(tc, failure, new RunStatistics(valid,invalid,0,1), Tape.encode(tc.choices));
             }
             if (tc.choices.isEmpty()) break;

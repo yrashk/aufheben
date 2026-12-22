@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -452,6 +452,12 @@ def program(tc, family):
         width = num(2, 120)
         return dict(kind="integer", lo=-width, hi=width, fail_at=num(1, width),
                     even_only=family == "even")
+    if family == "sum-byte-boundaries":
+        # The minimum requires both elements. Probe changes in the signed
+        # byte width of the two encoded integers as well as the 256 cutoff.
+        hi = tc.draw(g.sampled_from([127, 128, 129, 254, 255, 256, 257]))
+        remainder = tc.draw(g.sampled_from([1, 2, 126, 127, min(128, hi), hi-1, hi]))
+        return dict(kind="list", lo=0, hi=hi, minimum=0, maximum=2, fail_at=hi+remainder)
     if family == "sum-required-triples":
         hi = num(1, 6)
         return dict(kind="list", lo=0, hi=hi, minimum=0, maximum=num(3, 4),

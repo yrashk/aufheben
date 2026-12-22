@@ -21,7 +21,17 @@ public final class TestCase {
 
     TestCase(Stream rng, Tape tape) { this(rng,tape,null); }
 
+    static final class Overrun extends RuntimeException {}
+    private boolean strict;
+
+    static TestCase shrinking(List<Object> prefix) {
+        var tc = new TestCase(null,null,prefix);
+        tc.strict = true;
+        return tc;
+    }
+
     private Object proposed() {
+        if (strict && choices.size()>=prefix.size()) throw new Overrun();
         return choices.size()<prefix.size() ? prefix.get(choices.size()) : null;
     }
 
@@ -54,9 +64,10 @@ public final class TestCase {
 
     public boolean generateBoolean(double p) {
         if (!(p >= 0 && p <= 1)) throw new IllegalArgumentException("Invalid probability");
+        Object proposal = proposed();
         boolean forced = p == 0 || p == 1;
         boolean value = tape != null ? tape.next(p) : forced ? p == 1 :
-            proposed()!=null ? !Boolean.FALSE.equals(proposed()) : rng != null && rng.coin(p);
+            proposal!=null ? !Boolean.FALSE.equals(proposal) : rng != null && rng.coin(p);
         choices.add(new Choice(p, value, forced));
         return value;
     }
@@ -75,11 +86,21 @@ public final class TestCase {
 
     private final Map<Long,CollectionState> collections = new HashMap<>();
     private long collectionId;
+    private CollectionState firstCollection;
+
+    // The reducer needs the actual size limit. The probability alone
+    // cannot distinguish larger limits once it reaches its plateau.
+    long variableListLimit() {
+        return collectionId==1 && firstCollection.min==0 && firstCollection.rejected==0
+            ? firstCollection.max : 0;
+    }
 
     public long newCollection(long min, long max) {
         if (max == -1) max = min<=100 ? 100 : Math.addExact(min,100);
         if (min<0 || max<min) throw new IllegalArgumentException("Invalid collection bounds");
-        collections.put(++collectionId,new CollectionState(min,max));
+        var state = new CollectionState(min,max);
+        if (collectionId==0) firstCollection = state;
+        collections.put(++collectionId,state);
         return collectionId;
     }
 
@@ -90,14 +111,15 @@ public final class TestCase {
         boolean more;
         if (state.min == state.max) more = required;
         else {
+            // A forced stop still occupies a choice slot. An exhausted
+            // shrink prefix interrupts before this flag can be recorded.
+            Object proposal = proposed();
             double p = state.probability;
             if (tape!=null) more = tape.next(forced ? (required ? 1 : 0) : p);
             else if (forced) more = required;
-            else if (proposed()!=null) more = !Boolean.FALSE.equals(proposed());
+            else if (proposal!=null) more = !Boolean.FALSE.equals(proposal);
             else {
-                // Collection continuation samples the low byte, unlike a public Boolean.
-                int threshold = Math.clamp((int)(256*(1-p)),1,255);
-                more = rng!=null && (rng.word() & 255)>=threshold;
+                more = rng!=null && rng.continueList(p);
             }
             choices.add(new Choice(p,more,forced));
         }

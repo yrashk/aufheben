@@ -131,6 +131,51 @@ class NativeTest {
         },new Settings().seed(42).testCases(128));
     }
 
+    @Test void interruptedList() {
+        var gen = lists(integers().min(0).max(5)).maxSize(2);
+        var events = new java.util.ArrayList<CaseOutcome>();
+        var result = Hegel.run(tc -> {
+            var xs = tc.draw(gen);
+            if (xs.stream().mapToInt(Integer::intValue).sum()>=5) throw new AssertionError(xs);
+        }, new Settings().seed(2321797716842530843L).testCases(32), (tc,phase,outcome,accepted) -> {
+            if (events.size()==15) {
+                assertEquals("shrink",phase);
+                assertEquals(CaseOutcome.OVERRUN,outcome);
+                assertTrue(tc.draws.isEmpty());
+                assertFalse(accepted);
+                assertEquals(4,tc.choices.size());
+            }
+            events.add(outcome);
+        });
+        assertEquals(46,events.size());
+        assertEquals(events.size(),result.statistics().total());
+        assertEquals(java.util.Collections.frequency(events,CaseOutcome.OVERRUN),
+                     result.statistics().overrun());
+        var failure = result.failures().getFirst();
+        assertEquals(java.util.List.of(5),failure.draws().get("draw_1"));
+        assertEquals("AAMAAAABAQAKAQAAAAUBAA==",failure.reproduceBlob().orElseThrow());
+    }
+
+    @Test void generatedListFailures() {
+        Hegel.test(outer -> {
+            int hi = outer.draw(integers().min(2).max(20));
+            int threshold = hi + outer.draw(integers().min(1).max(hi/2));
+            var gen = lists(integers().min(0).max(hi)).maxSize(2);
+            java.util.function.Consumer<TestCase> body = tc -> {
+                var xs = tc.draw(gen);
+                if (xs.stream().mapToInt(Integer::intValue).sum()>=threshold) throw new AssertionError(xs);
+            };
+            var report = Hegel.run(body,new Settings().seed(hi).testCases(256));
+            assertEquals(RunStatus.FAILED,report.status());
+            var failure = report.failures().getFirst();
+            assertEquals(java.util.List.of(threshold-hi,hi),failure.draws().get("draw_1"));
+            var settings = new Settings().reproduceFailure(failure.reproduceBlob().orElseThrow());
+            var replay = Hegel.run(body,settings);
+            assertEquals(failure.draws(),replay.failures().getFirst().draws());
+            assertThrows(DidNotReproduceException.class, () -> Hegel.test(tc -> tc.draw(gen),settings));
+        },new Settings().seed(52).testCases(32));
+    }
+
     @Test void integerControls() {
         assertFalse(Check.same(JsonParser.parseString("[9007199254740992]"),
                                JsonParser.parseString("[9007199254740993]")));

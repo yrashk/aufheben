@@ -55,6 +55,27 @@ class OracleProperties(unittest.TestCase):
                                      [i<p["minimum"] or i==p["maximum"] for i in range(len(xs)+1)])
         self.check(prop)
 
+    def test_sum_byte_boundaries(self):
+        import reference
+        def prop(tc):
+            p = program(tc, "sum-byte-boundaries")
+            seed = tc.draw(g.integers(0, 2**64-1))
+            run = oracle.record(p, seed, 12)
+            for event in run["trace"]:
+                if event["verdict"] == "interrupted":
+                    self.assertEqual(event["draws"], [])
+                    self.assertFalse(event["accepted"])
+                elif event["verdict"] == "fail":
+                    xs, = event["draws"]
+                    self.assertEqual(len(xs), 2)
+                    self.assertGreaterEqual(sum(xs), p["fail_at"])
+            if run["result"]["status"] == "fail":
+                result = run["result"]
+                replay = reference.record(p, seed, blob=result["blob"])
+                self.assertEqual(replay["trace"][0]["draws"], result["draws"])
+                self.assertEqual(replay["trace"][0]["verdict"], "fail")
+        self.check(prop)
+
     def test_required_elements(self):
         for family, count in [("sum-pairs", 2), ("sum-wide-pairs", 2),
                               ("sum-required-triples", 3)]:

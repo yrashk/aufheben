@@ -762,3 +762,21 @@ all 198 failure replays plus 13 JUnit tests. Twenty-four prior reports
 provided 2,055 generated cases and three reduced witnesses, all matching.
 All twelve workers matched [256 new dependent programs](properties/reports/java-dependent.json)
 across four families. See [the Java commands](implementations/java/README.md#dependent-draws).
+
+### Java list shrinking
+
+The native Java worker matched 586 frozen traces and 19,992 callbacks,
+including the complete searches for all 198 replayed failures. It skipped
+153 traces. Fifteen JUnit tests passed. The new tests cover generated
+two-element minima, final replay and an interrupted list prefix.
+The [forced stop regression](FINDINGS.md#f45-java-completed-a-list-after-its-shrink-prefix-ran-out)
+came from treating a determined continuation flag as free to supply.
+
+Java matched 2,907 generated cases and nine reduced witnesses from 30
+earlier list-sum reports. All twelve paths matched [240 fresh list
+programs](properties/reports/java-sums-fixed.json) plus [96 byte boundary
+cases](properties/reports/java-sum-bytes.json). See the [family 83
+commands](properties/DIFFERENTIAL.md#list-sum-byte-boundaries).
+Evidence covers positive sum thresholds, variable lengths starting
+at zero and nonnegative integers with lower bound zero. Fixed lengths,
+signed elements and arbitrary nested failures need separate checks.

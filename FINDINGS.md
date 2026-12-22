@@ -785,6 +785,30 @@ The oracle ran 64 callbacks and Racket stopped at 58. Both reduced
 cases now match. From `properties/` run
 `python differential.py --replay reports/racket-mapped-separated.json --worker racket ../implementations/racket/worker.rkt`.
 
+## F45 Java completed a list after its shrink prefix ran out
+
+**Fixed in native Java.** In the [initial campaign](properties/reports/java-sums.json)
+49 of 240 programs differed. The first reduced witness uses seed `3335313256743633095`, budget 3,
+lists of zero to two integers in `[0,3]` and a failing sum of at least
+3. On callback 15 the libhegel 0.53.8 oracle recorded four choices,
+no completed draws and an interrupted attempt. Java recorded five
+choices and returned `[1,0]` to the property.
+
+After the second element the size limit determines that the list must
+stop. The stop flag still occupies a choice slot. Java supplied the
+forced flag before checking whether the edited prefix had any slots
+left. Checking exhaustion first preserves the partial trace and prevents
+a property from seeing a list the oracle never delivered. All 240
+inputs and four reduced witnesses matched after the fix.
+
+The [Java regression](implementations/java/src/test/java/dev/hegel/NativeTest.java)
+also checks the frozen case with seed `2321797716842530843`, budget
+32, upper bound 5 and threshold 5. Callback 16 interrupts after four
+choices, and the final minimum is `[5]` after 46 calls.
+From `properties/` run
+`python differential.py --replay reports/java-sums.json --worker ../implementations/java/worker.sh`
+and the [fresh campaigns](properties/DIFFERENTIAL.md#list-sum-byte-boundaries).
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

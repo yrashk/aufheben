@@ -71,6 +71,12 @@ final class Stream {
         return child;
     }
 
+    boolean continueList(double p) {
+        // Collection continuation samples the low byte, unlike a public Boolean.
+        int threshold = Math.clamp((int)(256*(1-p)),1,255);
+        return (word() & 255)>=threshold;
+    }
+
     boolean coin(double p) {
         // The threshold is floor(p * 2^64). Java's signed cast saturates
         // at 2^63, so split there before comparing unsigned words.
