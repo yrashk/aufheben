@@ -115,8 +115,8 @@
           p (- 1.0 (/ 1.0 (+ 2.0 gap)))]
       (grouped [:vector (:shape gen)]
         (fn [tc]
-          (when (and (not unique?) (= lo hi) (empty? @(:nodes tc)) (= :integer (:shape gen)))
-            (vreset! (:vector-size tc) lo))
+          (when (and (not unique?) (empty? @(:nodes tc)) (= :integer (:shape gen)))
+            (vreset! (:vector-size tc) [lo hi]))
           (loop [xs [] seen #{} retries 0]
             (let [i (count xs)
                   stop? (> retries (max 3 (* 2 i)))]

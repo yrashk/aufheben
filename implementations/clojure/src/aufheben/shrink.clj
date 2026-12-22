@@ -1,5 +1,5 @@
 (ns aufheben.shrink
-  (:require [aufheben.stream :refer [pow2 width]]))
+  (:require [aufheben.stream :as stream :refer [pow2 width]]))
 
 (defn- bisect [a b attempt]
   (loop [lo a hi b]
@@ -202,3 +202,213 @@
               (put i :probe (- x d)))
             (when (not= original @best) (recur promote)))))
       @best)))
+
+;; Variable vectors are ordered by length, then by their nonnegative
+;; elements. Continuation bits matter when a deletion cuts across spans.
+(defn- tape [xs]
+  (conj (into [] (mapcat #(vector true %) xs)) false))
+
+(defn- cut [xs i n]
+  (into (subvec xs 0 i) (subvec xs (+ i n))))
+
+(defn- positive-choice? [v]
+  (if (boolean? v) v (pos? v)))
+
+(defn- chunk-probes [best low high raw]
+  (let [ts (tape @best) n (count ts)]
+    (doseq [k [5 4 3 2 1] i (range (inc (- n k)))]
+      (raw (cut ts i k)))
+    (doseq [k (range (dec n) 0 -1) i (range (- n k 1) -1 -1)]
+      (let [shorter (cut ts i k)]
+        (raw shorter)
+        (when (and (pos? i) (positive-choice? (ts (dec i))))
+          (raw (update shorter (dec i) #(if (true? %) false (dec %)))))))
+    (when (= low 2 (count @best)) (raw (subvec ts 2))))
+  (let [ts (tape @best) n (count ts)]
+    (doseq [k (take-while pos? (iterate #(quot % 2) n))]
+      (loop [i 0]
+        (when (<= (+ i k) n)
+          (if (positive-choice? (ts i))
+            (do
+              (when-not (or (and (= (+ i k) n) (= (count @best) high))
+                            (some #(<= i (* 2 %) (dec (+ i k))) (range low)))
+                (raw (reduce #(assoc %1 %2 (if (even? %2) false 0N)) ts (range i (+ i k)))))
+              (recur (+ i k)))
+            (recur (inc i))))))))
+
+(defn- redistribute [best hi high attempt raw]
+  (let [n (count @best) coordinated (> (reduce +' 0 @best) hi)
+        two (fn [i x j y] (and (<= y hi) (attempt (assoc @best i x j y))))
+        extend (fn [xs] (dotimes [_ 3] (raw (conj (pop (tape xs)) true))))]
+    (stabilize (fn [] @best)
+      (fn []
+        (doseq [gap (range 1 (min n 8)) i (range (- n gap 1) -1 -1)]
+          (let [j (+ i gap) total (+ (@best i) (@best j))]
+            (when (and (not (two i 0N j total)) coordinated)
+              (bisect 0N (@best i) #(not (two i % j (- total %)))))))))
+    (when coordinated
+      (doseq [i (range n) j (range (inc i) (min n (+ i 4)))]
+        (let [x (@best i) y (@best j)]
+          (search #(and (<= % (min x y)) (two i (- x %) j (- y %)))))))
+    (when-not (and (> n 1) (< n high) (attempt (pop @best)))
+      (if coordinated
+        ;; Gaps count both the continuation marker and its element.
+        (some identity
+          (for [gap [1 2 3] i (range n)]
+            (or (and (= gap 1) (attempt (subvec @best 0 i)))
+                (let [x (@best i)]
+                  (when (pos? x)
+                    (some
+                      (fn [v]
+                        (if (= gap 2)
+                          (when (< (inc i) n)
+                            (let [j (inc i) y (@best j)]
+                              (when-not (some #(two i v j (+ y %)) [1 2 4])
+                                (doseq [k [1 2 4 8 16 32 64 128] :while (<= k hi)]
+                                  (two i v j (dec k))
+                                  (two i v j k))
+                                (two i v j hi)))
+                            nil)
+                          (let [xs (assoc @best i v) size (+ i (if (= gap 1) 1 2))]
+                            (when (= gap 1) (attempt xs))
+                            (when (and (= size n) (< n high)) (extend xs))
+                            (and (< size n) (attempt (subvec xs 0 size))))))
+                      (distinct [0N (dec x)])))))))
+        (when-not (some #(attempt (subvec @best 0 %)) (range 1 n))
+          (doseq [x (distinct [0N (dec (peek @best))]) :when (>= x 0)]
+            (let [xs (assoc @best (dec n) x)]
+              (attempt xs)
+              (when (< n high) (extend xs)))))))))
+
+(defn variable [root low high hi initial evaluate]
+  (let [hi (bigint hi) start (mapv bigint (take-nth 2 (rest initial)))
+        best (volatile! start) checkpoint (volatile! start)
+        changed (volatile! #{}) seen (volatile! {start true})
+        partials (volatile! #{}) wins (volatile! 0)
+        probability (- 1.0 (/ 1.0 (+ 2.0 (min (max 5 low) (/ (- high low) 2.0)))))]
+    (letfn [(current [] @best)
+            (value [i] (@best i))
+            (indices [] (range (count @best)))
+            (attempt
+              ([xs] (attempt :reduce xs))
+              ([mode xs]
+               (let [better (neg? (compare xs @best))
+                     eligible (and better (not= mode :inspect))]
+                 (when (and (< @wins 500) (>= (count xs) low)
+                            (or better (not= mode :reduce)) (every? #(<= 0 % hi) xs))
+                   (when (or (= mode :extend) (not (contains? @seen xs)))
+                     (when (= mode :probe) (stream/spawn root))
+                     (vswap! seen assoc xs (evaluate (tape xs) eligible)))
+                   (when (and eligible (@seen xs))
+                     (vswap! wins inc)
+                     (vreset! best xs)
+                     (if (= (count xs) (count @checkpoint))
+                       (doseq [i (indices) :when (not= (xs i) (@checkpoint i))]
+                         (vswap! changed conj i))
+                       (vreset! changed #{}))
+                     true)))))
+            (put [i mode x] (or (= x (value i)) (attempt mode (assoc @best i x))))
+            (raw [ts]
+              (loop [i 0 xs []]
+                (cond
+                  (>= i (count ts))
+                  (let [prefix (cond-> (pop (tape xs)) (odd? i) (conj true))
+                        n (count prefix)
+                        matches #(= prefix (subvec % 0 n))]
+                    ;; A known exhausted path predicts strict prefixes only.
+                    (when-not (or (some #(and (>= (inc (* 2 (count %))) n) (matches (tape %))) (keys @seen))
+                                  (some #(and (> (count %) n) (matches %)) @partials))
+                      (vswap! partials conj prefix)
+                      (evaluate prefix false)))
+                  (odd? i) (recur (inc i) (conj xs (case (ts i) true 1N false 0N (ts i))))
+                  (and (>= (count xs) low) (not (positive-choice? (ts i)))) (attempt xs)
+                  :else (recur (inc i) xs))))
+            (delete []
+              (stabilize current
+                (fn []
+                  (loop [k 0 previous nil]
+                    (when (< k (* 2 (count @best)))
+                      (let [i (quot k 2) xs (cut @best i 1)]
+                        (if (>= (count xs) low)
+                          (do (attempt xs) (recur (inc k) previous))
+                          (do (when (not= previous i) (raw (tape xs)))
+                              (recur (inc k) i)))))))))
+            (offset []
+              (let [base @best active (filterv #(pos? (base %)) @changed)]
+                (when (> (count active) 1)
+                  (let [limit (apply min (map base active))]
+                    (search (fn [k] (and (<= k limit)
+                                        (attempt (reduce #(update %1 %2 - k) base active))))))
+                  (vreset! changed #{})
+                  (vreset! checkpoint @best))))
+            (binary []
+              (stabilize current
+                (fn []
+                  (doseq [i (indices)]
+                    (minimize #(value i) #(when (put i :reduce %) (offset) true)
+                              #(put i :reduce %))))))
+            (group [places]
+              (let [change (fn [v] (and (>= v 0) (attempt (reduce #(assoc %1 %2 v) @best places))))
+                    i (first places)]
+                (change 0N)
+                (let [v (value i)] (search #(change (quot v (pow2 %)))))
+                (doseq [d [2 1]] (search #(change (- (value i) (* d %)))))))
+            (duplicates []
+              (when (> (count @best) 1)
+                (attempt [])
+                (stabilize current
+                  (fn []
+                    (let [old @best]
+                      (doseq [v (distinct old) :when (pos? v)
+                              :let [places (filterv #(= (old %) v) (indices))]
+                              :when (> (count places) 1)]
+                        (group places)
+                        (when (<= 3 (count places) 8)
+                          (doseq [skip places :while (every? #(= (value %) v) places)]
+                            (group (remove #{skip} places))))))))))
+            (probe []
+              (doseq [i (indices)]
+                (put i :probe (inc (value i)))
+                (put i :probe hi))
+              (when (< 0 (count @best) high)
+                (let [rng (stream/spawn root)]
+                  (loop [xs @best]
+                    (let [ys (conj xs (stream/draw rng 0 hi))]
+                      (cond
+                        (or (= (count ys) high) (not (stream/continuation rng probability)))
+                        (attempt :extend ys)
+                        (= (count ys) (+ 8 (count @best))) (evaluate (conj (pop (tape ys)) true) false)
+                        :else (recur ys))))))
+              (doseq [i (indices) d (range 1 6)]
+                (put i :inspect (+ (value i) d))
+                (put i :inspect (- (value i) d))))]
+      (doseq [i (indices) :when (<= (value i) 10)] (put i :inspect 0N))
+      (loop [early false after-delete false groups-first false]
+        (let [original @best size (count original)
+              _ (when early (binary))
+              groups-next (if groups-first
+                            (do (duplicates) (delete) (= size (count @best)))
+                            (do (delete)
+                                (let [before @best]
+                                  (duplicates)
+                                  (and (= size (count @best)) (not= before @best)))))]
+          (when after-delete (binary))
+          (when (pos? low) (attempt (vec (repeat low 0N))))
+          (doseq [i (indices)] (put i :reduce 0N))
+          (when (> (count @best) 1)
+            (attempt (vec (sort @best)))
+            (chunk-probes best low high raw))
+          (let [before @best
+                _ (when-not (or early after-delete) (binary))
+                improved (not= before @best)
+                n (count @best)]
+            (stabilize current
+              (fn [] (doseq [i (indices)] (bisect 0N (value i) #(not (put i :reduce %))))))
+            (offset)
+            (when (seq @best) (redistribute best hi high attempt raw))
+            (probe)
+            (if (= original @best)
+              (tape @best)
+              (recur (and improved (= n size) (> n 1))
+                     (and improved (> size n) (= n low) (> low 1))
+                     groups-next))))))))

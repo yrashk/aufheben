@@ -29,9 +29,12 @@
                  (= phase :shrink) (assoc :accepted (and eligible (= :fail verdict))))))
     {:spans @(:spans tc) :vector-size @(:vector-size tc) :verdict verdict :nodes nodes :draws @(:labels tc) :exception error}))
 
-(defn- finish [run initial]
+(defn- finish [run root initial]
   (c/let [values (mapv :value (:nodes initial))
           {:keys [type constraints value]} (first (:nodes initial))
+          [low high] (:vector-size initial)
+          elements (take-nth 2 (rest (:nodes initial)))
+          limits (:constraints (first elements))
           confirm (fn [phase xs]
                     (c/let [r (run phase nil xs false)]
                       (when-not (and (= :fail (:verdict r)) (= xs (mapv :value (:nodes r))))
@@ -40,7 +43,13 @@
     (dotimes [_ 5] (confirm :unreported values))
     (confirm :final
       (cond
-        (and (= 2 (:vector-size initial) (count values)) (= type "integer")
+        (and low (< low high) (seq elements) (false? (peek values))
+             (zero? (:min_value limits 1))
+             (every? true? (take-nth 2 (pop values)))
+             (every? #(and (= "integer" (:type %)) (= limits (:constraints %))) elements))
+        (shrink/variable root low high (:max_value limits) values
+                         (fn [xs eligible] (= :fail (:verdict (run :shrink nil xs eligible)))))
+        (and (= 2 low high (count values)) (= type "integer")
              (zero? (:min_value constraints))
              (apply = (map :constraints (:nodes initial))))
         (shrink/pair (:max_value constraints) values
@@ -97,4 +106,4 @@
                         (> (inc rejected) (+ 458 (* 100 valid)))
                         (if (zero? valid) (problem "Unsatisfiable" false) pass)
                         :else (recur valid (inc rejected)))
-              :fail (failure (finish run r)))))))))
+              :fail (failure (finish run root r)))))))))

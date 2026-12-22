@@ -202,3 +202,26 @@
     (is (= {"xs" {"b" true}} (get-in (run m [true 1 true false]) [:failures 0 :draws])))
     (doseq [bad [[false] [true 1 true] [true 1 false true 1 true]]]
       (is (= :error (:status (run m bad)))))))
+
+(deftest vector-deletion-history
+  (let [events (atom [])
+        report (h/test! {:seed 12128749746589158075N :test-cases 1
+                         :observe #(swap! events conj %)}
+                 (h/let [xs (g/vector {:min-size 2 :max-size 10} (g/long 0 1))]
+                   (assert (zero? (reduce + xs)))))]
+    (is (= {"xs" [0 1]} (get-in report [:failures 0 :draws])))
+    (is (= (@events 18) (@events 19)))
+    (is (= "interrupted" (:verdict (@events 19))))
+    (is (= [true 1 true] (mapv :value (:choice_nodes (@events 19)))))
+    (is (= "pass" (:verdict (@events 20))))))
+
+(deftest variable-sum-and-replay
+  (doseq [seed (range 12)]
+    (let [g (g/vector {:min-size (mod seed 3) :max-size 5} (g/integer 0 6))
+          check (fn [opts limit]
+                  (h/test! opts (h/let [xs g] (assert (< (reduce + xs) limit)))))
+          failure (first (:failures (check {:seed seed :test-cases 128} 13)))
+          replay {:reproduce-failure (:reproduce-blob failure)}]
+      (is (= {"xs" [1 6 6]} (:draws failure)))
+      (is (= (:draws failure) (get-in (check replay 13) [:failures 0 :draws])))
+      (is (= :error (:status (check replay 14)))))))

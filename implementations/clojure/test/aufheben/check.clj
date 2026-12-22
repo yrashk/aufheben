@@ -40,7 +40,7 @@
   (case kind
     ("tuple" "branch") (every? supported? parts)
     "sequence" (supported? element)
-    "list" (or (nil? fail_at) (and (= 2 minimum maximum) (= 0 lo)))
+    "list" (or (nil? fail_at) (and (or (< minimum maximum) (= 2 minimum maximum)) (= 0 lo)))
     ("permutation" "subsequence" "dict" "integer" "dependent" "affine" "weighted" "boolean" "constant" "sample" "set" "unique" "filter" "flatmap") true
     false))
 
