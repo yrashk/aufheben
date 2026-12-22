@@ -1186,10 +1186,10 @@ before the fixes. OCaml, Racket, Rust and both Python workers matched
 inputs above, the [128 original programs](properties/reports/ocaml-shifted-divisible.json)
 and [256 more programs](properties/reports/ocaml-shifted-divisible-second.json).
 The subsequent fixes cover all 14 native paths. Each matched the
-480 generated inputs and one reduced witness across the two shifted
+480 generated inputs and three reduced witnesses across the two shifted
 reports above and [96 fresh inputs](properties/reports/shifted-divisible-verified.json).
 This includes [F70](FINDINGS.md#f70-two-scalar-bisections-became-visible-after-pass-reordering).
 The unmodified [Rust and Python bindings](baselines/README.md#shifted-failure-windows)
-matched on 25,755 callbacks and 423 additional replays. The native
+matched on 25,896 callbacks and 425 additional replays. The native
 scheduler changes apply to one integer choice. Multi-choice mutation,
 branch switches and random continuation still require separate checks.

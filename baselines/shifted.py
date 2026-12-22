@@ -22,7 +22,7 @@ def main():
         identity = json.loads(worker.stdout.readline())
         if identity != dict(core="0.53.8", binding="0.54.8"):
             raise RuntimeError(identity)
-        for name in ("shifted-divisible", "ocaml-shifted-divisible-second",
+        for name in ("shifted-divisible", "shifted-divisible-order-before",
                      "shifted-divisible-verified"):
             data = json.loads((ROOT / "properties/reports" / (name + ".json")).read_text())
             for origin, case in cases(data, ["shifted-divisible"]):

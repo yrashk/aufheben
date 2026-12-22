@@ -257,5 +257,5 @@ one used for preparation. The [F69 comparison](../FINDINGS.md#f69-a-smaller-fail
 checks raw callback draws, verdicts, final status and original Python
 blobs replayed by original Rust. The Rust adapter does not expose shrink
 acceptance metadata. With Python 0.6.1 and Rust 0.54.8 on libhegel 0.53.8
-all 480 generated programs and one reduction matched (25,755 callbacks,
-423 additional failure replays). See the [recorded counts](reports/shifted.json).
+all 480 generated programs and three reductions matched (25,896 callbacks,
+425 additional failure replays). See the [recorded counts](reports/shifted.json).

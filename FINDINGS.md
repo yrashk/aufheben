@@ -1353,6 +1353,21 @@ also matches the original Python [callback sequence](baselines/README.md#shifted
 Native worker checks compare the callbacks and acceptance decisions,
 without asserting that every worker exports the internal pass names.
 
+Two more [reduced examples](properties/reports/shifted-divisible-order-before.json)
+from the intermediate scheduler isolate the missing second bisection.
+Both reject nonmultiples of three and suppress the early filter check.
+Callback indices start at zero.
+
+| Seed | Budget | Range | Failure window | Callback | Original Rust and Python | Intermediate OCaml |
+| --- | ---: | --- | --- | ---: | --- | --- |
+| 12928437715173962427 | 2 | 32702..32829 | 32731..32817 | 51 | Reject 32729 | Reject 32734 |
+| 12928437715173962300 | 1 | 32609..32864 | 32650..32766 | 48 | Reject 32699 | Accept 32727 |
+
+Hegel took 14,535 and 8,292 attempts to reduce the two categories.
+All 14 native workers now reproduce the original histories, ending
+at 32733 and 32652 respectively. The [post-fix report](properties/reports/ocaml-shifted-divisible-second.json)
+uses the same 256 generated inputs.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete
