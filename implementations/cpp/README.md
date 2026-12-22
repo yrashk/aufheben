@@ -1,5 +1,8 @@
 # Native C++20 subset
 
+[Origin and native implementation](NATIVE.md)
+
+
 Include hegel/hegel.h from include/ and compile with C++20 and
 `-ffp-contract=off`. Use a compiler supporting __int128 and link with
 `-lz -lgmpxx -lgmp`. Install the development headers for zlib and

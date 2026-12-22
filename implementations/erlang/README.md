@@ -1,5 +1,8 @@
 # Native Erlang scalar subset
 
+[Origin and native implementation](NATIVE.md)
+
+
 This is an OTP implementation of the [ghuntley/hegel-erlang API](https://github.com/ghuntley/hegel-erlang/tree/44b4c8e109313f14733b06f2025e64f3c65a0bc9).
 The header and test/hegel_tests.erl are unchanged. The public facade and
 generator combinators adapt the original [MIT sources](LICENSE.hegel-erlang).

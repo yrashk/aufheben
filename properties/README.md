@@ -851,7 +851,7 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 140 default families include `clone-streams` and `clone-failures`.
+The 144 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step begins with an operation and
@@ -1265,3 +1265,17 @@ The [original campaign](reports/counted-six-before.json) used seed
 [F126](../FINDINGS.md#f126-six-elements-change-the-replay-block).
 The oracle test checks later count probes at seven and eight even
 though native support ends at six.
+
+### Upper counted minima
+
+Use the five-worker array above from this directory. The [original run](reports/counted-upper-before.json)
+used seed 892718331 and 16 varied-budget inputs per family.
+
+```bash
+families=(--family counted-seven --family counted-eight --family counted-nine --family counted-ten)
+python differential.py "${families[@]}" --seed 1357408165 --vary-budget --cases 96 \
+  --out /tmp/upper.json --worker python -S ../implementations/python/worker.py
+python differential.py "${families[@]}" --seed 7500971837 --budget 1 --cases 64 \
+  --out /tmp/upper-single.json --worker python -S ../implementations/python/frontend_worker.py
+python recheck.py reports/counted-{six,upper}*.json --replay --check-fixed "${workers[@]}"
+```

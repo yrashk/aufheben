@@ -1,5 +1,8 @@
 # Aufheben for Julia
 
+[Origin and native implementation](NATIVE.md)
+
+
 Native Julia 1.11 package. The worker and tests use JSON.jl for the portable protocol. Replay uses libz shipped with Julia on Linux. The runtime has no Rust library, subprocess or fixture dependency.
 
 ```julia
@@ -84,7 +87,7 @@ cover prefix extension, repair after a copied count, malformed replay
 and self-hosted range and verdict properties. The worker also
 [shrinks empty-sequence failures](../../properties/README.md#shrinking-counted-draws-to-zero).
 Tests cover [one- and two-element minima](../../properties/README.md#shrinking-counted-draws-to-two)
-and [minima through six](../../properties/README.md#six-element-counted-minima)
+and [minima through ten](../../properties/README.md#upper-counted-minima)
 with count limits up to ten. To check the historical mutations from
 `properties/`, build the workers and run
 

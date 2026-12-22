@@ -2678,8 +2678,25 @@ three. Division by three then gives two. Subtraction by two gives
 five. Four appears later during mutation. At eight the corresponding
 order is `7,4,2,6,5,3`. A loop over ascending shorter counts cannot
 model those pass boundaries. The [oracle test](properties/test_counted_replay.py)
-retains all three orders. Native history support stays capped at six
-until the integer search and subsequent mutations match.
+retains all three orders. The [fix](CONFORMANCE.md#counted-minima-of-seven-through-ten)
+runs the integer probes, binary search with deletion and remaining
+neighbor mutations separately. Julia, Nim, Racket and both Python paths
+now agree through ten on the tested scope.
+
+## F128 Count redistribution stops before the eighth element
+
+Draw a count in 0..9 and that many elements in 0..1 when the count
+is nine, using the floor quotient of nine by the positive count at
+other sizes. Fail at nine. With seed 1 and budget 16, callback 65 via
+Python on libhegel 0.53.8 is a nine-element probe beginning with one.
+The initial Python extension to larger counts tried eight elements
+ending in one instead.
+
+The reference redistribution loop uses an exclusive gap bound of eight.
+Only positions one through seven can receive a unit from the count.
+Earlier minima never reached this boundary. The five paths now respect
+the bound and [match the expanded campaigns](CONFORMANCE.md#counted-minima-of-seven-through-ten).
+
 
 ## Maintaining this file
 

@@ -1,5 +1,8 @@
 # Native Elixir scalar subset
 
+[Origin and native implementation](NATIVE.md)
+
+
 This implementation targets [Marko Vukovic’s Elixir API](https://github.com/mvkvc/hegel-elixir/tree/82706da487e508097b87bebd283b0daf02149ecb).
 It runs entirely on the BEAM. Mix has no package dependencies. OTP supplies
 compression and Elixir supplies JSON for the worker. Compare the

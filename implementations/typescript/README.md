@@ -1,5 +1,8 @@
 # Native TypeScript subset
 
+[Origin and native implementation](NATIVE.md)
+
+
 The private package preserves the import paths of
 [hegeldev/hegel TypeScript 0.6.8](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/typescript).
 The public API, tests, build configuration and generation algorithms

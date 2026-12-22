@@ -1,5 +1,8 @@
 # Native Rust scalar and bounded-vector subset
 
+[Origin and native implementation](NATIVE.md)
+
+
 The local `hegeltest` package exports `hegel`. It implements the random
 stream, generation, callback runner and failure tapes in Rust without
 hegeltest-c or libhegel. The [original frontend](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust)

@@ -1,5 +1,8 @@
 # Native Hegel subset for Lean
 
+[Origin and native implementation](NATIVE.md)
+
+
 Lean 4.37.1 and Lake, tested on Linux x86-64 with zlib development headers.
 The generator, random streams, mutation, shrinking, replay, reporting and
 worker are written in Lean. The C adapter only passes buffers to zlib.

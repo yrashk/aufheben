@@ -62,7 +62,8 @@ class NativeProperties(unittest.TestCase):
         self.assertEqual(attempts[8:13], [[1, 1], [1, 1], [1, 3], [1, 3], [2, 1, 0]])
 
     def test_counted_filtered_fallback_blob(self):
-        for hi, divisor, seed, expected in ((3, 3, 0, 31), (4, 3, 0, 42), (6, 6, 16, 102), (7, 7, 16, None)):
+        for hi, divisor, seed, expected in ((3, 3, 0, 31), (4, 3, 0, 42), (6, 6, 16, 102), (7, 7, 16, 119), (8, 8, 16, 140),
+                                             (9, 9, 16, 162), (10, 10, 16, 179), (11, 11, 16, None)):
             with self.subTest(hi=hi, divisor=divisor):
                 self.check_filtered_blob(hi, divisor, seed, expected)
 

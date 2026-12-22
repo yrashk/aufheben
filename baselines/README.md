@@ -406,8 +406,8 @@ cmp /tmp/counted.json reports/rust-counted.json
 ```
 
 The [report](reports/rust-counted.json) compares original Rust 0.54.8
-and Python 0.6.1 with libhegel 0.53.8. All 4,789 programs, 285,456 callbacks
-and 3,028 explicit replays matched on draws, verdicts and status. The
+and Python 0.6.1 with libhegel 0.53.8. All 5,497 programs, 330,391 callbacks
+and 3,416 explicit replays matched on draws, verdicts and status. The
 adapter records partial draws on interruption. The comparison includes
 [387 filtered runs, 128 generation-only failures and 64 positive threshold
 runs](reports/rust-counted-initial.json), plus 939 programs where zero
@@ -420,4 +420,4 @@ Wider bounds contribute 355 more histories, including the [paired
 constraint change](../properties/reports/counted-bound-shift.json).
 The [four- and five-element campaigns](../properties/README.md#four-and-five-element-counted-minima)
 add 594 histories. [Six elements](../properties/README.md#six-element-counted-minima)
-add 305 histories and 193 replays. The comparison omits shrink acceptance flags and choice trees.
+add 305 histories and 193 replays. Seven through ten add 708 histories and 388 replays. The comparison omits shrink acceptance flags and choice trees.

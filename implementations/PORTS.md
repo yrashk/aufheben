@@ -82,3 +82,19 @@ Racket is the [first tested baseline](../CONFORMANCE.md).
 [hiasinho]: https://github.com/hiasinho/hegel-ruby/tree/35927a2f4bde5af2de485ad9b4495ba6da108e6d
 [nassersala]: https://github.com/nassersala/hegel-swift/tree/4aa279f81b67a4905a75ab9f6ebad1b86577b302
 [Semantical]: https://github.com/Semantical/hegel-swift/tree/5ae3a97bbaa1829662be08beed6f4b5761a20b3f
+
+## Comparing source files
+
+Run `python3 implementations/provenance.py python --diff` from the repository
+root. Substitute a language directory or omit it for every upstream project.
+The optional `--cache DIR` uses the same SHA-256 checked archives as
+[the baseline tools](../baselines/prepare.py). Use `--offline` after download.
+The comparison reads archive members without executing or installing them.
+
+The report compares tracked source files with the same relative path or
+an explicit layout mapping. **Identical** means byte equality. **Different**
+can mean a small edit or a complete replacement. **Unmapped** means the tool
+has no corresponding path. The report omits upstream-only files, generated
+build output and shared engines outside the Ruby and Swift frontend directories.
+A path match alone cannot establish ancestry. Read each port's NATIVE.md
+for the adaptation history, including reuse of tests separately from APIs.

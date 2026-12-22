@@ -1,0 +1,22 @@
+# Haskell implementation notes
+
+
+**Native adaptation.** [Pinned MercuryTechnologies/zizek source](https://github.com/MercuryTechnologies/zizek/tree/603eec1c70f4f6e1e445cdf0847c6723fd63997e) at `603eec1c70f4f6e1e445cdf0847c6723fd63997e` · [original binding report](../../baselines/reports/haskell.json)
+
+The Zizek API subset uses local Haskell generation, search and replay. The Cabal package drops the Hegel C dependency.
+
+**Source evidence.** `src/Hegel/Seed.hs`, `src/Hegel/Replay.hs`, `src/Hegel/Internal/Replay.hs` and `test/BasicProperties.hs` match the original library and unit tests. Preserve MPL-2.0 obligations on covered files. See the [license](LICENSE) and [engine notice](LICENSE.hegel).
+
+**Execution.** C FFI → [`src/Hegel/Internal.hs`](src/Hegel/Internal.hs) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/875301b47a23fd1ae8618e55bd34fa891c3544a8).
+
+**Scope.** The test support module adapts only the supported report subset.
+
+## Inspect the implementation
+
+See [the local guide](README.md) for build commands, tests and current limits.
+The [inventory](../PORTS.md) records upstream dependencies and attribution.
+
+From the repository root, compare tracked source files to the pinned
+archive with `python3 implementations/provenance.py haskell --diff`.
+The [comparison guide](PORTS.md#comparing-source-files) explains which
+paths are mapped and how to interpret the output.

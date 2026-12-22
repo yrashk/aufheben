@@ -1,0 +1,200 @@
+[
+  {
+    "language": "C++",
+    "directory": "cpp",
+    "project": null,
+    "origin": "From scratch",
+    "bridge": "C ABI",
+    "entry": "include/hegel/hegel.h",
+    "baseline": "cpp"
+  },
+  {
+    "language": "C#",
+    "directory": "csharp",
+    "project": null,
+    "origin": "Native adaptation",
+    "bridge": "NativeMethods and LibraryLoader",
+    "entry": "Hegel/Property.cs",
+    "baseline": "csharp"
+  },
+  {
+    "language": "Clojure",
+    "directory": "clojure",
+    "project": null,
+    "origin": "From scratch",
+    "bridge": "Java binding",
+    "entry": "src/hegel_clj/core.clj",
+    "baseline": "clojure"
+  },
+  {
+    "language": "Elixir",
+    "directory": "elixir",
+    "project": null,
+    "origin": "From scratch",
+    "bridge": "Rustler NIF",
+    "entry": "lib/hegel.ex",
+    "baseline": "elixir"
+  },
+  {
+    "language": "Erlang",
+    "directory": "erlang",
+    "project": null,
+    "origin": "Native adaptation",
+    "bridge": "hegel_nif",
+    "entry": "src/hegel.erl",
+    "baseline": "erlang"
+  },
+  {
+    "language": "F#",
+    "directory": "fsharp",
+    "project": null,
+    "origin": "Native adaptation",
+    "bridge": "C# TestCase",
+    "entry": "Hegel/Engine.fs",
+    "baseline": "fsharp"
+  },
+  {
+    "language": "Go",
+    "directory": "go",
+    "project": null,
+    "origin": "Native adaptation",
+    "bridge": "purego and cgo",
+    "entry": "runner.go",
+    "baseline": "go"
+  },
+  {
+    "language": "Haskell",
+    "directory": "haskell",
+    "project": null,
+    "origin": "Native adaptation",
+    "bridge": "C FFI",
+    "entry": "src/Hegel/Internal.hs",
+    "baseline": "haskell"
+  },
+  {
+    "language": "Java",
+    "directory": "java",
+    "project": null,
+    "origin": "Native adaptation",
+    "bridge": "Libhegel providers",
+    "entry": "src/main/java/dev/hegel/Hegel.java",
+    "baseline": "java"
+  },
+  {
+    "language": "Julia",
+    "directory": "julia",
+    "project": null,
+    "origin": "From scratch",
+    "bridge": null,
+    "entry": "src/Aufheben.jl",
+    "baseline": null
+  },
+  {
+    "language": "Lean",
+    "directory": "lean",
+    "project": null,
+    "origin": "Native adaptation",
+    "bridge": "C bridge",
+    "entry": "Hegel/Runner.lean",
+    "baseline": "lean"
+  },
+  {
+    "language": "Nim",
+    "directory": "nim",
+    "project": null,
+    "origin": "From scratch",
+    "bridge": null,
+    "entry": "src/aufheben.nim",
+    "baseline": null
+  },
+  {
+    "language": "OCaml",
+    "directory": "ocaml",
+    "project": null,
+    "origin": "From scratch",
+    "bridge": "libhegel FFI",
+    "entry": "hegel.ml",
+    "baseline": "ocaml"
+  },
+  {
+    "language": "Odin",
+    "directory": "odin",
+    "project": null,
+    "origin": "Native adaptation",
+    "bridge": "Static libhegel",
+    "entry": "hegel/engine.odin",
+    "baseline": "odin"
+  },
+  {
+    "language": "Python",
+    "directory": "python",
+    "project": null,
+    "origin": "Native adaptation",
+    "bridge": "PyO3 extension",
+    "entry": "hegel/_native.py",
+    "baseline": "python"
+  },
+  {
+    "language": "Racket",
+    "directory": "racket",
+    "project": null,
+    "origin": "From scratch",
+    "bridge": null,
+    "entry": "engine.rkt",
+    "baseline": null
+  },
+  {
+    "language": "Ruby",
+    "directory": "ruby",
+    "project": "meganemura",
+    "origin": "From scratch",
+    "bridge": "Native extension",
+    "entry": "meganemura/lib/hegel.rb",
+    "baseline": "meganemura"
+  },
+  {
+    "language": "Ruby",
+    "directory": "ruby",
+    "project": "hiasinho",
+    "origin": "Native adaptation",
+    "bridge": "Ruby FFI",
+    "entry": "hiasinho/lib/hegel.rb",
+    "baseline": "hiasinho"
+  },
+  {
+    "language": "Rust",
+    "directory": "rust",
+    "project": null,
+    "origin": "From scratch",
+    "bridge": "hegeltest-c",
+    "entry": "src/lib.rs",
+    "baseline": "rust"
+  },
+  {
+    "language": "Swift",
+    "directory": "swift",
+    "project": "nassersala",
+    "origin": "Native adaptation",
+    "bridge": "CHegel",
+    "entry": "nassersala/Sources/Hegel/Runner.swift",
+    "baseline": "nassersala"
+  },
+  {
+    "language": "Swift",
+    "directory": "swift",
+    "project": "semantical",
+    "origin": "Native adaptation",
+    "bridge": "CHegel",
+    "entry": "semantical/Sources/Hegel/Property.swift",
+    "baseline": "semantical"
+  },
+  {
+    "language": "TypeScript",
+    "directory": "typescript",
+    "project": null,
+    "origin": "Native adaptation",
+    "bridge": "Native library or Wasm",
+    "entry": "src/index.ts",
+    "baseline": "typescript"
+  }
+]

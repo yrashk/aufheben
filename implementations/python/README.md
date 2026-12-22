@@ -1,5 +1,8 @@
 # Native Python port
 
+[Origin and native implementation](NATIVE.md)
+
+
 This experimental package provides the `hegel` import using Python 3.11+
 and the standard library. Install it in its own environment because the
 upstream package also owns the `hegel` import.

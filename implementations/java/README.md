@@ -1,5 +1,8 @@
 # Native Java subset
 
+[Origin and native implementation](NATIVE.md)
+
+
 The engine runs on Java 21 using the JDK alone. It implements Boolean
 and weighted Boolean draws, binary32 and binary64 values, `integers()`, `longs()`, `bigIntegers()`,
 `lists()`, `oneOf()`, `sampledFrom()`, typed and variadic tuples, deterministic case streams, span mutation, filters, mapping,

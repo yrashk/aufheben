@@ -1,5 +1,8 @@
 # Native C# subset
 
+[Origin and native implementation](NATIVE.md)
+
+
 Hegel is a .NET 8 class library with no external package or native engine
 dependency. Check is a separate standalone verifier, test runner and
 JSON-lines worker. Tested on Linux x64 with SDK 9.0.321 and runtime 8.0.34.

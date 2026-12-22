@@ -1,5 +1,8 @@
 # Native OCaml scalar and bounded-list subset
 
+[Origin and native implementation](NATIVE.md)
+
+
 This implementation of [Hegel's OCaml API](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/ocaml)
 runs in OCaml. The engine owns its stream, generation, rejection loop and
 failure tape codec. Zarith uses GMP for integers and Camlzip uses zlib.

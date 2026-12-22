@@ -1,5 +1,8 @@
 # Pure Ruby Hegel subsets
 
+[Origin and native implementation](NATIVE.md)
+
+
 Both entry points use the same Ruby engine, targeting the portable
 libhegel 0.53.8 observations. Select one load path per process because
 both projects define Hegel. The engine and verifier run with gems disabled.

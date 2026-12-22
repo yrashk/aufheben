@@ -1,0 +1,22 @@
+# Lean implementation notes
+
+
+**Native adaptation.** [Pinned alok/hegel-lean source](https://github.com/alok/hegel-lean/tree/541e32b510be1ac99050ac752e857ca4d4d4c59b) at `541e32b510be1ac99050ac752e857ca4d4d4c59b` · [original binding report](../../baselines/reports/lean.json)
+
+Generator, arbitrary instances, settings and property APIs were adapted to Lean streams, shrink passes and tapes. The C adapter is for zlib only.
+
+**Source evidence.** Replay, Diff, Report/Types and both files under Tests are unchanged. Compare `Hegel/Gen.lean` for API changes. See the [license](LICENSE) and [engine notice](LICENSE.hegel).
+
+**Execution.** C bridge → [`Hegel/Runner.lean`](Hegel/Runner.lean) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/5e4d06dc9097a8d36ee40ccf0a65322a32b54324).
+
+**Scope.** The upstream engine pin differs from the common oracle version.
+
+## Inspect the implementation
+
+See [the local guide](README.md) for build commands, tests and current limits.
+The [inventory](../PORTS.md) records upstream dependencies and attribution.
+
+From the repository root, compare tracked source files to the pinned
+archive with `python3 implementations/provenance.py lean --diff`.
+The [comparison guide](PORTS.md#comparing-source-files) explains which
+paths are mapped and how to interpret the output.

@@ -466,8 +466,12 @@
                  (equal? (last events) (replay p (hash-ref result 'blob))))))
 
 ;; A rejected count cannot be returned as the minimum.
-(must-reject (lambda () (run (hash 'kind "counted" 'lo 0 'hi 7
-                                    'multiple_of 7 'fail_at 2) 16 1)))
+(let ([p (hash 'kind "counted" 'lo 0 'hi 10 'multiple_of 10 'fail_at 2)])
+  (define-values (events result) (run p 16 1))
+  (unless (and (= (length events) 179)
+               (equal? (hash-ref result 'draws) (cons 10 (make-list 10 0)))
+               (equal? (last events) (replay p (hash-ref result 'blob))))
+    (error 'shrink-counted "wrong filtered minimum")))
 
 (property 'long-counted-minimum (integers 4 6)
           (lambda (size)
@@ -489,3 +493,11 @@
                  (if (= (quotient hi 3) (quotient hi 4))
                      (zero? partial)
                      (member partial '(30 60))))))
+
+(property 'upper-counted-minimum (integers 7 10)
+          (lambda (size)
+            (define p (hash 'kind "counted" 'lo 0 'hi 10 'fail_at size))
+            (define-values (events result) (run p 1 32))
+            (and (= (length events) (case size [(7) 146] [(8) 149] [(9) 167] [(10) 182]))
+                 (equal? (hash-ref result 'draws) (cons size (make-list size 0)))
+                 (equal? (last events) (replay p (hash-ref result 'blob))))))

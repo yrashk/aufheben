@@ -1,0 +1,17 @@
+# Racket implementation notes
+
+
+**From scratch.**
+
+This new Racket library provides generator and property APIs with native sampling, reduction and replay.
+
+**Source evidence.** There is no earlier frontend tree to compare. The verifier and worker are separate from the engine. Short compression follows miniz_oxide under LICENSE.miniz. See the [Hegel license](LICENSE.hegel).
+
+**Execution.** [`engine.rkt`](engine.rkt) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/e6660ee04b5d596241ae41da6ec9df3bb145b9ab).
+
+**Scope.** The portable program interpreter covers a bounded set of predicates.
+
+## Inspect the implementation
+
+See [the local guide](README.md) for build commands, tests and current limits.
+The [inventory](../PORTS.md) records upstream dependencies and attribution.

@@ -1,5 +1,8 @@
 # Hegel bootstrap in pure Racket
 
+[Origin and native implementation](NATIVE.md)
+
+
 The engine reconstructs a run from a concrete program, a 64-bit seed and a
 case budget. It uses Racket's standard libraries. It has no FFI bindings to
 Hegel, subprocesses, seed lookup tables or fixture inputs. Python is needed

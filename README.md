@@ -25,17 +25,17 @@ without calling the reference core. Its verifier reads the fixtures.
 
 ## Native implementations
 
-Choose a language for build instructions, standalone tests, self-hosted
-properties and current limits. The [port inventory](implementations/PORTS.md)
-tracks the upstream APIs, including both Ruby and both Swift projects.
+Every engine runs in its own language. **Native adaptation** means the
+port retains or adapts code from the original frontend. **From scratch**
+means a new frontend, which can still follow an existing API, reuse tests
+or implement published algorithms. These labels describe ancestry, not
+coverage. The ports are separate packages. Upstream projects stay unchanged.
 
-| | | | |
-| --- | --- | --- | --- |
-| [C++](implementations/cpp/) | [C#](implementations/csharp/) | [Clojure](implementations/clojure/) | [Elixir](implementations/elixir/) |
-| [Erlang](implementations/erlang/) | [F#](implementations/fsharp/) | [Go](implementations/go/) | [Haskell](implementations/haskell/) |
-| [Java](implementations/java/) | [Julia](implementations/julia/) | [Lean](implementations/lean/) | [Nim](implementations/nim/) |
-| [OCaml](implementations/ocaml/) | [Odin](implementations/odin/) | [Python](implementations/python/) | [Racket](implementations/racket/) |
-| [Ruby](implementations/ruby/) | [Rust](implementations/rust/) | [Swift](implementations/swift/) | [TypeScript](implementations/typescript/) |
+[Compare all implementations](https://yrashk.com/aufheben/#implementations)
+or [browse their source](implementations/). The [catalog](docs/ports.json)
+distinguishes both Ruby and both Swift APIs. Each directory contains a
+`NATIVE.md` detailing source revisions, retained files and engine changes.
+See the [port inventory](implementations/PORTS.md) for licenses and toolchains.
 
 ## Check an implementation
 
@@ -74,7 +74,7 @@ python properties/differential.py --replay-all campaign.json \
 
 The [differential testing guide](properties/DIFFERENTIAL.md) explains how to
 reproduce and shrink discrepancies. The [properties directory](properties/)
-contains the oracle, generators and reports for 140 default families and
+contains the oracle, generators and reports for the default families and
 additional opt-in campaigns. The [original binding baselines](baselines/README.md)
 run unmodified upstream projects with their Rust dependencies separately
 to distinguish frontend behavior from native engine differences.

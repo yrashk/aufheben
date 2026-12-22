@@ -578,7 +578,7 @@ function shrink_counted!(p,trace,rng)
     blank(k) = [k; zeros(Int,k)]
     m = 0
     if !(empty || single || pair)
-        for k in 3:min(n,6)
+        for k in 3:min(n,10)
             if verdict(p,blank(k)) == "fail"
                 m = k
                 break
@@ -610,15 +610,23 @@ function shrink_counted!(p,trace,rng)
                 element(i,v,true)
             end
             for _ in 1:6
-                for k in size+1:min(size+5,hi)
-                    if k != size+1 && k != hi && (k != n || changed)
-                        probe([k; zeros(Int,size)])
-                    end
-                    if bound(k) != bound(size)
-                        for _ in 1:5
-                            child = spawn!(rng)
-                            probe([k; [integer!(child,0,bound(k)) for _ in 1:size]])
+                for delta in 1:5
+                    k = size+delta
+                    if k <= hi
+                        if k != size+1 && k != hi && (k != n || changed)
+                            probe([k; zeros(Int,size)])
                         end
+                        if bound(k) != bound(size)
+                            for _ in 1:5
+                                child = spawn!(rng)
+                                probe([k; [integer!(child,0,bound(k)) for _ in 1:size]])
+                            end
+                        end
+                    end
+                    k = size-delta
+                    if size >= 3 && k > 0 && !(Tuple(blank(k)) in known)
+                        push!(known,Tuple(blank(k)))
+                        probe(blank(k))
                     end
                 end
                 for i in 1:size, v in 1:min(bound(size),5)
@@ -673,15 +681,22 @@ function shrink_counted!(p,trace,rng)
             fresh(current,true)
         end
         # A known prefix predicts the overrun during chunk deletion.
-        for i in 2:m
+        for i in max(2,m-7):m
             prefix = blank(m-1)[1:i]
             any(xs -> length(xs) >= i && xs[1:i] == Tuple(prefix),visited_tapes) || fresh(prefix)
         end
-        for k in 1:m-2
-            fresh(blank(k))
+        # Integer probes, then binary search during bind deletion.
+        masked = m-prevpow(2,m)
+        for k in (1,masked,m÷2,m÷3,m÷5,m÷7,m÷10,m-2,m-1)
+            k>0 && fresh(blank(k))
+        end
+        candidate = m÷2
+        while candidate < m
+            fresh(blank(candidate))
+            candidate = max(candidate+1,(m+candidate)÷2)
         end
         # Redistribute count units into later elements before relative bumps.
-        for i in 1:m-1
+        for i in 1:min(7,m-1)
             k = m ÷ 2
             while k < m
                 if i <= k && m-k <= bound(m)

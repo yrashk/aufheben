@@ -1,5 +1,8 @@
 # Native Clojure scalar and fixed-vector subset
 
+[Origin and native implementation](NATIVE.md)
+
+
 The Clojure engine runs on the JVM with Clojure alone. It owns the case
 streams, integer sampling, rejection loop, scalar and pair reducers and blob codec.
 Only the verifier and JSON-lines worker use data.json. The

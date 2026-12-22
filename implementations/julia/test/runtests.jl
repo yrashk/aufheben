@@ -235,7 +235,14 @@ end
         @test out["result"]["draws"] == [minimum;zeros(Int,minimum)]
         @test A.replay(p,out["result"]["blob"]) == last(out["trace"])
     end
-    @test_throws ArgumentError A.runprogram(merge(three,A.Object("hi"=>7,"multiple_of"=>7)),16,1)
+    for (minimum,calls) in ((7,146),(8,149),(9,167),(10,182))
+        p = A.Object("kind"=>"counted","lo"=>0,"hi"=>10,"fail_at"=>minimum)
+        out = A.runprogram(p,1,32)
+        @test length(out["trace"]) == calls
+        @test out["result"]["draws"] == [minimum;zeros(Int,minimum)]
+        @test A.replay(p,out["result"]["blob"]) == last(out["trace"])
+    end
+    @test_throws ArgumentError A.runprogram(merge(three,A.Object("hi"=>11,"multiple_of"=>11)),16,1)
 end
 
 @testset "Short replay block boundary" begin

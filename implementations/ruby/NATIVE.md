@@ -1,0 +1,35 @@
+# Ruby implementation notes
+
+## Ruby meganemura
+
+**From scratch.** [Pinned meganemura/hegel-ruby source](https://github.com/meganemura/hegel-ruby/tree/cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c) at `cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c` · [original binding report](../../baselines/reports/meganemura.json)
+
+The local entry point implements the API subset over the shared Ruby engine in `lib/`. Use one load path per process.
+
+**Source evidence.** Generator tests adapt examples from the original generator and conformance tests. A shared API name does not establish source reuse. See the [license](meganemura/LICENSE.txt) and [engine notice](LICENSE.hegel).
+
+**Execution.** Native extension → [`meganemura/lib/hegel.rb`](meganemura/lib/hegel.rb) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/95fc231ef096e978a7aa77ad399bcc159e3fda1c).
+
+**Scope.** Derandomization uses seed zero. Reporting and settings are partial.
+
+## Ruby hiasinho
+
+**Native adaptation.** [Pinned hiasinho/hegel-ruby source](https://github.com/hiasinho/hegel-ruby/tree/35927a2f4bde5af2de485ad9b4495ba6da108e6d) at `35927a2f4bde5af2de485ad9b4495ba6da108e6d` · [original binding report](../../baselines/reports/hiasinho.json)
+
+The earlier API has a separate Ruby facade over the same engine. Native::Error is a compatibility exception.
+
+**Source evidence.** The integers, arrays and test methods in lib/hegel.rb match the original. The public API and runner tests were adapted. The engine identity assertion now checks aufheben-ruby. See the [license](hiasinho/LICENSE) and [engine notice](LICENSE.hegel).
+
+**Execution.** Ruby FFI → [`hiasinho/lib/hegel.rb`](hiasinho/lib/hegel.rb) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/95fc231ef096e978a7aa77ad399bcc159e3fda1c).
+
+**Scope.** The original uses libhegel 0.44.0. This port targets the shared oracle.
+
+## Inspect the implementation
+
+See [the local guide](README.md) for build commands, tests and current limits.
+The [inventory](../PORTS.md) records upstream dependencies and attribution.
+
+From the repository root, compare tracked source files to the pinned
+archive with `python3 implementations/provenance.py ruby --diff`.
+The [comparison guide](PORTS.md#comparing-source-files) explains which
+paths are mapped and how to interpret the output.

@@ -1,5 +1,8 @@
 # Aufheben for Nim
 
+[Origin and native implementation](NATIVE.md)
+
+
 Tested with 64-bit Nim 2.2.4 on Linux. Uses the standard library, system math functions, the MIT-licensed pure Nim [bigints 1.1.0](https://github.com/nim-lang/bigints/tree/3b5a106b88ec1baa904a059a1430c8335d885075) package and zlib 1.2.9 or later (headers and `-lz`) for replay. The package needs no Hegel installation. The verifier reads the shared corpus from this checkout.
 
 ```nim
@@ -87,7 +90,7 @@ cover prefix extension, repair after a copied count, malformed replay
 and self-hosted range and verdict properties. The worker also
 [shrinks empty-sequence failures](../../properties/README.md#shrinking-counted-draws-to-zero).
 Tests cover [one- and two-element minima](../../properties/README.md#shrinking-counted-draws-to-two)
-and [minima through six](../../properties/README.md#six-element-counted-minima)
+and [minima through ten](../../properties/README.md#upper-counted-minima)
 with count limits up to ten. To check the historical mutations from
 `properties/`, build the workers and run
 

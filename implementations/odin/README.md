@@ -1,5 +1,8 @@
 # Native Odin scalar subset
 
+[Origin and native implementation](NATIVE.md)
+
+
 Import `hegel` from this directory. The stream, property runner, scalar
 shrinker and tape codec run in Odin. The only system library calls for
 sampling and compression are to libm and zlib. The original

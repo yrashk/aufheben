@@ -150,11 +150,19 @@
       (extend k zeros 16))
     (for* ([i (in-range 1 successor)] [x (list 1 (limit size))]) (element i x #t))
     (for ([_ 6])
-      (for ([k (in-range successor (add1 (min hi (+ size 5))))])
-        (unless (or (= k successor) (= k hi) (and (= k (car initial)) (not changed?)))
-          (probe (cons k zeros)))
-        (unless (= (limit k) (limit size))
-          (for ([_ 5]) (extend k '() size))))
+      (for ([delta (in-range 1 6)])
+        (define k (+ size delta))
+        (define smaller (- size delta))
+        (when (<= k hi)
+          (unless (or (= k successor) (= k hi) (and (= k (car initial)) (not changed?)))
+            (probe (cons k zeros)))
+          (unless (= (limit k) (limit size))
+            (for ([_ 5]) (extend k '() size))))
+        (when (and (>= size 3) (> smaller 0))
+          (define xs (cons smaller (make-list smaller 0)))
+          (unless (hash-has-key? seen xs)
+            (hash-set! seen xs #t)
+            (probe xs))))
       (for* ([i (in-range 1 successor)] [x (in-range 1 (add1 (min 5 (limit size))))])
         (element i x #f)))))
 
@@ -228,13 +236,22 @@
     (set! current (list-set current i 0))
     (fresh current #t))
   ;; A completed prefix predicts the overrun during chunk deletion.
-  (for ([i (in-range 2 (add1 size))])
+  (for ([i (in-range (max 2 (- size 7)) (add1 size))])
     (define prefix (take (zeros (sub1 size)) i))
     (unless (for/or ([xs (in-hash-keys seen)]) (list-prefix? prefix xs))
       (fresh prefix)))
-  (for ([k (in-range 1 (sub1 size))]) (fresh (zeros k)))
+  ;; Integer probes, then binary search during bind deletion.
+  (define masked (- size (arithmetic-shift 1 (sub1 (integer-length size)))))
+  (for ([k (list 1 masked (quotient size 2) (quotient size 3) (quotient size 5)
+                 (quotient size 7) (quotient size 10) (- size 2) (sub1 size))]
+        #:when (positive? k))
+    (fresh (zeros k)))
+  (let bind-delete ([k (quotient size 2)])
+    (when (< k size)
+      (fresh (zeros k))
+      (bind-delete (max (add1 k) (quotient (+ size k) 2)))))
   ;; Transfer count units to a later element, then try relative bumps.
-  (for ([i (in-range 1 size)])
+  (for ([i (in-range 1 (min 8 size))])
     (let redistribute ([k (quotient size 2)])
       (when (< k size)
         (when (and (<= i k) (<= (- size k) (limit size)))
@@ -256,7 +273,7 @@
           [(equal? (verdict p '(1 0)) "fail") (shrink-one p rng initial probe) '(1 0)]
           [(equal? (verdict p '(2 0 0)) "fail") (shrink-two p rng initial probe) '(2 0 0)]
           [else
-           (define size (for/first ([k (in-range 3 (add1 (min 6 (car initial))))]
+           (define size (for/first ([k (in-range 3 (add1 (min 10 (car initial))))]
                                     #:when (equal? (verdict p (cons k (make-list k 0))) "fail")) k))
            (unless size (error 'shrink-counted "unsupported counted minimum"))
            (shrink-many p rng initial probe size)

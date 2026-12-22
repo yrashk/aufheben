@@ -618,7 +618,7 @@ class Run:
         return best
 
     def try_counted_branch(self, callback, case, original, rng, tape):
-        """Try a minimum with up to six elements. Only the callback can confirm the shape."""
+        """Try a minimum with up to ten elements. Only the callback can confirm the shape."""
         from .counted import reductions, neighbors, one_element, two_elements, many_elements
         from .errors import Flaky
         from .wire import blob
@@ -683,8 +683,6 @@ class Run:
                     second[minimum] = test.nodes[1]["constraints"]
                     if matched:
                         break
-                    if minimum == 6:
-                        return None
                     minimum += 1
                 if minimum == 2:
                     two_elements(tape, hi, limit, probe, shorter)

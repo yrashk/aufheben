@@ -1,5 +1,8 @@
 # Native Swift scalar engine and two Hegel packages
 
+[Origin and native implementation](NATIVE.md)
+
+
 Both projects publish a module called `Hegel`. Choose one local package
 in SwiftPM, keeping the parent directory in place. Each uses the same
 [Swift engine](Sources/Aufheben) directly. The dependencies are Swift,

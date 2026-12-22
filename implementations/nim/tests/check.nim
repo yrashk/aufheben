@@ -236,8 +236,14 @@ block countedFilterWindow:
     doAssert run["trace"].len == calls
     doAssert run["result"]["draws"] == %(@[minimum] & newSeq[int](minimum))
     doAssert replay(longCase,run["result"]["blob"].str) == run["trace"][^1]
-  three["hi"] = %7
-  three["multiple_of"] = %7
+  for (minimum,calls) in [(7,146),(8,149),(9,167),(10,182)]:
+    let longCase = %*{"kind":"counted","lo":0,"hi":10,"fail_at":minimum}
+    let run = generate(longCase,seeded(1),32)
+    doAssert run["trace"].len == calls
+    doAssert run["result"]["draws"] == %(@[minimum] & newSeq[int](minimum))
+    doAssert replay(longCase,run["result"]["blob"].str) == run["trace"][^1]
+  three["hi"] = %11
+  three["multiple_of"] = %11
   var unsupported = false
   try: discard generate(three,seeded(16),1)
   except ValueError: unsupported = true

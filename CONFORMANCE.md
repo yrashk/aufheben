@@ -41,7 +41,7 @@ Keep the shared specification and witnesses portable across all ports.
 | Permutations, subsequences, dictionaries | Frozen and differential | Keys beyond finite string domains, values beyond flags |
 | Unique lists and sets | Integer elements, duplicate retries and interruptions | Other element types, custom equality |
 | Exhaustion | Assumptions and interrupted draws, filter health checks and suppression | Time and size limits |
-| Counted integer sequences | [Empty minima through bound 32](#counted-failure-histories-with-an-empty-minimum), [positive minima through six](#counted-minimum-of-six) at bounds through ten, divisibility filters and explicit replay | Larger minima, wider bounds, element-dependent predicates |
+| Counted integer sequences | [Empty minima through bound 32](#counted-failure-histories-with-an-empty-minimum), [positive minima through ten](#counted-minima-of-seven-through-ten) at bounds through ten, divisibility filters and explicit replay | Larger minima, wider bounds, element-dependent predicates |
 | Filter and flat map | Divisibility rejection and dependent flag counts | Arbitrary generator callbacks |
 | Floats | [1,000 generated inputs](properties/reports/floats.json), both widths, unbounded, integer, [fractional and subnormal intervals](properties/reports/float-rank.json), raw choices and returned bits | Exclusive endpoints, repeated nested floats, shrinking |
 
@@ -1867,5 +1867,22 @@ also matched 550 independent replays and 550 changed predicates.
 The [unmodified Rust and Python baselines](baselines/reports/rust-counted.json)
 matched 4,789 counted runs, 285,456 callbacks and 3,028 replays on
 draws, verdicts and status. [F127](FINDINGS.md#f127-seven-changes-the-count-search-order)
-records the open search-order gap above six. Wider bounds, other
+records the original search-order gap above six. Wider bounds, other
 predicates and the remaining ports still need trace comparisons.
+
+### Counted minima of seven through ten
+
+Families 141–144 exercise each positive minimum through ten with fixed or
+count-dependent bounds, filters and variable budgets. The [original campaign](properties/reports/counted-upper-before.json)
+had 44 unsupported histories in 64 inputs. Including its four reductions
+and two fresh campaigns gives 708 histories, 44,935 callbacks and 388
+failures. The [Rust and Python baseline](baselines/reports/rust-counted.json)
+matched on draws, verdicts and status across 5,497 counted programs,
+330,391 callbacks and 3,416 explicit replays.
+
+[Rechecking six through ten](properties/README.md#upper-counted-minima)
+matched all 1,013 histories and 581 independent replays plus changed
+predicate controls per path on Julia, Nim, Racket and both native Python
+paths. Rechecking the earlier wide three, four and five campaigns matched
+947 histories and 588 replays per path. Higher bounds, arbitrary predicates
+and additional ports still need comparisons.

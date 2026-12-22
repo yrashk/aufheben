@@ -499,7 +499,7 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
   proc blank(k: int): seq[int] = @[k] & newSeq[int](k)
   var m = 0
   if not (empty or single or pair):
-    for k in 3..min(n,6):
+    for k in 3..min(n,10):
       if verdict(p,%blank(k)) == "fail":
         m = k
         break
@@ -527,15 +527,21 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
       for i in 1..size:
         for v in [1,bound(size)]: element(i,v,true)
       for round in 1..6:
-        for k in size+1..min(size+5,hi):
-          if k != size+1 and k != hi and (k != n or changed):
-            probe(@[k] & newSeq[int](size))
-          if bound(k) != bound(size):
-            for attempt in 1..5:
-              let child = rng.spawn
-              var xs = @[k]
-              for _ in 1..size: xs.add(child.integer(0,bound(k)))
-              probe(xs)
+        for delta in 1..5:
+          let k = size+delta
+          if k <= hi:
+            if k != size+1 and k != hi and (k != n or changed):
+              probe(@[k] & newSeq[int](size))
+            if bound(k) != bound(size):
+              for attempt in 1..5:
+                let child = rng.spawn
+                var xs = @[k]
+                for _ in 1..size: xs.add(child.integer(0,bound(k)))
+                probe(xs)
+          let smaller = size-delta
+          if size >= 3 and smaller > 0 and blank(smaller) notin known:
+            known.incl(blank(smaller))
+            probe(blank(smaller))
         for i in 1..size:
           for v in 1..min(bound(size),5): element(i,v,false)
   if m > 0:
@@ -576,12 +582,20 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
       current[i] = 0
       fresh(current,true)
     # A known prefix predicts the overrun during chunk deletion.
-    for i in 2..m:
+    for i in max(2,m-7)..m:
       let prefix = blank(m-1)[0..<i]
       if not tapes.anyIt(it.len >= i and it[0..<i] == prefix): fresh(prefix)
-    for k in 1..m-2: fresh(blank(k))
+    # Integer probes, then binary search during bind deletion.
+    var top = 1
+    while top*2 <= m: top *= 2
+    for k in [1,m-top,m div 2,m div 3,m div 5,m div 7,m div 10,m-2,m-1]:
+      if k > 0: fresh(blank(k))
+    var candidate = m div 2
+    while candidate < m:
+      fresh(blank(candidate))
+      candidate = max(candidate+1,(m+candidate) div 2)
     # Redistribute count units into later elements before relative bumps.
-    for i in 1..<m:
+    for i in 1..min(7,m-1):
       var k = m div 2
       while k < m:
         if i <= k and m-k <= bound(m):

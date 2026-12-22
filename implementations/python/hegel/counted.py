@@ -1,4 +1,4 @@
-"""Reduction of a counted integer sequence with a minimum count of up to six."""
+"""Reduction of a counted integer sequence with a minimum count of up to ten."""
 from .engine import int_node, verdict
 from .wire import blob
 
@@ -8,7 +8,7 @@ def shrink_counted(p, trace, rng):
     initial = trace[-1]["draws"]
     n = initial[0]
     empty = verdict(p, [0]) == "fail"
-    size = next((k for k in range(1, min(n, 6)+1) if verdict(p, [k] + [0]*k) == "fail"), None)
+    size = next((k for k in range(1, min(n, 10)+1) if verdict(p, [k] + [0]*k) == "fail"), None)
     if p["lo"] != 0 or (not empty and (hi > 10 or size is None)):
         raise ValueError("unsupported counted predicate")
 
@@ -99,7 +99,7 @@ def neighbors(n, hi):
         if hi:
             for count in dict.fromkeys((1, hi)):
                 yield count, True
-        # Stochastic passes retry after overruns, up to six dry attempts.
+        # Stochastic passes retry after overruns, up to ten dry attempts.
         for _ in range(6):
             for count in range(2, min(hi, 6)):
                 if count != n:
@@ -167,12 +167,21 @@ def sweep(initial, size, hi, bound, diverges, known):
                 yield [k] + zeros, 16, False
         yield from elements((1, bound), 16)
         for _ in range(6):
-            for k in range(size+1, min(hi, size+5)+1):
-                if k not in (size+1, hi) and (k != initial[0] or changed):
-                    yield [k] + zeros, 0, False
-                if diverges(k):
-                    for _ in range(5):
-                        yield [k], size, False
+            for delta in range(1, 6):
+                k = size+delta
+                if k <= hi:
+                    if k not in (size+1, hi) and (k != initial[0] or changed):
+                        yield [k] + zeros, 0, False
+                    if diverges(k):
+                        for _ in range(5):
+                            yield [k], size, False
+                # Alternate shorter and longer neighbors at each distance.
+                k = size-delta
+                if size >= 3 and k > 0:
+                    xs = [k]+[0]*k
+                    if tuple(xs) not in known:
+                        known.add(tuple(xs))
+                        yield xs, 0, False
             yield from elements(range(1, min(5, bound)+1), 0)
 
 
@@ -211,15 +220,22 @@ def many_elements(initial, size, hi, limit, probe, prior):
         attempt(best, True)
 
     # A previously completed tape with this prefix predicts an overrun.
-    for i in range(1, size):
+    for i in range(max(1,size-8), size):
         xs = zeros(size-1)[:i+1]
         if not any(t[:len(xs)] == tuple(xs) for t in seen):
             attempt(xs)
-    for k in range(1, size-1):
+    # Integer search, followed by the bind-deletion binary search.
+    masked = size - (1 << (size.bit_length()-1))
+    for k in (1, masked, size//2, size//3, size//5, size//7, size//10, size-2, size-1):
+        if k:
+            attempt(zeros(k))
+    k = size//2
+    while k < size:
         attempt(zeros(k))
+        k = max(k+1, (size+k)//2)
 
     # Redistribute the count into a later choice, then lower and bump.
-    for i in range(1, size):
+    for i in range(1, min(8,size)):
         k = size//2
         while k < size:
             if i <= k and size-k <= limit(size):

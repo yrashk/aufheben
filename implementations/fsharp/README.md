@@ -1,5 +1,8 @@
 # Native F# engine
 
+[Origin and native implementation](NATIVE.md)
+
+
 The .NET 8 library in Hegel implements its own stream, choice sampling,
 property loop, scalar and list reducers, and failure replay. The separate Check project
 hosts tests, the fixture verifier and the JSON-lines worker. Neither project
