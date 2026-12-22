@@ -796,3 +796,19 @@ programs](properties/reports/java-filter-boundaries.json). The new
 [84th family](properties/DIFFERENTIAL.md#filter-boundaries) checks that
 the rejected attempts appear in choice nodes and stay out of completed
 draws. Failure shrinking inside these composed generators remains open.
+
+### Java composite generators
+
+Java matched 622 complete traces and 21,575 calls, replayed all 198
+failures and skipped 117 traces. Nineteen JUnit tests passed. Spans
+retain their opening order, and standalone primitive choices have their
+own mutation groups. Java matched 4,178 generated and one reduced case
+from 23 earlier reports and 992 cases from the Java filters, list,
+sum and dependent campaigns after the mutation change.
+
+All twelve paths matched [320 composite cases](properties/reports/java-composite.json)
+and [96 nested lists](properties/reports/java-nested-limits.json).
+[Family 85](properties/DIFFERENTIAL.md#nested-limits) checks that a
+shared generator label does not override the receiving list's bounds.
+Coverage includes repeated branches and variable-length records.
+General shrinking of nested failures remains open.

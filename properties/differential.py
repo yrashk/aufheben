@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -404,6 +404,13 @@ def program(tc, family):
     def product():
         return dict(kind="tuple", parts=[leaf() for _ in range(num(2, 5))])
 
+    if family == "nested-limits":
+        # Siblings share a structural label, but have distinct length constraints.
+        item = dict(kind="branch", parts=[dict(kind="boolean"), sample()])
+        short = dict(kind="sequence", element=item, minimum=0, maximum=num(1, 2))
+        long = dict(kind="sequence", element=item, minimum=2, maximum=num(2, 4))
+        return dict(kind="sequence", element=dict(kind="tuple", parts=[short, long]),
+                    minimum=1, maximum=num(2, 4))
     if family == "mixed-records":
         # Repeating this branch can copy a whole record of a different length.
         value = dict(kind="integer", lo=num(-4, 0), hi=num(1, 4))

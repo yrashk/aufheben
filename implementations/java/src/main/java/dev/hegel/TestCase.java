@@ -14,8 +14,13 @@ public final class TestCase {
     final List<Node> choices = new ArrayList<>();
     final Map<String,Object> draws = new LinkedHashMap<>();
     final List<String> output = new ArrayList<>();
-    private final Deque<Span> active = new ArrayDeque<>();
+    private final Deque<Integer> active = new ArrayDeque<>();
     final List<Span> spans = new ArrayList<>();
+
+    // A primitive choice can be copied independently of its generator,
+    // e.g. the selector in a branch and the index in a sampled value.
+    private static final long INT_SLOT = Label.of("primitive.integer");
+    private static final long BOOL_SLOT = Label.of("primitive.boolean");
 
     private final List<Object> prefix;
 
@@ -58,6 +63,7 @@ public final class TestCase {
             }
         } else x = tape != null ? tape.integer(min,max) :
             rng == null ? BigInteger.ZERO.max(min).min(max) : Integers.draw(rng,min,max);
+        spans.add(new Span(INT_SLOT, choices.size(), choices.size()+1, false));
         choices.add(new IntegerChoice(min,max,x));
         return x;
     }
@@ -68,6 +74,7 @@ public final class TestCase {
         boolean forced = p == 0 || p == 1;
         boolean value = tape != null ? tape.next(p) : forced ? p == 1 :
             proposal!=null ? !Boolean.FALSE.equals(proposal) : rng != null && rng.coin(p);
+        spans.add(new Span(BOOL_SLOT, choices.size(), choices.size()+1, false));
         choices.add(new Choice(p, value, forced));
         return value;
     }
@@ -142,10 +149,15 @@ public final class TestCase {
     public void assume(boolean condition) { if (!condition) reject(); }
     public void reject() { throw new AssumeRejected(); }
     public void note(String message) { output.add(message); }
-    public void startSpan(long label) { active.push(new Span(label, choices.size(), 0, false)); }
+    public void startSpan(long label) {
+        // Group order follows the opening of each span, including parents.
+        active.push(spans.size());
+        spans.add(new Span(label,choices.size(),choices.size(),false));
+    }
     public void stopSpan(boolean discard) {
-        Span span = active.pop();
-        spans.add(new Span(span.label(), span.start(), choices.size(), discard));
+        int index = active.pop();
+        Span span = spans.get(index);
+        spans.set(index,new Span(span.label(), span.start(), choices.size(), discard));
     }
     public <T> T span(long label, Supplier<T> body) {
         startSpan(label);

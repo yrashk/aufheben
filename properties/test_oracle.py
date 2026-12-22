@@ -764,6 +764,23 @@ class OracleProperties(unittest.TestCase):
                 self.assertTrue(all(p["lo"] <= x <= p["hi"] for x in xs))
         self.assertTrue(interrupted)
 
+    def test_nested_limits(self):
+        def prop(tc):
+            p = program(tc, "nested-limits")
+            seed = tc.draw(g.integers(0, 2**64-1))
+            specs = p["element"]["parts"]
+            for event in oracle.record(p, seed, 16)["trace"]:
+                rows, = event["draws"]
+                self.assertTrue(p["minimum"] <= len(rows) <= p["maximum"])
+                for row in rows:
+                    self.assertEqual(len(row), 2)
+                    for values, spec in zip(row, specs):
+                        self.assertTrue(spec["minimum"] <= len(values) <= spec["maximum"])
+                        palette = spec["element"]["parts"][1]["values"]
+                        for value in values:
+                            self.assertTrue(type(value) is bool or value in palette)
+        self.check(prop)
+
     def test_mixed_records(self):
         def prop(tc):
             p = program(tc, "mixed-records")

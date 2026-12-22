@@ -45,6 +45,10 @@ public final class Check {
 
     private static boolean supported(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
+            case "tuple", "branch" -> p.size()==2 && p.has("parts");
+            case "sequence" -> p.size()==4 && p.has("element") && p.has("minimum") && p.has("maximum");
+            case "sample" -> p.size()==2 && p.has("values");
+            case "constant" -> p.size()==2 && p.has("value");
             case "list" -> p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi") &&
                 (p.size()==5 || p.size()==6 && p.has("fail_at") && p.get("minimum").getAsInt()==0 &&
                  number(p.get("lo")).signum()==0 && number(p.get("fail_at")).signum()>0);
@@ -75,9 +79,14 @@ public final class Check {
             throw failure;
     }
 
-    private static JsonObject run(JsonObject p, long seed, long budget) {
-        if (!supported(p)) throw new IllegalArgumentException("Unsupported program");
-        Generator<?> gen = switch (p.get("kind").getAsString()) {
+    private static Object literal(JsonElement x) {
+        if (x.isJsonPrimitive() && x.getAsJsonPrimitive().isString()) return x.getAsString();
+        if (x.isJsonPrimitive() && x.getAsJsonPrimitive().isBoolean()) return x.getAsBoolean();
+        return number(x);
+    }
+
+    private static Generator<?> compile(JsonObject p) {
+        return switch (p.get("kind").getAsString()) {
             case "boolean" -> Generators.booleans();
             case "weighted" -> Generators.weightedBooleans(p.get("p").getAsDouble());
             case "list" -> list(p);
@@ -85,8 +94,25 @@ public final class Check {
             case "flatmap" -> integers(p).flatMap(n -> Generators.lists(Generators.booleans())
                 .minSize(n.intValueExact()).maxSize(n.intValueExact())
                 .map(flags -> List.of(n,flags)).printAsRepr());
-            default -> integers(p);
+            case "integer", "affine", "dependent" -> integers(p);
+            case "sequence" -> Generators.lists(compile(p.getAsJsonObject("element")))
+                .minSize(p.get("minimum").getAsInt()).maxSize(p.get("maximum").getAsInt());
+            case "tuple", "branch" -> {
+                var parts = p.getAsJsonArray("parts").asList().stream()
+                    .map(x -> compile(x.getAsJsonObject())).toArray(Generator<?>[]::new);
+                yield p.get("kind").getAsString().equals("tuple")
+                    ? Generators.tuples(parts) : Generators.oneOf(parts);
+            }
+            case "constant" -> Generators.just(literal(p.get("value")));
+            case "sample" -> Generators.sampledFrom(p.getAsJsonArray("values").asList().stream()
+                .map(Check::literal).toList());
+            default -> throw new IllegalArgumentException("Unsupported generator");
         };
+    }
+
+    private static JsonObject run(JsonObject p, long seed, long budget) {
+        if (!supported(p)) throw new IllegalArgumentException("Unsupported program");
+        Generator<?> gen = compile(p);
         var trace = new JsonArray();
         var failure = new AssertionError("counterexample");
         var settings = new Settings().seed(seed).testCases(budget);

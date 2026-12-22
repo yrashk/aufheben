@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 84 families. Sparse and exhausted use a
+The default campaign covers 85 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -929,4 +929,19 @@ worker=../implementations/java/worker.sh
 python differential.py --family filter --family flatmap --family discard --cases 48 --vary-budget --seed 9398977261733853897 --out /tmp/filter.json --worker "$worker"
 python differential.py --family filter-boundaries --cases 64 --vary-budget --seed 16993515203770330759 --out /tmp/boundaries.json --worker "$worker"
 python recheck.py reports/java-filter*.json --worker "$worker"
+```
+
+### Nested limits
+
+Family 85 uses a list of pairs of lists. Each inner list draws from the
+same Boolean or string alternatives. The two lists have the same
+structural label but different length constraints. Each copied span must
+still respect its destination bounds. The property checks every row and
+element over 16 callbacks, including the mutation phase.
+
+```sh
+worker=../implementations/java/worker.sh
+python differential.py --family flags --family palette --family product --family branch --family records --family nested --family alias-branches --family mixed-records --cases 40 --vary-budget --seed 5667409711832298522 --out /tmp/java-composite.json --worker "$worker"
+python differential.py --family nested-limits --cases 96 --vary-budget --seed 4871277360068228109 --out /tmp/java-nested-limits.json --worker "$worker"
+python recheck.py reports/java-composite.json reports/java-nested-limits.json --worker "$worker"
 ```

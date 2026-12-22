@@ -205,6 +205,41 @@ class NativeTest {
         assertThrows(UnsatisfiableException.class,result::throwIfFailed);
     }
 
+    @Test void nestedLimits() {
+        var field = oneOf(booleans(),sampledFrom("red","green"));
+        var shortList = lists(field).maxSize(1);
+        var longList = lists(field).minSize(2).maxSize(4);
+        var rows = lists(tuples(shortList,longList)).minSize(1).maxSize(4);
+        assertEquals(shortList.label(),longList.label());
+        Hegel.test(tc -> {
+            for (var pair : tc.draw(rows)) {
+                assertTrue(pair.value1().size()<=1);
+                assertTrue(pair.value2().size()>=2 && pair.value2().size()<=4);
+                for (Object x : pair.value2())
+                    assertTrue(x instanceof Boolean || x.equals("red") || x.equals("green"));
+            }
+        },new Settings().seed(42).testCases(160));
+    }
+
+    @Test void selectionAndTupleLabels() {
+        long ints = Label.of("hegel.integers");
+        assertEquals(Label.SAMPLED_FROM,sampledFrom(1,2).label());
+        assertEquals(Label.of("hegel.just"),just(1).label());
+        assertEquals(Label.combine(Label.ONE_OF,ints,ints),oneOf(integers(),integers()).label());
+        assertEquals(Label.combine(Label.TUPLE,ints,Label.of("hegel.booleans")),
+                     tuples(integers(),booleans()).label());
+        assertThrows(IllegalArgumentException.class, () -> sampledFrom(java.util.List.of()));
+        assertThrows(IllegalArgumentException.class, () -> oneOf());
+        var report = Hegel.test(tc -> {
+            var row = tc.draw(tuples(just(4),just("x"),nulls()));
+            assertEquals(4,row.value1());
+            assertEquals("x",row.value2());
+            assertNull(row.value3());
+            assertTrue(tc.choices.isEmpty());
+        },new Settings().seed(41));
+        assertEquals(1,report.statistics().total());
+    }
+
     @Test void integerControls() {
         assertFalse(Check.same(JsonParser.parseString("[9007199254740992]"),
                                JsonParser.parseString("[9007199254740993]")));

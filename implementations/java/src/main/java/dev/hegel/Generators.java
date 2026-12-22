@@ -1,6 +1,8 @@
 package dev.hegel;
 
 import dev.hegel.generators.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class Generators {
     private Generators() {}
@@ -11,4 +13,274 @@ public final class Generators {
     public static PrintableGenerator<Boolean> booleans() { return new BooleanGenerator(); }
     public static PrintableGenerator<Boolean> booleans(double p) { return weightedBooleans(p); }
     public static PrintableGenerator<Boolean> weightedBooleans(double p) { return new BooleanGenerator(p); }
+
+    /**
+     * Always generates the same value, ignoring the engine's choice.
+     *
+     * @param value the constant value
+     * @param <T> the value type
+     * @return a constant generator
+     */
+    public static <T> PrintableGenerator<T> just(T value) {
+        return new ConstantGenerator<>(value);
+    }
+
+    /**
+     * Always generates {@code null}, for example as one alternative of a {@link #oneOf}.
+     *
+     * @param <T> the value type
+     * @return a generator of {@code null}
+     */
+    public static <T> PrintableGenerator<T> nulls() {
+        return new ConstantGenerator<>(null);
+    }
+
+    /**
+     * Picks one of the given values (the first is the simplest for shrinking).
+     *
+     * @param values the candidate values
+     * @param <T> the value type
+     * @return a sampling generator
+     */
+    @SafeVarargs
+    public static <T> PrintableGenerator<T> sampledFrom(T... values) {
+        return sampledFrom(List.of(values));
+    }
+
+    /**
+     * Picks one of the given values (the first is the simplest for shrinking).
+     *
+     * @param values the candidate values
+     * @param <T> the value type
+     * @return a sampling generator
+     */
+    public static <T> PrintableGenerator<T> sampledFrom(List<T> values) {
+        if (values.isEmpty()) {
+            throw new IllegalArgumentException("sampledFrom requires a non-empty collection");
+        }
+        return new SampledFromGenerator<>(values);
+    }
+
+    /**
+     * Chooses among alternative generators of a common type.
+     *
+     * @param options the alternative generators
+     * @param <T> the value type
+     * @return a one-of generator
+     */
+    @SafeVarargs
+    @SuppressWarnings("unchecked")
+    public static <T> PrintableGenerator<T> oneOf(Generator<? extends T>... options) {
+        List<Generator<T>> list = new ArrayList<>(options.length);
+        for (Generator<? extends T> g : options) {
+            list.add((Generator<T>) g);
+        }
+        return new OneOfGenerator<>(list);
+    }
+
+    /**
+     * Generates a typed pair, drawing each element from its generator.
+     *
+     * @param a the first-element generator
+     * @param b the second-element generator
+     * @param <A> the first-element type
+     * @param <B> the second-element type
+     * @return a generator of {@link Tuple2}
+     */
+    @SuppressWarnings("unchecked")
+    public static <A, B> PrintableGenerator<Tuple2<A, B>> tuples(Generator<A> a, Generator<B> b) {
+        return new TupleGenerator<>("Tuple2", List.of(a, b), parts -> new Tuple2<>((A) parts.get(0), (B) parts.get(1)));
+    }
+
+    /**
+     * Generates a typed triple, drawing each element from its generator.
+     *
+     * @param a the first-element generator
+     * @param b the second-element generator
+     * @param c the third-element generator
+     * @param <A> the first-element type
+     * @param <B> the second-element type
+     * @param <C> the third-element type
+     * @return a generator of {@link Tuple3}
+     */
+    @SuppressWarnings("unchecked")
+    public static <A, B, C> PrintableGenerator<Tuple3<A, B, C>> tuples(Generator<A> a, Generator<B> b, Generator<C> c) {
+        return new TupleGenerator<>(
+                "Tuple3",
+                List.of(a, b, c),
+                parts -> new Tuple3<>((A) parts.get(0), (B) parts.get(1), (C) parts.get(2)));
+    }
+
+    /**
+     * Generates a typed 4-tuple, drawing each element from its generator.
+     *
+     * @param a the first-element generator
+     * @param b the second-element generator
+     * @param c the third-element generator
+     * @param d the fourth-element generator
+     * @param <A> the first-element type
+     * @param <B> the second-element type
+     * @param <C> the third-element type
+     * @param <D> the fourth-element type
+     * @return a generator of {@link Tuple4}
+     */
+    @SuppressWarnings("unchecked")
+    public static <A, B, C, D> PrintableGenerator<Tuple4<A, B, C, D>> tuples(
+            Generator<A> a, Generator<B> b, Generator<C> c, Generator<D> d) {
+        return new TupleGenerator<>(
+                "Tuple4",
+                List.of(a, b, c, d),
+                parts -> new Tuple4<>((A) parts.get(0), (B) parts.get(1), (C) parts.get(2), (D) parts.get(3)));
+    }
+
+    /**
+     * Generates a typed 5-tuple, drawing each element from its generator.
+     *
+     * @param a the first-element generator
+     * @param b the second-element generator
+     * @param c the third-element generator
+     * @param d the fourth-element generator
+     * @param e the fifth-element generator
+     * @param <A> the first-element type
+     * @param <B> the second-element type
+     * @param <C> the third-element type
+     * @param <D> the fourth-element type
+     * @param <E> the fifth-element type
+     * @return a generator of {@link Tuple5}
+     */
+    @SuppressWarnings("unchecked")
+    public static <A, B, C, D, E> PrintableGenerator<Tuple5<A, B, C, D, E>> tuples(
+            Generator<A> a, Generator<B> b, Generator<C> c, Generator<D> d, Generator<E> e) {
+        return new TupleGenerator<>(
+                "Tuple5",
+                List.of(a, b, c, d, e),
+                parts -> new Tuple5<>(
+                        (A) parts.get(0), (B) parts.get(1), (C) parts.get(2), (D) parts.get(3), (E) parts.get(4)));
+    }
+
+    /**
+     * Generates a typed 6-tuple, drawing each element from its generator.
+     *
+     * @param a the first-element generator
+     * @param b the second-element generator
+     * @param c the third-element generator
+     * @param d the fourth-element generator
+     * @param e the fifth-element generator
+     * @param f the sixth-element generator
+     * @param <A> the first-element type
+     * @param <B> the second-element type
+     * @param <C> the third-element type
+     * @param <D> the fourth-element type
+     * @param <E> the fifth-element type
+     * @param <F> the sixth-element type
+     * @return a generator of {@link Tuple6}
+     */
+    @SuppressWarnings("unchecked")
+    public static <A, B, C, D, E, F> PrintableGenerator<Tuple6<A, B, C, D, E, F>> tuples(
+            Generator<A> a, Generator<B> b, Generator<C> c, Generator<D> d, Generator<E> e, Generator<F> f) {
+        return new TupleGenerator<>(
+                "Tuple6",
+                List.of(a, b, c, d, e, f),
+                parts -> new Tuple6<>(
+                        (A) parts.get(0), (B) parts.get(1), (C) parts.get(2), (D) parts.get(3), (E) parts.get(4), (F)
+                                parts.get(5)));
+    }
+
+    /**
+     * Generates a typed 7-tuple, drawing each element from its generator.
+     *
+     * @param a the first-element generator
+     * @param b the second-element generator
+     * @param c the third-element generator
+     * @param d the fourth-element generator
+     * @param e the fifth-element generator
+     * @param f the sixth-element generator
+     * @param g the seventh-element generator
+     * @param <A> the first-element type
+     * @param <B> the second-element type
+     * @param <C> the third-element type
+     * @param <D> the fourth-element type
+     * @param <E> the fifth-element type
+     * @param <F> the sixth-element type
+     * @param <G> the seventh-element type
+     * @return a generator of {@link Tuple7}
+     */
+    @SuppressWarnings("unchecked")
+    public static <A, B, C, D, E, F, G> PrintableGenerator<Tuple7<A, B, C, D, E, F, G>> tuples(
+            Generator<A> a,
+            Generator<B> b,
+            Generator<C> c,
+            Generator<D> d,
+            Generator<E> e,
+            Generator<F> f,
+            Generator<G> g) {
+        return new TupleGenerator<>(
+                "Tuple7",
+                List.of(a, b, c, d, e, f, g),
+                parts -> new Tuple7<>(
+                        (A) parts.get(0),
+                        (B) parts.get(1),
+                        (C) parts.get(2),
+                        (D) parts.get(3),
+                        (E) parts.get(4),
+                        (F) parts.get(5),
+                        (G) parts.get(6)));
+    }
+
+    /**
+     * Generates a typed 8-tuple, drawing each element from its generator.
+     *
+     * @param a the first-element generator
+     * @param b the second-element generator
+     * @param c the third-element generator
+     * @param d the fourth-element generator
+     * @param e the fifth-element generator
+     * @param f the sixth-element generator
+     * @param g the seventh-element generator
+     * @param h the eighth-element generator
+     * @param <A> the first-element type
+     * @param <B> the second-element type
+     * @param <C> the third-element type
+     * @param <D> the fourth-element type
+     * @param <E> the fifth-element type
+     * @param <F> the sixth-element type
+     * @param <G> the seventh-element type
+     * @param <H> the eighth-element type
+     * @return a generator of {@link Tuple8}
+     */
+    @SuppressWarnings("unchecked")
+    public static <A, B, C, D, E, F, G, H> PrintableGenerator<Tuple8<A, B, C, D, E, F, G, H>> tuples(
+            Generator<A> a,
+            Generator<B> b,
+            Generator<C> c,
+            Generator<D> d,
+            Generator<E> e,
+            Generator<F> f,
+            Generator<G> g,
+            Generator<H> h) {
+        return new TupleGenerator<>(
+                "Tuple8",
+                List.of(a, b, c, d, e, f, g, h),
+                parts -> new Tuple8<>(
+                        (A) parts.get(0),
+                        (B) parts.get(1),
+                        (C) parts.get(2),
+                        (D) parts.get(3),
+                        (E) parts.get(4),
+                        (F) parts.get(5),
+                        (G) parts.get(6),
+                        (H) parts.get(7)));
+    }
+
+    /**
+     * Generates fixed-length heterogeneous tuples as {@code List<Object>}. This variadic form is the
+     * fallback for arities above {@link Tuple8 eight}; for two to eight elements prefer the typed
+     * {@code tuples} overloads, which return a {@code TupleN} record with statically-typed accessors.
+     *
+     * @param generators one generator per position
+     * @return a tuple generator
+     */
+    public static PrintableGenerator<List<Object>> tuples(Generator<?>... generators) {
+        return new TupleGenerator<>(List.of(generators), parts -> parts);
+    }
 }

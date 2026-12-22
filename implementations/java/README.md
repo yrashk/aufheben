@@ -2,7 +2,7 @@
 
 The engine runs on Java 21 using the JDK alone. It implements Boolean
 and weighted Boolean draws, `integers()`, `longs()`, `bigIntegers()`,
-`lists()`, deterministic case streams, span mutation, filters, mapping,
+`lists()`, `oneOf()`, `sampledFrom()`, typed and variadic tuples, deterministic case streams, span mutation, filters, mapping,
 basic settings, rejection, integer and list shrinking, first-failure reports and mixed integer/Boolean tape replay.
 The [original Java baseline](../../baselines/reports/java.json) runs in
 a separate process with the original Rust-backed JNA binding.
@@ -40,9 +40,9 @@ python recheck.py reports/java-lists.json reports/java-list-precision.json --wor
 python recheck.py reports/java-integers*.json reports/java-bigint.json --worker ../implementations/java/worker.sh
 ```
 
-OpenJDK 21.0.13 passed 594 frozen runs and 20,709 callbacks. The verifier
-explicitly skips 145 inputs outside the current subset. Four original
-label tests and thirteen native tests passed. The native suite generates
+OpenJDK 21.0.13 passed 622 frozen runs and 21,575 callbacks. The verifier
+explicitly skips 117 inputs outside the current subset. Four original
+label tests and fifteen native tests passed. The native suite generates
 probability pairs with Java itself, replays two Rust Boolean failures,
 tests invalid probabilities, conflicting forced values, malformed and
 non-reproducing tapes, and checks the rejection health check.
@@ -61,7 +61,7 @@ metadata matched when regenerated with libhegel 0.53.8.
 
 The source is based on the [MIT Java frontend at d5c3c738](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/java/shared/src).
 See [LICENSE.hegel](LICENSE.hegel). The generator interfaces, classes
-under `generators/`, reports, failure and exception classes, label
+under `generators/`, tuple records, selection and tuple factories, reports, failure and exception classes, label
 constants and `LabelTest` derive from that source. Label hashing and
 the filter attempt limit are local. The case stream, runner, tape
 codec and test adapter are implemented in Java here.
@@ -72,7 +72,7 @@ choices (including mapped values) and variable lists with minimum
 length zero and nonnegative integer elements starting at zero. List
 search is tested for positive sum thresholds. Other shapes stop at
 the first failure. Failure identity currently uses the exception class. Mutation has only been
-compared for flat integer lists and dependent draws. Replay keeps
+compared for flat integer lists, dependent draws and nested records. Replay keeps
 the incoming blob. New compressed failures can differ in bytes from
 Rust ([F40](../../FINDINGS.md#f40-java-recompression-changes-a-boolean-blob)).
 Other generator families,
