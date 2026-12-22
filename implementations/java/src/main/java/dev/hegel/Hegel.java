@@ -1,6 +1,7 @@
 package dev.hegel;
 
 import java.util.List;
+import java.util.HashSet;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 
@@ -34,13 +35,20 @@ public final class Hegel {
         long seed = settings.seed == null ? ThreadLocalRandom.current().nextLong() : settings.seed;
         var root = new Stream(seed);
         long valid = 0, invalid = 0;
+        var seen = new HashSet<List<Object>>();
+        Mutations mutations = null;
         while (valid < settings.testCases) {
             boolean first = valid + invalid == 0 && settings.testCases > 1;
-            var tc = new TestCase(first ? null : root.spawn(), null);
+            var prefix = mutations==null ? null : mutations.next(root,seen);
+            var tc = new TestCase(first ? null : root.spawn(), null, prefix);
             try {
                 body.accept(tc);
                 valid++;
+                var values = Mutations.values(tc);
+                seen.add(values);
+                if (valid>=10 && prefix==null) mutations = new Mutations(tc,values);
             } catch (AssumeRejected ignored) {
+                seen.add(Mutations.values(tc));
                 invalid++;
                 if (invalid >= 50 && valid < 10 && !settings.suppressed.contains(HealthCheck.FILTER_TOO_MUCH))
                     return new RunReport(RunStatus.ERROR, new RunStatistics(valid,invalid,0,0),

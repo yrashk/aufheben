@@ -706,3 +706,18 @@ reduced witnesses. Four workers rejected bounds below the signed minimum
 The other eight matched every case.
 All twelve matched the [128 positive controls](properties/reports/upper-seam.json)
 in the new 80th default family.
+
+### Java integer lists and failure replay
+
+Java now passes 322 complete frozen traces, 10,016 calls, all 198
+failure blob replays and ten JUnit tests. The 417 skipped traces include
+the original searches for those failures. Replaying a stored minimum
+tests consumption of its choices and reproduction of the predicate.
+Matching the original search still requires general shrinking.
+
+Java matched 1,231 list programs across 19 historical reports, including
+[192 fresh lists](properties/reports/java-lists.json). All twelve worker
+paths matched these 192 and the [96 precision cases](properties/reports/java-list-precision.json)
+in [family 81](properties/DIFFERENTIAL.md#list-precision). The two list
+campaigns include varied budgets on both sides of the mutation threshold.
+Nested and discarded span behavior remains open in Java.

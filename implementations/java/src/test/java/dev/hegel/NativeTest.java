@@ -68,6 +68,28 @@ class NativeTest {
         },new Settings().seed(9).testCases(256));
     }
 
+    @Test void listProperties() {
+        Hegel.test(tc -> {
+            int min = tc.draw(integers().min(0).max(4));
+            int max = min + tc.draw(integers().min(0).max(6));
+            long start = 1L<<53;
+            var lists = lists(longs().min(start).max(start+2)).minSize(min).maxSize(max);
+            var values = tc.draw(lists);
+            assertTrue(values.size()>=min && values.size()<=max);
+            assertTrue(values.stream().allMatch(x -> x>=start && x<=start+2));
+            var tape = new Tape(Tape.encode(tc.choices));
+            var replay = new TestCase(null,tape);
+            assertEquals(min,replay.draw(integers().min(0).max(4)));
+            assertEquals(max-min,replay.draw(integers().min(0).max(6)));
+            assertEquals(values,replay.draw(lists));
+            tape.finish();
+        },new Settings().seed(32).testCases(128));
+        assertThrows(IllegalArgumentException.class, () -> lists(integers()).minSize(2).maxSize(1));
+        var impossible = lists(integers().min(0).max(0)).minSize(2).maxSize(2).unique();
+        assertThrows(HealthCheckFailure.class, () ->
+            Hegel.test(tc -> tc.draw(impossible),new Settings().seed(99)));
+    }
+
     @Test void integerControls() {
         assertFalse(Check.same(JsonParser.parseString("[9007199254740992]"),
                                JsonParser.parseString("[9007199254740993]")));

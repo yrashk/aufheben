@@ -13,6 +13,26 @@ from oracle import g, h
 
 
 class OracleProperties(unittest.TestCase):
+    def test_list_precision(self):
+        def prop(tc):
+            p = program(tc, "list-precision")
+            self.assertTrue(any(float(i)==float(i+1) for i in range(p["lo"],p["hi"])))
+            seed = tc.draw(g.integers(0, 2**64-1))
+            for event in oracle.record(p, seed, 12)["trace"]:
+                xs, = event["draws"]
+                self.assertTrue(p["minimum"] <= len(xs) <= p["maximum"])
+                self.assertTrue(all(p["lo"] <= x <= p["hi"] for x in xs))
+                nodes = event["choice_nodes"]
+                self.assertEqual(xs, [n["value"] for n in nodes if n["type"]=="integer"])
+                flags = [n for n in nodes if n["type"]=="boolean"]
+                if p["minimum"] == p["maximum"]:
+                    self.assertFalse(flags)
+                else:
+                    self.assertEqual([n["value"] for n in flags], [True]*len(xs)+[False])
+                    self.assertEqual([n["was_forced"] for n in flags],
+                                     [i<p["minimum"] or i==p["maximum"] for i in range(len(xs)+1)])
+        self.check(prop)
+
     def test_required_elements(self):
         for family, count in [("sum-pairs", 2), ("sum-wide-pairs", 2),
                               ("sum-required-triples", 3)]:

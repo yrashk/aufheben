@@ -7,6 +7,7 @@ public final class PrettyPrinter {
     PrettyPrinter(boolean printing) { output = printing ? new StringBuilder() : null; }
     public static PrettyPrinter noop() { return new PrettyPrinter(false); }
     public boolean shouldPrint() { return output != null; }
+    public void separator() { text(", "); }
     public void text(String value) { if (shouldPrint()) output.append(value); }
     public void repr(Object value) { if (shouldPrint()) output.append(value); }
     public void beginGroup(String open) { text(open); }
@@ -17,6 +18,7 @@ public final class PrettyPrinter {
         private final int mark = shouldPrint() ? output.length() : 0;
         private boolean committed;
         public void commit() { committed = true; }
+        public void abort() { committed = false; }
         public void close() { if (!committed && shouldPrint()) output.setLength(mark); }
     }
 }

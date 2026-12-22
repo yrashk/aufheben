@@ -29,8 +29,9 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam", "integer-upper-seam")
-FAMILIES += ADDITIONAL + ("integer-upper-seam",)
+MORE = ("integer-upper-seam", "list-precision")
+SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
+FAMILIES += ADDITIONAL + MORE
 
 
 def program(tc, family):
@@ -150,6 +151,15 @@ def program(tc, family):
         start = tc.draw(g.sampled_from([0, 47, 90, 0x1f600]))
         alphabet = "".join(map(chr, range(start, start + n)))
         return dict(kind="text", alphabet=alphabet, minimum=a, maximum=b)
+    if family == "list-precision":
+        # Adjacent elements need distinct mutation keys even when binary64 rounds them together.
+        pivot = tc.draw(g.sampled_from([2**53, 2**54, 2**62]))
+        width = tc.draw(g.sampled_from([1, 2, 3, 255, 256, 257]))
+        lo, hi = pivot, pivot + width
+        if tc.draw(g.booleans()):
+            lo, hi = -hi, -lo
+        minimum = num(2, 5)
+        return dict(kind="list", minimum=minimum, maximum=minimum+num(0, 2), lo=lo, hi=hi)
     if family == "list-boundaries":
         minimum = tc.draw(g.sampled_from([0, 1, 4, 5, 6, 10, 16]))
         extra = tc.draw(g.sampled_from([0, 1, 2, 9, 10, 11, 32]))

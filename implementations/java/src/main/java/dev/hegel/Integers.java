@@ -38,10 +38,7 @@ final class Integers {
     }
 
     private static BigInteger pick(Stream s, Collection<BigInteger> pool) {
-        long n = pool.size(), product = n * (s.word() >>> 32);
-        if ((product & 0xffffffffL) > (1L<<32)-n)
-            product += (n * (s.word() >>> 32)) >>> 32;
-        return pool.toArray(BigInteger[]::new)[(int)(product >>> 32)];
+        return pool.toArray(BigInteger[]::new)[s.index(pool.size())];
     }
 
     private static BigInteger unsigned(long x) {

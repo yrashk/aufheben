@@ -17,7 +17,16 @@ public final class TestCase {
     private final Deque<Span> active = new ArrayDeque<>();
     final List<Span> spans = new ArrayList<>();
 
-    TestCase(Stream rng, Tape tape) {
+    private final List<Object> prefix;
+
+    TestCase(Stream rng, Tape tape) { this(rng,tape,null); }
+
+    private Object proposed() {
+        return choices.size()<prefix.size() ? prefix.get(choices.size()) : null;
+    }
+
+    TestCase(Stream rng, Tape tape, List<Object> prefix) {
+        this.prefix = prefix==null ? List.of() : prefix;
         this.rng = rng;
         this.tape = tape;
     }
@@ -28,7 +37,16 @@ public final class TestCase {
 
     public BigInteger generateIntegerBig(BigInteger min, BigInteger max) {
         if (min.compareTo(max)>0) throw new IllegalArgumentException("Invalid integer bounds");
-        BigInteger x = tape != null ? tape.integer(min,max) :
+        BigInteger x;
+        if (proposed()!=null) {
+            if (proposed() instanceof BigInteger n && n.compareTo(min)>=0 && n.compareTo(max)<=0)
+                x = n;
+            else {
+                x = BigInteger.ZERO.max(min).min(max);
+                if (x.compareTo(max)<0) x = x.add(BigInteger.ONE);
+                else if (x.compareTo(min)>0) x = x.subtract(BigInteger.ONE);
+            }
+        } else x = tape != null ? tape.integer(min,max) :
             rng == null ? BigInteger.ZERO.max(min).min(max) : Integers.draw(rng,min,max);
         choices.add(new IntegerChoice(min,max,x));
         return x;
@@ -37,10 +55,67 @@ public final class TestCase {
     public boolean generateBoolean(double p) {
         if (!(p >= 0 && p <= 1)) throw new IllegalArgumentException("Invalid probability");
         boolean forced = p == 0 || p == 1;
-        boolean value = tape != null ? tape.next(p) : forced ? p == 1 : rng != null && rng.coin(p);
+        boolean value = tape != null ? tape.next(p) : forced ? p == 1 :
+            proposed()!=null ? !Boolean.FALSE.equals(proposed()) : rng != null && rng.coin(p);
         choices.add(new Choice(p, value, forced));
         return value;
     }
+
+    private static final class CollectionState {
+        final long min, max;
+        final double probability;
+        long count, rejected;
+        boolean stop;
+        CollectionState(long min, long max) {
+            this.min = min;
+            this.max = max;
+            probability = 1 - 1/(2 + Math.min(Math.max(min,5),(max-min)/2.0));
+        }
+    }
+
+    private final Map<Long,CollectionState> collections = new HashMap<>();
+    private long collectionId;
+
+    public long newCollection(long min, long max) {
+        if (max == -1) max = min<=100 ? 100 : Math.addExact(min,100);
+        if (min<0 || max<min) throw new IllegalArgumentException("Invalid collection bounds");
+        collections.put(++collectionId,new CollectionState(min,max));
+        return collectionId;
+    }
+
+    public boolean collectionMore(long id) {
+        var state = collections.get(id);
+        boolean required = state.count < state.min;
+        boolean forced = required || state.stop || state.count >= state.max;
+        boolean more;
+        if (state.min == state.max) more = required;
+        else {
+            double p = state.probability;
+            if (tape!=null) more = tape.next(forced ? (required ? 1 : 0) : p);
+            else if (forced) more = required;
+            else if (proposed()!=null) more = !Boolean.FALSE.equals(proposed());
+            else {
+                // Collection continuation samples the low byte, unlike a public Boolean.
+                int threshold = Math.clamp((int)(256*(1-p)),1,255);
+                more = rng!=null && (rng.word() & 255)>=threshold;
+            }
+            choices.add(new Choice(p,more,forced));
+        }
+        if (more) state.count++;
+        return more;
+    }
+
+    public void collectionReject(long id, String why) {
+        var state = collections.get(id);
+        if (state.count==0) throw new IllegalStateException("No element to reject");
+        state.count--;
+        if (++state.rejected > Math.max(3,state.count*2)) {
+            if (state.count < state.min) reject();
+            state.stop = true;
+        }
+    }
+
+    public void collectionFree(long id) { collections.remove(id); }
 
     public void assume(boolean condition) { if (!condition) reject(); }
     public void reject() { throw new AssumeRejected(); }

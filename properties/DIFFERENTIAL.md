@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 80 families. Sparse and exhausted use a
+The default campaign covers 81 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -861,4 +861,20 @@ worker=../implementations/java/worker.sh
 python differential.py --family integer-upper-seam --cases 128 --vary-budget --seed 11307905893024298196 --out /tmp/upper.json --worker "$worker"
 python differential.py --family integer --family wide --family integer-edges --family unsigned64 --family integer-tails --family integer-landmarks --family integer-seam --vary-budget --cases 96 --seed 6556853767673575207 --out /tmp/integers.json --worker "$worker"
 python differential.py --family bigint --vary-budget --cases 128 --seed 13333363667713955751 --out /tmp/bigint.json --worker "$worker"
+```
+
+### List precision
+
+Family 81 generates lists with at least two elements near positive and
+negative powers of two. Adjacent integers can round to the same binary64
+value. Mutation and deduplication must preserve their exact identities.
+The semantic test checks element choices against callback values and
+checks each continuation flag, including forced stops and the absence
+of flags for fixed lengths.
+
+```sh
+worker=../implementations/java/worker.sh
+python differential.py --family list --family list-boundaries --cases 96 --vary-budget --seed 12828875855796530391 --out /tmp/lists.json --worker "$worker"
+python differential.py --family list-precision --cases 96 --vary-budget --seed 30063871892398034 --out /tmp/precision.json --worker "$worker"
+python recheck.py reports/java-lists.json reports/java-list-precision.json --worker "$worker"
 ```

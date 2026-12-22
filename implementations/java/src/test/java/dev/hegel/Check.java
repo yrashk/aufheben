@@ -32,11 +32,20 @@ public final class Check {
     }
 
     private static Generator<BigInteger> integers(JsonObject p) {
-        return Generators.bigIntegers().min(number(p.get("lo"))).max(number(p.get("hi")));
+        var g = Generators.bigIntegers().min(number(p.get("lo"))).max(number(p.get("hi")));
+        if (p.get("kind").getAsString().equals("affine"))
+            return g.map(x -> x.multiply(number(p.get("scale"))).add(number(p.get("offset")))).printAsRepr();
+        return g;
+    }
+
+    private static Generator<List<BigInteger>> list(JsonObject p) {
+        return Generators.lists(integers(p)).minSize(p.get("minimum").getAsInt())
+            .maxSize(p.get("maximum").getAsInt());
     }
 
     private static boolean supported(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
+            case "list" -> p.size()==5 && p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi");
             case "integer" -> p.size()==3 && p.has("lo") && p.has("hi");
             case "boolean" -> p.size()==1;
             case "weighted" -> p.size()==2 && p.has("p");
@@ -46,11 +55,12 @@ public final class Check {
 
     private static JsonObject run(JsonObject p, long seed, long budget) {
         if (!supported(p)) throw new IllegalArgumentException("Unsupported program");
-        Generator<?> gen = p.has("lo") ? integers(p) : p.has("p") ? Generators.weightedBooleans(p.get("p").getAsDouble()) : Generators.booleans();
+        Generator<?> gen = p.has("minimum") ? list(p) : p.has("lo") ? integers(p) : p.has("p") ? Generators.weightedBooleans(p.get("p").getAsDouble()) : Generators.booleans();
         var trace = new JsonArray();
         Hegel.test(tc -> {
             Object value = tc.draw(gen);
             if (value instanceof BigInteger x) value = wire(x);
+            else if (value instanceof List<?> xs) value = xs.stream().map(x -> wire((BigInteger)x)).toList();
             var nodes = new JsonArray();
             for (var node : tc.choices) {
                 switch (node) {
@@ -91,7 +101,9 @@ public final class Check {
     private static void replay(JsonObject p, JsonObject result) {
         var failure = new AssertionError("counterexample");
         var report = Hegel.run(tc -> {
-            BigInteger x = tc.draw(integers(p));
+            BigInteger x = p.get("kind").getAsString().equals("list")
+                ? tc.draw(list(p)).stream().reduce(BigInteger.ZERO,BigInteger::add)
+                : tc.draw(integers(p));
             if (p.has("even_only") && p.get("even_only").getAsBoolean()) tc.assume(!x.testBit(0));
             if (p.has("multiple_of")) tc.assume(x.mod(number(p.get("multiple_of"))).signum()==0);
             if (x.compareTo(number(p.get("fail_at")))>=0 &&
@@ -99,7 +111,10 @@ public final class Check {
                 throw failure;
         },new Settings().reproduceFailure(result.get("blob").getAsString()));
         var found = report.failures().getFirst();
-        if (!same(JSON.toJsonTree(List.of(wire((BigInteger)found.draws().get("draw_1")))),result.get("draws")))
+        var draw = found.draws().get("draw_1");
+        Object encoded = draw instanceof List<?> xs
+            ? xs.stream().map(x -> wire((BigInteger)x)).toList() : wire((BigInteger)draw);
+        if (!same(JSON.toJsonTree(List.of(encoded)),result.get("draws")))
             throw new AssertionError("Replay value mismatch");
         try { report.throwIfFailed(); } catch (AssertionError e) {
             if (e==failure) return;
@@ -118,8 +133,7 @@ public final class Check {
                     var request = entry.getAsJsonObject();
                     var program = request.getAsJsonObject("program");
                     var result = request.getAsJsonObject("result");
-                    if (program.get("kind").getAsString().equals("integer") &&
-                        result.get("status").getAsString().equals("fail")) {
+                    if (result.get("status").getAsString().equals("fail")) {
                         replay(program,result);
                         replays++;
                     }

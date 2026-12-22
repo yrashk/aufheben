@@ -38,6 +38,13 @@ final class Stream {
         return result;
     }
 
+    int index(int n) {
+        long product = n * (word() >>> 32);
+        if ((product & 0xffffffffL) > (1L<<32)-n)
+            product += (n * (word() >>> 32)) >>> 32;
+        return (int)(product >>> 32);
+    }
+
     double unit() { return (word() >>> 11) * 0x1p-53; }
 
     private double gamma(double shape) {
