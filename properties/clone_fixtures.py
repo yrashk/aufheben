@@ -47,6 +47,10 @@ def main():
         steps = [["clone", 0], ["clone", 0]] + [["int", i] for i in order]
         p = dict(kind="streams", steps=steps, lo=0, hi=100, fail_at=4, shrink=True)
         corpus["runs"].append(dict(oracle.record(p, 1, 1), budget=1))
+    for seed, budget, hi, threshold in [(1, 1, 10, 4), (1787, 12, 11, 11)]:
+        steps = [["clone", 0], ["int", 1], ["int", 1]]
+        p = dict(kind="streams", steps=steps, lo=0, hi=hi, fail_at=threshold, shrink=True)
+        corpus["runs"].append(dict(oracle.record(p, seed, budget), budget=budget))
     save(ROOT / "fixtures/clone-shrink.json",
          json.dumps(ref.encode(corpus), sort_keys=True, indent=2) + "\n", args.check)
 

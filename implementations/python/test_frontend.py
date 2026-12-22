@@ -71,6 +71,27 @@ class NativeProperties(unittest.TestCase):
                 if "seed" in options:
                     self.assertIn(tape, failure.exception.__notes__[-1])
 
+    def test_partial_child_callback(self):
+        calls = []
+
+        def prop(tc):
+            child = tc.clone()
+            calls.append([])
+            for _ in range(2):
+                calls[-1].append(child.draw(g.integers(0, 11)))
+            if sum(calls[-1]) >= 11:
+                raise ValueError(calls[-1])
+
+        with self.assertRaises(ValueError) as failure:
+            hegel.run(prop, database=None, seed=1787, test_cases=12)
+        self.assertEqual(len(calls), 82)
+        self.assertIn([9], calls)
+        self.assertEqual(calls[32:34], [[1, 8], [0, 11]])
+        self.assertEqual(failure.exception.args[0], [0, 11])
+        with self.assertRaises(ValueError):
+            hegel.run(prop, database=None, reproduce_blob=blob([(0, 11)]))
+        self.assertEqual(calls[-1], [0, 11])
+
     def test_short_deflate(self):
         import zlib
         from hegel.short_deflate import compress

@@ -77,6 +77,38 @@ class CloneStreams(unittest.TestCase):
         self.assertEqual(left["trace"][9]["draws"], [])
         self.assertEqual(right["trace"][9]["draws"], [14])
 
+    def test_pair_exhaustion_and_joint_lowering(self):
+        steps = [["clone", 0], ["int", 1], ["int", 1]]
+        p = dict(kind="streams", steps=steps, lo=0, hi=10, fail_at=4, shrink=True)
+        trace = oracle.record(p, 1, 1)["trace"]
+        self.assertEqual(len(trace), 70)
+        self.assertEqual(trace[0]["draws"], [10, 6])
+        self.assertEqual(trace[10]["draws"], [6])
+        self.assertEqual(trace[10]["verdict"], "interrupted")
+        child, = trace[10]["choice_nodes"]
+        self.assertEqual([n["value"] for n in child["value"]], [6])
+        self.assertEqual([s[1:] for s in child["constraints"]["spans"]],
+                         [[0, 1, False]] * 2 + [[1, 1, False]] * 2)
+        self.assertEqual([e["draws"] for e in trace if e.get("accepted")], [[0, 6], [0, 4]])
+        trace = oracle.record(dict(p, hi=11, fail_at=11), 1787, 12)["trace"]
+        self.assertEqual(len(trace), 82)
+        self.assertEqual(trace[32]["draws"], [1, 8])
+        self.assertFalse(trace[32]["accepted"])
+        self.assertEqual(trace[33]["draws"], [0, 11])
+        self.assertTrue(trace[33]["accepted"])
+
+    def test_reduced_pair_probe(self):
+        path = Path(__file__).parent / "reports/clone-pair-before.json"
+        finding, = json.loads(path.read_text())["batches"][0]["findings"]
+        case = finding["reduced"]
+        run = oracle.record(case["program"], case["seed"], case["budget"])
+        i = finding["difference"]["call"]
+        self.assertEqual(run["trace"][i]["draws"], [1, 2])
+        self.assertFalse(run["trace"][i]["accepted"])
+        self.assertEqual(run["trace"][i+1]["draws"], [1, 4])
+        self.assertTrue(run["trace"][i+1]["accepted"])
+        self.assertEqual(run["result"]["draws"], [1, 4])
+
     def test_parent_mutation(self):
         p = dict(kind="streams", lo=0, hi=1,
                  steps=[["clone", 0], ["int", 0], ["int", 0], ["int", 1]])

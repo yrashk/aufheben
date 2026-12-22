@@ -127,12 +127,13 @@ The native handle now supports `tc.clone()` and nested children. Tests cover
 independent integer and Boolean draws, parent mutations, threaded draws,
 generation-only confirmations and explicit replay. The native verifier
 also runs nine [generation cases](../../properties/fixtures/clone-streams.json)
-and four [shrink cases](../../properties/fixtures/clone-shrink.json).
+and six [shrink cases](../../properties/fixtures/clone-shrink.json).
 Run `python -S -m unittest -q test_engine test_frontend` in this directory.
 
 Shrinking supports a chain ending in one bounded integer and two root
 siblings created before drawing one bounded integer each, in either order.
-Multiple draws within a child, worker attribution, general child span labeling
+A chain can also end in two draws with identical integer bounds starting
+at zero. Longer child sequences, worker attribution, general child span labeling
 and nondeterministic replay remain open. The short DEFLATE encoder follows
 miniz_oxide 0.8.9 for single blocks through 128 bytes. Exceptional length
 tables and longer tapes use zlib. See [LICENSE.miniz](LICENSE.miniz).

@@ -423,10 +423,10 @@ class Run:
                 seen.add(key(tape))
             if outcome.exception is not None:
                 if cloned:
-                    from .shrink import chain, sibling_integers
+                    from .shrink import chain, integer_pair, sibling_integers
                     depth, leaf = chain(case.nodes)
                     if options["phases"] & PHASE_SHRINK and (
-                            sibling_integers(case.nodes) or
+                            sibling_integers(case.nodes) or (depth and integer_pair(leaf)) or
                             (depth and len(leaf) == 1 and leaf[0]["type"] == "integer")):
                         return self.shrink_choices(callback, case, outcome, rng)
                     values = node_values(case.nodes)

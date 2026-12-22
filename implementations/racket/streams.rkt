@@ -31,11 +31,12 @@
 
 ;; Exhaustion while drawing the leaf still opens both integer spans.
 ;; Exhaustion while requesting another clone opens neither.
-(define (chain-nodes depth level nodes)
+(define (chain-nodes depth level nodes [arity 1])
   (for/fold ([child nodes]) ([i (in-range level 0 -1)])
     (define spans
       (if (= i depth)
-          (for/list ([label integer-labels]) (list label 0 (length child) #f))
+          (for*/list ([j (in-range (min arity (add1 (length child))))] [label integer-labels])
+            (list label j (min (add1 j) (length child)) #f))
           '()))
     (list (clone-node child spans))))
 
@@ -107,7 +108,9 @@
 
 (define (run-streams p seed budget shrink)
   (define steps (hash-ref p 'steps))
-  (define depth (if (hash-ref p 'shrink #f) (sub1 (length steps)) 0))
+  (define arity (if (and (>= (length steps) 3) (equal? (last steps) (last (drop-right steps 1)))
+                         (equal? "int" (car (last steps))) (zero? (hash-ref p 'lo))) 2 1))
+  (define depth (if (hash-ref p 'shrink #f) (- (length steps) arity) 0))
   (define siblings?
     (and (positive? depth)
          (member steps '((("clone" 0) ("clone" 0) ("int" 1) ("int" 2))
@@ -115,8 +118,8 @@
   (when (and (hash-ref p 'shrink #f) (not siblings?))
     (unless (and (positive? depth)
                  (equal? steps (append (for/list ([i depth]) (list "clone" i))
-                                       (list (list "int" depth)))))
-      (error 'run "clone shrinking requires one integer at the end of a chain")))
+                                       (make-list arity (list "int" depth)))))
+      (error 'run "unsupported clone shrink schedule")))
   (define root (seeded seed))
   (define history '())
   (define seen (make-hash))
@@ -134,9 +137,16 @@
         (when siblings?
           (call-with-values (lambda () (shrink-siblings p root history tape shrink)) finish))
         (when (positive? depth)
+          (define xs (hash-ref event 'draws))
+          (define spec
+            (if (= arity 2)
+                (hash-set* p 'kind "list" 'minimum 2 'maximum 2
+                           'predicate (lambda (pair)
+                                        (or (not (hash-has-key? p 'predicate))
+                                            (apply (hash-ref p 'predicate) pair))))
+                (hash-set p 'kind "integer")))
           (call-with-values
-            (lambda () (shrink (hash-set p 'kind "integer") root (reverse history)
-                               (hash-ref event 'draws) depth))
+            (lambda () (shrink spec root (reverse history) (if (= arity 2) (list xs) xs) depth))
             finish))
         (define blob (failure-blob tape))
         (for ([j 4])

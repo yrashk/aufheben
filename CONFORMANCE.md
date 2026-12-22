@@ -1538,3 +1538,28 @@ add 222 frozen callbacks. See [F100](FINDINGS.md#f100-sibling-shrinking-follows-
 and [commands](properties/README.md#cloned-choice-streams). The tested
 scope creates both children before drawing one integer from each. Larger
 sibling sets, multiple child draws and interleaved creation remain open.
+
+## Two integer draws in a cloned stream
+
+The 121 default families include two new child pair families. Racket
+and both native Python paths matched Rust 0.53.8 in the following
+rechecks. Counts include the reduced regression and are per worker.
+
+| Campaign | Programs | Callbacks | Interrupted | Accepted edits | Programs improved | Failure replays |
+|---|---:|---:|---:|---:|---:|---:|
+| [Initial campaign](properties/reports/clone-pair-before.json) | 384 plus 1 reduction | 28,652 | 12,596 | 1,263 | 266 | 296 |
+| [Fresh single and nested children](properties/reports/clone-pairs.json) | 384 | 46,443 | 31,444 | 1,338 | 270 | 322 |
+
+The first report preserves six frontend mismatches before the fix.
+See [F101](FINDINGS.md#f101-a-discarded-attempt-at-lowering-both-child-values)
+and [reproduction commands](properties/README.md#cloned-choice-streams).
+All three paths also matched the preceding 1,376 clone programs and
+three reductions, with 866 failure replays each. The new scope uses
+two integers with identical bounds starting at zero, a sum threshold
+and no intervening parent draws. Signed pairs, longer sequences and
+mixed primitive reductions remain open.
+
+For each of the 618 replayable failures, every worker rejected three
+incompatible edits, substituting a Boolean for either draw separately
+and exhausting the child on a third draw. That gives 1,854 negative
+checks per worker.

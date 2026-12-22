@@ -110,6 +110,7 @@
   (define list-mode? (list? (car initial)))
   (define minimum (if list-mode? (hash-ref p 'minimum) 0))
   (define fixed-pair? (and list-mode? (= 2 (hash-ref p 'minimum) (hash-ref p 'maximum))))
+  (define nested-pair? (and fixed-pair? (positive? depth)))
   (define reflected? (and (not list-mode?) (negative? (hash-ref p 'hi))))
   (define origin (cond [list-mode? 0] [reflected? (hash-ref p 'hi)] [else (max 0 (hash-ref p 'lo))]))
   (define sign (if reflected? -1 1))
@@ -130,8 +131,11 @@
     (set! log (cons (hash-set e 'accepted accepted) log)))
   (define (complete xs phase)
     (define e (evaluate p xs phase))
-    (if (zero? depth) e
-        (hash-update e 'choice_nodes (lambda (ns) (chain-nodes depth depth ns)))))
+    (cond [(zero? depth) e]
+          [nested-pair?
+           (hash-set* e 'draws (car xs) 'choice_nodes
+                      (chain-nodes depth depth (hash-ref e 'choice_nodes) 2))]
+          [else (hash-update e 'choice_nodes (lambda (ns) (chain-nodes depth depth ns)))]))
   (define (try vs [mode 'reduce])
     (define better (smaller? vs best))
     (and (>= (length vs) minimum)
@@ -229,9 +233,9 @@
       (replace i (cond [(<= j (* 2 paired)) (unrank j)]
                        [(> hi (- lo)) (- j paired)]
                        [else (- paired j)]) mode)))
-  (when list-mode?
+  (when (and list-mode? (not nested-pair?))
     (for ([i (length best)] #:when (<= (list-ref best i) 10)) (replace i 0 'inspect)))
-  (when fixed-pair? (try '(0 0)))
+  (when (and fixed-pair? (not nested-pair?)) (try '(0 0)))
   (define (lower-common-offset)
     (define active (for/list ([x best] [i (in-naturals)]
                               #:when (and (positive? x) (hash-has-key? changed i))) i))
@@ -356,12 +360,41 @@
                    (pass)
                    (not (equal? before best))) passes))
     (unless (null? improved) (schedule (append improved idle))))
+  (define (pair-sweep)
+    (define (trivial)
+      (define before best)
+      (for ([i 2]) (replace i 0))
+      (unless (equal? best before) (trivial)))
+    (define (cut xs)
+      (define partial (map (lambda (v) (int-node p v)) xs))
+      (emit (hash 'phase "shrink" 'draws xs 'verdict "interrupted"
+                  'choice_nodes (chain-nodes depth depth partial 2)) #f))
+    (define (deletions)
+      ;; The two node programs remove both, then either single slot.
+      (cut '())
+      (cut (cdr best))
+      (cut (take best 1))
+      (for ([width (in-range 8 0 -1)]) (cut (drop best (min width 2)))))
+    (define (redistribute)
+      (define total (apply + best))
+      (if (> total hi) (coordinated) (try (list 0 total))))
+    (define (shorten)
+      (for ([i 2])
+        (by-index i 1 'probe)
+        (replace i hi 'probe)))
+    (define (mutate)
+      (for ([(anchor i) (in-indexed best)])
+        (for* ([delta (in-range 1 6)] [sign '(1 -1)])
+          (by-index i (* delta sign) 'probe anchor))))
+    (schedule (list duplicates trivial (lambda () (try (sort best <)))
+                    deletions (lambda () (try '(0 0)) (trivial))
+                    binary-pass bisect-pass lower-common-offset redistribute shorten mutate)))
   (define (children level)
     (define (descend)
       (define before best)
       (children (add1 level))
       (unless (equal? before best) (descend)))
-    (if (= level depth) (scalar-sweep)
+    (if (= level depth) (if nested-pair? (pair-sweep) (scalar-sweep))
         (schedule (list (lambda () (delete-child level))
                         (lambda () (empty-child (add1 level))) descend))))
   (define (scalar-sweep)
@@ -485,9 +518,12 @@
      (scalar-sweep)
      (values (reverse log) (car (draws best)))]
     [else
-     (define confirmations (for/list ([i 5]) (evaluate p initial "unreported")))
-     (if list-mode? (sweep #f) (children 0))
+     (define confirmations
+       (for/list ([i 5])
+         (define event (evaluate p initial "unreported"))
+         (if nested-pair? (hash-update event 'draws car) event)))
+     (if (and list-mode? (not nested-pair?)) (sweep #f) (children 0))
      (define final (complete (draws best) "final"))
      (values (append generated confirmations (reverse log) (list final))
-             (hash 'status "fail" 'draws (draws best)
+             (hash 'status "fail" 'draws (hash-ref final 'draws)
                    'blob (failure-blob (nodes->choices (hash-ref final 'choice_nodes)))))]))

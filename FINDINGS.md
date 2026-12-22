@@ -2075,8 +2075,36 @@ made after its sibling changed.
 
 The [threshold](properties/reports/clone-siblings.json) and
 [signed window](properties/reports/clone-sibling-window.json) campaigns
-exercise both orders. The next comparison is a child containing multiple
-draws, where a deletion can leave a shorter usable tape.
+exercise both orders. F101 covers two draws within one child.
+
+## F101 A discarded attempt at lowering both child values
+
+Create a child, draw two integers from 0..4 in it, and fail if their
+sum reaches 5. Use seed `14427431692393976013` with budget 8. Hegel
+reduced the original upper bound of 29 and threshold of 31 to this
+example in the [first campaign](properties/reports/clone-pair-before.json).
+Six of 384 generated cases exposed the same discrepancy.
+
+The first failure is `[3, 2]`. Rust 0.53.8 reorders it to `[2, 3]`.
+At zero-based callback 31 Rust tests `[1, 2]`, which passes, so the edit
+is rejected. The first native Python frontend run went straight to
+`[1, 4]` and accepted it. That is also Rust's final counterexample.
+Comparing only the blob or the final result misses this bug.
+
+Reordering changed both positions. After bisection Rust tries lowering
+the changed integers by a common offset before shifting the sum to the
+right. Both native reducers now run that pass in the child. The
+[regression](properties/test_clone_streams.py) pins the rejected and
+accepted events, and the [new campaign](properties/reports/clone-pairs.json)
+includes deeper chains.
+
+Deletion also has an observable effect. With seed 1, budget 1, bounds
+0..10 and threshold 4 the first pair is `[10, 6]`. Deleting the first
+choice lets the property draw 6, then interrupts its second draw. The
+[frozen trace](properties/fixtures/clone-shrink.json) records two spans
+covering 0..1 and two empty spans at position 1. The next comparison
+is a pair with signed bounds, where ordering by magnitude and sign can
+give a different result from sorting numerically.
 
 ## Maintaining this file
 

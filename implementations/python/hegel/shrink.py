@@ -93,6 +93,12 @@ def sibling_integers(nodes):
         and n["value"][0]["type"] == "integer" for n in nodes)
 
 
+def integer_pair(leaf):
+    return (len(leaf) == 2 and all(n["type"] == "integer" for n in leaf)
+            and leaf[0]["constraints"] == leaf[1]["constraints"]
+            and leaf[0]["constraints"]["min_value"] == 0)
+
+
 def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
     lists = p["kind"] == "list"
     minimum = p["minimum"] if lists else 0
@@ -102,8 +108,13 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         from .siblings import reduce_pair
         return reduce_pair(p, trace, rng, evaluate, report)
     depth, leaf = chain(trace[-1]["choice_nodes"])
-    if p["kind"] == "streams" and not (depth and len(leaf) == 1 and leaf[0]["type"] == "integer"):
-        raise ValueError("clone shrinking requires one integer at the end of a chain")
+    pair = depth > 0 and integer_pair(leaf)
+    if pair:
+        fixed_pair = True
+        minimum = 2
+        p = dict(p, minimum=2, maximum=2)
+    if p["kind"] == "streams" and not (pair or (depth and len(leaf) == 1 and leaf[0]["type"] == "integer")):
+        raise ValueError("unsupported clone shrink schedule")
     best = tuple(n["value"] for n in leaf if n["type"] == "integer")
     # A branch-shape probe caches zero before the ordinary pass adopts it.
     coarse = not depth and not lists and lo == 0 and best[0] <= 10
@@ -129,7 +140,19 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
             child.record_spans("integer", 0)
         return root.nodes
 
+    def pair_nodes(xs):
+        root = current = Case(None)
+        for _ in range(depth):
+            current = current.clone()
+        for x in xs:
+            current.record_node(int_node(lo, hi, x))
+        if len(xs) < 2:
+            current.record_spans("integer", 0)
+        return root.nodes
+
     def nodes(xs):
+        if pair:
+            return pair_nodes(xs)
         if not lists:
             node = int_node(p["lo"], p["hi"], restore(xs[0]))
             return nested(depth, node) if depth else [node]
@@ -141,7 +164,9 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         return out + [bool_node(False, q, len(xs) == p["maximum"])]
 
     def event(xs, phase, cached=None):
-        if lists:
+        if pair:
+            draws = list(xs)
+        elif lists:
             draws = [list(xs)]
         elif p["kind"] == "affine":
             draws = [p["offset"] + p["scale"] * restore(xs[0])]
@@ -490,9 +515,52 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
             passes.insert(1, lambda: delete(depth))
         schedule(passes)
 
+    def pair_passes():
+        def trivial():
+            while True:
+                before = best
+                for i in range(2):
+                    replace(i, 0)
+                if before == best:
+                    break
+
+        def cut(xs):
+            partial = pair_nodes(xs)
+            if evaluate:
+                evaluate(partial, "interrupted")
+                report(False)
+            trace.append(dict(phase="shrink", draws=list(xs), choice_nodes=partial,
+                              verdict="interrupted", accepted=False))
+
+        def deletions():
+            # Node programs delete two, then one at either position.
+            cut(())
+            cut(best[1:])
+            cut(best[:1])
+            for width in range(8, 0, -1):
+                cut(best[width:])
+
+        def zero():
+            attempt((0, 0))
+            trivial()
+
+        def shorten():
+            for i in range(2):
+                by_index(i, 1, "probe")
+                replace(i, hi, "probe")
+
+        def mutate():
+            for i, anchor in enumerate(best):
+                for delta in range(1, 6):
+                    by_index(i, delta, "probe", anchor)
+                    by_index(i, -delta, "probe", anchor)
+
+        schedule([duplicates, trivial, lambda: attempt(tuple(sorted(best))),
+                  deletions, zero, binary, bisect, lower_offset, redistribute, shorten, mutate])
+
     def children(level):
         if level == depth:
-            return scalar_passes()
+            return pair_passes() if pair else scalar_passes()
 
         def descend():
             while True:
@@ -524,7 +592,7 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
             if best[i] <= 10:
                 replace(i, 0, "inspect")
     early = False
-    if fixed_pair:
+    if fixed_pair and not pair:
         attempt((0, 0))
     structural = [duplicates] if fixed_pair else [delete_spans, duplicates]
     while lists:
