@@ -79,9 +79,50 @@ class Stream:
         self.ints = weights([0.08, 0.8, 0.12, 2.2])
         self.floats = weights([0.25]*9 + [0.125]*5 + [0.25]*2 + [4.0])
 
+    def large_integer(self, lo, hi):
+        u = self.unit()
+        endpoint, special, diffuse, _ = self.ints
+        if u < endpoint:
+            return self.pick(tuple(dict.fromkeys([lo, hi, lo + 1, hi - 1])))
+        if u < endpoint + special:
+            interesting = pools(lo, hi)[0]
+            if interesting:
+                return self.pick(interesting)
+        if u < endpoint + special + diffuse:
+            powers = sorted(x for i in range(1, min(128, (hi - lo).bit_length()) + 1)
+                            for x in (-(1 << i), 1 << i) if lo <= x <= hi)
+            if powers:
+                return self.pick(powers)
+
+        center = max(lo, min(0, hi))
+        below, above = center - lo, hi - center
+        span = max(below, above)
+        a = cdf(-0.5)
+        b = cdf(min(span, float.fromhex("0x1.fffffffffffffp1023")) + 0.5)
+        sample = inverse(a + self.unit() * (b - a))
+        size = trunc(sample) + (sample - trunc(sample) >= 0.5)
+        width = min(span.bit_length(), size.bit_length())
+        magnitude = 0
+        if width:
+            floor = 1 << (width - 1)
+            room = min(floor - 1, span - floor)
+            bits = room.bit_length()
+            while True:
+                # rand's u8 comes from the low byte of next_u32.
+                value = sum(((self.word() >> 32) & 255) << i for i in range(0, bits, 8))
+                value &= (1 << bits) - 1
+                if value <= room:
+                    magnitude = floor + value
+                    break
+        if magnitude <= below and (magnitude > above or self.word() >> 63):
+            return center - magnitude
+        return center + magnitude
+
     def integer(self, lo, hi):
         if lo == hi:
             return lo
+        if lo < -(1 << 127) or hi >= 1 << 127:
+            return self.large_integer(lo, hi)
         a, b, c = pools(lo, hi)
         u = self.unit()
         if hi - lo < 256:

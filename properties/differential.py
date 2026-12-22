@@ -21,10 +21,23 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
                                          "window", "divisible", "alphabet", "probability-edges", "float-bounds", "unicode", "tree", "integer-edges", "dependent-edges", "unsigned64", "ipv4", "ipv6", "uuid")
 
 
+# Some ports still have fixed-width integer bounds.
+EXPERIMENTAL = ("bigint",)
+
+
 def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
+    if family == "bigint":
+        bits = tc.draw(g.sampled_from([128, 129, 160, 200, 256, 512, 1024]))
+        anchor = (1 << bits) + num(-1, 1)
+        width = tc.draw(g.sampled_from([0, 1, 2, 255, 256, 257, 2**64 - 1,
+                                        2**127 - 1, anchor // 2, anchor, 2 * anchor]))
+        lo, hi = anchor - width, anchor
+        if tc.draw(g.booleans()):
+            lo, hi = -hi, -lo
+        return dict(kind="integer", lo=lo, hi=hi)
     if family == "uuid":
         version = num(0, 5)
         return dict(kind="uuid", version=version, allow_nil=not version and tc.draw(g.booleans()))
@@ -265,7 +278,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=secrets.randbits(64))
     parser.add_argument("--cases", type=int, default=40)
-    parser.add_argument("--family", choices=FAMILIES, action="append")
+    parser.add_argument("--family", choices=FAMILIES + EXPERIMENTAL, action="append")
     parser.add_argument("--extended", action="store_true", help="only new generator families")
     parser.add_argument("--out", type=Path, default=Path("campaign.json"))
     parser.add_argument("--vary-budget", action="store_true",
@@ -322,7 +335,7 @@ def main():
                 args.export.write_text(json.dumps(ref.encode(corpus), sort_keys=True, indent=2) + "\n")
             return int(bool(mismatches))
         for family in args.family or (EXTENDED if args.extended else FAMILIES):
-            salt = (args.seed + FAMILIES.index(family) * 0x9e3779b97f4a7c15) % 2**64
+            salt = (args.seed + (FAMILIES + EXPERIMENTAL).index(family) * 0x9e3779b97f4a7c15) % 2**64
             batch = exercise(campaign, family, salt, args.cases, args.vary_budget)
             report["batches"].append(batch)
             args.out.write_text(json.dumps(report, indent=2) + "\n")

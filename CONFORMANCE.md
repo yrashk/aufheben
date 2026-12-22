@@ -187,3 +187,19 @@ the raw choices, including the unversioned zero correction. Racket also
 checks the v4 layout independently. This covers Python's public version
 range 1–5 and optional nil. Core-only versions, UUID shrinking and the
 Go 1.27 public UUID API remain open.
+
+## TypeScript and large integer bounds
+
+All seven worker paths matched [800 generated inputs](properties/reports/typescript-primitives.json)
+across eight families. The [TypeScript subset](implementations/typescript/README.md)
+matches 282 frozen runs and explicitly skips 455. Its verifier has no
+failure coverage yet.
+
+The opt-in bigint campaign found [185 differences in 250 TypeScript inputs](properties/reports/bigint-before.json).
+After correcting random byte extraction and sign selection, TypeScript,
+Racket and both Python paths matched all 250 and [600 fresh cases](properties/reports/bigint.json).
+The [reproduction notes](properties/DIFFERENTIAL.md#bounds-beyond-signed-128-bits)
+include the one-draw witness. The oracle checks bounds and choice values
+independently. Racket exercises the blob codec on large signed integers.
+Go, Julia and Nim lack this general large-integer path. Weighted integer
+choices and shrinking over large intervals remain open.

@@ -20,6 +20,24 @@ class OracleProperties(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dynamic constraints"):
             oracle.validate_dependent(p, event)
 
+    def test_big_integer_bounds_and_tape(self):
+        def prop(tc):
+            anchor = 1 << tc.draw(g.sampled_from([128, 200, 512, 1024]))
+            width = tc.draw(g.sampled_from([0, 1, 255, 256, anchor, 2 * anchor]))
+            lo, hi = anchor - width, anchor
+            if tc.draw(g.booleans()):
+                lo, hi = -hi, -lo
+            p = dict(kind="integer", lo=lo, hi=hi)
+            for event in oracle.record(p, tc.draw(g.integers(0, 2**64 - 1)), 5)["trace"]:
+                value, = event["draws"]
+                node, = event["choice_nodes"]
+                self.assertTrue(lo <= value <= hi)
+                self.assertEqual(oracle.ref.encode(node["value"]), oracle.ref.encode(value))
+                bounds = node["constraints"]
+                self.assertEqual(oracle.ref.encode([bounds["min_value"], bounds["max_value"]]),
+                                 oracle.ref.encode([lo, hi]))
+        self.check(prop)
+
     def test_uuid_fields_and_nil_branch(self):
         seen_nil = False
         for p in oracle.PROGRAMS:

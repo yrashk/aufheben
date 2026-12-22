@@ -262,3 +262,24 @@ python -m unittest test_oracle.OracleProperties.test_uuid_fields_and_nil_branch
 python differential.py --replay-all reports/uuid.json
 python differential.py --family uuid --cases 500 --vary-budget --out fresh.json
 ```
+
+## Bounds beyond signed 128 bits
+
+Use the opt-in bigint family for intervals around positive and negative
+powers of two from 2^128 through 2^1024, including singleton, adjacent,
+full-width, asymmetric and zero-crossing intervals. Racket, Python and
+TypeScript support this campaign. Go, Nim and Julia still need wider bounds.
+
+```sh
+python -m unittest test_oracle.OracleProperties.test_big_integer_bounds_and_tape
+python differential.py --replay reports/bigint-before.json
+python differential.py --replay-all reports/bigint-before.json
+python differential.py --replay-all reports/bigint.json
+python differential.py --family bigint --cases 600 --vary-budget --out fresh.json
+```
+
+The reduced witness draws once from [2^128 − 255, 2^128] with seed
+2150673648304792818. The expected offset below the upper bound is 85.
+The original TypeScript implementation returned 84. For random bytes,
+use bits 32–39 of each stream word. The direction bit for a magnitude
+that fits both sides is bit 63. The case stream restarts for each example.

@@ -19,7 +19,7 @@ and [engine notice](racket/LICENSE.hegel) for adapted code.
 | [Python][python] | `@hegel.test`, run, tc.draw, observe, stateful | PyO3 hegel._native | Python, pytest tests/, maturin for upstream |
 | [Go][go] | hegel.Test, Draw, Lists, stateful | internal/libhegel, purego and cgo | [Native subset](go/README.md), Go 1.26.12, go test ./... |
 | [C++][cpp] | HEGEL_TEST, tc.draw, gs::vectors | linked C ABI | CMake, tests/ |
-| [TypeScript][typescript] | hegel.test, tc.draw | native library or Wasm | npm, TypeScript, Vitest tests/ |
+| [TypeScript][typescript] | hegel.test, tc.draw | native library or Wasm | [Native subset](typescript/README.md), npm, TypeScript, Vitest tests/ |
 | [Java][java] | @HegelTest, dev.hegel.lowlevel.Libhegel | native backend providers including JNA | Maven, JUnit, hegel/src/test/ and shared/ |
 | [OCaml][ocaml] | draw, integers, PPX | libhegel shared library | dune runtest, test/ and ppx/ |
 | [C#][csharp] | HegelTest, TestCase.Draw, Generators | NativeMethods and LibraryLoader | .NET 8+, xUnit tests/Hegel.Tests/ |

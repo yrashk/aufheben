@@ -108,6 +108,33 @@
       (+ hi (quotient (+ lo (quotient (product) base)) base))
       hi))
 
+;; When either endpoint exceeds signed i128, draw a bit width first,
+;; then fill the remaining bits with masked, little-endian random bytes.
+(define (large-middle r lo hi)
+  (define center (max lo (min hi 0)))
+  (define below (- center lo))
+  (define above (- hi center))
+  (define span (max below above))
+  (define a (cdf -0.5))
+  (define b (cdf (+ (min span 1.7976931348623157e308) 0.5)))
+  (define sample (round-away (inverse (+ a (* (unit r) (- b a))))))
+  (define width (min (integer-length span) (integer-length sample)))
+  (define magnitude
+    (cond [(zero? width) 0]
+          [else
+           (define base (arithmetic-shift 1 (sub1 width)))
+           (define room (min (sub1 base) (- span base)))
+           (define bits (integer-length room))
+           (let retry ()
+             (define n
+               (bitwise-bit-field
+                (for/sum ([i (in-range 0 bits 8)])
+                  (arithmetic-shift (bitwise-bit-field (r) 32 40) i))
+                0 bits))
+             (if (> n room) (retry) (+ base n)))]))
+  (if (and (<= magnitude below) (or (> magnitude above) (bitwise-bit-set? (r) 63)))
+      (- center magnitude) (+ center magnitude)))
+
 (define (integer-draw r params lo hi)
   (define (within xs) (filter (lambda (x) (<= lo x hi)) xs))
   (define (pick xs) (list-ref xs (index r (length xs))))
@@ -118,6 +145,20 @@
         (+ lo (uniform128 r (add1 (- hi lo))))
         (max lo (min hi (round-away (inverse (+ a (* (unit r) (- b a)))))))))
   (cond [(= lo hi) lo]
+        [(or (< lo (- (expt 2 127))) (>= hi (expt 2 127)))
+         (define u (unit r))
+         (define end (car params))
+         (define special (+ end (cadr params)))
+         (define other (+ special (caddr params)))
+         (define (powers)
+           (for*/list ([i (in-range 1 (add1 (min 128 (integer-length (- hi lo)))))]
+                       [sign '(-1 1)]
+                       #:do [(define x (* sign (expt 2 i)))]
+                       #:when (<= lo x hi)) x))
+         (cond [(< u end) (pick (remove-duplicates (list lo hi (add1 lo) (sub1 hi))))]
+               [(and (< u special) (pair? (within interesting))) (pick (within interesting))]
+               [(and (< u other) (pair? (powers))) (pick (sort (powers) <))]
+               [else (large-middle r lo hi)])]
         [(< (- hi lo) 256)
          (define pool (sorted (list* lo hi (within (append interesting diffuse)))))
          (if (< (unit r) (min 0.5 (* 0.01 (length pool)))) (pick pool) (middle))]
