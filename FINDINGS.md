@@ -1538,6 +1538,29 @@ checks all 22 attempts, including the final neighbor probes. The
 [original Rust comparison](baselines/int32.py) includes this case alongside
 the 160 generated windows.
 
+## F77 Fixed pair confirmations expose choices on three native paths
+
+**Open in native Ruby, C# and F#.** Use seed 4662251092761699030,
+budget 1, two integers in 0…1 and failure on sum ≥ 1. Generation draws
+`[1,0]`. Callback two repeats it to confirm the failure. The pinned
+Python oracle has `phase: "unreported"` and `choice_nodes: null`.
+Native Clojure, Rust and Racket agree. Ruby and both .NET paths expose
+two integer nodes here. This describes portable observation behavior.
+The [original Rust comparison](baselines/reports/vectors.json) checks
+draws and verdicts only.
+
+On this [campaign](properties/reports/clojure-vectors.json), all 119
+failing pairs first diverged at confirmation on those three paths.
+Julia and Nim first diverged at shrinking. On the example, callback
+seven tries `[0,0]` and their first node is a continuation flag where the
+oracle has an integer. This is [F60](#f60-fixed-size-lists-have-no-continuation-choices).
+C++, Java and TypeScript rejected all 288 sum programs as unsupported.
+
+The comparison stops at the first differing field per program. Hiding
+confirmation nodes alone cannot establish shrink compatibility. Repeat
+the [vector recheck](properties/README.md#fixed-vector-copy-mutations)
+after each fix and independently replay the resulting two-choice blobs.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

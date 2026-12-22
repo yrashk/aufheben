@@ -13,8 +13,9 @@
   (if (and (integer? x) (>= (abs (bigint x)) 9223372036854775808N))
     ["integer" (str x)] x))
 
-(defn- generator [{:keys [kind p lo hi scale offset parts]}]
+(defn- generator [{:keys [kind p lo hi scale offset parts minimum maximum]}]
   (case kind
+    "list" (g/vector {:min-size minimum :max-size maximum} (g/wide-integer lo hi))
     "boolean" (g/boolean)
     "weighted" (g/boolean p)
     "integer" (if (<= Long/MIN_VALUE lo hi Long/MAX_VALUE)
@@ -34,7 +35,7 @@
                replay (assoc :reproduce-failure blob)
                suppress_filter (assoc :suppress-health-checks [:filter-too-much]))
         report (h/test! opts
-                 (h/let [x gen]
+                 (h/let [v gen x (if (= "list" (:kind program)) (reduce +' 0 v) v)]
                    (when even_only (h/assume! (even? x)))
                    (when multiple_of (h/assume! (zero? (rem x multiple_of))))
                    (when (if fail_at (<= fail_at x (or fail_through x)) replay)
@@ -56,7 +57,10 @@
     (doseq [file (file-seq (io/file path)) :when (.endsWith (.getName file) ".json")
             :let [doc (json/read-str (slurp file) :key-fn keyword)]
             {:keys [program seed budget trace result]} (:runs doc)]
-      (if (#{"integer" "affine" "weighted" "boolean"} (:kind program))
+      (if (or (#{"integer" "affine" "weighted" "boolean"} (:kind program))
+              (and (= "list" (:kind program)) (= (:minimum program) (:maximum program))
+                   (or (nil? (:fail_at program))
+                       (and (= 2 (:minimum program)) (= 0 (:lo program))))))
         (let [out (run {:program program :seed seed :budget (or budget (get-in doc [:settings :test_cases]))})]
           (when-not (= out {:trace trace :result result})
             (let [pair (first (remove #(apply = %) (map vector trace (:trace out))))]

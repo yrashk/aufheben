@@ -329,3 +329,12 @@ Original Rust matched 161 searches and 143 replays. Original Clojure
 matched the 18 nonfailing runs. All 143 replay traces equal the full
 search trace for the same seed. [F75](../FINDINGS.md#f75-clojure-replay-can-start-at-the-correct-value-by-chance)
 shows how the first callback can conceal the missing replay setting.
+
+### Fixed vector copies and pair sums
+
+After preparing Rust and OCaml, run
+`python pairs.py --vectors --out /tmp/vectors.json` and compare with
+[the report](reports/vectors.json). Rust matched 384 searches and 119
+replays. OCaml with grouped elements matched 100 searches and all 119
+replays. Its public seed type excludes 284 searches. Replay consumes the
+provided blob, so an out-of-range seed does not prevent that check.

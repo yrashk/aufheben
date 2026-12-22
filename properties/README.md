@@ -591,3 +591,19 @@ python recheck.py reports/clojure-int32.json --worker "$w" --worker 'racket ../i
 
 See the [Clojure setup and rechecks](../implementations/clojure/README.md)
 and [original replay comparison](../baselines/reports/int32.json).
+
+### Fixed vector copy mutations
+
+The `fixed-vector-copies` family removes continuation flags by setting
+both size bounds equal. Sizes range from 2 to 33, including neighbors
+of powers of two. Narrow ranges increase the chance of duplicate
+candidates. Inputs around ±2⁵³ check whether nearby values stay distinct.
+The [semantic regression](test_differential.py) follows the source at
+callback ten through three novel copies and the next fresh draw.
+
+```bash
+python recheck.py reports/clojure-vectors.json --worker ../implementations/clojure/worker.sh --worker 'racket ../implementations/racket/worker.rkt'
+```
+
+See [Clojure vector checks](../implementations/clojure/README.md#fixed-vectors-and-pair-shrinking)
+for fresh seed generation, historical pair regressions and replay controls.

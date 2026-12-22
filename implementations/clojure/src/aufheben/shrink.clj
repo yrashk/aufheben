@@ -109,3 +109,88 @@
         (let [groups (group-by run passes)]
           (when (seq (groups true)) (recur (concat (groups true) (groups false))))))
       (decode @best))))
+
+(defn pair [hi initial evaluate]
+  ;; Fixed vectors have no continuation bits. Only complete attempts
+  ;; participate in the cache. Short tapes can interrupt the draw twice.
+  (let [hi (bigint hi) start (mapv bigint initial)
+        best (volatile! start) checkpoint (volatile! start)
+        changed (volatile! #{}) seen (volatile! {start true})]
+    (letfn [(value [i] (@best i))
+            (attempt [mode xs]
+              (let [better (neg? (compare xs @best))
+                    eligible (and better (not= mode :inspect))]
+                (when (and (or better (not= mode :reduce)) (every? #(<= 0 % hi) xs))
+                  (when-not (contains? @seen xs)
+                    (vswap! seen assoc xs (evaluate xs eligible)))
+                  (when (and eligible (@seen xs))
+                    (vreset! best xs)
+                    (doseq [i [0 1] :when (not= (xs i) (@checkpoint i))]
+                      (vswap! changed conj i))
+                    true))))
+            (put [i mode x]
+              (or (= x (value i)) (attempt mode (assoc @best i x))))
+            (lower []
+              (let [[a b] @best]
+                (search #(and (<= % (min a b)) (attempt :reduce [(- a %) (- b %)])))))
+            (offset []
+              (when (and (= 2 (count @changed)) (every? pos? @best))
+                (lower)
+                (vreset! changed #{})
+                (vreset! checkpoint @best)))
+            (duplicates []
+              (let [[a b] @best]
+                (when (and (= a b) (pos? a))
+                  (attempt :reduce [0N 0N])
+                  (search #(let [x (quot a (pow2 %))] (attempt :reduce [x x])))
+                  (doseq [step [2 1]]
+                    (search #(let [x (- (value 0) (* step %))] (attempt :reduce [x x])))))))
+            (binary []
+              (stabilize #(deref best)
+                (fn []
+                  (doseq [i [0 1]]
+                    (minimize #(value i)
+                              #(when (put i :reduce %) (offset) true)
+                              #(put i :reduce %))))))
+            (redistribute []
+              (stabilize #(deref best)
+                (fn []
+                  (let [[a b] @best total (+ a b)]
+                    (when-not (attempt :reduce [0N total])
+                      (bisect 0N a #(not (attempt :reduce [% (- total %)])))))))
+              (lower)
+              (let [[a b] @best]
+                (when (pos? a)
+                  (doseq [x [0N (dec a)]]
+                    (attempt :reduce [x b])
+                    (when-not (some #(attempt :reduce [x (+ b %)]) [1 2 4])
+                      (doseq [k (take-while #(<= % (min hi 128)) (iterate #(* 2 %) 1N))]
+                        (attempt :reduce [x (dec k)])
+                        (attempt :reduce [x k]))
+                      (attempt :reduce [x hi]))))))
+            (zeros [] (doseq [i [0 1]] (put i :reduce 0N)))]
+      (doseq [i [0 1] :when (<= (value i) 10)] (put i :inspect 0N))
+      (attempt :reduce [0N 0N])
+      (loop [early false]
+        (let [original @best]
+          (when early (binary))
+          (stabilize #(deref best) duplicates)
+          (zeros)
+          (when (attempt :reduce [(value 1) (value 0)]) (zeros))
+          (let [tail (value 1)]
+            (when-not (some #(= tail (first %)) (keys @seen))
+              (dotimes [_ 2] (evaluate [tail] false))))
+          (let [before @best
+                _ (when-not early (binary))
+                promote (not= before @best)]
+            (doseq [i [0 1]] (bisect 0N (value i) #(not (put i :reduce %))))
+            (offset)
+            (redistribute)
+            (doseq [i [0 1]]
+              (put i :probe (inc (value i)))
+              (put i :probe hi))
+            (doseq [i [0 1] :let [x (value i)] d (range 1 6)]
+              (put i :probe (+ x d))
+              (put i :probe (- x d)))
+            (when (not= original @best) (recur promote)))))
+      @best)))

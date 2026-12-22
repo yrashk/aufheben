@@ -1,5 +1,5 @@
 (ns hegel-clj.generator
-  (:refer-clojure :exclude [boolean long])
+  (:refer-clojure :exclude [boolean long vector])
   (:require [aufheben.stream :as stream]))
 
 (defrecord Generator [sample])
@@ -43,3 +43,14 @@
   ([] (integer {}))
   ([{:keys [min max]}] (integer (or min Integer/MIN_VALUE) (or max Integer/MAX_VALUE)))
   ([lo hi] (fmap int (wide-integer (int lo) (int hi)))))
+
+(defn vector [{:keys [size min-size max-size unique?]} gen]
+  (let [lo (or min-size size) hi (or max-size size)]
+    (when-not (and (nat-int? lo) (= lo hi) (not unique?))
+      (throw (IllegalArgumentException. "requires a fixed size and nonunique elements")))
+    (->Generator
+     (fn [tc]
+       (let [outer (empty? @(:nodes tc))
+             xs (mapv (fn [_] ((:sample gen) tc)) (range lo))]
+         (when outer (vreset! (:vector-size tc) lo))
+         xs)))))

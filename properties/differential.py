@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -192,6 +192,13 @@ def program(tc, family):
         start = tc.draw(g.sampled_from([0, 47, 90, 0x1f600]))
         alphabet = "".join(map(chr, range(start, start + n)))
         return dict(kind="text", alphabet=alphabet, minimum=a, maximum=b)
+    if family == "fixed-vector-copies":
+        # Fixed size removes continuation decisions. Stress duplicate copy
+        # candidates and selection of two distinct indices near powers of two.
+        size = tc.draw(g.sampled_from([2, 3, 4, 7, 8, 9, 15, 16, 17, 31, 32, 33]))
+        base = tc.draw(g.sampled_from([0, -1, 2**31-1, 2**53, -2**53-1]))
+        return dict(kind="list", minimum=size, maximum=size, lo=base,
+                    hi=base+tc.draw(g.sampled_from([1, 2, 3, 7, 255, 256])))
     if family == "list-saturation":
         # Duplicate mutations still advance the root stream. Even a
         # constant element can reveal drift through the next list length.

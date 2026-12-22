@@ -79,6 +79,28 @@
     (h/test-fn! {:test-cases 1} #(reset! saved %))
     (is (thrown? IllegalStateException (h/draw! @saved "closed" (g/boolean))))))
 
+(deftest fixed-vectors
+  (let [xs (h/sample {:seed 13 :test-cases 18}
+                     (g/vector {:size 4} (g/integer 0 2)))]
+    (is (= 18 (count xs)))
+    (is (= [[1 0 0 1] [1 0 1 1] [1 1 0 1] [1 0 0 0] [0 0 1 2]]
+           (subvec xs 9 14))))
+  (doseq [seed (range 1 17)]
+    (let [events (atom [])
+          gen (g/vector {:min-size 2 :max-size 2} (g/long 0 9))
+          body (fn [_] (h/let [xs gen] (assert (< (reduce + xs) 12))))
+          report (h/test-fn! {:seed seed :test-cases 128 :observe #(swap! events conj %)} body)
+          failure (first (:failures report))
+          blob (:reproduce-blob failure)]
+      (is (= {"xs" [3 9]} (:draws failure)))
+      (is (= [3 9] (tape/decode blob)))
+      (is (= :failed (:status (h/test-fn! {:reproduce-failure blob} body))))
+      (when (= seed 1)
+        (is (= [10 11] (keep-indexed #(when (= "interrupted" (:verdict %2)) %1) @events)))
+        (is (= [[[3 9]]] (map :draws (filter :accepted @events)))))))
+  (is (thrown? IllegalArgumentException (g/vector {:size -1} (g/boolean))))
+  (is (thrown? IllegalArgumentException (g/vector {:size 2 :unique? true} (g/boolean)))))
+
 (defn check []
   (let [{:keys [fail error]} (run-tests 'aufheben.properties)]
     (assert (zero? (+ fail error)))))

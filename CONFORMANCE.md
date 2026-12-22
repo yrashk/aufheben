@@ -1312,3 +1312,17 @@ matched all 160 inputs across 15 worker paths including Clojure, Racket,
 Rust, OCaml, Java, Go, Nim, Julia, C++, TypeScript, Ruby, C#, F# and both
 Python paths. The [unmodified originals](baselines/reports/int32.json)
 were checked separately against callback projections, including the F76 case.
+
+### Clojure fixed vectors and cross-port gaps
+
+Clojure now verifies 400 fixture runs, 13,620 callbacks and 134 replays.
+339 runs are skipped. The [pair tests](implementations/clojure/README.md#fixed-vectors-and-pair-shrinking)
+matched 1,216 historical programs and three reductions, then 384 fresh
+cases. Standalone replay covered 42 positive and 42 negative variants.
+The 96 fixed-vector generation cases matched all 15 native worker paths.
+For the other 288 programs only Clojure, OCaml, Rust, Racket, Go and both
+Python paths matched all searches and shrinks. The first full recheck
+reported 864 unsupported requests and 595 differences in five workers.
+See [F77](FINDINGS.md#f77-fixed-pair-confirmations-expose-choices-on-three-native-paths)
+and the [originals](baselines/reports/vectors.json). No variable-size
+Clojure vectors or general multi-choice shrinkers are claimed here.

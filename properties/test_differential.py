@@ -27,6 +27,23 @@ class HarnessTests(unittest.TestCase):
                          [("reduced", 3), ("generated", 1), ("generated", 2)])
         self.assertEqual(list(cases(report, None))[-1], ("generated", 4))
 
+    def test_fixed_vector_copy_round(self):
+        import oracle
+        p = dict(kind="list", minimum=4, maximum=4, lo=0, hi=2)
+        trace = oracle.record(p, 13, 18)["trace"]
+        rows = [e["draws"][0] for e in trace]
+        self.assertEqual(rows[9], [1, 0, 0, 1])
+        # Each novel mutation starts from the same source. Skipped attempts
+        # consume root words before random generation resumes.
+        for xs in rows[10:13]:
+            self.assertEqual(sum(x != y for x, y in zip(xs, rows[9])), 1)
+            self.assertTrue(set(xs) <= set(rows[9]))
+            self.assertNotIn(xs, rows[:10])
+        self.assertEqual(rows[13], [0, 0, 1, 2])
+        for event in trace:
+            self.assertEqual([node["value"] for node in event["choice_nodes"]],
+                             event["draws"][0])
+
     def test_int32_windows(self):
         import oracle
         inputs = []

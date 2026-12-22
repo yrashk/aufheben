@@ -150,3 +150,12 @@
                 (if (< (- upper lower) 1e-13)
                   (+ lo (uniform s (inc span)))
                   (min hi (max lo (sample s lower upper)))))))))
+
+(defn copy-element [root xs]
+  ;; Span group selection also consumes a word for a singleton group.
+  (pick root [nil])
+  (let [indices (vec (range (count xs)))
+        i (pick root indices)
+        j (pick root (remove #{i} indices))
+        v (xs (if (neg? (word root)) (min i j) (max i j)))]
+    (assoc xs i v j v)))

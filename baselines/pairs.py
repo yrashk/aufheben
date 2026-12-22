@@ -12,6 +12,7 @@ import oracle
 
 
 SUITES = {
+    "vectors": ("clojure-vectors",),
     "fixed": ("ocaml-pairs", "ocaml-pairs-small", "fixed-pair-wide"),
     "variable": ("rust-multi", "rust-four"),
     "minimum": ("nonempty", "min-two-fresh"),
@@ -82,6 +83,8 @@ if __name__ == "__main__":
     parser.add_argument("--cache", type=Path, default=DEFAULT)
     parser.add_argument("--out", type=Path, required=True)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--vectors", dest="suite", action="store_const", const="vectors",
+                       help="check fixed vector copy mutations and pair shrinking")
     group.add_argument("--continuation", dest="suite", action="store_const", const="continuation",
                        help="check the 16-choice continuation budget")
     group.add_argument("--minimum", dest="suite", action="store_const", const="minimum",

@@ -38,7 +38,7 @@
      ~@body))
 
 (defn- invoke [body observe phase rng tape eligible]
-  (c/let [tc {:rng rng :phase phase :labels (volatile! {}) :nodes (volatile! []) :draws (volatile! [])
+  (c/let [tc {:vector-size (volatile! nil) :rng rng :phase phase :labels (volatile! {}) :nodes (volatile! []) :draws (volatile! [])
               :tape tape :open (volatile! true)}
           error (try (binding [*test-case* tc] (body tc)) nil
                      (catch Exception e e)
@@ -52,7 +52,7 @@
       (observe (cond-> {:phase (name phase) :draws draws :verdict (name verdict)
                         :choice_nodes (when-not (= phase :unreported) nodes)}
                  (= phase :shrink) (assoc :accepted (and eligible (= :fail verdict))))))
-    {:verdict verdict :nodes nodes :draws @(:labels tc) :exception error}))
+    {:vector-size @(:vector-size tc) :verdict verdict :nodes nodes :draws @(:labels tc) :exception error}))
 
 (defn- finish [run initial]
   (c/let [values (mapv :value (:nodes initial))
@@ -64,10 +64,16 @@
                       r))]
     (dotimes [_ 5] (confirm :unreported values))
     (confirm :final
-      (if (and (= 1 (count values)) (= type "integer"))
+      (cond
+        (and (= 2 (:vector-size initial) (count values)) (= type "integer")
+             (zero? (:min_value constraints))
+             (apply = (map :constraints (:nodes initial))))
+        (shrink/pair (:max_value constraints) values
+                     (fn [xs eligible] (= :fail (:verdict (run :shrink nil xs eligible)))))
+        (and (= 1 (count values)) (= type "integer"))
         [(shrink/integer (:min_value constraints) (:max_value constraints) value
                          (fn [x eligible] (= :fail (:verdict (run :shrink nil [x] eligible)))))]
-        values))))
+        :else values))))
 
 (defn- failure [r]
   {:passed? false :status :failed :health-check-failed? false
@@ -77,11 +83,19 @@
 (defn- problem [message health]
   {:passed? false :status :error :error message :health-check-failed? health :failures []})
 
+(defn- mutation [root pending seen]
+  (loop []
+    (when-let [[xs n] @pending]
+      (vswap! pending (fn [_] (when (> n 1) [xs (dec n)])))
+      (c/let [candidate (stream/copy-element root xs)]
+        (if (contains? @seen candidate) (recur) candidate)))))
+
 (defn test-fn! [{:keys [test-cases seed reproduce-failure suppress-health-checks observe]
                  :or {test-cases 100}} body]
   (when-not (pos-int? test-cases) (throw (IllegalArgumentException. "invalid budget")))
   (c/let [run (partial invoke body observe)
           root (stream/root (or seed (.nextLong (java.util.concurrent.ThreadLocalRandom/current))))
+          pending (volatile! nil) seen (volatile! #{})
           suppress (some #{:filter-too-much} suppress-health-checks)
           pass {:passed? true :status :passed :health-check-failed? false :failures []}]
     (if reproduce-failure
@@ -89,10 +103,17 @@
         (if (= :fail (:verdict r)) (failure r) (problem "Did not reproduce" false)))
       (loop [valid 0 rejected 0]
         (if (>= valid test-cases) pass
-          (c/let [rng (when (or (= 1 test-cases) (pos? (+ valid rejected))) (stream/spawn root))
-                  r (run :generate rng nil false)]
+          (c/let [prefix (mutation root pending seen)
+                  rng (when (or (= 1 test-cases) (pos? (+ valid rejected))) (stream/spawn root))
+                  r (run :generate rng prefix false)]
             (case (:verdict r)
-              :pass (if (empty? (:nodes r)) pass (recur (inc valid) rejected))
+              :pass (c/let [xs (mapv :value (:nodes r))]
+                      (when (and (= (count xs) (:vector-size r)) (> (count xs) 1)
+                                 (every? integer? xs))
+                        (vswap! seen conj xs)
+                        (when (and (nil? prefix) (>= valid 9))
+                          (vreset! pending [xs 5])))
+                      (if (empty? xs) pass (recur (inc valid) rejected)))
               :reject (cond
                         (and (not suppress) (< valid 10) (>= (inc rejected) 50))
                         (problem "Filter too much" true)
