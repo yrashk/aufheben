@@ -1,0 +1,19 @@
+# Common Lisp (SBCL) implementation notes
+
+**From scratch.** This frontend introduces a Common Lisp API. There is no
+upstream Lisp frontend in the pinned battery.
+
+**Native entry point.** [hegel.lisp](hegel.lisp) loads Common Lisp code for
+randomness, replay, reduction and execution. The JSON adapter and frozen
+verifier are separate. The engine never reads fixtures.
+
+**Source evidence.** The implementation follows the algorithms exercised
+by Aufheben's Elixir and Python engines. See the [Hegel notice](LICENSE.hegel).
+The numerical tail calculation uses [SunPro range reduction](LICENSE.expm1).
+The [short DEFLATE encoder](deflate.lisp) follows miniz_oxide 0.8.9 under
+its [license](LICENSE.miniz). System zlib provides decompression and
+fallback compression. SBCL's binary logarithm primitive is used directly
+to keep sampling stable at wide integer bounds.
+
+**Scope.** See the [test commands and current limits](README.md).
+The [inventory](../PORTS.md) describes the other language paths.

@@ -1,0 +1,225 @@
+const std = @import("std");
+const h = @import("hegel.zig");
+const tape = @import("tape.zig");
+const J = std.json.Value;
+const Allocator = std.mem.Allocator;
+const eq = struct {
+    fn same(a: []const u8, b: []const u8) bool {
+        return std.mem.eql(u8, a, b);
+    }
+}.same;
+fn get(v: J, name: []const u8) J {
+    return if (v == .object) v.object.get(name) orelse .null else .null;
+}
+fn str(v: J) ![]const u8 {
+    return if (v == .string) v.string else error.InvalidString;
+}
+fn int(v: J) !i128 {
+    if (v == .integer) return v.integer;
+    if (v != .array or v.array.items.len != 2 or !eq(try str(v.array.items[0]), "integer")) return error.InvalidInteger;
+    const text = try str(v.array.items[1]);
+    const n = std.fmt.parseInt(i128, text, 10) catch return error.Unsupported;
+    var buf: [42]u8 = undefined;
+    if (@abs(n) < 1 << 63 or !eq(text, try std.fmt.bufPrint(&buf, "{d}", .{n}))) return error.InvalidInteger;
+    return n;
+}
+fn flag(v: J) bool {
+    return v == .bool and v.bool;
+}
+fn number(v: J) !f64 {
+    return switch (v) {
+        .integer => @floatFromInt(v.integer),
+        .float => v.float,
+        else => error.InvalidNumber,
+    };
+}
+
+fn parseProgram(v: J) !h.Program {
+    const kind = std.meta.stringToEnum(h.Kind, try str(get(v, "kind"))) orelse return error.Unsupported;
+    var p = h.Program{ .kind = kind };
+    if (kind == .weighted) p.p = try number(get(v, "p"));
+    if (!p.isBool()) p.bounds = .{ .lo = try int(get(v, "lo")), .hi = try int(get(v, "hi")) };
+    if (kind == .affine) {
+        p.scale = try int(get(v, "scale"));
+        p.offset = try int(get(v, "offset"));
+    }
+    p.even_only = flag(get(v, "even_only"));
+    p.suppress_filter = flag(get(v, "suppress_filter"));
+    if (get(v, "multiple_of") != .null) p.multiple_of = try int(get(v, "multiple_of"));
+    if (get(v, "fail_at") != .null) p.fail_at = try int(get(v, "fail_at"));
+    if (get(v, "fail_through") != .null) p.fail_through = try int(get(v, "fail_through"));
+    try p.validate();
+    return p;
+}
+const Num = struct {
+    n: i128,
+    pub fn jsonStringify(self: Num, js: anytype) !void {
+        if (@abs(self.n) < 1 << 63) return js.write(self.n);
+        var b: [42]u8 = undefined;
+        try js.write(.{ "integer", std.fmt.bufPrint(&b, "{d}", .{self.n}) catch unreachable });
+    }
+};
+fn num(x: i128) Num {
+    return .{ .n = x };
+}
+const Trace = struct {
+    out: std.ArrayList(u8),
+    p: h.Program,
+    count: usize = 0,
+    fn draws(self: *Trace, e: h.Event) !void {
+        const w = self.out.writer();
+        if (self.p.isBool()) return std.json.stringify(.{e.draws[0] != 0}, .{}, w);
+        var xs: [3]Num = undefined;
+        for (0..e.count) |i| xs[i] = num(e.draws[i]);
+        try std.json.stringify(xs[0..e.count], .{}, w);
+    }
+    fn observe(ctx: ?*anyopaque, e: h.Event) !void {
+        const self: *Trace = @ptrCast(@alignCast(ctx.?));
+        const w = self.out.writer();
+        if (self.count != 0) try w.writeByte(',');
+        self.count += 1;
+        try w.print("{{\"phase\":\"{s}\",\"verdict\":\"{s}\",\"draws\":", .{ @tagName(e.phase), @tagName(e.verdict) });
+        try self.draws(e);
+        if (e.phase == .shrink) try w.print(",\"accepted\":{}", .{e.accepted});
+        try w.writeAll(",\"choice_nodes\":");
+        if (e.phase == .unreported) return w.writeAll("null}");
+        try w.writeByte('[');
+        for (0..e.count) |i| {
+            if (i != 0) try w.writeByte(',');
+            if (self.p.isBool()) {
+                try std.json.stringify(.{ .type = "boolean", .value = e.values[i] != 0, .was_forced = self.p.p == 0 or self.p.p == 1, .constraints = .{ .p = self.p.p } }, .{}, w);
+            } else {
+                try std.json.stringify(.{ .type = "integer", .value = num(e.values[i]), .was_forced = false, .constraints = .{ .min_value = num(e.bounds[i].lo), .max_value = num(e.bounds[i].hi), .weights = null, .shrink_towards = 0 } }, .{}, w);
+            }
+        }
+        try w.writeAll("]}");
+    }
+};
+fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
+    const p = try parseProgram(get(req, "program"));
+    var trace = Trace{ .out = std.ArrayList(u8).init(a), .p = p };
+    const w = trace.out.writer();
+    var settings = h.Settings{ .seed = 0, .budget = default_budget, .observe = Trace.observe, .context = &trace };
+    if (get(req, "op") != .null and !eq(try str(get(req, "op")), "run")) {
+        if (!eq(try str(get(req, "op")), "replay") or p.isBool() or p.kind == .dependent) return error.Unsupported;
+        const blob = try str(get(req, "blob"));
+        const x = try tape.decode(blob);
+        try w.writeAll("{\"event\":");
+        var replay = p;
+        if (p.fail_at == null) replay.fail_at = std.math.minInt(i128);
+        _ = try h.replay(replay, settings, .{ x, 0, 0 });
+        try w.print(",\"blob\":\"{s}\"}}", .{blob});
+        return trace.out.items;
+    }
+    settings.seed = std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
+    if (get(req, "budget") != .null) settings.budget = std.math.cast(usize, try int(get(req, "budget"))) orelse return error.InvalidBudget;
+    if (settings.budget > 100000) return error.Unsupported;
+    try w.writeAll("{\"trace\":[");
+    const result = try h.check(a, p, settings);
+    try w.print("],\"result\":{{\"status\":\"{s}\"", .{@tagName(result.status)});
+    if (result.status == .health_check) try w.writeAll(",\"check\":\"filter_too_much\"");
+    if (result.final) |e| {
+        var buf: [40]u8 = undefined;
+        try w.print(",\"blob\":\"{s}\",\"draws\":", .{tape.encode(e.values[0], &buf)});
+        try trace.draws(e);
+    }
+    try w.writeAll("}}");
+    return trace.out.items;
+}
+fn process(a: Allocator, line: []const u8) ![]const u8 {
+    return execute(a, try std.json.parseFromSliceLeaky(J, a, line, .{}), 32);
+}
+pub fn main() !void {
+    var args = std.process.args();
+    _ = args.next();
+    if (args.next()) |path| return verify(path);
+    var input = std.io.bufferedReader(std.io.getStdIn().reader());
+    const stdout = std.io.getStdOut().writer();
+    while (true) {
+        var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+        defer arena.deinit();
+        const a = arena.allocator();
+        const line = try input.reader().readUntilDelimiterOrEofAlloc(a, '\n', 1024 * 1024) orelse return;
+        const out = process(a, line) catch |e| {
+            try stdout.print("{{\"error\":\"{s}\"}}\n", .{if (e == error.Unsupported) "unsupported" else @errorName(e)});
+            continue;
+        };
+        try stdout.writeAll(out);
+        try stdout.writeByte('\n');
+    }
+}
+
+fn equal(x: J, y: J) bool {
+    if (std.meta.activeTag(x) != std.meta.activeTag(y)) return false;
+    switch (x) {
+        .null => return true,
+        .bool => return x.bool == y.bool,
+        .string => return eq(x.string, y.string),
+        .number_string => return eq(x.number_string, y.number_string),
+        .integer => return x.integer == y.integer,
+        .float => return @as(u64, @bitCast(x.float)) == @as(u64, @bitCast(y.float)),
+        .array => {
+            if (x.array.items.len != y.array.items.len) return false;
+            for (x.array.items, y.array.items) |a, b| if (!equal(a, b)) return false;
+        },
+        .object => {
+            if (x.object.count() != y.object.count()) return false;
+            var it = x.object.iterator();
+            while (it.next()) |kv| if (!equal(kv.value_ptr.*, y.object.get(kv.key_ptr.*) orelse return false)) return false;
+        },
+    }
+    return true;
+}
+
+fn verify(path: []const u8) !void {
+    const alloc = std.heap.page_allocator;
+    var dir = try std.fs.cwd().openDir(path, .{ .iterate = true });
+    defer dir.close();
+    var walk = try dir.walk(alloc);
+    defer walk.deinit();
+    var runs: usize = 0;
+    var calls: usize = 0;
+    var replays: usize = 0;
+    var skips: usize = 0;
+    while (try walk.next()) |file| {
+        if (file.kind != .file or !std.mem.endsWith(u8, file.basename, ".json")) continue;
+        var arena = std.heap.ArenaAllocator.init(alloc);
+        defer arena.deinit();
+        const a = arena.allocator();
+        const raw = try file.dir.readFileAlloc(a, file.basename, 100 * 1024 * 1024);
+        const doc = try std.json.parseFromSliceLeaky(J, a, raw, .{});
+        const budget: usize = @intCast(try int(get(get(doc, "settings"), "test_cases")));
+        for (get(doc, "runs").array.items, 0..) |req, i| {
+            var scratch = std.heap.ArenaAllocator.init(alloc);
+            defer scratch.deinit();
+            const s = scratch.allocator();
+            const body = execute(s, req, budget) catch |e| switch (e) {
+                error.Unsupported => {
+                    skips += 1;
+                    continue;
+                },
+                else => return e,
+            };
+            const out = try std.json.parseFromSliceLeaky(J, s, body, .{});
+            const trace = get(req, "trace");
+            if (!equal(trace, get(out, "trace")) or !equal(get(req, "result"), get(out, "result"))) {
+                std.debug.print("{s} row {d} differs\n", .{ file.path, i });
+                return error.Mismatch;
+            }
+            const blob = get(get(req, "result"), "blob");
+            if (blob != .null) {
+                var replay = J{ .object = std.json.ObjectMap.init(s) };
+                try replay.object.put("program", get(req, "program"));
+                try replay.object.put("op", .{ .string = "replay" });
+                try replay.object.put("blob", blob);
+                const response = try std.json.parseFromSliceLeaky(J, s, try execute(s, replay, budget), .{});
+                if (!equal(get(response, "event"), trace.array.items[trace.array.items.len - 1]) or !equal(get(response, "blob"), blob)) return error.ReplayMismatch;
+                replays += 1;
+            }
+            runs += 1;
+            calls += trace.array.items.len;
+        }
+    }
+    if (runs == 0) return error.EmptyCorpus;
+    try std.io.getStdOut().writer().print("{d} runs, {d} callbacks, {d} replays, {d} skipped\n", .{ runs, calls, replays, skips });
+}

@@ -1,0 +1,11 @@
+;;;; Native scalar properties for SBCL.
+(defpackage #:aufheben
+  (:use #:cl)
+  (:export #:check #:replay #:draw #:integers #:booleans #:assume #:fail
+           #:map-generator #:failure #:failure-blob #:failure-values))
+(in-package #:aufheben)
+
+(load (merge-pathnames "random.lisp" *load-truename*))
+(load (merge-pathnames "tape.lisp" *load-truename*))
+(load (merge-pathnames "shrink.lisp" *load-truename*))
+(load (merge-pathnames "engine.lisp" *load-truename*))
