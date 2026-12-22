@@ -205,6 +205,12 @@ func (tc *testCase) tape() []any {
 	}
 	return vs
 }
+
+// A failure may occur before the last recorded choice. Validate only the
+// consumed prefix on replay, but require exact shape for shrink candidates.
+func (tc *testCase) matchesReplay(prefix []any) bool {
+	return len(tc.nodes) <= len(prefix) && tc.matches(prefix[:len(tc.nodes)])
+}
 func (tc *testCase) matches(prefix []any) bool {
 	if len(tc.nodes) != len(prefix) {
 		return false

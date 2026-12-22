@@ -10,9 +10,13 @@ for line in sys.stdin:
         op = case.pop("op", "run")
         if op == "replay":
             p = case["program"]
-            if p["kind"] != "tuple":
-                raise ValueError("expected tuple")
-            event = replay(dict(p, fail_at=()), case["blob"])
+            if p["kind"] == "tuple":
+                p = dict(p, fail_at=())
+            elif p["kind"] != "list":
+                raise ValueError("expected tuple or list")
+            event = replay(p, case["blob"])
+            if event["verdict"] != "fail":
+                raise ValueError("failure did not reproduce")
             response = encode(dict(event=event, blob=blob(node_values(event["choice_nodes"]))))
         elif op == "run":
             trace, result = run_program(**case)

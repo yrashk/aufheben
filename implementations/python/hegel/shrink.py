@@ -81,6 +81,7 @@ def order(xs):
 
 def shrink(p, trace, rng, evaluate=None, report=None):
     lists = p["kind"] == "list"
+    fixed_pair = lists and p["minimum"] == p["maximum"] == 2
     lo, hi = p["lo"], p["hi"]
     best = tuple(n["value"] for n in trace[-1]["choice_nodes"] if n["type"] == "integer")
     # Reduce distances from the closest allowed value to zero.
@@ -98,6 +99,8 @@ def shrink(p, trace, rng, evaluate=None, report=None):
     def nodes(xs):
         if not lists:
             return [int_node(p["lo"], p["hi"], restore(xs[0]))]
+        if fixed_pair:
+            return [int_node(lo, hi, x) for x in xs]
         out = []
         for x in xs:
             out.extend((bool_node(True, q, False), int_node(lo, hi, x)))
@@ -120,6 +123,8 @@ def shrink(p, trace, rng, evaluate=None, report=None):
 
     def attempt(xs, mode="reduce"):
         nonlocal best
+        if fixed_pair and len(xs) != 2:
+            return False
         better = order(xs) < order(best)
         if not better and mode == "reduce":
             return False
@@ -230,6 +235,9 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                 return
         ns = nodes(xs)
         partial = ns[:-1] + (ns[:1] if len(ts) % 2 else [])
+        interrupted(partial)
+
+    def interrupted(partial):
         if not any(nodes(v)[:len(partial)] == partial for v in seen):
             if evaluate:
                 evaluate(partial, "interrupted")
@@ -293,7 +301,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
         if n < p["maximum"]:
             if attempt(best[:-1]):
                 return
-        for i in range(n):
+        for i in range(0 if fixed_pair else n):
             if attempt(best[:i]):
                 return
             a = best[i]
@@ -305,12 +313,14 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                     if i == n-1 and n < p["maximum"]:
                         for _ in range(3):
                             raw(tape(best[:i]+(v,))[:-1]+[True])
-        # Gap two raises the following integer.
+        # The next integer is adjacent on a fixed tape. Otherwise a flag separates them.
         for i in range(n-1):
             a,b = best[i:i+2]
             for v in dict.fromkeys((0,a-1)):
                 if not 0 <= v < a:
                     continue
+                if fixed_pair:
+                    replace(i, v)
                 for bump in (1,2,4):
                     if b+bump <= hi and attempt(two(i,v,i+1,b+bump)):
                         break
@@ -346,6 +356,8 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                         attempt(best[:i]+(0,total)+best[i+2:])
                 if old == best:
                     break
+            if fixed_pair:
+                return
             # Sorting booleans swaps the stop flag left once, unless forced.
             if len(best) < p["maximum"]:
                 attempt(best[:-1])
@@ -365,7 +377,9 @@ def shrink(p, trace, rng, evaluate=None, report=None):
             if best[i] <= 10:
                 replace(i, 0, "inspect")
     early = False
-    structural = [delete_spans, duplicates]
+    if fixed_pair:
+        attempt((0, 0))
+    structural = [duplicates] if fixed_pair else [delete_spans, duplicates]
     while True:
         original = best
         if early:
@@ -385,7 +399,14 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                 replace(i, -best[i])
         if lists and len(best) > 1:
             attempt(tuple(sorted(best)))
-            chunks()
+            if fixed_pair:
+                for i in range(2):
+                    replace(i, 0)
+                # Two deletion passes can exhaust the same unseen prefix.
+                for _ in range(2):
+                    interrupted(nodes(best[1:]))
+            else:
+                chunks()
         before = best
         if not early:
             binary()

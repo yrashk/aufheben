@@ -210,11 +210,9 @@ impl<F: FnMut(TestCase)> Hegel<F> {
     pub fn run(mut self) {
         if let Some(encoded) = self.replay {
             let tape = blob::decode(&encoded).expect("invalid reproduction blob");
-            let n = tape.len();
             let case = TestCase::new(None, Some(tape));
-            let state = case.0.clone();
+            // An interesting outcome can consume a strict prefix of a v1 tape.
             let result = catch_unwind(AssertUnwindSafe(|| (self.body)(case)));
-            assert_eq!(state.borrow().nodes.len(), n, "unused replay choices");
             match result {
                 Err(e) if !e.is::<Rejected>() => resume_unwind(e),
                 _ => panic!("failure did not reproduce"),

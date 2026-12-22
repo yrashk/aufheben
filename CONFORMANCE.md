@@ -1102,3 +1102,13 @@ pair mutation. Reduction evidence covers two equally bounded integers
 starting at zero and a positive sum threshold. Native Go and Python
 still need fixed-list tape handling during shrinking. No claim here
 covers arbitrary lengths or heterogeneous choice constraints.
+
+### Fixed pair replay and byte boundaries
+
+[F60](FINDINGS.md#f60-fixed-size-lists-have-no-continuation-choices) is fixed
+in the Go portable reducer and both Python paths. The five workers including
+Rust and Racket matched 640 historical entries and three reductions (with
+overlap), then 128 fresh byte-boundary cases. The [replay checks](properties/README.md#fixed-pair-replay)
+covered 47 failures with 141 positive and 141 negative cases per worker.
+[F61](FINDINGS.md#f61-a-shorter-failing-callback-can-reproduce-a-longer-choice-tape)
+corrects the earlier assumption that a replay must use every valid choice.

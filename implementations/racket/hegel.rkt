@@ -43,7 +43,18 @@
   (define tape (blob-choices blob))
   (if (composed? p) (replay-composite p tape) (replay-basic p tape)))
 
-(define (replay-basic p tape)
+(define (replay-basic p recorded)
+  ;; Only the choices actually requested before failure must match.
+  (define tape
+    (case (hash-ref p 'kind)
+      [("list")
+       (if (= (hash-ref p 'minimum) (hash-ref p 'maximum))
+           (take recorded (hash-ref p 'maximum))
+           (let loop ([rest recorded])
+             (if (eq? #f (car rest)) '(#f)
+                 (list* (car rest) (cadr rest) (loop (cddr rest))))))]
+      [("dependent") (take recorded 3)]
+      [else (take recorded 1)]))
   (define xs (if (equal? (hash-ref p 'kind) "list")
                  (list (filter exact-integer? tape)) tape))
   (when (equal? (hash-ref p 'kind) "list")

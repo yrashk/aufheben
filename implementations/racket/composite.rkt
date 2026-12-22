@@ -202,7 +202,7 @@
               [else (error 'draw "unsupported element ~s" spec)]))))
   (define value (with-handlers ([(lambda (v) (eq? v 'interrupted)) values]) (draw p)))
   (define aborted? (eq? value 'interrupted))
-  (when (and strict? (or aborted? (pair? prefix))) (error 'replay "incomplete replay"))
+  (when (and strict? aborted?) (error 'replay "incomplete replay"))
   (define ok? (or aborted? ((hash-ref p 'predicate (lambda () (lambda (_) #t))) value)))
   (values (hash 'draws (if aborted? '() (list value)) 'choice_nodes (reverse tape) 'phase "generate"
                 'verdict (cond [aborted? "interrupted"] [ok? "pass"] [else "fail"]))

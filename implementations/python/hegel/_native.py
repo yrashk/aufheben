@@ -380,7 +380,7 @@ class Run:
             case.strict_prefix = True
             case.replaying = True
             outcome = callback(case)
-            if key(prefix) != key(node_values(case.nodes)):
+            if key(prefix[:len(case.nodes)]) != key(node_values(case.nodes)):
                 return None
             return outcome.exception, self.encoded
         if not options["phases"] & PHASE_GENERATE:
@@ -446,10 +446,14 @@ class Run:
 
     @staticmethod
     def is_integer_list(case):
-        if len(case.collections) != 1 or len(case.nodes) < 3:
+        if len(case.collections) != 1:
             return False
         c = case.collections[0]
-        if c.spec["minimum"] or c.rejected or len(case.nodes) != 2*c.count+1:
+        if c.spec["minimum"] == c.spec["maximum"] == c.count == 2 and not c.rejected:
+            return (len(case.nodes) == 2 and all(n["type"] == "integer" for n in case.nodes)
+                    and case.nodes[0]["constraints"]["min_value"] == 0
+                    and case.nodes[0]["constraints"] == case.nodes[1]["constraints"])
+        if not c.count or c.spec["minimum"] or c.rejected or len(case.nodes) != 2*c.count+1:
             return False
         flags, items = case.nodes[::2], case.nodes[1::2]
         return (all(n["type"] == "boolean" for n in flags)

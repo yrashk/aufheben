@@ -160,7 +160,8 @@ def check_envelopes(worker, case):
 def reject_bad_tapes(worker, case):
     parts = case["program"]["parts"]
     # The unique Boolean is off-center, so reversal changes the type sequence.
-    for wrong in (parts[:-1], parts + parts[:1], list(reversed(parts))):
+    # Shorter programs can legitimately fail on a prefix (F61).
+    for wrong in (parts + parts[:1], list(reversed(parts))):
         response = request(worker, dict(op="replay", program=dict(kind="tuple", parts=wrong),
                                         blob=case["blob"]))
         if "error" not in response:

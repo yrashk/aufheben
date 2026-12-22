@@ -338,7 +338,7 @@ def replay(p, encoded):
     tape = choices(encoded)
     case = Case(None, tape)
     event = case.event(p, "final")
-    if key(tape) != key(node_values(case.nodes)):
+    if key(tape[:len(case.nodes)]) != key(node_values(case.nodes)):
         raise ValueError("invalid choice shape or value")
     return event
 

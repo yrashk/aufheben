@@ -123,3 +123,17 @@ func TestDependentUnsigned(t *testing.T) {
 		}
 	}
 }
+
+func TestFixedPairTape(t *testing.T) {
+	p := object{"kind": "list", "lo": int64(0), "hi": int64(31), "minimum": int64(2), "maximum": int64(2), "fail_at": int64(62)}
+	r := program(p, 5877597224025530516, 33)
+	trace := r["trace"].([]object)
+	if len(trace) != 70 || r["result"].(object)["blob"] != "AXicY2IAAi5GICEPpQACHABX" {
+		t.Fatalf("unexpected pair trace: %d calls, result %v", len(trace), r["result"])
+	}
+	for _, n := range trace[22]["choice_nodes"].([]node) {
+		if n.Kind != "integer" || n.Value != int64(0) {
+			t.Fatalf("unexpected choice %v", n)
+		}
+	}
+}

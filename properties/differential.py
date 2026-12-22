@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -188,6 +188,13 @@ def program(tc, family):
         radius = tc.draw(g.sampled_from([0, 1, 127, 128, 2**31, 2**53 + 1]))
         return dict(kind="list", minimum=minimum, maximum=minimum + extra,
                     lo=-radius, hi=radius)
+    if family == "fixed-pair-bytes":
+        # Vary both signed byte widths and the carry into the first slot.
+        edge = 1 << tc.draw(g.sampled_from([7, 8, 15, 16, 23, 24, 31]))
+        hi = edge + num(-1, 1)
+        pivot = tc.draw(g.sampled_from([edge, hi, hi + edge, 2 * hi]))
+        return dict(kind="list", lo=0, hi=hi, minimum=2, maximum=2,
+                    fail_at=min(2*hi, pivot + num(-2, 2)))
     if family == "fixed-pair-sum":
         hi = tc.draw(g.sampled_from([1, 2, 5, 9, 10, 11, 16, 31, 127, 128, 255, 256]))
         return dict(kind="list", lo=0, hi=hi, minimum=2, maximum=2,

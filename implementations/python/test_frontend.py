@@ -6,6 +6,24 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_fixed_pair_and_early_failure(self):
+        pair = "AXicY2IAAi5GICEPpQACHABX"
+        def prop(tc):
+            xs = tc.draw(g.lists(g.integers(0, 31), min_size=2, max_size=2))
+            if sum(xs) >= 62:
+                raise ValueError(xs)
+
+        with self.assertRaises(ValueError) as failure:
+            hegel.run(prop, database=None, seed=5877597224025530516, test_cases=33)
+        self.assertEqual(failure.exception.args, ([31, 31],))
+        self.assertIn(pair, failure.exception.__notes__[-1])
+
+        def early(tc):
+            raise ValueError(tc.draw(g.integers(0, 31)))
+        with self.assertRaises(ValueError) as replayed:
+            hegel.run(early, reproduce_blob=pair, database=None)
+        self.assertEqual(replayed.exception.args, (31,))
+
     def test_mapped_zero_failure(self):
         draws = []
         def prop(tc):

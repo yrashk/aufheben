@@ -51,7 +51,7 @@ fn replay_actual_failure() {
 #[test]
 fn reject_incompatible() {
     let blob = STANDARD.encode([0, 1, 0, 0, 0, 1, 1]);
-    for mode in 0..6 {
+    for mode in 0..5 {
         let result = catch_unwind(|| {
             Hegel::new(|tc| {
                 match mode {
@@ -262,5 +262,25 @@ fn pair_sum_minima() {
         })
         .unwrap_err();
         assert_eq!(err.downcast_ref::<Vec<u64>>(), Some(&vec![0, threshold]));
+    }
+}
+
+#[test]
+fn replay_failure_before_end_of_tape() {
+    for consumed in 0..=2 {
+        let err = catch_unwind(|| {
+            Hegel::new(|tc| {
+                let xs = tc.draw(
+                    gs::vecs(gs::integers::<u8>().max_value(31))
+                        .min_size(consumed)
+                        .max_size(consumed),
+                );
+                resume_unwind(Box::new(xs))
+            })
+            .reproduce_failure("AXicY2IAAi5GICEPpQACHABX")
+            .run()
+        })
+        .unwrap_err();
+        assert_eq!(err.downcast_ref::<Vec<u8>>(), Some(&vec![31; consumed]));
     }
 }

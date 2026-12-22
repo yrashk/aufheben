@@ -16,14 +16,22 @@ if Path(oracle.h.__file__).resolve().parent != ROOT / "hegel":
     raise RuntimeError("expected the local frontend")
 
 
-def replay_tuple(p, encoded):
+def replay_failure(p, encoded):
     from mixed_campaign import generator
-    if p["kind"] != "tuple":
-        raise ValueError("expected tuple")
-    gen = generator(p)
+    if p["kind"] == "list":
+        gen = oracle.g.lists(oracle.g.integers(p["lo"], p["hi"]),
+                             min_size=p["minimum"], max_size=p["maximum"])
+    elif p["kind"] == "tuple":
+        gen = generator(p)
+    else:
+        raise ValueError("expected tuple or list")
 
     def prop(tc):
         value = tc.draw(gen)
+        if p["kind"] == "list":
+            total = sum(value)
+            if not p["fail_at"] <= total <= p.get("fail_through", total):
+                return
         raise oracle.ref.Counterexample(value, tc._handle.nodes)
 
     try:
@@ -51,7 +59,7 @@ for line in sys.stdin:
         case = decode(json.loads(line))
         op = case.get("op", "run")
         if op == "replay":
-            response = encode(replay_tuple(case["program"], case["blob"]))
+            response = encode(replay_failure(case["program"], case["blob"]))
         elif op == "run":
             response = encode(generate(case["program"], case["seed"], case["budget"]))
         else:

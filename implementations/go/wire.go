@@ -129,8 +129,8 @@ func ExecuteProgram(line []byte) (out []byte) {
 	case nil, "run":
 		result = program(p, unsigned(req["seed"]), int(req["budget"].(int64)))
 	case "replay":
-		if p["kind"] != "tuple" {
-			panic("expected tuple")
+		if p["kind"] != "tuple" && p["kind"] != "list" {
+			panic("expected tuple or list")
 		}
 		tape, e := choices(req["blob"].(string))
 		if e != nil {
@@ -138,8 +138,13 @@ func ExecuteProgram(line []byte) (out []byte) {
 		}
 		tc := newCase(nil, tape)
 		var draw any
-		err := tc.invoke(func(TestCase) { draw = tc.draw(p); tc.Fail() })
-		if !failed(err) || !tc.matches(tape) {
+		err := tc.invoke(func(TestCase) {
+			draw = tc.draw(p)
+			if p["kind"] == "tuple" || verdict(p, []any{draw}) == "fail" {
+				tc.Fail()
+			}
+		})
+		if !failed(err) || !tc.matchesReplay(tape) {
 			panic(errDidNotReproduce)
 		}
 		encoded, e := blob(tc.tape())

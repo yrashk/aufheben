@@ -284,7 +284,7 @@ pass `--offline reports/replay-width.json` with the worker options.
 `--integer-tapes` permutes full signed and unsigned 64-bit draws with
 two intervals near bit boundaries. A Boolean at either end makes reversed
 programs incompatible. Check generation, final callbacks, exact decompressed
-bytes, alternate compression, and short, long and reversed programs.
+bytes, alternate compression, extended programs and reversed programs.
 The live run also asks the original core to replay each worker's output.
 Repeat `--worker` to compare multiple engines in one run.
 
@@ -332,3 +332,26 @@ python differential.py --replay-all reports/fixed-pair-fresh.json --export "$out
 "$worker" "$out"
 for file in "$out"/*.json; do racket ../implementations/racket/compare.rkt "$file"; done
 ```
+
+### Fixed pair replay
+
+The `fixed-pair-bytes` family shifts the threshold and upper bound around
+signed byte widths and powers of two. After building the workers, run
+these commands in Bash from this directory.
+
+```bash
+(cd ../implementations/go && go build -o /tmp/auf-go ./cmd/worker)
+workers=(--worker /tmp/auf-go --worker 'python -S ../implementations/python/worker.py'
+         --worker 'python -S ../implementations/python/frontend_worker.py'
+         --worker 'racket ../implementations/racket/worker.rkt'
+         --worker ../implementations/rust/target/debug/check)
+python differential.py --family fixed-pair-bytes --seed 8712059438171638153 --cases 128 --vary-budget --out /tmp/pair-bytes.json --worker /tmp/auf-go
+python recheck.py reports/fixed-pair*.json "${workers[@]}"
+python pair_replay.py reports/fixed-pair-bytes.json "${workers[@]}"
+```
+
+For every failure replay two, one and zero choices, then require rejection
+on an extra draw, a passing threshold and a reduced upper bound. The original
+core checks each positive variant and the first set of negative controls.
+Divergence diagnostics for those controls are expected. Workers must return
+the exact consumed choice bytes even when the input tape contains more.

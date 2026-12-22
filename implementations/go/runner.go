@@ -139,7 +139,7 @@ func report(fn testBody, prefix []any, o runOptions, reproduce bool) error {
 	if err != nil && !failed(err) && !errors.Is(err, errAssume) {
 		return fmt.Errorf("%w: %w", errRunFailed, err)
 	}
-	if !failed(err) || !tc.matches(prefix) {
+	if !failed(err) || !tc.matchesReplay(prefix) {
 		return fmt.Errorf("%w: %w", errRunFailed, errDidNotReproduce)
 	}
 	for _, note := range tc.notes {

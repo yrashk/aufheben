@@ -11,16 +11,16 @@ import (
 // The portable shrinker records every observed pass over integer and
 // nonnegative list-sum predicates. Candidates are immutable once submitted.
 type reducer struct {
-	p                object
-	trace            []object
-	r                *stream
-	lists, reflected bool
-	lo, hi, origin   int64
-	limit            int
-	q                float64
-	best, checkpoint []int64
-	changed          map[int]bool
-	seen             map[string][]int64
+	p                           object
+	trace                       []object
+	r                           *stream
+	lists, reflected, fixedPair bool
+	lo, hi, origin              int64
+	limit                       int
+	q                           float64
+	best, checkpoint            []int64
+	changed                     map[int]bool
+	seen                        map[string][]int64
 }
 type mode int
 
@@ -135,6 +135,13 @@ func (s *reducer) nodes(xs []int64) []node {
 	if !s.lists {
 		return []node{intNode(s.p["lo"].(int64), s.p["hi"].(int64), s.restore(xs[0]))}
 	}
+	if s.fixedPair {
+		ns := make([]node, len(xs))
+		for i, x := range xs {
+			ns[i] = intNode(s.lo, s.hi, x)
+		}
+		return ns
+	}
 	ns := make([]node, 0, 2*len(xs)+1)
 	for _, x := range xs {
 		ns = append(ns, boolNode(s.q, true, false), intNode(s.lo, s.hi, x))
@@ -144,12 +151,12 @@ func (s *reducer) nodes(xs []int64) []node {
 func (s *reducer) tape(xs []int64) []any {
 	ts := []any{}
 	for _, x := range xs {
-		if s.lists {
+		if s.lists && !s.fixedPair {
 			ts = append(ts, true)
 		}
 		ts = append(ts, s.restore(x))
 	}
-	if s.lists {
+	if s.lists && !s.fixedPair {
 		ts = append(ts, false)
 	}
 	return ts
@@ -171,6 +178,9 @@ func (s *reducer) event(xs []int64, phase string) object {
 	return object{"phase": phase, "draws": draws, "verdict": verdict(s.p, draws), "choice_nodes": ns}
 }
 func (s *reducer) attempt(xs []int64, m mode) bool {
+	if s.fixedPair && len(xs) != 2 {
+		return false
+	}
 	lower := better(xs, s.best)
 	if !lower && m == reduce {
 		return false
@@ -469,8 +479,12 @@ func (s *reducer) coordinated() {
 	if n < s.limit && s.attempt(s.best[:n-1], reduce) {
 		return
 	}
-	// Even gaps reach integers, odd gaps reach continuation flags.
-	for gap := 1; gap <= 3; gap++ {
+	// Fixed pairs have adjacent integers. Variable lists interleave flags.
+	gaps := 3
+	if s.fixedPair {
+		gaps = 1
+	}
+	for gap := 1; gap <= gaps; gap++ {
 		for i := range n {
 			if gap == 1 && s.attempt(s.best[:i], reduce) {
 				return
@@ -481,11 +495,14 @@ func (s *reducer) coordinated() {
 			}
 		targets:
 			for _, v := range slices.Compact([]int64{0, a - 1}) {
-				if gap == 2 {
+				if gap == 2 || s.fixedPair {
 					if i+1 >= n {
 						continue
 					}
 					b := s.best[i+1]
+					if s.fixedPair {
+						s.replace(i, v, reduce)
+					}
 					for _, k := range []int64{1, 2, 4} {
 						if k <= s.hi-b && two(i, v, i+1, b+k) {
 							continue targets
@@ -544,6 +561,9 @@ func (s *reducer) redistribute() {
 		}
 	}
 	n := len(s.best)
+	if s.fixedPair {
+		return
+	}
 	if n > 1 && n < s.limit {
 		s.attempt(s.best[:n-1], reduce)
 	}
@@ -570,6 +590,7 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 	s := reducer{p: p, r: r, trace: trace, lo: p["lo"].(int64), hi: p["hi"].(int64), lists: p["kind"] == "list", changed: map[int]bool{}}
 	if s.lists {
 		s.limit = int(p["maximum"].(int64))
+		s.fixedPair = s.limit == 2 && p["minimum"] == int64(2)
 		s.q = probability(int(p["minimum"].(int64)), s.limit)
 	}
 	for _, n := range trace[len(trace)-1]["choice_nodes"].([]node) {
@@ -599,6 +620,9 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 			}
 		}
 	}
+	if s.fixedPair {
+		s.attempt([]int64{0, 0}, reduce)
+	}
 	early, groupsFirst := false, false
 	for {
 		original := s.best
@@ -606,7 +630,9 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 			s.binary()
 		}
 		if s.lists {
-			if groupsFirst {
+			if s.fixedPair {
+				s.duplicates()
+			} else if groupsFirst {
 				s.duplicates()
 				s.deleteSpans()
 				if len(s.best) < len(original) {
@@ -629,7 +655,14 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 			xs := slices.Clone(s.best)
 			slices.Sort(xs)
 			s.attempt(xs, reduce)
-			s.chunks()
+			if s.fixedPair {
+				for i := range s.best {
+					s.replace(i, 0, reduce)
+				}
+				s.shortPair()
+			} else {
+				s.chunks()
+			}
 		}
 		before := s.best
 		if !early {
@@ -695,4 +728,17 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 		panic(err)
 	}
 	return append(s.trace, final), object{"status": "fail", "draws": final["draws"], "blob": encoded}
+}
+
+// A fixed pair cannot end after one draw. Both deletion passes reach
+// the callback unless a complete case has already covered that prefix.
+func (s *reducer) shortPair() {
+	for _, xs := range s.seen {
+		if xs[0] == s.best[1] {
+			return
+		}
+	}
+	for range 2 {
+		s.trace = append(s.trace, object{"phase": "shrink", "draws": []any{}, "verdict": "interrupted", "choice_nodes": s.nodes(s.best[1:]), "accepted": false})
+	}
 }

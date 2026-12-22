@@ -25,8 +25,11 @@ func TestMixedReferenceReplay(t *testing.T) {
 		if !errors.Is(err, errPropTestFailed) {
 			t.Fatal(err)
 		}
+		// F61: a failure can occur before the end of a valid tape.
+		if err := replay(func(tc TestCase) { Draw(tc, Floats[float32]()); tc.Fail() }, tape); !errors.Is(err, errPropTestFailed) {
+			t.Fatalf("failure on a valid prefix did not reproduce: %v", err)
+		}
 		for _, bad := range []testBody{
-			func(tc TestCase) { Draw(tc, Floats[float32]()); tc.Fail() },
 			func(tc TestCase) {
 				Draw(tc, Floats[float32]())
 				Draw(tc, Binary(n, n))

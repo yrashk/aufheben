@@ -1136,12 +1136,12 @@ and [Racket](implementations/racket/shrink.rkt) now match both traces.
 
 ## F60. Fixed-size lists have no continuation choices
 
-**Fixed in Racket and native Rust. Open in native Python and Go.**
+**Fixed in Racket, native Rust, native Python and Go.**
 Use [seed 5877597224025530516](properties/reports/fixed-pair.json), budget
 33, two integers in 0..31 and failure on sum ≥ 62. All paths find
 `[31,31]`. At callback 23 libhegel 0.53.8 tries `[0,0]`, with two integer
-choices. The native Python worker and Go try a one-element list `[31]`
-with Boolean continuation choices. Their final blob is
+choices. The native Python worker and Go previously tried a one-element list `[31]`
+with Boolean continuation choices. Their old final blob was
 `AXicY2VgYGBkZOBiBNLyCAYDAAOwAF8=`. The oracle, corrected Racket and
 native Rust emit `AXicY2IAAi5GICEPpQACHABX`. The extra flags change
 replay even when the final public values agree.
@@ -1155,6 +1155,33 @@ Racket now tests compensating changes to the second integer immediately
 after lowering the first. An unseen one-choice prefix interrupts the
 callback before it returns a list. The [campaign procedure](properties/README.md#fixed-pair-sum)
 covers both the trace and independent blob replay.
+
+The [byte-boundary rerun](properties/reports/fixed-pair-bytes.json) also
+matched Go and both Python adapters on 128 new programs. Their final
+events and consumed bytes now agree with Racket and Rust across all
+47 discovered failures. See [reproduction commands](properties/README.md#fixed-pair-replay).
+
+## F61. A shorter failing callback can reproduce a longer choice tape
+
+**Oracle correction.** Replay F60's `AXicY2IAAi5GICEPpQACHABX` with
+a fixed list of **one** integer in 0..31 and fail on sum ≥ 31. Original
+Python 0.6.1 over libhegel 0.53.8 fails on `[31]`. A callback failing
+before drawing anything also reproduces. Asking for three integers or
+raising the threshold to 63 on the original pair gives `DidNotReproduce`.
+
+The [Rust core v1 replay loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L249-L276)
+stops on an interesting result. It does not require the property to
+consume every choice. Bytes after the encoded envelope and an unused
+suffix of valid decoded choices are different cases. The original Python
+recorder exposes callback values on replay but no choice observation.
+Our workers return the portion consumed, which we check independently.
+
+Our [mixed campaign](properties/mixed_campaign.py) had incorrectly demanded
+rejection on shortening. [New controls](properties/pair_replay.py) check
+shorter failures, missing draws, changed constraints and a passing result.
+Racket, Go, Rust and both Python adapters now pass. The first tuple audit
+also found overstrict suffix checks in C++, C#, F#, Java, Julia, Nim, Ruby
+and TypeScript. See the [regression test](properties/test_pair_replay.py).
 
 ## Maintaining this file
 
