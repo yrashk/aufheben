@@ -120,16 +120,18 @@
   ;; Fixed vectors have no continuation bits. Only complete attempts
   ;; participate in the cache. Short tapes can interrupt the draw twice.
   (let [hi (bigint hi) start (mapv bigint initial)
+        improvements (volatile! 0)
         best (volatile! start) checkpoint (volatile! start)
         changed (volatile! #{}) seen (volatile! {start true})]
     (letfn [(value [i] (@best i))
             (attempt [mode xs]
               (let [better (neg? (compare xs @best))
                     eligible (and better (not= mode :inspect))]
-                (when (and (or better (not= mode :reduce)) (every? #(<= 0 % hi) xs))
+                (when (and (< @improvements 500) (or better (not= mode :reduce)) (every? #(<= 0 % hi) xs))
                   (when-not (contains? @seen xs)
                     (vswap! seen assoc xs (evaluate xs eligible)))
                   (when (and eligible (@seen xs))
+                    (vswap! improvements inc)
                     (vreset! best xs)
                     (doseq [i [0 1] :when (not= (xs i) (@checkpoint i))]
                       (vswap! changed conj i))
@@ -184,7 +186,7 @@
           (zeros)
           (when (attempt :reduce [(value 1) (value 0)]) (zeros))
           (let [tail (value 1)]
-            (when-not (some #(= tail (first %)) (keys @seen))
+            (when (and (< @improvements 500) (not-any? #(= tail (first %)) (keys @seen)))
               (dotimes [_ 2] (evaluate [tail] false))))
           (let [before @best
                 _ (when-not early (binary))

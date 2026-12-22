@@ -19,19 +19,21 @@ module internal Lists =
     let reduce (initial:bigint[]) minimum limit high (stream:Stream) evaluate =
         let pair = minimum=limit
         let tape xs = if pair then Array.map Number xs else variableTape xs
+        let mutable improvements = 0
         let mutable best,checkpoint = initial,initial
         let changed = HashSet<int>()
         let seen = Dictionary<bigint[],bool>(HashIdentity.Structural)
         seen[initial] <- true
         let attempt mode (xs:bigint[]) =
             let better = xs.Length<best.Length || (xs.Length=best.Length && xs<best)
-            if xs.Length<minimum || (not better && mode=Reduce) then false
+            if improvements >= 500 || xs.Length<minimum || (not better && mode=Reduce) then false
             else
                 let eligible = better && mode<>Inspect
                 if mode=Continuation || not (seen.ContainsKey xs) then
                     if mode=Probe then stream.Spawn() |> ignore
                     seen[xs] <- evaluate (tape xs) eligible false
                 if eligible && seen[xs] then
+                    improvements <- improvements + 1
                     best <- xs
                     if xs.Length<>checkpoint.Length then changed.Clear()
                     else
@@ -264,7 +266,7 @@ module internal Lists =
                 if attempt Reduce (Array.sort best) then
                     for i in 0..1 do replace Reduce i 0I |> ignore
                 let tail = best[1]
-                if not (Seq.exists (fun (xs:bigint[]) -> xs[0]=tail) seen.Keys) then
+                if improvements < 500 && not (Seq.exists (fun (xs:bigint[]) -> xs[0]=tail) seen.Keys) then
                     for _ in 1..2 do evaluate [|Number tail|] false true |> ignore
             elif best.Length>1 then
                 attempt Reduce (Array.sort best) |> ignore

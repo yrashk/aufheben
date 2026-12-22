@@ -154,6 +154,7 @@ let integer lo hi initial evaluate =
    integer choices, including truncated attempts that interrupt the draw. *)
 let pair hi initial evaluate =
   let open Z in
+  let improvements = ref 0 in
   let best = ref initial and checkpoint = ref initial in
   let first = ref false and second = ref false in
   let seen = Hashtbl.create 64 in
@@ -161,7 +162,7 @@ let pair hi initial evaluate =
   let attempt mode ((x,y) as candidate) =
     let a,b = !best in
     let better = lt x a || (equal x a && lt y b) in
-    if sign x < 0 || sign y < 0 || gt x hi || gt y hi || (not better && mode = Reduce)
+    if !improvements >= 500 || sign x < 0 || sign y < 0 || gt x hi || gt y hi || (not better && mode = Reduce)
     then false else
     let eligible = better && mode <> Inspect in
     let failed = match Hashtbl.find_opt seen candidate with
@@ -171,6 +172,7 @@ let pair hi initial evaluate =
         Hashtbl.add seen candidate result; result
     in
     if eligible && failed then (
+      incr improvements;
       best := candidate;
       first := !first || not (equal x (fst !checkpoint));
       second := !second || not (equal y (snd !checkpoint));
@@ -253,7 +255,7 @@ let pair hi initial evaluate =
     let a,b = !best in
     if attempt Reduce (b,a) then zeros ();
     let tail = get 1 in
-    if not (Hashtbl.to_seq_keys seen |> Seq.exists (fun (x,_) -> equal x tail)) then (
+    if !improvements < 500 && not (Hashtbl.to_seq_keys seen |> Seq.exists (fun (x,_) -> equal x tail)) then (
       for _ = 1 to 2 do ignore (evaluate [tail] false) done);
     let before = !best in
     if not early then binary ();

@@ -31,12 +31,13 @@ export function shrinkList(
 ) {
   const pair = minimum === maximum;
   const tape = (xs: bigint[]): Choice[] => pair ? xs : variableTape(xs);
+  let improvements = 0;
   let best = initial,
     checkpoint = best;
   const changed = new Set<number>();
   const seen = new Map([[best.join(), { values: best, failed: true }]]);
   function attempt(xs: bigint[], mode: Mode = "reduce") {
-    if (xs.length < minimum) return false;
+    if (improvements >= 500 || xs.length < minimum) return false;
     const better = smaller(xs, best);
     if (!better && mode === "reduce") return false;
     const eligible = better && mode !== "inspect";
@@ -48,6 +49,7 @@ export function shrinkList(
       seen.set(key, outcome);
     }
     if (!eligible || !outcome.failed) return false;
+    improvements++;
     best = xs;
     if (best.length === checkpoint.length)
       best.forEach((x, i) => {
@@ -312,7 +314,7 @@ export function shrinkList(
         replace(1, 0n);
       }
       const tail = best[1];
-      if (![...seen.values()].some(entry => entry.values[0] === tail)) {
+      if (improvements < 500 && ![...seen.values()].some(entry => entry.values[0] === tail)) {
         for (let i = 0; i < 2; i++) evaluate([tail], false, true);
       }
     } else if (best.length > 1) {

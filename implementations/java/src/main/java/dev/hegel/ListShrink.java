@@ -17,6 +17,7 @@ final class ListShrink {
     private final int minimum;
     private final Set<List<Object>> partials = new HashSet<>();
     private final double probability;
+    private int improvements;
     private long valid, invalid, interrupted, interesting = 1;
     private final Map<List<BigInteger>,Boolean> seen = new HashMap<>();
     private final Set<Integer> changed = new HashSet<>();
@@ -109,7 +110,7 @@ final class ListShrink {
     private boolean attempt(List<BigInteger> xs) { return attempt(xs,Mode.REDUCE); }
 
     private boolean attempt(List<BigInteger> xs, Mode mode) {
-        if (xs.size()<minimum) return false;
+        if (improvements >= 500 || xs.size()<minimum) return false;
         boolean better = better(xs);
         if (!better && mode==Mode.REDUCE) return false;
         boolean eligible = better && mode!=Mode.INSPECT;
@@ -121,6 +122,7 @@ final class ListShrink {
             seen.put(xs,fails);
         }
         if (!eligible || !fails) return false;
+        improvements++;
         best = xs;
         if (best.size()!=checkpoint.size()) changed.clear();
         else for (int i=0; i<best.size(); i++)
@@ -491,7 +493,7 @@ final class ListShrink {
                 if (attempt(best.stream().sorted().toList()))
                     for (int i=0;i<2;i++) replace(i,ZERO,Mode.REDUCE);
                 var tail = best.getLast();
-                if (seen.keySet().stream().noneMatch(xs -> xs.getFirst().equals(tail)))
+                if (improvements < 500 && seen.keySet().stream().noneMatch(xs -> xs.getFirst().equals(tail)))
                     for (int i=0;i<2;i++) evaluate(List.of(tail),"shrink",false);
             } else if (best.size()>1) {
                 attempt(best.stream().sorted().toList());

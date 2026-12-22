@@ -7,6 +7,7 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
     Func<object[], bool, bool, bool> evaluate)
 {
     enum Mode { Reduce, Inspect, Probe, Continuation }
+    int improvements;
     I[] best = initial, checkpoint = initial;
     readonly List<object[]> partials = [];
     readonly HashSet<int> changed = [];
@@ -24,7 +25,7 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
 
     bool Attempt(I[] xs, Mode mode = Mode.Reduce)
     {
-        if (xs.Length < minimum) return false;
+        if (improvements >= 500 || xs.Length < minimum) return false;
         bool better = xs.Length < best.Length || xs.Length == best.Length && xs.AsSpan().SequenceCompareTo(best) < 0;
         if (!better && mode == Mode.Reduce) return false;
         bool eligible = better && mode != Mode.Inspect;
@@ -35,6 +36,7 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
             seen[key] = entry = (xs, evaluate(Tape(xs), eligible, false));
         }
         if (!eligible || !entry.Fails) return false;
+        improvements++;
         best = xs;
         if (xs.Length != checkpoint.Length) changed.Clear();
         else for (int i = 0; i < xs.Length; i++) if (xs[i] != checkpoint[i]) changed.Add(i);
@@ -345,7 +347,7 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
             {
                 if (Attempt(best.Order().ToArray())) { Replace(0,0); Replace(1,0); }
                 I tail = best[1];
-                if (!seen.Values.Any(entry => entry.Values[0] == tail))
+                if (improvements < 500 && !seen.Values.Any(entry => entry.Values[0] == tail))
                     for (int i = 0; i < 2; i++) evaluate([tail], false, true);
             }
             else if (best.Length > 1) { Attempt(best.Order().ToArray()); Chunks(); }

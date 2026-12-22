@@ -196,6 +196,7 @@ defmodule Hegel.Shrink do
     initial = {a, b}
 
     Process.put(r, %{
+      improvements: 0,
       best: initial,
       checkpoint: initial,
       changed: {false, false},
@@ -224,7 +225,8 @@ defmodule Hegel.Shrink do
     s = Process.get(r)
     better = pair < s.best
 
-    if min(x, y) < 0 or max(x, y) > s.high or (not better and mode == :reduce) do
+    if s.improvements >= 500 or min(x, y) < 0 or max(x, y) > s.high or
+         (not better and mode == :reduce) do
       false
     else
       eligible = better and mode != :inspect
@@ -235,7 +237,13 @@ defmodule Hegel.Shrink do
       if win do
         {a, b} = s.checkpoint
         {f, g} = s.changed
-        Process.put(r, %{s | best: pair, changed: {f or x != a, g or y != b}})
+
+        Process.put(r, %{
+          s
+          | improvements: s.improvements + 1,
+            best: pair,
+            changed: {f or x != a, g or y != b}
+        })
       else
         Process.put(r, s)
       end
@@ -328,7 +336,7 @@ defmodule Hegel.Shrink do
     tail = slot(r, 1)
     s = Process.get(r)
     # A known prefix suppresses both interrupted deletion attempts.
-    unless Enum.any?(s.seen, fn {{x, _}, _} -> x == tail end) do
+    unless s.improvements >= 500 or Enum.any?(s.seen, fn {{x, _}, _} -> x == tail end) do
       for _ <- 1..2, do: s.test.([tail], false)
     end
 

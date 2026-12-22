@@ -119,7 +119,7 @@ probe(X,Bits,K,Step,F) ->
 
 %% Fixed-size pairs have no continuation decisions. Compare candidates
 %% lexicographically and cache observations separately from accepted moves.
--record(pair, {best, checkpoint, changed = {false,false}, seen, high, test}).
+-record(pair, {improvements = 0, best, checkpoint, changed = {false,false}, seen, high, test}).
 
 pair(High,[A,B],Test) ->
     Initial = {A,B},
@@ -140,7 +140,7 @@ replace(R,I,X,Mode) ->
 attempt(R,{X,Y}=Candidate,Mode) ->
     #pair{best=Best,high=High,seen=Seen,test=Test}=S = get(R),
     Better = Candidate < Best,
-    if X < 0; Y < 0; X > High; Y > High; not Better andalso Mode == reduce -> false;
+    if S#pair.improvements >= 500; X < 0; Y < 0; X > High; Y > High; not Better andalso Mode == reduce -> false;
        true ->
         Eligible = Better andalso Mode /= inspect,
         Failed = case Seen of
@@ -152,7 +152,7 @@ attempt(R,{X,Y}=Candidate,Mode) ->
             false -> put(R,Cached), false;
             true ->
                 {A,B} = S#pair.checkpoint, {F,G} = S#pair.changed,
-                put(R,Cached#pair{best=Candidate,changed={F orelse X /= A,G orelse Y /= B}}),
+                put(R,Cached#pair{improvements=S#pair.improvements+1,best=Candidate,changed={F orelse X /= A,G orelse Y /= B}}),
                 true
         end
     end.
@@ -226,10 +226,10 @@ sweep(R,Early) ->
     {A,B} = best(R),
     attempt(R,{B,A},reduce) andalso Zero(),
     Tail = slot(R,2),
-    #pair{seen=Seen,test=Test,high=High} = get(R),
+    #pair{improvements=N,seen=Seen,test=Test,high=High} = get(R),
     %% A truncated tape interrupts the second draw. A known prefix
     %% suppresses both attempts.
-    case lists:keymember(Tail,1,maps:keys(Seen)) of
+    case N >= 500 orelse lists:keymember(Tail,1,maps:keys(Seen)) of
         false -> Test([Tail],false), Test([Tail],false);
         true -> ok
     end,

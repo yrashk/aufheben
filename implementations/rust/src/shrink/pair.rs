@@ -9,10 +9,11 @@ struct Pairs<F> {
     seen: HashMap<Pair, bool>,
     evaluate: F,
     index: usize,
+    improvements: usize,
 }
 impl<F: FnMut(&[i128], bool) -> bool> Pairs<F> {
     fn attempt(&mut self, x: Pair, mode: Mode) -> bool {
-        if x.iter().any(|n| !(0..=self.hi).contains(n)) {
+        if self.improvements >= 500 || x.iter().any(|n| !(0..=self.hi).contains(n)) {
             return false;
         }
         if x >= self.best && matches!(mode, Reduce) {
@@ -24,6 +25,7 @@ impl<F: FnMut(&[i128], bool) -> bool> Pairs<F> {
             .entry(x)
             .or_insert_with(|| (self.evaluate)(&x, eligible));
         if eligible && failed {
+            self.improvements += 1;
             self.best = x;
             for i in 0..2 {
                 self.changed[i] |= x[i] != self.checkpoint[i];
@@ -144,7 +146,7 @@ impl<F: FnMut(&[i128], bool) -> bool> Pairs<F> {
             // A known prefix is pruned. Unseen truncated prefixes interrupt
             // the callback and do not enter the complete-choice cache.
             let last = self.best[1];
-            if !self.seen.keys().any(|x| x[0] == last) {
+            if self.improvements < 500 && !self.seen.keys().any(|x| x[0] == last) {
                 for _ in 0..2 {
                     (self.evaluate)(&[last], false);
                 }
@@ -207,6 +209,7 @@ pub(crate) fn pair(hi: i128, best: Pair, evaluate: impl FnMut(&[i128], bool) -> 
         seen: HashMap::from([(best, true)]),
         evaluate,
         index: 0,
+        improvements: 0,
     };
     s.run();
     s.best

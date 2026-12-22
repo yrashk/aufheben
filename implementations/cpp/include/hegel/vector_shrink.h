@@ -20,6 +20,7 @@ inline Tape vector_tape(const Values& xs, bool fixed = false) {
 template<class Random>
 class VectorReducer {
     Values best, checkpoint;
+    size_t improvements = 0;
     Wide hi;
     size_t minimum, maximum;
     std::vector<Tape> partials;
@@ -30,7 +31,7 @@ class VectorReducer {
     std::set<size_t> changed;
 
     bool attempt(Values xs, Mode mode = Mode::reduce) {
-        if (xs.size() < minimum) return false;
+        if (improvements >= 500 || xs.size() < minimum) return false;
         bool better = xs.size() < best.size() || (xs.size() == best.size() && xs < best);
         if (!better && mode == Mode::reduce) return false;
         bool eligible = better && mode != Mode::inspect;
@@ -40,6 +41,7 @@ class VectorReducer {
             it->second = evaluate(vector_tape(xs,minimum==maximum),eligible,false);
         }
         if (!eligible || !it->second) return false;
+        ++improvements;
         best = std::move(xs);
         if (best.size() != checkpoint.size()) changed.clear();
         else for (size_t i = 0; i < best.size(); ++i)
@@ -364,7 +366,7 @@ public:
                     replace(1,0);
                 }
                 auto tail = best[1];
-                if (std::none_of(seen.begin(),seen.end(),[&](const auto& e){ return e.first[0] == tail; }))
+                if (improvements < 500 && std::none_of(seen.begin(),seen.end(),[&](const auto& e){ return e.first[0] == tail; }))
                     for (int i=0; i<2; ++i) evaluate({tail},false,true);
             } else if (best.size() > 1) {
                 auto sorted = best;
