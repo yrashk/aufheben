@@ -898,5 +898,11 @@
     "group": "Scalar shrinking",
     "description": "Make every generated integer fail. Vary its signed width so the replay body lands just below, at or above 48 bytes, then test larger bodies through 128 bytes. Compare the exact compressed blob even when decompression gives identical choices.",
     "reviewed": "13791eeb53c644b8d7e65a1d9b56b24592e84c9c340e9734142a5196823fe3ba"
+  },
+  {
+    "id": "replay-block-pattern",
+    "group": "Scalar shrinking",
+    "description": "Build wide positive and negative integers from repeating byte patterns. Vary the period and stride to exercise overlapping matches and incompressible data. Check that the closest failing choice retains the pattern and that the entire replay blob matches.",
+    "reviewed": "cb759e4b3594efb48f26ead7f326d587844e8486a713839d2123c504564b220d"
   }
 ]

@@ -116,6 +116,33 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(trace[-2]["draws"], [1, 28])
         self.assertEqual(trace[-1]["draws"][:3], [28, 1, 0])
 
+    def test_patterned_integer_envelopes(self):
+        import base64
+        import oracle
+        from mixed_campaign import payload
+        inputs = []
+        h.run(lambda tc: inputs.append(draw(tc, "replay-block-pattern", 91, True)),
+              seed=91, database=None, test_cases=64)
+        tags, signs = set(), set()
+        for case in inputs:
+            p = case["program"]
+            r = oracle.record(p, case["seed"], case["budget"])
+            expected = min((p["lo"], p["hi"]), key=abs)
+            result = r["result"]
+            self.assertEqual(result["draws"], [expected])
+            envelope = base64.b64decode(result["blob"])
+            raw = payload(result["blob"])
+            self.assertEqual(raw[:6], bytes([1, 0, 0, 0, 0, 10]))
+            self.assertEqual(int.from_bytes(raw[6:10], "little"), len(raw)-10)
+            self.assertEqual(int.from_bytes(raw[10:], "little", signed=True), expected)
+            self.assertIn(len(raw), (47,48,49,64,65,75,127,128))
+            if envelope[0] == 1:
+                self.assertLess(len(envelope)-1, len(raw))
+            tags.add(envelope[0])
+            signs.add(expected < 0)
+        self.assertEqual(tags, {0, 1})
+        self.assertEqual(signs, {False, True})
+
     def test_replay_block_width(self):
         import oracle
         from mixed_campaign import payload
