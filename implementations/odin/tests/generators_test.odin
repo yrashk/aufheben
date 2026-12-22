@@ -152,3 +152,37 @@ test_impossible_filter_is_a_health_check_error :: proc(t: ^testing.T) {
 	defer hg.destroy_run_result(&result)
 	testing.expect_value(t, result.status, hg.Run_Status.Error)
 }
+
+// Adapted from hegel-odin 19fa871. Use bounded integer map keys until text is supported.
+@(test) test_lists_respect_size_bounds :: proc(t: ^testing.T) { hg.test(t, lists_respect_size_bounds, quiet()) }
+
+lists_respect_size_bounds :: proc(tc: ^hg.Test_Case) {
+	xs := hg.draw(tc, hg.lists(hg.booleans(), min_size = 2, max_size = 6))
+	hg.expect(tc, len(xs) >= 2 && len(xs) <= 6)
+	exact := hg.draw(tc, hg.lists(hg.integers(u8), min_size = 3, max_size = 3))
+	hg.expect_value(tc, len(exact), 3)
+	nested := hg.draw(tc, hg.lists(hg.lists(hg.integers(int, 0, 3), max_size = 2), max_size = 3))
+	hg.expect(tc, len(nested) <= 3)
+	for inner in nested {
+		hg.expect(tc, len(inner) <= 2)
+	}
+}
+
+@(test) test_unique_lists_sets_and_maps :: proc(t: ^testing.T) { hg.test(t, unique_lists_sets_and_maps, quiet()) }
+
+unique_lists_sets_and_maps :: proc(tc: ^hg.Test_Case) {
+	xs := hg.draw(tc, hg.unique_lists(hg.integers(int, 0, 20), min_size = 5, max_size = 10))
+	hg.expect(tc, len(xs) >= 5 && len(xs) <= 10)
+	sorted := slice.clone(xs)
+	slice.sort(sorted)
+	hg.expect(tc, len(slice.unique(sorted)) == len(xs))
+
+	set := hg.draw(tc, hg.sets(hg.integers(u8, 0, 9), min_size = 3))
+	hg.expect(tc, len(set) >= 3)
+	for k in set {
+		hg.expect(tc, k <= 9)
+	}
+
+	m := hg.draw(tc, hg.maps(hg.integers(int, 0, 20), hg.booleans(), min_size = 1, max_size = 4))
+	hg.expect(tc, len(m) >= 1 && len(m) <= 4)
+}

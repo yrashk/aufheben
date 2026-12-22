@@ -49,7 +49,7 @@ Data :: struct {
     replay: bool,
     allocator: runtime.Allocator,
     events: strings.Builder,
-    last,draws: string,
+    last,draws,pass_blob: string,
 }
 
 draw_scalar :: proc(tc: ^h.Test_Case,p: j.Object) -> (string,i128) {
@@ -97,24 +97,33 @@ property :: proc(tc: ^h.Test_Case,d: ^Data) {
         b := h.draw(tc,gen)
         c := h.draw(tc,h.integers(i128,min(a,b),max(a,b)))
         d.draws = fmt.aprintf("[%s,%s,%s]",wire(a),wire(b),wire(c),allocator=d.allocator)
-    } else if p["kind"].(string)=="tuple" {
-        values := strings.builder_make()
-        strings.write_string(&values,"[[")
-        for part,i in p["parts"].(j.Array) {
-            if i>0 {strings.write_byte(&values,',')}
-            item,_ := draw_scalar(tc,part.(j.Object))
-            strings.write_string(&values,item)
+    } else if p["kind"].(string)=="list" {
+        gen := h.integers(i128,num(p["lo"]),num(p["hi"]))
+        xs := h.draw(tc,h.lists(gen,int(num(p["minimum"])),int(num(p["maximum"]))))
+        if "fail_at" in p {
+            for v in xs {
+                if v>0 && x>max(i128)-v || v<0 && x<min(i128)-v {h.fail(tc,"sum overflow")}
+                x+=v
+            }
         }
-        strings.write_string(&values,"]]")
-        d.draws = strings.clone(strings.to_string(values),d.allocator)
+        d.draws = fmt.aprintf("[%s]",integer_array(xs),allocator=d.allocator)
+    } else if p["kind"].(string)=="filter" {
+        keep :: proc(n: i128) -> bool {return n%(cast(^i128)context.user_ptr)^!=0}
+        divisor := num(p["divisor"])
+        context.user_ptr = &divisor
+        x = h.draw(tc,h.filtered(h.integers(i128,num(p["lo"]),num(p["hi"])),keep))
+        d.draws = fmt.aprintf("[%s]",wire(x),allocator=d.allocator)
     } else {
-        item,n := draw_scalar(tc,p)
-        x = n
+        item: string
+        switch p["kind"].(string) {
+        case "integer","affine","boolean","weighted": item,x = draw_scalar(tc,p)
+        case: item=draw_value(tc,p)
+        }
         d.draws = fmt.aprintf("[%s]",item,allocator=d.allocator)
     }
     if p["even_only"].(bool) or_else false {h.assume(tc,x%2==0)}
     if k:=num(p["multiple_of"]); k!=0 {h.assume(tc,x%k==0)}
-    fails := d.replay && p["kind"].(string) == "tuple"
+    fails := d.replay
     if "fail_at" in p {
         fails = x>=num(p["fail_at"]) && ("fail_through" not_in p || x<=num(p["fail_through"]))
     }
@@ -124,6 +133,11 @@ property :: proc(tc: ^h.Test_Case,d: ^Data) {
 observe :: proc(data: rawptr, phase: string, nodes: []h.Node, verdict: h.Outcome_Kind, accepted: bool) {
     d := (^Data)(data)
     context.allocator = d.allocator
+    if d.replay && verdict==.Passed {
+        values := make([]h.Value,len(nodes))
+        for node,i in nodes {values[i]=node.value}
+        d.pass_blob=h.encode(values)
+    }
     b := &d.events
     if len(b.buf)>0 {strings.write_byte(b,',')}
     start := len(b.buf)
@@ -151,7 +165,7 @@ observe :: proc(data: rawptr, phase: string, nodes: []h.Node, verdict: h.Outcome
                 buf: [64]byte
                 text := strconv.write_float(buf[:],node.p,'e',17,64)
                 fmt.sbprintf(b,`{{"type":"boolean","value":%v,"was_forced":%v,"constraints":{{"p":%s}}}}`,
-                             v.x==1,node.p==0 || node.p==1,text[1:])
+                             v.x==1,node.forced || node.p==0 || node.p==1,text[1:])
             } else {
                 fmt.sbprintf(b,`{{"type":"integer","value":%s,"was_forced":false,"constraints":{{"min_value":%s,"max_value":%s,"shrink_towards":0,"weights":null}}}}`,
                              wire(v.x,v.high),wire(node.lo,node.unsigned && node.lo<0),wire(node.hi,node.unsigned && node.hi<0))
@@ -164,10 +178,32 @@ observe :: proc(data: rawptr, phase: string, nodes: []h.Node, verdict: h.Outcome
     d.last = strings.to_string(b^)[start:]
 }
 
-supported :: proc(p: j.Object) -> bool {
+supported :: proc(p: j.Object,replay:=false) -> bool {
+    kind := p["kind"].(string) or_else ""
+    if kind=="list" || kind=="sequence" || kind=="unique" || kind=="set" || kind=="dict" || kind=="subsequence" {
+        a,b := p["minimum"].(i64) or_else -1,p["maximum"].(i64) or_else -1
+        if a<0 || b<a || b>1024 {return false}
+    }
     switch p["kind"].(string) or_else "" {
     case "boolean","weighted": return true
-    case "integer","affine","dependent":
+    case "constant": return "value" in p
+    case "sample","permutation","dict","subsequence":
+        values,ok := p["values"].(j.Array)
+        if !ok || (kind=="sample" && len(values)==0) || num(p["minimum"])>i128(len(values)) {return false}
+        if kind=="dict" {
+            keys: map[string]bool
+            for v in values {
+                key,is_string := v.(string)
+                if !is_string || key in keys {return false}
+                keys[key]=true
+            }
+        }
+        return true
+    case "sequence": return supported(p["element"].(j.Object) or_else j.Object{})
+    case "integer","affine","dependent","list","set","unique","filter","flatmap":
+        if kind=="list" && !replay && "fail_at" in p {return false}
+        if kind=="filter" && num(p["divisor"])<=0 {return false}
+        if kind=="flatmap" && (num(p["lo"])<0 || num(p["hi"])>1024) {return false}
         lo,lh,a := number(p["lo"])
         hi,hh,b := number(p["hi"])
         if !a || !b || (lh && !hh) || (hh && !lh && lo<0) {return false}
@@ -182,9 +218,11 @@ supported :: proc(p: j.Object) -> bool {
     case "counted":
         hi,high,ok := number(p["hi"])
         return num(p["lo"])==0 && ok && !high && hi>=0 && hi<=1024
-    case "tuple":
-        for part in (p["parts"].(j.Array) or_else j.Array{}) {
-            if !supported(part.(j.Object)) {return false}
+    case "tuple","branch":
+        parts,ok := p["parts"].(j.Array)
+        if !ok || kind=="branch" && len(parts)==0 {return false}
+        for part in parts {
+            if !supported(part.(j.Object) or_else j.Object{}) {return false}
         }
         return true
     }
@@ -195,7 +233,7 @@ run :: proc(req: j.Object,budget:=32) -> string {
     p := req["program"].(j.Object) or_else j.Object{}
     op := req["op"].(string) or_else "run"
     replay := op=="replay"
-    if !supported(p) || (!replay && op!="run") {
+    if !supported(p,replay) || (!replay && op!="run") {
         return `{"error":"unsupported program"}`
     }
     d := Data{p=p,replay=replay,allocator=context.allocator,events=strings.builder_make()}
@@ -213,6 +251,8 @@ run :: proc(req: j.Object,budget:=32) -> string {
         blob := r.failures[0].blob
         if replay {return fmt.tprintf(`{{"event":%s,"blob":"%s"}}`,d.last,blob)}
         result = fmt.tprintf(`{{"status":"fail","draws":%s,"blob":"%s"}}`,d.draws,blob)
+    } else if replay && d.pass_blob!="" && r.status!=.Error {
+        return fmt.tprintf(`{{"event":%s,"blob":"%s"}}`,d.last,d.pass_blob)
     } else if replay || r.status==.Failed {
         return `{"error":"replay mismatch"}`
     } else if r.status==.Error {

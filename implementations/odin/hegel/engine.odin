@@ -9,7 +9,7 @@ import "core:strings"
 Node :: struct {
     value: Value,
     lo,hi: i128,
-    unsigned: bool,
+    unsigned,forced: bool,
     p: f64,
 }
 Observer :: #type proc(data: rawptr, phase: string, nodes: []Node, verdict: Outcome_Kind, accepted: bool)
@@ -25,18 +25,18 @@ next_value :: proc(tc: ^Test_Case) -> Value {
 
 integer_choice :: proc(tc: ^Test_Case,lo,hi: i128,unsigned := false) -> i128 {
     s := tc._case
+    start_span(tc,label_of("raw.integer"))
+    defer stop_span(tc)
     x := unsigned ? lo : clamp(i128(0),lo,hi)
     if s.replay && (s.stream==nil || len(s.nodes)<len(s.tape)) {
         v := next_value(tc)
         x = v.x
         valid := unsigned ? u128(lo)<=u128(x) && u128(x)<=u128(hi) : lo<=x && x<=hi
-        if v.flag || v.high != (unsigned && x<0) {abort(tc,.Overrun)}
-        if !valid {
+        if !valid || v.flag || v.high != (unsigned && x<0) {
             if s.stream==nil {abort(tc,.Overrun)}
-            // A copied endpoint may force a previously free choice.
-            if lo==hi {x=lo}
-            else if lo==0 && hi>=1 {x=1}
-            else {abort(tc,.Overrun)}
+            // Only generation may repair a mutation that changed the bounds.
+            x = unsigned ? lo : clamp(i128(0),lo,hi)
+            if x!=hi {x+=1} else if x!=lo {x-=1}
         }
     } else if s.stream!=nil {
         x = integer_sample(s.stream,lo,hi,unsigned)
@@ -47,11 +47,13 @@ integer_choice :: proc(tc: ^Test_Case,lo,hi: i128,unsigned := false) -> i128 {
 
 boolean_choice :: proc(tc: ^Test_Case,p: f64) -> bool {
     s := tc._case
+    start_span(tc,label_of("raw.boolean"))
+    defer stop_span(tc)
     x := p==1
     if s.replay && (s.stream==nil || len(s.nodes)<len(s.tape)) {
         v := next_value(tc)
-        if !v.flag || (p==0 || p==1) && (v.x==1)!=x {abort(tc,.Overrun)}
-        x = v.x==1
+        if s.stream==nil && (!v.flag || (p==0 || p==1) && (v.x==1)!=x) {abort(tc,.Overrun)}
+        if p!=0 && p!=1 {x = !v.flag || v.x==1}
     } else if p>0 && p<1 && s.stream!=nil {
         x = word(&s.stream.root)<u64(p*18446744073709551616.0)
     }
@@ -74,7 +76,8 @@ run_error :: proc(e: ^Engine,msg: string) {
 
 Trial :: struct {
     counted: Maybe(Counted),
-    empty: bool,
+    empty,interrupted: bool,
+    spans: []Span,
     kind: Outcome_Kind,
     nodes: []Node,
 }
@@ -93,11 +96,16 @@ execute :: proc(e: ^Engine,phase: string,stream: ^Stream=nil,tape: []Value=nil,e
     }
     defer virtual.arena_free_all(&rs.arena)
     trial.kind = outcome.kind
+    trial.interrupted = state.interrupted
     trial.counted = state.counted
     trial.empty = len(state.nodes)==0
-    if phase=="generate" && (outcome.kind==.Failed || len(state.nodes)>1) {
+    if phase=="generate" && (outcome.kind==.Failed || len(state.nodes)>0) {
         trial.nodes = make([]Node,len(state.nodes))
         copy(trial.nodes,state.nodes[:])
+        if outcome.kind==.Passed && tape==nil {
+            trial.spans = make([]Span,len(state.spans))
+            copy(trial.spans,state.spans[:])
+        }
         if outcome.kind==.Failed {e.origin = outcome.location}
     }
     if e.opts.observe!=nil {
@@ -183,24 +191,17 @@ run_state :: proc(rs: ^Run_State,settings: Settings,allocator: runtime.Allocator
             stream = &random
         }
         trial := execute(&e,"generate",stream,prefix)
-        if len(trial.nodes)>1 {
+        if !trial.empty {
             append(&copies.seen,trial.nodes)
             if trial.kind==.Passed && valid>=9 && prefix==nil {
-                homogeneous := true
-                for node in trial.nodes {
-                    if node.value.flag!=trial.nodes[0].value.flag {homogeneous=false; break}
-                }
-                if homogeneous {
-                    copies.source=trial.nodes
-                    copies.remaining=5
-                }
+                record_groups(&copies,trial)
             }
         }
         #partial switch trial.kind {
         case .Passed: if trial.empty {return}; valid += 1
         case .Failed: finish(&e,trial,&root); return
-        case .Overrun: run_error(&e,"Generation overrun"); return
-        case .Rejected:
+        case .Overrun,.Rejected:
+            if trial.kind==.Overrun && !trial.interrupted {run_error(&e,"Generation overrun"); return}
             invalid += 1
             if !suppressed && valid<10 && invalid>=50 {run_error(&e,"FilterTooMuch"); return}
             if invalid>458+100*valid {
@@ -213,39 +214,71 @@ run_state :: proc(rs: ^Run_State,settings: Settings,allocator: runtime.Allocator
     return
 }
 
-// One homogeneous primitive group. Each proposal consumes randomness
-// before the child stream is seeded, even when the tape is cached.
+// Preserve label order and deduplicate identical spans, including empty ones.
 Copies :: struct {
     seen: [dynamic][]Node,
     source: []Node,
+    groups: [dynamic][]Span,
     remaining: int,
+}
+
+record_groups :: proc(c: ^Copies, trial: Trial) {
+    clear(&c.groups)
+    labels: [dynamic]Label
+    by_label: map[Label][dynamic]Span
+    for span in trial.spans {
+        if span.label not_in by_label {append(&labels,span.label)}
+        items := by_label[span.label]
+        // Spans open in start order. For equal starts put shorter ones first.
+        i := len(items)
+        for i>0 && items[i-1].start==span.start && items[i-1].end>span.end {i-=1}
+        if i>0 && items[i-1]==span {continue}
+        append(&items,span)
+        for j:=len(items)-1; j>i; j-=1 {items[j]=items[j-1]}
+        items[i]=span
+        by_label[span.label]=items
+    }
+    for label in labels {
+        group := by_label[label]
+        if len(group)>1 {append(&c.groups,group[:])}
+    }
+    if len(c.groups)>0 {c.source=trial.nodes; c.remaining=5}
 }
 
 proposal :: proc(c: ^Copies,r: ^Root) -> []Value {
     for c.remaining>0 {
         c.remaining-=1
-        word(r)
-        n := len(c.source)
-        i := pick_index(r,n)
-        j := pick_index(r,n-1)
+        group := c.groups[pick_index(r,len(c.groups))]
+        i := pick_index(r,len(group))
+        j := pick_index(r,len(group)-1)
         if j>=i {j+=1}
         if j<i {i,j=j,i}
-        a,b := c.source[i],c.source[j]
-        if a.lo!=b.lo || a.hi!=b.hi || a.p!=b.p || a.unsigned!=b.unsigned {continue}
-        xs := make([]Value,n)
-        for node,k in c.source {xs[k]=node.value}
-        v := word(r)>>63==1 ? xs[i] : xs[j]
-        xs[i],xs[j]=v,v
+        left,right := group[i],group[j]
+        if left.start==left.end || right.start==right.end {continue}
+        a,b := c.source[left.start],c.source[right.start]
+        if a.value.flag!=b.value.flag || a.lo!=b.lo || a.hi!=b.hi || a.p!=b.p || a.unsigned!=b.unsigned {continue}
+        xs := make([dynamic]Value,0,len(c.source)*2)
+        if right.end<=left.end {
+            for node in c.source[:right.start] {append(&xs,node.value)}
+            for node in c.source[left.start:] {append(&xs,node.value)}
+        } else {
+            donor := word(r)>>63==1 ? left : right
+            for node in c.source[:left.start] {append(&xs,node.value)}
+            for node in c.source[donor.start:donor.end] {append(&xs,node.value)}
+            for node in c.source[left.end:right.start] {append(&xs,node.value)}
+            for node in c.source[donor.start:donor.end] {append(&xs,node.value)}
+            for node in c.source[right.end:] {append(&xs,node.value)}
+        }
         cached := false
         for prior in c.seen {
-            if len(prior)!=n {continue}
+            if len(prior)!=len(xs) {continue}
             matches := true
             for x,k in xs {
                 if prior[k].value!=x {matches=false; break}
             }
             if matches {cached=true; break}
         }
-        if !cached {return xs}
+        if !cached {return xs[:]}
     }
     return nil
 }

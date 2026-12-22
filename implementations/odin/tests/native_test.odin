@@ -173,3 +173,49 @@ dependent_bounds :: proc(t: ^testing.T) {
     defer h.destroy_run_result(&stale)
     testing.expect_value(t,stale.status,h.Run_Status.Error)
 }
+
+@(test)
+filter_retry_mutation :: proc(t: ^testing.T) {
+    Trace :: struct {calls: int, exhausted, fresh: bool}
+    observer :: proc(data: rawptr, phase: string, nodes: []h.Node, verdict: h.Outcome_Kind, accepted: bool) {
+        tr := (^Trace)(data)
+        if tr.calls==43 {
+            tr.exhausted = verdict==.Overrun && len(nodes)==3 && nodes[0].value.x==0 &&
+                nodes[1].value.x==4 && nodes[2].value.x == -4
+        } else if tr.calls==44 {
+            tr.fresh = verdict==.Passed && len(nodes)==1 && nodes[0].value.x==3
+        }
+        tr.calls+=1
+    }
+    trace: Trace
+    r := h.run(proc(tc: ^h.Test_Case) {
+        odd :: proc(x: int) -> bool {return x%2!=0}
+        x := h.draw(tc,h.filtered(h.integers(int,-5,5),odd))
+        h.expect(tc,odd(x))
+    },{seed=8316709377438139648,test_cases=64,observe=observer,observer_data=&trace})
+    defer h.destroy_run_result(&r)
+    testing.expect_value(t,r.status,h.Run_Status.Passed)
+    testing.expect(t,trace.exhausted && trace.fresh)
+}
+
+@(test)
+list_replay_prefix :: proc(t: ^testing.T) {
+    values := []h.Value{{flag=true,x=1},{x=3},{flag=true},{x=4}}
+    blob := h.encode(values)
+    defer delete(blob)
+    prop :: proc(tc: ^h.Test_Case, min_size: ^int) {
+        xs := h.draw(tc,h.lists(h.integers(int,0,9),min_size^,3))
+        if len(xs)==1 && xs[0]==3 {h.fail(tc,"witness")}
+    }
+    size := 1
+    result := h.run_with_data(&size,prop,{reproduce=blob})
+    defer h.destroy_run_result(&result)
+    testing.expect_value(t,result.status,h.Run_Status.Failed)
+    short := h.encode(values[:3])
+    defer delete(short)
+    if len(result.failures)==1 {testing.expect_value(t,result.failures[0].blob,short)}
+    size=2
+    stale := h.run_with_data(&size,prop,{reproduce=blob})
+    defer h.destroy_run_result(&stale)
+    testing.expect_value(t,stale.status,h.Run_Status.Error)
+}

@@ -56,13 +56,37 @@ Case_State :: struct {
     draw_count: int,
     output: strings.Builder,
     nodes: [dynamic]Node,
+    spans: [dynamic]Span,
+    open_spans: [dynamic]int,
+    interrupted: bool,
     tape: []Value,
     replay: bool,
     stream: ^Stream,
 }
 
-start_span :: proc(tc: ^Test_Case, label: Label) { tc._depth += 1 }
-stop_span :: proc(tc: ^Test_Case, discard := false) { tc._depth -= 1 }
+Span :: struct {
+    label: Label,
+    start,end: int,
+}
+
+start_span :: proc(tc: ^Test_Case, label: Label) {
+    s := tc._case
+    append(&s.open_spans,len(s.spans))
+    append(&s.spans,Span{label,len(s.nodes),len(s.nodes)})
+    tc._depth += 1
+}
+
+stop_span :: proc(tc: ^Test_Case, discard := false) {
+    s := tc._case
+    // Discarded attempts still participate in mutation.
+    s.spans[pop(&s.open_spans)].end = len(s.nodes)
+    tc._depth -= 1
+}
+
+interrupt :: proc(tc: ^Test_Case) -> ! {
+    tc._case.interrupted = true
+    abort(tc,.Overrun)
+}
 
 @(private, thread_local)
 tls_current: ^Test_Case

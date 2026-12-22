@@ -26,6 +26,8 @@ get32 :: proc(src: []byte) -> (n: int) {
 }
 
 encode :: proc(xs: []Value, allocator := context.allocator) -> string {
+    // Keep scratch buffers out of the allocator that owns the returned blob.
+    context.allocator = context.temp_allocator
     raw: [dynamic]byte
     append(&raw,0)
     put32(&raw,len(xs))

@@ -126,7 +126,7 @@ mapped :: proc(gen: Generator($T), f: proc(value: T) -> $U) -> Generator(U) {
 
 /*
 Keeps only the values of `gen` that satisfy `predicate`. A few attempts are
-made per draw; when all fail the test case is rejected, so a predicate that
+made per draw; when all fail the draw is interrupted, so a predicate that
 rarely holds trips the `Filter_Too_Much` health check. Prefer constraining the
 underlying generator.
 */
@@ -146,7 +146,7 @@ filtered :: proc(gen: Generator($T), predicate: proc(value: T) -> bool) -> Gener
 			}
 			stop_span(tc, discard = true)
 		}
-		reject(tc)
+		interrupt(tc)
 	}
 	return {generate, new_clone(State{gen, predicate}), combine_labels(label_of("hegel_odin.filtered"), gen.label)}
 }
