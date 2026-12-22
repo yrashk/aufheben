@@ -6,6 +6,17 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_character_intervals(self):
+        def prop(tc):
+            value = tc.draw(g.characters(codec="ascii", min_codepoint=48, max_codepoint=57,
+                                         include_characters="a", exclude_characters="3"))
+            self.assertIn(value, "012456789a")
+            s = tc.draw(g.text(min_codepoint=0xd7ff, max_codepoint=0xe000,
+                               min_size=3, max_size=3))
+            self.assertEqual(len(s), 3)
+            self.assertTrue(set(s) <= {"\ud7ff", "\ue000"})
+        hegel.run(prop, seed=42, database=None, test_cases=50)
+
     def test_nested(self):
         calls = []
 

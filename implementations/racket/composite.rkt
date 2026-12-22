@@ -3,7 +3,7 @@
 (provide composed? generate-composite)
 
 (define (composed? p)
-  (member (hash-ref p 'kind) '("constant" "sample" "branch" "tuple" "sequence" "float" "weighted" "binary" "text"
+  (member (hash-ref p 'kind) '("constant" "sample" "branch" "tuple" "sequence" "float" "weighted" "binary" "text" "characters"
                                "permutation" "subsequence" "unique" "set" "dict" "flatmap" "filter" "tree" "uuid" "ipv4" "ipv6")))
 
 ;; Labels express structural equality between spans. The actual numeric
@@ -96,6 +96,9 @@
                          (lambda (v) (int-node (hash (quote lo) lo (quote hi) hi) v)))))]
               [("tree") (draw-tree spec r choose wrap draw interrupt)]
               [("float") (draw-float spec r params choose)]
+              [("characters")
+               (draw-sized (hash 'kind "text" 'minimum 1 'maximum 1
+                                 'intervals (character-ranges spec)) r choose)]
               [("text" "binary")
                (if (equal? (hash-ref spec 'alphabet #f) "")
                    (if (zero? (hash-ref spec 'minimum)) ""

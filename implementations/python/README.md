@@ -101,3 +101,10 @@ Run the previous upstream pytest command with
 in the latest run. The local suite now has nine tests and 690 frozen runs.
 The public API supports dynamic branch arities, retry budgets and depth
 limits. Only the binary-tree family has differential evidence for recursion.
+
+### Filtered characters
+
+The native frontend supports `g.characters` and `g.text` with ASCII,
+Latin-1 or UTF-8, code point bounds, inclusions and exclusions. Intervals
+exclude surrogate code points. Named category selection remains open.
+See [F35](../../FINDINGS.md#f35-a-character-filter-can-select-just-nul).

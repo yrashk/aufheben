@@ -705,3 +705,15 @@ worker=../implementations/cpp/build/check
 python differential.py --family character-filters --cases 256 --vary-budget --seed 13571121418134852502 --out /tmp/characters.json --worker "$worker"
 python recheck.py --family unicode --family alphabet --family text --family unicode-seams --family string-boundaries --family binary --family byte-lengths reports/*strings.json reports/cpp-text.json reports/cpp-bytes.json --worker "$worker"
 ```
+
+At f6c77cb the native Python frontend, standalone Python worker and
+Racket worker rejected all 256 character programs. The repaired workers
+matched those, [280 string and binary inputs](reports/cpp-text.json)
+and [128 fresh filter programs](reports/racket-characters.json).
+Hegel generated the inputs for both campaigns. The second campaign
+ran against Racket first. See [F35](../FINDINGS.md#f35-a-character-filter-can-select-just-nul).
+
+```sh
+python differential.py --family character-filters --vary-budget --cases 128 --seed 8191588788382323589 --out /tmp/racket-characters.json
+python recheck.py reports/cpp-characters.json reports/racket-characters.json --worker ../implementations/cpp/build/check --worker 'racket ../implementations/racket/worker.rkt' --worker 'python -S ../implementations/python/worker.py' --worker 'python -S ../implementations/python/frontend_worker.py'
+```

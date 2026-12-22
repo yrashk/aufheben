@@ -135,3 +135,10 @@ every seed, other platforms or later releases.
 Algorithms adapted from [Hegel](https://github.com/hegeldev/hegel/tree/frontends/python/0.6.1/libhegel/src/native)
 under LICENSE.hegel. The positive-tail exponential reduction follows
 SunPro's expm1 as distributed in libm 0.2.16, see LICENSE.expm1.
+
+### Filtered characters
+
+`(characters #:codec "ascii" #:min-codepoint 48 #:max-codepoint 57 #:exclude "3" #:include "a")`
+generates one-character strings. Supported codecs are ASCII, Latin-1
+and UTF-8. The sampler uses compact intervals, excludes surrogates and
+preserves explicit gaps. Named Unicode categories remain open.

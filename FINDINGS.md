@@ -551,6 +551,31 @@ intermediate Python reducer tried `[6,6]` there. Both examples now match on all 
 [Python regression tests](implementations/python/test_engine.py) and
 [oracle checks](properties/test_oracle.py).
 
+## F35 A character filter can select just NUL
+
+At f6c77cb, ask for one ASCII character with both code point bounds set
+to zero, empty inclusions and exclusions, seed `15719819911798519187`
+and budget one. The pinned oracle and native C++ draw U+0000. They record
+one unforced string node with size one and interval `[[0,0]]`.
+The native Python frontend raised “this backend requires an explicit
+nonempty alphabet”. The Python engine worker and Racket worker rejected
+the program kind. These were gaps in Aufheben. The original Python binding
+successfully runs the example.
+
+The character generator builds a string of exactly one Unicode scalar.
+A zero upper bound is meaningful. An explicit alphabet, a codec and a
+range can all constrain membership in different ways. For example,
+restricting to ASCII digits, excluding `3` and including `a` produces
+`[[48,50],[52,57],[97,97]]`. The new implementations build sorted,
+disjoint intervals before sampling. This also keeps the surrogate range
+out of UTF-8 without constructing a million-character string.
+
+Both native Python paths and Racket now match C++ and the oracle on
+[256 generated programs](properties/reports/cpp-characters.json) and
+[128 fresh programs](properties/reports/racket-characters.json).
+The [reproduction commands](properties/DIFFERENTIAL.md#character-filters)
+cover these four paths. Unicode category filters remain open.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

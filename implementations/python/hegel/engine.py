@@ -4,22 +4,10 @@ from math import log
 import struct
 
 from .constants import STRINGS
+from .characters import intervals, ScalarOrder
 from .floats import draw_float
 from .randomness import Stream
 from .wire import choices
-
-
-class UnicodeOrder:
-    """All scalar values in shrink order, skipping the surrogate range."""
-    def __len__(self):
-        return 0x110000 - 0x800
-
-    def __getitem__(self, i):
-        if i < 43:
-            return chr(48 + i)
-        if i < 91:
-            return chr(90 - i)
-        return chr(i if i < 0xd800 else i + 0x800)
 
 
 class Interrupted(Exception):
@@ -151,8 +139,15 @@ class Case:
             kind = "string"
             chars = None
             if "alphabet" not in p:
-                constraints["intervals"] = [[0, 0xd7ff], [0xe000, 0x10ffff]]
-                order = UnicodeOrder()
+                ranges = p.get("intervals", [[0, 0xd7ff], [0xe000, 0x10ffff]])
+                if not ranges:
+                    if a:
+                        raise ValueError("empty character domain")
+                    return ""
+                constraints["intervals"] = ranges
+                order = ScalarOrder(ranges)
+                if "intervals" in p:
+                    chars = order
             else:
                 chars = sorted(set(p["alphabet"]))
                 if not chars:
@@ -172,7 +167,7 @@ class Case:
             if a == 0 < b:
                 pool.append("")
             pool.extend(order[0] * n for n in (1, 2) if a <= n <= b)
-            pool.extend(s for s in STRINGS if a <= len(s) <= b and (chars is None or set(s) <= set(chars)))
+            pool.extend(s for s in STRINGS if a <= len(s) <= b and (chars is None or all(c in chars for c in s)))
 
             def sample():
                 n = len(order)
@@ -222,6 +217,10 @@ class Case:
             q = p.get("p", 0.5)
             with self.span("bool"):
                 return self.boolean(q, bool(q) if q in (0, 1) else None)
+        if kind == "characters":
+            ranges = intervals(p["codec"], p["min_codepoint"], p["max_codepoint"],
+                               p["include_characters"], p["exclude_characters"])
+            return self.sized(dict(kind="text", minimum=1, maximum=1, intervals=ranges))
         if kind in ("binary", "text"):
             return self.sized(p)
         if kind == "sample":

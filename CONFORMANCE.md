@@ -19,7 +19,7 @@ recording a fix and link the verification run.
 | Bounded integers, booleans, dependent bounds, lists | Frozen, differential and self-hosted | Unbounded and weighted integers |
 | Integer and affine thresholds, failure windows, divisibility assumptions, list sums | Exact shrink attempts and blob replay on covered predicates, including two or three required positive elements | Larger failing lists, general predicates and composite failure replay |
 | Tuples, samples, constants, branches, nested sequences | Generated compositions and frozen traces | Arbitrary nesting across all families |
-| Weighted booleans, bytes and Unicode | Frozen and differential, including fixed sizes and forced probabilities | General Unicode categories, shrinking |
+| Weighted booleans, bytes and Unicode | Frozen and differential, including fixed sizes and forced probabilities | Named Unicode categories, shrinking |
 | Permutations, subsequences, dictionaries | Frozen and differential | Keys beyond finite string domains, values beyond flags |
 | Unique lists and sets | Integer elements, duplicate retries and interruptions | Other element types, custom equality |
 | Exhaustion | Assumptions and interrupted draws, filter health checks and suppression | Time and size limits |
@@ -618,3 +618,7 @@ The verifier counts code points and compares every observed interval,
 including gaps around surrogate code points. Named Unicode categories
 and arbitrary string shrinking are open. The native tests passed GCC
 14.2.0 undefined behavior sanitization.
+
+The [character filter campaign](properties/DIFFERENTIAL.md#character-filters)
+also matched C++, Racket and both Python paths on 384 generated inputs.
+This family remains opt-in pending checks on the other seven workers.

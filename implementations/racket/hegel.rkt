@@ -1,10 +1,17 @@
 #lang racket/base
 (require racket/list "engine.rkt" "shrink.rkt" "blob.rkt")
-(provide tuple branch constant sampled sequence-of affine integers booleans lists dependent run replay check-property)
+(provide characters tuple branch constant sampled sequence-of affine integers booleans lists dependent run replay check-property)
 (define (integers lo hi)
   (unless (and (exact-integer? lo) (exact-integer? hi) (<= lo hi))
     (error 'integers "invalid bounds"))
   (hash 'kind "integer" 'lo lo 'hi hi))
+(define (characters #:codec [codec "utf-8"] #:min-codepoint [lo 0]
+                    #:max-codepoint [hi #x10ffff] #:include [include ""] #:exclude [exclude ""])
+  (unless (and (exact-integer? lo) (exact-integer? hi) (<= 0 lo hi #x10ffff)
+               (string? include) (string? exclude))
+    (error 'characters "invalid character bounds or filters"))
+  (hash 'kind "characters" 'codec codec 'min_codepoint lo 'max_codepoint hi
+        'include_characters include 'exclude_characters exclude))
 (define (booleans) (hash 'kind "boolean"))
 (define (dependent lo hi) (hash-set (integers lo hi) 'kind "dependent"))
 (define (lists ints minimum maximum)

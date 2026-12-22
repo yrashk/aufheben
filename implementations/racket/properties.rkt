@@ -165,3 +165,12 @@
                         (>= (apply + xs) threshold)))
                  (or (equal? (hash-ref result 'status) "pass")
                      (equal? (last calls) (replay p (hash-ref result 'blob)))))))
+
+(property 'filtered-scalar
+          (characters #:codec "ascii" #:min-codepoint 48 #:max-codepoint 57
+                      #:include "a" #:exclude "3")
+          (lambda (s) (and (= (string-length s) 1) (regexp-match? #rx"^[012456789a]$" s))))
+(property 'surrogate-gap
+          (characters #:min-codepoint #xd7ff #:max-codepoint #xe000)
+          (lambda (s) (and (= (string-length s) 1)
+                           (memv (char->integer (string-ref s 0)) '(#xd7ff #xe000)) #t)))

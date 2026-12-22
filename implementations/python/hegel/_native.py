@@ -7,6 +7,7 @@ import time
 
 from ._protocol import *
 from .engine import Case
+from .characters import intervals
 from .render import Printer
 from .floats import bits, real, draw_float, MAX32
 from .randomness import MASK
@@ -307,9 +308,17 @@ class StringGenerator:
         if (not codec and not lo and hi is None and categories is None
                 and excluded in (None, [], ["Cs"]) and not include and not exclude):
             return dict(kind="text", minimum=a, maximum=_maximum(a,b))
-        if categories != [] or not include:
-            raise InvalidArgument("this backend requires an explicit nonempty alphabet")
-        return dict(kind="text", alphabet=include, minimum=a, maximum=_maximum(a,b))
+        if categories == [] and include and not exclude and not codec:
+            return dict(kind="text", alphabet=include, minimum=a, maximum=_maximum(a,b))
+        if categories is not None or excluded not in (None, [], ["Cs"]):
+            raise InvalidArgument("unsupported character categories")
+        try:
+            ranges = intervals(codec, lo, hi, include, exclude)
+        except ValueError as error:
+            raise InvalidArgument(str(error)) from error
+        if not ranges and a:
+            raise InvalidArgument("empty character domain")
+        return dict(kind="text", intervals=ranges, minimum=a, maximum=_maximum(a,b))
 
 
 class ZoneSource:
