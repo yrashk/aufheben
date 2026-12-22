@@ -1,9 +1,12 @@
 package hegel
 
 import (
+	"bytes"
+	"compress/zlib"
 	"encoding/base64"
 	"encoding/binary"
 	"errors"
+	"io"
 	"math/bits"
 )
 
@@ -32,10 +35,41 @@ func blob(tape []any) (string, error) {
 			return "", errInvalidArg
 		}
 	}
+	if len(b)-1 <= 64<<20 {
+		var packed []byte
+		if len(b)-1 <= 64 {
+			packed = shortDeflate(b[1:])
+		} else {
+			var buf bytes.Buffer
+			w := zlib.NewWriter(&buf)
+			if _, err := w.Write(b[1:]); err != nil {
+				return "", err
+			}
+			if err := w.Close(); err != nil {
+				return "", err
+			}
+			packed = buf.Bytes()
+		}
+		if len(packed) < len(b)-1 {
+			b = append([]byte{1}, packed...)
+		}
+	}
 	return base64.StdEncoding.EncodeToString(b), nil
 }
 func choices(encoded string) ([]any, error) {
 	b, err := base64.StdEncoding.Strict().DecodeString(encoded)
+	if err == nil && len(b) > 1 && b[0] == 1 {
+		input := bytes.NewReader(b[1:])
+		z, e := zlib.NewReader(input)
+		if e != nil {
+			return nil, errInvalidArg
+		}
+		body, e := io.ReadAll(io.LimitReader(z, (64<<20)+1))
+		if z.Close() != nil || e != nil || len(body) > 64<<20 || input.Len() != 0 {
+			return nil, errInvalidArg
+		}
+		b = append([]byte{0}, body...)
+	}
 	if err != nil || len(b) < 5 || b[0] != 0 {
 		return nil, errInvalidArg
 	}

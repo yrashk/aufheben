@@ -431,7 +431,54 @@ func (s *reducer) chunks() {
 		}
 	}
 }
+func (s *reducer) pairPasses() {
+	try := func(xs ...int64) bool { return s.attempt(xs, reduce) }
+	for {
+		start := s.best
+		left, right := int64(0), start[0]
+		for right-left > 1 {
+			mid := left + (right-left)/2
+			delta := start[0] - mid
+			if delta <= s.hi-start[1] && try(mid, start[1]+delta) {
+				right = mid
+			} else {
+				left = mid
+			}
+		}
+		if slices.Equal(start, s.best) {
+			break
+		}
+	}
+	x, y := s.best[0], s.best[1]
+	search(func(k int64) bool { return k <= min(x, y) && try(x-k, y-k) })
+	a, b := s.best[0], s.best[1]
+	lower := []int64{0, a - 1}
+	for _, v := range lower {
+		try(v, b)
+		try(v)
+	}
+	try(a)
+	try(a, 0)
+	try(a, b-1)
+bumps:
+	for _, v := range lower {
+		for _, k := range []int64{1, 2, 4} {
+			if k <= s.hi-b && try(v, b+k) {
+				continue bumps
+			}
+		}
+		for n := int64(1); n <= 128 && n <= s.hi; n *= 2 {
+			try(v, n-1)
+			try(v, n)
+		}
+		try(v, s.hi)
+	}
+}
 func (s *reducer) redistribute() {
+	if s.limit == 2 && len(s.best) == 2 && s.best[0] > s.hi-s.best[1] {
+		s.pairPasses()
+		return
+	}
 	if len(s.best) > 1 {
 		for {
 			old := s.best
