@@ -38,15 +38,15 @@ python differential.py --control --family integer --cases 16 --seed 372099174 --
 ```
 
 The checker reads JSON lines without file arguments. Frozen verification
-matched 573 runs, 19,447 callbacks and 134 actual failure replays, skipping
-166 unsupported runs. The six Lean reports matched 2,560 generated cases,
+matched 637 runs, 22,058 callbacks and 198 actual failure replays, skipping
+102 unsupported runs. The six Lean reports matched 2,560 generated cases,
 one reduction, 464 independent replays and 464 changed thresholds. Historical reports matched on 4,928 generated and
 five reduced cases. The prefix campaign covers 64 raw, compressed and
 malformed inputs. The last command deliberately perturbs results and
 detected nine differences. The [campaign notes](../../properties/README.md)
 give fresh seeds and the [findings](https://yrashk.com/aufheben/findings.html) cover F90–F93.
 
-The native tests exercise registered properties, replay tokens, 32 nested
+The native tests exercise registered properties, replay tokens, 32 nested scalar and 32 list
 threshold searches with changed predicates, 64 wide signed tape round trips,
 health checks, rejected inputs, reflection, zero probes, dynamic bounds
 and the difference between mutation and explicit replay.
@@ -103,7 +103,8 @@ The target is the portable 0.53.8 behavior. The original frontend pins
 probability-weighted Booleans, affine maps, dependent integer draws,
 nested tuples and lists, branches, unique collections, positional sampling,
 filters, dependent Boolean lists, counted sequences,
-assumptions, scalar reduction and counted integer reduction. Replay limits include 16 MiB of
+assumptions, scalar reduction, counted integer reduction and list sum
+reduction. Replay limits include 16 MiB of
 raw data, 2^20 choices and 65,536 bytes per integer.
 
 General multi-choice shrinking, recursive trees, float and text choices, databases,
@@ -111,7 +112,7 @@ multiple failures and target search remain open. Variable-size collections
 and the settings and reporting surfaces are partial. Some settings are
 rejected and some fields are metadata only. Derandomization without a
 seed uses zero. The portable recipe parser accepts up to 33 levels and
-explicit size bounds through 1,024. The worker skips list sum failures.
+explicit size bounds through 1,024.
 
 ## Attribution
 
@@ -154,17 +155,33 @@ python differential.py --family dependent --family dependent-edges \
 The fresh campaign matched 200 generated inputs. The regression report
 matched all 24 generated cases and one reduced witness.
 
-### Replaying integer list sums
+### Shrinking and replaying integer list sums
 
-The replay worker draws the list from the supplied tape, evaluates the
-sum as an exact Lean integer and reports the actual verdict. With the
-same blob, increasing the threshold beyond the sum changes a failure
-to a pass. The [native test](Tests.lean) uses a five-element list with
-sum four. Full list shrinking remains unsupported.
+For a variable-length list or a fixed pair, the worker supports a positive
+failure threshold on the sum of integers drawn from zero to a common upper
+bound. Lean evaluates the sum exactly. Other fixed lengths and signed
+element ranges are outside this reducer's scope.
 
-From `properties/`, the command below matched 109 failure replays and
-109 increased thresholds. Two passing programs had no failure to replay.
+The [native tests](Tests.lean) check interrupted proposals, the final pair
+and a five-element minimum whose sum is four. One regression checks the
+164-call trace length and compares the saved failure blob. The self-hosted
+property varies size bounds, seeds and thresholds, then replays each
+minimum against both the failing predicate and a raised threshold.
+
+From `properties/`, reproduce the saved cases and the varied-budget sum
+campaign with the pinned oracle and the built worker.
 
 ```bash
-python recheck.py reports/{list-minima-before,ruby-list-minima-before,list-minima-multiple}.json --replay-only --check-fixed --worker ../implementations/lean/.lake/build/bin/checker
+w=../implementations/lean/.lake/build/bin/checker
+python differential.py --family sum --family sum-span --family sum-nonempty --family sum-min-two --family sum-triplets --family sum-pairs --family sum-wide-pairs --family sum-byte-boundaries --family sum-continuation --family sum-required-triples --family sum-required-four --cases 48 --seed 1451871 --vary-budget --out /tmp/sf187.json --worker "$w"
+python recheck.py reports/{list-minima-before,ruby-list-minima-before,list-minima-multiple}.json /tmp/sf187.json --replay --check-fixed --worker "$w"
+python list_minima.py --worker "$w" --out /tmp/minfresh187.json --seed 1451873 --cases 64
+python recheck.py /tmp/minfresh187.json --replay --check-fixed --worker "$w"
+python recheck.py reports/{pair-limit,pair-cache,fixed-pair-wide}.json --replay --check-fixed --worker "$w"
 ```
+
+The three saved minima reports and 528 varied-budget programs matched
+636 generated histories, three reduced witnesses, 465 independent replays
+and 465 raised thresholds. The separate minima check matched all 64 generated histories, replays
+and raised thresholds. The pair reports matched 96 generated inputs and
+19 witnesses, with 33 independent replays and 33 raised thresholds.

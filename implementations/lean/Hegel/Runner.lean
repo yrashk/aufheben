@@ -1,3 +1,4 @@
+import Hegel.ListShrink
 import Hegel.Counted
 import Hegel.Gen
 import Hegel.Shrink
@@ -97,6 +98,7 @@ structure Event where
   result : CaseResult
   nodes : Array Node
   accepted : Bool := false
+  arrayBounds : Option (Nat × Nat × Nat) := none
   counted : Option (Nat × Bool) := none
   deriving Inhabited
 
@@ -119,6 +121,7 @@ private def execute (prop : Property Unit) (settings : Settings) (phase : String
   let event : Event := {
     spans := (← session.get).spans
     phase, result, nodes := (← session.get).nodes
+    arrayBounds := (← session.get).arrayBounds
     counted := (← session.get).counted
     accepted := result.status == .failed && accept == some result.origin }
   observe event
@@ -158,6 +161,12 @@ private def finish (name : String) (prop : Property Unit) (opts : Settings)
           (if eligible then some origin else none)
         return (e.result.replayReason origin).isNone
       tape := #[.integer n]
+  else if opts.phases.contains .shrink then
+    if let some shape := ListShrink.recognize initial.arrayBounds initial.nodes then
+      tape ← ListShrink.reduce shape root fun ys eligible => do
+        let e ← execute prop opts "shrink" observe none (some ys)
+          (if eligible then some origin else none)
+        return (e.result.replayReason origin).isNone
   let final ← execute prop opts "final" observe none (some tape)
   let c := final.result
   if (c.replayReason origin).isSome then return flaky

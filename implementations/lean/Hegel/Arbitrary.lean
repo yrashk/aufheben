@@ -57,10 +57,14 @@ private def more (lo hi i : Nat) (stop := false) : Gen Bool := ofRun fun ref => 
 
 def array (gen : Gen α) (minSize : Nat := 0) (maxSize : Nat := 64) : Gen (Array α) := do
   if minSize > maxSize then invalid "Invalid size bounds"
+  let first ← ofRun fun ref => do return (← ref.get).nodes.isEmpty
   let mut values := #[]
   for i in [:maxSize+1] do
     if !(← more minSize maxSize i) then break
     values := values.push (← gen)
+  if first then
+    ofRun fun ref => do
+      ref.modify fun s => {s with arrayBounds := some (minSize,maxSize,s.nodes.size)}
   return values
 
 /-- Retain distinct values in draw order, including all attempts on the tape. -/

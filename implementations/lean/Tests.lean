@@ -22,6 +22,20 @@ private def thresholds : Property Unit := do
     assertThat (x <= limit) "threshold"))
   assertThat (fixed.status == .passed) "fixed property still failed"
 
+private def listThresholds : Property Unit := do
+  let minimum ← draw (Gen.nat 1 4)
+  let bound ← draw (Gen.int 2 12)
+  let threshold ← draw (Gen.int 1 bound)
+  let seed ← draw Gen.uint64
+  let witness (limit : Int) : Property Unit := do
+    let xs ← draw (Gen.array (Gen.int 0 bound) minimum (minimum+3))
+    assertThat (xs.foldl (· + ·) 0 < limit) "list sum"
+  let report ← io (check "list" (witness threshold) {seed := some seed})
+  let some bug := report.failures[0]? | Hegel.Property.failure "missed list failure"
+  let reproduced ← io (replay bug.blob (witness threshold))
+  let fixed ← io (replay bug.blob (witness (threshold+1)))
+  assertThat (reproduced.status == .failed && fixed.status == .passed) "wrong minimum sum"
+
 private def wide : Property Unit := do
   let bound ← draw (Gen.nat 127 1024)
   let high := (2 : Int)^bound
@@ -38,6 +52,30 @@ private def probes : IO Unit := do
     assertThat (xs.foldl (· + ·) 0 < threshold) "list sum"
   ensure ((← replay blob (listSum 4)).status == .failed) "missed list failure"
   ensure ((← replay blob (listSum 5)).status == .passed) "stale list failure"
+  let sumBelow (lo hi : Nat) (bound threshold : Int) : Property Unit := do
+    let xs ← draw (Gen.array (Gen.int 0 bound) lo hi)
+    assertThat (xs.foldl (· + ·) 0 < threshold) "list sum"
+  let events ← IO.mkRef (#[] : Array Event)
+  let observe : Observer := fun e => events.modify (·.push e)
+  let reduced ← checkObserved "list" (sumBelow 5 7 2 4)
+    {seed := some 4347296510, maxExamples := 9} observe
+  ensure ((← events.get).size == 164 && reduced.failures[0]?.map (·.blob) == some blob)
+    "list reduction missed the coordinated minimum"
+  for (threshold,count) in [(1,58),(2,63)] do
+    events.set #[]
+    let _ ← checkObserved "partial cuts" (sumBelow 3 4 2 threshold)
+      {seed := some 1451875, maxExamples := 1} observe
+    let trace ← events.get
+    ensure (trace.size == count) "unexpected partial cut count"
+    for e in trace.extract 36 39 do
+      ensure (e.phase == "shrink" && e.result.status == .overrun && !e.accepted &&
+        e.nodes.map Internal.Node.value == #[.boolean true,.integer 0,.boolean true,.integer 2,.boolean true])
+        "interrupted list proposal"
+  events.set #[]
+  let _ ← checkObserved "fixed pair" (sumBelow 2 2 5 1) {seed := some 0, maxExamples := 32} observe
+  let pair ← events.get
+  ensure (pair.size == 21 && pair.back!.nodes.map Internal.Node.value == #[.integer 0,.integer 1])
+    "fixed pair minimum"
   let calls ← IO.mkRef #[]
   let prop : Property Unit := do
     let n ← draw (Gen.int (-170) (-1))
@@ -168,5 +206,6 @@ def main : IO UInt32 := do
   Tests.Replay.run
   probes
   check! "nested thresholds" thresholds {seed := some 33, maxExamples := 32}
+  check! "list thresholds" listThresholds {seed := some 190, maxExamples := 32}
   check! "wide round trip" wide {seed := some 41, maxExamples := 64}
   runTests (hegel_suite% in Tests.Registered)

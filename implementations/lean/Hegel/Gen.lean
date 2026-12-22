@@ -81,6 +81,7 @@ structure Session where
   rng : Option Stream
   tape : Option Tape
   nodes : Array Node := #[]
+  arrayBounds : Option (Nat × Nat × Nat) := none
   counted : Option (Nat × Bool) := none
   deriving Inhabited
 -- A generated mutation supplies a prefix and a fresh child stream.

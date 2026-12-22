@@ -160,6 +160,13 @@ private def generator (p : Json) : Option (Gen Json) := do
     let hi ← number (getVal p "hi")
     guard (number (getVal p "lo") == some 0 && hi >= 0 && hi <= 1024)
     return toJson <$> Gen.countedIntegers hi.toNat (flag p "sized")
+  if text p "kind" == "list" && getVal p "fail_at" != .null then
+    let (lo,hi) ← sizes p
+    guard (lo < hi || lo == 2 && hi == 2)
+    guard (number (getVal p "lo") == some 0)
+    let threshold ← number (getVal p "fail_at")
+    guard (threshold > 0)
+    return (← recipe (p.setObjVal! "fail_at" .null) 33).2
   return (← recipe p 33).2
 
 private def body (p : Json) (g : Gen Json) (reproducing : Bool)
@@ -189,7 +196,6 @@ private def run (req : Json) (defaultBudget := 32) : IO Json := do
   let p := getVal req "program"
   let op := text req "op"
   -- Replay needs the list generator and a fresh evaluation of the sum.
-  -- Full generation still requires the variable-list reducer.
   let sumReplay := op == "replay" && text p "kind" == "list" && getVal p "fail_at" != .null
   if sumReplay && (number (getVal p "fail_at")).isNone then return err "invalid threshold"
   let recipeInput := if sumReplay then p.setObjVal! "fail_at" .null else p

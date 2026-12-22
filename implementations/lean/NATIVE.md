@@ -32,3 +32,14 @@ choices in a generated mutation. [Arbitrary.lean](Hegel/Arbitrary.lean)
 implements retry limits and position selection. These algorithms follow
 the [native Python engine](../python/hegel/engine.py). The portable
 adapter constructs structural labels and normalizes sets and dictionaries.
+
+## Integer lists
+
+[Gen.array](Hegel/Arbitrary.lean) records size bounds and the end of the
+draw. The runner selects [ListShrink](Hegel/ListShrink.lean) for a single
+variable array or fixed pair with one nonnegative integer choice per
+element and a common zero-based interval. The pass order follows the
+[TypeScript reducer](../typescript/src/list-shrink.ts). Lean runs the
+property on proposed tapes, including incomplete cuts, and preserves
+the failure identity during deletion and coordinated integer reduction.
+The reducer and its cache run entirely in Lean.
