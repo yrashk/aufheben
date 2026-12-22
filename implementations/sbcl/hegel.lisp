@@ -1,7 +1,7 @@
-;;;; Native scalar properties for SBCL.
+;;;; Native properties for SBCL.
 (defpackage #:aufheben
   (:use #:cl)
-  (:export #:check #:replay #:draw #:integers #:booleans #:assume #:fail
+  (:export #:check #:replay #:draw #:integers #:booleans #:vectors #:tuples #:one-of #:assume #:fail
            #:map-generator #:failure #:failure-blob #:failure-values))
 (in-package #:aufheben)
 

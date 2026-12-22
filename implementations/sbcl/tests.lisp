@@ -60,4 +60,27 @@
 (flet ((reject-all () (draw (integers 0 1)) (assume nil)))
   (assert (eq :health-check (check #'reject-all)))
   (assert (eq :unsatisfiable (check #'reject-all :suppress-filter t))))
+;; A whole pair must be copied at callback 13 of the reduced records case.
+(let ((g (vectors (tuples (list (booleans) (booleans))) 0 2)) rows)
+  (check (lambda () (draw g)) :seed 7681369316327190686 :test-cases 31
+         :observe (lambda (e) (push (getf e :draws) rows)))
+  (assert (equalp #(#(#(t nil) #(t nil))) (nth 12 (reverse rows)))))
+
+(let ((g (vectors (integers 0 5) 1 2)))
+  (flet ((property () (draw g) (fail)))
+    (assert (equalp '(#(3 4)) (failure-values (replay #'property (encode-tape '(t 3 t 4 nil))))))
+    ;; Invalid, missing and wrongly typed continuations must fail strict replay.
+    (dolist (tape '((nil) (t 3) (t 3 t 4 t) (t 3 0)))
+      (assert (rejects (lambda () (replay #'property (encode-tape tape))))))))
+
+(let ((g (vectors (one-of (list (booleans) (integers 1 4))) 2 5)) (count 0))
+  (check (lambda ()
+           (let ((xs (draw g)))
+             (assert (<= 2 (length xs) 5))
+             (assert (every (lambda (x) (typep x '(or boolean (integer 1 4)))) xs))
+             (incf count)))
+         :seed 41 :test-cases 128)
+  (assert (= count 128)))
+(assert (rejects (lambda () (vectors (booleans) 2 1))))
+(assert (rejects (lambda () (one-of nil))))
 (format t "Native SBCL checks passed.~%")

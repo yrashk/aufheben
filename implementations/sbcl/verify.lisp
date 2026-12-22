@@ -2,10 +2,12 @@
 (in-package #:aufheben)
 
 (defun supported (p)
-  (if (equal (field p "kind") "tuple")
-      (every #'supported (field p "parts"))
-      (member (field p "kind") '("integer" "affine" "boolean" "weighted" "dependent" "constant" "sample")
-              :test #'equal)))
+  (let ((kind (field p "kind")))
+    (cond ((member kind '("tuple" "branch") :test #'equal) (every #'supported (field p "parts")))
+          ((equal kind "list") (not (field p "fail_at")))
+          ((equal kind "sequence") (and (not (field p "fail_at")) (supported (field p "element"))))
+          (t (member kind '("integer" "affine" "boolean" "weighted" "dependent" "constant" "sample")
+                     :test #'equal)))))
 
 (defun read-file (path)
   (with-open-file (in path :external-format :utf-8)
