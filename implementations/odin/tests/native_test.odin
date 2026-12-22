@@ -219,3 +219,55 @@ list_replay_prefix :: proc(t: ^testing.T) {
     defer h.destroy_run_result(&stale)
     testing.expect_value(t,stale.status,h.Run_Status.Error)
 }
+
+@(test)
+fixed_pair_limits :: proc(t: ^testing.T) {
+    Audit :: struct {attempts,accepted: int, late: bool, final: [2]i128}
+    observe :: proc(data: rawptr, phase: string, nodes: []h.Node, verdict: h.Outcome_Kind, accepted: bool) {
+        audit := (^Audit)(data)
+        if phase=="shrink" {
+            if audit.accepted>=500 {audit.late=true}
+            audit.attempts+=1
+            if accepted {audit.accepted+=1}
+        } else if phase=="final" && len(nodes)==2 {
+            audit.final={nodes[0].value.x,nodes[1].value.x}
+        }
+    }
+    audit: Audit
+    result := h.run(proc(tc: ^h.Test_Case) {
+        xs := h.draw(tc,h.lists(h.integers(i128,0,1<<60),2,2))
+        if xs[0]+xs[1]>1<<60 {h.fail(tc,"sum")}
+    },{seed=17511437125488159440,test_cases=31,observe=observe,observer_data=&audit})
+    defer h.destroy_run_result(&result)
+    testing.expect_value(t,result.status,h.Run_Status.Failed)
+    testing.expect_value(t,audit.attempts,1092)
+    testing.expect_value(t,audit.accepted,500)
+    testing.expect_value(t,audit.final,[2]i128{33554432,1152921504573292545})
+    testing.expect(t,!audit.late)
+}
+
+@(test)
+pair_thresholds_and_replay :: proc(t: ^testing.T) {
+    h.test(t,proc(tc: ^h.Test_Case) {
+        Input :: struct {limit: int, last: [2]int}
+        check :: proc(inner: ^h.Test_Case, input: ^Input) {
+            xs := h.draw(inner,h.lists(h.integers(int,0,9),2,2))
+            input.last={xs[0],xs[1]}
+            if xs[0]+xs[1]>=input.limit {h.fail(inner,"sum")}
+        }
+        limit := h.draw(tc,h.integers(int,1,14))
+        input := Input{limit=limit}
+        r := h.run_with_data(&input,check,{seed=5,test_cases=256})
+        defer h.destroy_run_result(&r)
+        h.expect(tc,r.status==.Failed && len(r.failures)==1)
+        h.expect(tc,input.last==[2]int{max(0,limit-9),min(9,limit)})
+        settings := h.Settings{reproduce=r.failures[0].blob}
+        replay := h.run_with_data(&input,check,settings)
+        defer h.destroy_run_result(&replay)
+        h.expect(tc,replay.status==.Failed && replay.failures[0].blob==r.failures[0].blob)
+        input.limit+=1
+        changed := h.run_with_data(&input,check,settings)
+        defer h.destroy_run_result(&changed)
+        h.expect(tc,changed.status==.Passed)
+    },quiet(32))
+}

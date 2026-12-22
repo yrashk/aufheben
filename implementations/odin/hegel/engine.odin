@@ -102,7 +102,7 @@ execute :: proc(e: ^Engine,phase: string,stream: ^Stream=nil,tape: []Value=nil,e
     if phase=="generate" && (outcome.kind==.Failed || len(state.nodes)>0) {
         trial.nodes = make([]Node,len(state.nodes))
         copy(trial.nodes,state.nodes[:])
-        if outcome.kind==.Passed && tape==nil {
+        if outcome.kind==.Failed || outcome.kind==.Passed && tape==nil {
             trial.spans = make([]Span,len(state.spans))
             copy(trial.spans,state.spans[:])
         }
@@ -147,6 +147,11 @@ finish :: proc(e: ^Engine,trial: Trial,root: ^Root) {
     if .Shrink in (e.opts.phases.? or_else ALL_PHASES) {
         if spec,ok := trial.counted.?; ok && len(xs)>0 && xs[0].x==i128(len(xs)-1) {
             xs = reduce_counted(e,root,spec,xs)
+        } else if len(nodes)==2 && len(trial.spans)>0 &&
+                  trial.spans[0].label==combine_labels(label_of("hegel_odin.lists"),label_of("hegel_odin.integers")) &&
+                  nodes[0].lo==0 && nodes[1].lo==0 && nodes[0].hi==nodes[1].hi &&
+                  !nodes[0].unsigned && !nodes[1].unsigned && nodes[0].hi<=i128(max(i64)) {
+            reduce_pair(e,nodes[0].hi,xs)
         } else if len(nodes)==1 && !nodes[0].value.flag {
             xs[0] = reduce_integer(e,nodes[0])
         }

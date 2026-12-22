@@ -4,6 +4,8 @@ package hegel
 // unsigned range. Negative-only intervals reflect around the upper bound.
 Reducer :: struct {
     engine: ^Engine,
+    pair: ^Pair_Search,
+    index: int,
     origin: i128,
     reflected, unsigned, coarse: bool,
     left,right: u128,
@@ -19,6 +21,11 @@ restore :: proc(s: ^Reducer,n: u128,negative: bool) -> i128 {
 attempt :: proc(s: ^Reducer,n: u128,negative:=false,mode:=Mode.Reduce) -> bool {
     neg := negative && n!=0
     if n > (neg ? s.left : s.right) {return false}
+    if s.pair!=nil {
+        if !pair_put(s.pair,s.index,i128(n),mode) {return false}
+        s.best=u128(s.pair.best[s.index])
+        return true
+    }
     if n==s.best && neg==s.negative {return true}
     better := n<s.best || (n==s.best && !neg && s.negative)
     if !better && mode==.Reduce {return false}
@@ -38,7 +45,12 @@ attempt :: proc(s: ^Reducer,n: u128,negative:=false,mode:=Mode.Reduce) -> bool {
 }
 
 magnitude :: proc(s: ^Reducer,n: u128) -> bool {
-    return attempt(s,n) || (n!=0 && attempt(s,n,true))
+    if !attempt(s,n) && (n==0 || !attempt(s,n,true)) {return false}
+    if s.pair!=nil {
+        pair_offset(s.pair)
+        s.best=u128(s.pair.best[s.index])
+    }
+    return true
 }
 Search :: enum {Mask, Shift, Step}
 try_step :: proc(s: ^Reducer,kind: Search,base,k,step: u128) -> bool {
