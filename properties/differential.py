@@ -27,7 +27,7 @@ EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
-              "dependent-unsigned")
+              "dependent-unsigned", "ipv4-boundaries")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -95,6 +95,12 @@ def program(tc, family):
         return dict(kind="uuid", version=version, allow_nil=not version and tc.draw(g.booleans()))
     if family == "ipv6":
         return dict(kind="ipv6", mixed=tc.draw(g.booleans()))
+    if family == "ipv4-boundaries":
+        # Bracket sign, octet and sampler transitions, including /31 and /32.
+        prefix = tc.draw(g.sampled_from([0, 1, 7, 8, 9, 15, 16, 17, 23, 24, 25, 30, 31, 32]))
+        anchor = tc.draw(g.sampled_from([0, 1, 0x7fffffff, 0x80000000, 0xfffffffe, 0xffffffff]))
+        base = anchor & (2**32 - (1 << (32 - prefix)))
+        return dict(kind="ipv4", base=base, prefix=prefix)
     if family == "ipv4":
         if tc.draw(g.booleans()):
             prefix = num(0, 32)

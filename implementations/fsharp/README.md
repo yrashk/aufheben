@@ -59,8 +59,8 @@ The verifier compares Boolean, weighted Boolean, integer, affine, dependent,
 filter, flatmap and collection programs.
 It checks every choice and callback, including rejection, filter health
 checks, exhaustion, shrink attempts, final results and actual tape replay.
-It matched 637 runs, 22,058 callbacks and 198 replays. It skips 102 programs
-covering text, binary data, floats, recursive trees, IP addresses and UUIDs.
+It matched 673 runs, 23,210 callbacks and 198 replays. It skips 66 programs
+covering text, binary data, floats and recursive trees.
 
 Gen supports bool, weightedBool, int, int64, bigint, constant, item, oneOf,
 map, filter, bind, tuple2, tuple3, list, array, set, mapOf and gen expressions.
@@ -104,3 +104,14 @@ worker=../implementations/fsharp/Check/bin/Release/net8.0/Check.dll
 python recheck.py reports/fsharp-collections.json reports/fsharp-sums.json --worker "dotnet $worker"
 python recheck.py reports/sum-triplets.json reports/sum-triplets-fresh.json reports/sum-triplets-repeat.json --worker "dotnet $worker"
 ```
+
+## Addresses
+
+Gen.ipAddress returns strings and supports V4() and V6(). Gen.guid returns
+Guid values and Version accepts 1 through 5. The portable worker also
+handles IPv4 network restrictions and optional nil UUIDs. It encodes IPv6
+as 16 bytes in hexadecimal and UUIDs as 32 hexadecimal digits. Native
+checks cover version and variant bits and mapped IPv6 formatting.
+The worker matched 606 saved inputs and four reduced cases from the Ruby
+and C# campaigns. The [fresh run](../../properties/reports/fsharp-addresses.json)
+includes 64 inputs each for IPv4, IPv6, UUID and IPv4 network boundaries.

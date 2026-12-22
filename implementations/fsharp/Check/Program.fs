@@ -44,6 +44,20 @@ let rec private compile (p:JsonNode) : Generator<obj> =
     let ints () = IntegerGenerator<bigint>(id,id,num "lo",num "hi")
     let integer (g:Generator<bigint>) = Generator(g.Label,fun tc -> wire (g.Generate tc))
     match kind with
+    | "ipv4" ->
+        if isNull p["base"] then boxed (Gen.ipAddress.V4())
+        else Generator("ipv4",fun tc -> box (Addresses.ipv4 tc (Some (num "base",size "prefix"))))
+    | "ipv6" ->
+        Generator("ipv6",fun tc ->
+            if p["mixed"].GetValue<bool>() && tc.RawInteger(0I,1I)=0I then box (Addresses.ipv4 tc None)
+            else box (Convert.ToHexString(Addresses.ipv6 tc).ToLowerInvariant()))
+    | "uuid" ->
+        let version = size "version"
+        let guid = if version=0 then Gen.guid else Gen.guid.Version version
+        Generator("optional-uuid",fun tc ->
+            let nil = p["allow_nil"].GetValue<bool>() && tc.Boolean(0.1,None,false)
+            let value = if nil then Guid.Empty else guid.Generate tc
+            box (value.ToString("N")))
     | "boolean" -> boxed Gen.bool
     | "integer" -> integer (ints())
     | "affine" -> ints() |> Gen.map (fun x -> x*num "scale"+num "offset") |> integer
@@ -171,7 +185,7 @@ let verify path =
             match row["program"].["kind"].GetValue<string>() with
             | "boolean" | "weighted" | "integer" | "affine" | "dependent" | "filter" | "flatmap"
             | "list" | "sequence" | "unique" | "set" | "dict" | "subsequence" | "permutation"
-            | "branch" | "tuple" | "constant" | "sample" ->
+            | "branch" | "tuple" | "constant" | "sample" | "ipv4" | "ipv6" | "uuid" ->
                 let actual = run row budget None
                 count <- count+1
                 calls <- calls+actual["trace"].AsArray().Count
@@ -214,6 +228,15 @@ let tests () =
     holds ((Gen.list Gen.int).UniqueBy(fun x -> x%3)) (fun xs -> List.distinctBy (fun x -> x%3) xs = xs)
     let impossible = (Gen.list (Gen.constant 1)).MinSize(2).MaxSize(2).Unique()
     require (Hegel.run(settings,fun tc -> tc.Draw impossible |> ignore).Error=Some "unsatisfiable")
+    holds (Gen.ipAddress.V4()) (fun x -> Net.IPAddress.Parse(x).GetAddressBytes().Length=4)
+    holds (Gen.ipAddress.V6()) (fun x -> Net.IPAddress.Parse(x).GetAddressBytes().Length=16)
+    require (Addresses.formatV6 (Net.IPAddress.Parse("::ffff:192.0.2.1").GetAddressBytes())="::ffff:c000:201")
+    for v in 1..5 do
+        holds (Gen.guid.Version v) (fun x ->
+            let hex = x.ToString("N")
+            hex[12]=char (48+v) && "89ab".Contains(hex[16]))
+    try Gen.guid.Version(6) |> ignore; failwith "Invalid version accepted"
+    with :? ArgumentException -> ()
     holds (Gen.weightedBool 0.) not
     holds (Gen.weightedBool 1.) id
     holds (Gen.bigint.Min(1I <<< 72)) (fun n -> n >= (1I <<< 72))

@@ -142,19 +142,21 @@ type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option) =
             tc.Boolean(p,forced,true)
 
     member internal tc.Integer(lo,hi,?dependent:bool) =
-        tc.Span("int",fun () ->
-            let center = BigInteger.Clamp(0I,lo,hi)
-            let valid = function Number x -> lo<=x && x<=hi | _ -> false
-            let repair _ =
-                Number (if defaultArg dependent false then center
-                        elif center<hi then center+1I else max lo (center-1I))
-            let sample () =
-                match rng with
-                | Some r -> Number (r.Integer(lo,hi))
-                | None -> Number center
-            match choose (Bounds(lo,hi)) false valid repair sample with
-            | Number x -> x
-            | _ -> invalidOp "Integer")
+        tc.Span("int",fun () -> tc.RawInteger(lo,hi,?dependent=dependent))
+
+    member internal _.RawInteger(lo,hi,?dependent:bool) =
+        let center = BigInteger.Clamp(0I,lo,hi)
+        let valid = function Number x -> lo<=x && x<=hi | _ -> false
+        let repair _ =
+            Number (if defaultArg dependent false then center
+                    elif center<hi then center+1I else max lo (center-1I))
+        let sample () =
+            match rng with
+            | Some r -> Number (r.Integer(lo,hi))
+            | None -> Number center
+        match choose (Bounds(lo,hi)) false valid repair sample with
+        | Number x -> x
+        | _ -> invalidOp "Integer"
 
 and Generator<'T> internal (label:string, generate:TestCase -> 'T) =
     member internal _.Label = label
@@ -196,56 +198,6 @@ type ListGen<'T> = CollectionGen<'T,'T list>
 type ArrayGen<'T> = CollectionGen<'T,'T[]>
 type SetGen<'T when 'T:comparison> = CollectionGen<'T,Set<'T>>
 type MapGen<'K,'V when 'K:comparison> = CollectionGen<'K*'V,Map<'K,'V>>
-
-// API and computation expression adapted from hegeldev/hegel d5c3c738 (LICENSE.hegel).
-[<RequireQualifiedAccess>]
-module Gen =
-    let constant value = Generator("constant",fun _ -> value)
-    let map f (g:Generator<_>) = Generator("map",fun tc -> f (g.Generate tc))
-    let bind (f:_ -> Generator<_>) (g:Generator<_>) = Generator("flatmap",fun tc -> (f (g.Generate tc)).Generate tc)
-    let item values =
-        let xs = Seq.toArray values
-        if xs.Length=0 then invalidArg "values" "Empty sample"
-        Generator("sample",fun tc -> xs[int (tc.Integer(0I,bigint (xs.Length-1)))])
-    let oneOf (generators:seq<Generator<'T>>) =
-        let gs = Array.ofSeq generators
-        if gs.Length=0 then invalidArg "generators" "Empty alternatives"
-        let label = "branch:" + (gs |> Seq.map _.Label |> String.concat ",")
-        Generator(label,fun tc -> gs[int (tc.Integer(0I,bigint (gs.Length-1)))].Generate tc)
-    let filter predicate (g:Generator<_>) =
-        Generator("filter",fun tc ->
-            let rec attempt remaining =
-                if remaining=0 then raise Interrupted
-                let x = tc.Span("attempt",fun () -> g.Generate tc)
-                if predicate x then x else attempt (remaining-1)
-            attempt 3)
-    let tuple2 (a:Generator<_>) (b:Generator<_>) =
-        Generator("tuple:"+a.Label+","+b.Label,fun tc -> a.Generate tc,b.Generate tc)
-    let tuple3 (a:Generator<_>) (b:Generator<_>) (c:Generator<_>) =
-        Generator("tuple:"+a.Label+","+b.Label+","+c.Label,fun tc -> a.Generate tc,b.Generate tc,c.Generate tc)
-    let list (g:Generator<'T>) : ListGen<'T> = CollectionGen(g,0,None,None,List.ofArray)
-    let array (g:Generator<'T>) : ArrayGen<'T> = CollectionGen(g,0,None,None,id)
-    let set (g:Generator<'T>) : SetGen<'T> = CollectionGen(g,0,None,Some box,Set.ofArray)
-    let mapOf keys values = CollectionGen(tuple2 keys values,0,None,Some (fst >> box),Map.ofArray)
-    let weightedBool p =
-        if not (p>=0. && p<=1.) then invalidArg "p" "Probability outside [0,1]"
-        let forced = if p=0. || p=1. then Some (p=1.) else None
-        Generator("boolean",fun tc -> tc.Span("bool",fun () -> tc.Boolean(p,forced,false)))
-    let bool = weightedBool 0.5
-    let int = IntegerGenerator<int>(bigint,int,bigint Int32.MinValue,bigint Int32.MaxValue)
-    let int64 = IntegerGenerator<int64>(bigint,int64,bigint Int64.MinValue,bigint Int64.MaxValue)
-    let bigint = IntegerGenerator<bigint>(id,id,-(1I <<< 127),(1I <<< 127)-1I)
-
-type GenBuilder() =
-    member _.Bind(g,f) = Gen.bind f g
-    member _.Return x = Gen.constant x
-    member _.ReturnFrom(g:Generator<'T>) = g
-    member _.BindReturn(g,f) = Gen.map f g
-    member _.Delay(f:unit -> Generator<'T>) = f()
-
-[<AutoOpen>]
-module GenBuilder =
-    let gen = GenBuilder()
 
 type Settings() =
     member val Seed = Nullable<uint64>() with get,set

@@ -412,3 +412,11 @@ matched [448 collection inputs](properties/reports/fsharp-collections.json)
 and [192 sum programs](properties/reports/fsharp-sums.json).
 List shrinking specializes in nonnegative element sums. See the
 [F# guide](implementations/fsharp/README.md) for other limits.
+
+## F# IP addresses and UUIDs
+
+F# matched 673 frozen runs, 23,210 callbacks and 198 replays. It skips
+66 programs for recursive trees, floating point, text and binary data.
+All ten workers matched the [256-input address campaign](properties/reports/fsharp-addresses.json)
+including the new IPv4 boundary family. The [F# address checks](implementations/fsharp/README.md#addresses)
+also cover 606 historical inputs and four reduced examples.

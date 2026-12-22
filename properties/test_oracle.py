@@ -162,6 +162,20 @@ class OracleProperties(unittest.TestCase):
                 seen.add(maximum.bit_length())
         self.assertIn(121, seen)
 
+    def test_ipv4_inclusive_bounds(self):
+        for prefix in range(33):
+            for anchor in (0, 0x7fffffff, 0x80000000, 0xffffffff):
+                network = ipaddress.IPv4Network((anchor, prefix), strict=False)
+                lo, hi = int(network.network_address), int(network.broadcast_address)
+                p = dict(kind="ipv4", base=lo, prefix=prefix)
+                for event in oracle.record(p, 123, 3)["trace"]:
+                    node, = event["choice_nodes"]
+                    address, = event["draws"]
+                    self.assertEqual(int(ipaddress.IPv4Address(address)), node["value"])
+                    self.assertEqual(node["constraints"]["min_value"], lo)
+                    self.assertEqual(node["constraints"]["max_value"], hi)
+                    self.assertFalse(node["was_forced"])
+
     def test_ipv4_network_membership(self):
         def prop(tc):
             prefix = tc.draw(g.integers(0, 32))

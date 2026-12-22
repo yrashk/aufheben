@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 56 families. Sparse and exhausted use a
+The default campaign covers 57 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -496,3 +496,12 @@ python differential.py --replay reports/go-dependent-unsigned-before.json --work
 python differential.py --replay reports/nim-dependent-unsigned-before.json --worker ../implementations/nim/build/worker
 python differential.py --replay reports/julia-dependent-unsigned-before.json --worker julia --project=../implementations/julia ../implementations/julia/worker.jl
 ```
+
+## IPv4 network boundaries
+
+The ipv4-boundaries family anchors networks at zero, the top of the
+address space and both sides of the high bit. Prefixes cross octet
+boundaries and include /31 and /32. The oracle tests every prefix length
+from 0 to 32 and verifies that the one integer choice includes both the
+network and broadcast addresses, even when they coincide. The choice
+remains unforced for /32. See the [address campaign](reports/fsharp-addresses.json).
