@@ -167,3 +167,11 @@ includes both frozen clone corpora.
 The short DEFLATE encoder follows miniz_oxide 0.8.9 for single blocks
 through 128 bytes, with a library fallback for exceptional length tables
 and longer tapes. See [LICENSE.miniz](LICENSE.miniz).
+
+### Repeated choices in required lists
+
+The [larger minimum campaign](../../properties/README.md#required-list-elements-and-repeated-choices)
+checks 88 generated programs and two reductions with three to five
+required integers. All 90 traces, independent failure replays and
+changed thresholds matched. The smallest examples include three
+identical interruptions before the engine finishes shrinking.

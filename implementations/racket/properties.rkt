@@ -269,8 +269,8 @@
 
 (property 'required-list-prefix seeds
           (lambda (seed)
-            (define minimum (add1 (modulo seed 2)))
-            (define threshold (add1 (modulo seed 5)))
+            (define minimum (add1 (modulo seed 5)))
+            (define threshold (add1 (modulo (quotient seed 5) 5)))
             (define p (hash-set (lists (integers 0 5) minimum (+ 2 minimum))
                                 'fail_at threshold))
             (define-values (trace result) (run p seed 32))
@@ -501,3 +501,17 @@
             (and (= (length events) (case size [(7) 146] [(8) 149] [(9) 167] [(10) 182]))
                  (equal? (hash-ref result 'draws) (cons size (make-list size 0)))
                  (equal? (last events) (replay p (hash-ref result 'blob))))))
+
+;; Equal returned lists can hide missing interruptions between repeated choices.
+(for ([threshold '(1 2)])
+  (define p (hash-set (lists (integers 0 2) 3 4) 'fail_at threshold))
+  (define-values (trace result) (run p 1451875 1))
+  (unless (and (equal? (hash-ref result 'draws) (list (list 0 0 threshold)))
+               (equal? (last trace) (replay p (hash-ref result 'blob)))
+               (for/and ([event (take (drop trace 36) 3)])
+                 (and (equal? (hash-ref event 'verdict) "interrupted")
+                      (not (hash-ref event 'accepted))
+                      (equal? (map (lambda (node) (hash-ref node 'value))
+                                   (hash-ref event 'choice_nodes))
+                              '(#t 0 #t 2 #t)))))
+    (error 'repeat-cuts "wrong interrupted callback or replay")))
