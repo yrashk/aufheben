@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from replay_constraints import verify
+from replay_constraints import overlap_changes, verify
 
 
 class ConstraintControls(unittest.TestCase):
@@ -27,3 +27,23 @@ class ConstraintControls(unittest.TestCase):
         with patch("replay_constraints.request", return_value=self.result):
             with self.assertRaisesRegex(ValueError, "accepted incompatible"):
                 verify(None, self.case)
+
+    def test_overlap_splits_at_integer_midpoint(self):
+        for lo, hi in [(-2**129, 2**129), (-8, -7), (-8, 7), (0, 9)]:
+            part = dict(kind="integer", lo=lo, hi=hi)
+            for x in (lo, (lo+hi)//2, (lo+hi)//2+1, hi):
+                value = ["integer", str(x)] if abs(x) >= 2**63 else x
+                keep, reject = [dict(part, **p) for p in overlap_changes(part, value)]
+                self.assertTrue(keep["lo"] <= x <= keep["hi"])
+                self.assertFalse(reject["lo"] <= x <= reject["hi"])
+                for updated in (keep, reject):
+                    self.assertLessEqual(max(lo, updated["lo"]), min(hi, updated["hi"]))
+
+    def test_size_units(self):
+        for kind, value in [("text", "🙂"), ("binary", ["bytes", "zw=="])]:
+            part = dict(kind=kind, minimum=0, maximum=2)
+            keep, reject = overlap_changes(part, value)
+            self.assertEqual(keep, dict(maximum=1))
+            self.assertEqual(reject, dict(minimum=2, maximum=3))
+            part["minimum"] = 2
+            self.assertEqual(overlap_changes(part, value), ())

@@ -38,6 +38,7 @@ inline double continuation(size_t low, size_t high) {
 }
 class Stream {
     template<class> friend struct FloatSampler;
+    template<class S> friend Big sample_big(S&,const Big&,const Big&);
     std::array<double,17> float_weights{};
     std::array<uint64_t, 4> state;
     std::array<double,4> weights{};
@@ -253,7 +254,18 @@ inline Tape decode(const std::string& blob) {
             values.emplace_back(tag == 1);
         } else if (type == 0 && tag == 10) {
             auto n = length();
-            if (!n || n > 16 || n > raw.size()-pos) throw std::invalid_argument("invalid integer");
+            if (!n || n > raw.size()-pos) throw std::invalid_argument("invalid integer");
+            if (n>1 && ((raw[pos+n-1]==0 && raw[pos+n-2]<128) ||
+                        (raw[pos+n-1]==255 && raw[pos+n-2]>=128)))
+                throw std::invalid_argument("redundant integer sign byte");
+            if (n > 16) {
+                Big x;
+                mpz_import(x.get_mpz_t(),n,-1,1,0,0,raw.data()+pos);
+                pos += n;
+                if (raw[pos-1]&128) x -= Big(1)<<(8*n);
+                values.emplace_back(x);
+                continue;
+            }
             UWide x = 0;
             for (size_t j = 0; j < n; ++j) x |= UWide(raw[pos++]) << (8*j);
             if (n < 16 && (raw[pos-1] & 128)) x |= ~UWide(0) << (8*n);
@@ -397,13 +409,14 @@ inline Generator<bool> booleans() { return weighted_booleans(0.5); }
 
 struct BooleanChoice { double p; bool value, forced, collection = false; };
 struct IntegerChoice { detail::Wide lo, hi, value; bool standalone = true; };
+struct BigChoice { detail::Big lo, hi, value; };
 struct BinaryChoice { size_t min_size, max_size; detail::Bytes value; };
 struct StringChoice {
     size_t min_size, max_size;
     detail::Intervals intervals;
     std::u32string value;
 };
-using Choice = std::variant<BooleanChoice,IntegerChoice,BinaryChoice,StringChoice,FloatChoice>;
+using Choice = std::variant<BooleanChoice,IntegerChoice,BinaryChoice,StringChoice,FloatChoice,BigChoice>;
 namespace detail {
 class TreeBudget;
 using Span = std::pair<size_t,size_t>;
@@ -468,6 +481,34 @@ public:
     size_t vector_maximum() const { return vector_choices == nodes.size() ? vector_limit : 0; }
     void assume(bool condition) const { if (!condition) throw detail::Rejected{}; }
     const auto& choices() const { return nodes; }
+    detail::Tape consumed() const {
+        detail::Tape values;
+        values.reserve(nodes.size());
+        for (const auto& node : nodes) {
+            std::visit([&](const auto& x) {
+                if constexpr (std::is_same_v<std::decay_t<decltype(x)>,FloatChoice>)
+                    values.emplace_back(detail::FloatBits{std::bit_cast<uint64_t>(x.value)});
+                else values.emplace_back(x.value);
+            },node);
+        }
+        return values;
+    }
+    detail::Big big_integer(const detail::Big& lo,const detail::Big& hi) {
+        using namespace detail;
+        if (hi<lo) throw std::invalid_argument("empty integer range");
+        Big value = std::clamp(Big(0),lo,hi);
+        if (tape && (!source || nodes.size()<tape->size())) {
+            check_remaining();
+            auto& v = tape->at(nodes.size());
+            if (auto x = std::get_if<Big>(&v)) value = *x;
+            else if (auto x = std::get_if<Wide>(&v)) value = big(*x);
+            else throw std::invalid_argument("expected integer");
+            if (value<lo || value>hi) throw std::invalid_argument("incompatible integer");
+        } else if (stream) value = sample_big(*stream,lo,hi);
+        nodes.push_back(BigChoice{lo,hi,value});
+        primitive("int");
+        return value;
+    }
     template<class Source, class Transform>
     auto draw(const Mapped<Source,Transform>& generator) {
         return std::invoke(generator.transform, draw(generator.source));
@@ -650,6 +691,12 @@ private:
     }
 };
 
+namespace generators {
+inline Labeled<detail::Big> big_integers(detail::Big lo,detail::Big hi) {
+    if (hi<lo) throw std::invalid_argument("empty integer range");
+    return {"integer",[lo,hi](TestCase& tc) { return tc.big_integer(lo,hi); }};
+}
+}
 #include "composition.h"
 #include "recursive.h"
 
@@ -802,22 +849,16 @@ public:
     const auto& original() const { return source; }
     void record(const TestCase& tc, bool fresh_success) {
         if (tc.choices().empty()) return;
-        Tape values;
+        auto values = tc.consumed();
         SpanGroup ints, flags;
-        for (auto& node : tc.choices()) {
+        for (size_t i=0; i<tc.choices().size(); ++i) {
+            const auto& node = tc.choices()[i];
             if (auto integer = std::get_if<IntegerChoice>(&node)) {
-                if (integer->standalone) ints.emplace_back(values.size(),values.size()+1);
-                values.emplace_back(integer->value);
-            } else if (auto x = std::get_if<FloatChoice>(&node)) {
-                values.emplace_back(FloatBits{std::bit_cast<uint64_t>(x->value)});
-            } else if (auto text = std::get_if<StringChoice>(&node)) {
-                values.emplace_back(text->value);
-            } else if (auto binary = std::get_if<BinaryChoice>(&node)) {
-                values.emplace_back(binary->value);
-            } else {
-                auto flag = std::get<BooleanChoice>(node);
-                if (!flag.collection) flags.emplace_back(values.size(),values.size()+1);
-                values.emplace_back(flag.value);
+                if (integer->standalone) ints.emplace_back(i,i+1);
+            } else if (std::holds_alternative<BigChoice>(node)) {
+                ints.emplace_back(i,i+1);
+            } else if (auto flag = std::get_if<BooleanChoice>(&node)) {
+                if (!flag->collection) flags.emplace_back(i,i+1);
             }
         }
         if (!ints.empty() || !flags.empty()) seen.insert(values);

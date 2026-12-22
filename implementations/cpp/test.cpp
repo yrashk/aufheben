@@ -13,6 +13,34 @@ void expect(Body body) {
 }
 
 int main() {
+    // Include signed byte boundaries and a length needing more than one byte.
+    for (unsigned n : {63,127,128,129,255,511,1024,2048}) {
+        mpz_class limit = mpz_class(1)<<n;
+        auto gen = gs::big_integers(-limit,limit);
+        hegel::test([&](hegel::TestCase& tc) {
+            auto value = tc.draw(gen);
+            assert(-limit<=value && value<=limit);
+        }, {.test_cases=100,.seed=n});
+        for (int sign : {-1,1}) {
+            mpz_class value = sign*limit;
+            auto encoded = hegel::detail::blob({value,true});
+            expect<Failure>([&] {
+                hegel::test([&](hegel::TestCase& tc) {
+                    assert(tc.draw(gen)==value);
+                    assert(tc.draw(gs::booleans()));
+                    throw Failure{};
+                }, {}, {encoded});
+            });
+            expect<std::invalid_argument>([&] {
+                hegel::test([&](hegel::TestCase& tc) {
+                    tc.draw(gs::big_integers(-limit+1,limit-1));
+                    tc.draw(gs::booleans());
+                    throw Failure{};
+                }, {}, {encoded});
+            });
+        }
+    }
+    expect<std::invalid_argument>([]{ gs::big_integers(1,0); });
     // Generate Boolean programs with the engine, then check monotonicity
     // under a shared seed and the distinction between forced and fresh draws.
     uint64_t seed = 0;

@@ -189,3 +189,33 @@ For offline use replace the first two lines with
 `python -S replay_constraints.py --offline reports/replay-constraints.json \`.
 Run `python -S -m unittest test_replay_constraints` to verify the harness
 rejects stale constraints and workers that accept or reject everything.
+
+### Partially overlapping bounds
+
+[The overlap campaign](reports/replay-overlap.json) splits nonconstant
+integer, byte length and text length intervals at the midpoint. The
+left edit keeps the lower half. The right edit moves the lower bound
+above the midpoint and extends the upper bound by one. Both edited
+domains contain legal values from the original domain. Exactly one
+contains the recorded choice. Text lengths count Unicode scalars and
+binary lengths count decoded bytes. The report includes 96 integer,
+86 byte length and 86 text length edits.
+
+```sh
+python replay_constraints.py --overlap --seed 8569098848167704106 --cases 48 \
+  --out /tmp/replay-overlap.json \
+  --worker ../implementations/cpp/build/check \
+  --worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl' \
+  --worker /tmp/go-worker \
+  --worker 'node ../implementations/typescript/dist/worker.js' \
+  --worker 'ruby --disable-gems ../implementations/ruby/worker.rb' \
+  --worker 'dotnet ../implementations/csharp/Check/bin/Release/net8.0/Check.dll' \
+  --worker 'dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll' \
+  --worker 'python -S ../implementations/python/worker.py' \
+  --worker 'python -S ../implementations/python/frontend_worker.py' \
+  --worker 'racket ../implementations/racket/worker.rkt' \
+  --worker ../implementations/java/worker.sh
+```
+
+The reference prints 134 expected rejection diagnostics. For offline
+use pass `--offline reports/replay-overlap.json` with the worker options.

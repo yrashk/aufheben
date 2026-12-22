@@ -1,7 +1,11 @@
 # Native C++20 subset
 
 Include hegel/hegel.h from include/ and compile with C++20 and
-`-ffp-contract=off`. Use a compiler supporting __int128 and link zlib with `-lz` for replay. API names
+`-ffp-contract=off`. Use a compiler supporting __int128 and link with
+`-lz -lgmpxx -lgmp`. Install the development headers for zlib and
+[GMP](https://gmplib.org/) first. The new integer sampler uses the GMP
+C++ interface (tested with 6.3.0, dynamically linked, LGPLv3+ option).
+No GMP source is bundled. API names
 follow the [MIT frontend](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/cpp)
 ([notice](LICENSE.hegel)). The [original baseline](../../baselines/reports/cpp.json)
 runs separately with its Rust backend.
@@ -269,3 +273,38 @@ and negative controls for unknown kinds, incorrect traces and incompatible
 blobs. The generator tests also passed GCC 14.2 undefined behavior
 sanitization. These checks cover replay of the minimized failures.
 General shrinking of recursive and mixed-type values remains open.
+
+### Arbitrary integers and mixed tuples
+
+`gs::big_integers(lo,hi)` is an Aufheben extension accepting inclusive
+`mpz_class` bounds. Its sampler handles intervals spanning the signed
+and unsigned ranges, including the distribution change outside signed
+128-bit bounds. Native tests cover eight widths through 2,048 bits.
+Replay checks bounds even when an integer changes representation.
+
+```cpp
+namespace gs = hegel::generators;
+mpz_class limit = mpz_class(1) << 511;
+auto generator = gs::big_integers(-limit,limit);
+hegel::test([&](hegel::TestCase& tc) {
+    auto x = tc.draw(generator);
+    assert(-limit <= x && x <= limit);
+}, {.test_cases=100, .seed=37});
+```
+
+After `./test.sh`, run from properties with the pinned oracle environment
+
+```sh
+worker=../implementations/cpp/build/check
+for name in campaign unbounded repeated seams combined; do
+  python -S mixed_campaign.py --offline "reports/mixed-$name.json" --worker "$worker"
+done
+for name in constraints overlap; do
+  python -S replay_constraints.py --offline "reports/replay-$name.json" --worker "$worker"
+done
+python recheck.py reports/cpp-bigint.json --worker "$worker"
+```
+
+The first two loops use saved evidence. The last command compares live
+generation. Arbitrary-precision scalar reduction and mutation of repeated
+wide integer fields need separate coverage.

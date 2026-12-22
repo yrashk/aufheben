@@ -998,3 +998,22 @@ disjoint edits. This checks replay validity independently of generation
 under the original bounds. Exception messages, overlapping domains that
 exclude only some choices and shrinking under changing constraints
 remain outside this campaign.
+
+### Native C++ mixed replay and overlapping ranges
+
+GCC 14.2 with GMP 6.3.0 and zlib passed 739 frozen runs, 25,261
+callbacks and 198 failure replays. C++ passed 778 mixed cases and
+the original 128 constraint edits. Go, Racket and C++ agreed with
+Rust on [256 fresh integer programs](properties/reports/cpp-bigint.json).
+Generate the inputs from properties with
+
+```sh
+python differential.py --seed 9307704997758143266 --family bigint --family integer-seam --cases 128 --vary-budget --out /tmp/cpp-bigint.json --worker ../implementations/cpp/build/check
+```
+
+The [overlap campaign](properties/README.md#partially-overlapping-bounds)
+adds C++ to the previous ten workers. Each reproduced 48 original
+tuples, accepted 134 edits preserving the recorded choices and rejected
+134 edits excluding them. This extends changed constraints to partially
+overlapping integer and size ranges. Floating-point overlap, dependent
+ranges, mutation and general mixed shrinking remain open.

@@ -1,6 +1,6 @@
 #pragma once
 #include <zlib.h>
-#include "integers.h"
+#include "big.h"
 #include "text.h"
 #include <bit>
 #include <map>
@@ -135,7 +135,7 @@ struct FloatBits {
     uint64_t bits;
     auto operator<=>(const FloatBits&) const = default;
 };
-using Tape = std::vector<std::variant<bool,Wide,Bytes,std::u32string,FloatBits>>;
+using Tape = std::vector<std::variant<bool,Wide,Bytes,std::u32string,FloatBits,Big>>;
 inline std::string base64(const Bytes& bytes) {
     constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     std::string encoded;
@@ -189,13 +189,14 @@ inline std::string blob(const Tape& tape) {
         }
         bytes.insert(bytes.end(),{0,10,0,0,0,0});
         auto start = bytes.size();
-        auto x = std::get<Wide>(value);
-        while (x < -128 || x > 127) {
-            bytes.push_back(static_cast<unsigned char>(x));
-            x >>= 8;
-        }
-        bytes.push_back(static_cast<unsigned char>(x));
-        bytes[start-4] = static_cast<unsigned char>(bytes.size()-start);
+        Big x = std::holds_alternative<Big>(value) ? std::get<Big>(value) : big(std::get<Wide>(value));
+        Big magnitude = x < 0 ? Big(~x) : x;
+        size_t width = bit_length(magnitude)/8+1;
+        if (width > UINT32_MAX) throw std::length_error("oversized integer");
+        for (int i=0;i<4;++i) bytes[start-4+i] = uint8_t(width>>(8*i));
+        bytes.resize(start+width);
+        mpz_export(bytes.data()+start,nullptr,-1,1,0,0,magnitude.get_mpz_t());
+        if (x < 0) for (size_t i=start;i<bytes.size();++i) bytes[i] ^= 255;
     }
     if (bytes.size()-1 <= (64u << 20)) {
         uLongf size = compressBound(bytes.size()-1);

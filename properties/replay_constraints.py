@@ -1,5 +1,6 @@
 """Change one constraint per replay while preserving the program's choice types."""
 import argparse
+import base64
 from contextlib import ExitStack
 import json
 from pathlib import Path
@@ -27,7 +28,28 @@ def changes(part):
     raise ValueError(kind)
 
 
-def generate(seed, count):
+def overlap_changes(part, value):
+    """Move each interval past one endpoint. Both edits retain some original values."""
+    kind = part["kind"]
+    if kind == "integer":
+        lo, hi = part["lo"], part["hi"]
+        x = int(value[1]) if isinstance(value, list) else value
+        low, high = "lo", "hi"
+    elif kind in ("binary", "text"):
+        lo, hi = part["minimum"], part["maximum"]
+        x = len(base64.b64decode(value[1], validate=True)) if kind == "binary" else len(value)
+        low, high = "minimum", "maximum"
+    else:
+        return ()
+    if lo == hi:
+        return ()
+    mid = (lo+hi)//2
+    left = {high: mid}
+    right = {low: mid+1, high: hi+1}
+    return (left, right) if x <= mid else (right, left)
+
+
+def generate(seed, count, overlap=False):
     import reference as ref
     from hegel.errors import DidNotReproduce
     versions = ref.corpus(seeds=())
@@ -39,7 +61,8 @@ def generate(seed, count):
         for index, part in enumerate(parts):
             if part["kind"] == "boolean":
                 continue
-            for accepts, patch in zip((True, False), changes(part)):
+            edits = overlap_changes(part, event["draws"][0][index]) if overlap else changes(part)
+            for accepts, patch in zip((True, False), edits):
                 updated = parts.copy()
                 updated[index] = dict(part, **patch)
                 changed = dict(item, program=dict(kind="tuple", parts=updated))
@@ -100,12 +123,13 @@ def main():
     mode.add_argument("--offline", type=Path)
     mode.add_argument("--seed", type=int)
     parser.add_argument("--cases", type=int, default=16)
+    parser.add_argument("--overlap", action="store_true", help="split integer and size ranges at their midpoints")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--worker", action="append", required=True)
     args = parser.parse_args()
-    if args.offline and args.out:
-        parser.error("offline runs cannot overwrite the oracle")
-    data = json.loads(args.offline.read_text()) if args.offline else generate(args.seed, args.cases)
+    if args.offline and (args.out or args.overlap):
+        parser.error("offline runs use only the saved variants")
+    data = json.loads(args.offline.read_text()) if args.offline else generate(args.seed, args.cases, args.overlap)
     if not data["cases"]:
         parser.error("no inputs")
     if args.out:

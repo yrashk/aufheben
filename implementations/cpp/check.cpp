@@ -42,8 +42,32 @@ json encode(Wide x) {
     return int64_t(x);
 }
 
+using hegel::detail::Big;
+Big big_bound(const json& x) {
+    if (!x.is_array()) return hegel::detail::big(bound(x));
+    if (x.size()!=2 || x[0]!="integer") throw std::invalid_argument("expected tagged integer");
+    auto decimal = x[1].get<std::string>();
+    Big v(decimal,10);
+    if (v.get_str()!=decimal || (v>INT64_MIN && v<=INT64_MAX))
+        throw std::invalid_argument("noncanonical integer");
+    return v;
+}
+
+json encode_big(const Big& x) {
+    if (x<=INT64_MIN || x>INT64_MAX) return json::array({"integer",x.get_str()});
+    return x.get_si();
+}
+
+bool needs_big(const json& p) {
+    if (p.at("kind")!="integer" || p.size()!=3) return false;
+    Big lo=big_bound(p.at("lo")), hi=big_bound(p.at("hi"));
+    return lo<INT64_MIN || hi>UINT64_MAX || (lo<0 && hi>INT64_MAX);
+}
+
+bool supported(const json& p);
 bool composable(const json& p) {
     auto& k = p.at("kind");
+    if (k=="float" || k=="binary" || k=="text") return supported(p);
     if (k=="sequence") return p.size()==4 && composable(p.at("element"));
     if (k=="branch" || k=="tuple") {
         auto& parts = p.at("parts");
@@ -92,6 +116,7 @@ bool supported(const json& p) {
                && (!p.at("allow_nil").get<bool>() || number(p.at("version")) == 0);
     if (k == "boolean") return p.size() == 1;
     if (k == "weighted") return p.size() == 2 && p.contains("p");
+    if (needs_big(p)) return true;
     if (k == "dependent") {
         if (p.size() != 3) return false;
     } else if (k != "integer" && k != "affine") return false;
@@ -130,27 +155,19 @@ json float_tag(double x) {
     return x;
 }
 
-template<class T> json float_run(const json& p,uint64_t seed,uint64_t budget) {
+template<class T> hegel::Labeled<json> float_generator(const json& p) {
     gs::FloatsParams<T> params;
     if (p.contains("lo")) params.min_value = p.at("lo").get<T>();
     if (p.contains("hi")) params.max_value = p.at("hi").get<T>();
-    auto gen = gs::floats<T>(params);
-    auto trace = json::array();
-    hegel::test([&](hegel::TestCase& tc) {
+    return {"float",[gen=gs::floats<T>(params)](hegel::TestCase& tc) {
         double value = tc.draw(gen);
-        auto& x = std::get<hegel::FloatChoice>(tc.choices().at(0));
-        // Python keeps the original binary64 payload for NaNs even at width 32.
+        auto& x = std::get<hegel::FloatChoice>(tc.choices().back());
+        // Python retains the binary64 NaN payload at width 32.
         if (std::isnan(value)) value = x.value;
         std::ostringstream bits;
         bits << std::hex << std::setw(16) << std::setfill('0') << std::bit_cast<uint64_t>(value);
-        json constraints = {{"min_value",float_tag(x.lo)},{"max_value",float_tag(x.hi)},
-            {"allow_nan",x.nan},{"allow_infinity",x.infinity},{"smallest_nonzero_magnitude",x.smallest}};
-        json node = {{"type","float"},{"value",float_tag(x.value)},{"was_forced",false},
-                     {"constraints",constraints}};
-        trace.push_back({{"draws",json::array({json::array({"f64",bits.str()})})},
-                         {"verdict","pass"},{"phase","generate"},{"choice_nodes",json::array({node})}});
-    }, {.test_cases=budget,.seed=seed});
-    return {{"trace",trace},{"result",{{"status","pass"}}}};
+        return json::array({"f64",bits.str()});
+    }};
 }
 
 json integer_node(const hegel::IntegerChoice& node) {
@@ -219,7 +236,24 @@ json nodes_of(const hegel::TestCase& tc) {
     auto nodes = json::array();
     for (const auto& n : tc.choices()) {
         if (auto x = std::get_if<hegel::IntegerChoice>(&n)) nodes.push_back(integer_node(*x));
-        else {
+        else if (auto x = std::get_if<hegel::BigChoice>(&n)) {
+            json bounds = {{"min_value",encode_big(x->lo)}, {"max_value",encode_big(x->hi)},
+                           {"weights",nullptr}, {"shrink_towards",0}};
+            nodes.push_back({{"type","integer"},{"value",encode_big(x->value)},
+                             {"was_forced",false},{"constraints",bounds}});
+        } else if (auto x = std::get_if<hegel::FloatChoice>(&n)) {
+            json bounds = {{"min_value",float_tag(x->lo)},{"max_value",float_tag(x->hi)},
+                {"allow_nan",x->nan},{"allow_infinity",x->infinity},{"smallest_nonzero_magnitude",x->smallest}};
+            nodes.push_back({{"type","float"},{"value",float_tag(x->value)},
+                             {"was_forced",false},{"constraints",bounds}});
+        } else if (auto x = std::get_if<hegel::BinaryChoice>(&n)) {
+            nodes.push_back({{"type","bytes"},{"value",json::array({"bytes",hegel::detail::base64(x->value)})},
+                {"constraints",{{"min_size",x->min_size},{"max_size",x->max_size}}},{"was_forced",false}});
+        } else if (auto x = std::get_if<hegel::StringChoice>(&n)) {
+            nodes.push_back({{"type","string"},{"value",hegel::detail::utf8(x->value)},
+                {"constraints",{{"min_size",x->min_size},{"max_size",x->max_size},
+                                {"intervals",x->intervals}}},{"was_forced",false}});
+        } else {
             auto b = std::get<hegel::BooleanChoice>(n);
             nodes.push_back({{"type","boolean"}, {"value",b.value}, {"was_forced",b.forced},
                              {"constraints",{{"p",b.p}}}});
@@ -270,6 +304,20 @@ hegel::Labeled<json> compile(const json& p) {
         return {k,[g](auto& tc){ return tc.draw(g); }};
     }
     if (k=="boolean") return {k,[](auto& tc){ return json(tc.draw(gs::booleans())); }};
+    if (needs_big(p)) {
+        auto gen = gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi")));
+        return {k,[gen](auto& tc){return encode_big(tc.draw(gen));}};
+    }
+    if (k=="float") return p.at("width")==32 ? float_generator<float>(p) : float_generator<double>(p);
+    if (k=="binary") {
+        auto gen = gs::binary({number(p.at("minimum")),number(p.at("maximum"))});
+        return {k,[gen](auto& tc){return json::array({"bytes",hegel::detail::base64(tc.draw(gen))});}};
+    }
+    if (k=="text") {
+        gs::TextParams params{.min_size=number(p.at("minimum")),.max_size=number(p.at("maximum"))};
+        if (p.contains("alphabet")) params.alphabet = p.at("alphabet").get<std::string>();
+        return {k,[gen=gs::text(params)](auto& tc){return json(tc.draw(gen));}};
+    }
     if (k=="integer") return {k,[p](auto& tc){ return encode(draw_integer(tc,p)); }};
     if (k=="affine") return {k,[p](auto& tc){
         return tc.span("integer",[&]{ return encode(draw_integer(tc,p)); });
@@ -386,46 +434,20 @@ json run(const json& program, uint64_t seed, uint64_t budget) {
         kind == "permutation" || kind == "subsequence" || kind == "dict" || kind == "filter" || kind == "flatmap" ||
         kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
         return vector_run(program,seed,budget);
-    if (kind == "float") return program.at("width")==32 ?
-        float_run<float>(program,seed,budget) : float_run<double>(program,seed,budget);
-    if (kind == "text" || kind == "characters") {
-        auto gen = [&] {
-            if (kind == "characters")
-                return gs::characters({.codec=program.at("codec").get<std::string>(),
-                    .min_codepoint=program.at("min_codepoint").get<uint32_t>(),
-                    .max_codepoint=program.at("max_codepoint").get<uint32_t>(),
-                    .include_characters=program.at("include_characters").get<std::string>(),
-                    .exclude_characters=program.at("exclude_characters").get<std::string>()});
-            gs::TextParams params{.min_size=number(program.at("minimum")),.max_size=number(program.at("maximum"))};
-            if (program.contains("alphabet")) params.alphabet = program.at("alphabet").get<std::string>();
-            return gs::text(params);
-        }();
+    if (needs_big(program) || kind=="float" || kind=="text" || kind=="binary")
+        return vector_run(program,seed,budget);
+    if (kind == "characters") {
+        auto gen = gs::characters({.codec=program.at("codec").get<std::string>(),
+            .min_codepoint=program.at("min_codepoint").get<uint32_t>(),
+            .max_codepoint=program.at("max_codepoint").get<uint32_t>(),
+            .include_characters=program.at("include_characters").get<std::string>(),
+            .exclude_characters=program.at("exclude_characters").get<std::string>()});
         auto trace = json::array();
         hegel::test([&](hegel::TestCase& tc) {
             auto value = tc.draw(gen);
-            auto nodes = json::array();
-            for (auto& node : tc.choices()) {
-                auto& s = std::get<hegel::StringChoice>(node);
-                nodes.push_back({{"type","string"},{"value",hegel::detail::utf8(s.value)},
-                                 {"constraints",{{"min_size",s.min_size},{"max_size",s.max_size},
-                                                 {"intervals",s.intervals}}},{"was_forced",false}});
-            }
             trace.push_back({{"draws",json::array({value})},{"verdict","pass"},
-                             {"phase","generate"},{"choice_nodes",nodes}});
-        }, {.test_cases = budget, .seed = seed});
-        return {{"trace",trace}, {"result",{{"status","pass"}}}};
-    }
-    if (kind == "binary") {
-        auto gen = gs::binary({number(program.at("minimum")),number(program.at("maximum"))});
-        auto trace = json::array();
-        hegel::test([&](hegel::TestCase& tc) {
-            auto value = json::array({"bytes",hegel::detail::base64(tc.draw(gen))});
-            auto& b = std::get<hegel::BinaryChoice>(tc.choices().at(0));
-            json choice = {{"type","bytes"},{"value",json::array({"bytes",hegel::detail::base64(b.value)})},
-                           {"constraints",{{"min_size",b.min_size},{"max_size",b.max_size}}},{"was_forced",false}};
-            trace.push_back({{"draws",json::array({value})},{"verdict","pass"},
-                             {"phase","generate"},{"choice_nodes",json::array({choice})}});
-        }, {.test_cases = budget, .seed = seed});
+                             {"phase","generate"},{"choice_nodes",nodes_of(tc)}});
+        }, {.test_cases=budget,.seed=seed});
         return {{"trace",trace}, {"result",{{"status","pass"}}}};
     }
     if (kind == "ipv4" || kind == "ipv6") {
@@ -536,6 +558,22 @@ void verify(const fs::path& root) {
               << replays << " failure replays\n";
 }
 
+json replay_tuple(const json& p, const std::string& blob) {
+    if (p.at("kind")!="tuple" || !supported(p)) throw std::invalid_argument("expected tuple");
+    auto gen = compile(p);
+    struct Failure { json event; std::string encoded; };
+    try {
+        hegel::test([&](hegel::TestCase& tc) {
+            auto draw = tc.draw(gen);
+            throw Failure{{{"draws",json::array({draw})},{"phase","final"},{"verdict","fail"},
+                           {"choice_nodes",nodes_of(tc)}},hegel::detail::blob(tc.consumed())};
+        }, {}, {blob});
+    } catch (const Failure& f) {
+        return {{"event",f.event},{"blob",f.encoded}};
+    }
+    throw std::runtime_error("missing failure");
+}
+
 int main(int argc, char** argv) {
     if (argc == 2) {
         try {
@@ -549,7 +587,10 @@ int main(int argc, char** argv) {
     for (std::string line; std::getline(std::cin,line);) {
         try {
             auto req = json::parse(line);
-            auto result = run(req.at("program"), number(req.at("seed")), number(req.at("budget")));
+            auto op = req.value("op","run");
+            if (op!="run" && op!="replay") throw std::invalid_argument("unsupported operation");
+            auto result = op=="replay" ? replay_tuple(req.at("program"),req.at("blob").get<std::string>())
+                : run(req.at("program"), number(req.at("seed")), number(req.at("budget")));
             std::cout << result.dump() << std::endl;
         } catch (const std::exception& error) {
             std::cout << json{{"error",error.what()}}.dump() << std::endl;
