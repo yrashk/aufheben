@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 86 families. Sparse and exhausted use a
+The default campaign covers 87 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -961,3 +961,27 @@ python differential.py --family unique --family set --family unique-pressure --f
 python differential.py --family dict-capacity --cases 96 --vary-budget --seed 628631107866512372 --out /tmp/capacity.json --worker "$worker"
 python recheck.py reports/java-collections.json reports/java-dict-capacity.json reports/java-sets-before.json --worker "$worker"
 ```
+
+### Recursive tree capacity
+
+The [tree campaign](reports/java-trees.json) covers 144 generated programs.
+[Tree capacity](reports/java-tree-capacity.json) adds 96 cases at depths
+1–6 with leaf limits immediately below, at and above the maximum number
+of leaves in a full binary tree. Leaf intervals begin at −129, −3, 0 or
+127 and include singleton ranges. The semantic check walks each returned
+tree in preorder and compares branch decisions, depth-forced leaves and
+integer values with the accepted suffix of the choice tape. A discarded
+attempt can precede that suffix.
+
+From this directory with the Java worker built, run
+
+```sh
+worker=../implementations/java/worker.sh
+python differential.py --family tree --family tree-budgets --family tree-limits --cases 48 --vary-budget --seed 13407265413953877310 --out /tmp/trees.json --worker "$worker"
+python differential.py --family tree-capacity --cases 96 --vary-budget --seed 311077733143954374 --out /tmp/capacity.json --worker "$worker"
+```
+
+All 240 programs matched across Racket, both Python workers, Ruby,
+Nim, Go, Julia, TypeScript, C#, F#, C++ and Java. This comparison uses
+the Python frontend's retry policy. The original frontends disagree
+on that policy for some completed trees (see F48 in the findings).

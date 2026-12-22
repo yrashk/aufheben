@@ -643,6 +643,40 @@ class OracleProperties(unittest.TestCase):
             self.assertLessEqual(check(tree, 0), leaves)
         self.check(prop)
 
+    def test_tree_capacity(self):
+        def prop(tc):
+            p = program(tc, "tree-capacity")
+            seed = tc.draw(g.integers(0, 2**64-1))
+            for event in oracle.record(p, seed, 12)["trace"]:
+                if event["verdict"] == "interrupted":
+                    self.assertEqual(event["draws"], [])
+                    continue
+                tree, = event["draws"]
+                expected = []
+
+                def walk(node, level):
+                    self.assertLessEqual(level, p["depth"])
+                    branch = isinstance(node, (tuple, list))
+                    expected.append(("boolean", branch, level == p["depth"]))
+                    if not branch:
+                        self.assertIs(type(node), int)
+                        self.assertTrue(p["lo"] <= node <= p["hi"])
+                        expected.append(("integer", node, False))
+                        return 1
+                    self.assertEqual(len(node), 2)
+                    return sum(walk(x, level+1) for x in node)
+
+                self.assertLessEqual(walk(tree, 0), p["leaves"])
+                # Only the accepted attempt occupies this suffix. Earlier
+                # choices can include a target size and abandoned attempts.
+                nodes = event["choice_nodes"]
+                self.assertIs(nodes[-1]["value"], False)
+                self.assertEqual(nodes[-1]["constraints"], {"p": 0.5})
+                actual = nodes[-len(expected)-1:-1]
+                self.assertEqual([(n["type"], n["value"], n["was_forced"]) for n in actual],
+                                 expected)
+        self.check(prop)
+
     def test_recursive_limits(self):
         def prop(tc):
             p = program(tc, "tree-limits")
