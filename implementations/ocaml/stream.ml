@@ -154,3 +154,7 @@ let integer r lo hi =
     let a = cdf (Z.to_float lo -. 0.5) and b = cdf (Z.to_float hi +. 0.5) in
     if b -. a < 1e-13 then Z.add lo (index r 128 (Z.succ span))
     else Z.max lo (Z.min hi (Z.of_float (Float.round (inverse (a +. unit_float r *. (b -. a))))))
+
+let coin r p =
+  let cutoff = max 1 (min 255 (int_of_float (256. *. (1. -. p)))) in
+  Int64.to_int (word r) land 255 >= cutoff

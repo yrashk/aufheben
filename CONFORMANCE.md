@@ -1217,5 +1217,19 @@ has an isolated grouping control. Adding a composite span in the original
 OCaml test program brought 65/94 histories to 94/94 and 56/93 [new
 histories](properties/reports/ocaml-span-sums.json) to 93/93. Rust and
 Python agreed throughout. An identity map made no change. Ordinary OCaml
-baseline counts still report the original 29 differences. Variable-size
-list shrinking remains outside the native OCaml implementation.
+baseline counts still report the original 29 differences.
+
+### Native OCaml variable lists
+
+[Native OCaml](implementations/ocaml/README.md#variable-length-lists)
+matched 523 complete runs with 18,096 callbacks and 198 failure replays.
+216 runs remain outside its verifier. The [480 new cases](properties/reports/ocaml-lists.json)
+matched OCaml, Racket, both Python paths, Go, Nim, Julia, Ruby, C++, Java,
+C#, F# and TypeScript. Native Rust still lacks this list support.
+Coverage includes forced continuation flags, mutation, interrupted
+attempts and nonnegative sum failures with one-element minima.
+
+The [original comparison](properties/README.md#list-element-spans) matched
+94 fixture and 93 generated callback histories in each span convention.
+Three generated seeds exceed the original OCaml machine range. The
+portable worker also matched all 96 generated histories with full seeds.

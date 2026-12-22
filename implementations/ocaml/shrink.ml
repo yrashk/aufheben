@@ -273,3 +273,204 @@ let pair hi initial evaluate =
   in
   sweep false;
   !best
+
+(* Bounded nonnegative integer lists. Span operations see whole elements,
+   whereas chunk deletion and zeroing operate on the alternating tape. *)
+let list root maximum q grouped hi initial evaluate =
+  let open Tape in
+  let tape xs = List.fold_right (fun x tail -> Flag true :: Number x :: tail)
+    xs [Flag false] in
+  let best = ref initial and checkpoint = ref initial and changed = ref [] in
+  let seen = Hashtbl.create 64 in
+  Hashtbl.add seen initial true;
+  let size () = List.length !best and get i = List.nth !best i in
+  let attempt ?(mode=Reduce) ?(extend=false) xs =
+    let n = List.length xs in
+    let better = n < size () || (n = size () && List.compare Z.compare xs !best < 0) in
+    if not better && mode = Reduce && not extend then false else
+    let eligible = better && mode <> Inspect in
+    let failed = match Hashtbl.find_opt seen xs with
+      | Some result when not extend -> result
+      | _ ->
+        if mode = Probe then ignore (Stream.spawn root);
+        let result = evaluate (tape xs) eligible in
+        Hashtbl.replace seen xs result; result
+    in
+    if eligible && failed then (
+      best := xs;
+      if n <> List.length !checkpoint then changed := []
+      else List.iteri (fun i x ->
+        if not (Z.equal x (List.nth !checkpoint i)) && not (List.mem i !changed)
+        then changed := i :: !changed) xs;
+      true)
+    else false
+  in
+  let try_list xs = ignore (attempt xs) in
+  let set xs i x = List.mapi (fun j y -> if i=j then x else y) xs in
+  let replace i mode x = Z.equal x (get i) ||
+    (Z.sign x >= 0 && Z.leq x hi && attempt ~mode (set !best i x)) in
+  let rec repeat f =
+    let old = !best in f (); if old <> !best then repeat f
+  in
+  let offset () =
+    let active = List.filter (fun i -> Z.sign (get i) > 0) !changed in
+    if List.length active > 1 then (
+      let base = !best in
+      let bound = List.fold_left Z.min hi (List.map get active) in
+      search (fun k -> Z.leq k bound && attempt (List.mapi (fun i x ->
+        if List.mem i active then Z.sub x k else x) base));
+      changed := []; checkpoint := !best)
+  in
+  let binary () =
+    repeat (fun () ->
+      for i = 0 to size () - 1 do
+        let lower x =
+          let ok = replace i Reduce x in
+          if ok then offset (); ok
+        in minimize (fun () -> get i) lower (replace i Reduce)
+      done)
+  in
+  let cut xs i k = List.take i xs @ List.drop (i+k) xs in
+  let delete () =
+    let spans = if grouped then 2 else 1 in
+    repeat (fun () ->
+      let cursor = ref 0 in
+      while !cursor < spans * size () do
+        try_list (cut !best (!cursor/spans) 1);
+        incr cursor
+      done)
+  in
+  let group indices =
+    let lower x = Z.sign x >= 0 &&
+      attempt (List.mapi (fun i v -> if List.mem i indices then x else v) !best) in
+    ignore (lower Z.zero);
+    let first () = get (List.hd indices) in
+    let v = first () in
+    search (fun k -> lower (Z.shift_right v (Z.to_int k)));
+    List.iter (fun step -> search (fun k -> lower Z.(first () - k*step))) [Z.of_int 2;Z.one]
+  in
+  let duplicates () =
+    if size () > 1 then (
+      try_list [];
+      repeat (fun () ->
+        let old = !best in
+        List.iteri (fun i v ->
+          if Z.sign v > 0 && not (List.mem v (List.take i old)) then (
+            let places = List.filter (fun j -> List.nth old j = v)
+              (List.init (size ()) Fun.id) in
+            let n = List.length places in
+            if n > 1 then group places;
+            if n >= 3 && n <= 8 then List.iter (fun skip ->
+              if List.for_all (fun j -> get j = v) places then
+                group (List.filter ((<>) skip) places)) places)) old))
+  in
+  let raw ts =
+    let rec read acc rest = match rest with
+      | x::_ when Z.equal x Z.zero -> try_list (List.rev acc)
+      | _::x::tail -> read (x::acc) tail
+      | partial ->
+        let prefix = List.take (List.length ts - List.length partial) (tape (List.rev acc))
+          @ (if partial = [] then [] else [Flag true]) in
+        let matches xs = List.take (List.length ts) (tape xs) = prefix in
+        if not (Seq.exists matches (Hashtbl.to_seq_keys seen)) then
+          ignore (evaluate prefix false)
+    in read [] ts
+  in
+  let slots xs = List.map (function Flag true -> Z.one | Flag false -> Z.zero
+    | Number x -> x) (tape xs) in
+  let chunks () =
+    let ts = slots !best in
+    let n = List.length ts in
+    for k = min 5 (n-1) downto 1 do
+      for i = 0 to n-k do raw (cut ts i k) done
+    done;
+    for k = n-1 downto 1 do
+      for i = n-k-1 downto 0 do
+        let xs = cut ts i k in
+        raw xs;
+        if i > 0 then (
+          let x = List.nth ts (i-1) in
+          if Z.sign x > 0 then raw (set xs (i-1) (Z.pred x)))
+      done
+    done;
+    let ts = slots !best in
+    let n = List.length ts in
+    let rec clear k i =
+      if k > 0 then
+        if i+k > n then clear (k/2) 0
+        else if Z.sign (List.nth ts i) = 0 then clear k (i+1)
+        else (
+          raw (List.mapi (fun j x -> if i <= j && j < i+k then Z.zero else x) ts);
+          clear k (i+k))
+    in clear n 0
+  in
+  let rec bisect a b lower =
+    if Z.gt (Z.sub b a) Z.one then
+      let m = Z.shift_right (Z.add a b) 1 in
+      if lower m then bisect a m lower else bisect m b lower
+  in
+  let redistribute () =
+    if size () > 1 then (
+      repeat (fun () ->
+        (* Exhaust wider gaps before revisiting adjacent values. *)
+        for gap = 1 to min 7 (size () - 1) do
+          for i = size () - gap - 1 downto 0 do
+            let j = i+gap in
+            let total = Z.add (get i) (get j) in
+            if Z.leq total hi then try_list (set (set !best i Z.zero) j total)
+          done
+        done);
+      if size () < maximum then try_list (List.take (size () - 1) !best));
+    for k = 1 to size () - 1 do try_list (List.take k !best) done;
+    let last = size () - 1 in
+    List.iter (fun x ->
+      if Z.sign x >= 0 then (
+        let lowered = set !best last x in
+        try_list lowered;
+        if size () < maximum then
+          for _ = 1 to 3 do raw (set (slots lowered) (2*size ()) Z.one) done))
+      (List.sort_uniq Z.compare [Z.zero; Z.pred (get last)])
+  in
+  let structural = ref [delete;duplicates] in
+  let rec sweep early =
+    let original = !best in
+    if early then binary ();
+    let scored = List.map (fun pass ->
+      let old = !best in pass ();
+      (if size () < List.length old then -1 else Bool.to_int (old = !best)), pass)
+      !structural in
+    structural := List.map snd (List.stable_sort (fun (a,_) (b,_) -> compare a b) scored);
+    for i = 0 to size () - 1 do ignore (replace i Reduce Z.zero) done;
+    if size () > 1 then (try_list (List.sort Z.compare !best); chunks ());
+    let before = !best in
+    if not early then binary ();
+    let promote = size () > 1 && size () = List.length original && before <> !best in
+    repeat (fun () ->
+      for i = 0 to size () - 1 do bisect Z.zero (get i) (replace i Reduce) done);
+    offset ();
+    if size () > 0 then redistribute ();
+    for i = 0 to size () - 1 do
+      ignore (replace i Probe (Z.succ (get i)));
+      ignore (replace i Probe hi)
+    done;
+    if size () > 0 && size () < maximum then (
+      let r = Stream.spawn root in
+      let rec extend acc n =
+        let acc = Stream.integer r Z.zero hi :: acc in
+        if n+1 = maximum || not (Stream.coin r q) then
+          ignore (attempt ~extend:true (List.rev acc))
+        else extend acc (n+1)
+      in extend (List.rev !best) (size ()));
+    for i = 0 to size () - 1 do
+      for d = 1 to 5 do
+        ignore (replace i Inspect (Z.add (get i) (Z.of_int d)));
+        ignore (replace i Inspect (Z.sub (get i) (Z.of_int d)))
+      done
+    done;
+    if original <> !best then sweep promote
+  in
+  for i = 0 to size () - 1 do
+    if Z.leq (get i) (Z.of_int 10) then ignore (replace i Inspect Z.zero)
+  done;
+  sweep false;
+  tape !best

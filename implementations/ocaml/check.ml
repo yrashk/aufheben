@@ -13,6 +13,7 @@ let encode n =
 
 let node choice =
   let kind,value,forced,constraints = match choice with
+    | Continuation (p,x,f) -> "boolean", `Bool x, f, ["p",`Float p]
     | Boolean (p,x) -> "boolean", `Bool x, p=0. || p=1., ["p",`Float p]
     | Integer (lo,hi,x) ->
       "integer", encode x, false, ["min_value",encode lo; "max_value",encode hi;
@@ -27,7 +28,7 @@ let rec scalar tc p =
   | `String "tuple" -> `List (List.map (scalar tc) (to_list (field "parts")))
   | `String "list" ->
     let gen = Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi")) in
-    let xs = draw tc (Generators.lists gen ~min_size:(to_int (field "minimum"))
+    let xs = draw tc (Generators.lists gen ~group_elements:(field "group_elements" <> `Bool false) ~min_size:(to_int (field "minimum"))
                        ~max_size:(to_int (field "maximum")) ()) in
     `List (List.map encode xs)
   | `String "boolean" -> `Bool (draw tc (Generators.booleans ()))
@@ -61,7 +62,7 @@ let run req =
         List.fold_left (fun total v -> Z.add total (num v)) Z.zero (to_list x)
       else num x
     in
-    let multiple n = Z.equal (Z.rem (num x) n) Z.zero in
+    let multiple n = Z.equal (Z.rem (score ()) n) Z.zero in
     let reject = (field "even_only" = `Bool true && not (multiple (Z.of_int 2))) ||
       (field "multiple_of" <> `Null && not (multiple (num (field "multiple_of")))) in
     let fail = if field "fail_at" = `Null then replay else
@@ -107,7 +108,7 @@ let verify path =
       let p = get item "program" and trace = get item "trace" and result = get item "result" in
       let simple = match get p "kind" with
         | `String ("boolean"|"weighted"|"integer"|"affine") -> true
-        | `String "list" -> get p "minimum" = `Int 2 && get p "maximum" = `Int 2 && get p "lo" = `Int 0
+        | `String "list" -> true
         | _ -> false in
       let check expected actual =
         if not (J.equal expected actual) then failwith (file ^ " " ^ J.to_string p ^ " " ^

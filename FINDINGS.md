@@ -152,6 +152,16 @@ does not establish an upstream contract violation.
 Run `python battery.py ocaml rust`. To reduce a peer report again, use
 `python reduce.py ocaml`. The reducer writes its reduced report.
 
+[Native OCaml](implementations/ocaml/README.md#variable-length-lists)
+reproduces both paths. A second example exposed an error in our first
+implementation. With seed 1264879338235699415, budget 32, zero to six
+integers in 0…9 and failure at sum ≥ 7, ungrouped OCaml reaches
+`[0,1,1,5]`. Callback 69 should move the second integer to the fourth,
+giving `[0,0,1,6]`. Our adjacent-only pass tried `[0,1,0,6]` instead.
+The [Rust pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L363-L382)
+checks gaps up to seven before repeating. Following that order restored
+187/187 histories in each mode. This second error was in Aufheben.
+
 ## F07 Erlang and Odin generate different list lengths
 
 **Different generator construction · core 0.43.7.** Seed 0, budget 1, list

@@ -203,3 +203,39 @@ let () =
        | () -> failwith "lost minimum")
     | () -> failwith "expected pair failure"
   done
+
+let () =
+  let run group_elements =
+    let settings = Settings.create ~seed:0 ~test_cases:1 () in
+    let history = ref [] in
+    let property tc =
+      let xs = draw tc (lists (integers ~min_value:0 ~max_value:1 ())
+        ?group_elements ~max_size:3 ()) in
+      history := xs :: !history;
+      if List.mem 1 xs then raise (Pair (xs, failure_blob tc))
+    in
+    match run_hegel_test ~settings property with
+    | exception Pair ([1], blob) ->
+      assert (List.length !history = 15);
+      List.nth (List.rev !history) 9, blob
+    | () -> failwith "missing F06 failure"
+  in
+  let raw, a = run None and grouped, b = run (Some true) in
+  assert (raw = [0] && grouped = [1] && a = b)
+
+let () =
+  for seed = 0 to 31 do
+    let threshold = 1 + seed mod 9 in
+    let settings = Settings.create ~seed ~test_cases:64 () in
+    let property tc =
+      let xs = draw tc (lists (integers ~min_value:0 ~max_value:9 ()) ~max_size:6 ()) in
+      if List.fold_left (+) 0 xs >= threshold then raise (Pair (xs, failure_blob tc))
+    in
+    match run_hegel_test ~settings property with
+    | exception Pair (xs, blob) ->
+      assert (xs = [threshold]);
+      (match run_hegel_test ~failure_blobs:[blob] property with
+       | exception Pair (ys, same) -> assert (xs = ys && blob = same)
+       | () -> failwith "lost variable-list minimum")
+    | () -> failwith "expected list failure"
+  done

@@ -479,3 +479,20 @@ python differential.py --family fixed-pair-wide --seed 935308182282217640 --case
 python recheck.py reports/{ocaml-pairs,ocaml-pairs-small,fixed-pair-wide}.json "${workers[@]}"
 python pair_replay.py reports/fixed-pair-wide.json "${workers[@]}"
 ```
+
+### List element spans
+
+`sum-span` draws lists with maximum sizes from three to eight and values
+in 0…hi, where hi is between one and three. Repeated integers exercise
+deletion after a successful attempt. The semantic test checks single-element
+minima and the callback order for [F06](../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths).
+The separate comparison requires the [original OCaml adapter](../baselines/README.md)
+in the supplied cache and a built native OCaml worker. It checks draws,
+verdicts and status in both modes, including the original ungrouped default.
+
+```bash
+w=../implementations/ocaml/_build/default/check.exe
+python differential.py --family list --family list-precision --family list-boundaries --family sum-span --family sum --cases 96 --vary-budget --seed 310927486143282335 --out /tmp/ocaml-lists.json --worker "$w"
+python recheck.py reports/{ocaml-lists,ocaml-span-sums}.json --worker "$w"
+python ocaml_spans_native.py --cache /tmp/battery
+```

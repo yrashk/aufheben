@@ -1,4 +1,4 @@
-# Native OCaml scalar and fixed-list subset
+# Native OCaml scalar and bounded-list subset
 
 This implementation of [Hegel's OCaml API](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/ocaml)
 runs in OCaml. The engine owns its stream, generation, rejection loop and
@@ -23,10 +23,10 @@ supports intervals with a span of at most 2⁶⁴−1 in the tested machine rang
 Replay accepts larger values. The JSON worker composes tuples and affine
 transforms over those primitives. It checks rejection limits and supports
 one explicit failure tape. Failures with one integer choice or a supported
-fixed pair enter five confirmation calls, then
+integer list enter five confirmation calls, then
 shrink by rerunning the callback and propagating the final exception.
 Other failures still propagate immediately. The runner does not yet
-separate distinct exception origins. Variable-length and unique lists,
+separate distinct exception origins. Unbounded and unique lists,
 PPX, databases and stateful tests are unsupported.
 Labels and source locations are accepted but ignored. The original
 binding's [list shrink discrepancy](../../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths)
@@ -88,8 +88,7 @@ replay still permits a failing callback to consume a prefix.
 Generation and explicit replay support fixed nonunique lengths. Mutation
 and coordinated shrinking cover pairs of integers with the same 0-based
 bounds. The tests check a mutation at callback 11 and minima for 32 seeds.
-The standalone fixture count stays at 398 complete histories because
-the fixed-pair programs live in separate differential reports.
+The fixed-pair programs live in separate differential reports.
 
 ```bash
 # From properties/
@@ -98,3 +97,21 @@ python pair_replay.py reports/fixed-pair-wide.json --worker "$w"
 python differential.py --family fixed-pair-sum --family fixed-pair-bytes --cases 128 --vary-budget --seed 11836408641853531 --out /tmp/ocaml-pairs.json --worker "$w"
 python differential.py --family fixed-pair-sum --cases 96 --vary-budget --seed 9644678180999588014 --out /tmp/ocaml-pairs-small.json --worker "$w"
 ```
+
+### Variable-length lists
+
+`lists (integers ~min_value:0 ~max_value:9 ()) ~max_size:6 ()` records
+a continuation flag before each element and a stop flag. The flags are
+forced below the minimum and at the maximum. Mutation copies individual
+integers. The public API follows the original primitive draw convention.
+The local option `~group_elements:true` selects the additional span used
+in portable traces. The worker defaults to that convention. See
+[F06](../../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths).
+
+The tested variable-length shrink scope is one list with minimum zero,
+integer bounds 0…hi and a sum threshold in 1…hi. Larger thresholds,
+multiple interacting lists, nested draws and other predicates remain
+unverified. The native tests exercise both paths at callback 10 and
+check minima and blob replay for 32 seeds. The verifier covers 523 runs,
+18,096 callbacks and 198 replays. It skips 216 other programs.
+See the [differential runs](../../properties/README.md#list-element-spans).

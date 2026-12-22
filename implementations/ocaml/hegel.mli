@@ -7,7 +7,7 @@ end
 type test_case
 type printable
 type ('a, 'p) generator
-type choice = Boolean of float * bool | Integer of Z.t * Z.t * Z.t
+type choice = Continuation of float * bool * bool | Boolean of float * bool | Integer of Z.t * Z.t * Z.t
 type phase = Generate | Unreported | Shrink | Final
 exception Unstable_failure
 exception Usage_error of string
@@ -19,7 +19,7 @@ module Generators : sig
   val booleans : ?p:float -> unit -> (bool, printable) generator
   val integers : ?min_value:int -> ?max_value:int -> unit -> (int, printable) generator
   val lists : ('a, printable) generator -> ?min_size:int -> ?max_size:int ->
-    ?unique:bool -> unit -> ('a list, printable) generator
+    ?group_elements:bool -> ?unique:bool -> unit -> ('a list, printable) generator
   val wide_integers : lo:Z.t -> hi:Z.t -> (Z.t, printable) generator
 end
 

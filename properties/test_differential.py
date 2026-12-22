@@ -57,6 +57,18 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(attempts[-5], ("minimize_individual_choices", 6))
         self.assertEqual(attempts[-4:], [("mutate_and_shrink", d) for d in (11, 12, 5, 14)])
 
+    def test_span_deletion(self):
+        import oracle
+        programs = []
+        h.run(lambda tc: programs.append(draw(tc, "sum-span", 19)["program"]),
+              seed=19, database=None, test_cases=32)
+        for p in programs:
+            result = oracle.record(p, 19, 32)["result"]
+            self.assertEqual(result["draws"], [[p["fail_at"]]])
+        p = dict(kind="list", lo=0, hi=1, minimum=0, maximum=3, fail_at=1)
+        trace = oracle.record(p, 0, 1)["trace"]
+        self.assertEqual([e["draws"] for e in trace[8:11]], [[[1, 0]], [[1]], [[]]])
+
     def test_wide_pair_bounds(self):
         programs = []
         h.run(lambda tc: programs.append(draw(tc, "fixed-pair-wide", 7)["program"]),
