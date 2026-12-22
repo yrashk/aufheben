@@ -134,6 +134,28 @@ type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option) =
         | Bit x -> x
         | _ -> invalidOp "Boolean"
 
+    member internal tc.TargetSize(limit:int) =
+        tc.Span("int",fun () ->
+            let upper = bigint limit
+            let valid = function Number x -> x>=2I && x<=upper | _ -> false
+            let repair _ = Number (min 3I upper)
+            let sample () =
+                match rng with
+                | Some r -> Number (bigint (r.Between(2UL,uint64 limit)))
+                | None -> Number 2I
+            match choose (Bounds(2I,upper)) false valid repair sample with
+            | Number n -> int n
+            | _ -> invalidOp "Leaf target")
+
+    member internal tc.Retry(suggested,forced) =
+        tc.Span("bool",fun () ->
+            let valid = function Bit b -> not (forced && b) | _ -> false
+            let repair x = Bit (not forced && x<>Bit false)
+            let sample () = Bit (not forced && rng.IsSome && suggested)
+            match choose (Probability 0.5) forced valid repair sample with
+            | Bit b -> b
+            | _ -> invalidOp "Retry flag")
+
     member internal tc.More(low:int, high:int, size:int, stop:bool) =
         if low=high then size<low
         else

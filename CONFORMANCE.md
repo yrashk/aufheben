@@ -420,3 +420,9 @@ F# matched 673 frozen runs, 23,210 callbacks and 198 replays. It skips
 All ten workers matched the [256-input address campaign](properties/reports/fsharp-addresses.json)
 including the new IPv4 boundary family. The [F# address checks](implementations/fsharp/README.md#addresses)
 also cover 606 historical inputs and four reduced examples.
+
+## F# recursive generation
+
+The F# verifier matched 679 runs, 23,402 callbacks and 198 replays.
+The [tree campaign](properties/reports/fsharp-trees.json) adds 144
+inputs to 842 prior tree checks. Tree reduction remains open.

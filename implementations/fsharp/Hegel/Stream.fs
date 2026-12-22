@@ -87,6 +87,16 @@ type internal Stream(a:uint64,b:uint64,c:uint64,d:uint64) =
         value
 
     member r.Unit() = float (r.Word() >>> 11) / 9007199254740992.
+    member r.Between(lo:uint64,hi:uint64) =
+        let count = hi-lo+1UL
+        if count=0UL then r.Word()
+        else
+            let product () = bigint (r.Word()) * bigint count
+            let p = product()
+            let low = uint64 (p &&& bigint UInt64.MaxValue)
+            let carry = if low > 0UL-count then product() >>> 64 else 0I
+            lo + uint64 ((p+carry) >>> 64)
+
     member r.Index(n:int) =
         let product () = (r.Word() >>> 32) * uint64 n
         let x = product()

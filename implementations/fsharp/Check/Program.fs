@@ -44,6 +44,11 @@ let rec private compile (p:JsonNode) : Generator<obj> =
     let ints () = IntegerGenerator<bigint>(id,id,num "lo",num "hi")
     let integer (g:Generator<bigint>) = Generator(g.Label,fun tc -> wire (g.Generate tc))
     match kind with
+    | "tree" ->
+        let extend (child:Generator<obj>) =
+            Generator("tuple:recursive,recursive",fun tc -> box [|child.Generate tc;child.Generate tc|])
+        let tree = Gen.recursive (integer (ints())) extend
+        tree.MaxDepth(size "depth").MaxLeaves(size "leaves") :> Generator<obj>
     | "ipv4" ->
         if isNull p["base"] then boxed (Gen.ipAddress.V4())
         else Generator("ipv4",fun tc -> box (Addresses.ipv4 tc (Some (num "base",size "prefix"))))
@@ -185,7 +190,7 @@ let verify path =
             match row["program"].["kind"].GetValue<string>() with
             | "boolean" | "weighted" | "integer" | "affine" | "dependent" | "filter" | "flatmap"
             | "list" | "sequence" | "unique" | "set" | "dict" | "subsequence" | "permutation"
-            | "branch" | "tuple" | "constant" | "sample" | "ipv4" | "ipv6" | "uuid" ->
+            | "branch" | "tuple" | "constant" | "sample" | "ipv4" | "ipv6" | "uuid" | "tree" ->
                 let actual = run row budget None
                 count <- count+1
                 calls <- calls+actual["trace"].AsArray().Count
@@ -228,6 +233,14 @@ let tests () =
     holds ((Gen.list Gen.int).UniqueBy(fun x -> x%3)) (fun xs -> List.distinctBy (fun x -> x%3) xs = xs)
     let impossible = (Gen.list (Gen.constant 1)).MinSize(2).MaxSize(2).Unique()
     require (Hegel.run(settings,fun tc -> tc.Draw impossible |> ignore).Error=Some "unsatisfiable")
+    let trees = Gen.recursive (Gen.constant 1) (fun child -> Gen.tuple2 child child |> Gen.map (fun (x,y) -> x+y))
+    holds (trees.MaxDepth 0) ((=) 1)
+    holds (trees.MaxDepth 1) (fun n -> n=1 || n=2)
+    holds (trees.MaxLeaves 3) (fun n -> n>=1 && n<=3)
+    try trees.MaxDepth(-1) |> ignore; failwith "Invalid depth accepted"
+    with :? ArgumentException -> ()
+    try trees.MaxLeaves(0) |> ignore; failwith "Invalid leaf budget accepted"
+    with :? ArgumentException -> ()
     holds (Gen.ipAddress.V4()) (fun x -> Net.IPAddress.Parse(x).GetAddressBytes().Length=4)
     holds (Gen.ipAddress.V6()) (fun x -> Net.IPAddress.Parse(x).GetAddressBytes().Length=16)
     require (Addresses.formatV6 (Net.IPAddress.Parse("::ffff:192.0.2.1").GetAddressBytes())="::ffff:c000:201")

@@ -5,6 +5,8 @@ open System
 // API and computation expression adapted from hegeldev/hegel d5c3c738 (LICENSE.hegel).
 [<RequireQualifiedAccess>]
 module Gen =
+    let recursive (baseCase:Generator<'T>) (extend:Generator<'T> -> Generator<'T>) =
+        RecursiveGenerator(baseCase,extend,32,100)
     let guid = UuidGenerator(None)
     let ipAddress = IpAddressGenerator(None)
     let constant value = Generator("constant",fun _ -> value)

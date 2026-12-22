@@ -59,8 +59,8 @@ The verifier compares Boolean, weighted Boolean, integer, affine, dependent,
 filter, flatmap and collection programs.
 It checks every choice and callback, including rejection, filter health
 checks, exhaustion, shrink attempts, final results and actual tape replay.
-It matched 673 runs, 23,210 callbacks and 198 replays. It skips 66 programs
-covering text, binary data, floats and recursive trees.
+It matched 679 runs, 23,402 callbacks and 198 replays. It skips 60 programs
+covering text, binary data, and floats.
 
 Gen supports bool, weightedBool, int, int64, bigint, constant, item, oneOf,
 map, filter, bind, tuple2, tuple3, list, array, set, mapOf and gen expressions.
@@ -70,7 +70,7 @@ More complex failures
 can replay without minimization. Repeated draw names, arbitrary composite mutation,
 compressed tapes, broad exception classification, multiple failures,
 databases, printed examples, profiles, target search, stateful tests,
-recursion, temporal generators, auto derivation and other
+temporal generators, auto derivation and other
 upstream APIs remain outside this initial scope.
 
 ## Related draws
@@ -115,3 +115,13 @@ checks cover version and variant bits and mapped IPv6 formatting.
 The worker matched 606 saved inputs and four reduced cases from the Ruby
 and C# campaigns. The [fresh run](../../properties/reports/fsharp-addresses.json)
 includes 64 inputs each for IPv4, IPv6, UUID and IPv4 network boundaries.
+
+## Recursion
+
+Gen.recursive supports MaxDepth and MaxLeaves. Branch arity estimates
+persist across retries within a draw. Child generators expire when the
+draw ends. The verifier matched 842 previously generated programs from
+the trees, tree-budgets, typescript-trees, ruby-tree and csharp-tree
+reports and [144 fresh programs](../../properties/reports/fsharp-trees.json).
+The portable comparison covers binary trees with integer leaves.
+Shrinking trees and arbitrary branching still need differential tests.
