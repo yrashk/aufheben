@@ -1,0 +1,52 @@
+# Native Rust scalar subset
+
+The local `hegeltest` package exports `hegel`. It implements the random
+stream, generation, callback runner and failure tapes in Rust without
+hegeltest-c or libhegel. The [original frontend](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust)
+is a separate baseline. Two tests in [distributions.rs](tests/distributions.rs)
+adapt its distribution checks, omitting database and health settings.
+See [upstream MIT notice](LICENSE.hegel).
+
+```rust
+use hegel::{TestCase, generators as gs};
+
+#[hegel::test]
+fn ordered(tc: TestCase) {
+    let x = tc.draw(gs::integers::<i64>());
+    let y = tc.draw(gs::integers::<i64>().min_value(x));
+    assert!(x <= y);
+}
+```
+
+Use `Hegel::new(body).settings(Settings::new().seed(Some(37)).test_cases(100)).run()`
+to pin a stream. Supports Booleans, weighted Booleans, signed and unsigned
+integers through 64 bits, map, draw, draw_silent and assume. The
+[tests](tests/native.rs) show the local `failure_blob()` extension and
+`reproduce_failure` on a panicking property. Replay needs unwinding enabled.
+The worker accepts tuples of supported scalars and affine maps. Replay
+without a threshold models an unconditional failure for the tape campaigns.
+
+Failures propagate immediately. General shrinking, mutation, database,
+complete health checks, observability, macro options, arbitrary integers,
+floats, collections and the remaining frontend API are open. The verifier
+checks the final callback and blob only for supported frozen failures.
+
+## Reproduce
+
+Tested with rustc 1.100.1. From this directory with Cargo's default target path
+and the [oracle environment](../../properties/README.md) for live comparisons, run
+
+```bash
+cargo test --locked
+cargo run --locked --bin check -- ../../fixtures
+cd ../../properties
+worker=../implementations/rust/target/debug/check
+python -S mixed_campaign.py --offline reports/mixed-integer-tapes.json --worker "$worker"
+families=(--family boolean --family weighted --family probability-edges --family probability-neighbors --family probability-mantissa --family probability-half --family integer --family wide --family unsigned64 --family integer-edges --family integer-tails --family integer-landmarks --family integer-upper-seam)
+python recheck.py reports/{cpp-booleans,cpp-integers,integer-edges-before,integer-edges,integer-landmarks,integer-tails-before,integer-tails,unsigned64}.json "${families[@]}" --worker "$worker"
+python differential.py "${families[@]}" --cases 96 --vary-budget --seed 1783592179339704412 --out /tmp/rust-scalars.json --worker "$worker"
+# Negative control expects a nonzero exit and reduced discrepancies.
+python differential.py --control --family integer --cases 16 --vary-budget --seed 4628297716282153373 --out /tmp/rust-control.json --worker "$worker"
+```
+
+For the tail regression see [F57](../../FINDINGS.md#f57-platform-rounding-changed-native-rust-integer-draws).

@@ -56,6 +56,7 @@ shrinking and historical results.
 - [implementations/racket/](implementations/racket/) holds the independent engine and verifier.
 - [Python](implementations/python/) has a native engine and partial frontend support. The [inventory](implementations/PORTS.md) tracks all target projects.
 - [Nim](implementations/nim/) includes a typed generator API, standalone verifier and JSON-lines worker.
+- [Rust](implementations/rust/) supports scalar generation, failure replay and a standalone verifier without hegeltest-c.
 - [Julia](implementations/julia/) provides a native package, verifier and JSON-lines worker.
 - [Go](implementations/go/) adapts the upstream frontend to a native engine.
 - [TypeScript](implementations/typescript/) runs the portable worker and verifier in Node.

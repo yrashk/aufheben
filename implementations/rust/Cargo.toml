@@ -1,0 +1,17 @@
+[package]
+name = "hegeltest"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.86"
+license = "MIT"
+publish = false
+
+[lib]
+name = "hegel"
+
+[dependencies]
+hegel-macros = { path = "macros" }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+base64 = "0.22"
+libm = "=0.2.16"
+miniz_oxide = "0.8"

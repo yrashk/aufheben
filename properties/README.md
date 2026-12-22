@@ -278,3 +278,18 @@ python replay_constraints.py --width-change --cases 96 --seed 159542612130665044
 
 The reference prints 18 expected rejection diagnostics. For offline use
 pass `--offline reports/replay-width.json` with the worker options.
+
+### Mixed machine integer tapes
+
+`--integer-tapes` permutes full signed and unsigned 64-bit draws with
+two intervals near bit boundaries. A Boolean at either end makes reversed
+programs incompatible. Check generation, final callbacks, exact decompressed
+bytes, alternate compression, and short, long and reversed programs.
+The live run also asks the original core to replay each worker's output.
+Repeat `--worker` to compare multiple engines in one run.
+
+```bash
+worker=../implementations/rust/target/debug/check
+python mixed_campaign.py --integer-tapes --cases 96 --seed 18227796369404767771 --out /tmp/integer-tapes.json --worker "$worker"
+python -S mixed_campaign.py --offline reports/mixed-integer-tapes.json --worker "$worker"
+```

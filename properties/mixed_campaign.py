@@ -20,6 +20,34 @@ def generator(program):
                       else ref.compile_generator(part) for part in program["parts"]))
 
 
+def integer_tapes(seed, cases):
+    """Exercise signed and unsigned machine integers sharing one random stream."""
+    from reference import g, h
+    items = []
+
+    def body(tc):
+        bit = tc.draw(g.sampled_from([7, 15, 31, 52, 53, 55, 62, 63]))
+        edge = 1 << bit
+        width = tc.draw(g.sampled_from([0, 1, 2, 127, 128, 255, 256, 257, 4096]))
+        pivot = tc.draw(g.integers(0, width))
+        lo, hi = edge - pivot, edge - pivot + width
+        parts = [dict(kind="integer", lo=lo, hi=hi),
+                 dict(kind="integer", lo=max(-hi, -2**63), hi=-lo),
+                 dict(kind="integer", lo=0, hi=2**64-1),
+                 dict(kind="integer", lo=-2**63, hi=2**63-1)]
+        order = tc.draw(g.permutations(list(range(len(parts)))))
+        fields = [parts[i] for i in order]
+        # A single Boolean at one end makes reversal observably incompatible.
+        fields.insert(tc.draw(g.sampled_from([0, len(fields)])), dict(kind="boolean"))
+        items.append(dict(program=dict(kind="tuple", parts=fields),
+                          seed=tc.draw(g.integers(0, 2**64-1))))
+
+    h.run(body, seed=seed, database=None, test_cases=cases)
+    if len(items) != cases:
+        raise RuntimeError("incomplete integer campaign")
+    return items
+
+
 def programs(seed, cases, unbounded=False, repeated=False, seams=False):
     from reference import g, h
     items = []
@@ -131,7 +159,7 @@ def check_envelopes(worker, case):
 
 def reject_bad_tapes(worker, case):
     parts = case["program"]["parts"]
-    # A unique Boolean and at least one other unique type prevent a palindrome.
+    # The unique Boolean is off-center, so reversal changes the type sequence.
     for wrong in (parts[:-1], parts + parts[:1], list(reversed(parts))):
         response = request(worker, dict(op="replay", program=dict(kind="tuple", parts=wrong),
                                         blob=case["blob"]))
@@ -147,12 +175,13 @@ def main():
     mode.add_argument("--offline", type=Path)
     parser.add_argument("--unbounded", action="store_true", help="allow all IEEE float patterns")
     parser.add_argument("--repeated", action="store_true", help="mix two float widths and repeated bytes and text")
+    parser.add_argument("--integer-tapes", action="store_true", help="mix signed and unsigned machine integers")
     parser.add_argument("--seams", action="store_true", help="force signed integer byte and precision boundaries")
     parser.add_argument("--cases", type=int, default=64)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.offline:
-        if args.unbounded or args.repeated or args.seams:
+        if args.integer_tapes or args.unbounded or args.repeated or args.seams:
             parser.error("--offline uses stored programs")
         if args.out:
             parser.error("--offline cannot write an oracle")
@@ -160,7 +189,12 @@ def main():
     else:
         import reference as ref
         versions = ref.corpus(seeds=())
-        items = programs(args.seed, args.cases, args.unbounded, args.repeated, args.seams)
+        if args.integer_tapes:
+            if args.unbounded or args.repeated or args.seams:
+                parser.error("--integer-tapes cannot take float or repeated-field options")
+            items = integer_tapes(args.seed, args.cases)
+        else:
+            items = programs(args.seed, args.cases, args.unbounded, args.repeated, args.seams)
     if not items:
         parser.error("no inputs")
     counts = Counter()

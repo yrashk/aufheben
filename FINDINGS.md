@@ -1081,6 +1081,30 @@ examples, exceptional values and two independently edited float fields.
 cover the portable worker contract. Typed frontend conversions have
 separate behavior, including [F50](#f50-java-narrows-a-nan-payload-in-the-typed-float-generator).
 
+## F57. Platform rounding changed native Rust integer draws
+
+**Fixed in Aufheben.** Use the [reduced integer-tails case](properties/reports/integer-tails-before.json)
+with seed `11941615908667851908`, budget 31 and inclusive bounds
+`[-2305843009213693952, -2251799813685248]`. Callback 30 produced these
+values in both the integer choice and the draw.
+
+| Path | Integer |
+| --- | ---: |
+| Python 0.6.1 over libhegel 0.53.8 | -427015873581530304 |
+| Aufheben Go, Racket and corrected Rust | -427015873581530304 |
+| Aufheben Rust with platform `f64::exp_m1` on Linux x86-64 | -427015873581530240 |
+
+The inverse CDF converts a logarithmic tail back to a magnitude with
+[libm::expm1](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/statistics.rs#L224).
+One binary64 step at this magnitude spans 64 integers. Changing only
+that function to pure Rust `libm` 0.2.16 cleared 10 mismatches in 2,054
+historical inputs and two reductions. This happens before observation
+or JSON encoding, unlike [F01](#f01-python-rounds-large-observed-arguments).
+
+The [fresh campaign](properties/reports/rust-scalars.json) passed even
+before the fix. Keep the [native regression](implementations/rust/tests/native.rs)
+and [historical checks](implementations/rust/README.md) alongside fresh seeds.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

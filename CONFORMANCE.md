@@ -1054,3 +1054,19 @@ recorder independently calculated the projected values, including
 The negative control rejects a worker that updates constraints but
 returns stale callback bits. These cases leave bounded width changes
 and mixed failure minimization open.
+
+### Independent Rust and mixed machine integers
+
+[Native Rust](implementations/rust/README.md) on rustc 1.100.1 passed seven
+tests, 261 generation traces (8,118 calls) and 134 final failure replays.
+344 frozen runs were skipped. Shrinking and failure discovery traces remain
+open. The [scalar campaign](properties/reports/rust-scalars.json) matched
+1,248 varied-budget programs across 13 families. A deliberate perturbation
+diverged on 13 of 16 integer programs. Rechecking 2,054 historical inputs
+and two reductions found [a tail rounding issue](FINDINGS.md#f57-platform-rounding-changed-native-rust-integer-draws)
+that the fresh campaign missed. All matched after correction.
+
+The [integer tape campaign](properties/reports/mixed-integer-tapes.json)
+passed 96 programs (28 raw and 68 compressed) on 13 workers covering
+Rust, Nim, C++, Julia, Go, TypeScript, Ruby, C#, F#, both native Python
+adapters, Racket and Java. See [procedure](properties/README.md#mixed-machine-integer-tapes).
