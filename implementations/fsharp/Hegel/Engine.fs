@@ -18,7 +18,7 @@ type internal Constraint =
 type internal Node = { Value:Value; Constraint:Constraint; Forced:bool }
 
 module internal Blob =
-    let encode (values:Value[]) =
+    let private raw (values:Value[]) =
         use stream = new MemoryStream()
         use w = new BinaryWriter(stream)
         w.Write(0uy)
@@ -42,7 +42,19 @@ module internal Blob =
                 w.Write(10uy)
                 w.Write(data.Length)
                 w.Write(data)
-        Convert.ToBase64String(stream.ToArray())
+        stream.ToArray()
+
+    let encode values =
+        let data = raw values
+        if data.Length-1 > (64 <<< 20) then Convert.ToBase64String(data)
+        else
+            use packed = new MemoryStream()
+            packed.WriteByte(1uy)
+            do
+                use z = new Compression.ZLibStream(packed,Compression.CompressionLevel.Optimal,true)
+                z.Write(data,1,data.Length-1)
+            Convert.ToBase64String(if packed.Length < int64 data.Length then packed.ToArray() else data)
+
 
     let private inflate (data:byte[]) =
         if data.Length<7 then raise (DidNotReproduceException "Truncated compressed tape")
@@ -101,7 +113,7 @@ module internal Blob =
                     if n<1 || int64 n > stream.Length-stream.Position then invalid()
                     Number (BigInteger(r.ReadBytes n))
                 | _ -> invalid())
-            if encode values <> Convert.ToBase64String(data) then invalid()
+            if raw values <> data then invalid()
             values
         with
         | :? FormatException | :? InvalidDataException | :? EndOfStreamException -> invalid()

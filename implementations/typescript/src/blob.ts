@@ -1,4 +1,5 @@
-import { inflateSync } from "node:zlib";
+import { shortDeflate } from "./short-deflate.js";
+import { deflateSync, inflateSync } from "node:zlib";
 export type Choice = bigint | boolean | string | Uint8Array | { bits: bigint };
 
 function count(n: number) {
@@ -6,7 +7,7 @@ function count(n: number) {
   bytes.writeUInt32LE(n);
   return bytes;
 }
-export function encode(choices: Choice[]) {
+export function encode(choices: Choice[], compress = true) {
   const parts = [Buffer.of(0), count(choices.length)];
   for (const x of choices) {
     if (typeof x === "boolean") {
@@ -33,24 +34,42 @@ export function encode(choices: Choice[]) {
     const magnitude = x < 0n ? ~x : x;
     const size = Math.floor(magnitude.toString(2).length / 8) + 1;
     const bytes = Buffer.alloc(size);
-    for (let i = 0; i < size; i++) bytes[i] = Number((x >> BigInt(8 * i)) & 255n);
+    for (let i = 0; i < size; i++)
+      bytes[i] = Number((x >> BigInt(8 * i)) & 255n);
     parts.push(Buffer.of(0, 10), count(size), bytes);
   }
-  return Buffer.concat(parts).toString("base64");
+  const raw = Buffer.concat(parts);
+  if (compress && raw.length - 1 <= 64 << 20) {
+    const packed =
+      raw.length <= 65
+        ? shortDeflate(raw.subarray(1))
+        : deflateSync(raw.subarray(1), { level: 6 });
+    if (packed.length < raw.length - 1)
+      return Buffer.concat([Buffer.of(1), packed]).toString("base64");
+  }
+  return raw.toString("base64");
 }
 export function decode(blob: string): Choice[] {
   const envelope = Buffer.from(blob, "base64");
-  if (envelope.toString("base64") !== blob || envelope.length < 5 || envelope[0] > 1)
+  if (
+    envelope.toString("base64") !== blob ||
+    envelope.length < 5 ||
+    envelope[0] > 1
+  )
     throw Error("expected deterministic failure blob");
   let data = envelope;
   if (envelope[0] === 1) {
     const payload = envelope.subarray(1);
     // Node's info option returns both the output and the consumed byte count.
-    const inflated = inflateSync(payload, { maxOutputLength: 64 << 20, info: true }) as unknown as {
+    const inflated = inflateSync(payload, {
+      maxOutputLength: 64 << 20,
+      info: true,
+    }) as unknown as {
       buffer: Buffer;
       engine: { bytesWritten: number };
     };
-    if (inflated.engine.bytesWritten !== payload.length) throw Error("trailing compressed data");
+    if (inflated.engine.bytesWritten !== payload.length)
+      throw Error("trailing compressed data");
     data = Buffer.concat([Buffer.of(0), inflated.buffer]);
   }
   let pos = 5;
@@ -70,7 +89,8 @@ export function decode(blob: string): Choice[] {
       if (tag === 3) out.push(new Uint8Array(data.subarray(pos, end)));
       else {
         let s = "";
-        for (; pos < end; pos += 4) s += String.fromCodePoint(data.readUInt32LE(pos));
+        for (; pos < end; pos += 4)
+          s += String.fromCodePoint(data.readUInt32LE(pos));
         out.push(s);
       }
       pos = end;
@@ -81,7 +101,8 @@ export function decode(blob: string): Choice[] {
       out.push(!!sub);
       continue;
     }
-    if (tag !== 0 || sub !== 10 || pos + 4 > data.length) throw Error("invalid choice");
+    if (tag !== 0 || sub !== 10 || pos + 4 > data.length)
+      throw Error("invalid choice");
     const n = data.readUInt32LE(pos);
     pos += 4;
     if (!n || n > data.length - pos) throw Error("truncated integer");
@@ -91,6 +112,7 @@ export function decode(blob: string): Choice[] {
     pos += n;
   }
   if (pos !== data.length) throw Error("trailing bytes");
-  if (encode(out) !== data.toString("base64")) throw Error("noncanonical blob");
+  if (encode(out, false) !== data.toString("base64"))
+    throw Error("noncanonical blob");
   return out;
 }

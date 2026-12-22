@@ -47,7 +47,7 @@ Replay checks the actual property and rejects incompatible tapes.
   examples, async bodies, xUnit, profiles, databases, stateful testing,
   multiple failures and target search. Only FilterTooMuch is modeled.
   The verifier fails on unsupported programs. General
-  composition shrinking, compressed output and nondeterministic replay
+  composition shrinking and nondeterministic replay
   remain open. F# is a separate port target.
 
 ## Differential checks

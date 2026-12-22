@@ -78,7 +78,7 @@ python differential.py --family threshold --family even --family window --family
 ```
 
 Shrinking assumes one deterministic integer choice and one failure class.
-The writer emits raw integer blobs. Compression, multiple failures,
+The writer uses level-six zlib when shorter. Multiple failures,
 changing generator shape and general predicates remain open.
 
 The reducer also covers positive offsets and negative failure

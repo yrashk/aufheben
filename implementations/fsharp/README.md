@@ -139,8 +139,8 @@ Character categories and regular expression generators remain open.
 ## Floating point and replay
 
 Gen.float and Gen.float32 sample binary64 choices before width projection.
-The verifier checks IEEE bits, including signed zero. The engine emits raw
-tapes and accepts raw and zlib input up to 16 MiB decoded. Native checks
+The verifier checks IEEE bits, including signed zero. The engine compresses
+tapes when shorter and accepts raw and zlib input up to 16 MiB decoded. Native checks
 exercise both Rust encodings from [mixed replay](../../properties/reports/mixed-replay.json).
 See [the float campaign](../../properties/reports/fsharp-floats.json) and
 [the 57-family campaign](../../properties/reports/fsharp-all.json).

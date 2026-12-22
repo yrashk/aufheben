@@ -12,7 +12,7 @@ module Hegel
   module Blob
     module_function
 
-    def encode(values)
+    def encode(values, compress: true)
       data = [0, values.size].pack("CV")
       values.each do |x|
         case x
@@ -32,6 +32,10 @@ module Hegel
         else
           raise Error, "unsupported replay type"
         end
+      end
+      if compress && data.bytesize-1 <= (64 << 20)
+        packed = Zlib::Deflate.deflate(data.byteslice(1..), 6)
+        data = "\x01".b + packed if packed.bytesize < data.bytesize-1
       end
       [data].pack("m0")
     end
@@ -90,7 +94,7 @@ module Hegel
           raise ArgumentError
         end
       end
-      raise ArgumentError unless pos == raw.bytesize && encode(values) == [raw].pack("m0")
+      raise ArgumentError unless pos == raw.bytesize && encode(values, compress: false) == [raw].pack("m0")
       values
     rescue ArgumentError, RangeError, Zlib::Error
       raise Error, "reproduction run failed: blob could not be decoded"

@@ -22,7 +22,11 @@ export function shrinkList(
   hi: bigint,
   maximum: number,
   rng: Stream,
-  evaluate: (choices: Choice[], eligible: boolean, partial?: boolean) => boolean,
+  evaluate: (
+    choices: Choice[],
+    eligible: boolean,
+    partial?: boolean,
+  ) => boolean,
 ) {
   let best = initial,
     checkpoint = best;
@@ -49,14 +53,20 @@ export function shrinkList(
     return true;
   }
   function replace(i: number, x: bigint, mode: Mode = "reduce") {
-    return x === best[i] || (x >= 0n && x <= hi && attempt(best.with(i, x), mode));
+    return (
+      x === best[i] || (x >= 0n && x <= hi && attempt(best.with(i, x), mode))
+    );
   }
   function lowerOffset() {
     const active = [...changed].filter((i) => best[i] > 0n);
     if (active.length < 2) return;
     const base = best;
     const min = active.map((i) => base[i]).reduce((a, b) => (a < b ? a : b));
-    search((k) => k <= min && attempt(base.map((x, i) => (active.includes(i) ? x - k : x))));
+    search(
+      (k) =>
+        k <= min &&
+        attempt(base.map((x, i) => (active.includes(i) ? x - k : x))),
+    );
     changed.clear();
     checkpoint = best;
   }
@@ -84,7 +94,8 @@ export function shrinkList(
     for (;;) {
       const v = best[places[0]];
       group(v / 2n);
-      for (const step of [2n, 1n]) search((k) => group(best[places[0]] - k * step));
+      for (const step of [2n, 1n])
+        search((k) => group(best[places[0]] - k * step));
       if (best[places[0]] === v) return;
     }
   }
@@ -92,7 +103,8 @@ export function shrinkList(
     let old;
     do {
       old = best;
-      for (let k = 0; k < 2 * best.length; k++) attempt(best.toSpliced(k >> 1, 1));
+      for (let k = 0; k < 2 * best.length; k++)
+        attempt(best.toSpliced(k >> 1, 1));
     } while (old !== best);
     if (best.length < 2) return;
     attempt([]);
@@ -130,7 +142,8 @@ export function shrinkList(
   function chunks() {
     let ts = tape(best);
     const n = ts.length;
-    for (const k of [4, 3, 2, 1]) for (let i = 0; i + k <= n; i++) raw(ts.toSpliced(i, k));
+    for (const k of [4, 3, 2, 1])
+      for (let i = 0; i + k <= n; i++) raw(ts.toSpliced(i, k));
     for (let k = n - 1; k > 0; k--)
       for (let i = n - k - 1; i >= 0; i--) {
         const shorter = ts.toSpliced(i, k);
@@ -148,11 +161,51 @@ export function shrinkList(
           i++;
           continue;
         }
-        raw(ts.map((x, j) => (j < i || j >= i + k ? x : typeof x === "boolean" ? false : 0n)));
+        raw(
+          ts.map((x, j) =>
+            j < i || j >= i + k ? x : typeof x === "boolean" ? false : 0n,
+          ),
+        );
         i += k;
       }
   }
+  function pairPasses() {
+    for (;;) {
+      const start = best;
+      const total = best[0] + best[1];
+      let left = 0n,
+        right = best[0];
+      while (right - left > 1n) {
+        const mid = (left + right) / 2n;
+        if (total - mid <= hi && attempt([mid, total - mid])) right = mid;
+        else left = mid;
+      }
+      if (best === start) break;
+    }
+    const [x, y] = best;
+    search((k) => k <= x && k <= y && attempt([x - k, y - k]));
+    const [a, b] = best;
+    for (const v of [0n, a - 1n]) {
+      attempt([v, b]);
+      attempt([v]);
+    }
+    attempt([a]);
+    attempt([a, 0n]);
+    attempt([a, b - 1n]);
+    for (const v of [0n, a - 1n]) {
+      if ([1n, 2n, 4n].some((k) => b + k <= hi && attempt([v, b + k])))
+        continue;
+      for (let n = 1n; n <= 128n && n <= hi; n *= 2n) {
+        attempt([v, n - 1n]);
+        attempt([v, n]);
+      }
+      attempt([v, hi]);
+    }
+  }
+
   function redistribute() {
+    if (maximum === 2 && best.length === 2 && best[0] + best[1] > hi)
+      return pairPasses();
     if (best.length > 1) {
       let old;
       do {
@@ -169,10 +222,12 @@ export function shrinkList(
       if (target < 0n) continue;
       const lowered = best.with(-1, target);
       attempt(lowered);
-      if (best.length < maximum) for (let i = 0; i < 3; i++) raw(tape(lowered).with(-1, true));
+      if (best.length < maximum)
+        for (let i = 0; i < 3; i++) raw(tape(lowered).with(-1, true));
     }
   }
-  for (let i = 0; i < best.length; i++) if (best[i] <= 10n) replace(i, 0n, "inspect");
+  for (let i = 0; i < best.length; i++)
+    if (best[i] <= 10n) replace(i, 0n, "inspect");
   let early = false;
   for (;;) {
     const original = best;
@@ -185,7 +240,8 @@ export function shrinkList(
     }
     const before = best;
     if (!early) binary();
-    early = original.length === best.length && best.length > 1 && before !== best;
+    early =
+      original.length === best.length && best.length > 1 && before !== best;
     let old;
     do {
       old = best;

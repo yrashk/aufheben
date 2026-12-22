@@ -128,6 +128,34 @@ module internal Lists =
                         raw zeroed
                         i <- i+k
                 k <- k/2
+        let pairPasses () =
+            repeat (fun () ->
+                let total = best[0]+best[1]
+                let mutable left = 0I
+                let mutable right = best[0]
+                while right-left > 1I do
+                    let mid = (left+right)/2I
+                    if total-mid <= high && attempt Reduce [|mid;total-mid|] then right <- mid
+                    else left <- mid)
+            let x,y = best[0],best[1]
+            Scalar.search (fun k -> k <= x && k <= y && attempt Reduce [|x-k;y-k|])
+            let a,b = best[0],best[1]
+            let lower = List.distinct [0I;a-1I]
+            for v in lower do
+                attempt Reduce [|v;b|] |> ignore
+                attempt Reduce [|v|] |> ignore
+            attempt Reduce [|a|] |> ignore
+            attempt Reduce [|a;0I|] |> ignore
+            attempt Reduce [|a;b-1I|] |> ignore
+            for v in lower do
+                let bump k = b+k <= high && attempt Reduce [|v;b+k|]
+                if not (List.exists bump [1I;2I;4I]) then
+                    let mutable n = 1I
+                    while n <= 128I && n <= high do
+                        attempt Reduce [|v;n-1I|] |> ignore
+                        attempt Reduce [|v;n|] |> ignore
+                        n <- n*2I
+                    attempt Reduce [|v;high|] |> ignore
         let redistribute () =
             repeat (fun () ->
                 for i in best.Length-2 .. -1 .. 0 do
@@ -188,6 +216,7 @@ module internal Lists =
                         let mid = (a+b)/2I
                         if replace Reduce i mid then b <- mid else a <- mid)
             offset()
-            if best.Length>0 then redistribute()
+            if limit=2 && best.Length=2 && best[0]+best[1]>high then pairPasses()
+            elif best.Length>0 then redistribute()
             probe())
         tape best

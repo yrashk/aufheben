@@ -493,6 +493,29 @@ Both require at least three elements. The pair passes alone cannot
 address the choice of positions and deletion order. Keep this open
 until longer lists match across the whole trace.
 
+## F33 Different level-six encoders produce different bytes
+
+For F30's threshold four example, the oracle emits
+`AXicY2VgYGBkZOBiBNJMCAYDAAH9ACU=` for `[2,2]`. Node 24.22.3 with
+zlib 1.3.2.1-motley-285e94b emits `AXicY2VgYGBkZOBiZGBgYEIwGAAB/QAl`.
+To reproduce from the TypeScript directory after building, run
+
+```js
+import { deflateSync, inflateSync } from "node:zlib";
+const reference = Buffer.from("AXicY2VgYGBkZOBiBNJMCAYDAAH9ACU=", "base64");
+const body = inflateSync(reference.subarray(1));
+const packed = deflateSync(body, { level: 6 });
+console.log(Buffer.concat([Buffer.of(1), packed]).toString("base64"));
+```
+
+Both streams carry the same choices. The Node encoder missed the oracle
+bytes on 51 of the 435 generated and reduced F30 cases. Ruby's zlib matched
+all of them. DEFLATE permits different decisions about short repeated
+strings. Matching the compression level alone cannot guarantee the exact
+stream. TypeScript now encodes short bodies using fixed Huffman codes
+and a one-byte lookahead for longer matches. This matched the pair corpus.
+Longer inputs and dynamic Huffman blocks still need independent evidence.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

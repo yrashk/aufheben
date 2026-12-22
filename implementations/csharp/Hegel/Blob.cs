@@ -3,7 +3,7 @@ namespace Hegel;
 
 internal static class Blob
 {
-    public static string Encode(object[] values)
+    public static string Encode(object[] values, bool compress = true)
     {
         using var bytes = new MemoryStream();
         using var writer = new BinaryWriter(bytes);
@@ -31,6 +31,14 @@ internal static class Blob
                 writer.Write((byte)0); writer.Write((byte)10);
                 writer.Write(data.Length); writer.Write(data);
             }
+        }
+        if (compress && bytes.Length-1 <= (64 << 20))
+        {
+            using var packed = new MemoryStream();
+            packed.WriteByte(1);
+            using (var z = new System.IO.Compression.ZLibStream(packed, System.IO.Compression.CompressionLevel.Optimal, true))
+                z.Write(bytes.GetBuffer(), 1, (int)bytes.Length-1);
+            if (packed.Length < bytes.Length) return Convert.ToBase64String(packed.ToArray());
         }
         return Convert.ToBase64String(bytes.ToArray());
     }
@@ -118,7 +126,7 @@ internal static class Blob
             else throw new DidNotReproduceException("Unknown choice");
         }
         object[] result = values.ToArray();
-        if (Encode(result) != blob) throw new DidNotReproduceException("Noncanonical tape");
+        if (Encode(result, false) != blob) throw new DidNotReproduceException("Noncanonical tape");
         return result;
     }
 }

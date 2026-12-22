@@ -160,8 +160,49 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
             }
     }
 
+    void PairPasses()
+    {
+        while (true)
+        {
+            var start = best;
+            I total = best[0]+best[1], left = 0, right = best[0];
+            while (right-left > 1)
+            {
+                I mid = (left+right)/2;
+                if (total-mid <= high && Attempt([mid,total-mid])) right = mid;
+                else left = mid;
+            }
+            if (best == start) break;
+        }
+        I x = best[0], y = best[1];
+        Scalar.Search(k => k <= x && k <= y && Attempt([x-k,y-k]));
+        I a = best[0], b = best[1];
+        foreach (I v in new[] { I.Zero, a-1 })
+        {
+            Attempt([v,b]);
+            Attempt([v]);
+        }
+        Attempt([a]);
+        Attempt([a,0]);
+        Attempt([a,b-1]);
+        foreach (I v in new[] { I.Zero, a-1 })
+        {
+            if (new[] {1,2,4}.Any(k => b+k <= high && Attempt([v,b+k]))) continue;
+            for (int n = 1; n <= 128 && n <= high; n *= 2)
+            {
+                Attempt([v,n-1]);
+                Attempt([v,n]);
+            }
+            Attempt([v,high]);
+        }
+    }
     void Redistribute()
     {
+        if (limit == 2 && best.Length == 2 && best[0]+best[1] > high)
+        {
+            PairPasses();
+            return;
+        }
         Repeat(() =>
         {
             for (int i = best.Length - 2; i >= 0; i--)

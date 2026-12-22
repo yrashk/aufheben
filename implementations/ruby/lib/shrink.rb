@@ -235,7 +235,43 @@ module Hegel
       end
     end
 
+    def pair_passes
+      repeat do
+        total = @best.sum
+        left, right = 0, @best.first
+        while right-left > 1
+          mid = (left+right)/2
+          if total-mid <= @hi && attempt([mid,total-mid])
+            right = mid
+          else
+            left = mid
+          end
+        end
+      end
+      x,y = @best
+      search { |k| k <= x && k <= y && attempt([x-k,y-k]) }
+      a,b = @best
+      [0,a-1].uniq.each do |v|
+        attempt([v,b])
+        attempt([v])
+      end
+      attempt([a])
+      attempt([a,0])
+      attempt([a,b-1])
+      [0,a-1].uniq.each do |v|
+        next if [1,2,4].any? { |k| b+k <= @hi && attempt([v,b+k]) }
+        n = 1
+        while n <= 128 && n <= @hi
+          attempt([v,n-1])
+          attempt([v,n])
+          n *= 2
+        end
+        attempt([v,@hi])
+      end
+    end
+
     def redistribute
+      return pair_passes if @maximum == 2 && @best.size == 2 && @best.sum > @hi
       if @best.size > 1
         repeat do
           (@best.size-2).downto(0) do |i|
