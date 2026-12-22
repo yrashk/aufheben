@@ -132,3 +132,31 @@ also sends re-encoded tapes back through the Rust reference.
 The [fixed pair checks](../../properties/README.md#fixed-pair-worker-rechecks)
 cover two equally bounded integers in 0…hi with a positive sum threshold,
 including interrupted attempts, redistribution and prefix replay.
+
+## Cloned test cases
+
+Both APIs expose the local `TestCase#branch` extension. A branch has its own
+random stream, inherits the parent's distribution parameters and closes when
+the callback ends. For example, with `meganemura/lib` on the load path,
+
+```ruby
+require "hegel"
+Hegel.test(seed: 1, test_cases: 20) do |tc|
+  left, right = tc.branch, tc.branch
+  y = right.draw_integer(0, 10)
+  x = left.draw_integer(0, 10)
+  raise "out of bounds" unless (0..20).cover?(x + y)
+end
+```
+
+With `hiasinho/lib`, use `left.draw(Hegel.integers(min_value: 0, max_value: 10))`.
+The [API test](test/branch_api_test.rb) checks both schedules against
+[the threaded Python baseline](../../baselines/reports/python-clones.json).
+Ruby runs these callbacks sequentially. Concurrent access is untested.
+
+The shared worker handles integer and Boolean child draws, nested clone
+records and explicit replay. Failures on branched cases use generation-only
+confirmation and replay. The worker declines programs requesting clone
+shrinking. Count-dependent integer generation supports fixed and scaled
+element bounds. Filtered counted failures and counted reduction remain open.
+See the [interleaving campaign](../../properties/README.md#interleaved-clone-schedules).

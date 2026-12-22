@@ -2057,3 +2057,22 @@ This includes both C++ paths, both Python paths and Racket. Odin and the
 two Swift paths remain outside that wide-range claim. The mathematical
 comparison in [F135](https://yrashk.com/aufheben/findings.html#F135)
 checks the reference itself for missed smaller failures.
+
+### Interleaved clone schedules and Ruby
+
+The [interleaving and cancellation checks](properties/README.md#interleaved-clone-schedules)
+matched 448 programs, 239 independent replays and 239 changed predicates
+per path on Ruby 3.4.6, Racket, both Python workers, Nim and Julia. A
+separate replay pass over the first 320 programs exercised 969 edits per
+worker, including 123 rescheduled callbacks and 95 exclusions of the
+recorded integer. [F136](https://yrashk.com/aufheben/findings.html#F136)
+records a corrected test harness error in the wide predicate control.
+
+Ruby matched 1,088 historical programs and four reductions, including 235
+replays and 235 changed predicates. Its frozen verifier matched 739 runs,
+25,261 calls and 198 replays. Run `sh implementations/ruby/test.sh` to
+exercise both public APIs against the eight-seed Python sibling baseline
+in both orders, including explicit replay. Regenerate the baseline with
+`cd baselines && python -I python_clones.py` using the pinned Python wheel.
+The Ruby check is sequential. General clone reduction, concurrent callbacks
+and counted failure reduction remain unverified on Ruby.

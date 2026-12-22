@@ -945,6 +945,13 @@
       "title": "A divisibility filter can hide a smaller failure",
       "case": "Start at 2⁶³ + 7 and stop at 2⁶³ + 83. Reject every number that is not divisible by seven. Fail at 2⁶³ + 8 or above.",
       "body": "The [reduced example](properties/reports/wide-residue-local.json) uses seed `5960738869236198736` and a budget of one valid case. Subtract 2⁶³ from every draw to see the search in small numbers.\n\n| Step | Offset | Outcome |\n| --- | ---: | --- |\n| Generation | 68, 29, 80, 51 | All rejected |\n| First valid draw | 83 | Fails |\n| Smaller probes | 7, 8, 19, 45, … | All rejected |\n| Reference and 20 native workers | 83 | Reproduces the failure |\n| Closest possible failure | 13 | Never tried |\n\n**Why 13?** Dividing 2⁶³ by seven leaves a remainder of one. Adding 13 makes the number divisible by seven, and the previous eligible offset, six, is outside the range. The shrinker tests selected candidates. A rejected candidate says nothing about its neighbors.\n\nIn the [filtered campaign](properties/README.md#filtered-wide-integers), 24 of 124 failing programs ended farther from zero than the closest eligible failure. This illustrates a limit of heuristic shrinking. Conformance here requires matching the reference's attempts and final replay, even when a smaller failure exists."
+    },
+    {
+      "id": "F136",
+      "category": "Replay",
+      "title": "A replay control passed wire tags to the Python oracle",
+      "case": "Draw 2²⁵⁶ on a child and 2 on its parent. Fail when their sum is nonnegative. Then replay with a predicate that fails only at 2²⁵⁶ + 1.",
+      "body": "The sum is **2²⁵⁶ + 2**. The original failure must disappear when the predicate changes. The [regression](properties/test_clone_streams.py) also checks that the original bounds stay intact.\n\n| Consumer | Expected bound |\n| --- | --- |\n| Python generator | An exact Python integer |\n| JSON worker | A two-element array containing `integer` and the decimal digits |\n\nThe first version of the [changed-predicate check](properties/recheck.py) serialized the edited program before asking the Python binding to replay it. The binding raised `InvalidArgument` while validating the generator. The new check gives the Python binding native bounds, then serializes the same program for workers.\n\n**Classification.** This was a test harness error. The [wide cancellation campaign](properties/README.md#interleaved-clone-schedules) matched all 128 generated Ruby traces before the check was repaired. All 109 failing cases then passed both replay checks."
     }
   ]
 }

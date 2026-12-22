@@ -45,6 +45,17 @@ def replay_difference(expected, response):
         return dict(category="replay:tape", candidate=response["blob"])
 
 
+def changed_predicate(case, result):
+    program = case["program"]
+    draws = result["draws"]
+    value = sum(draws) if program["kind"] == "streams" else draws[0]
+    target = value-1 if value > 0 else value+1
+    edited = dict(program, fail_at=target, fail_through=target)
+    if program["kind"] in ("counted", "streams"):
+        oracle_check(edited, case["seed"], result["blob"], None)
+    return dict(op="replay", blob=result["blob"], program=ref.encode(edited))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reports", nargs="+", type=Path)
@@ -87,13 +98,7 @@ def main():
                 replays += 1
             fixed = None
             if replay and args.check_fixed and case["program"]["kind"] in ("integer", "affine", "counted", "streams"):
-                draws = run["result"]["draws"]
-                x = sum(draws) if case["program"]["kind"] == "streams" else draws[0]
-                target = x-1 if x > 0 else x+1
-                fixed = dict(op="replay", blob=expected["result"]["blob"],
-                             program=ref.encode(dict(case["program"], fail_at=target, fail_through=target)))
-                if case["program"]["kind"] in ("counted", "streams"):
-                    oracle_check(fixed["program"], case["seed"], fixed["blob"], None)
+                fixed = changed_predicate(case, run["result"])
                 controls += 1
             for command, worker in workers:
                 diff = compare(expected, request(worker, payload))

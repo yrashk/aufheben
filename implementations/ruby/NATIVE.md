@@ -41,3 +41,11 @@ miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
 48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+
+## Shared branch extension
+
+Both APIs use the same local [test cases and tape codec](lib/choices.rb).
+The [stream](lib/stream.rb) spawns child state without resampling weights.
+The [runner](lib/engine.rb) confirms generation-only clone failures before
+replay. The two span labels per direct primitive draw identify the pinned
+oracle's public draw and underlying primitive. They are observation metadata.

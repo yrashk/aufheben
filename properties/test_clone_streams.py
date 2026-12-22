@@ -9,6 +9,17 @@ from differential import draw, h
 
 
 class CloneStreams(unittest.TestCase):
+    def test_changed_clone_predicate_encodes_only_worker_input(self):
+        from recheck import changed_predicate
+        n = 2**256
+        p = dict(kind="streams", lo=0, hi=1, fail_at=0,
+                 steps=[["clone", 0], ["int", 1, n, n], ["int", 0, 2, 2]])
+        result = oracle.record(p, 1, 1)["result"]
+        edited = changed_predicate(dict(program=p, seed=1), result)["program"]
+        self.assertEqual(edited["steps"][1][2], ref.encode(n))
+        self.assertEqual(edited["fail_at"], ref.encode(n+1))
+        self.assertEqual(p["steps"][1][2], n)
+
     def test_interleaved_clone_tape_and_draw_order(self):
         inputs = []
         h.run(lambda tc: inputs.append(draw(tc, "clone-interleaved", 883, True)),

@@ -16381,6 +16381,414 @@
   },
   {
    "budget": 1,
+   "family": "clone-interleaved",
+   "program": {
+    "fail_at": 0,
+    "hi": 1,
+    "kind": "streams",
+    "lo": -1,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "int",
+      0
+     ],
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      2
+     ],
+     [
+      "int",
+      1,
+      -1,
+      -1
+     ],
+     [
+      "boolean",
+      3
+     ],
+     [
+      "int",
+      2,
+      1,
+      1
+     ],
+     [
+      "int",
+      3
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "int",
+      0
+     ],
+     [
+      "int",
+      2,
+      1,
+      1
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "17361453690157209004"
+   ]
+  },
+  {
+   "budget": 1,
+   "family": "clone-interleaved",
+   "program": {
+    "fail_at": 620,
+    "hi": 186,
+    "kind": "streams",
+    "lo": -186,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "int",
+      0
+     ],
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "int",
+      2,
+      -186,
+      -1
+     ],
+     [
+      "boolean",
+      3
+     ],
+     [
+      "int",
+      1,
+      1,
+      186
+     ],
+     [
+      "int",
+      3
+     ],
+     [
+      "boolean",
+      2
+     ],
+     [
+      "int",
+      0
+     ],
+     [
+      "int",
+      1,
+      1,
+      186
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "17361453734517912319"
+   ]
+  },
+  {
+   "budget": 10,
+   "family": "clone-interleaved",
+   "program": {
+    "fail_at": 0,
+    "hi": 56,
+    "kind": "streams",
+    "lo": -56,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "int",
+      0
+     ],
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      2
+     ],
+     [
+      "int",
+      1,
+      -56,
+      -1
+     ],
+     [
+      "boolean",
+      3
+     ],
+     [
+      "int",
+      2,
+      1,
+      56
+     ],
+     [
+      "int",
+      3
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "int",
+      0
+     ],
+     [
+      "int",
+      2,
+      1,
+      56
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "10308662420407118419"
+   ]
+  },
+  {
+   "budget": 33,
+   "family": "clone-interleaved",
+   "program": {
+    "fail_at": 247,
+    "hi": 168,
+    "kind": "streams",
+    "lo": -168,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "int",
+      0
+     ],
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      2
+     ],
+     [
+      "int",
+      1,
+      -168,
+      -1
+     ],
+     [
+      "boolean",
+      3
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "int",
+      2,
+      1,
+      168
+     ],
+     [
+      "int",
+      3
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "int",
+      0
+     ],
+     [
+      "int",
+      2,
+      1,
+      168
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "17361453690153720419"
+   ]
+  },
+  {
+   "budget": 1,
+   "family": "clone-interleaved",
+   "program": {
+    "fail_at": -2,
+    "hi": 250,
+    "kind": "streams",
+    "lo": -250,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "int",
+      0
+     ],
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      2
+     ],
+     [
+      "int",
+      1,
+      -250,
+      -1
+     ],
+     [
+      "boolean",
+      3
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "int",
+      2,
+      1,
+      250
+     ],
+     [
+      "int",
+      3
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "int",
+      0
+     ],
+     [
+      "int",
+      2,
+      1,
+      250
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "17361453690156965158"
+   ]
+  },
+  {
+   "budget": 31,
+   "family": "clone-interleaved",
+   "program": {
+    "fail_at": -8,
+    "hi": 114,
+    "kind": "streams",
+    "lo": -114,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "int",
+      0
+     ],
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      2
+     ],
+     [
+      "int",
+      1,
+      -114,
+      -1
+     ],
+     [
+      "boolean",
+      3
+     ],
+     [
+      "clone",
+      2
+     ],
+     [
+      "int",
+      2,
+      1,
+      114
+     ],
+     [
+      "int",
+      3
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "int",
+      0
+     ],
+     [
+      "int",
+      2,
+      1,
+      114
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "17361453690157209006"
+   ]
+  },
+  {
+   "budget": 1,
    "family": "bigint",
    "program": {
     "hi": [
@@ -16555,7 +16963,7 @@
   }
  ],
  "libhegel": "0.53.8",
- "revision": "debe67c8454f8f65c26f2acb759ba5d546d5c689",
+ "revision": "4c0acd0fea2ee0ae80501127c7a851046594463d",
  "seed": 8019339572,
  "workers": {
   "clojure": {
@@ -16664,6 +17072,15 @@
     "differences": 0,
     "error": {
      "index": 684,
+     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
      "message": "java.lang.IllegalArgumentException: No matching clause: streams"
     },
     "errors": 6,
@@ -17803,6 +18220,15 @@
     "errors": 6,
     "matched": 0
    },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "clone-pair": {
     "differences": 0,
     "error": {
@@ -18728,6 +19154,15 @@
     "differences": 0,
     "error": {
      "index": 684,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -19827,6 +20262,15 @@
     "errors": 6,
     "matched": 0
    },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
+     "message": "streams"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "clone-pair": {
     "differences": 0,
     "error": {
@@ -20752,6 +21196,15 @@
     "differences": 0,
     "error": {
      "index": 684,
+     "message": "no function clause matching in Portable.generator/1"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
      "message": "no function clause matching in Portable.generator/1"
     },
     "errors": 6,
@@ -21939,6 +22392,15 @@
     "errors": 6,
     "matched": 0
    },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
+     "message": "function_clause"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "clone-pair": {
     "differences": 0,
     "error": {
@@ -23089,6 +23551,15 @@
     "errors": 6,
     "matched": 0
    },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
+     "message": "streams"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "clone-pair": {
     "differences": 0,
     "error": {
@@ -23982,6 +24453,15 @@
     "differences": 0,
     "error": {
      "index": 684,
+     "message": "unsupported generator streams"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
      "message": "unsupported generator streams"
     },
     "errors": 6,
@@ -24912,6 +25392,15 @@
     "differences": 0,
     "error": {
      "index": 684,
+     "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
      "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
     },
     "errors": 6,
@@ -26067,6 +26556,15 @@
     "errors": 6,
     "matched": 0
    },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
+     "message": "java.lang.IllegalArgumentException: Unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "clone-pair": {
     "differences": 0,
     "error": {
@@ -26957,6 +27455,11 @@
     "errors": 0,
     "matched": 6
    },
+   "clone-interleaved": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "clone-pair": {
     "differences": 0,
     "errors": 0,
@@ -27754,6 +28257,15 @@
     "differences": 0,
     "error": {
      "index": 684,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
      "message": "unsupported"
     },
     "errors": 6,
@@ -28802,7 +29314,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 900,
+     "index": 906,
      "message": "unsupported"
     },
     "errors": 6,
@@ -28876,6 +29388,15 @@
     "differences": 0,
     "error": {
      "index": 684,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
      "message": "unsupported"
     },
     "errors": 6,
@@ -29397,7 +29918,7 @@
    "integer-seam": {
     "differences": 0,
     "error": {
-     "index": 906,
+     "index": 912,
      "message": "unsupported"
     },
     "errors": 6,
@@ -29995,6 +30516,11 @@
     "matched": 6
    },
    "clone-failures": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-interleaved": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -30796,6 +31322,15 @@
     "differences": 0,
     "error": {
      "index": 684,
+     "message": "Invalid_argument(\"unsupported generator\")"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
      "message": "Invalid_argument(\"unsupported generator\")"
     },
     "errors": 6,
@@ -31832,7 +32367,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 900,
+     "index": 906,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -31906,6 +32441,15 @@
     "differences": 0,
     "error": {
      "index": 684,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -33009,6 +33553,11 @@
     "errors": 0,
     "matched": 6
    },
+   "clone-interleaved": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "clone-pair": {
     "differences": 0,
     "errors": 0,
@@ -33767,6 +34316,11 @@
     "matched": 6
    },
    "clone-failures": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-interleaved": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -34533,6 +35087,11 @@
     "errors": 0,
     "matched": 6
    },
+   "clone-interleaved": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "clone-pair": {
     "differences": 0,
     "errors": 0,
@@ -35287,27 +35846,24 @@
    },
    "clone-cancellation": {
     "differences": 0,
-    "error": {
-     "index": 870,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-failures": {
     "differences": 0,
-    "error": {
-     "index": 684,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-interleaved": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair": {
     "differences": 0,
     "error": {
      "index": 714,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
@@ -35316,7 +35872,7 @@
     "differences": 0,
     "error": {
      "index": 744,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
@@ -35325,7 +35881,7 @@
     "differences": 0,
     "error": {
      "index": 750,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
@@ -35334,7 +35890,7 @@
     "differences": 0,
     "error": {
      "index": 762,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
@@ -35343,7 +35899,7 @@
     "differences": 0,
     "error": {
      "index": 732,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
@@ -35352,7 +35908,7 @@
     "differences": 0,
     "error": {
      "index": 720,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
@@ -35361,7 +35917,7 @@
     "differences": 0,
     "error": {
      "index": 726,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
@@ -35370,7 +35926,7 @@
     "differences": 0,
     "error": {
      "index": 774,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
@@ -35379,7 +35935,7 @@
     "differences": 0,
     "error": {
      "index": 756,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
@@ -35388,7 +35944,7 @@
     "differences": 0,
     "error": {
      "index": 738,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
@@ -35397,7 +35953,7 @@
     "differences": 0,
     "error": {
      "index": 690,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
@@ -35406,7 +35962,7 @@
     "differences": 0,
     "error": {
      "index": 768,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
@@ -35415,7 +35971,7 @@
     "differences": 0,
     "error": {
      "index": 708,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
@@ -35424,43 +35980,35 @@
     "differences": 0,
     "error": {
      "index": 702,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
    },
    "clone-streams": {
     "differences": 0,
-    "error": {
-     "index": 678,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-window": {
     "differences": 0,
     "error": {
      "index": 696,
-     "message": "streams"
+     "message": "unsupported clone shrink"
     },
     "errors": 6,
     "matched": 0
    },
    "counted-draws": {
     "differences": 0,
-    "error": {
-     "index": 666,
-     "message": "counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-eight": {
     "differences": 0,
     "error": {
      "index": 846,
-     "message": "counted"
+     "message": "unsupported counted reduction"
     },
     "errors": 6,
     "matched": 0
@@ -35469,7 +36017,7 @@
     "differences": 0,
     "error": {
      "index": 780,
-     "message": "counted"
+     "message": "unsupported counted reduction"
     },
     "errors": 6,
     "matched": 0
@@ -35478,7 +36026,7 @@
     "differences": 0,
     "error": {
      "index": 804,
-     "message": "counted"
+     "message": "unsupported counted reduction"
     },
     "errors": 6,
     "matched": 0
@@ -35487,7 +36035,7 @@
     "differences": 0,
     "error": {
      "index": 828,
-     "message": "counted"
+     "message": "unsupported counted reduction"
     },
     "errors": 6,
     "matched": 0
@@ -35496,7 +36044,7 @@
     "differences": 0,
     "error": {
      "index": 822,
-     "message": "counted"
+     "message": "unsupported counted reduction"
     },
     "errors": 6,
     "matched": 0
@@ -35505,7 +36053,7 @@
     "differences": 0,
     "error": {
      "index": 852,
-     "message": "counted"
+     "message": "unsupported counted reduction"
     },
     "errors": 6,
     "matched": 0
@@ -35514,7 +36062,7 @@
     "differences": 0,
     "error": {
      "index": 792,
-     "message": "counted"
+     "message": "unsupported counted reduction"
     },
     "errors": 6,
     "matched": 0
@@ -35523,7 +36071,7 @@
     "differences": 0,
     "error": {
      "index": 840,
-     "message": "counted"
+     "message": "unsupported counted reduction"
     },
     "errors": 6,
     "matched": 0
@@ -35532,7 +36080,7 @@
     "differences": 0,
     "error": {
      "index": 834,
-     "message": "counted"
+     "message": "unsupported counted reduction"
     },
     "errors": 6,
     "matched": 0
@@ -35541,7 +36089,7 @@
     "differences": 0,
     "error": {
      "index": 858,
-     "message": "counted"
+     "message": "unsupported counted reduction"
     },
     "errors": 6,
     "matched": 0
@@ -35550,7 +36098,7 @@
     "differences": 0,
     "error": {
      "index": 810,
-     "message": "counted"
+     "message": "unsupported counted reduction"
     },
     "errors": 6,
     "matched": 0
@@ -35559,7 +36107,7 @@
     "differences": 0,
     "error": {
      "index": 816,
-     "message": "counted"
+     "message": "unsupported counted reduction"
     },
     "errors": 6,
     "matched": 0
@@ -35568,7 +36116,7 @@
     "differences": 0,
     "error": {
      "index": 798,
-     "message": "counted"
+     "message": "unsupported counted reduction"
     },
     "errors": 6,
     "matched": 0
@@ -35577,7 +36125,7 @@
     "differences": 0,
     "error": {
      "index": 786,
-     "message": "counted"
+     "message": "unsupported counted reduction"
     },
     "errors": 6,
     "matched": 0
@@ -35944,12 +36492,8 @@
    },
    "sized-draws": {
     "differences": 0,
-    "error": {
-     "index": 672,
-     "message": "counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse": {
     "differences": 0,
@@ -36228,6 +36772,15 @@
     "differences": 0,
     "error": {
      "index": 684,
+     "message": "unsupported generator"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
      "message": "unsupported generator"
     },
     "errors": 6,
@@ -37264,7 +37817,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 900,
+     "index": 906,
      "message": "unsupported"
     },
     "errors": 6,
@@ -37338,6 +37891,15 @@
     "differences": 0,
     "error": {
      "index": 684,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
      "message": "unsupported"
     },
     "errors": 6,
@@ -38448,6 +39010,15 @@
     "differences": 0,
     "error": {
      "index": 684,
+     "message": "Error: unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-interleaved": {
+    "differences": 0,
+    "error": {
+     "index": 900,
      "message": "Error: unsupported program"
     },
     "errors": 6,

@@ -1546,3 +1546,41 @@ python recheck.py reports/ocaml-{block,offset}-before.json reports/wide-offset-b
   /tmp/{pattern134,fresh134,block133,ofnew,rufresh135}.json reports/wide-residue-local.json \
   --worker "$worker" --replay --check-fixed
 ```
+
+### Interleaved clone schedules
+
+`clone-interleaved` draws from the parent between sibling creations, creates a
+grandchild and mixes signs, Booleans and an optional empty child. The
+[semantic test](test_clone_streams.py) traverses the nested tree in callback
+order, checks primitive types and bounds, and requires every stream to be
+consumed. The changed predicate in `recheck.py` uses the sum of all draws.
+The original Python binding checks the edited predicate against the blob.
+
+From this directory with all six workers built, run
+
+```bash
+b=../implementations
+workers=(--worker "ruby --disable-gems $b/ruby/worker.rb"
+         --worker "racket $b/racket/worker.rkt" --worker "python -S $b/python/worker.py"
+         --worker "python -S $b/python/frontend_worker.py" --worker "$b/nim/build/worker"
+         --worker "julia --project=$b/julia $b/julia/worker.jl")
+families=(--family clone-streams --family clone-failures --family sized-draws --family counted-draws)
+python differential.py "${families[@]}" --seed 336610222 --cases 48 --vary-budget \
+  --out /tmp/ruby136.json --worker ruby --disable-gems "$b/ruby/worker.rb"
+python differential.py --family clone-interleaved --seed 8808173368 --cases 128 --vary-budget \
+  --out /tmp/inter136.json --worker ruby --disable-gems "$b/ruby/worker.rb"
+python recheck.py /tmp/{ruby136,inter136}.json --replay --check-fixed "${workers[@]}"
+python clone_replay.py /tmp/{ruby136,inter136}.json "${workers[@]}"
+python recheck.py reports/{clone-before,clone-streams,lean-counted,lean-sized,lean-counted-before}.json \
+  "${families[@]}" --replay --check-fixed --worker "ruby --disable-gems $b/ruby/worker.rb"
+```
+
+Include wide cancellation cases to exercise the distinction between
+native oracle bounds and tagged worker inputs in
+[F136](https://yrashk.com/aufheben/findings.html#F136).
+
+```bash
+python differential.py --family clone-cancellation --seed 806325673 --cases 128 --vary-budget \
+  --out /tmp/cancel136.json --worker ruby --disable-gems "$b/ruby/worker.rb"
+python recheck.py /tmp/{ruby136,inter136,cancel136}.json --replay --check-fixed "${workers[@]}"
+```
