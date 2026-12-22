@@ -82,3 +82,14 @@ runs and 23,402 calls with 198 blob replays. It skips 60 float, text and
 byte runs. Replay reports/typescript-addresses.json and reports/typescript-trees.json
 using the worker command above. The local derandomize option currently
 uses seed zero. Recursive failure shrinking is still open.
+
+## Text and binary data
+
+The original text and binary test files exercise text, characters, Unicode
+categories, alphabet filters and byte buffers. The portable generator uses
+scalar intervals and Hegel’s string constants. Public category filtering
+uses the Node Unicode tables and supports ASCII, Latin-1 and UTF-8 codecs.
+Other codecs and cross-version Unicode category drift are untested.
+Raw choice tapes support bytes and strings. General string and byte shrinking
+and compressed failure blobs remain open. Replay the 500 fresh programs
+from properties/ with the worker command above and reports/typescript-strings.json.

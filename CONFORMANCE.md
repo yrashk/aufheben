@@ -262,3 +262,14 @@ matched 250 inputs. Public IPv6 formatting is checked independently of
 the packed portable format. Recursive callbacks have depth and leaf
 budgets, with retry and branching probabilities based on observed arity.
 Tree shrinking and general recursive callback equivalence remain open.
+
+## TypeScript strings and bytes
+
+All seven native worker paths matched [500 fresh programs](properties/reports/typescript-strings.json)
+with variable budgets. The 48th default family exercises lengths around
+100, fixed sizes, supplementary code points and the change in character
+sampling above 256 distinct scalars. TypeScript matched 707 frozen runs,
+24,237 callbacks and 198 blob replays, leaving 32 floating-point runs.
+Raw string replay counts code points, and raw byte replay preserves the
+original choices if the property mutates its Uint8Array. Compressed blobs
+and shrinking failures on these types remain open.

@@ -24,7 +24,7 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
 # Some ports still have fixed-width integer bounds.
 EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
-ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches")
+ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -33,6 +33,17 @@ def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
+    if family == "string-boundaries":
+        # Exercise the switch to weighted character sampling at 257 scalars,
+        # fixed lengths, multi-byte scalars and the default size boundary.
+        a = tc.draw(g.sampled_from([0, 1, 2, 5, 99, 100, 101]))
+        b = a + tc.draw(g.sampled_from([0, 1, 2, 10, 11]))
+        if tc.draw(g.booleans()):
+            return dict(kind="binary", minimum=a, maximum=b)
+        n = tc.draw(g.sampled_from([1, 2, 255, 256, 257, 258]))
+        start = tc.draw(g.sampled_from([0, 47, 90, 0x1f600]))
+        alphabet = "".join(map(chr, range(start, start + n)))
+        return dict(kind="text", alphabet=alphabet, minimum=a, maximum=b)
     if family == "list-boundaries":
         minimum = tc.draw(g.sampled_from([0, 1, 4, 5, 6, 10, 16]))
         extra = tc.draw(g.sampled_from([0, 1, 2, 9, 10, 11, 32]))

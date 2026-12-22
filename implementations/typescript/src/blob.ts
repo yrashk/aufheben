@@ -1,4 +1,4 @@
-export type Choice = bigint | boolean;
+export type Choice = bigint | boolean | string | Uint8Array;
 
 function count(n: number) {
   const bytes = Buffer.alloc(4);
@@ -10,6 +10,17 @@ export function encode(choices: Choice[]) {
   for (const x of choices) {
     if (typeof x === "boolean") {
       parts.push(Buffer.of(1, Number(x)));
+      continue;
+    }
+    if (typeof x === "string") {
+      const chars = [...x],
+        data = Buffer.alloc(chars.length * 4);
+      chars.forEach((c, i) => data.writeUInt32LE(c.codePointAt(0)!, 4 * i));
+      parts.push(Buffer.of(4), count(chars.length), data);
+      continue;
+    }
+    if (x instanceof Uint8Array) {
+      parts.push(Buffer.of(3), count(x.length), Buffer.from(x));
       continue;
     }
     const magnitude = x < 0n ? ~x : x;
@@ -27,8 +38,22 @@ export function decode(blob: string): Choice[] {
   let pos = 5;
   const out: Choice[] = [];
   for (let i = 0; i < data.readUInt32LE(1); i++) {
-    const tag = data[pos++],
-      sub = data[pos++];
+    const tag = data[pos++];
+    if (tag === 3 || tag === 4) {
+      const n = data.readUInt32LE(pos);
+      pos += 4;
+      const end = pos + n * (tag === 3 ? 1 : 4);
+      if (end > data.length) throw Error("truncated choice");
+      if (tag === 3) out.push(new Uint8Array(data.subarray(pos, end)));
+      else {
+        let s = "";
+        for (; pos < end; pos += 4) s += String.fromCodePoint(data.readUInt32LE(pos));
+        out.push(s);
+      }
+      pos = end;
+      continue;
+    }
+    const sub = data[pos++];
     if (tag === 1 && (sub === 0 || sub === 1)) {
       out.push(!!sub);
       continue;

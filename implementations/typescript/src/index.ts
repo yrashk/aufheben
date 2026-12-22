@@ -35,12 +35,28 @@ class Rejected extends Error {}
 class InvalidReplay extends Error {}
 type Node =
   | {
+      type: "bytes" | "string";
+      value: string | Uint8Array;
+      constraints: Record<string, unknown>;
+      was_forced: false;
+    }
+  | {
       type: "integer";
       value: bigint;
       was_forced: false;
-      constraints: { min_value: bigint; max_value: bigint; weights: null; shrink_towards: number };
+      constraints: {
+        min_value: bigint;
+        max_value: bigint;
+        weights: null;
+        shrink_towards: number;
+      };
     }
-  | { type: "boolean"; value: boolean; was_forced: boolean; constraints: { p: number } };
+  | {
+      type: "boolean";
+      value: boolean;
+      was_forced: boolean;
+      constraints: { p: number };
+    };
 export class TestCase {
   listMax?: number;
   readonly spans = new Map<string, Span[]>();
@@ -101,7 +117,12 @@ export class TestCase {
         type: "integer",
         value,
         was_forced: false,
-        constraints: { min_value: 2n, max_value: hi, weights: null, shrink_towards: 0 },
+        constraints: {
+          min_value: 2n,
+          max_value: hi,
+          weights: null,
+          shrink_towards: 0,
+        },
       });
       return Number(value);
     });
@@ -113,9 +134,34 @@ export class TestCase {
         throw new InvalidReplay("invalid recursion retry");
       const value =
         !forced && (prefix !== undefined ? prefix !== false : this.rng !== null && suggested);
-      this.nodes.push({ type: "boolean", value, was_forced: forced, constraints: { p: 0.5 } });
+      this.nodes.push({
+        type: "boolean",
+        value,
+        was_forced: forced,
+        constraints: { p: 0.5 },
+      });
       return value;
     });
+  }
+  sized<T extends string | Uint8Array>(
+    type: "bytes" | "string",
+    spec: {
+      constraints: Record<string, unknown>;
+      sample: (r: Stream | null) => T;
+      valid: (x: unknown) => x is T;
+    },
+  ): T {
+    const prefix = this.tape?.[this.nodes.length];
+    if (this.tape && !this.rng && !spec.valid(prefix))
+      throw new InvalidReplay("invalid " + type + " choice");
+    const value = spec.valid(prefix) ? prefix : spec.sample(this.rng);
+    this.nodes.push({
+      type,
+      value: value instanceof Uint8Array ? value.slice() : value,
+      constraints: spec.constraints,
+      was_forced: false,
+    });
+    return value;
   }
   interrupt(): never {
     throw new Interrupted();
@@ -144,7 +190,12 @@ export class TestCase {
       type: "integer",
       value,
       was_forced: false,
-      constraints: { min_value: lo, max_value: hi, weights: null, shrink_towards: 0 },
+      constraints: {
+        min_value: lo,
+        max_value: hi,
+        weights: null,
+        shrink_towards: 0,
+      },
     });
     return value;
   }
@@ -167,7 +218,12 @@ export class TestCase {
               (collection ? this.rng.coin(p) : this.rng.word() < BigInt(Math.floor(p * 2 ** 64)))));
     if (typeof value !== "boolean" || (forced && value !== expected))
       throw new InvalidReplay("invalid boolean choice");
-    this.nodes.push({ type: "boolean", value, was_forced: forced, constraints: { p } });
+    this.nodes.push({
+      type: "boolean",
+      value,
+      was_forced: forced,
+      constraints: { p },
+    });
     return value;
   }
 }

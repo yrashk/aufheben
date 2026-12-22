@@ -1,4 +1,4 @@
-import type { Choice } from "./blob.js";
+type Choice = bigint | boolean;
 import type { Stream } from "./stream.js";
 import { minimize, search } from "./shrink.js";
 

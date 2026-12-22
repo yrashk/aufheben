@@ -37,7 +37,7 @@ export class Stream {
     this.d = rot(this.d, 45n);
     return out;
   }
-  private unit() {
+  unit() {
     return Number(this.word() >> 11n) / 2 ** 53;
   }
   private gamma(a: number): number {

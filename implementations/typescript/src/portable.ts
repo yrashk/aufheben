@@ -2,6 +2,12 @@ import { ipv4, ipv6 } from "./addresses.js";
 import { execute, replay, type TestCase } from "./index.js";
 import * as gs from "./generators.js";
 type Program =
+  | {
+      kind: "binary" | "text";
+      minimum: number;
+      maximum: number;
+      alphabet?: string;
+    }
   | { kind: "tree"; lo: bigint; hi: bigint; depth: number; leaves: number }
   | { kind: "ipv4"; base?: number; prefix?: number }
   | { kind: "ipv6"; mixed: boolean }
@@ -9,12 +15,36 @@ type Program =
   | { kind: "sequence"; element: Program; minimum: number; maximum: number }
   | { kind: "constant"; value: unknown }
   | { kind: "sample" | "permutation"; values: unknown[] }
-  | { kind: "subsequence" | "dict"; values: string[]; minimum: number; maximum: number }
+  | {
+      kind: "subsequence" | "dict";
+      values: string[];
+      minimum: number;
+      maximum: number;
+    }
   | { kind: "dependent" | "flatmap"; lo: bigint; hi: bigint }
-  | { kind: "unique" | "set"; lo: bigint; hi: bigint; minimum: number; maximum: number }
-  | { kind: "filter"; lo: bigint; hi: bigint; divisor: number; suppress_filter?: boolean }
+  | {
+      kind: "unique" | "set";
+      lo: bigint;
+      hi: bigint;
+      minimum: number;
+      maximum: number;
+    }
+  | {
+      kind: "filter";
+      lo: bigint;
+      hi: bigint;
+      divisor: number;
+      suppress_filter?: boolean;
+    }
   | { kind: "boolean" }
-  | { kind: "list"; lo: bigint; hi: bigint; minimum: number; maximum: number; fail_at?: bigint }
+  | {
+      kind: "list";
+      lo: bigint;
+      hi: bigint;
+      minimum: number;
+      maximum: number;
+      fail_at?: bigint;
+    }
   | {
       kind: "integer" | "affine";
       lo: bigint;
@@ -39,6 +69,10 @@ function compile(p: Program): gs.Generator<unknown> {
     maxSize: p.maximum,
   });
   switch (p.kind) {
+    case "binary":
+      return gs.binary(sizes(p));
+    case "text":
+      return gs.text({ ...sizes(p), alphabet: p.alphabet });
     case "tree":
       return gs.recursive<unknown>(bounds(p), (child) => gs.tuples(child, child), {
         maxDepth: p.depth,
@@ -129,6 +163,7 @@ function compile(p: Program): gs.Generator<unknown> {
   }
 }
 export function supported(p: Program): boolean {
+  if (p.kind === "text" || p.kind === "binary") return true;
   if (p.kind === "tree" || p.kind === "ipv4" || p.kind === "ipv6") return true;
   if (p.kind === "tuple" || p.kind === "branch") return p.parts.every(supported);
   if (p.kind === "sequence") return supported(p.element);
@@ -252,6 +287,7 @@ export function parse(line: string, decode = true) {
 const { rawJSON } = JSON as JSON & { rawJSON: (s: string) => unknown };
 export function stringify(x: unknown) {
   return JSON.stringify(x, (key, v) => {
+    if (v instanceof Uint8Array) return ["bytes", Buffer.from(v).toString("base64")];
     if (typeof v === "bigint")
       return v <= -(1n << 63n) || v >= 1n << 63n ? ["integer", String(v)] : rawJSON(String(v));
     if (key === "p" && Number.isInteger(v)) return rawJSON(v + ".0");

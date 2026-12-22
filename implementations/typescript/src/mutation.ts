@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from "node:util";
 
 export type Span = [number, number];
 export function key(tape: Choice[]) {
-  return tape.join(",");
+  return JSON.stringify(tape, (_, v) => (typeof v === "bigint" ? ["i", String(v)] : v));
 }
 
 // Generate lazily so a discarded proposal still consumes its case stream

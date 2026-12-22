@@ -61,7 +61,10 @@ export function integers({
     throw new Error(
       "integers() bounds must be within Number.MIN_SAFE_INTEGER..Number.MAX_SAFE_INTEGER. Use bigIntegers() for larger ranges.",
     );
-  const gen = bigIntegers({ minValue: BigInt(minValue), maxValue: BigInt(maxValue) });
+  const gen = bigIntegers({
+    minValue: BigInt(minValue),
+    maxValue: BigInt(maxValue),
+  });
   return new BasicGenerator(gen.schema, (tc) => Number(gen.doDraw(tc)));
 }
 export function weightedBooleans(p: number): BasicGenerator<boolean> {
@@ -111,7 +114,13 @@ export function arrays<T>(
   if (uniqueBy && (!keys.length || !keys.every((k) => typeof k === "function")))
     throw Error("uniqueBy must be a function or a non-empty array of functions");
   return new BasicGenerator(
-    { type: "list", elements: element.schema, min_size: min, max_size: max, unique: !!keys.length },
+    {
+      type: "list",
+      elements: element.schema,
+      min_size: min,
+      max_size: max,
+      unique: !!keys.length,
+    },
     (tc) => {
       const values: T[] = [],
         sets = keys.map(() => new Set<unknown>());
@@ -224,4 +233,29 @@ export function recursive<T>(
 }
 export function composite<T>(fn: (tc: TestCase) => T) {
   return new BasicGenerator({ type: "composite" }, fn);
+}
+
+import {
+  bytes,
+  strings,
+  type TextOptions,
+  type BinaryOptions,
+  type CharacterFilterOptions,
+} from "./strings.js";
+export type { TextOptions, BinaryOptions, CharacterFilterOptions };
+export type CharacterOptions = CharacterFilterOptions;
+export function binary(opts: BinaryOptions = {}) {
+  const spec = bytes(opts);
+  return new BasicGenerator({ type: "bytes", ...spec.constraints }, (tc) =>
+    tc.sized("bytes", spec),
+  );
+}
+export function text(opts: TextOptions = {}) {
+  const spec = strings(opts);
+  return new BasicGenerator({ type: "string", ...spec.constraints }, (tc) =>
+    spec.constraints.intervals.length ? tc.sized("string", spec) : "",
+  );
+}
+export function characters(opts: CharacterOptions = {}) {
+  return text({ ...opts, minSize: 1, maxSize: 1 });
 }
