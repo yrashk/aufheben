@@ -251,6 +251,11 @@ let verify path =
 // Adapted from Hegel.FSharp.Tests/GenTests.fs at d5c3c738.
 let tests () =
     let require condition = if not condition then failwith "Assertion failed"
+    require (Blob.encode [|Number ((1I <<< 511)+2I)|] = "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==")
+    for n in 0..128 do
+        for period in [1;3;7;19;37;71] do
+            let values = [|Bytes (Array.init n (fun i -> byte (i%period*131+254)))|]
+            require (Blob.decode (Blob.encode values) = values)
     let settings = Settings(Seed=Nullable 2UL,TestCases=100L)
     let holds g property =
         Hegel.test(settings,fun tc -> require (property (tc.Draw g))) |> ignore

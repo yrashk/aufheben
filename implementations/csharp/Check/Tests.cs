@@ -30,6 +30,14 @@ internal static class Tests
 
     public static int Run()
     {
+        var wide = (BigInteger.One << 511) + 2;
+        Require(Blob.Encode([wide]) == "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==");
+        for (int n=0; n<=128; n++)
+            foreach (int period in new[]{1,3,7,19,37,71})
+            {
+                var data = Enumerable.Range(0,n).Select(i => (byte)(i%period*131+254)).ToArray();
+                Require(((byte[])Blob.Decode(Blob.Encode([data])).Single()).SequenceEqual(data));
+            }
         All(Generators.Integers().Min(-3).Max(5), v => v >= -3 && v <= 5, 200);
         All(Generators.Longs().Max(-1), v => v < 0);
         All(Generators.Longs().Max(10).Min(10), v => v == 10);

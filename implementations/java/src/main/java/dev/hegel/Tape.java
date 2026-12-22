@@ -179,6 +179,8 @@ final class Tape {
             }
         }
         byte[] raw = out.toByteArray();
+        byte[] block = ShortDeflate.pack(raw);
+        if (block != null) return Base64.getEncoder().encodeToString(block);
         Deflater z = new Deflater(6);
         try {
             z.setInput(raw, 1, raw.length-1);

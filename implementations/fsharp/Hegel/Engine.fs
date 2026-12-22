@@ -47,8 +47,10 @@ module internal Blob =
 
     let encode values =
         let data = raw values
-        if data.Length-1 > (64 <<< 20) then Convert.ToBase64String(data)
-        else
+        match (if data.Length <= 129 then ShortDeflate.pack data else None) with
+        | Some result -> Convert.ToBase64String(result)
+        | None when data.Length-1 > (64 <<< 20) -> Convert.ToBase64String(data)
+        | None ->
             use packed = new MemoryStream()
             packed.WriteByte(1uy)
             do

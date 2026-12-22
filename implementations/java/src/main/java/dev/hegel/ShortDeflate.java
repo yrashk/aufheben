@@ -1,0 +1,181 @@
+package dev.hegel;
+
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.PriorityQueue;
+
+// Single-block V1 writer following miniz_oxide 0.8.9 (LICENSE.miniz) and RFC 1951.
+final class ShortDeflate {
+    private static final int[] lengths = {3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115};
+    private static final int[] distances = {1,2,3,4,5,7,9,13,17,25,33,49,65,97};
+    private static final int[] order = {16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15};
+    private record Token(int symbol, int value, int extra) {}
+    private record Tree(int weight, int serial, Tree left, Tree right) {}
+
+    private static void depths(Tree root, int[] sizes, int depth) {
+        if (root.left == null) sizes[root.serial] = Math.max(1,depth);
+        else {
+            depths(root.left,sizes,depth+1);
+            depths(root.right,sizes,depth+1);
+        }
+    }
+
+    private static int[] widths(int[] counts, int minimum) {
+        // Equal weights use symbol order and then creation order.
+        var queue = new PriorityQueue<Tree>(Comparator.comparingInt(Tree::weight).thenComparingInt(Tree::serial));
+        int serial = counts.length;
+        for (int i=0; i<counts.length; i++) if (counts[i]>0) {
+            queue.add(new Tree(counts[i],i,null,null));
+            minimum = Math.max(minimum,i+1);
+        }
+        while (queue.size()>1) {
+            var a = queue.remove();
+            var b = queue.remove();
+            queue.add(new Tree(a.weight+b.weight,serial++,a,b));
+        }
+        int[] sizes = new int[minimum];
+        if (queue.size()>0) depths(queue.remove(),sizes,0);
+        return sizes;
+    }
+
+    private static int[] codes(int[] sizes) {
+        int[] result = new int[sizes.length];
+        int next = 0;
+        for (int w=1; w<=15; w++) {
+            next <<= 1;
+            for (int i=0; i<sizes.length; i++) if (sizes[i]==w) {
+                for (int j=0; j<w; j++) result[i] = 2*result[i]+((next>>j)&1);
+                next++;
+            }
+        }
+        return result;
+    }
+
+    private static ArrayList<Token> runs(int[] sizes) {
+        var result = new ArrayList<Token>();
+        for (int i=0; i<sizes.length;) {
+            int w=sizes[i], start=i;
+            while (i<sizes.length && sizes[i]==w) i++;
+            int n=i-start;
+            if (w>0) { result.add(new Token(w,0,0)); n--; }
+            while (n>=3) {
+                int k=Math.min(n,w>0 ? 6 : 138);
+                if (w>0) result.add(new Token(16,k-3,2));
+                else if (k<=10) result.add(new Token(17,k-3,3));
+                else result.add(new Token(18,k-11,7));
+                n-=k;
+            }
+            while (n-->0) result.add(new Token(w,0,0));
+        }
+        return result;
+    }
+
+    private static int slot(int[] table,int x) {
+        int i=table.length-1;
+        while (table[i]>x) i--;
+        return i;
+    }
+
+    private final ByteArrayOutputStream out = new ByteArrayOutputStream();
+    private int pending,used;
+    private void emit(int x,int width) {
+        pending |= x<<used;
+        used+=width;
+        while (used>=8) {
+            out.write(pending&255);
+            pending>>=8;
+            used-=8;
+        }
+    }
+
+    private boolean header(int[] lit,int[] dist) {
+        int[] both = new int[lit.length+dist.length];
+        System.arraycopy(lit,0,both,0,lit.length);
+        System.arraycopy(dist,0,both,lit.length,dist.length);
+        var packed=runs(both);
+        int[] counts=new int[19];
+        for (var t : packed) counts[t.symbol]++;
+        int[] sizes=widths(counts,19);
+        for (int v : sizes) if (v>7) return false;
+        int[] table=codes(sizes);
+        int n=4;
+        for (int j=4; j<19; j++) if (sizes[order[j]]>0) n=j+1;
+        emit(5,3);
+        emit(lit.length-257,5);
+        emit(dist.length-1,5);
+        emit(n-4,4);
+        for (int i=0; i<n; i++) emit(sizes[order[i]],3);
+        for (var t : packed) {
+            emit(table[t.symbol],sizes[t.symbol]);
+            emit(t.value,t.extra);
+        }
+        return true;
+    }
+
+    // raw[0] is the envelope tag. Offset zero of the body is the empty chain.
+    static byte[] pack(byte[] raw) {
+        if (raw.length>129) return null;
+        return new ShortDeflate().encode(raw);
+    }
+
+    private byte[] encode(byte[] raw) {
+        int[] best=new int[raw.length+1], back=new int[raw.length];
+        for (int i=1; i<raw.length; i++) {
+            best[i]=2;
+            for (int j=i-1; j>1; j--) {
+                int k=0;
+                while (i+k<raw.length && raw[i+k]==raw[j+k]) k++;
+                if (k>best[i]) { best[i]=k; back[i]=i-j; }
+            }
+        }
+        var items=new ArrayList<Token>();
+        for (int i=1; i<raw.length;) {
+            if (back[i]==0 || best[i+1]>best[i]) items.add(new Token(raw[i++]&255,0,0));
+            else {
+                items.add(new Token(257+slot(lengths,best[i]),best[i],back[i]));
+                i+=best[i];
+            }
+        }
+        items.add(new Token(256,0,0));
+        out.write(1);
+        out.write(120);
+        out.write(156);
+        int[] lit=new int[288], dist=new int[32];
+        if (raw.length-1<48) {
+            emit(3,3);
+            for (int i=0; i<288; i++) lit[i]=i<144 ? 8 : i<256 ? 9 : i<280 ? 7 : 8;
+            for (int i=0; i<32; i++) dist[i]=5;
+        } else {
+            for (var t : items) {
+                lit[t.symbol]++;
+                if (t.extra>0) dist[slot(distances,t.extra)]++;
+            }
+            lit=widths(lit,257);
+            dist=widths(dist,1);
+            if (!header(lit,dist)) return null;
+        }
+        int[] literals=codes(lit), offsets=codes(dist);
+        for (var t : items) {
+            emit(literals[t.symbol],lit[t.symbol]);
+            if (t.extra==0) continue;
+            int j=t.symbol-257;
+            emit(t.value-lengths[j],Math.max(0,j/4-1));
+            j=slot(distances,t.extra);
+            emit(offsets[j],dist[j]);
+            emit(t.extra-distances[j],Math.max(0,j/2-1));
+        }
+        if (used>0) out.write(pending);
+        int a=1,b=0;
+        for (int i=1; i<raw.length; i++) {
+            a=(a+(raw[i]&255))%65521;
+            b=(b+a)%65521;
+        }
+        out.write(b>>8);
+        out.write(b&255);
+        out.write(a>>8);
+        out.write(a&255);
+        byte[] packed=out.toByteArray();
+        return packed.length<raw.length ? packed : raw;
+    }
+}
