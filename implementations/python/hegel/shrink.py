@@ -1,0 +1,300 @@
+"""Deterministic passes over scalar integers and nonnegative list sums."""
+from .engine import bool_node, int_node, probability, verdict
+from .wire import blob
+
+
+def search(attempt):
+    k = 1
+    while attempt(k):
+        k = k + 1 if k < 5 else k * 2
+    if k > 5:
+        a, b = k // 2, k
+        while b - a > 1:
+            mid = (a + b) // 2
+            if attempt(mid):
+                a = mid
+            else:
+                b = mid
+
+
+def factors(n):
+    d = 2
+    while d <= 1000 and d*d <= n:
+        if n % d == 0:
+            yield d
+            while n % d == 0:
+                n //= d
+        d += 1
+    if n > 1:
+        yield n
+
+
+def minimize(current, attempt):
+    attempt(0)
+    attempt(1)
+    initial = current()
+    size = initial.bit_length()
+    search(lambda k: k < size and attempt(initial % (1 << (size-k))))
+    while current() > 0:
+        before = current()
+        search(lambda k: attempt(before >> k))
+        for d in (3, 5, 7, 10):
+            attempt(current() // d)
+        for d in factors(current()):
+            if d > 7:
+                attempt(current() // d)
+        for radix in (10, 2):
+            n, power = current(), radix
+            while power < n and n % power == 0:
+                if n % (power * radix):
+                    attempt(power)
+                    break
+                power *= radix
+        for step in (2, 1):
+            base = current()
+            search(lambda k: base >= k*step and attempt(base - k*step))
+        if before == current():
+            break
+
+
+def rank(x):
+    return 2*abs(x) - (x > 0)
+
+
+def order(xs):
+    return len(xs), tuple(map(rank, xs))
+
+
+def shrink(p, trace, rng):
+    lists = p["kind"] == "list"
+    lo, hi = p["lo"], p["hi"]
+    best = tuple(n["value"] for n in trace[-1]["choice_nodes"] if n["type"] == "integer")
+    checkpoint = best
+    changed = set()
+    seen = {best}
+    q = probability(p) if lists else None
+
+    def nodes(xs):
+        if not lists:
+            return [int_node(lo, hi, xs[0])]
+        out = []
+        for x in xs:
+            out.extend((bool_node(True, q, False), int_node(lo, hi, x)))
+        return out + [bool_node(False, q, len(xs) == p["maximum"])]
+
+    def event(xs, phase):
+        if lists:
+            draws = [list(xs)]
+        elif p["kind"] == "affine":
+            draws = [p["offset"] + p["scale"] * xs[0]]
+        else:
+            draws = list(xs)
+        return dict(phase=phase, draws=draws, verdict=verdict(p, draws),
+                    choice_nodes=None if phase == "unreported" else nodes(xs))
+
+    trace.extend(event(best, "unreported") for _ in range(5))
+
+    def attempt(xs, mode="reduce"):
+        nonlocal best
+        better = order(xs) < order(best)
+        if not better and mode == "reduce":
+            return False
+        e = event(xs, "shrink")
+        ok = better and mode != "inspect" and e["verdict"] == "fail"
+        if xs not in seen or mode == "continuation":
+            if mode == "probe":
+                rng.spawn()
+            seen.add(xs)
+            trace.append(dict(e, accepted=ok))
+        if ok:
+            best = xs
+            if len(best) == len(checkpoint):
+                changed.update(i for i, x in enumerate(best) if x != checkpoint[i])
+            else:
+                changed.clear()
+        return ok
+
+    def replace(i, x, mode="reduce"):
+        return best[i] == x or (lo <= x <= hi and attempt(best[:i]+(x,)+best[i+1:], mode))
+
+    def by_index(i, delta, mode="inspect"):
+        j = (rank(best[i]) if lo else best[i]) + delta
+        if j >= 0:
+            replace(i, j if not lo else ((j+1)//2 if j % 2 else -(j//2)), mode)
+
+    def lower_offset():
+        nonlocal checkpoint
+        active = {i for i, v in enumerate(best) if v > 0 and i in changed}
+        if len(active) > 1:
+            base = best
+            offset = min(base[i] for i in active)
+            search(lambda k: k <= offset and attempt(tuple(
+                x-k if i in active else x for i, x in enumerate(base))))
+            changed.clear()
+            checkpoint = best
+
+    def binary():
+        while True:
+            old = best
+            for i in range(len(best)):
+                def lower(v):
+                    if replace(i, v) or (v > 0 and replace(i, -v)):
+                        lower_offset()
+                        return True
+                    return False
+                minimize(lambda: best[i], lower)
+            if old == best:
+                break
+
+    def reduce_group(places):
+        def group(v):
+            return v >= 0 and attempt(tuple(v if i in places else x for i, x in enumerate(best)))
+        group(0)
+        while True:
+            v = best[places[0]]
+            group(v//2)
+            for step in (2, 1):
+                search(lambda k: group(best[places[0]] - k*step))
+            if best[places[0]] == v:
+                break
+
+    def delete_and_group():
+        while True:
+            old, k = best, 0
+            while k < 2 * len(best):
+                i = k // 2
+                attempt(best[:i] + best[i+1:])
+                k += 1
+            if old == best:
+                break
+        if len(best) > 1:
+            attempt(())
+            for value in dict.fromkeys(best):
+                places = [i for i, x in enumerate(best) if x == value]
+                if value and len(places) > 1:
+                    reduce_group(places)
+                    if 3 <= len(places) <= 8:
+                        for skip in places:
+                            if any(best[i] != value for i in places):
+                                break
+                            reduce_group([i for i in places if i != skip])
+
+    def tape(xs):
+        return [n["value"] for n in nodes(xs)]
+
+    def raw(ts):
+        # A cut can turn an integer into a continuation flag or vice versa.
+        xs = ()
+        for i, x in enumerate(ts):
+            if i % 2:
+                xs += (int(x),)
+            elif not x:
+                attempt(xs)
+                return
+        ns = nodes(xs)
+        partial = ns[:-1] + (ns[:1] if len(ts) % 2 else [])
+        if not any(nodes(v)[:len(partial)] == partial for v in seen):
+            trace.append(dict(phase="shrink", draws=[], choice_nodes=partial,
+                              verdict="interrupted", accepted=False))
+
+    def chunks():
+        ts = tape(best)
+        n = len(ts)
+        for k in (4, 3, 2, 1):
+            for i in range(n-k+1):
+                raw(ts[:i]+ts[i+k:])
+        for k in range(n-1, 0, -1):
+            for i in reversed(range(n-k)):
+                shorter = ts[:i]+ts[i+k:]
+                raw(shorter)
+                if i and ts[i-1]:
+                    shorter[i-1] = False if ts[i-1] is True else ts[i-1]-1
+                    raw(shorter)
+        ts = tape(best)
+        k = len(ts)
+        while k:
+            i = 0
+            while i+k <= len(ts):
+                if not ts[i]:
+                    i += 1
+                else:
+                    raw(ts[:i] + [type(x)() for x in ts[i:i+k]] + ts[i+k:])
+                    i += k
+            k //= 2
+
+    def redistribute():
+        if len(best) > 1:
+            while True:
+                old = best
+                for i in reversed(range(len(best)-1)):
+                    total = best[i] + best[i+1]
+                    if total <= hi:
+                        attempt(best[:i]+(0,total)+best[i+2:])
+                if old == best:
+                    break
+            attempt(best[:-1])
+        for k in range(1, len(best)-1):
+            attempt(best[:k])
+        for target in dict.fromkeys((0, best[-1]-1)):
+            if target >= 0:
+                lowered = best[:-1] + (target,)
+                attempt(lowered)
+                if len(best) < p["maximum"]:
+                    for _ in range(3):
+                        raw(tape(lowered)[:-1]+[True])
+
+    if lists:
+        for i in range(len(best)):
+            replace(i, 0, "inspect")
+    early = False
+    while True:
+        original = best
+        if early:
+            binary()
+        if lists:
+            delete_and_group()
+        for i in range(len(best)):
+            replace(i, 0)
+        if lists and len(best) > 1:
+            attempt(tuple(sorted(best)))
+            chunks()
+        before = best
+        if not early:
+            binary()
+        early = len(original) == len(best) > 1 and before != best
+        lower_offset()
+        while True:
+            old = best
+            for i in range(len(best)):
+                a, b = 0, best[i]
+                while b-a > 1:
+                    mid = (a+b)//2
+                    if replace(i, mid):
+                        b = mid
+                    else:
+                        a = mid
+            if old == best:
+                break
+        if lists:
+            redistribute()
+        for i in range(len(best)):
+            by_index(i, 1, "probe")
+            replace(i, lo or hi, "probe")
+        if lists and len(best) < p["maximum"]:
+            r = rng.spawn()
+            r.parameters()
+            extended = best
+            while True:
+                extended += (r.integer(lo, hi),)
+                if len(extended) == p["maximum"] or not r.coin(q):
+                    attempt(extended, "continuation")
+                    break
+        for i in range(len(best)):
+            for delta in range(1, 6):
+                by_index(i, delta)
+                by_index(i, -delta)
+        if original == best:
+            break
+    final = event(best, "final")
+    trace.append(final)
+    return trace, dict(status="fail", draws=final["draws"], blob=blob(tape(best)))

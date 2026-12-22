@@ -1,7 +1,7 @@
 # Native Python port
 
-Work in progress. The generation-only milestone covers 453 frozen runs.
-Failure shrinking, floating-point generation and the public frontend are
+Work in progress. The engine matches 649 frozen runs including 196 failure replays.
+Floating-point generation and the public frontend are
 still pending. The engine uses the standard library. Its algorithms are
 adapted from Aufheben's Racket implementation and the MIT-licensed Hegel
 reference (see LICENSE.hegel). It does not load the reference package.
