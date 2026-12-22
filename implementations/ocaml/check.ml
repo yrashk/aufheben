@@ -31,6 +31,8 @@ let rec scalar tc p =
     let b = draw tc gen in
     let c = draw tc (Generators.wide_integers ~lo:(Z.min a b) ~hi:(Z.max a b)) in
     `List [encode a; encode b; encode c]
+  | `String "sample" -> draw_silent tc (Generators.sampled_from (to_list (field "values")))
+  | `String "constant" -> draw_silent tc (Generators.just (field "value"))
   | `String "tuple" -> `List (List.map (scalar tc) (to_list (field "parts")))
   | `String "list" ->
     let gen = Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi")) in
@@ -40,9 +42,11 @@ let rec scalar tc p =
   | `String "boolean" -> `Bool (draw tc (Generators.booleans ()))
   | `String "weighted" -> `Bool (draw tc (Generators.booleans ~p:(to_number (field "p")) ()))
   | `String ("integer" | "affine") ->
-    let x = draw tc (Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi"))) in
-    encode (if field "kind" = `String "affine" then
-      Z.add (Z.mul x (num (field "scale"))) (num (field "offset")) else x)
+    let g = Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi")) in
+    if field "kind" = `String "affine" then
+      let f x = Z.add (Z.mul x (num (field "scale"))) (num (field "offset")) in
+      encode (draw_silent tc (Generators.map f g))
+    else encode (draw tc g)
   | _ -> invalid_arg "unsupported generator"
 
 exception Failed of string
@@ -113,10 +117,12 @@ let verify path =
     let corpus = J.from_file file in
     List.iter (fun item ->
       let p = get item "program" and trace = get item "trace" and result = get item "result" in
-      let simple = match get p "kind" with
+      let rec simple p = match get p "kind" with
         | `String ("boolean"|"weighted"|"integer"|"affine"|"dependent") -> true
-        | `String "list" -> true
+        | `String ("list"|"constant"|"sample") -> true
+        | `String "tuple" -> List.for_all simple (to_list (get p "parts"))
         | _ -> false in
+      let simple = simple p in
       let check expected actual =
         if not (J.equal expected actual) then failwith (file ^ " " ^ J.to_string p ^ " " ^
           J.to_string (get item "seed") ^ " " ^ J.to_string actual)

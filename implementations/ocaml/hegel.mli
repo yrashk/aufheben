@@ -16,6 +16,11 @@ exception Filter_too_much
 exception Did_not_reproduce
 
 module Generators : sig
+  val just : 'a -> ('a, printable) generator
+  val map : ('a -> 'b) -> ('a, 'p) generator -> ('b, printable) generator
+  val sample_index : int -> (int, printable) generator
+  val sampled_from : 'a list -> ('a, printable) generator
+  val composite : (test_case -> 'a) -> ('a, printable) generator
   val booleans : ?p:float -> unit -> (bool, printable) generator
   val integers : ?min_value:int -> ?max_value:int -> unit -> (int, printable) generator
   val lists : ('a, printable) generator -> ?min_size:int -> ?max_size:int ->

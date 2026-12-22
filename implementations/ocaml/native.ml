@@ -330,3 +330,13 @@ let () =
           (fun tc -> body tc; failwith "accepted stale value") with
   | exception Did_not_reproduce -> ()
   | () -> failwith "accepted stale tape"
+
+(* Reduced from the mixed product campaign. Mutation starts on callback 11. *)
+let () =
+  let last = ref (true,true) in
+  let settings = Settings.with_seed64 ~test_cases:11 3326683751046308196L in
+  run_hegel_test ~settings (fun tc ->
+    let a = draw tc (booleans ()) in
+    let b = draw tc (booleans ()) in
+    last := (a,b));
+  assert (!last = (false,false))

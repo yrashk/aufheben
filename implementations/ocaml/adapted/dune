@@ -1,0 +1,17 @@
+(include_subdirs unqualified)
+(library
+ (name hegel_adapted)
+ (modules hegel_adapted generators_core generators_combinators generators_primitives generators_collections)
+ (libraries hegel zarith sexplib0 yojson))
+(copy_files ../check.ml)
+(copy_files ../native.ml)
+(executable
+ (name check)
+ (modules check)
+ (flags (:standard -open Hegel_adapted))
+ (libraries hegel_adapted yojson zarith))
+(tests
+ (names native test_generators_combinators)
+ (modules native test_generators_combinators)
+ (flags (:standard -open Hegel_adapted))
+ (libraries hegel_adapted zarith sexplib0))

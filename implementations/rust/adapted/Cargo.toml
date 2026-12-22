@@ -1,0 +1,20 @@
+[package]
+name = "aufheben-rust-adapted"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.86"
+publish = false
+license = "MIT"
+
+[lib]
+name = "hegel"
+
+# Compile the same JSON protocol and corpus driver against this crate's public API.
+[[bin]]
+name = "check-adapted"
+path = "../src/bin/check.rs"
+
+[dependencies]
+engine = { package = "hegeltest", path = ".." }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+dashu-int = { version = "=0.6.2", default-features = false, features = ["std"] }

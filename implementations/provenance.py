@@ -17,6 +17,8 @@ SUFFIXES = set('.py .pyi .go .ex .exs .erl .hrl .clj .hs .lean .odin .rb .swift 
 
 def paths(name, local):
     """Explicit layout changes only. A path match alone never establishes origin."""
+    if name == 'ocaml-adapted' and local.startswith('lib/generators/') and local.endswith('.ml'):
+        yield local + '.in'
     if name == 'python':
         if local == 'upstream-native.pyi':
             yield 'python/hegel/_native.pyi'

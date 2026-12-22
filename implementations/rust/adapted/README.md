@@ -1,0 +1,69 @@
+# Rust frontend adaptation
+
+**Native adaptation.** This crate retains selected modules and integer tests
+from [hegeldev/hegel at `d5c3c738`](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust)
+under the [MIT license](LICENSE). The [independent Rust frontend](../README.md)
+and this one share the local engine. Cargo's `engine` dependency resolves to
+the parent directory's `hegeltest` package. Neither frontend loads libhegel,
+calls the reference core or consults fixtures during generation.
+
+```rust
+use hegel::{TestCase, generators as gs, generators::Generator};
+
+#[hegel::test]
+fn interval(tc: TestCase) {
+    let pair = gs::integers::<i16>().flat_map(|lo| {
+        gs::integers::<i16>().min_value(lo).map(move |hi| (lo, hi))
+    });
+    let (lo, hi) = tc.draw(pair);
+    assert!(lo <= hi);
+}
+```
+
+## What was adapted
+
+The [generators](src/generators/mod.rs) retain upstream's primitive integer
+trait and builders, Booleans, constants, sampling, map, flat-map and bounded
+vector builders. Signed and unsigned types through 128 bits keep the compact
+i64 and sign-extended 17-byte paths. The [case](src/test_case.rs) decodes
+those bounds locally. The native `big_integers` extension also handles wider
+intervals. Vector elements are drawn through the adapted generator trait.
+
+The [runner](src/runner.rs) keeps the builder interface and borrows each
+case from the local engine, which handles settings, random streams,
+reductions, failure tapes and the test macro. The [shared verifier](../src/bin/check.rs)
+is compiled against this crate as `check-adapted`. With no argument it reads
+JSON lines from standard input. Passing a fixture directory selects corpus
+verification.
+
+Only one reproduction is supported per runner and replay requires panic
+unwinding. Bounds errors panic. Vectors require an explicit maximum.
+Labels are informational and silent draws have the same behavior as draws.
+General multi-choice shrinking, floats, text, unique collections, database
+support, full health checks, state machines and observation reporting remain open.
+
+## Verification
+
+From this directory with Cargo's default target path and the
+[oracle environment](../../../properties/README.md) for differential checks, run
+
+```bash
+cargo test --locked
+cargo run --locked --bin check-adapted -- ../../../fixtures
+cd ../../../properties
+worker=../implementations/rust/adapted/target/debug/check-adapted
+python differential.py --family list --family sum --family dependent-pool \
+  --family signed-endpoints --family weighted --family probability-half \
+  --family exhausted --family sparse --family mapped-window --family integer-tails \
+  --family unsigned64 --family bigint --family replay-block-width \
+  --cases 48 --vary-budget --seed 71308534779 --out /tmp/rust-adapted.json --worker "$worker"
+python recheck.py /tmp/rust-adapted.json reports/dependent-compact-before.json \
+  reports/elixir-scalars.json --replay --check-fixed --worker "$worker"
+```
+
+On rustc 1.100.1, the 12 upstream integer tests with [local helpers](tests/upstream.rs)
+and five [native tests](tests/native.rs) passed. The verifier matched 586 runs,
+19,992 callbacks and 198 additional replays. It skipped 153 runs. All 624 fresh
+programs matched. Including those programs and historical reports, rechecking
+matched 1,992 generated cases and one reduction, with 391 independent failure
+replays and 391 changed predicates. These results cover the listed inputs only.
