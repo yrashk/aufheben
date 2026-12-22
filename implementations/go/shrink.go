@@ -741,6 +741,12 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 					s.attempt(xs, continuation)
 					break
 				}
+				if len(xs) == len(s.best)+8 {
+					prefix := s.nodes(xs)
+					prefix[len(prefix)-1] = boolNode(s.q, true, false)
+					s.trace = append(s.trace, object{"phase": "shrink", "draws": []any{}, "verdict": "interrupted", "choice_nodes": prefix, "accepted": false})
+					break
+				}
 			}
 		}
 		for i := range s.best {

@@ -556,3 +556,21 @@ python differential.py --family sum-min-two --cases 192 --vary-budget --seed 103
 python recheck.py reports/{nonempty*,min-two*}.json "${workers[@]}"
 python recheck.py reports/{rust-multi,rust-four,ocaml-span-sums,rust-lists}.json "${workers[@]}"
 ```
+
+### List extension budget
+
+`sum-continuation` requires one or two binary integers, allows eight to
+twelve further elements and fails when any element is one. The maximum
+varies around the point where the probability stops increasing.
+The [reduction](reports/sum-continuation-before.json) exposed the
+16-choice probe limit in [F74](../FINDINGS.md#f74-list-extension-ran-past-the-shrink-probe-budget).
+The [second campaign](reports/sum-continuation.json) used Racket.
+A [third salt](reports/sum-continuation-ocaml.json) puts the outer
+generator's simplest seeds in the original OCaml binding's signed range.
+
+```bash
+python differential.py --family sum-continuation --cases 160 --seed 841627699142910 --vary-budget --out /tmp/extension.json --worker racket ../implementations/racket/worker.rkt
+python differential.py --family sum-continuation --cases 96 --seed 9430729210084092946 --vary-budget --out /tmp/extension-ocaml.json --worker ../implementations/ocaml/_build/default/check.exe
+# Use the workers array from Required list elements or repeat --worker per port.
+python recheck.py reports/sum-continuation*.json "${workers[@]}"
+```

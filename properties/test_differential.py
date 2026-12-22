@@ -5,6 +5,19 @@ from differential import compare, difference, draw, h
 
 
 class HarnessTests(unittest.TestCase):
+    def test_list_probe_boundary(self):
+        import oracle
+        for maximum in (9, 10):
+            p = dict(kind="list", minimum=1, maximum=maximum, lo=0, hi=1, fail_at=1)
+            trace = oracle.record(p, 12133076547877604449, 1)["trace"]
+            probe = trace[19]
+            self.assertEqual(len(probe["choice_nodes"]), len(trace[18]["choice_nodes"])+16)
+            self.assertEqual(probe["choice_nodes"][-1]["was_forced"], maximum == 9)
+            self.assertEqual(probe["choice_nodes"][-1]["value"], maximum == 10)
+            self.assertEqual(probe["verdict"], "fail" if maximum == 9 else "interrupted")
+            self.assertEqual(probe["draws"], [[1]*9] if maximum == 9 else [])
+            self.assertEqual(trace[20]["draws"], [[1, 0]])
+
     def test_recheck_keeps_reduced_and_generated_inputs(self):
         report = dict(batches=[
             dict(family="sum", inputs=[1, 2], findings=[dict(reduced=3)]),

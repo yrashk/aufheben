@@ -280,3 +280,15 @@
                  (equal? (last trace) (replay p (hash-ref result 'blob)))
                  (for/and ([e trace] #:unless (null? (hash-ref e 'draws)))
                    (>= (length (car (hash-ref e 'draws))) minimum)))))
+
+;; The 16th additional choice may stop the list or require another integer.
+(for ([cap '(9 10)])
+  (define p (hash-set (lists (integers 0 1) 1 cap) 'fail_at 1))
+  (define-values (trace result) (run p 12133076547877604449 1))
+  (define probe (list-ref trace 19))
+  (unless (and (= 19 (length (hash-ref probe 'choice_nodes)))
+               (equal? (hash-ref probe 'draws) (if (= cap 9) (list (make-list 9 1)) '()))
+               (equal? (hash-ref probe 'verdict) (if (= cap 9) "fail" "interrupted"))
+               (equal? (hash-ref (list-ref trace 20) 'draws) '((1 0)))
+               (equal? (last trace) (replay p (hash-ref result 'blob))))
+    (error 'continuation "unexpected probe at cap ~a" cap)))

@@ -286,9 +286,23 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
             var r = stream.Spawn().Parameters();
             List<I> xs = [.. best];
             double p = 1 - 1 / (2 + Math.Min(5, (limit-minimum) / 2.0));
-            do { xs.Add(r.Integer(0, high)); }
-            while (xs.Count < limit && (r.Word() & 255) >= (ulong)Math.Clamp((int)(256 * (1 - p)), 1, 255));
-            Attempt(xs.ToArray(), Mode.Continuation);
+            ulong cutoff = (ulong)Math.Clamp((int)(256 * (1 - p)), 1, 255);
+            while (true)
+            {
+                xs.Add(r.Integer(0, high));
+                if (xs.Count == limit || (r.Word() & 255) < cutoff)
+                {
+                    Attempt(xs.ToArray(), Mode.Continuation);
+                    break;
+                }
+                if (xs.Count == best.Length + 8)
+                {
+                    var prefix = Tape(xs.ToArray());
+                    prefix[^1] = true;
+                    evaluate(prefix, false, true);
+                    break;
+                }
+            }
         }
         for (int i = 0; i < best.Length; i++)
             for (int d = 1; d <= 5; d++)

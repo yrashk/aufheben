@@ -248,12 +248,12 @@ def shrink(p, trace, rng, evaluate=None, report=None):
     # exact exhausted tape still invokes the callback.
     partial_paths = set()
 
-    def interrupted(partial):
+    def interrupted(partial, *, probe=False):
         prefix = tuple(n["value"] for n in partial)
-        if any(len(path) > len(prefix) and path[:len(prefix)] == prefix for path in partial_paths):
+        if not probe and any(len(path) > len(prefix) and path[:len(prefix)] == prefix for path in partial_paths):
             return
         partial_paths.add(prefix)
-        if not any(nodes(v)[:len(partial)] == partial for v in seen):
+        if probe or not any(nodes(v)[:len(partial)] == partial for v in seen):
             if evaluate:
                 evaluate(partial, "interrupted")
                 report(False)
@@ -501,6 +501,10 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                 extended += (r.integer(lo, hi),)
                 if len(extended) == p["maximum"] or not r.coin(q):
                     attempt(extended, "continuation")
+                    break
+                # The 16 extra slots include the eighth continuation.
+                if len(extended) == len(best)+8:
+                    interrupted(nodes(extended)[:-1]+[bool_node(True, q, False)], probe=True)
                     break
         for i in range(len(best)):
             for delta in range(1, 6):

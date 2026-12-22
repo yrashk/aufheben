@@ -1467,6 +1467,35 @@ while identical exhausted attempts can recur. See the
 [rechecks](properties/README.md#required-list-elements) and
 [fresh histories](properties/reports/min-two-fresh.json).
 
+## F74. List extension ran past the shrink probe budget
+
+**Aufheben reducer error.** The [first Racket campaign](properties/reports/sum-continuation-before.json)
+found 40 differences in 96 histories. The reduced program uses seed
+12133076547877604449, budget 1, length 1…10, elements 0…1 and failure
+at sum ≥ 1. By callback 19 the best list is `[1]`. At callback 20 the
+old Racket worker returned ten ones. The pinned Python 0.6.1 recorder
+on core 0.53.8 reported an interruption with no completed draw.
+
+The [Rust pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/index_passes.rs#L262-L273)
+changes the stop flag to true, then adds at most
+[16 choices](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/index_passes.rs#L21-L24)
+to the current tape. With one integer and one continuation per extra
+element, the eighth continuation occupies the final slot. The same
+seed shows both outcomes when only the maximum changes.
+
+| Maximum | Choices at callback 20 | Final flag | Result |
+| ---: | ---: | --- | --- |
+| 9 | 19 | forced false | nine ones, failure |
+| 10 | 19 | unforced true | interrupted before the tenth integer |
+
+Both traces next try `[1,0]` and finish at `[1]`. Comparing only the final
+blob would miss the bug. The [oracle test](properties/test_differential.py)
+and self-hosted checks in [Racket](implementations/racket/properties.rkt)
+and [Python](implementations/python/test_engine.py) cover this boundary.
+The [binding comparison](baselines/reports/continuation.json) checks
+callback draws and verdicts on the generated programs. Exact node counts
+come from the recorder. See the [recheck instructions](properties/README.md#list-extension-budget).
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

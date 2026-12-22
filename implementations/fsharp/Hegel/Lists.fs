@@ -221,9 +221,16 @@ module internal Lists =
                 let xs = ResizeArray<bigint>(best)
                 let p = 1. - 1./(2. + min 5. (float (limit-minimum)/2.))
                 let cutoff = uint64 (System.Math.Clamp(int (256.*(1.-p)),1,255))
-                xs.Add(r.Integer(0I,high))
-                while xs.Count<limit && r.Word() &&& 255UL >= cutoff do xs.Add(r.Integer(0I,high))
-                attempt Continuation (xs.ToArray()) |> ignore
+                let rec extend () =
+                    xs.Add(r.Integer(0I,high))
+                    if xs.Count=limit || r.Word() &&& 255UL < cutoff then
+                        attempt Continuation (xs.ToArray()) |> ignore
+                    elif xs.Count=best.Length+8 then
+                        let prefix = tape (xs.ToArray())
+                        prefix[prefix.Length-1] <- Bit true
+                        evaluate prefix false true |> ignore
+                    else extend ()
+                extend ()
             for i in 0..best.Length-1 do
                 for delta in 1I..5I do
                     replace Inspect i (best[i]+delta) |> ignore

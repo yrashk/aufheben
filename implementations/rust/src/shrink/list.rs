@@ -431,12 +431,19 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
             loop {
                 xs.push(rng.integer(0, self.hi));
                 if xs.len() == self.max || !rng.coin(self.p) {
+                    // A continuation always runs, including repeated extensions.
+                    let failed = (self.evaluate)(&tape(&xs, true), false);
+                    self.seen.insert(xs, failed);
+                    break;
+                }
+                // A probe may draw 16 extra nodes, including the last flag.
+                if xs.len() == self.best.len() + 8 {
+                    let mut prefix = tape(&xs, true);
+                    *prefix.last_mut().unwrap() = Value::Flag(true);
+                    (self.evaluate)(&prefix, false);
                     break;
                 }
             }
-            // A continuation always runs, including repeated extensions.
-            let failed = (self.evaluate)(&tape(&xs, true), false);
-            self.seen.insert(xs, failed);
         }
         for i in 0..self.best.len() {
             for d in 1..=5 {

@@ -350,9 +350,15 @@ module Hegel
         q = 1 - 1.0 / (2 + [5, (@maximum-@minimum)/2.0].min)
         loop do
           extended << r.integer(0, @hi)
-          break if extended.size >= @maximum || (r.word & 255) < (256*(1-q)).to_i.clamp(1,255)
+          if extended.size >= @maximum || (r.word & 255) < (256*(1-q)).to_i.clamp(1,255)
+            attempt(extended, :continuation)
+            break
+          end
+          if extended.size == @best.size+8
+            @evaluate.call(tape(extended)[0...-1] + [true], false, true)
+            break
+          end
         end
-        attempt(extended, :continuation)
       end
       @best.each_index { |i| (1..5).each { |d| neighbor(i,d); neighbor(i,-d) } }
     end

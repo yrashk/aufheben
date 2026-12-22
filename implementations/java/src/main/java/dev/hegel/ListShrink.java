@@ -418,9 +418,19 @@ final class ListShrink {
         if (!best.isEmpty() && best.size()<maximum) {
             var child = rng.spawn();
             var xs = new ArrayList<>(best);
-            do { xs.add(Integers.draw(child,ZERO,hi)); }
-            while (xs.size()<maximum && child.continueList(probability));
-            attempt(xs,Mode.CONTINUATION);
+            while (true) {
+                xs.add(Integers.draw(child,ZERO,hi));
+                if (xs.size()==maximum || !child.continueList(probability)) {
+                    attempt(xs,Mode.CONTINUATION);
+                    break;
+                }
+                if (xs.size()==best.size()+8) {
+                    var partial = tape(xs);
+                    partial.set(partial.size()-1,true);
+                    evaluate(partial,"shrink",false);
+                    break;
+                }
+            }
         }
         for (int i=0; i<best.size(); i++)
             for (int d=1; d<=5; d++) {

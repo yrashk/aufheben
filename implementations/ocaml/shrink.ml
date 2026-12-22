@@ -536,6 +536,9 @@ let list root minimum maximum q grouped hi initial evaluate =
         let acc = Stream.integer r Z.zero hi :: acc in
         if n+1 = maximum || not (Stream.coin r q) then
           ignore (attempt ~extend:true (List.rev acc))
+        else if n+1 = size () + 8 then (
+          let prefix = set (tape (List.rev acc)) (2*(n+1)) (Flag true) in
+          ignore (evaluate prefix false))
         else extend acc (n+1)
       in extend (List.rev !best) (size ()));
     for i = 0 to size () - 1 do

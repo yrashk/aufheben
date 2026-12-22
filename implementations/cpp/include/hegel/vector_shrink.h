@@ -382,9 +382,20 @@ public:
             if (!best.empty() && best.size() < maximum) {
                 auto child = rng.spawn();
                 auto extended = best;
-                do { extended.push_back(child.integer(0,hi)); }
-                while (extended.size() < maximum && child.coin(probability));
-                attempt(std::move(extended),Mode::continuation);
+                // Each integer and its following flag use two of the 16 probe slots.
+                for (;;) {
+                    extended.push_back(child.integer(0,hi));
+                    if (extended.size() == maximum || !child.coin(probability)) {
+                        attempt(std::move(extended),Mode::continuation);
+                        break;
+                    }
+                    if (extended.size() == best.size()+8) {
+                        auto prefix = vector_tape(extended);
+                        prefix.back() = true;
+                        evaluate(prefix,false,true);
+                        break;
+                    }
+                }
             }
             for (size_t i = 0; i < best.size(); ++i)
                 for (int d = 1; d <= 5; ++d) {

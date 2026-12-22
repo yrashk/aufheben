@@ -337,10 +337,17 @@ export function shrinkList(
       const r = rng.spawn(),
         extended = best.slice();
       const q = 1 - 1 / (2 + Math.min(5, (maximum - minimum) / 2));
-      do {
+      for (;;) {
         extended.push(r.integer(0n, hi));
-      } while (extended.length < maximum && r.coin(q));
-      attempt(extended, "continuation");
+        if (extended.length === maximum || !r.coin(q)) {
+          attempt(extended, "continuation");
+          break;
+        }
+        if (extended.length === best.length + 8) {
+          evaluate(tape(extended).with(-1, true), false, true);
+          break;
+        }
+      }
     }
     for (let i = 0; i < best.length; i++)
       for (let d = 1n; d <= 5n; d++) {

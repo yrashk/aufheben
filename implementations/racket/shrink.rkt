@@ -206,7 +206,15 @@
     (define prob (hash-ref (hash-ref (car (nodes p (draws best))) 'constraints) 'p))
     (let loop ([vs best])
       (define next (append vs (list (integer-draw r weights lo hi))))
-      (if (and (< (length next) cap) (coin r prob)) (loop next) (try next 'continuation))))
+      ;; A probe can extend the current tape by 16 nodes. Each new
+      ;; element consumes an integer and a continuation, including stop.
+      (cond [(or (= (length next) cap) (not (coin r prob))) (try next 'continuation)]
+            [(= (length next) (+ 8 (length best)))
+             (define prefix (append (drop-right (nodes p (draws next)) 1)
+                                    (list (bool-node #t prob #f))))
+             (emit (hash 'phase "shrink" 'draws '() 'verdict "interrupted"
+                         'choice_nodes prefix) #f)]
+            [else (loop next)])))
   (define (by-index i delta [mode 'inspect] [v (list-ref best i)])
     (define paired (min (- lo) hi))
     (define j (+ delta (if (<= (abs v) paired) (rank v) (+ (abs v) paired))))

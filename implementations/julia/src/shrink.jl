@@ -487,6 +487,12 @@ function shrink!(p,trace,r)
                 if length(extended) == limit || !coin!(child,q)
                     attempt(extended,:continuation)
                     break
+                elseif length(extended)==length(best)+8
+                    partial = nodes(extended)
+                    partial[end] = boolnode(q,true,false)
+                    push!(trace,Object("phase"=>"shrink","draws"=>Any[],"choice_nodes"=>partial,
+                                       "verdict"=>"interrupted","accepted"=>false))
+                    break
                 end
             end
         end

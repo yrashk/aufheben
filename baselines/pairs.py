@@ -11,14 +11,19 @@ from recheck import cases
 import oracle
 
 
-def run(cache, variable=False, minimum=False):
+SUITES = {
+    "fixed": ("ocaml-pairs", "ocaml-pairs-small", "fixed-pair-wide"),
+    "variable": ("rust-multi", "rust-four"),
+    "minimum": ("nonempty", "min-two-fresh"),
+    "continuation": ("sum-continuation-before", "sum-continuation", "sum-continuation-ocaml"),
+}
+
+
+def run(cache, suite="fixed"):
     if (oracle.h.__version__, oracle.h._native.version()) != ("0.6.1", "0.53.8"):
         raise RuntimeError("use the pinned oracle environment")
-    reports = ("ocaml-pairs", "ocaml-pairs-small", "fixed-pair-wide")
-    if variable:
-        reports = ("rust-multi", "rust-four")
-    if minimum:
-        reports = ("nonempty", "min-two-fresh")
+    reports = SUITES[suite]
+    grouped = suite != "fixed"
     summary = {}
     with ExitStack() as stack:
         workers = {}
@@ -31,7 +36,7 @@ def run(cache, variable=False, minimum=False):
                 raise RuntimeError(identity)
             workers[name] = worker
             summary[name] = dict(identity=identity, core=version(name), counts=Counter(), differences=[])
-        if variable or minimum:
+        if grouped:
             summary["ocaml"]["element_generator"] = "grouped composite"
         for report in reports:
             source = json.loads((ROOT / "properties/reports" / (report + ".json")).read_text())
@@ -46,7 +51,7 @@ def run(cache, variable=False, minimum=False):
                     fits = name != "ocaml" or -2**62 <= seed < 2**62
                     for replay in (False, True):
                         payload = dict(case, seed=seed if fits else 0)
-                        if (variable or minimum) and name == "ocaml":
+                        if grouped and name == "ocaml":
                             payload["group_elements"] = True
                         if replay:
                             if result["result"]["status"] != "fail":
@@ -77,12 +82,15 @@ if __name__ == "__main__":
     parser.add_argument("--cache", type=Path, default=DEFAULT)
     parser.add_argument("--out", type=Path, required=True)
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--minimum", action="store_true",
+    group.add_argument("--continuation", dest="suite", action="store_const", const="continuation",
+                       help="check the 16-choice continuation budget")
+    group.add_argument("--minimum", dest="suite", action="store_const", const="minimum",
                        help="compare lists with one or two required elements")
-    group.add_argument("--variable", action="store_true",
+    group.add_argument("--variable", dest="suite", action="store_const", const="variable",
                         help="compare multi-element sum campaigns with matching spans")
+    parser.set_defaults(suite="fixed")
     args = parser.parse_args()
-    summary = run(args.cache.resolve(), args.variable, args.minimum)
+    summary = run(args.cache.resolve(), args.suite)
     args.out.write_text(json.dumps(summary, indent=2)+"\n")
     for name, data in summary.items():
         print(name, data["counts"], len(data["differences"]), "differences")

@@ -421,6 +421,12 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
         if extended.len == maximum or not r.coin(q):
           attempt(extended,"continuation")
           break
+        if extended.len == best.len+8:
+          var prefix = nodes(extended)
+          prefix[^1] = boolNode(q,true,false)
+          trace.add(%*{"phase":"shrink","draws":[],"choice_nodes":prefix,
+                       "verdict":"interrupted","accepted":false})
+          break
     for i in 0..<best.len:
       for delta in 1..5:
         byIndex(i,delta)

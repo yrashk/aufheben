@@ -302,3 +302,14 @@ The [recorded comparison](reports/minimum.json) matched all 384 original
 Rust histories and all 187 representable seeds on grouped OCaml.
 197 seeds were outside OCaml's signed integer range. Both bindings
 replayed all 372 failure tapes.
+
+### Shrink continuation limits
+
+Run `python pairs.py --continuation --cache /tmp/battery --out /tmp/continuation.json`
+for the [three probe campaigns](../properties/README.md#list-extension-budget).
+The [report](reports/continuation.json) counts 352 generated programs
+and one reduction. Rust 0.54.8 matched all 353 histories. OCaml 0.28.3
+with grouped elements matched all 98 histories with representable seeds
+and skipped 255. The first two campaigns covered only two representable
+seeds, so the third used a different salt to expand that comparison.
+Both bindings matched 345 replays on core 0.53.8.

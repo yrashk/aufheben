@@ -1279,3 +1279,16 @@ APIs have separate limits described in each port's README.
 
 Minimum sizes above two, combined minimum and high-threshold constraints,
 and general nested lists remain open.
+
+### Bounded random continuations during list shrinking
+
+All 14 native worker paths matched [352 generated inputs and one
+reduction](properties/README.md#list-extension-budget) after correcting
+[F74](FINDINGS.md#f74-list-extension-ran-past-the-shrink-probe-budget).
+The new checks reach the sixteenth extra choice with both a forced stop
+and an unforced continuation. Original Rust matched 353 histories and
+grouped OCaml matched 98. Both matched 345 [failure replays](baselines/reports/continuation.json).
+The tested shape is one variable-length list of integers in 0…1 with
+minimum size one or two. A general probe budget must count choices across
+nested generators. The eight-element limit here follows from this shape's
+two choices per extra element and does not generalize to arbitrary draws.
