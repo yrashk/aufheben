@@ -1,17 +1,25 @@
-"""Compare original OCaml and Rust integer list callbacks with pinned Python."""
+"""Compare original OCaml and Rust integer list and Rust clone callbacks with pinned Python."""
 import argparse
 from collections import Counter
 from contextlib import ExitStack
+import hashlib
 import json
 from pathlib import Path
 import subprocess
 
-from run import DEFAULT, ROOT, command, difference, expected, request, version
+from run import DEFAULT, PINS, ROOT, command, difference, expected, fits_stream, request, version
 from recheck import cases
 import oracle
 
 
 SUITES = {
+    "streams": (
+        "clone-before", "clone-streams", "clone-shrink", "clone-window",
+        "clone-siblings", "clone-sibling-window", "clone-sibling-bounds-before",
+        "clone-sibling-ranges", "clone-pair-wide",
+        "clone-pair-before", "clone-pairs", "clone-pair-offsets", "clone-pair-signed",
+        "clone-pair-window", "clone-limits-before", "clone-limits",
+    ),
     "vectors": ("clojure-vectors",),
     "fixed": ("ocaml-pairs", "ocaml-pairs-small", "fixed-pair-wide"),
     "variable": ("rust-multi", "rust-four"),
@@ -24,11 +32,13 @@ def run(cache, suite="fixed"):
     if (oracle.h.__version__, oracle.h._native.version()) != ("0.6.1", "0.53.8"):
         raise RuntimeError("use the pinned oracle environment")
     reports = SUITES[suite]
-    grouped = suite != "fixed"
+    grouped = suite not in ("fixed", "streams")
     summary = {}
     with ExitStack() as stack:
         workers = {}
         for name, binding in (("ocaml", "0.28.3"), ("rust", "0.54.8")):
+            if suite == "streams" and name == "ocaml":
+                continue
             worker = stack.enter_context(subprocess.Popen(
                 command(name, cache), cwd=cache, stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE, text=True))
@@ -37,12 +47,21 @@ def run(cache, suite="fixed"):
                 raise RuntimeError(identity)
             workers[name] = worker
             summary[name] = dict(identity=identity, core=version(name), counts=Counter(), differences=[])
+        if suite == "streams":
+            summary["rust"].update(reports=reports, revision=PINS["rust"], oracle="hegeltest 0.6.1")
+            digest = hashlib.sha256()
         if grouped:
             summary["ocaml"]["element_generator"] = "grouped composite"
         for report in reports:
-            source = json.loads((ROOT / "properties/reports" / (report + ".json")).read_text())
+            data = (ROOT / "properties/reports" / (report + ".json")).read_bytes()
+            if suite == "streams":
+                digest.update(data)
+            source = json.loads(data)
             for index, (_, case) in enumerate(cases(source, None)):
                 p = case["program"]
+                if suite == "streams" and not fits_stream(p):
+                    summary["rust"]["counts"]["outside_i64"] += 1
+                    continue
                 result = oracle.record(p, case["seed"], case["budget"])
                 for name, worker in workers.items():
                     counts = summary[name]["counts"]
@@ -64,6 +83,8 @@ def run(cache, suite="fixed"):
                             continue
                         else:
                             counts["runs"] += 1
+                        if suite == "streams" and not replay:
+                            counts["callbacks"] += len(result["trace"])
                         actual = request(worker, payload)
                         target = expected(result, False, replay)
                         if diff := difference(target, actual):
@@ -71,6 +92,8 @@ def run(cache, suite="fixed"):
                                 report=report, index=index, replay=replay, difference=diff))
                         else:
                             counts["matching_replays" if replay else "matching_runs"] += 1
+        if suite == "streams":
+            summary["rust"]["corpus_sha256"] = digest.hexdigest()
         for worker in workers.values():
             worker.stdin.close()
             if worker.wait():
@@ -83,6 +106,8 @@ if __name__ == "__main__":
     parser.add_argument("--cache", type=Path, default=DEFAULT)
     parser.add_argument("--out", type=Path, required=True)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--streams", dest="suite", action="store_const", const="streams",
+                       help="compare Rust TestCase clones with Python including replay")
     group.add_argument("--vectors", dest="suite", action="store_const", const="vectors",
                        help="check fixed vector copy mutations and pair shrinking")
     group.add_argument("--continuation", dest="suite", action="store_const", const="continuation",

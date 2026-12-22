@@ -1,9 +1,22 @@
 import unittest
 
-from run import decode, difference, expected, final_replay
+from run import decode, difference, expected, final_replay, fits_stream
 
 
 class Comparator(unittest.TestCase):
+    def test_clone_adapter_width(self):
+        top = 2**63 - 1
+        p = dict(lo=-2**63, hi=top, steps=[["clone", 0], ["int", 1]])
+        self.assertTrue(fits_stream(p))
+        pair = p["steps"] + [["int", 1]]
+        for n in (2**62 - 1, 2**62):
+            self.assertEqual(fits_stream(dict(p, steps=pair, lo=n, hi=n)), n < 2**62)
+        self.assertFalse(fits_stream(dict(p, fail_through=top+1)))
+        self.assertFalse(fits_stream(dict(p, lo=-2**63-1)))
+        for step in (["boolean", 0], ["int", 1, -1, 0]):
+            self.assertFalse(fits_stream(dict(p, steps=p["steps"] + [step])))
+        self.assertTrue(fits_stream(dict(p, steps=p["steps"] + [["int", 1, 0, 0]])))
+
     def test_integer_wire(self):
         self.assertEqual(decode(["integer", str(2**64 - 1)]), 2**64 - 1)
         for bad in ("13", "+9223372036854775808"):

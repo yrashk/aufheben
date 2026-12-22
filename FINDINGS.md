@@ -2237,6 +2237,34 @@ two in reverse draw order (16 cases). Both callbacks had empty draws.
 Checking values alone would miss the first divergence. All 192 inputs
 and both reductions now agree across Racket and both Python paths.
 
+The [original Rust frontend](baselines/reports/rust-clones.json) also
+matches Python on the draws, verdicts and status of these 194 cases
+and 121 explicit replays. This comparison does not inspect spans.
+
+## F107 The Rust clone adapter must check both draws and their sum
+
+**Baseline adapter limitation.** At seed 0 and budget 1, clone the root,
+draw twice on the child from the singleton range `2^62..2^62` and fail
+for sums at least zero. Python 0.6.1 reports the two exact values and
+fails as requested. Our debug Rust adapter panics on addition even
+though Rust 0.54.8 can draw both integers. The sum is one past
+`i64::MAX`. Lowering both draws by one gives the same failure on both
+frontends. Both use libhegel 0.53.8.
+
+In the [first comparison](baselines/reports/rust-clones-before.json)
+all 161 differing runs and 113 differing replays hit a related, earlier
+limit. Our adapter unwrapped an absent signed 64-bit bound. For example
+`clone-pair-wide` input 1 starts at `-2^128 - 3`. An independent check
+of the input ranges identified exactly those 161 programs. This is
+evidence about the adapter's chosen integer type, not an upstream
+generation bug.
+
+The [width check](baselines/run.py) now validates thresholds, each
+draw range and every partial sum before dispatch. The [repeat run](baselines/reports/rust-clones.json)
+counts those programs as unsupported. It still tests the 31 wide
+programs that fit. Arbitrary-precision clone traces remain covered by
+the Python oracle and the independent Python and Racket engines.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

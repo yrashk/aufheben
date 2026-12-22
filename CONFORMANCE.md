@@ -1640,3 +1640,9 @@ and [commands](properties/README.md#cloned-choice-streams). The previous
 3,488 generated clone programs and three reductions also matched, with
 2,277 independent failure replays per worker. Different lower bounds in
 one child, longer sequences and mixed-type shrinking remain open.
+
+The [original Rust frontend comparison](baselines/README.md#rust-and-python-clone-streams)
+agreed with the original Python binding on 5,191 clone programs and
+3,505 explicit replays across 16 reports. This covers draws, verdicts
+and terminal status. Another 161 programs exceed the adapter's signed
+64-bit range. See [F107](FINDINGS.md#f107-the-rust-clone-adapter-must-check-both-draws-and-their-sum).

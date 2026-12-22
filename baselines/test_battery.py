@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from battery import behavior, check
 from prepare import HERE, PINS, version
-from run import ROOT, PEERS, difference, peer_case, unsupported
+from run import ROOT, PEERS, difference, fits_stream, peer_case, unsupported
 
 
 class Battery(unittest.TestCase):
@@ -127,6 +127,37 @@ class Battery(unittest.TestCase):
             self.assertIsNotNone(unsupported(name, dict(wide, lo=-1)))
         self.assertIsNotNone(unsupported("ocaml", dict(wide, hi=2**62)))
         self.assertIsNone(unsupported("ocaml", dict(wide, hi=2**62 - 1)))
+
+    def test_clone_adapter_limit_explains_original_differences(self):
+        old = json.loads((HERE / "reports/rust-clones-before.json").read_bytes())["rust"]
+        source = ROOT / "properties/reports/clone-pair-wide.json"
+        batch, = json.loads(source.read_bytes())["batches"]
+        self.assertFalse(batch["findings"])
+        skipped = {i for i, c in enumerate(batch["inputs"]) if not fits_stream(c["program"])}
+        errors = old["differences"]
+        self.assertEqual({e["report"] for e in errors}, {"clone-pair-wide"})
+        self.assertEqual({e["index"] for e in errors if not e["replay"]}, skipped)
+        self.assertEqual({e["index"] for e in errors}, skipped)
+
+    def test_original_rust_clone_corpus(self):
+        result = json.loads((HERE / "reports/rust-clones.json").read_bytes())["rust"]
+        self.assertEqual(result["revision"], PINS["rust"])
+        self.assertEqual(result["identity"]["core"], version("rust"))
+        digest = hashlib.sha256()
+        total = 0
+        for stem in result["reports"]:
+            data = (ROOT / "properties/reports" / (stem + ".json")).read_bytes()
+            digest.update(data)
+            for batch in json.loads(data)["batches"]:
+                total += len(batch["inputs"]) + len(batch["findings"])
+        self.assertEqual(result["corpus_sha256"], digest.hexdigest())
+        counts = result["counts"]
+        self.assertEqual(total, counts["runs"] + counts["outside_i64"])
+        self.assertGreater(counts["callbacks"], counts["runs"])
+        self.assertGreater(counts["replays"], 0)
+        for key in ("runs", "replays"):
+            self.assertEqual(counts[key], counts["matching_" + key])
+        self.assertEqual(result["differences"], [])
 
     def test_reports_account_for_the_entire_corpus(self):
         digest = hashlib.sha256()

@@ -32,6 +32,9 @@ fn check(request: Value) -> Value {
         .print_blob(false)
         .verbosity(Verbosity::Quiet)
         .phases([Phase::Generate, Phase::Shrink]);
+    if p["kind"] == "streams" && p["shrink"] != true {
+        settings = settings.phases([Phase::Generate]);
+    }
     if p["suppress_filter"] == true {
         settings = settings.suppress_health_check([HealthCheck::FilterTooMuch]);
     }
@@ -42,6 +45,41 @@ fn check(request: Value) -> Value {
         let i = |key: &str| p[key].as_i64().unwrap();
         let ints = |lo, hi| gs::integers::<i64>().min_value(lo).max_value(hi);
         let gen_int = || ints(i("lo"), i("hi"));
+        if p["kind"] == "streams" {
+            let mut children: Vec<hegel::TestCase> = vec![];
+            let mut sum = 0i64;
+            for step in p["steps"].as_array().unwrap() {
+                let source = step[1].as_u64().unwrap() as usize;
+                let stream = if source == 0 { &tc } else { &children[source - 1] };
+                let draw = match step[0].as_str().unwrap() {
+                    "clone" => {
+                        children.push(stream.clone());
+                        continue;
+                    }
+                    "int" => {
+                        let lo = step[2].as_i64().unwrap_or_else(|| i("lo"));
+                        let hi = step[3].as_i64().unwrap_or_else(|| i("hi"));
+                        let x = stream.draw(ints(lo, hi));
+                        sum += x;
+                        json!(x)
+                    }
+                    "boolean" => {
+                        let x = stream.draw(gs::booleans());
+                        sum += i64::from(x);
+                        json!(x)
+                    }
+                    _ => unreachable!(),
+                };
+                event["draws"].as_array_mut().unwrap().push(draw);
+            }
+            if p["fail_at"].as_i64().is_some_and(|n| n <= sum)
+                && sum <= p["fail_through"].as_i64().unwrap_or(sum) {
+                event["verdict"] = json!("fail");
+                panic!("baseline counterexample");
+            }
+            event["verdict"] = json!("pass");
+            return;
+        }
         let draws = match p["kind"].as_str().unwrap() {
             // F49 negative control. Converting with map changes mutation spans.
             "tree-mapped" => {

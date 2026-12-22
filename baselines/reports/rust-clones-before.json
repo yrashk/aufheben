@@ -1,0 +1,2775 @@
+{
+  "rust": {
+    "identity": {
+      "binding": "0.54.8",
+      "core": "0.53.8"
+    },
+    "core": "0.53.8",
+    "counts": {
+      "runs": 5158,
+      "callbacks": 365363,
+      "matching_runs": 4997,
+      "replays": 3497,
+      "matching_replays": 3384
+    },
+    "differences": [
+      {
+        "report": "clone-pair-wide",
+        "index": 1,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 2,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 2,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 4,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 4,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 5,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 5,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 6,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 6,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 7,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 7,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 8,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 8,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 9,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 9,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 10,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 10,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 11,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 11,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 12,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 12,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 15,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 16,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 16,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 17,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 19,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 20,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 20,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 21,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 21,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 22,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 22,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 23,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 23,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 24,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 24,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 26,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 26,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 28,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 29,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 29,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 30,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 30,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 31,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 31,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 32,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 33,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 33,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 34,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 34,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 35,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 35,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 36,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 36,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 37,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 37,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 38,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 38,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 39,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 39,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 40,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 40,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 42,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 42,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 43,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 45,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 45,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 46,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 47,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 50,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 51,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 52,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 52,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 53,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 53,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 54,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 55,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 55,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 56,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 56,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 57,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 58,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 58,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 59,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 59,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 60,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 61,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 62,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 63,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 63,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 64,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 65,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 66,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 67,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 67,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 68,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 68,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 69,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 69,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 70,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 71,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 71,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 72,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 73,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 73,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 75,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 75,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 76,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 77,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 77,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 78,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 78,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 79,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 80,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 81,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 84,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 84,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 86,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 87,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 87,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 88,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 90,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 91,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 92,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 92,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 94,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 94,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 95,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 95,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 96,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 96,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 97,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 97,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 100,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 100,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 101,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 102,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 102,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 103,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 103,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 104,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 104,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 105,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 105,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 106,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 107,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 109,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 109,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 110,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 110,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 112,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 113,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 113,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 114,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 114,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 115,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 115,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 116,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 117,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 117,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 118,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 118,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 120,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 120,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 121,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 122,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 122,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 123,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 123,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 124,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 124,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 125,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 125,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 126,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 126,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 127,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 127,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 128,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 128,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 129,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 129,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 130,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 130,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 131,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 131,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 132,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 132,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 134,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 134,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 135,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 135,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 136,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 137,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 137,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 138,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 139,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 140,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 140,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 141,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 141,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 142,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 142,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 144,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 145,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 146,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 146,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 147,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 147,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 148,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 148,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 150,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 150,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 151,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 152,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 152,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 153,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 153,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 154,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 154,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 155,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 155,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 156,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 156,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 157,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 157,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 158,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 158,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 159,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 159,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 160,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 160,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 161,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 161,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 162,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 162,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 164,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 165,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 167,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 167,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 168,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 168,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 169,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 169,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 170,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 170,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 173,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 173,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 174,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 174,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 175,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 176,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 176,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 177,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 178,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 178,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 179,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 179,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 180,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 181,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 181,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 182,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 182,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 183,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 183,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 184,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 185,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 185,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 186,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 186,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 189,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 189,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 190,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 191,
+        "replay": false,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      },
+      {
+        "report": "clone-pair-wide",
+        "index": 191,
+        "replay": true,
+        "difference": [
+          ".error",
+          "missing",
+          "called `Option::unwrap()` on a `None` value"
+        ]
+      }
+    ],
+    "reports": [
+      "clone-before",
+      "clone-streams",
+      "clone-shrink",
+      "clone-window",
+      "clone-siblings",
+      "clone-sibling-window",
+      "clone-sibling-ranges",
+      "clone-pair-before",
+      "clone-pairs",
+      "clone-pair-offsets",
+      "clone-pair-signed",
+      "clone-pair-window",
+      "clone-pair-wide",
+      "clone-limits-before",
+      "clone-limits"
+    ]
+  }
+}

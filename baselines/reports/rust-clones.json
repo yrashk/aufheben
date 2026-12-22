@@ -1,0 +1,39 @@
+{
+  "rust": {
+    "identity": {
+      "binding": "0.54.8",
+      "core": "0.53.8"
+    },
+    "core": "0.53.8",
+    "counts": {
+      "runs": 5191,
+      "callbacks": 363926,
+      "matching_runs": 5191,
+      "replays": 3505,
+      "matching_replays": 3505,
+      "outside_i64": 161
+    },
+    "differences": [],
+    "reports": [
+      "clone-before",
+      "clone-streams",
+      "clone-shrink",
+      "clone-window",
+      "clone-siblings",
+      "clone-sibling-window",
+      "clone-sibling-bounds-before",
+      "clone-sibling-ranges",
+      "clone-pair-wide",
+      "clone-pair-before",
+      "clone-pairs",
+      "clone-pair-offsets",
+      "clone-pair-signed",
+      "clone-pair-window",
+      "clone-limits-before",
+      "clone-limits"
+    ],
+    "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f",
+    "oracle": "hegeltest 0.6.1",
+    "corpus_sha256": "bd1f60c03bdaa3c7fad46bc2a0e545dcd6e884dd7e2df072cb702f808b6b801c"
+  }
+}

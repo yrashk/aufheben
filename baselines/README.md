@@ -371,3 +371,25 @@ generation only, followed by explicit replay in each order. The
 [report](reports/python-clones.json) records the parent and two child
 values in creation order, callback counts and blobs. This exercises
 independent streams, without assuming that a particular thread wins a race.
+
+### Rust and Python clone streams
+
+From this directory with the pinned Python wheel and Rust toolchain, run
+
+```sh
+python prepare.py rust --cache /tmp/battery
+python pairs.py --streams --cache /tmp/battery --out /tmp/rust-clones.json
+cmp /tmp/rust-clones.json reports/rust-clones.json
+```
+
+The [comparison](reports/rust-clones.json) exercises the original Rust
+0.54.8 public `TestCase::clone` against Python 0.6.1 on libhegel 0.53.8.
+Sixteen campaign reports include nested children, interleaving, reversed
+orders, signed ranges, shrinking, partial callbacks and explicit replay
+of the Python failure blobs. All 5,191 compared runs (363,926 callbacks)
+and 3,505 replays agreed on ordered draws, verdicts and terminal status.
+The adapter retains partial draws when a callback is interrupted.
+It does not expose the choice tree or phase labels. The signed 64-bit
+adapter excludes 161 programs, including checks on all intermediate
+sums. See [F107](../FINDINGS.md#f107-the-rust-clone-adapter-must-check-both-draws-and-their-sum)
+for the original mismatches and the width regression.

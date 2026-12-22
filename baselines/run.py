@@ -50,6 +50,25 @@ def expected(run, full, replay):
     return decode(dict(trace=events, status=run["result"]["status"]))
 
 
+def fits_stream(p):
+    """The adapter draws signed i64s and sums them in callback order."""
+    low = high = 0
+    for op, _, *bounds in p["steps"]:
+        if op == "clone":
+            continue
+        if op == "boolean":
+            lo, hi = 0, 1
+        elif op == "int":
+            lo, hi = bounds or (p["lo"], p["hi"])
+        else:
+            raise ValueError(op)
+        low += lo
+        high += hi
+        if min(low, lo) < -(2**63) or max(high, hi) >= 2**63:
+            return False
+    return all(-2**63 <= p.get(k, 0) < 2**63 for k in ("fail_at", "fail_through"))
+
+
 def command(name, cache):
     if name == "python":
         return [sys.executable, "-I", "-B", HERE / "workers/python.py"]
