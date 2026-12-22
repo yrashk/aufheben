@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -419,6 +419,17 @@ def program(tc, family):
         return sequence(product())
     if family == "nested":
         return dict(kind="tuple", parts=[sequence(leaf()), product(), sequence(leaf())])
+    if family == "mapped-window":
+        # Force a reachable failing output even when scale and divisor share factors.
+        width = num(4, 90)
+        factor = tc.draw(g.sampled_from([-10, -7, -2, -1, 1, 2, 7, 10]))
+        divisor = num(2, 9)
+        pivot = num(1, width)
+        offset = num(-8, 8)*divisor - pivot*factor
+        target = offset + pivot*factor
+        return dict(kind="affine", lo=-width, hi=width, scale=factor, offset=offset,
+                    multiple_of=divisor, suppress_filter=True,
+                    fail_at=target-num(0, width), fail_through=target+num(0, width))
     if family == "descending-map":
         # A positive output threshold requires a negative primitive choice.
         width = num(2, 160)

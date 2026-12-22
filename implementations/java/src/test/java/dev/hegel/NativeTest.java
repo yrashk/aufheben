@@ -90,6 +90,36 @@ class NativeTest {
             Hegel.test(tc -> tc.draw(impossible),new Settings().seed(99)));
     }
 
+    @Test void shrinkAndReplay() {
+        Hegel.test(outer -> {
+            int threshold = outer.draw(integers().min(1).max(30));
+            int[] calls = {0};
+            java.util.function.Consumer<TestCase> body = tc -> {
+                calls[0]++;
+                int x = tc.draw(integers().min(-255).max(255));
+                tc.assume(x%2==0);
+                if (x>=threshold) throw new AssertionError("even threshold");
+            };
+            var run = Hegel.run(body,new Settings().seed(threshold).testCases(128));
+            assertEquals(RunStatus.FAILED,run.status());
+            var first = run.failures().getFirst();
+            assertEquals(threshold + threshold%2,first.draws().get("draw_1"));
+            assertEquals(calls[0],run.statistics().total());
+            var replay = Hegel.run(body,new Settings().reproduceFailure(first.reproduceBlob().orElseThrow()));
+            assertEquals(first.draws(),replay.failures().getFirst().draws());
+        },new Settings().seed(21).testCases(40));
+    }
+
+    @Test void unstableFailure() {
+        int[] calls = {0};
+        var report = Hegel.run(tc -> {
+            tc.draw(integers());
+            if (++calls[0]==1) throw new AssertionError();
+        },new Settings().seed(1));
+        assertEquals(RunErrorKind.FLAKY, report.errorKind().orElseThrow());
+        assertThrows(FlakyTestException.class,report::throwIfFailed);
+    }
+
     @Test void integerControls() {
         assertFalse(Check.same(JsonParser.parseString("[9007199254740992]"),
                                JsonParser.parseString("[9007199254740993]")));

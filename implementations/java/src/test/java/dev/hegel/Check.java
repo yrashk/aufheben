@@ -46,21 +46,42 @@ public final class Check {
     private static boolean supported(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
             case "list" -> p.size()==5 && p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi");
-            case "integer" -> p.size()==3 && p.has("lo") && p.has("hi");
+            case "integer", "affine" -> p.has("lo") && p.has("hi") &&
+                Set.of("kind","lo","hi","scale","offset","even_only","multiple_of","fail_at",
+                       "fail_through","suppress_filter").containsAll(p.keySet());
             case "boolean" -> p.size()==1;
             case "weighted" -> p.size()==2 && p.has("p");
             default -> false;
         };
     }
 
+    private static Object encoded(Object draw) {
+        if (draw instanceof BigInteger x) return wire(x);
+        if (draw instanceof List<?> xs) return xs.stream().map(x -> wire((BigInteger)x)).toList();
+        return draw;
+    }
+
+    private static void predicate(JsonObject p, TestCase tc, BigInteger x, AssertionError failure) {
+        if (p.has("even_only") && p.get("even_only").getAsBoolean()) tc.assume(!x.testBit(0));
+        if (p.has("multiple_of")) tc.assume(x.mod(number(p.get("multiple_of"))).signum()==0);
+        if (p.has("fail_at") && x.compareTo(number(p.get("fail_at")))>=0 &&
+            (!p.has("fail_through") || x.compareTo(number(p.get("fail_through")))<=0))
+            throw failure;
+    }
+
     private static JsonObject run(JsonObject p, long seed, long budget) {
         if (!supported(p)) throw new IllegalArgumentException("Unsupported program");
-        Generator<?> gen = p.has("minimum") ? list(p) : p.has("lo") ? integers(p) : p.has("p") ? Generators.weightedBooleans(p.get("p").getAsDouble()) : Generators.booleans();
+        Generator<?> gen = p.has("minimum") ? list(p) : p.has("lo") ? integers(p) :
+            p.has("p") ? Generators.weightedBooleans(p.get("p").getAsDouble()) : Generators.booleans();
         var trace = new JsonArray();
-        Hegel.test(tc -> {
+        var failure = new AssertionError("counterexample");
+        var settings = new Settings().seed(seed).testCases(budget);
+        if (p.has("suppress_filter") && p.get("suppress_filter").getAsBoolean())
+            settings = settings.suppressHealthCheck(HealthCheck.FILTER_TOO_MUCH);
+        var report = Hegel.run(tc -> {
             Object value = tc.draw(gen);
-            if (value instanceof BigInteger x) value = wire(x);
-            else if (value instanceof List<?> xs) value = xs.stream().map(x -> wire((BigInteger)x)).toList();
+            if (value instanceof BigInteger x) predicate(p,tc,x,failure);
+        },settings,(tc,phase,outcome,accepted) -> {
             var nodes = new JsonArray();
             for (var node : tc.choices) {
                 switch (node) {
@@ -73,10 +94,38 @@ public final class Check {
                         "value", wire(n.value()), "was_forced", false)));
                 }
             }
-            trace.add(JSON.toJsonTree(Map.of("draws", List.of(value), "choice_nodes", nodes,
-                                             "verdict", "pass", "phase", "generate")));
-        }, new Settings().seed(seed).testCases(budget));
-        return JSON.toJsonTree(Map.of("trace", trace, "result", Map.of("status", "pass"))).getAsJsonObject();
+            String verdict = switch (outcome) {
+                case VALID -> "pass";
+                case INVALID -> "reject";
+                case INTERESTING -> "fail";
+                case OVERRUN -> "interrupted";
+            };
+            var event = JSON.toJsonTree(Map.of("draws",tc.draws.values().stream().map(Check::encoded).toList(),
+                "choice_nodes",phase.equals("unreported") ? JsonNull.INSTANCE : nodes,
+                "verdict",verdict,"phase",phase)).getAsJsonObject();
+            if (phase.equals("shrink")) event.addProperty("accepted",accepted);
+            trace.add(event);
+        });
+        var result = new JsonObject();
+        switch (report.status()) {
+            case PASSED -> result.addProperty("status","pass");
+            case FAILED -> {
+                var found = report.failures().getFirst();
+                try { report.throwIfFailed(); } catch (AssertionError e) { if (e!=failure) throw e; }
+                result.addProperty("status","fail");
+                result.addProperty("blob",found.reproduceBlob().orElseThrow());
+                result.add("draws",JSON.toJsonTree(found.draws().values().stream().map(Check::encoded).toList()));
+            }
+            case ERROR -> {
+                if (report.healthCheckFailed()) {
+                    result.addProperty("status","health_check");
+                    result.addProperty("check","filter_too_much");
+                } else if (report.errorKind().orElseThrow()==RunErrorKind.UNSATISFIABLE)
+                    result.addProperty("status","unsatisfiable");
+                else report.throwIfFailed();
+            }
+        }
+        return JSON.toJsonTree(Map.of("trace",trace,"result",result)).getAsJsonObject();
     }
 
     static boolean same(JsonElement a, JsonElement b) {
@@ -104,17 +153,11 @@ public final class Check {
             BigInteger x = p.get("kind").getAsString().equals("list")
                 ? tc.draw(list(p)).stream().reduce(BigInteger.ZERO,BigInteger::add)
                 : tc.draw(integers(p));
-            if (p.has("even_only") && p.get("even_only").getAsBoolean()) tc.assume(!x.testBit(0));
-            if (p.has("multiple_of")) tc.assume(x.mod(number(p.get("multiple_of"))).signum()==0);
-            if (x.compareTo(number(p.get("fail_at")))>=0 &&
-                (!p.has("fail_through") || x.compareTo(number(p.get("fail_through")))<=0))
-                throw failure;
+            predicate(p,tc,x,failure);
         },new Settings().reproduceFailure(result.get("blob").getAsString()));
         var found = report.failures().getFirst();
         var draw = found.draws().get("draw_1");
-        Object encoded = draw instanceof List<?> xs
-            ? xs.stream().map(x -> wire((BigInteger)x)).toList() : wire((BigInteger)draw);
-        if (!same(JSON.toJsonTree(List.of(encoded)),result.get("draws")))
+        if (!same(JSON.toJsonTree(List.of(encoded(draw))),result.get("draws")))
             throw new AssertionError("Replay value mismatch");
         try { report.throwIfFailed(); } catch (AssertionError e) {
             if (e==failure) return;

@@ -13,6 +13,28 @@ from oracle import g, h
 
 
 class OracleProperties(unittest.TestCase):
+    def test_mapped_window(self):
+        def prop(tc):
+            p = program(tc, "mapped-window")
+            seed = tc.draw(g.integers(0, 2**64-1))
+            run = oracle.record(p, seed, 8)
+            for event in run["trace"]:
+                x, = event["draws"]
+                if event["choice_nodes"] is not None:
+                    node, = event["choice_nodes"]
+                    self.assertEqual(x, p["offset"] + p["scale"]*node["value"])
+                expected = ("reject" if x % p["multiple_of"] else
+                            "fail" if p["fail_at"] <= x <= p["fail_through"] else "pass")
+                self.assertEqual(event["verdict"], expected)
+                if event.get("accepted"):
+                    self.assertEqual(expected, "fail")
+            if run["result"]["status"] == "fail":
+                import reference
+                replay = reference.record(p, seed, blob=run["result"]["blob"])
+                self.assertEqual(replay["trace"][0]["draws"], run["result"]["draws"])
+                self.assertEqual(replay["trace"][0]["verdict"], "fail")
+        self.check(prop)
+
     def test_list_precision(self):
         def prop(tc):
             p = program(tc, "list-precision")

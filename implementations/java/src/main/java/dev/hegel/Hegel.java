@@ -15,6 +15,14 @@ public final class Hegel {
     }
     public static RunReport run(Consumer<TestCase> body) { return run(body, new Settings()); }
     public static RunReport run(Consumer<TestCase> body, Settings settings) {
+        return run(body,settings,(tc,phase,outcome,accepted) -> {});
+    }
+
+    interface Observer {
+        void record(TestCase tc, String phase, CaseOutcome outcome, boolean accepted);
+    }
+
+    static RunReport run(Consumer<TestCase> body, Settings settings, Observer observer) {
         if (!settings.blobs.isEmpty()) {
             for (String blob : settings.blobs) {
                 Tape tape = new Tape(blob);
@@ -27,7 +35,7 @@ public final class Hegel {
                     throw e;
                 } catch (RuntimeException | AssertionError failure) {
                     tape.finish();
-                    return failed(tc, failure, 0, 0, blob);
+                    return failed(tc, failure, new RunStatistics(0,0,0,1), blob);
                 }
             }
             throw new DidNotReproduceException("Stored failures no longer reproduce");
@@ -43,12 +51,14 @@ public final class Hegel {
             var tc = new TestCase(first ? null : root.spawn(), null, prefix);
             try {
                 body.accept(tc);
+                observer.record(tc,"generate",CaseOutcome.VALID,false);
                 valid++;
                 var values = Mutations.values(tc);
                 seen.add(values);
                 if (valid>=10 && prefix==null) mutations = new Mutations(tc,values);
             } catch (AssumeRejected ignored) {
                 seen.add(Mutations.values(tc));
+                observer.record(tc,"generate",CaseOutcome.INVALID,false);
                 invalid++;
                 if (invalid >= 50 && valid < 10 && !settings.suppressed.contains(HealthCheck.FILTER_TOO_MUCH))
                     return new RunReport(RunStatus.ERROR, new RunStatistics(valid,invalid,0,0),
@@ -57,7 +67,10 @@ public final class Hegel {
             } catch (HegelException e) {
                 throw e;
             } catch (RuntimeException | AssertionError failure) {
-                return failed(tc, failure, valid, invalid, Tape.encode(tc.choices));
+                observer.record(tc,"generate",CaseOutcome.INTERESTING,false);
+                if (tc.choices.size()==1 && tc.choices.getFirst() instanceof TestCase.IntegerChoice node)
+                    return new IntegerShrink(body,observer,failure,node,valid,invalid).run();
+                return failed(tc, failure, new RunStatistics(valid,invalid,0,1), Tape.encode(tc.choices));
             }
             if (tc.choices.isEmpty()) break;
         }
@@ -67,9 +80,9 @@ public final class Hegel {
         return new RunReport(RunStatus.PASSED, stats, List.of());
     }
 
-    private static RunReport failed(TestCase tc, Throwable error, long valid, long invalid, String blob) {
+    static RunReport failed(TestCase tc, Throwable error, RunStatistics stats, String blob) {
         var failure = new Failure(error.getClass().getName(), blob, null,
                                   error, tc.draws, tc.output, null);
-        return new RunReport(RunStatus.FAILED, new RunStatistics(valid,invalid,0,1), List.of(failure));
+        return new RunReport(RunStatus.FAILED, stats, List.of(failure));
     }
 }

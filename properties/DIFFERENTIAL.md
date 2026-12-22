@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 81 families. Sparse and exhausted use a
+The default campaign covers 82 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -877,4 +877,22 @@ worker=../implementations/java/worker.sh
 python differential.py --family list --family list-boundaries --cases 96 --vary-budget --seed 12828875855796530391 --out /tmp/lists.json --worker "$worker"
 python differential.py --family list-precision --cases 96 --vary-budget --seed 30063871892398034 --out /tmp/precision.json --worker "$worker"
 python recheck.py reports/java-lists.json reports/java-list-precision.json --worker "$worker"
+```
+
+### Mapped windows
+
+Family 82 composes a positive or negative affine map, a divisibility
+assumption and an inclusive failure window. A generated pivot has an
+output divisible by the divisor even when the scale shares factors with
+it. The test checks every mapped value against the primitive choice,
+the rejection and failure predicates, accepted shrink attempts and
+replay of the final blob. The oracle can fail even on the initial zero.
+
+From `properties/` with the compiled Java worker, reproduce the two campaigns.
+
+```sh
+worker=../implementations/java/worker.sh
+python differential.py --family threshold --family even --family mapped --family mapped-even --family descending-map --family sparse --family exhausted --family window --family divisible --family unsigned-threshold --family sparse-threshold --family divisible-window --family offset-threshold --family negative-window --family crossing-window --vary-budget --cases 32 --seed 14993668423662498869 --out /tmp/java-scalar.json --worker "$worker"
+python differential.py --family mapped-window --vary-budget --cases 160 --seed 2253364144097176190 --out /tmp/mapped.json --worker "$worker"
+python recheck.py reports/java-scalar.json reports/java-mapped-window.json --worker "$worker"
 ```

@@ -721,3 +721,18 @@ paths matched these 192 and the [96 precision cases](properties/reports/java-lis
 in [family 81](properties/DIFFERENTIAL.md#list-precision). The two list
 campaigns include varied budgets on both sides of the mutation threshold.
 Nested and discarded span behavior remains open in Java.
+
+### Native Java scalar shrinking
+
+Java 21 now executes 459 frozen traces (15,485 callbacks), with 280
+skipped and all 198 failure blobs replayed. Twelve JUnit tests passed,
+including generated even thresholds, failure statistics, replay of the
+shrunk example and a deliberately unstable failure. The worker records
+rejection, health checks, exhaustion, five unreported replays, shrink
+attempts and acceptance plus the final replay. Single integer choices
+are supported even when a mapping changes the sign or offsets the output.
+General failure identity, list shrinking and broader shapes remain open.
+
+Java matched [480 fresh cases in 15 families](properties/reports/java-scalar.json)
+and [160 mapped windows](properties/reports/java-mapped-window.json).
+See [the commands](properties/DIFFERENTIAL.md#mapped-windows).
