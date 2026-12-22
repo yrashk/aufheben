@@ -120,6 +120,21 @@ TEST(Validation, IntegersMinEqualMaxDoesNotThrow) {
 
 struct Found { int value; };
 int main() {
+    mpz_class edge = mpz_class(1)<<511;
+    auto large = gs::big_integers(edge+1,edge+3);
+    const std::string blob = "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==";
+    struct WideFailure {};
+    for (bool replay : {false,true}) {
+        mpz_class last;
+        auto body = [&](hegel::TestCase& tc) {
+            last = tc.draw(large);
+            if (last >= edge+2) throw WideFailure{};
+        };
+        std::vector<std::string> tapes;
+        if (replay) tapes.push_back(blob);
+        EXPECT_THROW(hegel::test(body,{.test_cases=64,.seed=1},tapes),WideFailure);
+        assert(last==edge+2);
+    }
     Compose_DeducesTypeFromLambdaReturn();
     Compose_TrailingReturnTypeForcesGeneratorType();
     Deferred_SetTwiceThrows();

@@ -95,9 +95,10 @@ func blob(tape []any) (string, error) {
 	}
 	if len(b)-1 <= 64<<20 {
 		var packed []byte
-		if len(b)-1 <= 64 {
+		if len(b)-1 <= 128 {
 			packed = shortDeflate(b[1:])
-		} else {
+		}
+		if packed == nil {
 			var buf bytes.Buffer
 			w := zlib.NewWriter(&buf)
 			if _, err := w.Write(b[1:]); err != nil {

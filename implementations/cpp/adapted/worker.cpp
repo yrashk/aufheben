@@ -66,7 +66,7 @@ void validate(const json& p, bool child = false) {
     } else if ((kind == "integer" && (!child || p.size()==3)) ||
                (kind == "affine" && (!child || p.size()==5)) ||
                (kind == "dependent" && !child)) {
-        unsigned_bounds(p);
+        if (!needs_big(p)) unsigned_bounds(p);
     } else if (kind != "boolean" && kind != "weighted" && kind != "float" &&
                kind != "constant" && kind != "sample") {
         throw std::invalid_argument("unsupported program");
@@ -92,6 +92,17 @@ void draw_program(const hegel::TestCase& tc, const json& p, json& draws) {
     } else if (kind == "boolean" || kind == "weighted") {
         draws.push_back(tc.draw(kind == "boolean" ? gs::booleans() :
                                 gs::weighted_booleans(p.at("p").get<double>())));
+    } else if (needs_big(p)) {
+        Big x = tc.draw(gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi"))));
+        draws.push_back(encode_big(x));
+        if (p.value("even_only",false)) tc.assume(x%2 == 0);
+        if (p.contains("multiple_of")) {
+            Big divisor = big_bound(p.at("multiple_of"));
+            if (!divisor) throw std::invalid_argument("invalid divisor");
+            tc.assume(x%divisor == 0);
+        }
+        if (p.contains("fail_at") && x >= big_bound(p.at("fail_at")) &&
+            (!p.contains("fail_through") || x <= big_bound(p.at("fail_through")))) throw Failure{};
     } else if (unsigned_bounds(p)) {
         integral<uint64_t>(tc,p,draws);
     } else {

@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"math"
+	"math/big"
 	"reflect"
 	"slices"
 	"strings"
@@ -222,21 +223,21 @@ func verdict(p object, draws []any) string {
 	if p["even_only"] != true && p["multiple_of"] == nil && p["fail_at"] == nil {
 		return "pass"
 	}
-	var x int64
+	x := new(big.Int)
 	if p["kind"] == "list" {
 		for _, v := range draws[0].([]any) {
-			x += v.(int64)
+			x.Add(x, asBig(v))
 		}
 	} else {
-		x = draws[0].(int64)
+		x = asBig(draws[0])
 	}
-	if p["even_only"] == true && x%2 != 0 {
+	if p["even_only"] == true && x.Bit(0) != 0 {
 		return "reject"
 	}
-	if m, ok := p["multiple_of"].(int64); ok && x%m != 0 {
+	if m := p["multiple_of"]; m != nil && new(big.Int).Rem(x, asBig(m)).Sign() != 0 {
 		return "reject"
 	}
-	if a, ok := p["fail_at"].(int64); ok && x >= a && (p["fail_through"] == nil || x <= p["fail_through"].(int64)) {
+	if a := p["fail_at"]; a != nil && x.Cmp(asBig(a)) >= 0 && (p["fail_through"] == nil || x.Cmp(asBig(p["fail_through"])) <= 0) {
 		return "fail"
 	}
 	return "pass"

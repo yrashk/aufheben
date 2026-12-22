@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"math"
+	"math/big"
 	"math/bits"
 	"slices"
 )
@@ -15,7 +16,8 @@ type reducer struct {
 	trace                               []object
 	r                                   *stream
 	lists, reflected, fixedPair, coarse bool
-	lo, hi, origin                      int64
+	lo, hi                              int64
+	origin                              *big.Int
 	minimum, limit                      int
 	partials                            [][]any
 	q                                   float64
@@ -126,15 +128,36 @@ func better(xs, ys []int64) bool {
 	}
 	return slices.CompareFunc(xs, ys, func(x, y int64) int { return cmp.Compare(rank(x), rank(y)) }) < 0
 }
-func (s *reducer) restore(x int64) int64 {
+
+// Keep the absolute choice arbitrary precision. Only the signed distance
+// from the nearest in-range value to zero enters the scalar search.
+func (s *reducer) distance(x *big.Int) int64 {
+	d := new(big.Int).Sub(x, s.origin)
 	if s.reflected {
-		return s.origin - x
+		d.Neg(d)
 	}
-	return s.origin + x
+	if !d.IsInt64() || d.Int64() == math.MinInt64 {
+		panic("unsupported search distance")
+	}
+	return d.Int64()
+}
+func (s *reducer) restore(x int64) any {
+	if s.lists {
+		return x
+	}
+	v := big.NewInt(x)
+	if s.reflected {
+		v.Neg(v)
+	}
+	v.Add(v, s.origin)
+	if v.IsInt64() {
+		return v.Int64()
+	}
+	return v
 }
 func (s *reducer) nodes(xs []int64) []node {
 	if !s.lists {
-		return []node{intNode(s.p["lo"].(int64), s.p["hi"].(int64), s.restore(xs[0]))}
+		return []node{{"integer", s.restore(xs[0]), false, object{"min_value": s.p["lo"], "max_value": s.p["hi"], "weights": nil, "shrink_towards": int64(0)}}}
 	}
 	if s.fixedPair {
 		ns := make([]node, len(xs))
@@ -170,7 +193,7 @@ func (s *reducer) event(xs []int64, phase string) object {
 	if s.lists {
 		draws = []any{draws}
 	} else if s.p["kind"] == "affine" {
-		draws[0] = s.p["offset"].(int64) + s.p["scale"].(int64)*s.restore(xs[0])
+		draws[0] = s.p["offset"].(int64) + s.p["scale"].(int64)*s.restore(xs[0]).(int64)
 	}
 	var ns []node
 	if phase != "unreported" {
@@ -626,28 +649,29 @@ func (s *reducer) redistribute() {
 	}
 }
 func shrink(p object, trace []object, r *stream) ([]object, object) {
-	s := reducer{p: p, r: r, trace: trace, lo: p["lo"].(int64), hi: p["hi"].(int64), lists: p["kind"] == "list", changed: map[int]bool{}}
+	s := reducer{p: p, r: r, trace: trace, lists: p["kind"] == "list", changed: map[int]bool{}}
 	if s.lists {
+		s.lo, s.hi = p["lo"].(int64), p["hi"].(int64)
 		s.minimum = int(p["minimum"].(int64))
 		s.limit = int(p["maximum"].(int64))
 		s.fixedPair = s.limit == 2 && p["minimum"] == int64(2)
 		s.q = probability(int(p["minimum"].(int64)), s.limit)
-	}
-	for _, n := range trace[len(trace)-1]["choice_nodes"].([]node) {
-		if n.Kind == "integer" {
-			s.best = append(s.best, n.Value.(int64))
+		for _, n := range trace[len(trace)-1]["choice_nodes"].([]node) {
+			if n.Kind == "integer" {
+				s.best = append(s.best, n.Value.(int64))
+			}
 		}
-	}
-	s.coarse = !s.lists && s.lo == 0 && s.best[0] <= 10
-	if !s.lists && s.hi < 0 {
-		s.reflected = true
-		s.origin = s.hi
-		s.best[0] = s.origin - s.best[0]
-		s.lo, s.hi = 0, s.hi-s.lo
-	} else if !s.lists && s.lo > 0 {
-		s.origin = s.lo
-		s.best[0] -= s.origin
-		s.lo, s.hi = 0, s.hi-s.origin
+	} else {
+		lo, hi := asBig(p["lo"]), asBig(p["hi"])
+		s.origin = clampBig(new(big.Int), lo, hi)
+		s.reflected = hi.Sign() < 0
+		s.lo, s.hi = s.distance(lo), s.distance(hi)
+		if s.reflected {
+			s.lo, s.hi = s.hi, s.lo
+		}
+		x := asBig(trace[len(trace)-1]["choice_nodes"].([]node)[0].Value)
+		s.best = []int64{s.distance(x)}
+		s.coarse = lo.Sign() == 0 && s.best[0] <= 10
 	}
 	s.checkpoint = s.best
 	s.seen = map[string][]int64{fmt.Sprint(s.best): s.best}

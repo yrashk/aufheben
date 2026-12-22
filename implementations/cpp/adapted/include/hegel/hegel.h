@@ -17,6 +17,24 @@ inline void test(const std::function<void(TestCase&)>& body, const Settings& set
 }
 
 namespace generators {
+    // Aufheben extension. The original integers<T> requires a built-in integral type.
+    class BigIntegersGenerator : public detail::ValuePrinted<mpz_class> {
+        mpz_class lo_, hi_;
+    public:
+        BigIntegersGenerator(mpz_class lo, mpz_class hi) : lo_(lo), hi_(hi) {
+            if (lo > hi) throw std::invalid_argument("empty integer interval");
+        }
+        mpz_class do_draw(const TestCase& tc) const override {
+            return tc.state().big_integer(lo_,hi_);
+        }
+        uint64_t label() const override {
+            return internal::label(internal::LabelName::Integers);
+        }
+    };
+    inline Generator<mpz_class> big_integers(mpz_class lo, mpz_class hi) {
+        return Generator<mpz_class>(new BigIntegersGenerator(lo,hi));
+    }
+
         class BooleansGenerator : public detail::ValuePrinted<bool> {
           public:
             explicit BooleansGenerator(double p) : p_(p) {}

@@ -4,12 +4,13 @@ import (
 	"bytes"
 	"compress/zlib"
 	"io"
+	"math/big"
 	"slices"
 	"testing"
 )
 
 func TestShortBlocks(t *testing.T) {
-	for size := 0; size <= 64; size++ {
+	for size := 0; size <= 128; size++ {
 		for _, period := range []int{1, 2, 3, 4, 7, 13, 16, 32, 49, 64} {
 			raw := make([]byte, size)
 			for i := range raw {
@@ -33,5 +34,35 @@ func TestShortBlocks(t *testing.T) {
 	out, err := choices(b)
 	if err != nil || !slices.Equal(tape, out) {
 		t.Fatal(out, err)
+	}
+}
+
+func TestWideOffsetShrink(t *testing.T) {
+	edge := new(big.Int).Lsh(big.NewInt(1), 511)
+	for _, negative := range []bool{false, true} {
+		at := func(d int64) *big.Int {
+			v := new(big.Int).Add(edge, big.NewInt(d))
+			if negative {
+				v.Not(v)
+			}
+			return v
+		}
+		p := object{"kind": "integer", "lo": at(1), "hi": at(3), "fail_at": at(2)}
+		if negative {
+			p["lo"], p["hi"], p["fail_at"], p["fail_through"] = at(3), at(1), at(3), at(2)
+		}
+		run := program(p, 1, 64)
+		result := run["result"].(object)
+		if asBig(result["draws"].([]any)[0]).Cmp(at(2)) != 0 {
+			t.Fatal(result)
+		}
+		encoded := result["blob"].(string)
+		if !negative && encoded != "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==" {
+			t.Fatal(encoded)
+		}
+		tape, err := choices(encoded)
+		if err != nil || len(tape) != 1 || asBig(tape[0]).Cmp(at(2)) != 0 {
+			t.Fatal(err, tape)
+		}
 	}
 }

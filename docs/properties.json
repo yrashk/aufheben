@@ -886,5 +886,11 @@
     "group": "Cloned streams",
     "description": "Interleave a child, its sibling and a grandchild. Add two nearly opposite integers around powers of two through 2²⁵⁶. Check that the small sum triggers the correct failure and replay preserves every wide choice in its original stream.",
     "reviewed": "b2aedb06ec47621aec4e56a79638e1d14717b4d111a0b58aed6260e3f579a282"
+  },
+  {
+    "id": "wide-offset-failure",
+    "group": "Scalar shrinking",
+    "description": "Choose a narrow interval just beyond a power of two, up to 2⁵¹¹. Fail partway into the interval. Check that shrinking finds the closest failing value on either side of zero and preserves every signed byte during replay.",
+    "reviewed": "a4ee52340926f42fff9738e4693421a54cdef4ab9da0f026fcb4303c8a1a5060"
   }
 ]

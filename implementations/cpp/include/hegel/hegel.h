@@ -993,11 +993,25 @@ void run(Body& body, Settings settings, Observer observe) {
                 if (!retry(reduced,"final",false,false)) throw std::runtime_error("failure did not reproduce");
                 std::rethrow_exception(failure);
             }
-            if (tc.choices().size() != 1 || !std::holds_alternative<IntegerChoice>(tc.choices()[0]))
-                std::rethrow_exception(failure);
-            auto choice = std::get<IntegerChoice>(tc.choices()[0]);
+            if (tc.choices().size() != 1) std::rethrow_exception(failure);
+            const auto& node = tc.choices()[0];
+            IntegerChoice choice;
+            Big offset = 0;
+            if (auto scalar = std::get_if<IntegerChoice>(&node)) {
+                choice = *scalar;
+            } else if (auto wide = std::get_if<BigChoice>(&node)) {
+                // Keep one-sided ranges strictly on their original side of
+                // zero so the same reflection and bisection passes apply.
+                if (wide->lo > 0) offset = wide->lo-1;
+                if (wide->hi < 0) offset = wide->hi+1;
+                Big lo = wide->lo-offset, hi = wide->hi-offset, value = wide->value-offset;
+                if (!lo.fits_slong_p() || !hi.fits_slong_p()) std::rethrow_exception(failure);
+                choice = {lo.get_si(),hi.get_si(),value.get_si()};
+            } else std::rethrow_exception(failure);
             auto retry = [&](Wide x, const char* phase, bool eligible = false) {
-                Tape tape{x};
+                Tape tape;
+                if (std::holds_alternative<BigChoice>(node)) tape.emplace_back(Big(offset+big(x)));
+                else tape.emplace_back(x);
                 TestCase candidate(std::nullopt, &tape);
                 return evaluate(candidate,phase,eligible) == Status::fail;
             };

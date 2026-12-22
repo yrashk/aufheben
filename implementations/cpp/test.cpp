@@ -13,6 +13,31 @@ void expect(Body body) {
 }
 
 int main() {
+    for (int n=0; n<=128; ++n) {
+        for (int period : {1,2,3,7,16,31,49,64,111}) {
+            std::vector<uint8_t> body(n), decoded(129);
+            for (int i=0; i<n; ++i) body[i] = uint8_t((i%period)*131+254);
+            auto packed = hegel::detail::short_block::pack(body);
+            uLongf size = decoded.size();
+            assert(uncompress(decoded.data(),&size,packed.data(),packed.size())==Z_OK);
+            decoded.resize(size);
+            assert(body==decoded);
+        }
+    }
+    mpz_class edge = mpz_class(1)<<511;
+    assert(hegel::detail::blob({mpz_class(edge+2)})=="AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==");
+    for (int sign : {-1,1}) {
+        mpz_class target = sign*(edge+2)-(sign<0);
+        auto gen = gs::big_integers(target-1,target+1);
+        mpz_class last;
+        expect<Failure>([&] {
+            hegel::test([&](hegel::TestCase& tc) {
+                last = tc.draw(gen);
+                if (sign*last>=sign*target) throw Failure{};
+            }, {.test_cases=64,.seed=1});
+        });
+        assert(last==target);
+    }
     // Include signed byte boundaries and a length needing more than one byte.
     for (unsigned n : {63,127,128,129,255,511,1024,2048}) {
         mpz_class limit = mpz_class(1)<<n;

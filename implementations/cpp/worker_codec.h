@@ -49,7 +49,7 @@ json encode_big(const Big& x) {
 }
 
 bool needs_big(const json& p) {
-    if (p.at("kind")!="integer" || p.size()!=3) return false;
+    if (p.at("kind")!="integer") return false;
     Big lo=big_bound(p.at("lo")), hi=big_bound(p.at("hi"));
     return lo<INT64_MIN || hi>UINT64_MAX || (lo<0 && hi>INT64_MAX);
 }

@@ -4,12 +4,102 @@ import (
 	"encoding/binary"
 	"hash/adler32"
 	"math/bits"
+	"slices"
+	"sort"
 )
 
-// Short tapes use one RFC 1951 fixed block. Go's general-purpose compressor
-// adds an empty final block, which changes the choice of envelope.
+// Single-block V1 tapes follow miniz_oxide 0.8.9 (LICENSE.miniz) and RFC 1951.
+type blockItem struct{ symbol, value, extra int }
+
+func blockWidths(symbols []int, minimum int) []int {
+	for _, v := range symbols {
+		minimum = max(minimum, v+1)
+	}
+	counts := make([]int, minimum)
+	for _, v := range symbols {
+		counts[v]++
+	}
+	sizes := make([]int, minimum)
+	type node struct {
+		weight, serial int
+		leaves         []int
+	}
+	var q []node
+	for i, w := range counts {
+		if w != 0 {
+			q = append(q, node{w, i, []int{i}})
+		}
+	}
+	if len(q) == 1 {
+		sizes[q[0].serial] = 1
+	}
+	// With equal weights, merge in symbol order, then creation order.
+	for serial := minimum; len(q) > 1; serial++ {
+		sort.Slice(q, func(i, j int) bool {
+			if q[i].weight == q[j].weight {
+				return q[i].serial < q[j].serial
+			}
+			return q[i].weight < q[j].weight
+		})
+		leaves := append(q[0].leaves, q[1].leaves...)
+		for _, i := range leaves {
+			sizes[i]++
+		}
+		q[1] = node{q[0].weight + q[1].weight, serial, leaves}
+		q = q[1:]
+	}
+	return sizes
+}
+
+func blockCodes(sizes []int) []int {
+	codes := make([]int, len(sizes))
+	next := 0
+	for width := 1; width <= slices.Max(sizes); width++ {
+		next <<= 1
+		for i, w := range sizes {
+			if w == width {
+				codes[i] = int(bits.Reverse16(uint16(next)) >> (16 - w))
+				next++
+			}
+		}
+	}
+	return codes
+}
+
+func blockRuns(sizes []int) []blockItem {
+	var packed []blockItem
+	for i := 0; i < len(sizes); {
+		w, start := sizes[i], i
+		for i < len(sizes) && sizes[i] == w {
+			i++
+		}
+		n := i - start
+		if w > 0 {
+			packed = append(packed, blockItem{w, 0, 0})
+			n--
+		}
+		for n >= 3 {
+			k := min(n, 138)
+			switch {
+			case w != 0:
+				k = min(k, 6)
+				packed = append(packed, blockItem{16, k - 3, 2})
+			case k <= 10:
+				packed = append(packed, blockItem{17, k - 3, 3})
+			default:
+				packed = append(packed, blockItem{18, k - 11, 7})
+			}
+			n -= k
+		}
+		for range n {
+			packed = append(packed, blockItem{w, 0, 0})
+		}
+	}
+	return packed
+}
+
 func shortDeflate(data []byte) []byte {
-	if len(data) > 64 {
+	if len(data) > 128 {
 		panic("short deflate limit")
 	}
 	out := []byte{0x78, 0x9c}
@@ -23,7 +113,6 @@ func shortDeflate(data []byte) []byte {
 			count -= 8
 		}
 	}
-	code := func(n, width int) { emit(int(bits.Reverse16(uint16(n))>>(16-width)), width) }
 	match := func(i int) (length, distance int) {
 		length = 2
 		for j := i - 1; j > 0; j-- {
@@ -37,33 +126,88 @@ func shortDeflate(data []byte) []byte {
 		}
 		return
 	}
-	slot := func(value int, bases []int, group, offset, width int) {
-		index := len(bases) - 1
-		for bases[index] > value {
-			index--
-		}
-		code(index+offset, width)
-		emit(value-bases[index], max(0, index/group-1))
-	}
-	emit(3, 3)
+	lengths := []int{3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115}
+	distances := []int{1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97}
+	slot := func(table []int, n int) int { return sort.SearchInts(table, n+1) - 1 }
+	var items []blockItem
 	for i := 0; i < len(data); {
-		length, distance := match(i)
+		n, d := match(i)
 		next, _ := match(i + 1)
-		if distance == 0 || (length < 16 && next > length) {
-			n := int(data[i])
-			if n < 144 {
-				code(48+n, 8)
-			} else {
-				code(256+n, 9)
-			}
+		if d == 0 || next > n {
+			items = append(items, blockItem{int(data[i]), 0, 0})
 			i++
 		} else {
-			slot(length, []int{3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59}, 4, 1, 7)
-			slot(distance, []int{1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49}, 2, 0, 5)
-			i += length
+			items = append(items, blockItem{257 + slot(lengths, n), n, d})
+			i += n
 		}
 	}
-	code(0, 7)
+	items = append(items, blockItem{256, 0, 0})
+	var lit, dist []int
+	if len(data) < 48 {
+		emit(3, 3)
+		for i := range 288 {
+			w := 8
+			if i >= 144 && i < 256 {
+				w = 9
+			} else if i >= 256 && i < 280 {
+				w = 7
+			}
+			lit = append(lit, w)
+		}
+		for range 32 {
+			dist = append(dist, 5)
+		}
+	} else {
+		var symbols, offsets []int
+		for _, t := range items {
+			symbols = append(symbols, t.symbol)
+			if t.extra > 0 {
+				offsets = append(offsets, slot(distances, t.extra))
+			}
+		}
+		lit = blockWidths(symbols, 257)
+		dist = blockWidths(offsets, 1)
+		packed := blockRuns(slices.Concat(lit, dist))
+		symbols = nil
+		for _, t := range packed {
+			symbols = append(symbols, t.symbol)
+		}
+		sizes := blockWidths(symbols, 19)
+		if slices.Max(sizes) > 7 {
+			return nil
+		}
+		table := blockCodes(sizes)
+		order := []int{16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15}
+		n := 4
+		for i, v := range order {
+			if sizes[v] != 0 {
+				n = max(n, i+1)
+			}
+		}
+		emit(5, 3)
+		emit(len(lit)-257, 5)
+		emit(len(dist)-1, 5)
+		emit(n-4, 4)
+		for _, v := range order[:n] {
+			emit(sizes[v], 3)
+		}
+		for _, t := range packed {
+			emit(table[t.symbol], sizes[t.symbol])
+			emit(t.value, t.extra)
+		}
+	}
+	literals := blockCodes(lit)
+	offsets := blockCodes(dist)
+	for _, t := range items {
+		emit(literals[t.symbol], lit[t.symbol])
+		if t.extra != 0 {
+			j := t.symbol - 257
+			emit(t.value-lengths[j], max(0, j/4-1))
+			j = slot(distances, t.extra)
+			emit(offsets[j], dist[j])
+			emit(t.extra-distances[j], max(0, j/2-1))
+		}
+	}
 	if count > 0 {
 		out = append(out, byte(pending))
 	}

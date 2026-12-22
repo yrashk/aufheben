@@ -1,5 +1,6 @@
 #pragma once
 #include <zlib.h>
+#include "short_deflate.h"
 #include "big.h"
 #include "text.h"
 #include <bit>
@@ -226,6 +227,14 @@ inline std::string blob(const Tape& tape) {
         bytes.resize(start+width);
         mpz_export(bytes.data()+start,nullptr,-1,1,0,0,magnitude.get_mpz_t());
         if (x < 0) for (size_t i=start;i<bytes.size();++i) bytes[i] ^= 255;
+    }
+    if (bytes.size()-1 <= 128) {
+        auto packed = short_block::pack(std::span(bytes).subspan(1));
+        if (!packed.empty()) {
+            if (packed.size() >= bytes.size()-1) return base64(bytes);
+            packed.insert(packed.begin(),1);
+            return base64(packed);
+        }
     }
     if (bytes.size()-1 <= (64u << 20)) {
         uLongf size = compressBound(bytes.size()-1);

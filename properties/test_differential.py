@@ -116,6 +116,28 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(trace[-2]["draws"], [1, 28])
         self.assertEqual(trace[-1]["draws"][:3], [28, 1, 0])
 
+    def test_wide_offset_minimum_and_signed_bytes(self):
+        import oracle
+        from mixed_campaign import payload
+        inputs = []
+        h.run(lambda tc: inputs.append(draw(tc, "wide-offset-failure", 91, True)),
+              seed=91, database=None, test_cases=64)
+        signs = set()
+        for case in inputs:
+            p = case["program"]
+            r = oracle.record(p, case["seed"], case["budget"])
+            if r["result"]["status"] != "fail":
+                continue
+            target = p.get("fail_through", p["fail_at"])
+            self.assertEqual(r["result"]["draws"], [target])
+            signs.add(target < 0)
+            magnitude = ~target if target < 0 else target
+            size = magnitude.bit_length() // 8 + 1
+            self.assertEqual(payload(r["result"]["blob"]),
+                             bytes([1,0,0,0,0,10]) + size.to_bytes(4,"little") +
+                             target.to_bytes(size,"little",signed=True))
+        self.assertEqual(signs, {True,False})
+
     def test_wide_signed_seam(self):
         import oracle
         import reference

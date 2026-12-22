@@ -66,7 +66,6 @@ bool supported(const json& p) {
                && (!p.at("allow_nil").get<bool>() || number(p.at("version")) == 0);
     if (k == "boolean") return p.size() == 1;
     if (k == "weighted") return p.size() == 2 && p.contains("p");
-    if (needs_big(p)) return true;
     if (k == "dependent") {
         if (p.size() != 3) return false;
     } else if (k != "integer" && k != "affine") return false;
@@ -76,6 +75,7 @@ bool supported(const json& p) {
                                             "even_only","suppress_filter","scale","offset"};
     for (const auto& item : p.items()) if (!keys.contains(item.key())) return false;
     if (p.contains("multiple_of") && !bound(p.at("multiple_of"))) return false;
+    if (needs_big(p)) return big_bound(p.at("lo")) <= big_bound(p.at("hi"));
     try {
         Wide lo = bound(p.at("lo")), hi = bound(p.at("hi"));
         return lo >= 0 || hi <= INT64_MAX;
@@ -130,26 +130,30 @@ json dependent_run(const json& p, uint64_t seed, uint64_t budget) {
     return {{"trace",trace}, {"result",{{"status","pass"}}}};
 }
 
+Big scalar_value(hegel::TestCase& tc, const json& p) {
+    if (needs_big(p)) return tc.draw(gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi"))));
+    return hegel::detail::big(draw_integer(tc,p));
+}
+
 json integer_run(const json& p, uint64_t seed, uint64_t budget) {
     using hegel::detail::Status;
-    struct Failure { Wide x; };
+    struct Failure { Big x; };
     auto trace = json::array();
-    Wide x = 0, raw = 0;
+    Big x;
+    hegel::detail::Tape tape;
     auto body = [&](hegel::TestCase& tc) {
-        x = draw_integer(tc,p);
+        x = scalar_value(tc,p);
         if (p.value("even_only",false)) tc.assume(x%2 == 0);
-        if (p.contains("multiple_of")) tc.assume(x%bound(p.at("multiple_of")) == 0);
-        if (p.contains("fail_at") && x >= bound(p.at("fail_at")) &&
-            (!p.contains("fail_through") || x <= bound(p.at("fail_through"))))
+        if (p.contains("multiple_of")) tc.assume(x%big_bound(p.at("multiple_of")) == 0);
+        if (p.contains("fail_at") && x >= big_bound(p.at("fail_at")) &&
+            (!p.contains("fail_through") || x <= big_bound(p.at("fail_through"))))
             throw Failure{x};
     };
     auto observe = [&](const hegel::TestCase& tc, std::string phase, Status status, bool accepted) {
-        auto node = std::get<hegel::IntegerChoice>(tc.choices().at(0));
-        raw = node.value;
-        json choice = integer_node(node);
+        if (phase == "final") tape = tc.consumed();
         auto verdict = status == Status::pass ? "pass" : status == Status::fail ? "fail" : "reject";
-        trace.push_back({{"draws",json::array({encode(x)})}, {"verdict",verdict},
-                         {"phase",phase}, {"choice_nodes",json::array({choice})}});
+        trace.push_back({{"draws",json::array({encode_big(x)})}, {"verdict",verdict},
+                         {"phase",phase}, {"choice_nodes",nodes_of(tc)}});
         if (phase == "unreported") trace.back()["choice_nodes"] = nullptr;
         if (phase == "shrink") trace.back()["accepted"] = accepted;
     };
@@ -159,8 +163,8 @@ json integer_run(const json& p, uint64_t seed, uint64_t budget) {
     try {
         hegel::detail::run(body,settings,observe);
     } catch (const Failure& failure) {
-        result = {{"status","fail"}, {"draws",json::array({encode(failure.x)})},
-                  {"blob",hegel::detail::integer_blob(raw)}};
+        result = {{"status","fail"}, {"draws",json::array({encode_big(failure.x)})},
+                  {"blob",hegel::detail::blob(tape)}};
     } catch (const hegel::FailedHealthCheck&) {
         result = {{"status","health_check"}, {"check","filter_too_much"}};
     } catch (const hegel::Unsatisfiable&) {
@@ -341,7 +345,7 @@ json run(const json& program, uint64_t seed, uint64_t budget) {
         kind == "permutation" || kind == "subsequence" || kind == "dict" || kind == "filter" || kind == "flatmap" ||
         kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
         return vector_run(program,seed,budget);
-    if (needs_big(program) || kind=="float" || kind=="text" || kind=="binary")
+    if (kind=="float" || kind=="text" || kind=="binary")
         return vector_run(program,seed,budget);
     if (kind == "characters") {
         auto gen = gs::characters({.codec=program.at("codec").get<std::string>(),
@@ -419,18 +423,18 @@ json run(const json& program, uint64_t seed, uint64_t budget) {
 }
 
 void replay_integer(const json& p, const json& result) {
-    struct Failure { Wide x; };
+    struct Failure { Big x; };
     try {
         hegel::test([&](hegel::TestCase& tc) {
-            Wide x = draw_integer(tc,p);
-            if (p.value("even_only",false) && x%2) return;
-            if (p.contains("multiple_of") && x%bound(p.at("multiple_of"))) return;
-            if (x >= bound(p.at("fail_at")) &&
-                (!p.contains("fail_through") || x <= bound(p.at("fail_through"))))
+            Big x = scalar_value(tc,p);
+            if (p.value("even_only",false) && x%2 != 0) return;
+            if (p.contains("multiple_of") && x%big_bound(p.at("multiple_of")) != 0) return;
+            if (x >= big_bound(p.at("fail_at")) &&
+                (!p.contains("fail_through") || x <= big_bound(p.at("fail_through"))))
                 throw Failure{x};
         }, {}, {result.at("blob").get<std::string>()});
     } catch (const Failure& failure) {
-        if (json::array({encode(failure.x)}) == result.at("draws")) return;
+        if (json::array({encode_big(failure.x)}) == result.at("draws")) return;
     }
     throw std::runtime_error("wrong failure replay");
 }
