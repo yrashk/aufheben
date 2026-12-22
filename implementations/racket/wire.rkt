@@ -18,5 +18,5 @@
     [_ (walk decode x)]))
 (define (read-corpus [path default-file])
   (define data (decode (call-with-input-file path read-json)))
-  (unless (= 2 (hash-ref data 'schema)) (error 'schema "expected v2"))
+  (unless (member (hash-ref data (quote schema)) (list 2 "oracle-values-1")) (error 'schema "unsupported corpus"))
   data)

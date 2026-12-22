@@ -75,3 +75,4 @@ class OracleProperties(unittest.TestCase):
 
     def test_corpus(self):
         self.assertEqual(oracle.corpus(), json.loads(oracle.FILE.read_text()))
+        self.assertEqual(oracle.corpus(floats=True), json.loads(oracle.FILE.with_name("floats.json").read_text()))

@@ -1,4 +1,4 @@
-"""Characterization beyond the subset implemented by Racket."""
+"""Portable value and choice traces for additional generator families."""
 import argparse
 import base64
 import json
@@ -10,6 +10,7 @@ from reference import g, h
 
 FILE = Path(__file__).resolve().parents[1] / "fixtures" / "oracle" / "values.json"
 PROGRAMS = [
+    *(dict(kind="weighted", p=p) for p in (0.0, 0.125, 0.7, 1.0)),
     dict(kind="binary", minimum=0, maximum=12),
     dict(kind="binary", minimum=3, maximum=3),
     dict(kind="text", alphabet="aβ🙂\u0301\x00", minimum=1, maximum=8),
@@ -30,6 +31,8 @@ PROGRAMS = [
 def generator(p):
     kind = p["kind"]
     sizes = dict(min_size=p.get("minimum", 0), max_size=p.get("maximum"))
+    if kind == "weighted":
+        return g.weighted_booleans(p["p"])
     if kind == "binary":
         return g.binary(**sizes)
     if kind == "text":
@@ -69,15 +72,23 @@ def portable(x):
     return x
 
 
-def corpus():
+def record(p, seed):
+    if p["kind"] not in {q["kind"] for q in PROGRAMS}:
+        return ref.record(p, seed)
+    run = ref.record(p, seed, generator=generator(p))
+    for event in run["trace"]:
+        event["draws"] = portable(event["draws"])
+    return run
+
+
+def corpus(*, floats=False):
     data = ref.corpus(seeds=())
     data["schema"] = "oracle-values-1"
     for p in PROGRAMS:
+        if (p["kind"] == "float") != floats:
+            continue
         for seed in (0, 42, 2**64 - 1):
-            run = ref.record(p, seed, generator=generator(p))
-            for event in run["trace"]:
-                event["draws"] = portable(event["draws"])
-            data["runs"].append(run)
+            data["runs"].append(record(p, seed))
     return ref.encode(data)
 
 
@@ -85,12 +96,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    data = corpus()
-    encoded = (json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
-    if args.check:
-        if FILE.read_bytes() != encoded:
-            raise SystemExit("oracle fixture drift")
-    else:
-        FILE.parent.mkdir(exist_ok=True)
-        FILE.write_bytes(encoded)
-    print(len(data["runs"]), "runs,", sum(len(r["trace"]) for r in data["runs"]), "calls")
+    for floats, path in [(False, FILE), (True, FILE.with_name("floats.json"))]:
+        data = corpus(floats=floats)
+        encoded = (json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
+        if args.check:
+            if path.read_bytes() != encoded:
+                raise SystemExit("oracle fixture drift")
+        else:
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(encoded)
+        print(len(data["runs"]), "runs,", sum(len(r["trace"]) for r in data["runs"]), "calls")

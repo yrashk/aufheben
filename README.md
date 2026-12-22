@@ -59,10 +59,13 @@ reads no fixtures and calls no reference code.
 
 ## Extending the oracle
 
-[Reference-only traces](fixtures/oracle/) cover floats, bytes, Unicode,
-permutations, subsequences, unique lists, sets, dictionaries, dependent
-generators and filtering. These are targets for future implementations.
-From `properties/`, run `python oracle.py --check` to verify the pinned oracle.
+The [value campaign](properties/reports/values.json) compares ten families
+against Racket. All 1,000 generated programs and seeds matched. The standalone
+suite checks another 45 frozen runs, including interrupted draws. Float
+traces remain reference-only. From `properties/`, run `python oracle.py --check`
+to verify both corpora against the pinned oracle.
+
+See the [coverage matrix and porting gate](CONFORMANCE.md).
 
 ## Current conformance work
 

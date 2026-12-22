@@ -1,9 +1,10 @@
 #lang racket/base
-(require racket/list "random.rkt" "engine.rkt")
+(require racket/list "random.rkt" "engine.rkt" "atoms.rkt")
 (provide composed? generate-composite)
 
 (define (composed? p)
-  (member (hash-ref p 'kind) '("constant" "sample" "branch" "tuple" "sequence")))
+  (member (hash-ref p 'kind) '("constant" "sample" "branch" "tuple" "sequence" "weighted" "binary" "text"
+                               "permutation" "subsequence" "unique" "set" "dict" "flatmap" "filter")))
 
 ;; Labels express structural equality between spans. The actual numeric
 ;; labels never enter the random stream, only ordered groups of equal labels.
@@ -56,10 +57,27 @@
                             [else center]))))))
   (define (pick items)
     (list-ref items (integer (hash 'lo 0 'hi (sub1 (length items))))))
+  (define flag (hash 'kind "boolean"))
+  (define (int-spec spec) (hash-set spec 'kind "integer"))
+  (define (interrupt) (raise 'interrupted))
+  (define (more? spec i [stop? #f])
+    (define a (hash-ref spec 'minimum))
+    (define b (hash-ref spec 'maximum))
+    (define prob (probability spec))
+    (define forced? (or stop? (< i a) (= i b)))
+    (if (= a b) (< i a)
+        (choose (lambda () (or (< i a) (and (not forced?) r (coin r prob))))
+                (lambda (v) (bool-node v prob forced?))
+                (lambda (v) (if forced? (< i a) (not (eq? v #f)))))))
   (define (draw spec)
     (wrap (label spec)
           (lambda ()
             (case (hash-ref spec 'kind)
+              [("text" "binary") (draw-sized spec r choose)]
+              [("weighted")
+               (define q (hash-ref spec (quote p)))
+               (choose (lambda () (or (= q 1) (and r (> q 0) (< (r) (* (inexact->exact q) (expt 2 64))))))
+                       (lambda (v) (bool-node v q (or (= q 0) (= q 1)))))]
               [("boolean")
                (wrap 'bool (lambda ()
                              (choose (lambda () (and r (< (unit r) 0.5)))
@@ -73,34 +91,62 @@
               [("tuple") (map draw (hash-ref spec 'parts))]
               [("branch") (draw (pick (hash-ref spec 'parts)))]
               [("sequence")
-               (define a (hash-ref spec 'minimum))
-               (define b (hash-ref spec 'maximum))
-               (define prob (probability spec))
                (let loop ([i 0])
-                 (define forced? (or (< i a) (= i b)))
-                 (define more?
-                   (if (= a b) (< i a)
-                       (choose (lambda () (or (< i a) (and (< i b) r (coin r prob))))
-                               (lambda (v) (bool-node v prob forced?))
-                               (lambda (v) (if forced? (< i a) (not (eq? v #f)))))))
-                 (if more? (cons (draw (hash-ref spec 'element)) (loop (add1 i))) '()))]
+                 (if (more? spec i) (cons (draw (hash-ref spec 'element)) (loop (add1 i))) '()))]
+              [("filter")
+               (or (for/or ([i 3])
+                     (define x (wrap 'attempt (lambda () (draw (int-spec spec)))))
+                     (and (not (zero? (modulo x (hash-ref spec 'divisor)))) x))
+                   (interrupt))]
+              [("flatmap")
+               (define n (draw (int-spec spec)))
+               (list n (for/list ([i n]) (draw flag)))]
+              [("unique" "set")
+               (define xs
+                 (let loop ([acc '()] [rejections 0])
+                   (define i (length acc))
+                   (define stop? (> rejections (max 3 (* 2 i))))
+                   (when (and stop? (< i (hash-ref spec 'minimum))) (interrupt))
+                   (cond [(not (more? spec i stop?)) (reverse acc)]
+                         [else
+                          (define x (draw (int-spec spec)))
+                          (if (member x acc) (loop acc (add1 rejections))
+                              (loop (cons x acc) rejections))])))
+               (if (equal? (hash-ref spec 'kind) "set") (list "set" (sort xs <)) xs)]
+              [("permutation" "subsequence" "dict")
+               (define items (hash-ref spec 'values))
+               (define kind (hash-ref spec 'kind))
+               (define indices
+                 (let loop ([left (range (length items))] [i 0])
+                   (if (and (pair? left) (or (equal? kind "permutation") (more? spec i)))
+                       (let* ([j (pick left)]
+                              [v (if (equal? kind "dict")
+                                     (cons (string->symbol (list-ref items j)) (draw flag)) j)])
+                         (cons v (loop (remove j left) (add1 i)))) '())))
+               (if (equal? kind "dict") (make-immutable-hash indices)
+                   (map (lambda (i) (list-ref items i))
+                        (if (equal? kind "subsequence") (sort indices <) indices)))]
               [else (error 'draw "unsupported element ~s" spec)]))))
-  (define value (draw p))
-  (define ok? ((hash-ref p 'predicate (lambda () (lambda (_) #t))) value))
-  (values (hash 'draws (list value) 'choice_nodes (reverse tape) 'phase "generate"
-                'verdict (if ok? "pass" "fail"))
-          (map unbox (reverse spans))))
+  (define value (with-handlers ([(lambda (v) (eq? v 'interrupted)) values]) (draw p)))
+  (define aborted? (eq? value 'interrupted))
+  (define ok? (or aborted? ((hash-ref p 'predicate (lambda () (lambda (_) #t))) value)))
+  (values (hash 'draws (if aborted? '() (list value)) 'choice_nodes (reverse tape) 'phase "generate"
+                'verdict (cond [aborted? "interrupted"] [ok? "pass"] [else "fail"]))
+          (if aborted? '() (map unbox (reverse spans)))))
 
 (define (generate-composite p rng budget)
   (define seen (make-hash))
   (define log '())
+  (define valid 0)
   (define (done?)
-    (or (>= (length log) budget)
+    (or (>= valid budget)
         (and (pair? log) (or (null? (hash-ref (car log) 'choice_nodes))
                              (equal? "fail" (hash-ref (car log) 'verdict))))))
   (define (emit r [prefix '()])
     (define-values (e spans) (execute p r prefix))
     (set! log (cons e log))
+    (when (equal? "pass" (hash-ref e 'verdict)) (set! valid (add1 valid)))
+    (when (> (length log) (* 100 budget)) (error 'generate "too many retries"))
     (define ns (hash-ref e 'choice_nodes))
     (define vs (map (lambda (n) (hash-ref n 'value)) ns))
     (hash-set! seen vs #t)
@@ -110,7 +156,7 @@
     (unless (done?)
       (define-values (ns vs spans) (emit (spawn rng)))
       (define candidates (groups spans))
-      (when (and (>= (length log) 10) (pair? candidates))
+      (when (and (>= valid 10) (pair? candidates))
         (for ([attempt 5] #:break (done?))
           (define group (list-ref candidates (index rng (length candidates))))
           (define i (index rng (length group)))

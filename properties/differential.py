@@ -6,6 +6,7 @@ import secrets
 import subprocess
 
 import reference as ref
+import oracle
 from reference import g, h
 
 ROOT = Path(__file__).resolve().parent
@@ -13,12 +14,41 @@ ORIGINAL = ("boolean", "integer", "wide", "dependent", "list", "threshold", "eve
 
 
 EXTENDED = ("flags", "palette", "product", "branch", "records", "nested", "mapped", "mapped-even")
-FAMILIES = ORIGINAL + EXTENDED
+VALUES = ("weighted", "binary", "text", "permutation", "subsequence", "dict",
+          "unique", "set", "flatmap", "filter")
+FAMILIES = ORIGINAL + EXTENDED + VALUES
 
 
 def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
+
+    if family == "weighted":
+        return dict(kind=family, p=num(0, 1000) / 1000)
+    if family in ("binary", "text"):
+        a = num(0, 5)
+        p = dict(kind=family, minimum=a, maximum=num(a, 32))
+        if family == "text":
+            p["alphabet"] = tc.draw(g.sampled_from([
+                "abc", "0", "01", "β🔥a\x00", "012azAZβ🙂", " !#%", "abc123XYZ",
+                "".join(map(chr, range(330))),
+            ]))
+        return p
+
+    if family in ("permutation", "subsequence", "dict"):
+        n = num(1, 10)
+        p = dict(kind=family, values=[f"v{i}" for i in range(n)])
+        if family != "permutation":
+            a = num(0, n)
+            p.update(minimum=a, maximum=num(a, n))
+        return p
+    if family in ("unique", "set"):
+        a = num(0, 3)
+        return dict(kind=family, lo=num(-20, -4), hi=num(4, 20), minimum=a, maximum=num(a, 8))
+    if family == "filter":
+        return dict(kind=family, lo=num(-50, -5), hi=num(5, 50), divisor=num(2, 10))
+    if family == "flatmap":
+        return dict(kind=family, lo=0, hi=num(1, 10))
 
     def sample():
         size = num(1, 8)
@@ -134,7 +164,7 @@ class Campaign:
         key = json.dumps(case, sort_keys=True)
         if key not in self.cache:
             p, seed = case["program"], case["seed"]
-            run = ref.record(p, seed)
+            run = oracle.record(p, seed)
             expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
             request = ref.encode(dict(**case, budget=ref.OPTIONS["test_cases"]))
             print(json.dumps(request), file=self.worker.stdin, flush=True)
@@ -233,7 +263,7 @@ def main():
             print(len(inputs), "replays,", mismatches, "differences")
             if args.export:
                 corpus = ref.corpus(seeds=())
-                corpus["runs"] = [ref.record(x["program"], x["seed"])
+                corpus["runs"] = [oracle.record(x["program"], x["seed"])
                                   for x in inputs]
                 args.export.write_text(json.dumps(ref.encode(corpus), sort_keys=True, indent=2) + "\n")
             return int(bool(mismatches))
