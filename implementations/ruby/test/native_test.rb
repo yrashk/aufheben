@@ -15,6 +15,28 @@ class NativeTest < Minitest::Test
     assert_equal "pass", engine.run[:status]
   end
 
+  def test_address_fields_and_mutation_boundaries
+    engine = Hegel::Engine.new(test_cases: 80, seed: 75643) do |tc|
+      version = tc.draw(Portable.integers(min_value: 1, max_value: 5))
+      uuid = tc.draw(Portable.compile(kind: "uuid", version:, allow_nil: false))
+      assert_equal version.to_s, uuid[12]
+      assert_match(/\A[89ab]\z/, uuid[16])
+      subnet = tc.draw(Portable.compile(kind: "ipv4", base: 0xc0000200, prefix: 24))
+      assert_match(/\A192\.0\.2\.\d+\z/, subnet)
+      assert subnet.split(".").last.to_i.between?(0, 255)
+    end
+    assert_equal "pass", engine.run[:status]
+    samples = [
+      [{kind: "ipv4"}, 13781898751603754969, "192.0.0.82"],
+      [{kind: "ipv6", mixed: false}, 6735869497217401838, "0000000000024e89000000000000110e"],
+      [{kind: "uuid", version: 1, allow_nil: false}, 18136584316540600323, "00000000000116a78000000000000164"]
+    ]
+    samples.each do |program, seed, expected|
+      actual = Portable.run({program:, seed:, budget: 11})
+      assert_equal [expected], actual[:trace][10][:draws]
+    end
+  end
+
   def test_reduced_tail_witness
     p = {kind: "integer", lo: -2**57, hi: 2**57-1}
     actual = Portable.run({program: p, seed: 3516196492608082322, budget: 31})

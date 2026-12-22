@@ -37,7 +37,7 @@ uses the same engine through portable.rb. Run from properties with
 the pinned Python oracle environment to reproduce comparisons.
 
 ```sh
-for report in ruby-before ruby-core ruby-holdout; do
+for report in ruby-before ruby-core ruby-holdout ruby-addresses; do
   for mode in --replay --replay-all; do
     python differential.py "$mode" "reports/$report.json" --worker ruby --disable-gems ../implementations/ruby/worker.rb
   done
@@ -55,8 +55,18 @@ with 3,208 distinct comparisons.
 Shrinking specializes in scalar integers and sums of nonnegative integer
 lists. Other failures can replay without minimization. Replay currently
 accepts raw integer and boolean tapes. Floating point, text, binary,
-tree, UUID and IP programs are pending. Stateful testing, database
+tree programs are pending. Stateful testing, database
 persistence, multiple failures, target search, comprehensive health checks,
 reporting and framework integrations remain open. The two public API
 suites cover only selected behavior. The portable worker exercises the
 shared engine independently of those entry points.
+
+## Address and UUID traces
+
+These portable generators use raw integer choices. Their internal
+components do not create separate mutable spans. The first
+[192 inputs](../../properties/reports/ruby-addresses.json) exposed 74
+differences, all resolved on replay alongside three reduced witnesses.
+A [fresh campaign](../../properties/reports/ruby-addresses-fresh.json)
+matched 150 more inputs. The native tests independently check UUID
+version and variant fields and IPv4 subnet membership.

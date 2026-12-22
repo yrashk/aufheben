@@ -178,19 +178,23 @@ module Hegel
     end
 
     def integer(lo, hi, dependent: false)
-      span(:int) do
-        center = 0.clamp(lo, hi)
-        x = prefix
-        if x.nil?
-          x = @rng ? @rng.integer(lo,hi) : center
-        elsif !x.is_a?(Integer) || !x.between?(lo,hi)
-          raise ReproductionMismatch, "invalid integer" unless @rng
-          x = dependent ? center : center < hi ? center + 1 : [lo, center - 1].max
-        end
-        @nodes << {type: "integer", value: x, was_forced: false,
-                   constraints: {min_value: lo, max_value: hi, weights: nil, shrink_towards: 0}}
-        x
+      span(:int) { raw_integer(lo, hi, dependent:) }
+    end
+
+    # Built-in generators consume primitive choices without introducing
+    # individually mutable integer spans.
+    def raw_integer(lo, hi, dependent: false)
+      center = 0.clamp(lo, hi)
+      x = prefix
+      if x.nil?
+        x = @rng ? @rng.integer(lo,hi) : center
+      elsif !x.is_a?(Integer) || !x.between?(lo,hi)
+        raise ReproductionMismatch, "invalid integer" unless @rng
+        x = dependent ? center : center < hi ? center + 1 : [lo, center - 1].max
       end
+      @nodes << {type: "integer", value: x, was_forced: false,
+                 constraints: {min_value: lo, max_value: hi, weights: nil, shrink_towards: 0}}
+      x
     end
 
     def boolean(p, forced = nil, collection: false)

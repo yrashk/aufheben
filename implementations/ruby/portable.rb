@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 require "json"
 require_relative "lib/engine"
+require_relative "lib/addresses"
 
 module Portable
   extend Hegel::Builders
@@ -37,6 +38,18 @@ module Portable
     case p[:kind]
     when "boolean", "weighted" then booleans(p: p.fetch(:p,0.5))
     when "integer", "dependent" then ints
+    when "ipv4"
+      Hegel::Generator.new(:ipv4) { |tc| Hegel::Addresses.ipv4(tc, p[:base], p[:prefix]) }
+    when "ipv6"
+      Hegel::Generator.new(:ipv6) do |tc|
+        if p[:mixed] && tc.raw_integer(0,1).zero?
+          Hegel::Addresses.ipv4(tc)
+        else
+          "%032x" % Hegel::Addresses.ipv6(tc)
+        end
+      end
+    when "uuid"
+      Hegel::Generator.new(:uuid) { |tc| Hegel::Addresses.uuid(tc, p[:version], p[:allow_nil]) }
     when "affine" then ints.map { |x| p[:scale] * x + p[:offset] }
     when "filter" then ints.filter { |x| x % p[:divisor] != 0 }
     when "sample" then sampled_from(p[:values])

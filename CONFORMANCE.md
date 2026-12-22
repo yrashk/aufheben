@@ -308,3 +308,22 @@ These checks compare the entire trace, including unsuccessful shrink
 attempts. See [probes and prefix order](properties/DIFFERENTIAL.md#list-prefixes-and-coarse-probes).
 The reducer still specializes in nonnegative integer lists with a
 sum threshold and does not establish general shrinking compatibility.
+
+## Ruby
+
+The [Ruby engine and two API subsets](implementations/ruby/README.md)
+matched 673 of 739 frozen runs, covering 23,210 callbacks and all 198
+failure replays. The remaining 66 are explicitly skipped (32 float,
+19 text, 9 binary and 6 recursive). Six native tests and 50 selected
+upstream API tests passed on CRuby 3.4.6.
+
+The [initial campaign](properties/reports/ruby-before.json) caught
+integer rounding. The [broader campaign](properties/reports/ruby-core.json)
+caught nested mutation differences when equal element generators used
+different size bounds. Replaying those 240 and 912 inputs and all 480
+[holdout inputs](properties/reports/ruby-holdout.json) matched after
+correction. Address and UUID generation then matched another 192
+[replayed inputs](properties/reports/ruby-addresses.json) and 150
+[fresh inputs](properties/reports/ruby-addresses-fresh.json).
+The portable campaigns exercise the shared engine. The upstream API
+tests exercise each entry point separately.
