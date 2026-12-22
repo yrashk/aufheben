@@ -80,7 +80,8 @@ def main():
             if (report["hegeltest"], report["libhegel"]) != ("0.6.1", "0.53.8"):
                 parser.error("wrong oracle version")
             families = ["clone-failures", "clone-shrink", "clone-window", "clone-siblings",
-                        "clone-sibling-window", "clone-pair", "clone-pair-nested"]
+                        "clone-sibling-window", "clone-pair", "clone-pair-nested",
+                        "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-grid"]
             for _, case in cases(report, families):
                 run = oracle.record(case["program"], case["seed"], case["budget"])
                 if run["result"]["status"] == "fail":

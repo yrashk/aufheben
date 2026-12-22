@@ -171,8 +171,8 @@ replay preserve child choices and spans. Use
 `(cloned-draws (integers 0 100) '((clone 0) (int 1)) #:shrink? #t)`
 to shrink a single integer at the end of a chain. The flag also supports
 two root siblings as in `'((clone 0) (clone 0) (int 2) (int 1))`.
-A chain can end in a pair of draws with identical integer bounds starting
-at zero, as in `'((clone 0) (int 1) (int 1))`. Longer sequences and
+A chain can end in a pair of draws with identical integer bounds containing
+zero, as in `'((clone 0) (int 1) (int 1))`. Longer sequences and
 concurrent callback execution remain open. The repository test script
 includes both frozen clone corpora.
 

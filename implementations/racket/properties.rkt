@@ -375,3 +375,15 @@
                    (and (equal? "interrupted" (hash-ref event 'verdict))
                         (= 1 (length (hash-ref event 'draws)))))
                  (equal? (last trace) (replay spec (hash-ref result 'blob))))))
+
+(property 'signed-child-pair (integers -6 6)
+          (lambda (target)
+            (define gen (cloned-draws (integers -3 3) '((clone 0) (int 1) (int 1)) #:shrink? #t))
+            (define spec
+              (hash-set gen 'predicate
+                        (lambda (a b) (if (negative? target) (> (+ a b) target) (< (+ a b) target)))))
+            ;; Seeds 17 and 3 start at the lower and upper corners.
+            (define-values (trace result) (run spec (if (negative? target) 17 3) 1))
+            (define right (max -3 (min 3 target)))
+            (and (equal? (hash-ref result 'draws) (list (- target right) right))
+                 (equal? (last trace) (replay spec (hash-ref result 'blob))))))

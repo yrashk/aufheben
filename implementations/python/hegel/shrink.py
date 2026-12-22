@@ -96,7 +96,7 @@ def sibling_integers(nodes):
 def integer_pair(leaf):
     return (len(leaf) == 2 and all(n["type"] == "integer" for n in leaf)
             and leaf[0]["constraints"] == leaf[1]["constraints"]
-            and leaf[0]["constraints"]["min_value"] == 0)
+            and leaf[0]["constraints"]["min_value"] <= 0 <= leaf[0]["constraints"]["max_value"])
 
 
 def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
@@ -185,6 +185,8 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         nonlocal best
         if len(xs) < minimum or (fixed_pair and len(xs) != 2):
             return False
+        if pair and not all(lo <= x <= hi for x in xs):
+            return False
         better = order(xs) < order(best)
         if not better and mode == "reduce":
             return False
@@ -210,26 +212,32 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
     def replace(i, x, mode="reduce"):
         return best[i] == x or (lo <= x <= hi and attempt(best[:i]+(x,)+best[i+1:], mode))
 
+    # Interleave signs to the shorter endpoint, then use the longer tail.
+    paired = min(-lo, hi)
+
+    def position(x):
+        return rank(x) if abs(x) <= paired else abs(x) + paired
+
+    def at(j):
+        if j <= 2*paired:
+            return (j+1)//2 if j % 2 else -(j//2)
+        return j-paired if hi > -lo else paired-j
+
     def by_index(i, delta, mode="inspect", anchor=None):
-        # Interleave signs to the shorter endpoint, then use the longer tail.
-        paired = min(-lo, hi)
-        x = best[i] if anchor is None else anchor
-        j = (rank(x) if abs(x) <= paired else abs(x) + paired) + delta
+        j = position(best[i] if anchor is None else anchor) + delta
         if 0 <= j <= hi - lo:
-            if j <= 2*paired:
-                x = (j+1)//2 if j % 2 else -(j//2)
-            else:
-                x = j-paired if hi > -lo else paired-j
-            replace(i, x, mode)
+            replace(i, at(j), mode)
 
     def lower_offset():
         nonlocal checkpoint
-        active = {i for i, v in enumerate(best) if v > 0 and i in changed}
+        active = {i for i, v in enumerate(best) if v and i in changed}
         if len(active) > 1:
             base = best
-            offset = min(base[i] for i in active)
-            search(lambda k: k <= offset and attempt(tuple(
-                x-k if i in active else x for i, x in enumerate(base))))
+            offset = min(abs(base[i]) for i in active)
+            for sign in ((1, -1) if pair and lo < 0 else (1,)):
+                search(lambda k: k <= offset and attempt(tuple(
+                    sign * (x-k if x > 0 else x+k) if i in active else x
+                    for i, x in enumerate(base))))
             changed.clear()
             checkpoint = best
 
@@ -248,12 +256,14 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
 
     def reduce_group(places):
         def group(v):
-            return v >= 0 and attempt(tuple(v if i in places else x for i, x in enumerate(best)))
+            return (pair or v >= 0) and attempt(tuple(v if i in places else x for i, x in enumerate(best)))
         group(0)
         v = best[places[0]]
-        search(lambda k: group(v >> k))
+        direction = -1 if v < 0 else 1
+        search(lambda k: group(direction * (abs(v) >> k)))
         for step in (2, 1):
-            search(lambda k: group(best[places[0]] - k*step))
+            if best[places[0]]:
+                search(lambda k: group(best[places[0]] - direction*k*step))
 
     def delete_spans():
         while True:
@@ -544,10 +554,58 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
             attempt((0, 0))
             trivial()
 
+        def signs():
+            for i in range(2):
+                replace(i, 0)
+                if best[i] < 0:
+                    replace(i, -best[i])
+
+        def transfer():
+            # Preserve the sum while minimizing the first magnitude.
+            while True:
+                x, y = best
+                if not x or attempt((0, x+y)):
+                    return
+                a, b = 0, abs(x)
+                while b-a > 1:
+                    mid = (a+b)//2
+                    v = -mid if x < 0 else mid
+                    if attempt((v, x+y-v)):
+                        b = mid
+                    else:
+                        a = mid
+                if best == (x, y):
+                    return
+
+        def together():
+            x, y = best
+            d = 1 if x < 0 else -1
+            search(lambda k: k <= abs(x) and attempt((x+d*k, y+d*k)))
+
+        def bump():
+            x, y = best
+            j = position(x)
+            if not j:
+                return
+            if x < 0:
+                attempt((-x, -y))
+            for a in dict.fromkeys((0, at(j-1))):
+                attempt((a, y))
+                attempt((a, 0))
+                if any(b <= hi-lo and attempt((a, at(b)))
+                       for b in (position(y)+k for k in (1, 2, 4))):
+                    continue
+                for k in (1, 2, 4, 8, 16, 32, 64, 128):
+                    if k > hi-lo:
+                        break
+                    attempt((a, at(k-1)))
+                    attempt((a, at(k)))
+                attempt((a, at(hi-lo)))
+
         def shorten():
             for i in range(2):
                 by_index(i, 1, "probe")
-                replace(i, hi, "probe")
+                replace(i, at(hi-lo), "probe")
 
         def mutate():
             for i, anchor in enumerate(best):
@@ -555,8 +613,9 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                     by_index(i, delta, "probe", anchor)
                     by_index(i, -delta, "probe", anchor)
 
-        schedule([duplicates, trivial, lambda: attempt(tuple(sorted(best))),
-                  deletions, zero, binary, bisect, lower_offset, redistribute, shorten, mutate])
+        schedule([duplicates, trivial, lambda: attempt(tuple(sorted(best, key=rank))),
+                  deletions, zero, signs, binary, bisect, lower_offset,
+                  transfer, together, bump, shorten, mutate])
 
     def children(level):
         if level == depth:

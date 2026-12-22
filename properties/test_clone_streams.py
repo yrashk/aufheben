@@ -109,6 +109,23 @@ class CloneStreams(unittest.TestCase):
         self.assertTrue(run["trace"][i+1]["accepted"])
         self.assertEqual(run["result"]["draws"], [1, 4])
 
+    def test_signed_pair_order(self):
+        from signed_pairs import minimum, starts, thresholds
+        cases = list(starts(-3, 3))
+        self.assertEqual(len(cases), 49)
+        p, pair, seed = next(case for case in cases if case[1] == (-3, -1))
+        self.assertEqual(seed, 68)
+        for predicate in thresholds(pair, -3):
+            spec = dict(p, shrink=True, **predicate)
+            run = oracle.record(spec, seed, 1)
+            self.assertEqual(run["result"]["draws"], minimum(spec))
+        trace = oracle.record(dict(p, shrink=True, fail_at=-6, fail_through=-4), seed, 1)["trace"]
+        self.assertEqual(len(trace), 78)
+        self.assertEqual([e["draws"] for e in trace if e.get("accepted")], [[-1, -3]])
+        self.assertEqual([e["draws"] for e in trace[24:28]],
+                         [[1, -3], [-1, 3], [0, -2], [0, 2]])
+        self.assertTrue(all(not e["accepted"] for e in trace[24:28]))
+
     def test_parent_mutation(self):
         p = dict(kind="streams", lo=0, hi=1,
                  steps=[["clone", 0], ["int", 0], ["int", 0], ["int", 1]])

@@ -851,7 +851,7 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 121 default families include `clone-streams` and `clone-failures`.
+The 124 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step is a pair of operation and stream
@@ -865,7 +865,7 @@ included in each child's constraints.
 {"program":{"kind":"streams","lo":0,"hi":10,"steps":[["clone",0],["clone",0],["int",0],["int",2],["int",1]],"fail_at":0},"seed":1,"budget":1}
 ```
 
-Run with the pinned environment in this directory. The final two commands
+Run with the pinned environment in this directory. The recheck and replay commands
 take repeated worker arguments. The examples use Bash.
 
 ```bash
@@ -895,7 +895,7 @@ last child, add `"shrink":true` to the program. The `clone-shrink` family tests
 nonnegative thresholds. The `clone-window` family varies signed bounds
 and uses an inclusive failure interval from `fail_at` to `fail_through`.
 Both vary depth from one to four. Compare the [phase regression](test_clone_streams.py)
-and [six frozen reductions](fixtures/clone-shrink.json).
+and [eight frozen reductions](fixtures/clone-shrink.json).
 
 The same flag enables two root children created before drawing a single
 integer from each. The `clone-siblings` and `clone-sibling-window` families
@@ -903,11 +903,31 @@ test both draw orders and compare thresholds or inclusive failure windows
 on the sum. The blob stores children in creation order. Replay checks
 swap the draws and verify partial observations separately from final values.
 
-For two draws within one child, use the same flag and bounds starting at
-zero. The `clone-pair` family uses a single child, and `clone-pair-nested`
+For two draws within one child, use the same flag and identical bounds
+containing zero. The `clone-pair` family uses a single child, and `clone-pair-nested`
 uses chains of depth two through four with upper bounds including 255,
 256 and 257. The oracle fails on the sum. Verify partial interrupted
 draws and the zero-length spans of an attempted second integer.
 Replay controls replace each integer with a Boolean separately and
 append an extra integer draw. The original Python frontend campaign
 used seed 8793778914 with 384 varied budgets. See [F101](../FINDINGS.md#f101-a-discarded-attempt-at-lowering-both-child-values).
+
+The signed child pair families use bounds containing zero. They test a
+minimum positive sum, a maximum negative sum, and an inclusive interval
+on the sum. From this directory with the Bash worker array above, run
+
+```bash
+python differential.py --family clone-pair-positive --family clone-pair-negative \
+  --cases 384 --seed 7768590021 --vary-budget --out /tmp/signed.json \
+  --worker python -S ../implementations/python/worker.py
+python differential.py --family clone-pair-window --cases 256 --seed 762718019 \
+  --vary-budget --out /tmp/windows.json
+python signed_pairs.py --out /tmp/signed-grid.json
+python recheck.py reports/clone-pair-{signed,window}.json /tmp/signed-grid.json --replay "${workers[@]}"
+python clone_replay.py reports/clone-pair-{signed,window}.json /tmp/signed-grid.json "${workers[@]}"
+```
+
+The grid finds a real seed for every ordered starting pair in each of
+seven small ranges. For each start it tests every immediately failing
+one-sided sum threshold between the starting sum and zero. It checks
+the final draws by exhaustive search before exporting cases for replay.

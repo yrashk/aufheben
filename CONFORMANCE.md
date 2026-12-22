@@ -1563,3 +1563,29 @@ For each of the 618 replayable failures, every worker rejected three
 incompatible edits, substituting a Boolean for either draw separately
 and exhausting the child on a third draw. That gives 1,854 negative
 checks per worker.
+
+## Signed child pairs
+
+The default suite now has 124 families. With bounds containing zero,
+Racket and the native Python engine and frontend reproduced the Rust
+0.53.8 oracle on all three sets below. Counts are per worker.
+
+| Check | Programs | Callbacks | Failure replays |
+|---|---:|---:|---:|
+| [Positive and negative sum thresholds](properties/reports/clone-pair-signed.json) | 768 | 51,562 | 453 |
+| [Inclusive sum intervals](properties/reports/clone-pair-window.json) | 256 | 13,667 | 181 |
+| [Small signed ranges](properties/signed_pairs.py) | 1,194 | 79,319 | 1,194 |
+
+The grid covers all 303 combinations of range and starting pair for
+−1..1, −2..2, −3..1, −1..3, −3..3, −4..2 and −5..5. Each minimum
+was independently checked by enumeration. These are one-child cases
+with two draws using identical bounds. Different bounds per draw,
+ranges excluding zero and longer tapes remain open.
+See [F102](FINDINGS.md#f102-signed-child-pairs-shrink-in-order-of-magnitude)
+and [reproduction commands](properties/README.md#cloned-choice-streams).
+
+Each path rejected 5,484 incompatible replays across these sets, one
+exhausted tape and two substitutions of a Boolean for an integer per
+failure. The earlier 768 nonnegative pair programs and one reduction
+passed with 618 replays, as did the 3,680 programs in the 115-family
+historical check.

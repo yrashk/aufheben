@@ -108,8 +108,10 @@
 
 (define (run-streams p seed budget shrink)
   (define steps (hash-ref p 'steps))
-  (define arity (if (and (>= (length steps) 3) (equal? (last steps) (last (drop-right steps 1)))
-                         (equal? "int" (car (last steps))) (zero? (hash-ref p 'lo))) 2 1))
+  (define arity
+    (if (and (>= (length steps) 3) (<= (hash-ref p 'lo) 0 (hash-ref p 'hi))
+             (equal? (take-right steps 2) (make-list 2 (list "int" (- (length steps) 2)))))
+        2 1))
   (define depth (if (hash-ref p 'shrink #f) (- (length steps) arity) 0))
   (define siblings?
     (and (positive? depth)

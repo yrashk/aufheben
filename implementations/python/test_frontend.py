@@ -92,6 +92,27 @@ class NativeProperties(unittest.TestCase):
             hegel.run(prop, database=None, reproduce_blob=blob([(0, 11)]))
         self.assertEqual(calls[-1], [0, 11])
 
+    def test_signed_pair_thresholds(self):
+        def check(tc):
+            target = tc.draw(g.integers(-6, 6))
+            seed = 17 if target < 0 else 3
+
+            def prop(case):
+                child = case.clone()
+                xs = [child.draw(g.integers(-3, 3)) for _ in range(2)]
+                if (sum(xs) <= target if target < 0 else sum(xs) >= target):
+                    raise ValueError(xs)
+
+            last = max(-3, min(3, target))
+            expected = [target - last, last]
+            for options in (dict(seed=seed, test_cases=1),
+                            dict(reproduce_blob=blob([tuple(expected)]))):
+                with self.assertRaises(ValueError) as failure:
+                    hegel.run(prop, database=None, **options)
+                self.assertEqual(failure.exception.args[0], expected)
+
+        hegel.run(check, database=None, seed=68, test_cases=32)
+
     def test_short_deflate(self):
         import zlib
         from hegel.short_deflate import compress

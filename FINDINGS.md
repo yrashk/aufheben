@@ -2102,9 +2102,34 @@ Deletion also has an observable effect. With seed 1, budget 1, bounds
 0..10 and threshold 4 the first pair is `[10, 6]`. Deleting the first
 choice lets the property draw 6, then interrupts its second draw. The
 [frozen trace](properties/fixtures/clone-shrink.json) records two spans
-covering 0..1 and two empty spans at position 1. The next comparison
-is a pair with signed bounds, where ordering by magnitude and sign can
-give a different result from sorting numerically.
+covering 0..1 and two empty spans at position 1. F102 covers signed bounds.
+
+## F102 Signed child pairs shrink in order of magnitude
+
+Create one clone and draw two integers from −3 through 3 in it. Fail
+when their sum is at most −4. Use seed 68 and budget 1. All paths
+initially draw `[-3, -1]`. Compare the [frozen trace](properties/fixtures/clone-shrink.json)
+with the previous native code at `cb8f4d1`.
+
+| Path | Callbacks | Result |
+|---|---:|---|
+| Rust 0.53.8 through Python 0.6.1 | 78 | `[-1, -3]` |
+| Previous native Python frontend | 6 | `[-3, -1]` after confirmation |
+| Previous standalone Python and Racket workers | No completed trace | Unsupported clone shrink schedule |
+| Updated frontend and both standalone workers | 78 | `[-1, -3]` |
+
+Rust compares the first choice before the second. Its order within
+these bounds is 0, 1, −1, 2, −2, 3, −3. Swapping the two choices
+reduces the first magnitude while preserving the sum. Numeric sorting
+would keep the original order. Rust later tries `[0, -2]` and its
+mirror `[0, 2]`. Both pass, so neither edit replaces the failure.
+The [regression](properties/test_clone_streams.py) checks these attempts.
+
+The native engines now agree with [signed thresholds](properties/reports/clone-pair-signed.json)
+and [bounded failure intervals](properties/reports/clone-pair-window.json).
+The [finite check](properties/signed_pairs.py) enumerates ordered values to
+verify the oracle's minimum independently. Bounds excluding zero and
+different constraints on the two draws still need comparison.
 
 ## Maintaining this file
 
