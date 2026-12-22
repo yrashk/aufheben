@@ -2221,3 +2221,25 @@ The public Go API test creates two children before either draws. Both
 orders matched 98 callbacks including 71 interruptions and reproduced
 the same blob. The matrix matched 913 of 966 cases for Go. All 53
 remaining cases require reduction of two draws in a single child.
+
+### Go nested pairs
+
+The [pair transfer campaign](properties/README.md#transferring-a-sum-inside-one-child)
+compared Go 1.26.12, Racket, Ruby, Nim, Julia and both Python paths.
+Each matched 480 fresh programs, 351 independent replays, 351 changed
+predicates and 2,442 replay edits. Of 128 transfer cases, 122 found a
+failure and reached the smallest possible first value with the second
+at its upper bound. Six generated no failure. Go also matched 3,712
+archived pair programs, three reductions, 2,604 independent replays and
+2,604 negative controls.
+
+The public tests cover equal bounds, unequal upper bounds and a singleton
+second range. For Go all 972 cases in the 162-family matrix matched.
+This sample does not establish general shrinking. The tested pairs share
+bounds or both start at zero. The Go pair reducer limits each search
+distance to 2⁶⁰. Larger trees and the remaining public API gaps are
+tracked in the [Go guide](implementations/go/README.md).
+
+Rechecking earlier clone shapes after adding the pair passes matched
+2,528 generated cases and six reductions, with 1,632 independent replays
+and 1,632 changed predicates. These cases overlap the earlier campaigns.

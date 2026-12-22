@@ -1816,3 +1816,42 @@ python recheck.py /tmp/{go144,seam144}.json --replay --check-fixed "${workers[@]
 python clone_replay.py /tmp/{go144,seam144}.json "${workers[@]}"
 python recheck.py reports/clone-sibl*.json --worker /tmp/go144 --replay --check-fixed
 ```
+
+### Transferring a sum inside one child
+
+`clone-pair-transfer` draws two values from zero through different maxima.
+The second maximum is smaller than the failure threshold. If the second
+draw can reach nine and the sum must reach twelve, then the smallest
+possible failing pair in draw order is `[3, 9]`. The [semantic test](test_clone_streams.py)
+checks this rule at depths one through four. It also checks bounds and
+the failure predicate at every accepted shrink.
+
+Run from this directory in Bash after initializing the six-worker array
+in [Interleaved clone schedules](#interleaved-clone-schedules).
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go test ./... &&
+  CGO_ENABLED=0 go build -o /tmp/go145 ./cmd/worker)
+workers+=(--worker /tmp/go145)
+families=()
+for name in clone-pair clone-pair-{above,below,positive,negative,window,nested,wide,limits,primitive,limit-window}; do
+  families+=(--family "$name")
+done
+python differential.py "${families[@]}" --cases 32 --seed 793648215 --vary-budget \
+  --out /tmp/go145.json --worker /tmp/go145
+python differential.py --family clone-pair-transfer --cases 128 --seed 5234141782 \
+  --vary-budget --out /tmp/transfer145.json --worker /tmp/go145
+python recheck.py /tmp/{go145,transfer145}.json --replay --check-fixed "${workers[@]}"
+python clone_replay.py /tmp/{go145,transfer145}.json "${workers[@]}"
+python recheck.py reports/clone-{pair*,limits*}.json --worker /tmp/go145 --replay --check-fixed
+```
+
+For the Go regression run over earlier stream shapes, regenerate the
+temporary reports in [Unsigned boundaries](#unsigned-boundaries-in-cloned-streams)
+and [Sibling integer boundaries](#sibling-integer-boundaries). Then run
+
+```bash
+python recheck.py reports/clone-{shrink,window,sibl*,streams,before}.json \
+  reports/go-clone-offset-before.json /tmp/{seam143,go144,seam144}.json \
+  --worker /tmp/go145 --replay --check-fixed
+```

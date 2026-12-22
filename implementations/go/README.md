@@ -155,8 +155,7 @@ including 96 interrupted deletion attempts.
 
 The [unsigned boundary campaign](../../properties/README.md#unsigned-boundaries-in-cloned-streams)
 covers signed, unsigned and arbitrary-precision endpoints. The distance
-from the origin must fit a signed 64-bit search. A leaf containing two draws
-still needs its own reduction schedule.
+from the origin must fit a signed 64-bit search.
 
 ## Two sibling integers
 
@@ -182,3 +181,29 @@ Swapping the two draws produces the same replay blob. The
 also exercise opposite signs and arbitrary-precision endpoints. Drawing
 from the first child before creating the second, more than two children,
 and multiple draws per child remain outside the sibling reduction claim.
+
+## Two integers in one child
+
+The [pair transfer campaign](../../properties/README.md#transferring-a-sum-inside-one-child)
+checks a different shape. Both integers belong to one child at the end
+of a chain. Shrinking can move value from the first draw to the second.
+
+```go
+err := hegel.Run(func(tc hegel.TestCase) {
+    leaf := hegel.Clone(hegel.Clone(hegel.Clone(tc)))
+    x := hegel.Draw(leaf, hegel.Integers(0, 257))
+    y := hegel.Draw(leaf, hegel.Integers(0, 9))
+    if x+y >= 12 {
+        tc.Fail()
+    }
+}, hegel.WithSeed(100), hegel.WithTestCases(10))
+```
+
+The smallest possible first value is three. At that point the second
+must be nine. The [test](clones_test.go) checks that result, 244 callbacks,
+190 interruptions and replay with both the original and a changed threshold.
+
+Pair reduction supports identical bounds or two ranges beginning at zero.
+The search permits distances up to 2⁶⁰ from the closest legal value to
+zero. This leaves room for sums and coordinated moves. Larger search
+distances, arbitrary pairs of bounds and longer leaves remain open.

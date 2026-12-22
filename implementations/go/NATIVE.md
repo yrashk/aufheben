@@ -62,3 +62,12 @@ candidate seen with a different sibling still runs. An incomplete tape
 can interrupt the callback before either draw or after one draw. The
 [public tests](clones_test.go) exercise both schedules and a changed
 predicate against the same pinned blob.
+
+## Nested pair reduction
+
+The [pair passes](clone_pair.go) reuse the scalar scheduler. They test
+duplicates, deletion of one or both choices, reordering, redistribution
+and coordinated changes. The [runner](runner.go) re-enters the property
+with actual nested records. Interrupted draws keep the consumed prefix
+and completed attempts are cached. Magnitudes use arbitrary-precision
+origins with bounded signed distances for the search.
