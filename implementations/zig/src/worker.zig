@@ -150,20 +150,22 @@ const Trace = struct {
         try w.writeAll("]}");
     }
 };
+fn alwaysFail(_: []const i128) h.Verdict {
+    return .fail;
+}
 fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const p = try parseProgram(a, get(req, "program"));
     var trace = Trace{ .out = std.ArrayList(u8).init(a), .p = p, .raw = get(req, "program") };
     const w = trace.out.writer();
     var settings = h.Settings{ .seed = 0, .budget = default_budget, .observe = Trace.observe, .context = &trace };
     if (get(req, "op") != .null and !eq(try str(get(req, "op")), "run")) {
-        if (!eq(try str(get(req, "op")), "replay") or (p.kind != .integer and p.kind != .affine)) return error.Unsupported;
+        if (!eq(try str(get(req, "op")), "replay")) return error.Unsupported;
         const blob = try str(get(req, "blob"));
-        const x = try tape.decode(blob);
         try w.writeAll("{\"event\":");
-        var replay = p;
-        if (p.fail_at == null) replay.fail_at = std.math.minInt(i128);
-        _ = try h.replay(replay, settings, h.scalar(x));
-        try w.print(",\"blob\":\"{s}\"}}", .{blob});
+        if (p.fail_at == null) settings.property = alwaysFail;
+        const event = try h.replayEvent(p, settings, blob);
+        var buf: tape.Buffer = undefined;
+        try w.print(",\"blob\":\"{s}\"}}", .{h.encodeEvent(p, event, &buf)});
         return trace.out.items;
     }
     settings.seed = std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
@@ -174,8 +176,8 @@ fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     try w.print("],\"result\":{{\"status\":\"{s}\"", .{@tagName(result.status)});
     if (result.status == .health_check) try w.writeAll(",\"check\":\"filter_too_much\"");
     if (result.final) |e| {
-        var buf: [40]u8 = undefined;
-        try w.print(",\"blob\":\"{s}\",\"draws\":", .{tape.encode(e.values[0], &buf)});
+        var buf: tape.Buffer = undefined;
+        try w.print(",\"blob\":\"{s}\",\"draws\":", .{h.encodeEvent(p, e, &buf)});
         try trace.draws(e);
     }
     try w.writeAll("}}");

@@ -64,7 +64,7 @@ pub const Program = struct {
     pub fn validate(self: Program) !void {
         if (self.kind == .list) {
             if (self.minimum > self.maximum) return error.InvalidProgram;
-            if (self.maximum > capacity or self.parts.len > 1 or self.fail_at != null or
+            if (self.maximum > capacity or self.parts.len > 1 or
                 self.even_only or self.multiple_of != 1) return error.Unsupported;
             const leaf = self.part(0);
             switch (leaf.kind) {
@@ -73,7 +73,7 @@ pub const Program = struct {
             }
         }
         if (self.kind == .tuple) {
-            if (self.parts.len == 0 or self.parts.len > capacity) return error.Unsupported;
+            if (self.parts.len > capacity) return error.Unsupported;
             for (self.parts) |leaf| {
                 if (leaf.kind == .tuple or leaf.kind == .dependent or leaf.kind == .list) return error.Unsupported;
                 try leaf.validate();
@@ -86,7 +86,11 @@ pub const Program = struct {
     fn transform(self: Program, x: i128) !i128 {
         return std.math.cast(i128, @as(i256, x) * self.scale + self.offset) orelse error.Unsupported;
     }
-    fn verdict(self: Program, x: i128) Verdict {
+    fn verdict(self: Program, draws: []const i128) Verdict {
+        var x: i256 = 0;
+        if (self.kind == .list) {
+            for (draws) |v| x += v;
+        } else if (draws.len > 0) x = draws[0];
         if (self.even_only and @rem(x, 2) != 0 or @rem(x, self.multiple_of) != 0) return .reject;
         if (self.fail_at) |a| if (x >= a and x <= (self.fail_through orelse x)) return .fail;
         return .pass;
@@ -220,7 +224,7 @@ pub const Runner = struct {
             e.values[i] = x;
             e.draws[i] = try leaf.transform(x);
         }
-        e.verdict = if (self.settings.property) |f| f(e.draws[0..e.count]) else p.verdict(e.draws[0]);
+        e.verdict = if (self.settings.property) |f| f(e.draws[0..e.count]) else p.verdict(e.draws[0..e.count]);
         e.accepted = eligible and e.verdict == .fail;
         if (self.settings.observe) |observe| try observe(self.settings.context, e);
         return e;
@@ -241,6 +245,7 @@ pub fn replay(p: Program, settings: Settings, values: Values) !Event {
 
 pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Result {
     try p.validate();
+    if (p.kind == .list and p.fail_at != null) return error.Unsupported;
     if (settings.budget == 0) return error.InvalidBudget;
     const r = Runner{ .p = p, .settings = settings };
     var root = Stream.root(settings.seed);
@@ -308,9 +313,55 @@ pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Resu
 }
 
 pub const tape = @import("tape.zig");
+// Decode only the choices used by this property. A shorter replay body
+// can consume a prefix of a longer tape, including the empty prefix.
+pub fn replayEvent(p: Program, settings: Settings, blob: []const u8) !Event {
+    try p.validate();
+    const records = try tape.read(blob);
+    var prefix = Prefix{ .values = zeros, .count = 0 };
+    var pos: usize = 0;
+    while (true) {
+        const i = prefix.count;
+        if (p.continuation()) |c| {
+            const marker = try records.at(pos);
+            pos += 1;
+            if (marker != .boolean or (c.forced(i) and marker.boolean != (i < c.minimum))) return error.InvalidReplay;
+            if (!marker.boolean) break;
+        } else if (i == p.length()) break;
+        const leaf = p.part(i);
+        if (leaf.kind != .constant) {
+            const item = try records.at(pos);
+            pos += 1;
+            if (leaf.isBool()) {
+                if (item != .boolean or (leaf.p == 0 and item.boolean) or (leaf.p == 1 and !item.boolean)) return error.InvalidReplay;
+                prefix.values[i] = @intFromBool(item.boolean);
+            } else {
+                if (item != .integer) return error.InvalidReplay;
+                prefix.values[i] = item.integer;
+            }
+        }
+        prefix.count += 1;
+    }
+    const runner = Runner{ .p = p, .settings = settings };
+    return runner.invoke(.final, null, prefix, false);
+}
+
 pub fn replayBlob(p: Program, settings: Settings, blob: []const u8) !Event {
-    if (p.kind != .integer and p.kind != .affine) return error.Unsupported;
-    return replay(p, settings, scalar(try tape.decode(blob)));
+    const event = try replayEvent(p, settings, blob);
+    if (event.verdict != .fail) return error.DidNotReproduce;
+    return event;
+}
+
+pub fn encodeEvent(p: Program, e: Event, buf: *tape.Buffer) []const u8 {
+    var records = tape.Records{};
+    for (0..e.count) |i| {
+        if (e.continuation != null) records.append(.{ .boolean = true });
+        const leaf = p.part(i);
+        if (leaf.kind == .constant) continue;
+        records.append(if (leaf.isBool()) .{ .boolean = e.values[i] != 0 } else .{ .integer = e.values[i] });
+    }
+    if (e.continuation != null) records.append(.{ .boolean = false });
+    return records.encode(buf);
 }
 
 const testing = std.testing;
@@ -489,4 +540,42 @@ test "fixed vectors preserve integer precision and unsupported sums fail explici
     p.fail_at = null;
     p.maximum = capacity + 1;
     try testing.expectError(error.Unsupported, check(testing.allocator, p, settings));
+}
+
+test "variable list replay checks all forced markers and reports changed predicates" {
+    var p = Program{ .kind = .list, .minimum = 1, .maximum = 2, .bounds = .{ .lo = 0, .hi = 9 }, .fail_at = 7 };
+    const opts = Settings{ .seed = 0 };
+    var records = tape.Records{};
+    records.append(.{ .boolean = true });
+    records.append(.{ .integer = 3 });
+    records.append(.{ .boolean = true });
+    records.append(.{ .integer = 4 });
+    var buf: tape.Buffer = undefined;
+    try testing.expectError(error.InvalidReplay, replayBlob(p, opts, records.encode(&buf)));
+    records.append(.{ .boolean = false });
+    const blob = records.encode(&buf);
+    const event = try replayBlob(p, opts, blob);
+    try testing.expectEqualSlices(i128, &.{ 3, 4 }, event.draws[0..event.count]);
+    p.fail_at = 8;
+    try testing.expectEqual(Verdict.pass, (try replayEvent(p, opts, blob)).verdict);
+    try testing.expectError(error.DidNotReproduce, replayBlob(p, opts, blob));
+    records.items[4] = .{ .boolean = true };
+    try testing.expectError(error.InvalidReplay, replayEvent(p, opts, records.encode(&buf)));
+    records.items[0] = .{ .boolean = false };
+    try testing.expectError(error.InvalidReplay, replayEvent(p, opts, records.encode(&buf)));
+}
+
+test "tuple replay preserves the consumed prefix and rejects type changes" {
+    var records = tape.Records{};
+    records.append(.{ .integer = std.math.minInt(i128) });
+    records.append(.{ .boolean = false });
+    var buf: tape.Buffer = undefined;
+    const blob = records.encode(&buf);
+    const leaf = Program{ .kind = .integer, .bounds = .{ .lo = std.math.minInt(i128), .hi = 0 } };
+    const p = Program{ .kind = .tuple, .parts = &.{leaf} };
+    const event = try replayEvent(p, .{ .seed = 0 }, blob);
+    var prefix: tape.Buffer = undefined;
+    try testing.expectEqual(std.math.minInt(i128), try tape.decode(encodeEvent(p, event, &prefix)));
+    try testing.expectError(error.InvalidReplay, replayEvent(.{ .kind = .boolean }, .{ .seed = 0 }, blob));
+    try testing.expectError(error.InvalidReplay, replayEvent(.{ .kind = .tuple, .parts = &.{ leaf, .{ .kind = .weighted, .p = 1 } } }, .{ .seed = 0 }, blob));
 }
