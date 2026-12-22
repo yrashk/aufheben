@@ -2043,8 +2043,40 @@ of length zero. Trying to create a missing clone opens neither.
 
 The [threshold](properties/reports/clone-shrink.json) and
 [window](properties/reports/clone-window.json) campaigns cover one
-bounded integer at the end of a chain. Shrinking multiple children or
-draws interleaved with parent choices still needs a separate comparison.
+bounded integer at the end of a chain. F100 extends this to two separate children. Draws interleaved with
+parent choices still need a separate comparison.
+
+## F100 Sibling shrinking follows creation order
+
+Create two children A and B before drawing. Draw one integer in 0..100
+from each and fail when the sum reaches 4. Use seed 1 and budget 1.
+The [paired examples](properties/fixtures/clone-shrink.json) change only
+the order of the two draws.
+
+| Draw order | Generation | Accepted edits in callback order | Final callback |
+|---|---|---|---|
+| A then B | 97, 14 | (0, 14), (0, 6), (0, 4) | 0, 4 |
+| B then A | 14, 97 | (14, 0), (6, 0), (4, 0) | 4, 0 |
+
+Rust 0.53.8 produces the same failure blob in both cases,
+`AXicY2JgYGBlBBIMXGASic0CAAI0ACk=`. Each run takes 111 callbacks,
+including 80 interruptions. The native Python frontend previously
+stopped after confirming the original failure. The standalone Python
+and Racket reducers only supported a chain. All three now reproduce the
+complete trace for these examples. This was a port gap.
+
+The parent records clones in creation order and reduces A before B.
+A callback that reaches an empty A immediately produces no draws.
+Visiting B first can expose its value before A interrupts the callback.
+The [regression test](properties/test_clone_streams.py) checks both
+partial observations. Caching complete pairs preserves the effects of
+changing either sibling. Caching just a child value would hide attempts
+made after its sibling changed.
+
+The [threshold](properties/reports/clone-siblings.json) and
+[signed window](properties/reports/clone-sibling-window.json) campaigns
+exercise both orders. The next comparison is a child containing multiple
+draws, where a deletion can leave a shorter usable tape.
 
 ## Maintaining this file
 

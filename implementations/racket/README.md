@@ -169,8 +169,10 @@ fixed schedule, permitting nested clones and interleaved integer and Boolean
 draws. The property receives values in draw order. Generation and explicit
 replay preserve child choices and spans. Use
 `(cloned-draws (integers 0 100) '((clone 0) (int 1)) #:shrink? #t)`
-to shrink a single integer at the end of a chain. Multi-draw clone
-shrinking and concurrent callback execution remain open. The repository
+to shrink a single integer at the end of a chain. The flag also supports
+two root siblings as in `'((clone 0) (clone 0) (int 2) (int 1))`.
+Shrinking multiple draws within one child and concurrent callback
+execution remain open. The repository
 test script includes both frozen clone corpora.
 
 The short DEFLATE encoder follows miniz_oxide 0.8.9 for single blocks

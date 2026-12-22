@@ -52,6 +52,31 @@ class CloneStreams(unittest.TestCase):
                                  [[0, 0, False]] * 2)
         self.assertEqual(depths, {1, 2})
 
+    def test_sibling_creation_order(self):
+        def run(order):
+            steps = [["clone", 0], ["clone", 0]] + [["int", i] for i in order]
+            p = dict(kind="streams", steps=steps, lo=0, hi=100, fail_at=4, shrink=True)
+            return oracle.record(p, 1, 1)
+
+        left, right = run([1, 2]), run([2, 1])
+        self.assertEqual(left["result"]["blob"], right["result"]["blob"])
+        self.assertEqual(left["result"]["draws"], [0, 4])
+        self.assertEqual(right["result"]["draws"], [4, 0])
+        for run in (left, right):
+            self.assertEqual(len(run["trace"]), 111)
+            self.assertEqual(sum(e["verdict"] == "interrupted" for e in run["trace"]), 80)
+        for a, b in zip(left["trace"], right["trace"]):
+            self.assertEqual(a.get("accepted"), b.get("accepted"))
+            if a["verdict"] != "interrupted":
+                self.assertEqual(a["draws"], b["draws"][::-1])
+                self.assertEqual(a["choice_nodes"], b["choice_nodes"])
+        # A missing root clone interrupts creation before any child draw.
+        self.assertEqual(len(left["trace"][6]["choice_nodes"]), 1)
+        self.assertEqual(left["trace"][6]["choice_nodes"][0]["constraints"]["spans"], [])
+        # Emptying the first child lets only the reverse schedule draw first.
+        self.assertEqual(left["trace"][9]["draws"], [])
+        self.assertEqual(right["trace"][9]["draws"], [14])
+
     def test_parent_mutation(self):
         p = dict(kind="streams", lo=0, hi=1,
                  steps=[["clone", 0], ["int", 0], ["int", 0], ["int", 1]])

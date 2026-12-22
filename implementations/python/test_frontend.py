@@ -53,6 +53,24 @@ class NativeProperties(unittest.TestCase):
                 hegel.run(prop, database=None, reproduce_blob=blob([tape]))
             self.assertEqual(replayed.exception.args, (4,))
 
+    def test_sibling_tape_is_in_creation_order(self):
+        tape = blob([(0,), (4,)])
+        for reverse in (True, False):
+            def prop(tc):
+                children = [tc.clone(), tc.clone()]
+                if reverse:
+                    children.reverse()
+                pair = [child.draw(g.integers(0, 100)) for child in children]
+                if sum(pair) >= 4:
+                    raise ValueError(pair)
+
+            for options in (dict(test_cases=1, seed=1), dict(reproduce_blob=tape)):
+                with self.assertRaises(ValueError) as failure:
+                    hegel.run(prop, database=None, **options)
+                self.assertEqual(failure.exception.args[0], [4, 0] if reverse else [0, 4])
+                if "seed" in options:
+                    self.assertIn(tape, failure.exception.__notes__[-1])
+
     def test_short_deflate(self):
         import zlib
         from hegel.short_deflate import compress

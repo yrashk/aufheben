@@ -87,11 +87,20 @@ def chain(nodes):
     return depth, nodes
 
 
-def shrink(p, trace, rng, evaluate=None, report=None):
+def sibling_integers(nodes):
+    return len(nodes) == 2 and all(
+        n["type"] == "clone" and len(n["value"]) == 1
+        and n["value"][0]["type"] == "integer" for n in nodes)
+
+
+def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
     lists = p["kind"] == "list"
     minimum = p["minimum"] if lists else 0
     fixed_pair = lists and p["minimum"] == p["maximum"] == 2
     lo, hi = p["lo"], p["hi"]
+    if sibling_integers(trace[-1]["choice_nodes"]):
+        from .siblings import reduce_pair
+        return reduce_pair(p, trace, rng, evaluate, report)
     depth, leaf = chain(trace[-1]["choice_nodes"])
     if p["kind"] == "streams" and not (depth and len(leaf) == 1 and leaf[0]["type"] == "integer"):
         raise ValueError("clone shrinking requires one integer at the end of a chain")
@@ -142,7 +151,8 @@ def shrink(p, trace, rng, evaluate=None, report=None):
         return dict(phase=phase, draws=draws, verdict=status,
                     choice_nodes=None if phase == "unreported" else nodes(xs))
 
-    trace.extend(event(best, "unreported") for _ in range(5))
+    if not child:
+        trace.extend(event(best, "unreported") for _ in range(5))
 
     outcomes = {best: "fail"}
 
@@ -504,6 +514,9 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                 return
             passes = improved + idle
 
+    if child:
+        scalar_passes()
+        return restore(best[0])
     if not lists:
         children(0)
     if lists:

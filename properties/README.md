@@ -851,7 +851,7 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 117 default families include `clone-streams` and `clone-failures`.
+The 119 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step is a pair of operation and stream
@@ -870,6 +870,8 @@ take repeated worker arguments. The examples use Bash.
 
 ```bash
 python clone_fixtures.py --check
+python differential.py --family clone-siblings --cases 320 --vary-budget --seed 4817377711 --out /tmp/siblings.json
+python differential.py --family clone-sibling-window --cases 192 --vary-budget --seed 6549870123 --out /tmp/sibling-window.json
 python differential.py --family clone-shrink --cases 128 --vary-budget --seed 431923 --out /tmp/threshold.json
 python differential.py --family clone-window --cases 160 --vary-budget --seed 398244 --out /tmp/window.json
 python differential.py --family clone-streams --family clone-failures \
@@ -879,8 +881,8 @@ workers=(--worker 'racket ../implementations/racket/worker.rkt'
          --worker 'python -S ../implementations/python/worker.py'
          --worker 'python -S ../implementations/python/frontend_worker.py')
 python recheck.py reports/racket-115.json "${workers[@]}"
-python recheck.py reports/clone-{before,streams,shrink,window}.json --replay "${workers[@]}"
-python clone_replay.py reports/clone-{before,streams,shrink,window}.json "${workers[@]}"
+python recheck.py reports/clone-{before,streams,shrink,window,siblings,sibling-window}.json --replay "${workers[@]}"
+python clone_replay.py reports/clone-{before,streams,shrink,window,siblings,sibling-window}.json "${workers[@]}"
 ```
 
 The schedule checks swap adjacent independent draws, append a child draw
@@ -892,4 +894,10 @@ last child, add `"shrink":true` to the program. The `clone-shrink` family tests
 nonnegative thresholds. The `clone-window` family varies signed bounds
 and uses an inclusive failure interval from `fail_at` to `fail_through`.
 Both vary depth from one to four. Compare the [phase regression](test_clone_streams.py)
-and [two frozen reductions](fixtures/clone-shrink.json).
+and [four frozen reductions](fixtures/clone-shrink.json).
+
+The same flag enables two root children created before drawing a single
+integer from each. The `clone-siblings` and `clone-sibling-window` families
+test both draw orders and compare thresholds or inclusive failure windows
+on the sum. The blob stores children in creation order. Replay checks
+swap the draws and verify partial observations separately from final values.

@@ -106,7 +106,7 @@
          => (lambda (outcome) (values generated outcome))]
         [else (values generated (hash 'status "pass"))]))
 
-(define (shrink p rng generated initial [depth 0])
+(define (shrink p rng generated initial [depth 0] #:child? [child? #f])
   (define list-mode? (list? (car initial)))
   (define minimum (if list-mode? (hash-ref p 'minimum) 0))
   (define fixed-pair? (and list-mode? (= 2 (hash-ref p 'minimum) (hash-ref p 'maximum))))
@@ -480,10 +480,14 @@
     (for* ([i (length best)] [delta (in-range 1 6)] [sign '(1 -1)])
       (by-index i (* sign delta)))
     (unless (equal? original best) (sweep promote?)))
-  (define confirmations (for/list ([i 5]) (evaluate p initial "unreported")))
-  (if list-mode? (sweep #f) (children 0))
-  (define final (complete (draws best) "final"))
-  (values (append generated
-                  confirmations (reverse log) (list final))
-          (hash 'status "fail" 'draws (draws best)
-                'blob (failure-blob (nodes->choices (hash-ref final 'choice_nodes))))))
+  (cond
+    [child?
+     (scalar-sweep)
+     (values (reverse log) (car (draws best)))]
+    [else
+     (define confirmations (for/list ([i 5]) (evaluate p initial "unreported")))
+     (if list-mode? (sweep #f) (children 0))
+     (define final (complete (draws best) "final"))
+     (values (append generated confirmations (reverse log) (list final))
+             (hash 'status "fail" 'draws (draws best)
+                   'blob (failure-blob (nodes->choices (hash-ref final 'choice_nodes)))))]))

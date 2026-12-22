@@ -423,10 +423,11 @@ class Run:
                 seen.add(key(tape))
             if outcome.exception is not None:
                 if cloned:
-                    from .shrink import chain
+                    from .shrink import chain, sibling_integers
                     depth, leaf = chain(case.nodes)
-                    if (options["phases"] & PHASE_SHRINK and depth and len(leaf) == 1
-                            and leaf[0]["type"] == "integer"):
+                    if options["phases"] & PHASE_SHRINK and (
+                            sibling_integers(case.nodes) or
+                            (depth and len(leaf) == 1 and leaf[0]["type"] == "integer")):
                         return self.shrink_choices(callback, case, outcome, rng)
                     values = node_values(case.nodes)
                     for attempt in range(5):
@@ -496,9 +497,11 @@ class Run:
                 and all(n["constraints"] == items[0]["constraints"] for n in items))
 
     def shrink_choices(self, callback, case, original, rng, lists=False):
-        from .shrink import chain, shrink
+        from .shrink import chain, shrink, sibling_integers
         from .errors import Flaky
         _, leaf = chain(case.nodes)
+        if sibling_integers(leaf):
+            leaf = leaf[0]["value"]
         bounds = leaf[int(lists)]["constraints"]
         program = dict(kind="list" if lists else "integer", lo=bounds["min_value"],
                        hi=bounds["max_value"])

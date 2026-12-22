@@ -1520,3 +1520,21 @@ and reproduced 162 rescheduled draws. The two new frozen cases exercise
 for the deletion schedule. Coverage here stops at a single bounded
 integer in the innermost stream. Sibling reductions, multi-draw
 children and arbitrary concurrent schedules remain open.
+
+## Two sibling clones
+
+The two additions bring the default suite to 119 families. Racket, the
+native Python engine and its public frontend matched Rust 0.53.8 on both
+campaigns. Counts are per worker.
+
+| Campaign | Programs | Callbacks | Interrupted | Accepted edits | Programs improved | Failure replays |
+|---|---:|---:|---:|---:|---:|---:|
+| [Thresholds](properties/reports/clone-siblings.json) | 320 | 29,105 | 17,995 | 909 | 229 | 257 |
+| [Signed windows](properties/reports/clone-sibling-window.json) | 192 | 13,516 | 7,576 | 446 | 86 | 130 |
+
+Each worker also reproduced 387 reordered schedules and rejected 387
+exhausted and 387 wrong-type replays. The [paired examples](properties/fixtures/clone-shrink.json)
+add 222 frozen callbacks. See [F100](FINDINGS.md#f100-sibling-shrinking-follows-creation-order)
+and [commands](properties/README.md#cloned-choice-streams). The tested
+scope creates both children before drawing one integer from each. Larger
+sibling sets, multiple child draws and interleaved creation remain open.
