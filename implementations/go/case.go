@@ -22,6 +22,7 @@ type testCase struct {
 	children     map[int]*testCase
 	depth        int
 	partialClone bool
+	interleaved  bool
 	childSpans   []any
 	rng          *stream
 	counted      *countSpec

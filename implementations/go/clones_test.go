@@ -110,3 +110,37 @@ func TestCloneUnsignedSeam(t *testing.T) {
 		t.Fatalf("replay: %v", err)
 	}
 }
+
+func TestSiblingReductionInBothOrders(t *testing.T) {
+	const encoded = "AXicY2JgYGBlBBIMXCCSGYnNAgACWwAs"
+	for first := range 2 {
+		calls, complete := 0, 0
+		var last [2]int
+		body := func(tc TestCase) {
+			calls++
+			children := [2]TestCase{Clone(tc), Clone(tc)}
+			g := Integers(0, 10)
+			last[first] = Draw(children[first], g)
+			last[1-first] = Draw(children[1-first], g)
+			complete++
+			if last[0]+last[1] >= 7 {
+				tc.Fail()
+			}
+		}
+		err := Run(body, WithSeed(100), WithTestCases(10))
+		if !errors.Is(err, errPropTestFailed) || calls != 98 || calls-complete != 71 || last != [2]int{3, 4} {
+			t.Fatalf("first %d, got %v, %d calls, %d complete, last %v", first, err, calls, complete, last)
+		}
+		if err := Run(body, WithReplay(encoded)); !errors.Is(err, errPropTestFailed) || calls != 99 || last != [2]int{3, 4} {
+			t.Fatalf("replay: %v", err)
+		}
+		if err := Run(func(tc TestCase) {
+			left, right := Clone(tc), Clone(tc)
+			if Draw(left, Integers(0, 10))+Draw(right, Integers(0, 10)) > 7 {
+				tc.Fail()
+			}
+		}, WithReplay(encoded)); !errors.Is(err, errDidNotReproduce) {
+			t.Fatalf("changed predicate: %v", err)
+		}
+	}
+}

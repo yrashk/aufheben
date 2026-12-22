@@ -958,5 +958,11 @@
     "group": "Cloned streams",
     "description": "Draw one integer in a nested child from a range crossing 2⁶³ or 2⁶⁴. Only values on the high side can fail. Check the shrink attempts, the smallest failing value and its replay blob as the integer changes representation.",
     "reviewed": "3d3f2e072f1f7ec528e20a8c1457cb5d0fed1f023dc743ad1eec2666b2bf7aeb"
+  },
+  {
+    "id": "clone-sibling-seams",
+    "group": "Cloned streams",
+    "description": "Give two siblings ranges that cross opposite sides of 2⁶³ or 2⁶⁴. Their sum must land in a small failure window. Reverse the order of draws and check that the minimized choices and replay blob still follow the order in which the children were created.",
+    "reviewed": "e52dcfec9329b4380b722f82e647b32b34be423105ede27509beb25f28afcf73"
   }
 ]

@@ -214,6 +214,33 @@ class CloneStreams(unittest.TestCase):
                                  [[0, 0, False]] * 2)
         self.assertEqual(depths, {1, 2})
 
+    def test_sibling_seam_order(self):
+        cases = []
+        h.run(lambda tc: cases.append(draw(tc, "clone-sibling-seams", 7617, True)),
+              seed=7617, database=None, test_cases=40)
+        edges = set()
+        for case in cases:
+            p = case["program"]
+            steps = p["steps"]
+            swapped = dict(p, steps=steps[:2] + steps[2:][::-1])
+            a, b = (oracle.record(program, case["seed"], case["budget"])
+                    for program in (p, swapped))
+            for left, right in zip(a["trace"], b["trace"], strict=True):
+                self.assertEqual(left["verdict"], right["verdict"])
+                self.assertEqual(left.get("accepted"), right.get("accepted"))
+                if left["verdict"] != "interrupted":
+                    self.assertEqual(left["choice_nodes"], right["choice_nodes"])
+                    self.assertEqual(left["draws"], right["draws"][::-1])
+            if a["result"]["status"] != "fail":
+                continue
+            self.assertEqual(a["result"]["blob"], b["result"]["blob"])
+            total = sum(a["result"]["draws"])
+            self.assertTrue(p["fail_at"] <= total <= p["fail_through"])
+            for _, _, lo, hi in steps[2:]:
+                edges.update(edge for edge in (2**63, 2**64, -2**63, -2**64)
+                             if lo < edge < hi)
+        self.assertEqual(edges, {2**63, 2**64, -2**63, -2**64})
+
     def test_opposite_sibling_offsets(self):
         cases = []
         h.run(lambda tc: cases.append(draw(tc, "clone-sibling-offsets", 612, True)),

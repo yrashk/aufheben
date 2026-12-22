@@ -31,6 +31,9 @@ func Clone(parent TestCase) TestCase {
 	if tc.children == nil {
 		tc.children = make(map[int]*testCase)
 	}
+	if pos == 1 && tc.children[0] != nil && len(tc.children[0].nodes) > 0 {
+		tc.interleaved = true
+	}
 	tc.children[pos] = child
 	tc.nodes = append(tc.nodes, node{Kind: "clone"})
 	return child

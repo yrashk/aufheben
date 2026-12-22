@@ -22,14 +22,17 @@ func (tc *testCase) cloneReducer(r *stream) *reducer {
 	if leaf.depth == 0 || len(leaf.nodes) != 1 || leaf.nodes[0].Kind != "integer" {
 		return nil
 	}
-	n := leaf.nodes[0]
+	return scalarLeaf(leaf.nodes[0], leaf.depth, r)
+}
+
+func scalarLeaf(n node, depth int, r *stream) *reducer {
 	lo, hi := asBig(n.Constraints["min_value"]), asBig(n.Constraints["max_value"])
 	origin := clampBig(new(big.Int), lo, hi)
 	if !new(big.Int).Sub(hi, origin).IsInt64() || !new(big.Int).Sub(origin, lo).IsInt64() {
 		return nil
 	}
 	s := &reducer{origin: origin, reflected: hi.Sign() < 0, r: r, changed: map[int]bool{},
-		clone: &cloneScalar{depth: leaf.depth, cache: map[string]object{}}}
+		clone: &cloneScalar{depth: depth, cache: map[string]object{}}}
 	s.lo, s.hi = s.distance(lo), s.distance(hi)
 	if s.reflected {
 		s.lo, s.hi = s.hi, s.lo
@@ -111,13 +114,10 @@ func (s *reducer) reduceClone() []any {
 }
 
 func shrinkStream(p object, trace []object, tc *testCase, r *stream) ([]object, object) {
-	s := tc.cloneReducer(r)
-	if s == nil {
+	best, trace := tc.reduceBranches(r, trace, func(trial *testCase, phase string) object { return trial.event(p, phase) })
+	if best == nil {
 		panic("unsupported clone reduction")
 	}
-	s.trace = trace
-	s.clone.evaluate = func(trial *testCase, phase string) object { return trial.event(p, phase) }
-	best := s.reduceClone()
 	encoded, err := blob(best)
 	if err != nil {
 		panic(err)
@@ -126,5 +126,5 @@ func shrinkStream(p object, trace []object, tc *testCase, r *stream) ([]object, 
 	if final["verdict"] != "fail" {
 		panic(errDidNotReproduce)
 	}
-	return append(s.trace, final), object{"status": "fail", "blob": encoded, "draws": final["draws"]}
+	return append(trace, final), object{"status": "fail", "blob": encoded, "draws": final["draws"]}
 }
