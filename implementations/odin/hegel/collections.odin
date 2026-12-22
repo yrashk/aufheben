@@ -21,6 +21,7 @@ lists :: proc(elements: Generator($T), min_size := 0, max_size: Maybe(int) = nil
 	generate :: proc(tc: ^Test_Case, data: rawptr) -> []T {
 		s := (^State)(data)
 		coll := new_collection(tc, "lists", s.min_size, s.max_size)
+		if len(tc._case.nodes)==0 {tc._case.list_spec=coll.handle^}
 		out := make([dynamic]T, 0, s.min_size)
 		for collection_more(tc, coll) {
 			append(&out, draw(tc, s.elements))

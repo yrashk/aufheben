@@ -53,6 +53,7 @@ Boundary :: struct {
 Case_State :: struct {
     capturing: bool,
     counted: Maybe(Counted),
+    list_spec: Maybe(Collection_State),
     draw_count: int,
     output: strings.Builder,
     nodes: [dynamic]Node,

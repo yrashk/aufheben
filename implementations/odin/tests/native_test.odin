@@ -271,3 +271,99 @@ pair_thresholds_and_replay :: proc(t: ^testing.T) {
         h.expect(tc,changed.status==.Passed)
     },quiet(32))
 }
+
+@(test)
+repeated_list_cuts :: proc(t:^testing.T) {
+    Audit :: struct {calls,partials:int}
+    observe :: proc(data:rawptr,phase:string,nodes:[]h.Node,verdict:h.Outcome_Kind,accepted:bool) {
+        a := (^Audit)(data)
+        if a.calls>=36 && a.calls<=38 && phase=="shrink" && verdict==.Overrun && !accepted && len(nodes)==5 {
+            expected := [5]i128{1,0,1,2,1}
+            matches := true
+            for node,i in nodes {
+                if node.value.flag!=(i%2==0) || node.value.x!=expected[i] {matches=false}
+            }
+            if matches {a.partials+=1}
+        }
+        a.calls+=1
+    }
+    Input :: struct {limit:int,last:[3]int}
+    check :: proc(tc:^h.Test_Case,p:^Input) {
+        xs := h.draw(tc,h.lists(h.integers(int,0,2),3,4))
+        if len(xs)==3 {copy(p.last[:],xs)}
+        total := 0
+        for x in xs {total+=x}
+        if total>=p.limit {h.fail(tc,"sum")}
+    }
+    for limit in 1..=2 {
+        audit: Audit
+        input := Input{limit=limit}
+        r := h.run_with_data(&input,check,{seed=1451875,test_cases=1,observe=observe,observer_data=&audit})
+        defer h.destroy_run_result(&r)
+        testing.expect_value(t,r.status,h.Run_Status.Failed)
+        testing.expect_value(t,audit.partials,3)
+        testing.expect_value(t,audit.calls,limit==1 ? 58 : 63)
+        testing.expect_value(t,input.last,[3]int{0,0,limit})
+        if len(r.failures)!=1 {continue}
+        settings := h.Settings{reproduce=r.failures[0].blob}
+        replay := h.run_with_data(&input,check,settings)
+        defer h.destroy_run_result(&replay)
+        testing.expect(t,replay.status==.Failed && replay.failures[0].blob==r.failures[0].blob)
+        input.limit+=1
+        changed := h.run_with_data(&input,check,settings)
+        defer h.destroy_run_result(&changed)
+        testing.expect_value(t,changed.status,h.Run_Status.Passed)
+    }
+}
+
+@(test)
+repeated_list_redistribution :: proc(t:^testing.T) {
+    Audit :: struct {calls,accepted:int,values:[4][5]i128}
+    observe :: proc(data:rawptr,phase:string,nodes:[]h.Node,verdict:h.Outcome_Kind,accepted:bool) {
+        a := (^Audit)(data)
+        if a.calls>=89 && a.calls<=92 && accepted && len(nodes)==11 {
+            for i in 0..<5 {a.values[a.calls-89][i]=nodes[2*i+1].value.x}
+            a.accepted+=1
+        }
+        a.calls+=1
+    }
+    audit: Audit
+    r := h.run(proc(tc:^h.Test_Case) {
+        xs := h.draw(tc,h.lists(h.integers(int,0,2),5,7))
+        total := 0
+        for x in xs {total+=x}
+        if total>=4 {h.fail(tc,"sum")}
+    },{seed=4347296510,test_cases=9,observe=observe,observer_data=&audit})
+    defer h.destroy_run_result(&r)
+    testing.expect_value(t,r.status,h.Run_Status.Failed)
+    testing.expect_value(t,audit.calls,164)
+    testing.expect_value(t,audit.accepted,4)
+    testing.expect_value(t,audit.values,[4][5]i128{{0,1,1,0,2},{0,1,0,1,2},{0,0,1,1,2},{0,0,0,2,2}})
+}
+
+@(test)
+variable_list_thresholds :: proc(t:^testing.T) {
+    h.test(t,proc(tc:^h.Test_Case) {
+        Input :: struct {minimum,limit,total,size:int}
+        check :: proc(inner:^h.Test_Case,input:^Input) {
+            xs := h.draw(inner,h.lists(h.integers(int,0,9),input.minimum,5))
+            input.size=len(xs)
+            input.total=0
+            for x in xs {input.total+=x}
+            if input.total>=input.limit {h.fail(inner,"sum")}
+        }
+        p := Input{minimum=h.draw(tc,h.integers(int,0,4)),limit=h.draw(tc,h.integers(int,1,15))}
+        r := h.run_with_data(&p,check,{seed=5,test_cases=256})
+        defer h.destroy_run_result(&r)
+        h.expect(tc,r.status==.Failed && len(r.failures)==1)
+        h.expect(tc,p.total==p.limit && p.size==max(p.minimum,(p.limit+8)/9))
+        settings := h.Settings{reproduce=r.failures[0].blob}
+        replay := h.run_with_data(&p,check,settings)
+        defer h.destroy_run_result(&replay)
+        h.expect(tc,replay.status==.Failed && replay.failures[0].blob==r.failures[0].blob)
+        p.limit+=1
+        changed := h.run_with_data(&p,check,settings)
+        defer h.destroy_run_result(&changed)
+        h.expect(tc,changed.status==.Passed)
+    },quiet(32))
+}

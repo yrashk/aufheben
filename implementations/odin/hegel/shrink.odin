@@ -5,6 +5,7 @@ package hegel
 Reducer :: struct {
     engine: ^Engine,
     pair: ^Pair_Search,
+    list: ^List_Search,
     index: int,
     origin: i128,
     reflected, unsigned, coarse: bool,
@@ -21,6 +22,11 @@ restore :: proc(s: ^Reducer,n: u128,negative: bool) -> i128 {
 attempt :: proc(s: ^Reducer,n: u128,negative:=false,mode:=Mode.Reduce) -> bool {
     neg := negative && n!=0
     if n > (neg ? s.left : s.right) {return false}
+    if s.list!=nil {
+        if !list_put(s.list,s.index,i128(n),mode) {return false}
+        s.best=u128(s.list.best[s.index])
+        return true
+    }
     if s.pair!=nil {
         if !pair_put(s.pair,s.index,i128(n),mode) {return false}
         s.best=u128(s.pair.best[s.index])
@@ -46,6 +52,10 @@ attempt :: proc(s: ^Reducer,n: u128,negative:=false,mode:=Mode.Reduce) -> bool {
 
 magnitude :: proc(s: ^Reducer,n: u128) -> bool {
     if !attempt(s,n) && (n==0 || !attempt(s,n,true)) {return false}
+    if s.list!=nil {
+        list_offset(s.list)
+        s.best=u128(s.list.best[s.index])
+    }
     if s.pair!=nil {
         pair_offset(s.pair)
         s.best=u128(s.pair.best[s.index])

@@ -76,6 +76,7 @@ run_error :: proc(e: ^Engine,msg: string) {
 
 Trial :: struct {
     counted: Maybe(Counted),
+    list_spec: Maybe(Collection_State),
     empty,interrupted: bool,
     spans: []Span,
     kind: Outcome_Kind,
@@ -98,6 +99,7 @@ execute :: proc(e: ^Engine,phase: string,stream: ^Stream=nil,tape: []Value=nil,e
     trial.kind = outcome.kind
     trial.interrupted = state.interrupted
     trial.counted = state.counted
+    trial.list_spec = state.list_spec
     trial.empty = len(state.nodes)==0
     if phase=="generate" && (outcome.kind==.Failed || len(state.nodes)>0) {
         trial.nodes = make([]Node,len(state.nodes))
@@ -147,6 +149,8 @@ finish :: proc(e: ^Engine,trial: Trial,root: ^Root) {
     if .Shrink in (e.opts.phases.? or_else ALL_PHASES) {
         if spec,ok := trial.counted.?; ok && len(xs)>0 && xs[0].x==i128(len(xs)-1) {
             xs = reduce_counted(e,root,spec,xs)
+        } else if bounds,ok := trial.list_spec.?; ok && variable_list(trial,bounds) {
+            xs = reduce_list(e,root,bounds,nodes)
         } else if len(nodes)==2 && len(trial.spans)>0 &&
                   trial.spans[0].label==combine_labels(label_of("hegel_odin.lists"),label_of("hegel_odin.integers")) &&
                   nodes[0].lo==0 && nodes[1].lo==0 && nodes[0].hi==nodes[1].hi &&

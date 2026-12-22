@@ -44,9 +44,9 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 43 tests passed, including selected upstream tests and native
-regressions. The verifier compared 573 runs with 19,447 callbacks and
-replayed 134 blobs. It skipped 166 unsupported runs. Without path
+All 46 tests passed, including selected upstream tests and native
+regressions. The verifier compared 637 runs with 22,058 callbacks and
+replayed 198 blobs. It skipped 102 unsupported runs. Without path
 arguments the checker speaks the JSON-lines protocol.
 
 With the oracle environment active, use Bash
@@ -71,7 +71,7 @@ matched 21 raw and 43 compressed tapes with prefix and malformed controls.
 Deliberate forced-flag corruption produced nine differences and reduced
 the first to 0…5.
 
-## Collections and fixed pairs
+## Collections and sum reduction
 
 Use `lists`, `unique_lists`, `sets`, `maps` and `arrays` with typed
 generators. For example, this property shrinks to a pair with sum 12.
@@ -91,12 +91,34 @@ records continuation decisions, including forced starts and stops.
 Fixed lengths omit these decisions. The engine groups spans by label,
 including empty spans, when copying values across nested generators.
 
-Sum reduction covers two integers with the same bounds, starting at zero
+Sum reduction covers fixed pairs and variable-length lists of signed
+integers with the same bounds, starting at zero
 and ending at most at the signed 64-bit maximum. Intermediate arithmetic
 uses i128. The reducer tries deletion, shared offsets, individual
 simplification and redistribution. It stops after 500 improvements.
-Lists with other lengths can replay a failure blob against a sum predicate
+Other fixed lengths can replay a failure blob against a sum predicate
 when the running total fits signed i128.
+
+Variable lists record a continuation bit before each element and a final
+stop. When a cut leaves the property waiting for another choice, the
+observer still sees the interrupted attempt. At seed 1451875 with budget
+one, lists of three to four integers from zero to two repeat the same
+five-choice prefix three times while shrinking a sum of at least one.
+The native tests also check a second redistribution pass at seed
+4347296510 and generate thresholds with Odin itself.
+
+To check the sum programs from the properties directory in Bash, run
+
+```bash
+w=../implementations/odin/build/check
+python differential.py --family sum --family sum-span --family sum-nonempty --family sum-min-two --family sum-triplets --family sum-pairs --family sum-wide-pairs --family sum-byte-boundaries --family sum-continuation --family sum-required-triples --family sum-required-four --cases 48 --seed 1451871 --vary-budget --out /tmp/odin-sums.json --worker "$w"
+python list_minima.py --worker "$w" --out /tmp/odin-minima.json --seed 1451873 --cases 64
+python recheck.py reports/{list-minima-before,ruby-list-minima-before,list-minima-multiple,nim-redistribution-before}.json /tmp/odin-sums.json /tmp/odin-minima.json --worker "$w" --replay --check-fixed
+```
+
+Rechecking these seeds and reports matched 736 generated programs, four
+reductions, 564 blob replays and 564 changed predicates. Larger collections
+and arbitrary predicates remain outside this evidence.
 
 From `properties/`, with Bash and the pinned oracle environment, run
 
@@ -135,7 +157,7 @@ The `counted_integers` helper returns the count followed by its values.
 Count-based reduction covers empty minima through upper bound 32 and
 positive minima through ten. Dynamic DEFLATE blocks for 48–128 byte
 tapes follow [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
-General multi-choice shrinking, variable-length list reduction, floats,
+General multi-choice shrinking, other fixed-length sums, floats,
 text, arbitrary-size integers and full unsigned sampling parity
 are open. Single integer shrinking groups failures by source location.
 Derandomization uses seed zero. Only generation, optional shrinking,

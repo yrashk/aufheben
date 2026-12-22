@@ -202,7 +202,8 @@ supported :: proc(p: j.Object,replay:=false) -> bool {
     case "sequence": return supported(p["element"].(j.Object) or_else j.Object{})
     case "integer","affine","dependent","list","set","unique","filter","flatmap":
         if kind=="list" && !replay && "fail_at" in p {
-            if num(p["minimum"])!=2 || num(p["maximum"])!=2 ||
+            lo,hi := num(p["minimum"]),num(p["maximum"])
+            if (lo==hi && lo!=2) ||
                num(p["lo"])!=0 || num(p["hi"])>i128(max(i64)) {return false}
         }
         if kind=="filter" && num(p["divisor"])<=0 {return false}

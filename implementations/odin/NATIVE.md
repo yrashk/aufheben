@@ -25,6 +25,10 @@ integer map keys because the text generator is still missing.
 [test_case.odin](hegel/test_case.odin) records span positions for the
 mutation engine. [pair.odin](hegel/pair.odin) uses the existing Odin
 scalar simplifier and follows the [Zig pair algorithm](../zig/src/shrink.zig).
+[list_shrink.odin](hegel/list_shrink.odin) implements the variable-length
+sum passes in Odin following the [TypeScript reducer](../typescript/src/list-shrink.ts).
+It uses the same native scalar simplifier, case runner and choice stream as
+the rest of this package.
 The [checker](check/collections.odin) composes the native primitives for
 nested programs and sampling by position. No foreign engine runs these draws.
 
