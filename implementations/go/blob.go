@@ -43,10 +43,16 @@ func asBig(x any) *big.Int {
 		return x.(*big.Int)
 	}
 }
-func blob(tape []any) (string, error) {
-	b := binary.LittleEndian.AppendUint32([]byte{0}, uint32(len(tape)))
+func appendRecords(b []byte, tape []any) ([]byte, error) {
+	b = binary.LittleEndian.AppendUint32(b, uint32(len(tape)))
 	for _, item := range tape {
 		switch x := item.(type) {
+		case cloneRecord:
+			var err error
+			b, err = appendRecords(append(b, 5), x.children)
+			if err != nil {
+				return nil, err
+			}
 		case bool:
 			b = append(b, 1, 0)
 			if x {
@@ -71,27 +77,34 @@ func blob(tape []any) (string, error) {
 		case float64, []any:
 			v, ok := rawFloat(x)
 			if !ok {
-				return "", errInvalidArg
+				return nil, errInvalidArg
 			}
 			b = binary.LittleEndian.AppendUint64(append(b, 2), math.Float64bits(v))
 		case []string:
 			data, ok := rawBytes(x)
 			if !ok {
-				return "", errInvalidArg
+				return nil, errInvalidArg
 			}
 			b = binary.LittleEndian.AppendUint32(append(b, 3), uint32(len(data)))
 			b = append(b, data...)
 		case string:
 			if !utf8.ValidString(x) {
-				return "", errInvalidArg
+				return nil, errInvalidArg
 			}
 			b = binary.LittleEndian.AppendUint32(append(b, 4), uint32(utf8.RuneCountInString(x)))
 			for _, c := range x {
 				b = binary.LittleEndian.AppendUint32(b, uint32(c))
 			}
 		default:
-			return "", errInvalidArg
+			return nil, errInvalidArg
 		}
+	}
+	return b, nil
+}
+func blob(tape []any) (string, error) {
+	b, err := appendRecords([]byte{0}, tape)
+	if err != nil {
+		return "", err
 	}
 	if len(b)-1 <= 64<<20 {
 		var packed []byte

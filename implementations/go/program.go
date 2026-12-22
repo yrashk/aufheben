@@ -224,7 +224,17 @@ func verdict(p object, draws []any) string {
 		return "pass"
 	}
 	x := new(big.Int)
-	if p["kind"] == "list" {
+	if p["kind"] == "streams" {
+		for _, v := range draws {
+			switch v {
+			case true:
+				x.Add(x, big.NewInt(1))
+			case false:
+			default:
+				x.Add(x, asBig(v))
+			}
+		}
+	} else if p["kind"] == "list" {
 		for _, v := range draws[0].([]any) {
 			x.Add(x, asBig(v))
 		}
@@ -245,7 +255,9 @@ func verdict(p object, draws []any) string {
 func (tc *testCase) event(p object, phase string) object {
 	draws := []any{}
 	err := tc.invoke(func(TestCase) {
-		if p["kind"] == "counted" {
+		if p["kind"] == "streams" {
+			tc.streamSteps(p, &draws)
+		} else if p["kind"] == "counted" {
 			if p["lo"] != int64(0) {
 				panic("unsupported count minimum")
 			}
@@ -321,6 +333,7 @@ func program(p object, seed uint64, budget int) object {
 	valid, invalid := 0, 0
 	seen := map[string]bool{}
 	trace := []object{}
+	var failing *testCase
 	result := object{"status": "pass"}
 	done := false
 	emit := func(tc *testCase) bool {
@@ -331,6 +344,7 @@ func program(p object, seed uint64, budget int) object {
 		case "pass":
 			valid++
 		case "fail":
+			failing = tc
 			result = object{"status": "fail", "draws": e["draws"]}
 			done = true
 		default:
@@ -360,6 +374,11 @@ func program(p object, seed uint64, budget int) object {
 	if result["status"] == "fail" {
 		if p["kind"] == "counted" {
 			trace, result = shrinkCounted(p, trace, r)
+		} else if p["kind"] == "streams" {
+			if p["shrink"] == true {
+				panic("unsupported clone reduction")
+			}
+			trace, result = confirmStreams(p, trace, failing.tape())
 		} else {
 			trace, result = shrink(p, trace, r)
 		}

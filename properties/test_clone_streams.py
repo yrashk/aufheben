@@ -9,6 +9,36 @@ from differential import draw, h
 
 
 class CloneStreams(unittest.TestCase):
+    def test_idle_chain_isolates_earlier_sibling(self):
+        cases = []
+        h.run(lambda tc: cases.append(draw(tc, "clone-idle-chain", 37191, budget=1)),
+              seed=37191, database=None, test_cases=48)
+        changed = False
+        for case in cases:
+            p, seed = case["program"], case["seed"]
+            steps = p["steps"]
+            owner = steps[-4][1]
+            leaf = steps[-1][1]
+            plain = dict(p, steps=steps[:-4] + steps[-3:])
+            event = oracle.record(p, seed, 1)["trace"][0]
+            other = oracle.record(plain, seed, 1)["trace"][0]
+            self.assertEqual(event["draws"][::2], other["draws"][::2])
+            if owner != leaf:
+                self.assertEqual(event["draws"], other["draws"])
+            elif event["draws"] != other["draws"]:
+                changed = True
+            # Walk in creation order, including the empty branch. The leaf
+            # can have a child of its own before either of its direct draws.
+            streams = [iter(event["choice_nodes"])]
+            for op, source, *_ in steps:
+                node = next(streams[source])
+                if op == "clone":
+                    self.assertEqual(node["type"], "clone")
+                    streams.append(iter(node["value"]))
+            self.assertEqual(list(streams[-1]), [])
+            self.assertTrue(all(list(stream) == [] for stream in streams))
+        self.assertTrue(changed)
+
     def test_nested_offset_windows(self):
         from mixed_campaign import payload
         cases = []

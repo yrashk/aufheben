@@ -946,5 +946,11 @@
     "group": "Counted sequences",
     "description": "Fail only at one length between three and ten. Keep that length in the range of possible element values. When the length also appears in the sequence, check the order in which the shrinker tries shorter lengths and clears repeated elements. A divisor decides which shorter attempts are rejected.",
     "reviewed": "f4035857ca4e7f33bc3d95f22481dd9ef0dfedbade3989f13d186820ae2e0a7f"
+  },
+  {
+    "id": "clone-idle-chain",
+    "group": "Cloned streams",
+    "description": "Draw twice from one sibling while the other creates a chain up to twelve levels deep. Add an empty child at a varying depth. Check that only its parent spends randomness creating it, that the empty child survives replay, and that draws remain in callback order.",
+    "reviewed": "a99cd5e6a8361e585b58be13594db5982be23af5baf2f256b2015468e3f2eccb"
   }
 ]

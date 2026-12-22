@@ -129,7 +129,7 @@ func ExecuteProgram(line []byte) (out []byte) {
 	case nil, "run":
 		result = program(p, unsigned(req["seed"]), int(req["budget"].(int64)))
 	case "replay":
-		if p["kind"] == "counted" {
+		if p["kind"] == "counted" || p["kind"] == "streams" {
 			tape, err := choices(req["blob"].(string))
 			if err != nil {
 				panic(err)

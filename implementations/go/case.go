@@ -19,6 +19,9 @@ type node struct {
 	Constraints object `json:"constraints"`
 }
 type testCase struct {
+	children    map[int]*testCase
+	depth       int
+	childSpans  []any
 	rng         *stream
 	counted     *countSpec
 	drawLimit   int
@@ -105,6 +108,7 @@ func (tc *testCase) Errorf(format string, args ...any) {
 }
 func (tc *testCase) invoke(fn func(TestCase)) (err error) {
 	defer func() {
+		tc.collectChildren()
 		if p := recover(); p != nil {
 			if s, ok := p.(signal); ok {
 				err = s.err
@@ -203,7 +207,11 @@ func (c *collection) Err() error      { return c.err }
 func (tc *testCase) tape() []any {
 	vs := make([]any, len(tc.nodes))
 	for i, n := range tc.nodes {
-		vs[i] = n.Value
+		if child := tc.children[i]; child != nil {
+			vs[i] = cloneRecord{child.tape()}
+		} else {
+			vs[i] = n.Value
+		}
 	}
 	return vs
 }
@@ -218,6 +226,13 @@ func (tc *testCase) matches(prefix []any) bool {
 		return false
 	}
 	for i, n := range tc.nodes {
+		if child := tc.children[i]; child != nil {
+			record, ok := prefix[i].(cloneRecord)
+			if !ok || !child.matches(record.children) {
+				return false
+			}
+			continue
+		}
 		if n.Kind == "integer" {
 			switch prefix[i].(type) {
 			case int64, uint64, *big.Int:
