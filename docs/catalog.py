@@ -97,10 +97,6 @@ def ports(items):
                 and p['entry'].lower() in notes.lower(), f"Check origin and entry for {key}")
         require('bridge' not in p and bool(p.get('upstream_bridge')) == bool(p['baseline']),
                 f"Bridge metadata belongs only to upstream comparisons for {key}")
-        if p.get('api_example'):
-            symbol = p['api_example'].split('.')[-1]
-            require(re.search(r'\b' + re.escape(symbol) + r'\b', (folder/p['entry']).read_text()),
-                    f"Missing example API in {key}")
         if p['origin'] == 'Native adaptation' or p['baseline']:
             link = re.search(r'https://github.com/([\w.-]+/[\w.-]+)/tree/([0-9a-f]{40})(?:/[\w./-]+)?', notes)
             require(link, f"Missing pinned source for {key}")

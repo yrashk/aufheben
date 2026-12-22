@@ -171,8 +171,7 @@
     "origin": "From scratch",
     "entry": "meganemura/lib/hegel.rb",
     "baseline": "meganemura",
-    "upstream_bridge": "Native extension",
-    "api_example": "tc.draw_integer"
+    "upstream_bridge": "Native extension"
   },
   {
     "language": "Ruby",
@@ -180,8 +179,7 @@
     "project": "meganemura-adapted",
     "origin": "Native adaptation",
     "entry": "meganemura-adapted/lib/hegel.rb",
-    "baseline": null,
-    "api_example": "tc.draw_boolean"
+    "baseline": null
   },
   {
     "language": "Ruby",
@@ -190,8 +188,7 @@
     "origin": "Native adaptation",
     "entry": "hiasinho/lib/hegel.rb",
     "baseline": "hiasinho",
-    "upstream_bridge": "Ruby FFI",
-    "api_example": "Hegel.integers"
+    "upstream_bridge": "Ruby FFI"
   },
   {
     "language": "Rust",
@@ -209,8 +206,7 @@
     "origin": "Native adaptation",
     "entry": "nassersala/Sources/Hegel/Runner.swift",
     "baseline": "nassersala",
-    "upstream_bridge": "CHegel",
-    "api_example": "forAll"
+    "upstream_bridge": "CHegel"
   },
   {
     "language": "Swift",
@@ -219,8 +215,7 @@
     "origin": "Native adaptation",
     "entry": "semantical/Sources/Hegel/Property.swift",
     "baseline": "semantical",
-    "upstream_bridge": "CHegel",
-    "api_example": "property"
+    "upstream_bridge": "CHegel"
   },
   {
     "language": "TypeScript",

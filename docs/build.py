@@ -84,8 +84,14 @@ def source_role(p):
 
 
 def native_name(p):
-    example = p.get('api_example')
-    return esc(p['language']) + (f' <small>{esc(example)}</small>' if example else '')
+    return esc(p['language']) + (f' <small>{esc(variant(p))}</small>' if p['project'] else '')
+
+
+def variant(p):
+    project = (p['project'] or '').removesuffix('-adapted')
+    if project in ('', 'adapted'):
+        return p['origin']
+    return project + (' · ' + p['origin'] if p['directory'] == 'ruby' else '')
 
 
 def name(p):
@@ -114,7 +120,7 @@ def worker_key(p):
 def profile_links(data):
     links = {}
     for p in data:
-        links.setdefault(worker_key(p), []).append((profile_url(p), p.get('api_example')))
+        links.setdefault(worker_key(p), []).append((profile_url(p), p['project']))
     links['python-frontend'] = links['python']
     return links
 
@@ -182,8 +188,8 @@ def render_guide(path, p, siblings, prefix):
 def profile(p, data, report, items):
     folder = ROOT/'implementations'/p['directory']
     siblings = [s for s in data if s['directory'] == p['directory']]
-    variant = p.get('api_example') or (p['origin'] if len(siblings) > 1 else '')
-    title = esc(p['language'] + (' · ' + variant if variant else ''))
+    suffix = variant(p) if len(siblings) > 1 else ''
+    title = esc(p['language'] + (' · ' + suffix if suffix else ''))
     if p.get('source_repo'):
         role = source_role(p)
         ancestry = f'{role} <a href="{esc(p["source_url"])}">{esc(p["source_repo"])} at {p["source_revision"][:8]}</a>.'
@@ -257,7 +263,22 @@ def profile(p, data, report, items):
     {''.join(content)}{baseline}</div></div></section>''', interactive=False)
 
 
+def score_worker(p):
+    return 'python-frontend' if p['directory'] == 'python' else worker_key(p)
+
+
+def completion(data, report):
+    # Count each measured path once, even when two API guides share a worker.
+    keys = {score_worker(p) for p in data}
+    scores = {k: sum(outcome(row) == 2 for row in report['workers'][k].values())
+              for k in keys if report['workers'].get(k)}
+    return {k: (1 + sum(other > score for other in scores.values()), score)
+            for k, score in scores.items()}
+
+
 def home(data, items):
+    _, report = matrix_data(data, {item['id'] for item in items})
+    scores = completion(data, report)
     rows = []
     for p in data:
         origin = p['origin']
@@ -266,10 +287,14 @@ def home(data, items):
         source = f'<span>{source_role(p)}</span>'
         if p.get('source_repo'):
             source += f' <a href="{url}#native">{esc(p["source_repo"])}</a>'
-        rows.append(f'''<tr data-group="{origin}"><th scope="row"><a href="{url}">{native_name(p)}</a></th>
+        key = score_worker(p)
+        rank, matched = scores.get(key, (None, 0))
+        shared = '<small>Shared engine</small>' if key == 'ruby' else ''
+        score = (f'<b>#{rank}</b> {matched} / {len(items)}' if rank else 'Untested')
+        rows.append(f'''<tr data-group="{origin}" data-matches="{matched if rank else -1}"><th scope="row"><a href="{url}">{esc(p["language"])}</a></th>
         <td><span class="tag {tag}">{origin}</span></td>
         <td class="ancestry">{source}</td>
-        <td><a href="{url}#native">Notes →</a></td></tr>''')
+        <td class="completion"><a href="properties.html#worker-{esc(key)}">{score} ↗</a>{shared}</td></tr>''')
     n = len({p['directory'] for p in data})
     page('index.html','An executable specification',f'''
     <section class="hero"><div><div class="kicker">Property-based testing</div>
@@ -283,9 +308,11 @@ def home(data, items):
     <article><i>03</i><h3>Elevate</h3><p>Turn observed behavior into shared tests. Generate fresh programs and shrink any differences.</p></article></div>
     <section id="implementations"><div class="kicker">01 / Native engines</div><h2>Implementations</h2>
     <p class="intro">A native adaptation retains code from an upstream binding. A frontend written from scratch can still follow an existing API or reuse its tests.
-    Both use engines written in their own language. Neither needs Hegel’s Rust core.</p>
+    Both run without Hegel’s Rust core.</p>
+    <p class="intro">Rank counts properties that matched all {report["count"]} sampled inputs.
+    Ties share a rank. Select a score to inspect the results.</p>
     {toolbar('implementations',['Native adaptation','From scratch'],len(rows))}
-    <table><thead><tr><th>Language</th><th>Frontend origin</th><th>Upstream project</th><th>Guide</th></tr></thead>
+    <table><thead><tr><th>Language</th><th>Frontend origin</th><th>Upstream project</th><th aria-sort="none"><button id="rank" type="button">Rank · Properties <span>↕</span></button></th></tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     </section>''')
 
@@ -486,7 +513,7 @@ def cumulative(items, labels, report):
             if totals[i]:
                 value = f'<button type="button" aria-label="{esc(key)} · {OUTCOMES[i]} · {value}" data-outcome="{i}" aria-expanded="false">{value}</button>'
             cells.append(f'<td class="s{i}" data-label="{OUTCOMES[i]}">{value}</td>')
-        rows.append((-totals[2], -matches, key, f'''<tr data-worker="{esc(key)}">
+        rows.append((-totals[2], -matches, key, f'''<tr id="worker-{esc(key)}" data-worker="{esc(key)}">
         <th scope="row">{label}</th>{''.join(cells)}
         <td data-label="Exact inputs">{matches:,} / {len(worker)*report["count"]:,}</td></tr>'''))
     return f'''<details id="results" class="rollup">

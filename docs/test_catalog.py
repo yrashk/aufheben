@@ -102,6 +102,17 @@ class CatalogTest(unittest.TestCase):
             self.assertIn(f'&quot;seed&quot;: {seed}', html)
         self.assertIn('1 differ · 1 incomplete · 1 matched · 1 untested', html)
 
+    def test_completion_ties_shared_workers_and_missing_inputs(self):
+        from build import completion
+        data = [dict(directory=k, project=None) for k in ('ruby', 'ruby', 'python', 'go', 'nim', 'zig')]
+        ok = dict(matched=6, differences=0, errors=0)
+        partial = dict(matched=5, differences=0, errors=1)
+        bad = dict(matched=5, differences=1, errors=0)
+        report = dict(workers={'ruby': {'x': ok, 'y': ok}, 'python-frontend': {'x': ok},
+                               'go': {'x': ok, 'y': partial}, 'nim': {'x': bad}})
+        self.assertEqual(completion(data, report),
+                         {'ruby': (1, 2), 'python-frontend': (2, 1), 'go': (2, 1), 'nim': (4, 0)})
+
     def test_implementation_pages_and_internal_links(self):
         import re
         from unittest.mock import patch
@@ -126,6 +137,8 @@ class CatalogTest(unittest.TestCase):
             body = pages[url]
             row = pages['index.html'].split(f'href="{url}"', 1)[1].split('</tr>', 1)[0]
             self.assertIn('<th>Upstream project</th>', pages['index.html'])
+            self.assertIn(f'href="properties.html#worker-{build.score_worker(p)}"', row)
+            self.assertNotIn('<small>', row.split('</th>')[0])
             if p['origin'] == 'Native adaptation':
                 role = 'Adapted from'
             else:

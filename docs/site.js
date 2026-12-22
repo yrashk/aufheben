@@ -20,6 +20,14 @@ function reset() {
 }
 function reveal() {
   const row = document.getElementById(location.hash.slice(1));
+  if (row?.matches('[data-worker]')) {
+    row.closest('details').open = true;
+    const button = row.querySelector('[data-outcome="0"]') ||
+      row.querySelector('[data-outcome="1"]') || row.querySelector('[data-outcome="3"]') ||
+      row.querySelector('button');
+    if (button?.getAttribute('aria-expanded') === 'false') button.click();
+    row.scrollIntoView({block: 'start'});
+  }
   if (row?.matches('.matrix tr')) {
     const property = row.closest('[data-group]');
     if (property.hidden) reset();
@@ -39,7 +47,6 @@ group?.addEventListener('change', filter);
 document.querySelector('#clear').addEventListener('click', reset);
 window.addEventListener('hashchange', reveal);
 filter();
-reveal();
 
 const results = document.querySelector('#results');
 results?.addEventListener('click', event => {
@@ -72,3 +79,15 @@ results?.addEventListener('click', event => {
   button.setAttribute('aria-expanded', 'true');
   worker.scrollIntoView({block: 'nearest'});
 });
+
+const sortRank = document.querySelector('#rank');
+sortRank?.addEventListener('click', () => {
+  const header = sortRank.closest('th');
+  const descending = header.getAttribute('aria-sort') !== 'descending';
+  header.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
+  sortRank.querySelector('span').textContent = descending ? '↓' : '↑';
+  const ordered = [...rows].sort((a, b) =>
+    (a.dataset.matches - b.dataset.matches) * (descending ? -1 : 1));
+  document.querySelector('#implementations tbody').append(...ordered);
+});
+reveal();
