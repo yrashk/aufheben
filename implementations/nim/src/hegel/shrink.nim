@@ -67,20 +67,26 @@ proc better(xs,ys:seq[int]):bool =
 
 proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
   let lists = p["kind"].str == "list"
-  let reflected = not lists and p["hi"].asInt < 0
-  let origin = if lists: 0 else: clamp(0,p["lo"].asInt,p["hi"].asInt)
-  proc restore(x:int):int =
-    if reflected: origin-x else: origin+x
-  let lo = if reflected: 0 else: p["lo"].asInt - origin
-  let hi = if reflected: origin-p["lo"].asInt else: p["hi"].asInt - origin
+  # Narrow distances only after translating the full-width choices.
+  let lower = p["lo"].asBig
+  let upper = p["hi"].asBig
+  let zero = initBigInt(0)
+  let reflected = not lists and upper < zero
+  let origin = if lists: zero else: clamp(zero,lower,upper)
+  proc restore(x:int):BigInt =
+    if reflected: origin-initBigInt(x) else: origin+initBigInt(x)
+  proc distance(x:BigInt):int =
+    number(if reflected: origin-x else: x-origin).asInt
+  let lo = if reflected: 0 else: distance(lower)
+  let hi = if reflected: distance(lower) else: distance(upper)
   let maximum = p{"maximum"}.getInt
   let minimum = p{"minimum"}.getInt
   let fixed = lists and minimum == maximum
   let q = probability(minimum,maximum)
   var best: seq[int]
   for node in trace[^1]["choice_nodes"]:
-    if node["type"].str == "integer": best.add(if reflected: origin-node["value"].asInt else: node["value"].asInt-origin)
-  let coarse = not lists and p["lo"].asInt == 0 and best[0] <= 10
+    if node["type"].str == "integer": best.add(distance(node["value"].asBig))
+  let coarse = not lists and lower == zero and best[0] <= 10
   var checkpoint = best
   var changed = initHashSet[int]()
   var seen = toHashSet([best])
@@ -88,13 +94,13 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
   proc nodes(xs:seq[int]):seq[JsonNode] =
     for i,x in xs:
       if lists and not fixed: result.add(boolNode(q,true,i < minimum))
-      result.add(intNode(p["lo"].asInt,p["hi"].asInt,restore(x)))
+      result.add(intNode(lower,upper,restore(x)))
     if lists and not fixed: result.add(boolNode(q,false,xs.len == maximum))
 
   proc sample(xs:seq[int], phase:string):JsonNode =
     let draws = if lists: %*[xs]
-                elif p["kind"].str == "affine": %*[p["offset"].asInt+p["scale"].asInt*restore(xs[0])]
-                else: %*[restore(xs[0])]
+                elif p["kind"].str == "affine": %*[number(p["offset"].asBig+p["scale"].asBig*restore(xs[0]))]
+                else: %*[number(restore(xs[0]))]
     result = %*{"phase":phase,"draws":draws,"verdict":verdict(p,draws),"choice_nodes":nil}
     if phase != "unreported": result["choice_nodes"] = %nodes(xs)
 

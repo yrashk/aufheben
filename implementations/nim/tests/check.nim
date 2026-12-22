@@ -257,3 +257,19 @@ block shortReplayBoundary:
     doAssert blob(tape) == expected
     doAssert choices(expected) == tape
     if n == 6: doAssert choices("AXicY2cAAi5GIMEGoRiIoAAKwgBb") == tape
+
+block signed128Boundary:
+  let edge = initBigInt(1) shl 127
+  for negative in [false,true]:
+    let target = if negative: -edge-initBigInt(1) else: edge
+    let lower = if negative: -edge-initBigInt(258) else: edge-initBigInt(3)
+    let upper = if negative: -edge+initBigInt(2) else: edge+initBigInt(257)
+    let p = %*{"kind":"integer","lo":number(lower),"hi":number(upper),
+               "fail_at":number(if negative: lower else: edge)}
+    if negative: p["fail_through"] = number(target)
+    let run = generate(p,seeded(1),64)
+    doAssert run["result"]["draws"] == %*[number(target)]
+    let encoded = run["result"]["blob"].str
+    doAssert replay(p,encoded) == run["trace"][^1]
+    p["fail_at"] = number(target+initBigInt(1))
+    doAssert replay(p,encoded)["verdict"].str == "pass"

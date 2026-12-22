@@ -295,3 +295,20 @@ end
     @test right["result"]["draws"] == [4,0]
     @test right["trace"][10]["draws"] == [14]
 end
+
+@testset "Shrink across the signed 128-bit boundary" begin
+    edge = big(1)<<127
+    for negative in (false,true)
+        target = negative ? -edge-1 : edge
+        p = A.Object("kind"=>"integer","lo"=>(negative ? -edge-258 : edge-3),
+                     "hi"=>(negative ? -edge+2 : edge+257),
+                     "fail_at"=>(negative ? -edge-258 : edge))
+        negative && (p["fail_through"]=target)
+        run = A.runprogram(p,1,64)
+        @test run["result"]["draws"] == [target]
+        blob = run["result"]["blob"]
+        @test A.replay(p,blob) == last(run["trace"])
+        p["fail_at"] = target+1
+        @test A.replay(p,blob)["verdict"] == "pass"
+    end
+end

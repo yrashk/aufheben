@@ -88,13 +88,14 @@ function shrink!(p,trace,r)
     required = get(p,"minimum",0)
     fixed = lists && required == limit
     q = probability(required,limit)
-    best = Int[n["value"] for n in last(trace)["choice_nodes"] if n["type"] == "integer"]
-    coarse = !lists && lo == 0 && first(best) <= 10
+    # Only distances from the nearest bound need to fit in a machine word.
     reflected = !lists && hi < 0
-    origin = lists ? 0 : clamp(0,lo,hi)
-    restore(x) = reflected ? origin-x : origin+x
-    lo,hi = reflected ? (0,hi-lo) : (lo-origin,hi-origin)
-    best = reflected ? origin .- best : best .- origin
+    origin = lists ? 0 : clamp(big(0),big(lo),big(hi))
+    restore(x) = canonical(reflected ? origin-x : origin+x)
+    distance(x) = Int(reflected ? origin-x : x-origin)
+    best = Int[distance(n["value"]) for n in last(trace)["choice_nodes"] if n["type"] == "integer"]
+    coarse = !lists && lo == 0 && first(best) <= 10
+    lo,hi = reflected ? (0,distance(lo)) : (distance(lo),distance(hi))
     checkpoint = best
     changed,seen = Set{Int}(),Set([best])
 

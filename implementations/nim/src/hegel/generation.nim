@@ -23,7 +23,7 @@ template span(tc: TestCase, name: string, body: untyped) =
     finally:
       tc.groups[key][slot].b = tc.nodes.len
 
-proc intNode*(lo, hi, v: int): JsonNode =
+proc intNode*(lo, hi, v: int | BigInt): JsonNode =
   %*{"type": "integer", "value": number(v), "was_forced": false,
      "constraints": {"min_value": number(lo), "max_value": number(hi),
                      "shrink_towards": 0, "weights": nil}}
@@ -191,14 +191,14 @@ proc draw*(tc: TestCase, p: JsonNode): JsonNode =
 proc verdict*(p, draws: JsonNode): string =
   if not (p.hasKey("even_only") or p.hasKey("multiple_of") or p.hasKey("fail_at")):
     return "pass"
-  var x = 0
+  var x = initBigInt(0)
   if p["kind"].str == "list":
-    for item in draws[0]: x += item.asInt
-  else: x = draws[0].asInt
-  if p{"even_only"}.getBool and x mod 2 != 0: return "reject"
-  if p.hasKey("multiple_of") and x mod p["multiple_of"].asInt != 0: return "reject"
-  if p.hasKey("fail_at") and x >= p["fail_at"].asInt and
-      (not p.hasKey("fail_through") or x <= p["fail_through"].asInt): return "fail"
+    for item in draws[0]: x += item.asBig
+  else: x = draws[0].asBig
+  if p{"even_only"}.getBool and x mod initBigInt(2) != initBigInt(0): return "reject"
+  if p.hasKey("multiple_of") and x mod p["multiple_of"].asBig != initBigInt(0): return "reject"
+  if p.hasKey("fail_at") and x >= p["fail_at"].asBig and
+      (not p.hasKey("fail_through") or x <= p["fail_through"].asBig): return "fail"
   "pass"
 
 proc event*(tc: TestCase, p: JsonNode, phase = "generate"): JsonNode =
