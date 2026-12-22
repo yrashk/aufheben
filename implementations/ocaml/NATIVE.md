@@ -55,3 +55,13 @@ constructors. Branch selection now uses the engine's primitive index to
 avoid an extra integer generator span. The adapted list representation
 passes its uniqueness flag through to the engine. Position sampling
 and retry-limited filters are local extensions shared by both paths.
+
+## Repeated choices in required lists
+
+Both frontends use [the OCaml reducer](shrink.ml). It searches the typed
+choice tape for matching windows up to four choices wide, checks that
+forced markers agree, then tries each distinct deletion interval in
+descending order. Two different intervals may interrupt at exactly the
+same prefix. The [shared tests](native.ml) check those interruptions and
+the five confirmations before shrinking. The engine verifies the entire
+list tape shape before selecting this reducer.

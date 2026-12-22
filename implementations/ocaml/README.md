@@ -113,11 +113,12 @@ The local option `~group_elements:true` selects the additional span used
 in portable traces. The worker defaults to that convention. See
 [F06](https://yrashk.com/aufheben/findings.html#F06).
 
-The tested variable-length shrink scope is one list with minimum zero, one or two,
-integer bounds 0…hi and a sum threshold. [Coordinated reductions](../../properties/README.md#multi-element-sums)
-cover minima requiring up to four elements. Longer minima,
-multiple interacting lists, nested draws and other predicates remain
-unverified. The native tests exercise both paths at callback 10 and
+The reducer handles a single list with integer bounds 0…hi and a sum
+threshold. [Coordinated reductions](../../properties/README.md#multi-element-sums)
+cover thresholds requiring up to four nonzero elements. For minimum lengths
+three through five, the [additional checks](../../properties/README.md#checking-the-saved-list-regressions)
+use thresholds reachable with one nonzero element. Larger required lengths,
+multiple interacting lists, nested draws and other predicates need further tests. The native tests exercise both paths at callback 10 and
 check minima and blob replay for 32 seeds.
 See the [differential runs](../../properties/README.md#list-element-spans).
 
@@ -182,4 +183,17 @@ w=../implementations/ocaml/_build/default/check.exe
 a=../implementations/ocaml/_build/default/adapted/check.exe
 python differential.py --family records --family nested --family nested-limits --family nested-alias-paths --family branch --family alias-branches --family mixed-records --family unique --family unique-precision --family unique-pressure --family set --family filter --family filter-boundaries --family flatmap --family permutation --family subsequence --family repeated-populations --family dict --family dict-capacity --family discard --cases 32 --vary-budget --seed 7351841 --out /tmp/ocaml184.json --worker "$w"
 python recheck.py /tmp/ocaml184.json --worker "$w" --worker "$a"
+```
+
+### Required list regressions
+
+Both OCaml workers matched 136 generated cases, three reductions and
+139 independent replays with changed thresholds. To recheck, build both
+workers and generate the 64 additional inputs as in the
+[required list campaign](../../properties/README.md#required-list-elements-and-repeated-choices).
+From `properties/` run
+
+```bash
+o=../implementations/ocaml/_build/default
+python recheck.py reports/{list-minima-before,ruby-list-minima-before}.json /tmp/minfresh187.json --replay --check-fixed --worker "$o/check.exe" --worker "$o/adapted/check.exe"
 ```

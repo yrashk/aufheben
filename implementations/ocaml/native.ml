@@ -401,3 +401,54 @@ let () =
     | exception Filter_too_much -> assert (not suppress_filter && !count = 3*50)
     | exception Unsatisfiable -> assert (suppress_filter && !count = 3*459)
     | () -> failwith "expected exhausted filter") [false;true]
+
+(* F159 and F160. A required list still gets confirmations, and distinct
+   deletions can exhaust the callback on the same partial tape. *)
+let () =
+  List.iter (fun (seed,hi,threshold,count) ->
+    let settings = Settings.create ~seed ~test_cases:1 () in
+    let calls = ref 0 and confirmations = ref 0 and interruptions = ref 0 in
+    let gen = lists (integers ~min_value:0 ~max_value:hi ())
+      ~group_elements:true ~min_size:3 ~max_size:4 () in
+    let property tc =
+      incr calls;
+      if phase tc = Unreported then incr confirmations;
+      match draw tc gen with
+      | exception Did_not_reproduce ->
+        if !calls >= 37 && !calls <= 39 then (
+          incr interruptions;
+          assert (phase tc = Shrink && not (eligible tc));
+          match choices tc with
+          | [Continuation (_,true,true); Integer (_,_,a);
+             Continuation (_,true,true); Integer (_,_,b); Continuation (_,true,true)] ->
+            assert (Z.equal a Z.zero && Z.equal b (Z.of_int 2))
+          | _ -> failwith "wrong exhausted list prefix");
+        raise Did_not_reproduce
+      | xs ->
+        if List.fold_left (+) 0 xs >= threshold then raise (Pair (xs, failure_blob tc))
+    in
+    match run_hegel_test ~settings property with
+    | exception Pair (xs, blob) ->
+      assert (!calls = count && !confirmations = 5);
+      assert (!interruptions = (if count >= 39 then 3 else 0));
+      assert (xs = [0;0;threshold]);
+      (match run_hegel_test ~failure_blobs:[blob] property with
+       | exception Pair (ys, same) -> assert (xs = ys && blob = same)
+       | () -> failwith "lost required list replay")
+    | () -> failwith "expected required list failure")
+    [1451875,2,1,58; 1451875,2,2,63; 1451880,1,1,27]
+
+(* A draw after the list is outside the single-list reducer's scope. *)
+let () =
+  let settings = Settings.create ~seed:1451880 ~test_cases:1 () in
+  let calls = ref 0 in
+  let gen = integers ~min_value:0 ~max_value:1 () in
+  let property tc =
+    incr calls;
+    let xs = draw tc (lists gen ~min_size:3 ~max_size:4 ()) in
+    ignore (draw tc gen);
+    raise (Pair (xs, failure_blob tc))
+  in
+  match run_hegel_test ~settings property with
+  | exception Pair _ -> assert (!calls = 1)
+  | () -> failwith "lost mixed-shape exception"

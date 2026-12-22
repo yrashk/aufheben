@@ -397,13 +397,39 @@ let list root minimum maximum q grouped hi initial evaluate =
   in
   let slots xs = List.map (function Flag true -> Z.one | Flag false -> Z.zero
     | Number x -> x | Clone _ -> invalid_arg "unexpected clone in list") (tape xs) in
+  (* Match adjacent occurrences by typed value first. A candidate cut
+     also requires the forced markers to agree. Deduplicate intervals,
+     since different intervals can yield identical interruptions. *)
+  let repeat_cuts typed =
+    let n = Array.length typed in
+    let forced i = i mod 2 = 0 && (i/2 < minimum || i/2 = maximum) in
+    let cuts = ref [] in
+    for k = 4 downto 1 do
+      let last = Hashtbl.create n in
+      for i = 0 to n-k do
+        let window = Array.sub typed i k in
+        let previous = Hashtbl.find_opt last window in
+        Hashtbl.replace last window i;
+        match previous with
+        | Some j when i-j >= 2 ->
+          let rec same d = d = k ||
+            (forced (i+d) = forced (j+d) && same (d+1)) in
+          if same 0 then cuts := (j,i) :: !cuts
+        | _ -> ()
+      done
+    done;
+    List.sort_uniq (fun a b -> compare b a) !cuts |> List.iter (fun (j,i) ->
+      let current = slots !best in
+      if i <= List.length current then raw (cut current j (i-j)))
+  in
   let chunks () =
+    let typed = Array.of_list (tape !best) in
     let ts = slots !best in
     let n = List.length ts in
     for k = min 5 (n-1) downto 1 do
       for i = 0 to n-k do raw (cut ts i k) done
     done;
-    for k = n-1 downto 1 do
+    for k = min 8 (n-1) downto 1 do
       for i = n-k-1 downto 0 do
         let xs = cut ts i k in
         raw xs;
@@ -412,7 +438,7 @@ let list root minimum maximum q grouped hi initial evaluate =
           if Z.sign x > 0 then raw (set xs (i-1) (Z.pred x)))
       done
     done;
-    if minimum = 2 && size () = 2 then raw (List.drop 2 ts);
+    repeat_cuts typed;
     let ts = slots !best in
     let n = List.length ts in
     let rec clear k i =
@@ -519,7 +545,8 @@ let list root minimum maximum q grouped hi initial evaluate =
     structural := List.map snd (List.stable_sort (fun (a,_) (b,_) -> compare a b) scored);
     if early = `After_delete then binary ();
     if minimum > 0 then try_list (List.init minimum (fun _ -> Z.zero));
-    for i = 0 to size () - 1 do ignore (replace i Reduce Z.zero) done;
+    repeat (fun () ->
+      for i = 0 to size () - 1 do ignore (replace i Reduce Z.zero) done);
     if size () > 1 then (try_list (List.sort Z.compare !best); chunks ());
     let before = !best in
     if early = `Normal then binary ();

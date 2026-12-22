@@ -44,3 +44,8 @@ Boolean lists use `flat_map`. Distinct lists retain the upstream printer
 and pass `~unique:true` into the local engine. The worker's generic
 `composite` wrapper uses an opaque placeholder printer. The JSON adapter
 serializes those values directly. See the [shared campaign and limits](../README.md#structural-collections-and-retry-limits).
+
+The adapted list generator also runs the shared required-length shrink
+checks. Both workers matched the 139 programs in the
+[saved and fresh checks](../../../properties/README.md#checking-the-saved-list-regressions),
+including 139 independent replays and 139 changed thresholds each.

@@ -301,8 +301,16 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
           | _, None ->
             match tc.collection, choices tc with
             | Some (minimum,limit,q,grouped), Continuation _ :: Integer (lo,hi,_) :: _
-              when minimum <= 2 && Z.equal lo Z.zero ->
-              let xs = List.filter_map (function Integer (_,_,x) -> Some x | _ -> None) (choices tc) in
+              when minimum < limit && Z.equal lo Z.zero ->
+              (* Only a single list with matching primitive constraints has
+                 the interleaved tape shape required by the list reducer. *)
+              let rec elements = function
+                | [Continuation (p,false,_)] when p = q -> []
+                | Continuation (p,true,_) :: Integer (l,h,x) :: rest
+                  when p = q && Z.equal lo l && Z.equal hi h -> x :: elements rest
+                | _ -> raise exn
+              in
+              let xs = elements (choices tc) in
               minimize Fun.id (values tc) (Shrink.list root minimum limit q grouped hi xs)
             | _ -> raise exn
     in loop 0 0
