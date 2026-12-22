@@ -248,3 +248,14 @@ Reports group the first differing field by program family and preserve a
 representative request with its fixture path and index. Exit status is nonzero
 for unexpected differences (including TypeScript, OCaml and older stacks), preparation errors and
 worker crashes. Add `--strict` to fail on the extra reporting callbacks too.
+
+### Shifted failure windows
+
+Run `python shifted.py --cache /tmp/battery` with the prepared Rust
+worker and the pinned Python environment. Change the cache path to the
+one used for preparation. The [F69 comparison](../FINDINGS.md#f69-a-smaller-failing-neighbor-was-ignored-during-shrinking)
+checks raw callback draws, verdicts, final status and original Python
+blobs replayed by original Rust. The Rust adapter does not expose shrink
+acceptance metadata. With Python 0.6.1 and Rust 0.54.8 on libhegel 0.53.8
+all 480 generated programs and one reduction matched (25,755 callbacks,
+423 additional failure replays). See the [recorded counts](reports/shifted.json).

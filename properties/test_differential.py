@@ -39,6 +39,24 @@ class HarnessTests(unittest.TestCase):
         # The two remaining positive offsets use the original anchor.
         self.assertEqual([e["draws"][0] for e in run["trace"][52:]], [32773, 32774, 32766])
 
+    def test_two_scalar_bisections(self):
+        import oracle
+        lo = 36028797018963751
+        p = dict(kind="integer", lo=lo, hi=lo+257, multiple_of=11,
+                 fail_at=lo+1, fail_through=lo+208, suppress_filter=True)
+        attempts = []
+
+        def record(obs):
+            if isinstance(obs, h.TestCaseObservation) and obs.metadata.shrink:
+                node, = obs.metadata.choice_nodes
+                attempts.append((obs.metadata.shrink["pass"], node["value"]-lo))
+
+        with h.observe(record):
+            oracle.record(p, 9573317098187249198, 10)
+        self.assertIn(("bind_deletion", 97), attempts)
+        self.assertEqual(attempts[-5], ("minimize_individual_choices", 6))
+        self.assertEqual(attempts[-4:], [("mutate_and_shrink", d) for d in (11, 12, 5, 14)])
+
     def test_type_and_missing_field(self):
         self.assertIsNotNone(difference(True, 1))
         self.assertIsNotNone(difference(1, 1.0))

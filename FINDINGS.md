@@ -1301,7 +1301,7 @@ matched all 96 additional tail cases.
 
 ## F69. A smaller failing neighbor was ignored during shrinking
 
-**Native reducer bug.** The [reduced program](properties/reports/shifted-divisible.json)
+**Fixed for single integer choices in all 14 workers.** The [reduced program](properties/reports/shifted-divisible.json)
 draws 32762..32793, rejects nonmultiples of three, suppresses the filter
 health check and fails on 32764..32769. Use seed `9573317098187249366`
 and budget 8. Hegel reduced 19 occurrences in 128 inputs to this case
@@ -1327,6 +1327,31 @@ bisect the same scalar. Ordinarily their attempts hit the same cache,
 but a mutation between them makes the second bisection observable.
 See the [campaign results](CONFORMANCE.md#shifted-divisibility-and-ocaml-shrinking)
 for verified ports and remaining work.
+
+## F70. Two scalar bisections became visible after pass reordering
+
+**Native scheduler bug discovered while fixing F69.** Take the
+[recorded program](properties/reports/ocaml-shifted-divisible.json)
+with seed `9573317098187249198` and budget 10. Set L = 36028797018963751.
+Draw L..L+257, reject nonmultiples of 11 and fail on L+1..L+208.
+Suppress the early filter health check.
+
+The original Python observation stream over libhegel 0.53.8 identifies
+the first bisection as `bind_deletion`. It accepts L+97. A later
+`binary_search_integer_towards_zero` accepts L+9. On zero-based callback
+48, `minimize_individual_choices` tries L+6. The intermediate native OCaml
+reducer with a single bisection went straight to L+11. Both numbers are
+rejected, so the final minimum alone hides the missing callback.
+
+The [two passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/deletion.rs#L64-L194)
+normally visit identical candidates. After one moves up the pass order,
+a change in the intervening integer pass gives the second a new starting
+point. The [observation regression](properties/test_differential.py)
+checks the original pass names and final offsets 6, 11, 12, 5, 14.
+All 14 native workers now match this order. The original Rust binding
+also matches the original Python [callback sequence](baselines/README.md#shifted-failure-windows).
+Native worker checks compare the callbacks and acceptance decisions,
+without asserting that every worker exports the internal pass names.
 
 ## Maintaining this file
 

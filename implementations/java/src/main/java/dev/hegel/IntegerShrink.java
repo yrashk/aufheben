@@ -90,16 +90,16 @@ final class IntegerShrink {
         return replace(x,Mode.REDUCE) || x.signum()>0 && replace(x.negate(),Mode.REDUCE);
     }
 
-    private void neighbor(int delta, Mode mode) {
+    private void neighbor(int delta, BigInteger anchor) {
         BigInteger paired = lo.negate().min(hi);
-        BigInteger index = best.abs().compareTo(paired)<=0 ? rank(best) : best.abs().add(paired);
+        BigInteger index = anchor.abs().compareTo(paired)<=0 ? rank(anchor) : anchor.abs().add(paired);
         index = index.add(valueOf(delta));
         if (index.signum()<0 || index.compareTo(hi.subtract(lo))>0) return;
         BigInteger x;
         if (index.compareTo(paired.shiftLeft(1))<=0)
             x = index.testBit(0) ? index.add(ONE).shiftRight(1) : index.shiftRight(1).negate();
         else x = hi.compareTo(lo.negate())>0 ? index.subtract(paired) : paired.subtract(index);
-        replace(x,mode);
+        replace(x,Mode.PROBE);
     }
 
     static void search(Predicate<BigInteger> attempt) {
@@ -165,35 +165,46 @@ final class IntegerShrink {
 
     RunReport run() {
         for (int i=0; i<5; i++) if (evaluate(best,"unreported",false).failure()==null) return flaky();
-        BigInteger start;
-        do {
-            start = best;
-            replace(ZERO,Mode.REDUCE);
-            if (best.signum()<0) replace(best.negate(),Mode.REDUCE);
-            BigInteger old;
-            do {
-                old = best;
-                minimize(() -> best.abs(),this::lower,
-                         x -> replace(best.signum()<0 ? x.negate() : x,Mode.REDUCE));
-            } while (!old.equals(best));
-            if (!reflected) {
+        Runnable bisect = () -> {
+            BigInteger a = ZERO, b = reflected ? ZERO : best;
+            while (b.subtract(a).compareTo(ONE)>0) {
+                BigInteger mid = a.add(b).shiftRight(1);
+                if (replace(mid,Mode.REDUCE)) b = mid;
+                else a = mid;
+            }
+        };
+        Runnable mutate = () -> {
+            BigInteger anchor = best;
+            for (int d=1; d<=5; d++) {
+                neighbor(d,anchor);
+                neighbor(-d,anchor);
+            }
+        };
+        // Bind deletion and individual minimization bisect independently.
+        List<Runnable> passes = List.of(
+            () -> replace(ZERO,Mode.REDUCE),
+            () -> { if (best.signum()<0) replace(best.negate(),Mode.REDUCE); },
+            () -> minimize(() -> best.abs(),this::lower,
+                       x -> replace(best.signum()<0 ? x.negate() : x,Mode.REDUCE)),
+            bisect, bisect, () -> {
+                neighbor(1,best);
+                replace(lo.negate().compareTo(hi)>=0 ? lo : hi,Mode.PROBE);
+            }, mutate);
+        while (true) {
+            var improved = new ArrayList<Runnable>();
+            var idle = new ArrayList<Runnable>();
+            for (var pass : passes) {
+                BigInteger before = best, old;
                 do {
                     old = best;
-                    BigInteger a = ZERO, b = best;
-                    while (b.subtract(a).compareTo(ONE)>0) {
-                        BigInteger mid = a.add(b).shiftRight(1);
-                        if (replace(mid,Mode.REDUCE)) b = mid;
-                        else a = mid;
-                    }
-                } while (!old.equals(best));
+                    pass.run();
+                } while (pass != mutate && !old.equals(best));
+                (before.equals(best) ? idle : improved).add(pass);
             }
-            neighbor(1,Mode.PROBE);
-            replace(lo.negate().compareTo(hi)>=0 ? lo : hi,Mode.PROBE);
-            for (int d=1; d<=5; d++) {
-                neighbor(d,Mode.INSPECT);
-                neighbor(-d,Mode.INSPECT);
-            }
-        } while (!start.equals(best));
+            if (improved.isEmpty()) break;
+            improved.addAll(idle);
+            passes = improved;
+        }
         var last = evaluate(best,"final",false);
         if (last.failure()==null) return flaky();
         return Hegel.failed(last.tc(),last.failure(),stats(),Tape.encode(last.tc().choices));

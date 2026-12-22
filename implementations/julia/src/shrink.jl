@@ -141,10 +141,10 @@ function shrink!(p,trace,r)
         xs[i] = x
         attempt(xs,mode)
     end
-    function byindex(i,delta,mode=:inspect)
+    function byindex(i,delta,mode=:inspect,anchor=best[i])
         paired = min(-Int128(lo),hi)
-        distance = abs(Int128(best[i]))
-        j = (distance <= paired ? rank(best[i]) : distance+paired) + delta
+        distance = abs(Int128(anchor))
+        j = (distance <= paired ? rank(anchor) : distance+paired) + delta
         if 0 <= j <= Int128(hi)-lo
             value = j <= 2*paired ? (isodd(j) ? (j+1)÷2 : -(j÷2)) :
                                     (hi > -Int128(lo) ? j-paired : paired-j)
@@ -370,6 +370,52 @@ function shrink!(p,trace,r)
         end
     end
 
+    function bisect!()
+        while true
+            old = best
+            for i in eachindex(best)
+                a,b = 0,(reflected ? 0 : best[i])
+                while b-a > 1
+                    mid = a+(b-a)÷2
+                    if replaceat(i,mid)
+                        b = mid
+                    else
+                        a = mid
+                    end
+                end
+            end
+            old == best && break
+        end
+    end
+
+    function scalar!()
+        function mutate!()
+            anchor = best[1]
+            for d in 1:5
+                byindex(1,d,:probe,anchor)
+                byindex(1,-d,:probe,anchor)
+            end
+        end
+        function shorten!()
+            byindex(1,1,:probe)
+            replaceat(1,hi > -Int128(lo) ? hi : lo,:probe)
+        end
+        # Bind deletion and individual minimization bisect independently.
+        passes = Function[() -> replaceat(1,0), () -> best[1]<0 && replaceat(1,-best[1]),
+                          binary!, bisect!, bisect!, shorten!, mutate!]
+        while true
+            improved, idle = Function[], Function[]
+            for step in passes
+                previous = best[1]
+                step()
+                push!(previous == best[1] ? idle : improved, step)
+            end
+            isempty(improved) && return
+            passes = append!(improved,idle)
+        end
+    end
+
+    lists || scalar!()
     if lists
         for i in eachindex(best)
             best[i] <= 10 && replaceat(i,0,:inspect)
@@ -377,7 +423,7 @@ function shrink!(p,trace,r)
     end
     early = false
     groups_first = false
-    while true
+    while lists
         original = best
         early && binary!()
         if lists
@@ -403,21 +449,7 @@ function shrink!(p,trace,r)
         before = best
         early || binary!()
         early = length(original) == length(best) > 1 && before != best
-        while true
-            old = best
-            for i in eachindex(best)
-                a,b = 0,(reflected ? 0 : best[i])
-                while b-a > 1
-                    mid = a+(b-a)÷2
-                    if replaceat(i,mid)
-                        b = mid
-                    else
-                        a = mid
-                    end
-                end
-            end
-            old == best && break
-        end
+        bisect!()
         offset!()
         lists && !isempty(best) && redistribute!()
         for i in eachindex(best)

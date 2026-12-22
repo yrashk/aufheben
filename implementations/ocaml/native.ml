@@ -148,3 +148,19 @@ let () =
   test_schedule ();
   test_unstable ();
   test_rejected_candidates ()
+
+let () =
+  let settings = Settings.with_seed64 ~suppress_filter:true ~test_cases:8
+    (Int64.of_string "0u9573317098187249366") in
+  let attempts = ref [] in
+  let property tc =
+    let n = draw tc (integers ~min_value:32762 ~max_value:32793 ()) in
+    if phase tc = Shrink then attempts := n :: !attempts;
+    assume tc (n mod 3 = 0);
+    if n >= 32764 && n <= 32769 then raise (Minimum (n, failure_blob tc))
+  in
+  match run_hegel_test ~settings property with
+  | exception Minimum (32766, blob) ->
+    assert (blob = "AAEAAAAACgIAAAD+fw==");
+    assert (List.take 3 !attempts = [32774;32773;32766])
+  | () -> failwith "expected mutation to improve the original failure"

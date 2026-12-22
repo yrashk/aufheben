@@ -456,3 +456,11 @@ python differential.py --family shifted-divisible --cases 128 --vary-budget --se
 python differential.py --family shifted-divisible --cases 256 --vary-budget --seed 6817715409010453212 --out /tmp/shifted-second.json --worker "$w"
 python recheck.py reports/{shifted-divisible,ocaml-shifted-divisible-second,ocaml-shrink}.json --worker "$w"
 ```
+
+For the [third campaign](reports/shifted-divisible-verified.json), use
+the same worker array as for the OCaml integer boundaries above.
+
+```bash
+python differential.py --family shifted-divisible --cases 96 --vary-budget --seed 77754557384904214 --out /tmp/shifted-verified.json --worker "$w"
+python recheck.py reports/{shifted-divisible,ocaml-shifted-divisible-second,shifted-divisible-verified}.json "${workers[@]}"
+```

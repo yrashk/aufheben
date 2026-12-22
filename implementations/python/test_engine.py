@@ -8,6 +8,14 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_scalar_mutation_snapshot(self):
+        p = dict(kind="integer", lo=32762, hi=32793, multiple_of=3,
+                 fail_at=32764, fail_through=32769, suppress_filter=True)
+        trace, result = run_program(p, 9573317098187249366, 8)
+        self.assertEqual(result["draws"], [32766])
+        self.assertTrue(trace[51]["accepted"])
+        self.assertEqual([e["draws"][0] for e in trace[51:]], [32766, 32773, 32774, 32766])
+
     def test_inverse_tail_rounding(self):
         p = dict(kind="integer", lo=-(2**61), hi=-(2**51))
         trace, _ = run_program(p, 11941615908667851908, 31)

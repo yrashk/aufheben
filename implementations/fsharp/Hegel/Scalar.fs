@@ -79,30 +79,46 @@ module internal Scalar =
                     true
                 else false
         let lower x = replace false x || (x>0I && replace false -x)
-        let neighbor delta probe =
+        let neighbor delta anchor =
             let paired = min (-lo) hi
-            let j = (if abs best <= paired then rank best else abs best + paired) + delta
+            let j = (if abs anchor <= paired then rank anchor else abs anchor + paired) + delta
             if j>=0I && j<=hi-lo then
                 let x = if j<=2I*paired then unrank j elif hi > -lo then j-paired else paired-j
-                if probe then replace true x |> ignore
-                elif x>=lo && x<=hi && seen.Add x then evaluate x false |> ignore
+                replace true x |> ignore
         let rec untilStable f =
             let old = best
             f()
             if best <> old then untilStable f
-        untilStable (fun () ->
-            replace false 0I |> ignore
-            if best < 0I then replace false (-best) |> ignore
-            untilStable (fun () -> minimize (fun () -> abs best) lower
-                                        (fun x -> replace false (if best < 0I then -x else x)))
-            untilStable (fun () ->
-                let mutable a,b = 0I,(if reflected then 0I else best)
-                while b-a>1I do
-                    let mid = (a+b)/2I
-                    if replace false mid then b <- mid else a <- mid)
-            neighbor 1I true
-            replace true (if hi > -lo then hi else lo) |> ignore
+        let bisect () =
+            let mutable a,b = 0I,(if reflected then 0I else best)
+            while b-a>1I do
+                let mid = (a+b)/2I
+                if replace false mid then b <- mid else a <- mid
+        let mutate () =
+            let anchor = best
             for d in 1I..5I do
-                neighbor d false
-                neighbor -d false)
+                neighbor d anchor
+                neighbor -d anchor
+        let magnitude () =
+            minimize (fun () -> abs best) lower (fun x -> replace false (if best < 0I then -x else x))
+        let shorten () =
+            neighbor 1I best
+            replace true (if hi > -lo then hi else lo) |> ignore
+        let rec schedule passes =
+            let productive step =
+                let before = best
+                step()
+                best <> before
+            let improved,idle = List.partition productive passes
+            if not (List.isEmpty improved) then schedule (improved @ idle)
+        // Bind deletion and individual minimization bisect independently.
+        schedule [
+            (fun () -> replace false 0I |> ignore)
+            (fun () -> if best < 0I then replace false (-best) |> ignore)
+            (fun () -> untilStable magnitude)
+            (fun () -> untilStable bisect)
+            (fun () -> untilStable bisect)
+            shorten
+            mutate
+        ]
         restore best

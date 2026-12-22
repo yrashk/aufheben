@@ -222,11 +222,14 @@ func (s *reducer) replace(i int, x int64, m mode) bool {
 	return s.attempt(xs, m)
 }
 func (s *reducer) byIndex(i int, d int64, m mode) {
+	s.neighbor(i, s.best[i], d, m)
+}
+func (s *reducer) neighbor(i int, anchor, d int64, m mode) {
 	paired := min(uint64(-s.lo), uint64(s.hi))
-	distance := uint64(max(s.best[i], -s.best[i]))
+	distance := uint64(max(anchor, -anchor))
 	j := distance + paired
 	if distance <= paired {
-		j = rank(s.best[i])
+		j = rank(anchor)
 	}
 	if d < 0 && j < uint64(-d) || d > 0 && j > math.MaxUint64-uint64(d) {
 		return
@@ -623,8 +626,11 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 	if s.fixedPair {
 		s.attempt([]int64{0, 0}, reduce)
 	}
+	if !s.lists {
+		s.scalar()
+	}
 	early, groupsFirst := false, false
-	for {
+	for s.lists {
 		original := s.best
 		if early {
 			s.binary()
@@ -669,26 +675,7 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 			s.binary()
 		}
 		early = len(original) == len(s.best) && len(s.best) > 1 && !slices.Equal(before, s.best)
-		for {
-			old := s.best
-			for i := range s.best {
-				if s.reflected {
-					break
-				}
-				a, b := int64(0), s.best[i]
-				for b-a > 1 {
-					m := a + (b-a)/2
-					if s.replace(i, m, reduce) {
-						b = m
-					} else {
-						a = m
-					}
-				}
-			}
-			if slices.Equal(old, s.best) {
-				break
-			}
-		}
+		s.bisect()
 		s.offset()
 		if s.lists && len(s.best) > 0 {
 			s.redistribute()
@@ -740,5 +727,72 @@ func (s *reducer) shortPair() {
 	}
 	for range 2 {
 		s.trace = append(s.trace, object{"phase": "shrink", "draws": []any{}, "verdict": "interrupted", "choice_nodes": s.nodes(s.best[1:]), "accepted": false})
+	}
+}
+
+func (s *reducer) bisect() {
+	for {
+		old := s.best
+		for i := range s.best {
+			if s.reflected {
+				break
+			}
+			a, b := int64(0), s.best[i]
+			for b-a > 1 {
+				m := a + (b-a)/2
+				if s.replace(i, m, reduce) {
+					b = m
+				} else {
+					a = m
+				}
+			}
+		}
+		if slices.Equal(old, s.best) {
+			break
+		}
+	}
+}
+
+func (s *reducer) scalar() {
+	// Bind deletion and individual minimization can bisect different values.
+	passes := []func(){
+		func() { s.replace(0, 0, reduce) },
+		func() {
+			if s.best[0] < 0 {
+				s.replace(0, -s.best[0], reduce)
+			}
+		},
+		s.binary, s.bisect, s.bisect,
+		func() {
+			s.byIndex(0, 1, probe)
+			x := s.lo
+			if uint64(s.hi) > uint64(-x) {
+				x = s.hi
+			}
+			s.replace(0, x, probe)
+		},
+		func() {
+			anchor := s.best[0]
+			for d := int64(1); d <= 5; d++ {
+				s.neighbor(0, anchor, d, probe)
+				s.neighbor(0, anchor, -d, probe)
+			}
+		},
+	}
+	for {
+		var improved, idle []func()
+		for _, pass := range passes {
+			before := s.best[0]
+			pass()
+			if s.best[0] != before {
+				improved = append(improved, pass)
+			} else {
+				idle = append(idle, pass)
+			}
+		}
+		if len(improved) == 0 {
+			return
+		}
+		passes = append(improved, idle...)
 	}
 }

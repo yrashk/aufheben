@@ -109,10 +109,10 @@ module Hegel
       attempt(xs, mode)
     end
 
-    def neighbor(i, delta, mode = :inspect)
+    def neighbor(i, delta, mode = :inspect, anchor = @best[i])
       paired = [-@lo, @hi].min
-      distance = @best[i].abs
-      j = (distance <= paired ? rank(@best[i]) : distance + paired) + delta
+      distance = anchor.abs
+      j = (distance <= paired ? rank(anchor) : distance + paired) + delta
       return unless j.between?(0, @hi-@lo)
       x = if j <= 2*paired
             j.odd? ? (j+1)/2 : -(j/2)
@@ -342,7 +342,47 @@ module Hegel
       @best.each_index { |i| (1..5).each { |d| neighbor(i,d); neighbor(i,-d) } }
     end
 
+    def bisect
+      repeat do
+        @best.each_index do |i|
+          a, b = 0, (@reflected ? 0 : @best[i])
+          while b-a > 1
+            mid = (a+b)/2
+            replace(i,mid) ? b = mid : a = mid
+          end
+        end
+      end
+    end
+
+    def scalar
+      mutate = lambda do
+        anchor = @best.first
+        (1..5).each do |d|
+          neighbor(0, d, :probe, anchor)
+          neighbor(0, -d, :probe, anchor)
+        end
+      end
+      shorten = lambda do
+        neighbor(0, 1, :probe)
+        replace(0, @hi > -@lo ? @hi : @lo, :probe)
+      end
+      # Bind deletion and individual minimization both bisect.
+      passes = [-> { replace(0, 0) }, -> { replace(0, -@best.first) if @best.first.negative? },
+                method(:binary), method(:bisect), method(:bisect), shorten, mutate]
+      loop do
+        improved, idle = passes.partition do |step|
+          before = @best
+          step.call
+          before != @best
+        end
+        break if improved.empty?
+        passes = improved + idle
+      end
+      tape(@best)
+    end
+
     def run
+      return scalar unless @maximum
       @best.each_index { |i| replace(i, 0, :inspect) if @best[i] <= 10 } if @maximum
       early = groups_first = false
       repeat do
@@ -371,15 +411,7 @@ module Hegel
         before = @best
         binary unless early
         early = start.size == @best.size && @best.size > 1 && before != @best
-        repeat do
-          @best.each_index do |i|
-            a, b = 0, (@reflected ? 0 : @best[i])
-            while b-a > 1
-              mid = (a+b)/2
-              replace(i,mid) ? b = mid : a = mid
-            end
-          end
-        end
+        bisect
         lower_offset
         redistribute if @maximum && !@best.empty?
         probe

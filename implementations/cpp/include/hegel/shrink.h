@@ -4,6 +4,7 @@
 #include "text.h"
 #include <bit>
 #include <map>
+#include <functional>
 #include <variant>
 #include <string>
 #include <stdexcept>
@@ -94,39 +95,54 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
         best = x;
         return true;
     };
-    auto index = [&](int delta, Mode mode = Mode::inspect) {
+    auto index = [&](int delta, Wide anchor) {
         // Signs alternate until the shorter side is exhausted.
         Wide paired = std::min(-lo,hi);
-        Wide distance = best < 0 ? -best : best;
-        Wide j = (distance <= paired ? rank(best) : distance+paired) + delta;
+        Wide distance = anchor < 0 ? -anchor : anchor;
+        Wide j = (distance <= paired ? rank(anchor) : distance+paired) + delta;
         if (j < 0 || j > hi-lo) return;
         Wide x = j <= 2*paired ? (j%2 ? (j+1)/2 : -j/2)
                               : (hi > -lo ? j-paired : paired-j);
-        attempt(x,mode);
+        attempt(x,Mode::probe);
     };
-    Wide original, previous;
-    do {
-        original = best;
-        attempt(0);
-        if (best < 0) attempt(-best);
-        do {
-            previous = best;
-            minimize([&] { return best; },attempt);
-        } while (previous != best);
-        do {
-            previous = best;
-            // The reference's ascending bisection has no probes below its target.
-            Wide a = 0, b = reflected ? 0 : best;
-            while (b-a > 1) {
-                Wide mid = (a+b)/2;
-                if (attempt(mid)) b = mid;
-                else a = mid;
-            }
-        } while (previous != best);
-        index(1, Mode::probe);
-        attempt(-lo >= hi ? lo : hi, Mode::probe);
-        for (int i = 1; i <= 5; ++i) { index(i); index(-i); }
-    } while (best != original);
+    auto bisect = [&] {
+        Wide a = 0, b = reflected ? 0 : best;
+        while (b-a > 1) {
+            Wide mid = (a+b)/2;
+            if (attempt(mid)) b = mid;
+            else a = mid;
+        }
+    };
+    struct Pass { std::function<void()> run; bool mutation = false; };
+    // Bind deletion and individual minimization can bisect different targets.
+    std::vector<Pass> passes = {
+        {[&] { attempt(0); }},
+        {[&] { if (best < 0) attempt(-best); }},
+        {[&] { minimize([&] { return best; },attempt); }},
+        {bisect}, {bisect},
+        {[&] {
+            index(1,best);
+            attempt(-lo >= hi ? lo : hi, Mode::probe);
+        }},
+        {[&] {
+            Wide anchor = best;
+            for (int d = 1; d <= 5; ++d) { index(d,anchor); index(-d,anchor); }
+        }, true}
+    };
+    for (;;) {
+        std::vector<Pass> improved, idle;
+        for (auto& pass : passes) {
+            Wide before = best, previous;
+            do {
+                previous = best;
+                pass.run();
+            } while (!pass.mutation && previous != best);
+            (before == best ? idle : improved).push_back(pass);
+        }
+        if (improved.empty()) break;
+        improved.insert(improved.end(),idle.begin(),idle.end());
+        passes.swap(improved);
+    }
     return restore(best);
 }
 

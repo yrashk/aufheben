@@ -90,46 +90,59 @@ export function shrink(
     }
     return false;
   }
-  function neighbor(delta: bigint, probe = false) {
+  function neighbor(delta: bigint, anchor: bigint) {
     const paired = -lo < hi ? -lo : hi;
-    const distance = best < 0n ? -best : best;
-    const j = (distance <= paired ? rank(best) : distance + paired) + delta;
+    const distance = anchor < 0n ? -anchor : anchor;
+    const j = (distance <= paired ? rank(anchor) : distance + paired) + delta;
     if (j < 0n || j > hi - lo) return;
     const x = j <= 2n * paired
       ? (j % 2n ? (j + 1n) / 2n : -(j / 2n))
       : (hi > -lo ? j - paired : paired - j);
-    replace(x, probe ? "probe" : "inspect");
+    replace(x, "probe");
   }
-  for (;;) {
-    const start = best;
-    replace(0n);
-    if (best < 0n) replace(-best);
-    for (;;) {
-      const old = best;
-      minimize(
-        () => best < 0n ? -best : best,
-        (v) => replace(v) || (v > 0n && replace(-v)),
-        (v) => replace(best < 0n ? -v : v),
-      );
-      if (best === old) break;
+  function bisect() {
+    let a = 0n, b = reflected ? 0n : best;
+    while (b - a > 1n) {
+      const mid = (a + b) / 2n;
+      if (replace(mid)) b = mid;
+      else a = mid;
     }
-    for (;;) {
-      const old = best;
-      let a = 0n,
-        b = reflected ? 0n : best;
-      while (b - a > 1n) {
-        const mid = (a + b) / 2n;
-        if (replace(mid)) b = mid;
-        else a = mid;
-      }
-      if (old === best) break;
-    }
-    neighbor(1n, true);
-    replace(hi > -lo ? hi : lo, "probe");
+  }
+  function mutate() {
+    const anchor = best;
     for (let i = 1n; i <= 5n; i++) {
-      neighbor(i);
-      neighbor(-i);
+      neighbor(i, anchor);
+      neighbor(-i, anchor);
     }
-    if (best === start) return restore(best);
+  }
+  let passes: Array<() => void> = [
+    () => replace(0n),
+    () => { if (best < 0n) replace(-best); },
+    () => minimize(
+      () => best < 0n ? -best : best,
+      (v) => replace(v) || (v > 0n && replace(-v)),
+      (v) => replace(best < 0n ? -v : v),
+    ),
+    // Bind deletion and individual minimization both use this search.
+    bisect, bisect,
+    () => {
+      neighbor(1n, best);
+      replace(hi > -lo ? hi : lo, "probe");
+    },
+    mutate,
+  ];
+  for (;;) {
+    const improved: typeof passes = [], idle: typeof passes = [];
+    for (const pass of passes) {
+      const before = best;
+      let previous: bigint;
+      do {
+        previous = best;
+        pass();
+      } while (pass !== mutate && previous !== best);
+      (best === before ? idle : improved).push(pass);
+    }
+    if (!improved.length) return restore(best);
+    passes = improved.concat(idle);
   }
 }

@@ -90,41 +90,53 @@ internal static class Scalar
             return true;
         }
         bool Lower(I x) => Replace(x) || (x > 0 && Replace(-x));
-        void Neighbor(int delta, bool probe)
+        void Neighbor(int delta, I anchor)
         {
-            I paired = I.Min(-lo, hi), distance = I.Abs(best);
-            I j = (distance <= paired ? Rank(best) : distance + paired) + delta;
+            I paired = I.Min(-lo, hi), distance = I.Abs(anchor);
+            I j = (distance <= paired ? Rank(anchor) : distance + paired) + delta;
             if (j < 0 || j > hi-lo) return;
             I x = j <= 2*paired ? Unrank(j) : hi > -lo ? j-paired : paired-j;
-            if (probe) Replace(x, true);
-            else if (x >= lo && x <= hi && seen.Add(x)) evaluate(Restore(x), false);
+            Replace(x, true);
         }
+        void Bisect()
+        {
+            I a = 0, b = reflected ? 0 : best;
+            while (b - a > 1)
+            {
+                I mid = (a + b) / 2;
+                if (Replace(mid)) b = mid; else a = mid;
+            }
+        }
+        void Mutate()
+        {
+            I anchor = best;
+            for (int d = 1; d <= 5; d++) { Neighbor(d, anchor); Neighbor(-d, anchor); }
+        }
+        // Bind deletion and individual minimization bisect independently.
+        List<Action> passes = [
+            () => Replace(0),
+            () => { if (best < 0) Replace(-best); },
+            () => Minimize(() => I.Abs(best), Lower, x => Replace(best < 0 ? -x : x)),
+            Bisect, Bisect,
+            () => { Neighbor(1, best); Replace(hi > -lo ? hi : lo, true); },
+            Mutate
+        ];
         while (true)
         {
-            I original = best;
-            Replace(0);
-            if (best < 0) Replace(-best);
-            while (true)
+            List<Action> improved = [], idle = [];
+            foreach (var pass in passes)
             {
-                I old = best;
-                Minimize(() => I.Abs(best), Lower, x => Replace(best < 0 ? -x : x));
-                if (best == old) break;
-            }
-            I previous;
-            do
-            {
-                previous = best;
-                I a = 0, b = reflected ? 0 : best;
-                while (b - a > 1)
+                I before = best, previous;
+                do
                 {
-                    I mid = (a + b) / 2;
-                    if (Replace(mid)) b = mid; else a = mid;
-                }
-            } while (best != previous);
-            Neighbor(1, true);
-            Replace(hi > -lo ? hi : lo, true);
-            for (int d = 1; d <= 5; d++) { Neighbor(d, false); Neighbor(-d, false); }
-            if (original == best) return Restore(best);
+                    previous = best;
+                    pass();
+                } while (pass != Mutate && previous != best);
+                (best == before ? idle : improved).Add(pass);
+            }
+            if (improved.Count == 0) return Restore(best);
+            improved.AddRange(idle);
+            passes = improved;
         }
     }
 }

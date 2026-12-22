@@ -121,15 +121,17 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
     xs[i] = x
     attempt(xs,mode)
 
-  proc byIndex(i,delta:int,mode="inspect") =
+  proc neighbor(i,anchor,delta:int,mode:string) =
     let paired = min(-lo,hi)
-    let distance = abs(best[i])
-    let j = (if distance <= paired: rank(best[i]) else: distance+paired)+delta
+    let distance = abs(anchor)
+    let j = (if distance <= paired: rank(anchor) else: distance+paired)+delta
     if j >= 0 and j <= hi-lo:
       let x = if j > 2*paired: (if hi > -lo: j-paired else: paired-j)
               elif j mod 2 == 1: (j+1) div 2
               else: -(j div 2)
       replace(i,x,mode)
+
+  proc byIndex(i,delta:int,mode="inspect") = neighbor(i,best[i],delta,mode)
 
   proc lowerOffset() =
     let active = toSeq(changed).filterIt(best[it] > 0)
@@ -318,12 +320,50 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
         if best.len < maximum:
           for i in 0..<3: raw(tape(lowered)[0..^2] & @[%true])
 
+  proc bisect() =
+    while true:
+      let old = best[0..^1]
+      for i in 0..<best.len:
+        var a = 0
+        var b = if reflected: 0 else: best[i]
+        while b-a > 1:
+          let mid = a+(b-a) div 2
+          if replace(i,mid): b = mid
+          else: a = mid
+      if old == best: break
+
+  proc scalar() =
+    proc mutate() =
+      let anchor = best[0]
+      for d in 1..5:
+        neighbor(0,anchor,d,"probe")
+        neighbor(0,anchor,-d,"probe")
+    proc shorten() =
+      byIndex(0,1,"probe")
+      replace(0,if hi > -lo: hi else: lo,"probe")
+    proc zero() = discard replace(0,0)
+    proc flip() =
+      if best[0] < 0: replace(0,-best[0])
+    # Bind deletion and individual minimization bisect independently.
+    type Step = proc() {.closure.}
+    var passes: seq[Step] = @[zero,flip,binary,bisect,bisect,shorten,mutate]
+    while true:
+      var improved, idle: seq[Step]
+      for step in passes:
+        let previous = best[0]
+        step()
+        if previous == best[0]: idle.add(step)
+        else: improved.add(step)
+      if improved.len == 0: break
+      passes = improved & idle
+
+  if not lists: scalar()
   if lists:
     for i in 0..<best.len:
       if best[i] <= 10: replace(i,0,"inspect")
   var early = false
   var groupsFirst = false
-  while true:
+  while lists:
     let original = best[0..^1]
     if early: binary()
     if lists:
@@ -345,16 +385,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
     let before = best[0..^1]
     if not early: binary()
     early = original.len == best.len and best.len > 1 and before != best
-    while true:
-      let old = best[0..^1]
-      for i in 0..<best.len:
-        var a = 0
-        var b = if reflected: 0 else: best[i]
-        while b-a > 1:
-          let mid = a+(b-a) div 2
-          if replace(i,mid): b = mid
-          else: a = mid
-      if old == best: break
+    bisect()
     lowerOffset()
     if lists and best.len > 0: redistribute()
     for i in 0..<best.len:
