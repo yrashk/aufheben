@@ -1945,3 +1945,34 @@ python recheck.py /tmp/end148.json --replay --check-fixed "${workers[@]}"
 The [upstream callback check](../baselines/README.md#generated-property-sample)
 accepts the same generated report. Keep native workers off the classpath
 when testing the original.
+
+### Compact dependent intervals
+
+Draw two endpoints, then draw between them. `dependent-compact` keeps
+the population small near zero, the binary64 precision boundary and the
+signed 64-bit limits. The [semantic test](test_differential.py) checks
+the third interval and its encoded choices for equal, full and partial
+ranges. [F141](https://yrashk.com/aufheben/findings.html#F141) records
+a disagreement after ten passing callbacks.
+
+Use Bash in this directory with the eleven workers from
+[Signed endpoints](#signed-endpoints) and each port built per its guide.
+
+```bash
+beam=(--worker "$b/elixir/worker.sh" --worker "$b/erlang/worker.sh")
+workers+=("${beam[@]}" --worker "$b/java/worker.sh" \
+  --worker "node $b/typescript/dist/worker.js" \
+  --worker "dotnet $b/csharp/Check/bin/Release/net8.0/Check.dll" \
+  --worker "dotnet $b/fsharp/Check/bin/Release/net8.0/Check.dll")
+python differential.py --family dependent --family dependent-span \
+  --family dependent-edges --family dependent-unsigned --family dependent-compact \
+  --cases 64 --seed 922713589 --vary-budget --out /tmp/dep150.json \
+  --worker "$b/elixir/worker.sh"
+python recheck.py reports/dependent-compact-before.json /tmp/dep150.json "${workers[@]}"
+python recheck.py reports/{clojure-int32,clojure-scalars,elixir-scalars,erlang-scalars}.json \
+  "${beam[@]}" --worker "$b/clojure/worker.sh" --worker "$b/clojure/adapted/worker.sh"
+```
+
+The [pre-fix report](reports/dependent-compact-before.json) used seed
+4913487, 24 cases, varied budgets and the Clojure worker after wiring
+the dependent callback and before correcting the mutation logic.

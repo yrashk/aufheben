@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 
 from run import (DEFAULT, PINS, ROOT, command, decode, difference, expected,
-                 request, unsupported, version)
+                 request, unsupported, version, final_replay)
 import oracle
 
 
@@ -39,7 +39,10 @@ def compare(name, worker, inputs):
                 seeded = actual
             elif actual == seeded and "error" not in actual:
                 counts["replay_equals_search"] += 1
-            diff = difference(expected(run, False, replay), actual)
+            target_trace = expected(run, False, replay)
+            diff = difference(target_trace, actual)
+            if final_replay(name, mode, target_trace, actual):
+                counts[mode + "_extra_confirmation"] += 1
             if "error" in actual:
                 counts[mode + "_errors"] += 1
                 row.setdefault(mode + "_error", dict(index=i, message=actual["error"]))
@@ -55,7 +58,7 @@ def compare(name, worker, inputs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("project", choices=["clojure"])
+    parser.add_argument("project", choices=["clojure", "elixir", "erlang"])
     parser.add_argument("--cache", type=Path, default=DEFAULT)
     parser.add_argument("--matrix", type=Path, default=ROOT/"properties/reports/matrix.json")
     parser.add_argument("--campaign", type=Path, help="Use generated inputs from a differential report")

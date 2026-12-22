@@ -50,7 +50,8 @@
     "origin": "From scratch",
     "entry": "lib/hegel.ex",
     "baseline": "elixir",
-    "upstream_bridge": "Rustler NIF"
+    "upstream_bridge": "Rustler NIF",
+    "sample": "elixir"
   },
   {
     "language": "Erlang",
@@ -59,7 +60,8 @@
     "origin": "Native adaptation",
     "entry": "src/hegel.erl",
     "baseline": "erlang",
-    "upstream_bridge": "hegel_nif"
+    "upstream_bridge": "hegel_nif",
+    "sample": "erlang"
   },
   {
     "language": "F#",
@@ -164,7 +166,8 @@
     "origin": "From scratch",
     "entry": "meganemura/lib/hegel.rb",
     "baseline": "meganemura",
-    "upstream_bridge": "Native extension"
+    "upstream_bridge": "Native extension",
+    "api_example": "tc.draw_integer"
   },
   {
     "language": "Ruby",
@@ -173,7 +176,8 @@
     "origin": "Native adaptation",
     "entry": "hiasinho/lib/hegel.rb",
     "baseline": "hiasinho",
-    "upstream_bridge": "Ruby FFI"
+    "upstream_bridge": "Ruby FFI",
+    "api_example": "Hegel.integers"
   },
   {
     "language": "Rust",
@@ -191,7 +195,8 @@
     "origin": "Native adaptation",
     "entry": "nassersala/Sources/Hegel/Runner.swift",
     "baseline": "nassersala",
-    "upstream_bridge": "CHegel"
+    "upstream_bridge": "CHegel",
+    "api_example": "forAll"
   },
   {
     "language": "Swift",
@@ -200,7 +205,8 @@
     "origin": "Native adaptation",
     "entry": "semantical/Sources/Hegel/Property.swift",
     "baseline": "semantical",
-    "upstream_bridge": "CHegel"
+    "upstream_bridge": "CHegel",
+    "api_example": "property"
   },
   {
     "language": "TypeScript",

@@ -92,3 +92,9 @@ names a report in `baselines/samples/`. Regenerate it with the
 after changing matrix inputs. The site checks the input digest, versions,
 family counts and evidence indices. Upstream callback metrics stay separate
 from native exact-trace totals.
+
+The overview derives **Adapted from** or **API inspired by** from frontend
+origin and the pinned GitHub source in the corresponding NATIVE.md section.
+A port with no upstream target shows **New API**. For languages with
+multiple public APIs, `api_example` identifies an example call. The build
+checks that the named symbol occurs in the entry file.

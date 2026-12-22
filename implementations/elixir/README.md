@@ -48,10 +48,10 @@ mix test
 ./upstream.sh
 ```
 
-Four self-hosted tests include nested runs, wide integers, filter limits,
+Six self-hosted tests include nested runs, wide integers, filter limits,
 16 independent threshold failures, malformed blobs and closed cases.
-The verifier matched 398 complete scalar runs, 13,587 callbacks and 134
-standalone failure replays. It skipped 341 other runs. The optional upstream
+The verifier matched 461 complete runs, 15,483 callbacks and 134
+standalone failure replays. It skipped 278 other runs. The optional upstream
 script downloads three checksum-pinned test files to _build and runs 26
 selected test bodies unchanged. It covers basic and mapped generators,
 exceptions, notes, seeds and replay. The full upstream suite remains open.
@@ -82,3 +82,15 @@ Only seed, test_cases, print_blob and filter suppression are implemented
 among upstream settings. Other options are ignored. No database, native
 pool, targets, state machines, floats, text, multiple failure grouping
 or complete report formatting yet.
+
+### Dependent integer draws
+
+Two draws select the bounds of a third. After ten successful cases,
+the engine samples pairs of integer choices. It checks the selected
+intervals before choosing which value to copy. If copying an endpoint
+collapses the final interval, the last draw must respect its new bounds.
+Explicit replay rejects incompatible values. See the
+[compact-interval checks](../../properties/README.md#compact-dependent-intervals)
+and [F141](https://yrashk.com/aufheben/findings.html#F141).
+This coverage concerns generation. General shrinking of dependent
+failures remains open.

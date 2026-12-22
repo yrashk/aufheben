@@ -37,8 +37,8 @@ as errors, run EUnit and check the corpus without Python or Rust.
 All six upstream hegel_tests and five local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
-The verifier matched 398 runs with 13,587 callbacks and 134 independent
-replays. It skipped 341 unsupported runs.
+The verifier matched 461 runs with 15,483 callbacks and 134 independent
+replays. It skipped 278 unsupported runs.
 
 From properties/ with Bash and the pinned oracle environment
 
@@ -69,3 +69,15 @@ This engine follows the pinned oracle search, including the behavior in
 Upstream float, binary, text, event, target, database, multiple failures,
 Antithesis reporting and full settings and printer compatibility remain
 open. Location is accepted for macro compatibility and has no effect.
+
+### Dependent integer draws
+
+Two draws select the bounds of a third. After ten successful cases,
+the engine samples pairs of integer choices. It checks the selected
+intervals before choosing which value to copy. If copying an endpoint
+collapses the final interval, the last draw must respect its new bounds.
+Explicit replay rejects incompatible values. See the
+[compact-interval checks](../../properties/README.md#compact-dependent-intervals)
+and [F141](https://yrashk.com/aufheben/findings.html#F141).
+This coverage concerns generation. General shrinking of dependent
+failures remains open.

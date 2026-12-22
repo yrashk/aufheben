@@ -89,16 +89,27 @@ def ports(items):
         if p['project']:
             section = f"## {p['language']} {p['project']}"
             require(section.lower() in notes.lower(), f"Missing notes for {key}")
-            notes = notes.lower().split(section.lower(), 1)[1].split('\n## ', 1)[0]
+            notes = re.split(re.escape(section), notes, maxsplit=1, flags=re.I)[1].split('\n## ', 1)[0]
+        elif '## ' + p['language'] + ' adapted' in notes:
+            notes = notes.split('## ' + p['language'] + ' adapted', 1)[0]
         require(p['origin'] in ('Native adaptation', 'From scratch')
                 and f"**{p['origin']}.**".lower() in notes.lower()
                 and p['entry'].lower() in notes.lower(), f"Check origin and entry for {key}")
         require('bridge' not in p and bool(p.get('upstream_bridge')) == bool(p['baseline']),
                 f"Bridge metadata belongs only to upstream comparisons for {key}")
+        if p.get('api_example'):
+            symbol = p['api_example'].split('.')[-1]
+            require(re.search(r'\b' + re.escape(symbol) + r'\b', (folder/p['entry']).read_text()),
+                    f"Missing example API in {key}")
+        if p['origin'] == 'Native adaptation' or p['baseline']:
+            link = re.search(r'https://github.com/([\w.-]+/[\w.-]+)/tree/([0-9a-f]{40})(?:/[\w./-]+)?', notes)
+            require(link, f"Missing pinned source for {key}")
+            p['source_repo'], p['source_revision'] = link.groups()
+            p['source_url'] = link.group()
         if p['baseline']:
             pin = PIN if p['baseline'] == 'python' else PINS[p['baseline']]
             repo = ARCHIVES[pin][0]
-            require(f"github.com/{repo}/tree/{pin}".lower() in notes.lower()
+            require(p['source_repo'].lower() == repo.lower() and p['source_revision'] == pin
                     and f"baselines/reports/{p['baseline']}.json" in notes.lower(),
                     f"Wrong upstream comparison for {key}")
             report = json.loads((ROOT/f"baselines/reports/{p['baseline']}.json").read_text())

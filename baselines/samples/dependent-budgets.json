@@ -1,0 +1,80 @@
+{
+  "clojure": {
+    "counts": {
+      "run": 12,
+      "run_match": 12
+    },
+    "divergent_budgets": [],
+    "identity": {
+      "core": "0.51.0",
+      "java": "25.0.5.1",
+      "runtime": "1.12.6"
+    },
+    "revision": "6da98b8c715140eab3d84114f5d5fed25f62abc5",
+    "witnesses": {}
+  },
+  "elixir": {
+    "counts": {
+      "run": 12,
+      "run.trace[].draws[]": 2,
+      "run_match": 10
+    },
+    "divergent_budgets": [
+      11,
+      12
+    ],
+    "identity": {
+      "core": "0.44.1",
+      "runtime": "1.19.7"
+    },
+    "revision": "82706da487e508097b87bebd283b0daf02149ecb",
+    "witnesses": {
+      "run.trace[].draws[]": {
+        "actual": 1,
+        "field": ".trace[10].draws[0]",
+        "oracle": 0,
+        "request": {
+          "budget": 11,
+          "program": {
+            "hi": 1,
+            "kind": "dependent",
+            "lo": 0
+          },
+          "seed": 0
+        }
+      }
+    }
+  },
+  "erlang": {
+    "counts": {
+      "run": 12,
+      "run.trace[].draws[]": 2,
+      "run_match": 10
+    },
+    "divergent_budgets": [
+      11,
+      12
+    ],
+    "identity": {
+      "core": "0.43.7",
+      "runtime": "28"
+    },
+    "revision": "44b4c8e109313f14733b06f2025e64f3c65a0bc9",
+    "witnesses": {
+      "run.trace[].draws[]": {
+        "actual": 1,
+        "field": ".trace[10].draws[0]",
+        "oracle": 0,
+        "request": {
+          "budget": 11,
+          "program": {
+            "hi": 1,
+            "kind": "dependent",
+            "lo": 0
+          },
+          "seed": 0
+        }
+      }
+    }
+  }
+}

@@ -77,6 +77,17 @@ def toolbar(kind, groups, count):
     <p hidden id="empty">No matches. <button id="clear">Clear filters</button></p>'''
 
 
+def source_role(p):
+    if p['origin'] == 'Native adaptation':
+        return 'Adapted from'
+    return 'API inspired by' if p.get('source_repo') else 'New API'
+
+
+def native_name(p):
+    example = p.get('api_example')
+    return esc(p['language']) + (f' <small>{esc(example)}</small>' if example else '')
+
+
 def name(p):
     return esc(p['language']) + (f' <small>{esc(p["project"])}</small>' if p['project'] else '')
 
@@ -103,7 +114,7 @@ def worker_key(p):
 def profile_links(data):
     links = {}
     for p in data:
-        links.setdefault(worker_key(p), []).append((profile_url(p), p['project']))
+        links.setdefault(worker_key(p), []).append((profile_url(p), p.get('api_example')))
     links['python-frontend'] = links['python']
     return links
 
@@ -171,13 +182,13 @@ def render_guide(path, p, siblings, prefix):
 def profile(p, data, report, items):
     folder = ROOT/'implementations'/p['directory']
     siblings = [s for s in data if s['directory'] == p['directory']]
-    title = esc(p['language'] + (' · ' + p['project'] if p['project'] else ''))
-    if p["origin"] == "Native adaptation":
-        ancestry = "This frontend adapts upstream code."
-    elif p["baseline"]:
-        ancestry = "This independently written frontend follows an existing API."
+    variant = p.get('api_example') or (p['origin'] if len(siblings) > 1 else '')
+    title = esc(p['language'] + (' · ' + variant if variant else ''))
+    if p.get('source_repo'):
+        role = source_role(p)
+        ancestry = f'{role} <a href="{esc(p["source_url"])}">{esc(p["source_repo"])} at {p["source_revision"][:8]}</a>.'
     else:
-        ancestry = "This frontend introduces a new API."
+        ancestry = source_role(p) + "."
     pages = [('native', 'Origin and changes', folder/'NATIVE.md')]
     if p['project'] and (folder/p['project']/'README.md').is_file():
         pages.append(('frontend', 'Frontend guide', folder/p['project']/'README.md'))
@@ -222,7 +233,7 @@ def profile(p, data, report, items):
         revision = f'<a href="{REPO}/commit/{rev}">{rev[:8]} ↗</a>' if results else 'Untested'
         samples.append(f'''<div class="worker"><div>{caption} · {revision}</div>
         <b>{len(groups[2])} / {len(items)}</b> properties matched{breakdown}</div>''')
-    related = ''.join(f'<a href="{profile_url(s)}">Also see {name(s)} →</a>' for s in siblings if s != p)
+    related = ''.join(f'<a href="{profile_url(s)}">Also see {native_name(s)} →</a>' for s in siblings if s != p)
     if p['project'] == 'adapted':
         other = next(s for s in siblings if not s['project'])
         related = f'<a href="{profile_url(other)}">From scratch →</a><a href="{profile_url(other)}#baseline">Upstream comparison →</a>'
@@ -249,8 +260,12 @@ def home(data, items):
         origin = p['origin']
         url = profile_url(p)
         tag = 'adapt' if origin=='Native adaptation' else 'new'
-        rows.append(f'''<tr data-group="{origin}"><th scope="row"><a href="{url}">{name(p)}</a></th>
+        source = f'<span>{source_role(p)}</span>'
+        if p.get('source_repo'):
+            source += f' <a href="{url}#native">{esc(p["source_repo"])}</a>'
+        rows.append(f'''<tr data-group="{origin}"><th scope="row"><a href="{url}">{native_name(p)}</a></th>
         <td><span class="tag {tag}">{origin}</span></td>
+        <td class="ancestry">{source}</td>
         <td><a href="{url}#native">Notes →</a></td></tr>''')
     n = len({p['directory'] for p in data})
     page('index.html','An executable specification',f'''
@@ -267,9 +282,20 @@ def home(data, items):
     <p class="intro">A native adaptation retains code from an upstream binding. A frontend written from scratch can still follow an existing API or reuse its tests.
     Both use engines written in their own language. Neither needs Hegel’s Rust core.</p>
     {toolbar('implementations',['Native adaptation','From scratch'],len(rows))}
-    <table><thead><tr><th>Language</th><th>Frontend origin</th><th>Guide</th></tr></thead>
+    <table><thead><tr><th>Language</th><th>Frontend origin</th><th>Upstream project</th><th>Guide</th></tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
-    <p class="note">Ruby and Swift each have two APIs. Julia, Nim and Racket introduce new APIs. See the <a href="baselines.html">unmodified upstream bindings</a> for separate comparisons. See the <a href="{BLOB}/CONFORMANCE.md">coverage matrix</a> for tested behavior and remaining gaps.</p></section>''')
+    </section>''')
+
+
+def callback_counts(counts, mode, title):
+    n = counts[mode + '_matches']
+    errors = counts[mode + '_errors']
+    extra = counts[mode + '_extra_confirmation']
+    differences = counts[mode] - n - errors
+    text = f'{title} · {n} matched, {differences} differed, {errors} errors'
+    if extra:
+        text += f' ({extra} differences were one extra final confirmation)'
+    return text
 
 
 def sample_summary(p):
@@ -277,9 +303,7 @@ def sample_summary(p):
     totals = sum((Counter(r['counts']) for r in sample['families'].values()), Counter())
     outcomes = []
     for mode, title in [('run', 'Runs'), ('replay', 'Replays')]:
-        n = totals[mode + '_matches']
-        errors = totals[mode + '_errors']
-        outcomes.append(f'{title} · {n} matched, {totals[mode]-n-errors} differed, {errors} errors')
+        outcomes.append(callback_counts(totals, mode, title))
     return f"""<article><h3>{name(p)}</h3><p>{'<br>'.join(outcomes)}<br>
     {totals['skipped']} inputs outside the adapter’s scope</p>
     <a href="{BLOB}/baselines/samples/{p['sample']}.json">Generated input report ↗</a></article>"""
@@ -341,6 +365,7 @@ def upstream_sample(p, report, ids):
         for mode in ('run', 'replay'):
             errors = c[mode + '_errors']
             differences = c[mode] - c[mode + '_matches'] - errors
+            require(c[mode + '_extra_confirmation'] <= differences, f'Bad confirmation count for {key}/{family}')
             for count, suffix in ((errors, '_error'), (differences, '_difference')):
                 evidence = row.get(mode + suffix)
                 require(count >= 0 and bool(count) == bool(evidence),
@@ -362,9 +387,7 @@ def upstream_results(family, report):
         for mode, title in [('run', 'Runs'), ('replay', 'Replays')]:
             if not c[mode]:
                 continue
-            n = c[mode + '_matches']
-            errors = c[mode + '_errors']
-            text.append(f'{title} · {n} matched, {c[mode]-n-errors} differed, {errors} errors')
+            text.append(callback_counts(c, mode, title))
             for suffix in ('difference', 'error'):
                 if detail := row.get(mode + '_' + suffix):
                     evidence.append(witness(report, detail, f'{title} · first {suffix}'))
@@ -383,10 +406,11 @@ def matrix_data(data, ids):
     labels = {}
     for p in data:
         key = worker_key(p)
-        labels[key] = name(p)
+        labels[key] = native_name(p)
     for p in data:
         if p['project'] == 'adapted':
             labels[p['directory']] = esc(p['language']) + ' <small>from scratch</small>'
+            labels[worker_key(p)] = esc(p['language']) + ' <small>adapted</small>'
     labels['ruby'] = 'Ruby <small>shared engine</small>'
     labels['python'] = 'Python <small>engine</small>'
     labels['python-frontend'] = 'Python <small>frontend</small>'

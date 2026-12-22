@@ -19512,6 +19512,84 @@
   },
   {
    "budget": 1,
+   "family": "dependent-compact",
+   "program": {
+    "hi": 1,
+    "kind": "dependent",
+    "lo": 0
+   },
+   "seed": [
+    "integer",
+    "17996793751682376381"
+   ]
+  },
+  {
+   "budget": 9,
+   "family": "dependent-compact",
+   "program": {
+    "hi": -9007199254740989,
+    "kind": "dependent",
+    "lo": -9007199254740992
+   },
+   "seed": [
+    "integer",
+    "17996793751682368242"
+   ]
+  },
+  {
+   "budget": 3,
+   "family": "dependent-compact",
+   "program": {
+    "hi": -9007199254740991,
+    "kind": "dependent",
+    "lo": -9007199254740992
+   },
+   "seed": [
+    "integer",
+    "17996793751682361126"
+   ]
+  },
+  {
+   "budget": 32,
+   "family": "dependent-compact",
+   "program": {
+    "hi": -1,
+    "kind": "dependent",
+    "lo": -3
+   },
+   "seed": [
+    "integer",
+    "17997087535996957054"
+   ]
+  },
+  {
+   "budget": 9,
+   "family": "dependent-compact",
+   "program": {
+    "hi": -9007199254740992,
+    "kind": "dependent",
+    "lo": -9007199254740994
+   },
+   "seed": [
+    "integer",
+    "17996793751682376428"
+   ]
+  },
+  {
+   "budget": 8,
+   "family": "dependent-compact",
+   "program": {
+    "hi": 0,
+    "kind": "dependent",
+    "lo": -2
+   },
+   "seed": [
+    "integer",
+    "17996793751682374618"
+   ]
+  },
+  {
+   "budget": 1,
    "family": "bigint",
    "program": {
     "hi": [
@@ -19686,7 +19764,7 @@
   }
  ],
  "libhegel": "0.53.8",
- "revision": "c30d60fa03c83e7034aec84578cb28a63c6062d8",
+ "revision": "bf5f26f3d9a9e728c074f192635163474ae14bdc",
  "seed": 8019339572,
  "workers": {
   "clojure": {
@@ -20176,39 +20254,28 @@
    },
    "dependent": {
     "differences": 0,
-    "error": {
-     "index": 18,
-     "message": "java.lang.IllegalArgumentException: No matching clause: dependent"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-compact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 234,
-     "message": "java.lang.IllegalArgumentException: No matching clause: dependent"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 396,
-     "message": "java.lang.IllegalArgumentException: No matching clause: dependent"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "java.lang.IllegalArgumentException: No matching clause: dependent"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -21455,39 +21522,28 @@
    },
    "dependent": {
     "differences": 0,
-    "error": {
-     "index": 18,
-     "message": "java.lang.IllegalArgumentException: No matching clause: dependent"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-compact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 234,
-     "message": "java.lang.IllegalArgumentException: No matching clause: dependent"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 396,
-     "message": "java.lang.IllegalArgumentException: No matching clause: dependent"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "java.lang.IllegalArgumentException: No matching clause: dependent"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -22705,6 +22761,11 @@
     "errors": 0,
     "matched": 6
    },
+   "dependent-compact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "dependent-edges": {
     "differences": 0,
     "errors": 0,
@@ -23728,6 +23789,11 @@
     "matched": 6
    },
    "dependent": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-compact": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -24791,6 +24857,11 @@
     "errors": 0,
     "matched": 6
    },
+   "dependent-compact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "dependent-edges": {
     "differences": 0,
     "errors": 0,
@@ -25823,39 +25894,28 @@
    },
    "dependent": {
     "differences": 0,
-    "error": {
-     "index": 18,
-     "message": "no function clause matching in Portable.generator/1"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-compact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 234,
-     "message": "no function clause matching in Portable.generator/1"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 396,
-     "message": "no function clause matching in Portable.generator/1"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "no function clause matching in Portable.generator/1"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -27118,39 +27178,28 @@
    },
    "dependent": {
     "differences": 0,
-    "error": {
-     "index": 18,
-     "message": "function_clause"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-compact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 234,
-     "message": "function_clause"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 396,
-     "message": "function_clause"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "function_clause"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -28384,6 +28433,11 @@
     "errors": 0,
     "matched": 6
    },
+   "dependent-compact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "dependent-edges": {
     "differences": 0,
     "errors": 0,
@@ -29211,6 +29265,11 @@
     "matched": 6
    },
    "dependent": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-compact": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -30245,6 +30304,15 @@
     "differences": 0,
     "error": {
      "index": 18,
+     "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "dependent-compact": {
+    "differences": 0,
+    "error": {
+     "index": 978,
      "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
     },
     "errors": 6,
@@ -31509,6 +31577,11 @@
     "errors": 0,
     "matched": 6
    },
+   "dependent-compact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "dependent-edges": {
     "differences": 0,
     "errors": 0,
@@ -32336,6 +32409,11 @@
     "matched": 6
    },
    "dependent": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-compact": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -33307,6 +33385,15 @@
     "errors": 6,
     "matched": 0
    },
+   "dependent-compact": {
+    "differences": 0,
+    "error": {
+     "index": 978,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "dependent-edges": {
     "differences": 0,
     "error": {
@@ -34140,7 +34227,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 978,
+     "index": 984,
      "message": "unsupported"
     },
     "errors": 6,
@@ -34534,6 +34621,15 @@
     "errors": 6,
     "matched": 0
    },
+   "dependent-compact": {
+    "differences": 0,
+    "error": {
+     "index": 978,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "dependent-edges": {
     "differences": 0,
     "error": {
@@ -34817,7 +34913,7 @@
    "integer-seam": {
     "differences": 0,
     "error": {
-     "index": 984,
+     "index": 990,
      "message": "unsupported"
     },
     "errors": 6,
@@ -35653,6 +35749,11 @@
     "matched": 6
    },
    "dependent": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-compact": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -36692,6 +36793,15 @@
     "errors": 6,
     "matched": 0
    },
+   "dependent-compact": {
+    "differences": 0,
+    "error": {
+     "index": 978,
+     "message": "Invalid_argument(\"unsupported generator\")"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "dependent-edges": {
     "differences": 0,
     "error": {
@@ -37453,7 +37563,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 978,
+     "index": 984,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -37842,6 +37952,15 @@
     "differences": 0,
     "error": {
      "index": 18,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "dependent-compact": {
+    "differences": 0,
+    "error": {
+     "index": 978,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -38950,6 +39069,11 @@
     "errors": 0,
     "matched": 6
    },
+   "dependent-compact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "dependent-edges": {
     "differences": 0,
     "errors": 0,
@@ -39773,6 +39897,11 @@
     "matched": 6
    },
    "dependent": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-compact": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -40604,6 +40733,11 @@
     "errors": 0,
     "matched": 6
    },
+   "dependent-compact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "dependent-edges": {
     "differences": 0,
     "errors": 0,
@@ -41427,6 +41561,11 @@
     "matched": 6
    },
    "dependent": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-compact": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -42466,6 +42605,15 @@
     "errors": 6,
     "matched": 0
    },
+   "dependent-compact": {
+    "differences": 0,
+    "error": {
+     "index": 978,
+     "message": "unsupported generator"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "dependent-edges": {
     "differences": 0,
     "error": {
@@ -43227,7 +43375,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 978,
+     "index": 984,
      "message": "unsupported"
     },
     "errors": 6,
@@ -43616,6 +43764,15 @@
     "differences": 0,
     "error": {
      "index": 18,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "dependent-compact": {
+    "differences": 0,
+    "error": {
+     "index": 978,
      "message": "unsupported"
     },
     "errors": 6,
@@ -44896,6 +45053,11 @@
     "matched": 6
    },
    "dependent": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-compact": {
     "differences": 0,
     "errors": 0,
     "matched": 6

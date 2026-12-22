@@ -32,9 +32,9 @@ checksum-pinned jars to build/deps and works offline once cached.
 ./upstream.sh
 ```
 
-On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 141 assertions,
-400 complete fixture runs (13,620 callbacks) and 134 separate failure replays.
-339 unsupported runs were skipped. The optional upstream script downloads
+On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 303 assertions,
+463 complete fixture runs (15,516 callbacks) and 134 separate failure replays.
+276 unsupported runs were skipped. The optional upstream script downloads
 the pinned generator test source into build/, verifies its hash and runs
 the original just, boolean and integer test forms with local imports.
 The clojure.test integration suppresses intermediate reports, so the summary
@@ -97,3 +97,15 @@ Historical checks matched 1,216 generated inputs and three reduced witnesses.
 Fourteen failures passed 42 prefix reproductions and 42 negative controls.
 The [fresh campaign](../../properties/reports/clojure-vectors.json) matched
 384 inputs. Original Rust and OCaml results are [separate](../../baselines/reports/vectors.json).
+
+### Dependent integer draws
+
+Two draws select the bounds of a third. After ten successful cases,
+the engine samples pairs of integer choices. It checks the selected
+intervals before choosing which value to copy. If copying an endpoint
+collapses the final interval, the last draw must respect its new bounds.
+Explicit replay rejects incompatible values. See the
+[compact-interval checks](../../properties/README.md#compact-dependent-intervals)
+and [F141](https://yrashk.com/aufheben/findings.html#F141).
+This coverage concerns generation. General shrinking of dependent
+failures remains open.

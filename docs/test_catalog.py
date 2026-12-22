@@ -62,7 +62,8 @@ class CatalogTest(unittest.TestCase):
             self.assertIn('<details class="matrix">', html)
             self.assertEqual(html.count('<th scope="row">'), len(labels))
             native, upstream = html.split('<h4>Unmodified upstream bindings</h4>')
-            self.assertIn('implementation-clojure.html#baseline', upstream)
+            for language in ('clojure', 'elixir', 'erlang'):
+                self.assertIn(f'implementation-{language}.html#baseline', upstream)
             self.assertEqual(native.count('class="evidence"'), sum(
                 bool(worker.get(family, {}).get(key))
                 for worker in report['workers'].values() for key in ('errors', 'differences')))
@@ -121,6 +122,20 @@ class CatalogTest(unittest.TestCase):
             self.assertIn(f'href="{url}"', pages['index.html'])
             self.assertIn(f'href="{url}"', pages['properties.html'])
             body = pages[url]
+            row = pages['index.html'].split(f'href="{url}"', 1)[1].split('</tr>', 1)[0]
+            self.assertIn('<th>Upstream project</th>', pages['index.html'])
+            if p['origin'] == 'Native adaptation':
+                role = 'Adapted from'
+            else:
+                role = 'API inspired by' if p['baseline'] else 'New API'
+            self.assertIn(f'<span>{role}</span>', row)
+            self.assertIn(role, body)
+            if role != 'New API':
+                self.assertIn(f'href="{url}#native">{p["source_repo"]}</a>', row)
+                self.assertIn(p['source_url'], body)
+            else:
+                self.assertNotIn('source_repo', p)
+            self.assertNotIn('github.com', row)
             self.assertIn('Source on GitHub', body)
             self.assertIn('engine runs without Hegel’s Rust core', body)
             self.assertNotIn('bridge', pages['index.html'].lower())

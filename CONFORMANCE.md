@@ -2296,3 +2296,23 @@ on JDK 25.0.5.1 attempted 340 matrix inputs across 57 families. It matched
 176 runs, differed on 137 and returned 27 errors. It skipped 650 inputs.
 Of 150 replay requests, 134 repeated the seeded search and 16 returned
 errors. Its separate frozen report reproduced byte for byte.
+
+### Dependent intervals across Clojure, Elixir and Erlang
+
+The [compact interval campaign](properties/README.md#compact-dependent-intervals)
+matched 344 generated inputs and one reduced witness on 17 native paths.
+Both Clojure frontends, Elixir and Erlang also matched 3,776 historical
+inputs each. Their public tests check callback 11 and reject a stale tape
+whose third choice is outside the recomputed interval. This scope covers
+generation and prefix mutation. General dependent shrinking remains open.
+
+| Native path | Frozen runs | Callbacks | Replays | Skipped | Matrix matches out of 996 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Clojure 1.12.6, each frontend | 463 | 15,516 | 134 | 276 | 350 |
+| Elixir 1.19.7 | 461 | 15,483 | 134 | 278 | 319 |
+| Erlang OTP 28 | 461 | 15,483 | 134 | 278 | 319 |
+
+The 166-family matrix retained all earlier inputs. Across 24 paths,
+15,133 inputs matched, 8,771 were unsupported or errored and no completed
+comparison differed. [Separate original runs](baselines/README.md#original-elixir-and-erlang-on-generated-properties)
+use the same inputs and compare callback observations only.

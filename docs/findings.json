@@ -109,7 +109,7 @@
     {
       "id": "F16",
       "title": "Dependent draws change after ten cases",
-      "body": "**Open across versions.** Seed 2, budget 32. Draw two integers in −20…20,\nthen draw between them. On callback 11 the second draw is −12 in\n[Erlang](baselines/reports/erlang.json), [Odin](baselines/reports/odin.json),\n[Elixir](baselines/reports/elixir.json) and [Hiasinho Ruby](baselines/reports/hiasinho.json), versus −13 in the oracle.\n\nThe difference precedes the dependent third draw. Inspect reuse of earlier\nchoices after the tenth valid case before changing bound arithmetic.\nRun `python battery.py erlang odin elixir hiasinho`. The field is\n`run/dependent/.trace[].draws[]`.",
+      "body": "**Open across versions.** Seed 2, budget 32. Draw two integers in −20…20,\nthen draw between them. On callback 11 the second draw is −12 in\n[Erlang](baselines/reports/erlang.json), [Odin](baselines/reports/odin.json),\n[Elixir](baselines/reports/elixir.json) and [Hiasinho Ruby](baselines/reports/hiasinho.json), versus −13 in the oracle.\n\nThe difference precedes the dependent third draw. Inspect reuse of earlier\nchoices after the tenth valid case before changing bound arithmetic.\nRun `python battery.py erlang odin elixir hiasinho`. The field is\n`run/dependent/.trace[].draws[]`.\n\n**Smaller witness.** Seed 0, budget 11. Draw two bits as integers in 0…1, then draw between them. On callback 11 the first value was 0 with the oracle and Clojure 0.51.0, but 1 with Elixir 0.44.1 and Erlang 0.43.7. The [budget sweep](baselines/samples/dependent-budgets.json) tests every budget from 1 to 12. All three matched at budgets 1 through 10. The [probe](baselines/dependent.py) uses each original binding's own core, so it cannot isolate a frontend bug.",
       "category": "Generation",
       "case": "Draw two endpoints and a number between them. The first ten cases agree before the next pair of endpoints changes."
     },
@@ -980,6 +980,13 @@
       "title": "Go lost an unsigned candidate while confirming a nested failure",
       "case": "Create one child. Let it draw 2⁶³, 2⁶³ + 1 or 2⁶³ + 2. Fail only on the middle value.",
       "body": "The [reduced witness](properties/reports/go-clone-offset-before.json) uses seed `10315424430853489748` and budget three. Hegel reduced three mismatches to this example in 6,556 attempts.\n\n| Step | Rust | Earlier native Go |\n| --- | --- | --- |\n| First failing draw | `9223372036854775809` | Same |\n| Confirm the failure | Same integer | `9223372036854775808` |\n| Outcome | Failure reproduced | Reported no reproduction |\n\n**Cause.** Go represented the distance from the lower bound as one. Adding the origin back produced a `*big.Int`. The unsigned draw path only handled machine integers, so it fell back to the lower bound. That value passed the property.\n\n**Resolution.** The [unsigned draw path](implementations/go/case.go) checks that the value fits before converting it to `uint64`. A [public callback test](implementations/go/clones_test.go) checks all 21 calls and replays the original blob. The [portable campaign](properties/README.md#unsigned-boundaries-in-cloned-streams) also crosses 2⁶⁴. This bug affected the native Go adaptation."
+    },
+    {
+      "id": "F141",
+      "category": "Generation",
+      "title": "Clojure skipped copy attempts when the third draw had different bounds",
+      "case": "Draw a and b in 0…1, then c between them. Use seed 15755400384264957320 and budget 11.",
+      "body": "**Fixed in the native engines.** On callback 11 the Rust reference returned `[1, 1, 1]`. The first native Clojure run returned `[0, 0, 0]`. Both satisfy the interval rule. Only an exact trace comparison exposed the difference.\n\nThe [original campaign](properties/reports/dependent-compact-before.json) found 14 differences in 24 programs. Hegel reduced the first from 19…81 to 0…1. The native runner required all the integer bounds to agree before trying a copy. The reference selects a pair before testing compatibility. A rejected pair still advances the random stream.\n\nThe [Clojure](implementations/clojure/src/aufheben/stream.clj), [Elixir](implementations/elixir/lib/hegel/stream.ex) and [Erlang](implementations/erlang/src/hegel_stream.erl) engines now check the selected pair. When an earlier copy collapses the third interval, generation uses its sole legal value. Explicit replay still rejects an invalid tape. The [repeat campaign](properties/README.md#compact-dependent-intervals) includes both Clojure frontends."
     }
   ]
 }

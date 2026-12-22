@@ -196,3 +196,17 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
 .worker{padding:12px}
 }
 .reading aside small{display:inline;font:inherit}
+
+#implementations .ancestry{overflow-wrap:anywhere}
+.ancestry span{display:block;font:14px var(--sans);color:var(--dim)}
+.ancestry a{font:14px var(--mono)}
+#implementations th small{display:block;letter-spacing:0}
+@media(max-width:720px){
+  #implementations table,#implementations tbody{display:block}
+  #implementations thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #implementations tr:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:16px 0;border-top:1px solid var(--line)}
+  #implementations td,#implementations th{padding:0;border:0}
+  #implementations td:nth-child(2){text-align:right}
+  #implementations .tag,.ancestry span,.ancestry a{font-size:13px}
+  #implementations th small{overflow-wrap:anywhere}
+}

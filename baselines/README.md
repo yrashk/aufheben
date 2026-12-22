@@ -450,3 +450,28 @@ callback draws, verdicts and status. It sends oracle blobs on failures and
 expects one failing callback. It cannot observe the original's choice nodes.
 Treat differences as observations across versions until isolated. The
 original uses core 0.51.0 and the reference uses 0.53.8.
+
+### Original Elixir and Erlang on generated properties
+
+The same comparator accepts the original Elixir and Erlang packages.
+Prepare all three originals, put JDK 25, Elixir 1.19.7 and OTP 28 on PATH
+and use the pinned oracle environment. From this directory run
+
+```sh
+for name in clojure elixir erlang; do
+  python sample.py "$name" --out "/tmp/$name-sample.json"
+  diff -u "samples/$name.json" "/tmp/$name-sample.json"
+done
+python dependent.py > /tmp/dependent-budgets.json
+diff -u samples/dependent-budgets.json /tmp/dependent-budgets.json
+```
+
+The [budget sweep](samples/dependent-budgets.json) holds seed zero
+and the interval 0…1 fixed. With budgets 11 and 12 the older Elixir
+and Erlang callbacks first differed from the oracle on draw one of
+callback 11. Clojure matched at all twelve budgets. See finding F16.
+[Elixir](samples/elixir.json) calls the failing property one extra time
+on replay. The report counts this as a trace difference and also records
+the exact extra-confirmation subset. [Erlang](samples/erlang.json) can
+reject oracle list blobs as stale. These comparisons use different core
+versions, so a mismatch alone cannot identify a frontend defect.
