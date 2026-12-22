@@ -15271,6 +15271,206 @@
   },
   {
    "budget": 1,
+   "family": "tuple-copies",
+   "program": {
+    "kind": "tuple",
+    "parts": [
+     {
+      "hi": 0,
+      "kind": "integer",
+      "lo": 0
+     },
+     {
+      "hi": 0,
+      "kind": "integer",
+      "lo": 0
+     },
+     {
+      "hi": 0,
+      "kind": "integer",
+      "lo": 0
+     }
+    ]
+   },
+   "seed": 4297396995346672942
+  },
+  {
+   "budget": 9,
+   "family": "tuple-copies",
+   "program": {
+    "kind": "tuple",
+    "parts": [
+     {
+      "hi": -7,
+      "kind": "integer",
+      "lo": -7
+     },
+     {
+      "hi": -7,
+      "kind": "integer",
+      "lo": -7
+     },
+     {
+      "hi": -7,
+      "kind": "integer",
+      "lo": -7
+     },
+     {
+      "hi": -7,
+      "kind": "integer",
+      "lo": -7
+     }
+    ]
+   },
+   "seed": 4297396995346672833
+  },
+  {
+   "budget": 32,
+   "family": "tuple-copies",
+   "program": {
+    "kind": "tuple",
+    "parts": [
+     {
+      "hi": 0,
+      "kind": "integer",
+      "lo": -3
+     },
+     {
+      "hi": 0,
+      "kind": "integer",
+      "lo": -3
+     },
+     {
+      "hi": 0,
+      "kind": "integer",
+      "lo": -3
+     },
+     {
+      "hi": 0,
+      "kind": "integer",
+      "lo": -3
+     }
+    ]
+   },
+   "seed": 4297396995346673105
+  },
+  {
+   "budget": 2,
+   "family": "tuple-copies",
+   "program": {
+    "kind": "tuple",
+    "parts": [
+     {
+      "hi": 261,
+      "kind": "integer",
+      "lo": 6
+     },
+     {
+      "hi": 261,
+      "kind": "integer",
+      "lo": 6
+     },
+     {
+      "hi": 261,
+      "kind": "integer",
+      "lo": 6
+     },
+     {
+      "hi": 261,
+      "kind": "integer",
+      "lo": 6
+     },
+     {
+      "hi": 261,
+      "kind": "integer",
+      "lo": 6
+     }
+    ]
+   },
+   "seed": 4297396995192275050
+  },
+  {
+   "budget": 33,
+   "family": "tuple-copies",
+   "program": {
+    "kind": "tuple",
+    "parts": [
+     {
+      "hi": -5,
+      "kind": "integer",
+      "lo": -7
+     },
+     {
+      "hi": -5,
+      "kind": "integer",
+      "lo": -7
+     },
+     {
+      "hi": -5,
+      "kind": "integer",
+      "lo": -7
+     },
+     {
+      "hi": -5,
+      "kind": "integer",
+      "lo": -7
+     },
+     {
+      "hi": -5,
+      "kind": "integer",
+      "lo": -7
+     },
+     {
+      "hi": -5,
+      "kind": "integer",
+      "lo": -7
+     },
+     {
+      "hi": -5,
+      "kind": "integer",
+      "lo": -7
+     },
+     {
+      "hi": -5,
+      "kind": "integer",
+      "lo": -7
+     },
+     {
+      "hi": -5,
+      "kind": "integer",
+      "lo": -7
+     }
+    ]
+   },
+   "seed": 4297396995346672971
+  },
+  {
+   "budget": 11,
+   "family": "tuple-copies",
+   "program": {
+    "kind": "tuple",
+    "parts": [
+     {
+      "hi": 11,
+      "kind": "integer",
+      "lo": 8
+     },
+     {
+      "hi": 11,
+      "kind": "integer",
+      "lo": 8
+     },
+     {
+      "hi": 11,
+      "kind": "integer",
+      "lo": 8
+     }
+    ]
+   },
+   "seed": 4297396995346673216
+  },
+  {
+   "budget": 1,
    "family": "bigint",
    "program": {
     "hi": [
@@ -15445,44 +15645,17 @@
   }
  ],
  "libhegel": "0.53.8",
- "revision": "91a9f00d5984c16ce49f1e0b7aa3c21f8bd578a6",
+ "revision": "2e6e8144e79c4cbedfbd53b25c5c29cf72337672",
  "revisions": {
-  "cpp": "bf82c6fc101523b7c0500010b1a5ff310f36cd4d",
-  "cpp-adapted": "bf82c6fc101523b7c0500010b1a5ff310f36cd4d"
+  "cpp-adapted": "a09b2980ab35f51f6bf264c0396d72c256d57855"
  },
  "seed": 8019339572,
  "workers": {
   "clojure": {
    "affine-copies": {
-    "difference": {
-     "call": 10,
-     "candidate": -7,
-     "candidate_draws": [
-      [
-       13,
-       -42,
-       40,
-       22,
-       -6
-      ]
-     ],
-     "category": "generate:.choice_nodes",
-     "field": ".choice_nodes[0].value",
-     "index": 652,
-     "rust": -8,
-     "rust_draws": [
-      [
-       16,
-       -42,
-       36,
-       22,
-       -4
-      ]
-     ]
-    },
-    "differences": 1,
+    "differences": 0,
     "errors": 0,
-    "matched": 5
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -16539,6 +16712,11 @@
     "errors": 6,
     "matched": 0
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "error": {
@@ -17427,6 +17605,11 @@
     "errors": 0,
     "matched": 6
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "errors": 0,
@@ -17481,12 +17664,8 @@
   "cpp-adapted": {
    "affine-copies": {
     "differences": 0,
-    "error": {
-     "index": 648,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -17518,7 +17697,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 864,
+     "index": 870,
      "message": "unsupported integer bounds"
     },
     "errors": 6,
@@ -18112,7 +18291,7 @@
    "integer-seam": {
     "differences": 0,
     "error": {
-     "index": 872,
+     "index": 878,
      "message": "unsupported integer bounds"
     },
     "errors": 3,
@@ -18288,12 +18467,8 @@
    },
    "product": {
     "differences": 0,
-    "error": {
-     "index": 60,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "records": {
     "differences": 0,
@@ -18526,6 +18701,11 @@
     },
     "errors": 6,
     "matched": 0
+   },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "unicode": {
     "differences": 0,
@@ -19411,6 +19591,11 @@
     "errors": 0,
     "matched": 6
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "errors": 0,
@@ -19464,35 +19649,9 @@
   },
   "elixir": {
    "affine-copies": {
-    "difference": {
-     "call": 10,
-     "candidate": -7,
-     "candidate_draws": [
-      [
-       13,
-       -42,
-       40,
-       22,
-       -6
-      ]
-     ],
-     "category": "generate:.choice_nodes",
-     "field": ".choice_nodes[0].value",
-     "index": 652,
-     "rust": -8,
-     "rust_draws": [
-      [
-       16,
-       -42,
-       36,
-       22,
-       -4
-      ]
-     ]
-    },
-    "differences": 1,
+    "differences": 0,
     "errors": 0,
-    "matched": 5
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -20564,6 +20723,11 @@
     },
     "errors": 6,
     "matched": 0
+   },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "unicode": {
     "differences": 0,
@@ -20638,35 +20802,9 @@
   },
   "erlang": {
    "affine-copies": {
-    "difference": {
-     "call": 10,
-     "candidate": -7,
-     "candidate_draws": [
-      [
-       13,
-       -42,
-       40,
-       22,
-       -6
-      ]
-     ],
-     "category": "generate:.choice_nodes",
-     "field": ".choice_nodes[0].value",
-     "index": 652,
-     "rust": -8,
-     "rust_draws": [
-      [
-       16,
-       -42,
-       36,
-       22,
-       -4
-      ]
-     ]
-    },
-    "differences": 1,
+    "differences": 0,
     "errors": 0,
-    "matched": 5
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -21738,6 +21876,11 @@
     },
     "errors": 6,
     "matched": 0
+   },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "unicode": {
     "differences": 0,
@@ -22623,6 +22766,11 @@
     "errors": 0,
     "matched": 6
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "errors": 0,
@@ -23491,6 +23639,11 @@
     "errors": 0,
     "matched": 6
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "errors": 0,
@@ -23544,35 +23697,9 @@
   },
   "haskell": {
    "affine-copies": {
-    "difference": {
-     "call": 10,
-     "candidate": -7,
-     "candidate_draws": [
-      [
-       13,
-       -42,
-       40,
-       22,
-       -6
-      ]
-     ],
-     "category": "generate:.choice_nodes",
-     "field": ".choice_nodes[0].value",
-     "index": 652,
-     "rust": -8,
-     "rust_draws": [
-      [
-       16,
-       -42,
-       36,
-       22,
-       -4
-      ]
-     ]
-    },
-    "differences": 1,
+    "differences": 0,
     "errors": 0,
-    "matched": 5
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -24645,6 +24772,11 @@
     "errors": 6,
     "matched": 0
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "error": {
@@ -25529,6 +25661,11 @@
     "errors": 0,
     "matched": 6
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "errors": 0,
@@ -26329,6 +26466,11 @@
     "matched": 6
    },
    "tree-limits": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "tuple-copies": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -27642,6 +27784,11 @@
     "errors": 6,
     "matched": 0
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "error": {
@@ -27749,7 +27896,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 864,
+     "index": 870,
      "message": "unsupported"
     },
     "errors": 6,
@@ -28580,7 +28727,7 @@
    "integer-seam": {
     "differences": 0,
     "error": {
-     "index": 870,
+     "index": 876,
      "message": "unsupported"
     },
     "errors": 6,
@@ -28994,6 +29141,11 @@
     },
     "errors": 6,
     "matched": 0
+   },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "unicode": {
     "differences": 0,
@@ -29823,6 +29975,11 @@
     "errors": 0,
     "matched": 6
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "errors": 0,
@@ -29876,35 +30033,9 @@
   },
   "ocaml": {
    "affine-copies": {
-    "difference": {
-     "call": 10,
-     "candidate": -7,
-     "candidate_draws": [
-      [
-       13,
-       -42,
-       40,
-       22,
-       -6
-      ]
-     ],
-     "category": "generate:.choice_nodes",
-     "field": ".choice_nodes[0].value",
-     "index": 652,
-     "rust": -8,
-     "rust_draws": [
-      [
-       16,
-       -42,
-       36,
-       22,
-       -4
-      ]
-     ]
-    },
-    "differences": 1,
+    "differences": 0,
     "errors": 0,
-    "matched": 5
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -29936,7 +30067,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 865,
+     "index": 871,
      "message": "Invalid_argument(\"range outside 128-bit sampler\")"
     },
     "errors": 4,
@@ -30913,6 +31044,11 @@
     "errors": 6,
     "matched": 0
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "error": {
@@ -31020,7 +31156,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 864,
+     "index": 870,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -32250,6 +32386,11 @@
     "errors": 6,
     "matched": 0
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "error": {
@@ -33002,6 +33143,11 @@
     "errors": 0,
     "matched": 6
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "errors": 0,
@@ -33734,6 +33880,11 @@
     "errors": 0,
     "matched": 6
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "errors": 0,
@@ -34462,6 +34613,11 @@
     "matched": 6
    },
    "tree-limits": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "tuple-copies": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -35330,6 +35486,11 @@
     "errors": 0,
     "matched": 6
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "errors": 0,
@@ -35383,35 +35544,9 @@
   },
   "rust": {
    "affine-copies": {
-    "difference": {
-     "call": 10,
-     "candidate": -7,
-     "candidate_draws": [
-      [
-       13,
-       -42,
-       40,
-       22,
-       -6
-      ]
-     ],
-     "category": "generate:.choice_nodes",
-     "field": ".choice_nodes[0].value",
-     "index": 652,
-     "rust": -8,
-     "rust_draws": [
-      [
-       16,
-       -42,
-       36,
-       22,
-       -4
-      ]
-     ]
-    },
-    "differences": 1,
+    "differences": 0,
     "errors": 0,
-    "matched": 5
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -35443,7 +35578,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 864,
+     "index": 870,
      "message": "called `Result::unwrap()` on an `Err` value: ParseIntError { kind: PosOverflow }"
     },
     "errors": 6,
@@ -36073,7 +36208,7 @@
    "integer-seam": {
     "differences": 0,
     "error": {
-     "index": 872,
+     "index": 878,
      "message": "invalid integer interval"
     },
     "errors": 3,
@@ -36428,6 +36563,11 @@
     "errors": 6,
     "matched": 0
    },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "unicode": {
     "differences": 0,
     "error": {
@@ -36535,7 +36675,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 864,
+     "index": 870,
      "message": "unsupported"
     },
     "errors": 6,
@@ -37768,6 +37908,11 @@
     },
     "errors": 6,
     "matched": 0
+   },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "unicode": {
     "differences": 0,
@@ -38649,6 +38794,11 @@
     "matched": 6
    },
    "tree-limits": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "tuple-copies": {
     "differences": 0,
     "errors": 0,
     "matched": 6

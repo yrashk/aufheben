@@ -1908,3 +1908,11 @@ reductions, as did Racket and the direct Python worker. These are generation
 checks against hegeltest 0.6.1 / libhegel 0.53.8. They exercise a single
 group of compatible integer draws. Multiple groups, dependent bounds and
 nested spans remain outside this result.
+
+The adapted C++ path then added tuples, constants and samples. It matched
+all 128 F129 inputs and 144 more programs with seed 578137928590,
+48 per family for product, tuple-copies and affine-copies with varied
+budgets. Across the 147-family matrix all 23 worker paths matched all six
+inputs in each of the two copy families. The C++ adaptation matched 318
+of 882 inputs and declined the other 564. This sample supersedes the
+146-family snapshot above.
