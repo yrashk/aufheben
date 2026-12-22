@@ -1408,3 +1408,50 @@ python recheck.py /tmp/nclone{1,2}.json --replay "${workers[@]}" && python clone
 python recheck.py --replay reports/clone-{before,limits-before,pair-before,sibling-bounds-before}.json --worker ../implementations/nim/build/worker
 python -m unittest test_clone_streams
 ```
+
+### Wide offset failures
+
+Run from this directory with the [Go](../implementations/go/README.md),
+[C++](../implementations/cpp/README.md) and
+[adapted C++](../implementations/cpp/adapted/README.md) workers built.
+The earlier [report](reports/wide-offset-before.json) preserves the
+17 Go compression discrepancies from seed `33245670891` and the reduced
+case. The same case also exposed a different compressed form in both
+C++ paths. The oracle test independently checks the closest failing value
+and signed little-endian payload. Generation compares the complete blob,
+while explicit replay compares the event and consumed tape.
+
+```bash
+(cd ../implementations/go && go build -o /tmp/go133worker ./cmd/worker)
+workers=(--worker /tmp/go133worker --worker ../implementations/cpp/build/check --worker ../implementations/cpp/build/adapted-worker --worker ../implementations/nim/build/worker --worker 'python -S ../implementations/python/worker.py' --worker 'racket ../implementations/racket/worker.rkt' --worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl')
+python differential.py --seed 874509311907 --family wide-offset-failure --cases 192 --vary-budget --out /tmp/ofnew.json --worker /tmp/go133worker
+python differential.py --seed 873602412 --cases 128 --family i128-failure --vary-budget --out /tmp/wide412.json --worker /tmp/go133worker
+python recheck.py reports/wide-offset-before.json /tmp/wide412.json /tmp/ofnew.json --replay --check-fixed "${workers[@]}"
+python -m unittest test_differential.HarnessTests.test_wide_offset_minimum_and_signed_bytes
+```
+
+### Replay block widths
+
+A single signed choice plus ten header bytes produces 47, 48, 49, 64,
+65, 75, 127 or 128 bytes before compression. Every program fails, even
+with budget one. Run after defining the workers above.
+
+```bash
+python differential.py --family replay-block-width --seed 67278251249 --cases 96 --vary-budget --out /tmp/block133.json --worker /tmp/go133worker
+python recheck.py /tmp/block133.json --replay --check-fixed "${workers[@]}"
+python -m unittest test_differential.HarnessTests.test_replay_block_width
+```
+
+To reproduce the remaining F133 differences, run the following against
+the saved 128 programs and one reduction with the corresponding workers
+built. This command exits nonzero when compressed bytes disagree.
+
+```bash
+b=../implementations
+python recheck.py reports/wide-offset-before.json --replay --check-fixed \
+  --worker "$b/java/worker.sh" --worker "ruby --disable-gems $b/ruby/worker.rb" \
+  --worker "node $b/typescript/dist/worker.js" \
+  --worker "dotnet $b/csharp/Check/bin/Release/net8.0/Check.dll" \
+  --worker "dotnet $b/fsharp/Check/bin/Release/net8.0/Check.dll" \
+  --worker "$b/lean/.lake/build/bin/checker"
+```

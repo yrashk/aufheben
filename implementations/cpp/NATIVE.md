@@ -40,3 +40,11 @@ Run `python -S implementations/provenance.py cpp-adapted --diff` from the
 repository root to compare each retained header to the pinned archive.
 The standalone tests adapt bodies from upstream tests/test_generators_numeric.cpp
 and tests/test_generators_combinators.cpp.
+
+## Short replay blocks
+
+The adapted umbrella header adds a local GMP generator alongside the upstream numeric templates. Both C++ frontends use the same encoder.
+
+The native encoder follows [miniz_oxide 0.8.9](LICENSE.miniz) for
+single-block replay bodies up to 128 bytes. Longer tapes and exceptional
+Huffman tables fall back to zlib and may differ in compressed bytes.

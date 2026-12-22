@@ -1991,3 +1991,29 @@ on Nim, Julia, Racket and direct Python. Nim also matched 1,024 historical
 programs and eight reductions. The full sample now includes all 108 stream
 checks on Nim. General tree shrinking outside the listed schedules and
 shrinking of public Nim callbacks remain open.
+
+### Wide integer offsets and short dynamic blocks
+
+Go 1.26.12, both C++ paths built with GCC 14.2.0, Nim, Julia, Racket and
+direct Python matched [448 programs and one reduction](properties/README.md#wide-offset-failures).
+Each path passed 413 independent failure replays and 413 changed-predicate
+controls. The C++ paths share their reducer and writer. The adapted frontend
+adds a local GMP generator. The Go worker and C++ engine translate large
+offsets before searching narrow ranges. Arbitrary search distances remain
+open. Both writers now handle short dynamic blocks including the
+[75-byte witness](https://yrashk.com/aufheben/findings.html#F133).
+Byte identity beyond 128 bytes and exceptional code tables remains open.
+
+[Replay block widths](properties/README.md#replay-block-widths) adds 96
+guaranteed failures, 96 replays and 96 changed predicates per path on the
+same seven workers. In a separate rerun of the 128 original offset cases
+and one reduction, Lean matched every input. Java, Ruby, TypeScript, C#
+and F# each differed on 18 compressed blobs. All 90 pairs decompressed
+to identical bytes. These remain exact encoding failures in those ports.
+
+The 150-family matrix at `6ddb90c` exposes 40 compressed byte differences
+on `replay-block-width`. Each of Clojure, C#, Elixir, Erlang, F#, Haskell,
+Java, OCaml, Ruby and TypeScript differed on bodies of 48, 64, 65 and
+128 bytes. Rechecking all 40 pairs showed identical decompressed payloads
+and no trace differences after substituting the reference blob. The
+published results preserve the original differences.

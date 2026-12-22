@@ -86,7 +86,7 @@ python differential.py --family threshold --family even --family window --family
 ```
 
 Shrinking assumes one deterministic integer choice and one failure class.
-The writer uses level-six zlib when shorter. Multiple failures,
+The writer chooses compression only when it reduces the body size. Multiple failures,
 changing generator shape and general predicates remain open.
 
 The reducer also covers positive offsets and negative failure
@@ -310,8 +310,12 @@ python recheck.py reports/cpp-bigint.json --worker "$worker"
 ```
 
 The first two loops use saved evidence. The last command compares live
-generation. Arbitrary-precision scalar reduction and mutation of repeated
-wide integer fields need separate coverage.
+generation. For [wide offset failures](../../properties/README.md#wide-offset-failures)
+the scalar reducer translates the original interval into a machine-sized
+interval while preserving its sign. It keeps the offset in GMP and restores
+absolute choices before every callback. Intervals that still exceed a
+signed long after translation retain their initial failure. Mutation of
+repeated wide integer fields needs separate coverage.
 
 The [fixed pair checks](../../properties/README.md#fixed-pair-worker-rechecks)
 cover one fixed-size collection with two integers in 0…hi and a positive

@@ -95,6 +95,7 @@ python recheck.py reports/go-bigint.json --worker /tmp/go-worker
 The final command needs the reference environment. The verifier matched
 739 runs, 25,261 calls and 198 failure replays. Mixed replay covers
 arbitrary integers, Booleans, IEEE choices, binary data and Unicode
-strings. The portable threshold and list reduction paths still assume
-signed 64-bit values. General minimization of arbitrary integers and
-mixed tuples remains open.
+strings. The portable scalar reducer works with arbitrary-precision offsets and
+signed 64-bit search distances. List reduction still assumes machine
+integers. General minimization of arbitrary integers and mixed tuples
+remains open. See the [wide offset campaign](../../properties/README.md#wide-offset-failures).
