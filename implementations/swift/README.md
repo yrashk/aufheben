@@ -29,7 +29,9 @@ func example() throws {
 Catch `PropertyFailure` and pass the first failure's `reproduceBlob` to
 `try replay(gen, blob: blob)`. The package exposes synchronous `forAll`,
 `Gen.run`, `map`, `flatMap`, `filter`, `zip`, integer and boolean draws.
-Generators use Int and Int64. Selected original tests include a failure
+The original integer API uses Int and Int64. The local extension
+`Gen<Int128>.wideInteger(in:)` also handles unsigned 64-bit intervals.
+Selected original tests include a failure
 that must shrink to 10 and replay as 10. Async properties, the
 HegelTesting extension, output callbacks, labels, state machines and
 the full library of generators and laws remain open.
@@ -76,9 +78,9 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 10 | 399 | 13,619 | 134 | 340 |
-| Nassersala | 5 original + 1 local | 394 | 13,572 | 134 | 345 |
-| Semantical | 6 original + 3 local | 399 | 13,619 | 134 | 340 |
+| Shared engine | 10 | 462 | 15,515 | 134 | 277 |
+| Nassersala | 5 original + 3 local | 462 | 15,515 | 134 | 277 |
+| Semantical | 6 original + 4 local | 462 | 15,515 | 134 | 277 |
 
 With no arguments each checker accepts JSON lines. The frontend checkers
 exercise the public generators on the common runner. The runner supplies
@@ -118,6 +120,21 @@ paths matched 4,320 historical cases and two reductions. The engine
 matched 4,608 historical cases and three reductions, plus 64 mixed
 tapes with prefix and malformed controls. See [F89](https://yrashk.com/aufheben/findings.html#F89)
 for the initial mutation discrepancy.
+
+### Dependent intervals
+
+Each worker draws two endpoints and then an integer between them. When
+a mutation makes the endpoints equal, generation uses the sole legal
+value. Explicit replay rejects an out-of-range third choice. Both frontend
+test suites cover the [F141](https://yrashk.com/aufheben/findings.html#F141) regression.
+
+All three workers matched 224 fresh traces, 24 historical traces and the reduced case.
+Run from `properties` with the worker paths above.
+
+```bash
+python differential.py --family dependent --family dependent-edges --family dependent-compact --family dependent-unsigned --family dependent-span --family signed-wide-tail --family unsigned64 --cases 32 --seed 7159486511 --vary-budget --out /tmp/swift-dependent.json --worker "$n"
+python recheck.py /tmp/swift-dependent.json reports/dependent-compact-before.json --worker "$w" --worker "$n" --worker "$s"
+```
 
 ## Limits and attribution
 

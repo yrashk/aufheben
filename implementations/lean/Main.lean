@@ -78,6 +78,15 @@ private def scalar (p : Json) : Option (Gen Json) := do
   | _ => none
 
 private def generator (p : Json) : Option (Gen Json) := do
+  if text p "kind" == "dependent" then
+    let lo ← number (getVal p "lo")
+    let hi ← number (getVal p "hi")
+    guard (lo <= hi)
+    return do
+      let a ← Gen.int lo hi
+      let b ← Gen.int lo hi
+      let c ← Gen.int (min a b) (max a b)
+      return .arr #[wire a, wire b, wire c]
   if text p "kind" == "counted" then
     let hi ← number (getVal p "hi")
     guard (number (getVal p "lo") == some 0 && hi >= 0 && hi <= 1024)
@@ -93,7 +102,7 @@ private def body (p : Json) (g : Gen Json) (reproducing : Bool)
     (draws : IO.Ref Json) : Property Unit := do
   draws.set (.arr #[])
   let value ← draw g
-  draws.set (if text p "kind" == "counted" then value else .arr #[value])
+  draws.set (if ["counted", "dependent"].contains (text p "kind") then value else .arr #[value])
   let subject := if text p "kind" == "counted" then (value.getArrVal? 0).toOption.getD Json.null else value
   if let some x := number subject then
     if flag p "even_only" then assume (x%2 == 0)

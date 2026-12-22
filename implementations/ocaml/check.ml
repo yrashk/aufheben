@@ -25,6 +25,12 @@ let node choice =
 let rec scalar tc p =
   let field = get p in
   match field "kind" with
+  | `String "dependent" ->
+    let gen = Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi")) in
+    let a = draw tc gen in
+    let b = draw tc gen in
+    let c = draw tc (Generators.wide_integers ~lo:(Z.min a b) ~hi:(Z.max a b)) in
+    `List [encode a; encode b; encode c]
   | `String "tuple" -> `List (List.map (scalar tc) (to_list (field "parts")))
   | `String "list" ->
     let gen = Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi")) in
@@ -76,7 +82,8 @@ let run req =
     let nodes = if phase tc = Unreported then `Null else `List (List.map node (choices tc)) in
     let extra = if phase tc = Shrink then
         ["accepted",`Bool (eligible tc && fail && not reject)] else [] in
-    let event = `Assoc (["draws",`List [x]; "choice_nodes",nodes;
+    let draws = if field "kind" = `String "dependent" then x else `List [x] in
+    let event = `Assoc (["draws",draws; "choice_nodes",nodes;
       "phase",`String name; "verdict",`String verdict] @ extra) in
     history := event :: !history;
     assume tc (not reject);
@@ -107,7 +114,7 @@ let verify path =
     List.iter (fun item ->
       let p = get item "program" and trace = get item "trace" and result = get item "result" in
       let simple = match get p "kind" with
-        | `String ("boolean"|"weighted"|"integer"|"affine") -> true
+        | `String ("boolean"|"weighted"|"integer"|"affine"|"dependent") -> true
         | `String "list" -> true
         | _ -> false in
       let check expected actual =

@@ -74,6 +74,9 @@ public final class Draws {
                 throw EngineError.invalidTape
             }
             if range.contains(n) { x = n }
+            // A generated prefix can collapse a dependent interval. Only
+            // generation has a stream. Explicit replay must reject stale values.
+            else if stream != nil && range.lowerBound == range.upperBound { x = range.lowerBound }
             else if stream != nil && range.lowerBound == 0 && range.upperBound >= 1 { x = 1 }
             else { throw EngineError.invalidTape }
         } else {

@@ -61,3 +61,26 @@ func capturesExpectations() throws {
         }
     }
 }
+
+@Test func dependentInterval() throws {
+    let settings = Settings(testCases: 11,seed: .fixed(15_755_400_384_264_957_320))
+    var rows = [[Int]]()
+    func triple(_ tc: borrowing TestCase) throws {
+        let a = try tc.draw(.integers(in: 0...1))
+        let b = try tc.draw(.integers(in: 0...1))
+        let range = min(a,b)...max(a,b)
+        let c = try tc.draw(.integers(in: range))
+        #expect(range.contains(c))
+        rows.append([a,b,c])
+    }
+    try property(settings:settings,triple)
+    #expect(Array(rows.suffix(2)) == [[1,0,0],[1,1,1]])
+    rows.removeAll()
+    // The tapes are [0,0,0] and [0,0,1]. Only the former can replay.
+    try property(settings:settings,reproducing:["AAMAAAAACgEAAAAAAAoBAAAAAAAKAQAAAAA="],triple)
+    #expect(rows == [[0,0,0]])
+    #expect(throws: RunError.self) {
+        try property(settings:settings,reproducing:["AAMAAAAACgEAAAAAAAoBAAAAAAAKAQAAAAE="],triple)
+    }
+    #expect(rows.count == 1)
+}

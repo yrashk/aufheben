@@ -994,5 +994,11 @@
     "group": "Integers",
     "description": "Draw two integers from a range of two to five values, then draw between them. Equal endpoints force the last value. Copying an earlier choice can change the last interval, so check its bounds and the next generated case as well as the values.",
     "reviewed": "b7ef24d5969a31a1390e21cd5f8ad0bc87ebac14ea81a00e208fdfc5a3cc6e54"
+  },
+  {
+    "id": "dependent-pool",
+    "group": "Integers",
+    "description": "Draw two endpoints from an interval of width 256 to 264. The third draw uses the interval between them, which may be narrow enough to switch sampling strategies. Check the resulting choices and bounds near zero and at signed and unsigned limits.",
+    "reviewed": "576db3ac06dcf005f1c6e7963c5bf9743080790163ff749b0b7d55734ba2b84d"
   }
 ]

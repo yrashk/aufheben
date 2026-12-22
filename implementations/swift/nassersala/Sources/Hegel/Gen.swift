@@ -85,3 +85,13 @@ extension Gen where Value == Bool {
 
     public static let bool = Gen.bool()
 }
+
+extension Gen where Value == Int128 {
+    /// Aufheben extension for bounds outside the original signed 64-bit API.
+    public static func wideInteger(in range: ClosedRange<Int128>) -> Gen {
+        Gen { tc in
+            do { return try tc.source.integer(range) }
+            catch { throw HegelError.stopTest }
+        }
+    }
+}

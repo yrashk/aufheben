@@ -83,15 +83,19 @@ pick xs = do
   pure (xs !! fromIntegral (shiftR y 32))
 
 -- Select two distinct spans and copy one raw choice onto both.
-copyPair :: [Integer] -> Root -> ([Integer], Root)
+copyPair :: Eq a => [(a,Integer)] -> Root -> (Maybe [Integer], Root)
 copyPair xs = runState $ do
   _ <- word -- single compatible group
   let indices = [0 .. toInteger (length xs)-1]
   i <- pick indices
   j <- pick (filter (/= i) indices)
-  first <- (>= bit 63) <$> word
-  let x = xs !! fromInteger (if first then min i j else max i j)
-  pure [if k == i || k == j then x else y | (k,y) <- zip indices xs]
+  let (boundsA,a) = xs !! fromInteger (min i j)
+      (boundsB,b) = xs !! fromInteger (max i j)
+  -- Incompatible spans spend an attempt but no direction word.
+  if boundsA /= boundsB then pure Nothing else do
+    first <- (>= bit 63) <$> word
+    let x = if first then a else b
+    pure (Just [if k == i || k == j then x else y | (k,(_,y)) <- zip indices xs])
 
 edge, beta, alpha, right :: Double
 edge = 0.4544300216602538

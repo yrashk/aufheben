@@ -77,7 +77,7 @@ public struct Harness {
 
     private func validate(_ p: JSON) throws {
         switch p["kind"].text {
-        case "integer","affine":
+        case "integer","affine","dependent":
             guard let lo = p["lo"].number, let hi = p["hi"].number,
                   bounds.contains(lo), bounds.contains(hi), lo <= hi else { throw Problem.unsupported }
             for k in ["fail_at","fail_through","multiple_of","scale","offset"]
@@ -105,6 +105,12 @@ public struct Harness {
 
     private func draw(_ p: JSON, _ tc: Draws) throws -> JSON {
         switch p["kind"].text {
+        case "dependent":
+            let interval = p["lo"].number!...p["hi"].number!
+            let a = try integer(tc, interval)
+            let b = try integer(tc, interval)
+            let c = try integer(tc, min(a,b)...max(a,b))
+            return .array([.wire(a),.wire(b),.wire(c)])
         case "counted":
             return .array(try tc.countedIntegers(upTo: Int(p["hi"].number!),
                 sized: p["sized"] == .bool(true), using: integer).map(JSON.wire))
@@ -145,7 +151,7 @@ public struct Harness {
             let failure = try check(opts,observe: observe) { tc in
                 draws = .array([])
                 let value = try draw(p,tc)
-                draws = p["kind"].text == "counted" ? value : .array([value])
+                draws = p["kind"].text == "counted" || p["kind"].text == "dependent" ? value : .array([value])
                 let subject = p["kind"].text == "counted" ? value.list?.first : value
                 if let x = subject?.number {
                     if p["even_only"] == .bool(true) { try tc.assume(x%2 == 0) }

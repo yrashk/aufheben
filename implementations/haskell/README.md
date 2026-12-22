@@ -41,10 +41,10 @@ w=$(cabal list-bin exe:check)
 ```
 
 The four verifier counts are complete runs, callbacks, independent
-failure replays and skipped runs. The scalar subset matched 398 runs,
-13,587 callbacks and 134 replays. It skipped 341 other runs. The ten
+failure replays and skipped runs. The verifier matched 461 runs,
+15,483 callbacks and 134 replays. It skipped 278 other runs. The twelve
 Hspec examples include all three unchanged BasicProperties tests and
-seven local tests. These cover nested threshold checks, typed bounds,
+nine local tests. These cover nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
 
@@ -67,12 +67,30 @@ matched all 1,536 new programs in 16 families. Mixed replay checked 21
 raw and 43 compressed tapes with prefix and malformed controls. The
 negative control detected nine mismatches and reduced the first to 0…5.
 
+## Dependent integer draws
+
+After drawing two integers, draw a third from the interval between them.
+Generation checks bounds only on the selected pair before copying. It can
+repair a later choice if copying an endpoint narrows the interval.
+The [native test](test/Spec.hs) checks callbacks ten and eleven and
+verifies that replay rejects a stale third choice as `ReplayOverran`.
+
+From `properties/` with the worker above, all 320 fresh programs and the
+24 historical cases plus one reduction matched the oracle.
+
+```bash
+python differential.py --family dependent --family dependent-compact \
+  --family dependent-span --family dependent-edges --family dependent-unsigned \
+  --cases 64 --vary-budget --seed 64813590 --out /tmp/dephs151.json --worker "$w"
+python recheck.py reports/dependent-compact-before.json --worker "$w"
+```
+
 ## Scope and attribution
 
 The adapter selects the smallest fitting Int or Word builder, then uses
 the additional `G.integer lo hi` for ranges wider than 64 bits. Run
 coverage includes booleans, weighted booleans, bounded and wide integers,
-affine maps and rejection. Mixed tuples have explicit replay coverage.
+affine maps, dependent integer draws and rejection. Mixed tuples have explicit replay coverage.
 General shrinking across multiple draws, mutation of collections, floats,
 text, recursive and stateful generators, targets, databases, concurrent
 properties, multiple failures and rich reporting remain open. Origins

@@ -89,8 +89,16 @@ run req = do
   draws <- newIORef []
   let body = do
         liftIO $ writeIORef draws []
-        (v,x) <- H.forAll (generator p)
-        liftIO $ writeIORef draws [v]
+        (values,x) <- if kind p == "dependent" then do
+          let endpoints = ints (n "lo") (n "hi")
+          a <- H.forAll endpoints
+          b <- H.forAll endpoints
+          c <- H.forAll (ints (min a b) (max a b))
+          pure (map wire [a,b,c],c)
+        else do
+          (v,y) <- H.forAll (generator p)
+          pure ([v],y)
+        liftIO $ writeIORef draws values
         H.assume (not (get p "even_only" False) || even x)
         H.assume (not (KM.member "multiple_of" p) || rem x (n "multiple_of") == 0)
         let fails | KM.member "fail_at" p = x >= n "fail_at" && (not (KM.member "fail_through" p) || x <= n "fail_through")
@@ -142,7 +150,7 @@ verify dir = do
           result = get row "result" KM.empty
           check expected actual = unless (expected == actual) $
             fail (show (path,p,num row "seed") ++ take 300 (show actual))
-      if kind p `notElem` ["boolean","weighted","integer","affine"] then pure (0,0,0,1)
+      if kind p `notElem` ["boolean","weighted","integer","affine","dependent"] then pure (0,0,0,1)
       else do
         check (J.object ["trace" .= trace,"result" .= result]) =<<
           run (KM.insert "budget" (J.toJSON (get row "budget" budget)) row)

@@ -453,3 +453,35 @@ fn arbitrary_width_shrink_and_replay() {
         }
     }
 }
+
+#[test]
+fn dependent_bounds() {
+    fn triple(tc: TestCase) -> [i128; 3] {
+        let a = tc.integer(0, 1);
+        let b = tc.integer(0, 1);
+        let c = tc.integer(a.min(b), a.max(b));
+        assert!((a.min(b)..=a.max(b)).contains(&c));
+        [a, b, c]
+    }
+    let mut rows = Vec::new();
+    Hegel::new(|tc| rows.push(triple(tc)))
+        .settings(
+            Settings::new()
+                .seed(Some(15755400384264957320))
+                .test_cases(11),
+        )
+        .run();
+    assert_eq!(&rows[9..], &[[1, 0, 0], [1, 1, 1]]);
+
+    // Encoded choices [0,0,1] violate the derived singleton interval.
+    let err = catch_unwind(|| {
+        Hegel::new(|tc| {
+            triple(tc);
+            panic!("accepted stale value");
+        })
+        .reproduce_failure("AXicY2YAAi5GBnSKEQACDwAm")
+        .run();
+    })
+    .unwrap_err();
+    assert_eq!(err.downcast_ref::<&str>(), Some(&"incompatible integer"));
+}

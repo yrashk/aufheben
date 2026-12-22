@@ -65,6 +65,8 @@ module Generators = struct
       if Z.gt lo hi then raise (Usage_error "generate_integer requires min_value <= max_value");
       let v = match next tc with
         | Some (Tape.Number x) when Z.leq lo x && Z.leq x hi -> x
+        (* Only generated prefixes may change later bounds. *)
+        | Some (Tape.Number _) when tc.phase = Generate -> Z.max lo (Z.min Z.zero hi)
         | Some _ -> raise Did_not_reproduce
         | None -> match tc.rng with
           | None -> Z.max lo (Z.min Z.zero hi)
@@ -162,7 +164,8 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
         let i = pick size in
         let j = pick (size-1) in
         let j = if j >= i then j+1 else j in
-        let a = indices.(min i j) and b = indices.(max i j) in
+        let a,lo,hi = indices.(min i j) and b,lo',hi' = indices.(max i j) in
+        if not (Z.equal lo lo' && Z.equal hi hi') then mutation () else
         let x = List.nth vs (if Stream.word root < 0L then a else b) in
         let candidate = List.mapi (fun k v -> if k=a || k=b then x else v) vs in
         if Hashtbl.mem seen candidate then mutation () else Some candidate
@@ -176,20 +179,15 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
         let tc = make Generate rng prefix in
         match invoke tc with
         | () ->
-          let compatible = match tc.nodes with
-            | Integer (lo,hi,_) :: (_::_ as rest) ->
-              List.for_all (function
-                | Integer (a,b,_) -> Z.equal a lo && Z.equal b hi
-                | _ -> false) rest
-            | _ -> false
-          in
-          if tc.collection <> None || compatible then (
+          let nodes = choices tc in
+          if tc.collection <> None ||
+             List.for_all (function Integer _ -> true | _ -> false) nodes then (
             let vs = values tc in
             Hashtbl.replace seen vs ();
             if prefix = None && valid >= 9 then (
               let indices = List.mapi (fun i -> function
-                | Tape.Number _ -> Some i | Tape.Flag _ | Tape.Clone _ -> None) vs
-                |> List.filter_map Fun.id
+                | Integer (lo,hi,_) -> Some (i,lo,hi)
+                | Boolean _ | Continuation _ -> None) nodes |> List.filter_map Fun.id
               in
               if List.length indices > 1 then pending := Some (vs,Array.of_list indices,5)));
           if tc.nodes <> [] then loop (valid+1) rejected

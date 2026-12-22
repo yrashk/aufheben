@@ -38,8 +38,8 @@ python differential.py --control --family integer --cases 16 --seed 372099174 --
 ```
 
 The checker reads JSON lines without file arguments. Frozen verification
-matched 399 runs, 13,619 callbacks and 134 actual failure replays, skipping
-340 unsupported runs. The six Lean reports matched 2,560 generated cases,
+matched 462 runs, 15,515 callbacks and 134 actual failure replays, skipping
+277 unsupported runs. The six Lean reports matched 2,560 generated cases,
 one reduction and 464 independent replays. Historical reports matched on 4,928 generated and
 five reduced cases. The prefix campaign covers 64 raw, compressed and
 malformed inputs. The last command deliberately perturbs results and
@@ -55,7 +55,8 @@ and the difference between mutation and explicit replay.
 
 The target is the portable 0.53.8 behavior. The original frontend pins
 0.43.1. Supported paths include arbitrary-precision bounded integers,
-probability-weighted Booleans, affine maps, scalar tuples, counted sequences,
+probability-weighted Booleans, affine maps, dependent integer draws,
+scalar tuples, counted sequences,
 assumptions, scalar reduction and counted integer reduction. Replay limits include 16 MiB of
 raw data, 2^20 choices and 65,536 bytes per integer.
 
@@ -83,3 +84,26 @@ with positive minima through ten and empty minima tested through an
 upper count of 32. An explicit replay never fills missing choices.
 Short dynamic DEFLATE blocks (48–128 bytes before compression) follow
 [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
+
+### Dependent integer draws
+
+Two `Gen.int` draws set the bounds for a third. The runner picks a pair
+of spans before checking their intervals. Copying one endpoint over the
+other can leave just one legal third value. The [native test](Tests.lean)
+checks callbacks 10 and 11 of [F141](https://yrashk.com/aufheben/findings.html#F141).
+It also verifies that replay rejects the tape `[0, 0, 1]` since the last
+value must be zero. This covers generation and strict replay. General
+shrinking for dependent predicates remains open.
+
+From `properties/` with the pinned oracle and the checker built, run
+
+```bash
+w=../implementations/lean/.lake/build/bin/checker
+python recheck.py reports/dependent-compact-before.json --worker "$w"
+python differential.py --family dependent --family dependent-edges \
+  --family dependent-unsigned --family dependent-span --family dependent-compact \
+  --cases 40 --vary-budget --seed 981337120 --out /tmp/lean-dep151.json --worker "$w"
+```
+
+The fresh campaign matched 200 generated inputs. The regression report
+matched all 24 generated cases and one reduced witness.

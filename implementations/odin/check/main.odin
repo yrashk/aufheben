@@ -91,6 +91,12 @@ property :: proc(tc: ^h.Test_Case,d: ^Data) {
         xs := h.counted_integers(tc,int(num(p["hi"])),p["sized"].(bool) or_else false)
         x = i128(xs[0])
         d.draws = fmt.aprintf("%v",xs,allocator=d.allocator)
+    } else if p["kind"].(string)=="dependent" {
+        gen := h.integers(i128,num(p["lo"]),num(p["hi"]))
+        a := h.draw(tc,gen)
+        b := h.draw(tc,gen)
+        c := h.draw(tc,h.integers(i128,min(a,b),max(a,b)))
+        d.draws = fmt.aprintf("[%s,%s,%s]",wire(a),wire(b),wire(c),allocator=d.allocator)
     } else if p["kind"].(string)=="tuple" {
         values := strings.builder_make()
         strings.write_string(&values,"[[")
@@ -161,7 +167,7 @@ observe :: proc(data: rawptr, phase: string, nodes: []h.Node, verdict: h.Outcome
 supported :: proc(p: j.Object) -> bool {
     switch p["kind"].(string) or_else "" {
     case "boolean","weighted": return true
-    case "integer","affine":
+    case "integer","affine","dependent":
         lo,lh,a := number(p["lo"])
         hi,hh,b := number(p["hi"])
         if !a || !b || (lh && !hh) || (hh && !lh && lo<0) {return false}
@@ -171,7 +177,7 @@ supported :: proc(p: j.Object) -> bool {
                 if !ok || high {return false}
             }
         }
-        if hh && ("fail_at" in p || p["kind"].(string)=="affine") {return false}
+        if hh && ("fail_at" in p || p["kind"].(string)!="integer") {return false}
         return hh ? u128(lo)<=u128(hi) : lo<=hi
     case "counted":
         hi,high,ok := number(p["hi"])

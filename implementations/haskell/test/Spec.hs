@@ -27,6 +27,30 @@ main = hspec $ do
         requireFailure r = case H.result r of
           H.Failures fs -> pure (NE.head fs)
           _ -> fail (show r)
+    it "mutates compatible pairs before deriving the last interval" $ do
+      let bit = H.forAll (G.integer 0 1)
+          dependent = do
+            a <- bit
+            b <- bit
+            c <- H.forAll (G.integer (min a b) (max a b))
+            H.assert (min a b <= c && c <= max a b) "outside dependent interval"
+      events <- newIORef []
+      let observe _ xs _ _ = modifyIORef' events (xs:)
+      H.Ok <- H.result <$> R.checkWith observe
+        s{H.seed=Just (H.SeedFixed 15755400384264957320),H.testCases=Just 11} dependent
+      history <- reverse <$> readIORef events
+      drop 9 history `shouldBe`
+        [[R.IntNode 0 1 1, R.IntNode 0 1 0, R.IntNode 0 1 0],
+         [R.IntNode 0 1 1, R.IntNode 0 1 1, R.IntNode 1 1 1]]
+      -- A recorded [0,0,1] is invalid when the last interval becomes [0,0].
+      f <- requireFailure =<< H.check s (do
+        forM_ [0,0,1] $ \x -> H.forAll (G.integer x x)
+        H.assert False "fail")
+      Just token <- pure f.failureReplayToken
+      stale <- requireFailure =<< H.replay s token (dependent >> H.assert False "fail")
+      case stale.failureEvidence of
+        H.Diverged (H.ReplayDivergence H.ReplayOverran) -> pure ()
+        _ -> expectationFailure (show stale)
     it "writes the reference dynamic block for a 65-byte integer" $ do
       let x = 2^(511::Int)+2
       f <- requireFailure =<< H.check s (H.forAll (G.integer x x) >> H.assert False "wide")

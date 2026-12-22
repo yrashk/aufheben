@@ -38,6 +38,13 @@ pub enum Phase {
     Final,
 }
 
+struct CopyAttempts {
+    values: Vec<i128>,
+    bounds: Vec<(i128, i128)>,
+    variable: bool,
+    remaining: usize,
+}
+
 struct State {
     phase: Phase,
     eligible: bool,
@@ -192,7 +199,11 @@ impl TestCase {
             Some(Value::Number(n)) => i128::try_from(n)
                 .ok()
                 .filter(|v| (lo..=hi).contains(v))
-                .expect("incompatible integer"),
+                .unwrap_or_else(|| {
+                    // A generated copy can collapse a later dependent interval.
+                    assert!(s.phase == Phase::Generate, "incompatible integer");
+                    0i128.clamp(lo, hi)
+                }),
             Some(_) => panic!("incompatible integer"),
             None => s
                 .rng
@@ -283,10 +294,16 @@ impl<F: FnMut(TestCase)> Hegel<F> {
         let mut root = Stream::new(seed);
         let (mut valid, mut rejected) = (0, 0);
         let mut seen = std::collections::HashSet::new();
-        let mut pending: Option<(Vec<i128>, bool, usize)> = None;
+        let mut pending: Option<CopyAttempts> = None;
         while valid < self.settings.cases {
             let mut prefix = None;
-            while let Some((xs, variable, remaining)) = pending.as_mut() {
+            while let Some(attempt) = pending.as_mut() {
+                let CopyAttempts {
+                    values: xs,
+                    bounds,
+                    variable,
+                    remaining,
+                } = attempt;
                 if *remaining == 0 {
                     break;
                 }
@@ -295,6 +312,10 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                 let i = root.index(xs.len());
                 let j = root.index(xs.len() - 1);
                 let j = j + usize::from(j >= i);
+                // Incompatible pairs spend an attempt but no direction word.
+                if bounds[i] != bounds[j] {
+                    continue;
+                }
                 let mut candidate = xs.clone();
                 let v = xs[if root.word() >> 63 != 0 {
                     i.min(j)
@@ -325,24 +346,30 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                     _ => None,
                 })
                 .collect();
-            let homogeneous = {
+            let mut bounds = Vec::with_capacity(integers.len());
+            let integer_group = {
                 let s = state.borrow();
                 let stride = if variable { 2 } else { 1 };
-                let mut bounds = None;
                 s.nodes.len() == integers.len() * stride + usize::from(variable)
                     && s.nodes.iter().enumerate().all(|(i, node)| match node {
                         Choice::Boolean { .. } => variable && i % 2 == 0,
                         Choice::Integer { lo, hi, .. } => {
-                            (!variable || i % 2 == 1)
-                                && *bounds.get_or_insert((*lo, *hi)) == (*lo, *hi)
+                            bounds.push((*lo, *hi));
+                            !variable || i % 2 == 1
                         }
                         _ => false,
                     })
             };
-            if homogeneous && integers.len() >= 2 {
+            let homogeneous = integer_group && bounds.windows(2).all(|pair| pair[0] == pair[1]);
+            if integer_group && integers.len() >= 2 {
                 seen.insert(integers.clone());
                 if !mutated && result.is_ok() && valid >= 9 {
-                    pending = Some((integers.clone(), variable, 5));
+                    pending = Some(CopyAttempts {
+                        values: integers.clone(),
+                        bounds,
+                        variable,
+                        remaining: 5,
+                    });
                 }
             }
             match result {

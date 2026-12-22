@@ -153,3 +153,23 @@ counted_minima :: proc(t: ^testing.T) {
         testing.expect(t,fixed.status!=.Failed)
     }
 }
+
+@(test)
+dependent_bounds :: proc(t: ^testing.T) {
+    last: [3]int
+    prop :: proc(tc: ^h.Test_Case,xs: ^[3]int) {
+        bit := h.integers(int,0,1)
+        a := h.draw(tc,bit)
+        b := h.draw(tc,bit)
+        c := h.draw(tc,h.integers(int,min(a,b),max(a,b)))
+        h.expect(tc,min(a,b)<=c && c<=max(a,b))
+        xs^ = {a,b,c}
+    }
+    r := h.run_with_data(&last,prop,{seed=15755400384264957320,test_cases=11})
+    defer h.destroy_run_result(&r)
+    testing.expect_value(t,r.status,h.Run_Status.Passed)
+    testing.expect_value(t,last,[3]int{1,1,1})
+    stale := h.run_with_data(&last,prop,{reproduce="AXicY2YAAi5GBnSKEQACDwAm"}) // 0,0,1
+    defer h.destroy_run_result(&stale)
+    testing.expect_value(t,stale.status,h.Run_Status.Error)
+}

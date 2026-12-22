@@ -32,8 +32,11 @@ integer_choice :: proc(tc: ^Test_Case,lo,hi: i128,unsigned := false) -> i128 {
         valid := unsigned ? u128(lo)<=u128(x) && u128(x)<=u128(hi) : lo<=x && x<=hi
         if v.flag || v.high != (unsigned && x<0) {abort(tc,.Overrun)}
         if !valid {
-            if s.stream==nil || lo!=0 || hi<1 {abort(tc,.Overrun)}
-            x = 1
+            if s.stream==nil {abort(tc,.Overrun)}
+            // A copied endpoint may force a previously free choice.
+            if lo==hi {x=lo}
+            else if lo==0 && hi>=1 {x=1}
+            else {abort(tc,.Overrun)}
         }
     } else if s.stream!=nil {
         x = integer_sample(s.stream,lo,hi,unsigned)

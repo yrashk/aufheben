@@ -311,3 +311,22 @@ let () =
       assert (Z.equal x lo || Z.equal x hi);
       seen := x :: !seen);
     assert (List.mem lo !seen && List.mem hi !seen)) [-1;1]
+
+let () =
+  let last = ref (0,0,0) in
+  let body tc =
+    let bit = integers ~min_value:0 ~max_value:1 () in
+    let a = draw tc bit in
+    let b = draw tc bit in
+    let c = draw tc (integers ~min_value:(min a b) ~max_value:(max a b) ()) in
+    assert (min a b <= c && c <= max a b);
+    last := (a,b,c)
+  in
+  let settings = Settings.with_seed64 ~test_cases:11 (Int64.of_string "0u15755400384264957320") in
+  run_hegel_test ~settings body;
+  assert (!last = (1,1,1));
+  (* The explicit tape [0,0,1] must not be repaired during replay. *)
+  match run_hegel_test ~failure_blobs:["AXicY2YAAi5GBnSKEQACDwAm"]
+          (fun tc -> body tc; failwith "accepted stale value") with
+  | exception Did_not_reproduce -> ()
+  | () -> failwith "accepted stale tape"

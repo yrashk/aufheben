@@ -5,6 +5,29 @@ from differential import compare, difference, draw, h, ref
 
 
 class HarnessTests(unittest.TestCase):
+    def test_dependent_sampling_cutoff(self):
+        import oracle
+        examples = []
+        h.run(lambda tc: examples.append(draw(tc, "dependent-pool", 785132088, budget=32)),
+              seed=785132088, test_cases=32, database=None)
+        sides = set()
+        for case in examples:
+            p = case["program"]
+            self.assertTrue(256 <= p["hi"] - p["lo"] <= 264)
+            for event in oracle.record(p, case["seed"], case["budget"])["trace"]:
+                a, b, c = event["draws"]
+                lo, hi = sorted((a, b))
+                self.assertTrue(p["lo"] <= lo <= c <= hi <= p["hi"])
+                nodes = event["choice_nodes"]
+                for node, value, bounds in zip(nodes, (a, b, c),
+                        [(p["lo"], p["hi"])] * 2 + [(lo, hi)], strict=True):
+                    self.assertEqual(node["value"], ref.encode(value))
+                    opts = node["constraints"]
+                    self.assertEqual([opts["min_value"], opts["max_value"]], ref.encode(list(bounds)))
+                if lo < hi:
+                    sides.add(hi - lo < 256)
+        self.assertEqual(sides, {False, True})
+
     def test_dependent_compact_intervals(self):
         import oracle
         examples = []

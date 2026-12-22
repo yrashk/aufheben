@@ -97,6 +97,13 @@ fn scalar(tc: &TestCase, p: &J) -> J {
                 .max_size(max as usize);
             J::Array(tc.draw(generator).into_iter().map(encode).collect())
         }
+        "dependent" => {
+            let (lo, hi) = (int(&p["lo"]), int(&p["hi"]));
+            let a = tc.integer(lo, hi);
+            let b = tc.integer(lo, hi);
+            let c = tc.integer(a.min(b), a.max(b));
+            J::Array(vec![encode(a), encode(b), encode(c)])
+        }
         "tuple" => J::Array(
             p["parts"]
                 .as_array()
@@ -148,7 +155,12 @@ fn run(req: &J) -> J {
             Phase::Shrink => "shrink",
             Phase::Final => "final",
         };
-        let mut event = json!({"draws":[value],"choice_nodes":nodes,"phase":phase,"verdict":if rejected{"reject"}else if fail{"fail"}else{"pass"}});
+        let draws = if p["kind"] == "dependent" {
+            value
+        } else {
+            json!([value])
+        };
+        let mut event = json!({"draws":draws,"choice_nodes":nodes,"phase":phase,"verdict":if rejected{"reject"}else if fail{"fail"}else{"pass"}});
         if phase == "unreported" {
             event["choice_nodes"] = J::Null;
         }
@@ -230,7 +242,7 @@ fn verify(dir: &Path, counts: &mut Counts) {
             let simple = p["kind"] == "list"
                 || matches!(
                     p["kind"].as_str(),
-                    Some("integer" | "affine" | "boolean" | "weighted")
+                    Some("integer" | "affine" | "boolean" | "weighted" | "dependent")
                 );
             if simple && item["result"]["status"] == "fail" {
                 let blob = &item["result"]["blob"];

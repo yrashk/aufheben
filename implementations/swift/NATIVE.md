@@ -6,6 +6,8 @@
 
 Selected generator code and API declarations use a shared Swift engine under `Sources/Aufheben/`. Each package supplies its own Hegel module.
 
+The [wide integer generator](nassersala/Sources/Hegel/Gen.swift) adds an Aufheben-specific Int128 entry point. Signed 64-bit intervals continue through `Gen<Int64>.int(in:)`.
+
 **Source evidence.** Selected original test bodies are in `Tests/HegelTests/Original.swift`. The runner and settings were adapted. See the [license](nassersala/LICENSE) and [engine notice](LICENSE.hegel).
 
 **Native entry point.** [`nassersala/Sources/Hegel/Runner.swift`](nassersala/Sources/Hegel/Runner.swift) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/19c15d79732b38254d2871b254da139ed42c570f).

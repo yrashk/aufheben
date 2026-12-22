@@ -65,6 +65,20 @@ private def probes : IO Unit := do
       filtered.message == (if suppress then "Unsatisfiable" else "FilterTooMuch"))
       "incorrect rejection limit"
 
+  -- F141. Copying either endpoint onto the other collapses the third interval.
+  let triples ← IO.mkRef (#[] : Array (Int × Int × Int))
+  let dependent : Property Unit := do
+    let a ← draw (Gen.int 0 1)
+    let b ← draw (Gen.int 0 1)
+    let c ← draw (Gen.int (min a b) (max a b))
+    assertThat (min a b <= c && c <= max a b) "outside the dependent interval"
+    triples.modify (·.push (a,b,c))
+  let checked ← check "dependent" dependent {seed := some 15755400384264957320, maxExamples := 11}
+  ensure (checked.isSuccess && (← triples.get).extract 9 11 == #[(1,0,0),(1,1,1)])
+    "dependent copy changed the next case"
+  let stale ← replay (Internal.encode #[.integer 0,.integer 0,.integer 1]) dependent
+  ensure (stale.status == .overrun) "explicit replay repaired the third draw"
+
   let last ← IO.mkRef ([] : List Nat)
   let counted : Property Unit := do
     let n ← draw (Gen.nat 0 2)
