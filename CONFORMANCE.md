@@ -597,3 +597,12 @@ sanitization. Both C++ and the pinned Python oracle replayed explicit
 compressed tapes for the largest 121-bit host offset and an IPv4 /32.
 C++ address formatting uses POSIX networking functions. General format
 shrinking and public integer types beyond 64 bits remain open.
+
+### C++ binary choices
+
+The checker matched 642 frozen traces, 21,786 callbacks and all 198
+failure replays with 97 traces skipped. All eleven workers matched
+[256 varied-budget inputs](properties/reports/cpp-bytes.json).
+The [length boundary campaign](properties/DIFFERENTIAL.md#binary-length-boundaries)
+covers base64 padding, the one-byte pool and lengths crossing 255.
+The oracle and C++ tests separately replay Rust blobs for lengths 1 and 40.

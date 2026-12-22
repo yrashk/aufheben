@@ -504,6 +504,28 @@ class OracleProperties(unittest.TestCase):
             self.assertTrue({0x8000000000000000, 0x7ff0000000000000,
                              0xfff0000000000000, 0x7fff257d70174927} <= found)
 
+    def test_byte_length_boundaries(self):
+        def prop(tc):
+            p = program(tc, "byte-lengths")
+            data = tc.draw(oracle.generator(p))
+            self.assertIs(type(data), bytes)
+            self.assertLessEqual(p["minimum"], len(data))
+            self.assertLessEqual(len(data), p["maximum"])
+            tag, encoded = oracle.portable(data)
+            self.assertEqual(tag, "bytes")
+            self.assertEqual(base64.b64decode(encoded, validate=True), data)
+        self.check(prop)
+
+    def test_byte_failure_replay(self):
+        for n, blob in [(1, "AAEAAAADAQAAAAA="), (40, "AXicjcABDQAACAKwO8vQPyEV+OFjVwfJAC0=")]:
+            seen = []
+            def prop(tc):
+                seen.append(tc.draw(g.binary(min_size=n, max_size=n)))
+                raise RuntimeError("byte sequence")
+            with self.assertRaisesRegex(RuntimeError, "byte sequence"):
+                h.run(prop, database=None, reproduce_blob=blob)
+            self.assertEqual(seen, [bytes(n)])
+
     def test_sequences(self):
         def prop(tc):
             a = tc.draw(g.integers(0, 8))

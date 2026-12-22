@@ -28,7 +28,7 @@ EXPERIMENTAL = ("bigint",)
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
-              "sum-pairs", "sum-wide-pairs", "sum-required-triples")
+              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -85,6 +85,13 @@ def program(tc, family):
         alphabet = "".join(reversed(values)) + "\0" + values[0] + "\u0301"
         a = num(0, 4)
         return dict(kind="text", alphabet=alphabet, minimum=a, maximum=num(a, 16))
+    if family == "byte-lengths":
+        # Cover size limits around the one-byte boundary, base64 padding,
+        # and pool entries restricted to sizes zero and one.
+        a = tc.draw(g.sampled_from([0, 1, 2, 3, 99, 100, 101, 127, 128, 129,
+                                    254, 255, 256, 257, 511, 512, 513]))
+        width = tc.draw(g.sampled_from([0, 1, 2, 3, 9, 10, 11, 255, 256, 257]))
+        return dict(kind="binary", minimum=a, maximum=a+width)
     if family == "string-boundaries":
         # Exercise the switch to weighted character sampling at 257 scalars,
         # fixed lengths, multi-byte scalars and the default size boundary.

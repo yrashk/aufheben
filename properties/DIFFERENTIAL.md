@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 71 families. Sparse and exhausted use a
+The default campaign covers 72 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -677,4 +677,16 @@ The 71st default family retains its original salt.
 ```sh
 python differential.py --family sum-required-triples --cases 160 --vary-budget --seed 4139187488042134167 --out /tmp/fresh-triples.json --worker python -S ../implementations/python/worker.py
 python recheck.py reports/sum-required-triples*.json --worker 'racket ../implementations/racket/worker.rkt'
+```
+
+### Binary length boundaries
+
+The 72nd default family `byte-lengths` varies lengths around 0, 1,
+100, 128, 256 and 512 with both fixed and variable widths up to 257.
+The oracle checks inclusive bounds and strict base64 decoding. All
+eleven workers matched [256 new cases](reports/cpp-bytes.json) across
+this family and the original binary family. To regenerate from properties
+
+```sh
+python differential.py --family binary --family byte-lengths --cases 128 --vary-budget --seed 320480152645637292 --out /tmp/bytes.json --worker ../implementations/cpp/build/check
 ```

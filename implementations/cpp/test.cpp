@@ -67,6 +67,35 @@ int main() {
                     {}, {"AXicY2YAAi5GIMEIoYQYuASA1H9UwAgAjZsPOQ=="});
     });
 
+    // Exercise byte boundaries and independence of captured observations.
+    expect<std::invalid_argument>([] { gs::binary({.min_size=10,.max_size=5}); });
+    hegel::test([](hegel::TestCase& tc) {
+        size_t lo = tc.draw(gs::integers<size_t>({0,257}));
+        hegel::Generator<std::vector<uint8_t>> gen = gs::binary({lo,lo+9});
+        auto data = tc.draw(gen);
+        const auto& node = std::get<hegel::BinaryChoice>(tc.choices().back());
+        assert(data.size() >= lo && data.size() <= lo+9 && node.value == data);
+        auto encoded = hegel::detail::blob({data});
+        assert(std::get<hegel::detail::Bytes>(hegel::detail::decode(encoded)[0]) == data);
+        data.push_back(42);
+        assert(node.value != data);
+        assert(tc.draw(gs::binary({.max_size=0})).empty());
+        auto large = tc.draw(gs::binary({.min_size=150}));
+        assert(large.size() >= 150 && large.size() <= 250);
+    }, {.test_cases=128,.seed=41});
+    for (size_t n : {1,40}) {
+        std::string encoded = n == 1 ? "AAEAAAADAQAAAAA=" : "AXicjcABDQAACAKwO8vQPyEV+OFjVwfJAC0=";
+        expect<Failure>([&] {
+            hegel::test([&](hegel::TestCase& tc) {
+                assert(tc.draw(gs::binary({n,n})) == std::vector<uint8_t>(n));
+                throw Failure{};
+            }, {}, {encoded});
+        });
+        expect<std::invalid_argument>([&] {
+            hegel::test([&](hegel::TestCase& tc) { tc.draw(gs::binary({n+1,n+1})); }, {}, {encoded});
+        });
+    }
+
     // UUID format and parameter cases adapted from upstream
     // tests/test_generators_strings.cpp (LICENSE.hegel).
     for (int bad : {-1,0,6})

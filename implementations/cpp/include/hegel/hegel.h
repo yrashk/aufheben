@@ -134,6 +134,14 @@ public:
         return std::clamp(Wide(std::round(x)), lo, hi);
     }
 
+    bool from_pool(size_t size) { return unit() < std::min(0.5,0.01*size); }
+    size_t length(size_t low, size_t high) {
+        if (low == high) return low;
+        auto u = unit();
+        if (!u) return high;
+        return low + std::min(high-low,size_t(std::log(u)/std::log(continuation(low,high))));
+    }
+
     bool coin(double p) {
         return (word() & 255) >= std::clamp(uint64_t(256*(1-p)),uint64_t(1),uint64_t(255));
     }
@@ -205,7 +213,13 @@ inline Tape decode(const std::string& blob) {
     for (uint64_t i = 0; i < count; ++i) {
         if (raw.size()-pos < 2) throw std::invalid_argument("truncated choice");
         int type = raw[pos++], tag = raw[pos++];
-        if (type == 1 && tag <= 1) {
+        if (type == 3) {
+            --pos; // The second byte belongs to the length.
+            auto n = length();
+            if (n > raw.size()-pos) throw std::invalid_argument("truncated binary choice");
+            values.emplace_back(Bytes(raw.begin()+pos,raw.begin()+pos+n));
+            pos += n;
+        } else if (type == 1 && tag <= 1) {
             values.emplace_back(tag == 1);
         } else if (type == 0 && tag == 10) {
             auto n = length();
@@ -247,6 +261,13 @@ public:
         if (!(0 <= p && p <= 1)) throw std::invalid_argument("invalid probability");
     }
 };
+template<> class Generator<detail::Bytes> {
+public:
+    const size_t min_size, max_size;
+    template<class F> auto map(F f) const {
+        return Mapped<Generator,F>{*this,std::move(f)};
+    }
+};
 class TestCase;
 template<> class Generator<std::string> {
 public:
@@ -256,6 +277,19 @@ public:
     }
 };
 namespace generators {
+struct BinaryParams {
+    size_t min_size = 0;
+    std::optional<size_t> max_size = {};
+};
+inline size_t size_limit(size_t low, std::optional<size_t> high) {
+    if (high && *high < low) throw std::invalid_argument("empty size range");
+    if (high && *high <= size_t(PTRDIFF_MAX)) return *high;
+    if (low > size_t(PTRDIFF_MAX)-100) throw std::length_error("minimum size too large");
+    return low > 100 ? low+100 : 100;
+}
+inline Generator<std::vector<uint8_t>> binary(BinaryParams params = {}) {
+    return {params.min_size, size_limit(params.min_size,params.max_size)};
+}
 struct IpAddressesParams { std::optional<int> v = {}; };
 inline Generator<std::string> ip_addresses(IpAddressesParams params = {});
 struct UuidsParams { std::optional<int> version = {}; };
@@ -305,7 +339,8 @@ inline Generator<bool> booleans() { return weighted_booleans(0.5); }
 
 struct BooleanChoice { double p; bool value, forced, collection = false; };
 struct IntegerChoice { detail::Wide lo, hi, value; bool standalone = true; };
-using Choice = std::variant<BooleanChoice,IntegerChoice>;
+struct BinaryChoice { size_t min_size, max_size; detail::Bytes value; };
+using Choice = std::variant<BooleanChoice,IntegerChoice,BinaryChoice>;
 class TestCase {
     std::optional<detail::Stream> stream;
     const detail::Tape* tape;
@@ -365,6 +400,33 @@ private:
         return value;
     }
 public:
+    detail::Bytes draw(Generator<detail::Bytes> generator) {
+        using detail::Bytes;
+        const auto [low,high] = generator;
+        Bytes value;
+        if (tape && (!source || nodes.size() < tape->size())) {
+            check_remaining();
+            auto x = std::get_if<Bytes>(&(*tape)[nodes.size()]);
+            if (!x || x->size() < low || x->size() > high)
+                throw std::invalid_argument("incompatible binary choice");
+            value = *x;
+        } else if (!stream) {
+            value.resize(low);
+        } else {
+            const size_t pool = 1 + (low == 0 && high > 0) + (low <= 1 && high >= 1);
+            if (stream->from_pool(pool)) {
+                auto index = stream->index(pool);
+                if (!index) value.resize(low);
+                else value.push_back(index == pool-1 ? 255 : 0);
+            } else {
+                value.resize(stream->length(low,high));
+                for (auto& b : value) b = uint8_t(stream->word() >> 32);
+            }
+        }
+        nodes.emplace_back(BinaryChoice{low,high,value});
+        return value;
+    }
+
     bool draw(Generator<bool> generator) {
         auto p = generator.p;
         std::optional<bool> forced;
@@ -536,6 +598,8 @@ public:
             if (auto integer = std::get_if<IntegerChoice>(&node)) {
                 if (integer->standalone) ints.push_back(values.size());
                 values.emplace_back(integer->value);
+            } else if (auto binary = std::get_if<BinaryChoice>(&node)) {
+                values.emplace_back(binary->value);
             } else {
                 auto flag = std::get<BooleanChoice>(node);
                 if (!flag.collection) flags.push_back(values.size());

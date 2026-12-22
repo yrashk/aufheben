@@ -46,6 +46,8 @@ bool supported(const json& p) {
         return p.size() == 6 && p.at("lo") == 0 && p.at("minimum") == 0 && bound(p.at("fail_at")) > 0;
     if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
     if (k == "sequence") return p.at("element").at("kind") == "boolean";
+    if (k == "binary")
+        return p.size() == 3 && number(p.at("minimum")) <= number(p.at("maximum"));
     if (k == "ipv4") {
         if (p.size() == 1) return true;
         if (p.size() != 3 || !p.contains("base") || !p.contains("prefix")) return false;
@@ -247,6 +249,19 @@ json run(const json& program, uint64_t seed, uint64_t budget) {
     if (!supported(program)) throw std::invalid_argument("unsupported program");
     if (kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
         return vector_run(program,seed,budget);
+    if (kind == "binary") {
+        auto gen = gs::binary({number(program.at("minimum")),number(program.at("maximum"))});
+        auto trace = json::array();
+        hegel::test([&](hegel::TestCase& tc) {
+            auto value = json::array({"bytes",hegel::detail::base64(tc.draw(gen))});
+            auto& b = std::get<hegel::BinaryChoice>(tc.choices().at(0));
+            json choice = {{"type","bytes"},{"value",json::array({"bytes",hegel::detail::base64(b.value)})},
+                           {"constraints",{{"min_size",b.min_size},{"max_size",b.max_size}}},{"was_forced",false}};
+            trace.push_back({{"draws",json::array({value})},{"verdict","pass"},
+                             {"phase","generate"},{"choice_nodes",json::array({choice})}});
+        }, {.test_cases = budget, .seed = seed});
+        return {{"trace",trace}, {"result",{{"status","pass"}}}};
+    }
     if (kind == "ipv4" || kind == "ipv6") {
         auto gen = kind == "ipv4" ? gs::ip_addresses({4}) :
                    program.at("mixed").get<bool>() ? gs::ip_addresses() : gs::ip_addresses({6});

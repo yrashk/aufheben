@@ -5,6 +5,7 @@
 #include <map>
 #include <variant>
 #include <string>
+#include <stdexcept>
 
 namespace hegel::detail {
 // The same ordinal covers both signs, with positive winning a tie.
@@ -128,7 +129,25 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
     return restore(best);
 }
 
-using Tape = std::vector<std::variant<bool,Wide>>;
+using Bytes = std::vector<uint8_t>;
+using Tape = std::vector<std::variant<bool,Wide,Bytes>>;
+inline std::string base64(const Bytes& bytes) {
+    constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::string encoded;
+    unsigned acc = 0, bits = 0;
+    for (auto b : bytes) {
+        acc = (acc << 8) | b;
+        bits += 8;
+        while (bits >= 6) {
+            bits -= 6;
+            encoded += alphabet[(acc >> bits) & 63];
+        }
+    }
+    if (bits) encoded += alphabet[(acc << (6-bits)) & 63];
+    while (encoded.size()%4) encoded += '=';
+    return encoded;
+}
+
 inline std::string blob(const Tape& tape) {
     std::vector<unsigned char> bytes{0};
     for (int i = 0; i < 4; ++i) bytes.push_back(static_cast<unsigned char>(tape.size() >> (8*i)));
@@ -136,6 +155,13 @@ inline std::string blob(const Tape& tape) {
         if (auto flag = std::get_if<bool>(&value)) {
             bytes.push_back(1);
             bytes.push_back(*flag);
+            continue;
+        }
+        if (auto data = std::get_if<Bytes>(&value)) {
+            if (data->size() > UINT32_MAX) throw std::length_error("oversized bytes");
+            bytes.push_back(3);
+            for (int i = 0; i < 4; ++i) bytes.push_back(uint8_t(data->size() >> (8*i)));
+            bytes.insert(bytes.end(),data->begin(),data->end());
             continue;
         }
         bytes.insert(bytes.end(),{0,10,0,0,0,0});
@@ -158,20 +184,7 @@ inline std::string blob(const Tape& tape) {
             bytes.swap(packed);
         }
     }
-    constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    std::string encoded;
-    unsigned acc = 0, bits = 0;
-    for (auto b : bytes) {
-        acc = (acc << 8) | b;
-        bits += 8;
-        while (bits >= 6) {
-            bits -= 6;
-            encoded += alphabet[(acc >> bits) & 63];
-        }
-    }
-    if (bits) encoded += alphabet[(acc << (6-bits)) & 63];
-    while (encoded.size()%4) encoded += '=';
-    return encoded;
+    return base64(bytes);
 }
 inline std::string integer_blob(Wide x) { return blob(Tape{x}); }
 } // namespace hegel::detail

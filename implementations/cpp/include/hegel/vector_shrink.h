@@ -134,12 +134,17 @@ class VectorReducer {
         } while (old != best);
     }
 
+    static Wide numeric(const Tape::value_type& node) {
+        if (auto flag = std::get_if<bool>(&node)) return *flag;
+        return std::get<Wide>(node);
+    }
+
     // Cutting a tape can move an integer into a continuation slot, or
     // exhaust the prefix before the callback has obtained its value.
     void raw(const Tape& edited) {
         Values xs;
         for (size_t i = 0; i < edited.size(); ++i) {
-            Wide x = std::visit([](auto v) { return Wide(v); },edited[i]);
+            Wide x = numeric(edited[i]);
             if (i%2) xs.push_back(x);
             else if (!x) { attempt(std::move(xs)); return; }
         }
@@ -183,7 +188,7 @@ class VectorReducer {
         tape = vector_tape(best);
         for (size_t k = tape.size(); k; k /= 2) {
             for (size_t i = 0; i+k <= tape.size();) {
-                if (!std::visit([](auto v) { return bool(v); },tape[i])) { ++i; continue; }
+                if (!numeric(tape[i])) { ++i; continue; }
                 auto zeroed = tape;
                 for (size_t j = i; j < i+k; ++j) {
                     if (j%2) zeroed[j] = Wide(0);

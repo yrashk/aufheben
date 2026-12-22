@@ -189,3 +189,11 @@ worker=../implementations/cpp/build/check
 python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 --vary-budget --cases 96 --seed 11164495645858390389 --out /tmp/cpp-ip.json --worker "$worker"
 python recheck.py --family ipv4 --family ipv4-boundaries --family ipv6 reports/*ipv*.json reports/cpp-ip.json --worker "$worker"
 ```
+
+### Binary data
+
+`gs::binary({.min_size=1, .max_size=256})` returns a generator of
+`std::vector<uint8_t>`. Each draw records a single bytes choice with
+a separate copy of the returned value. Native tests check mutation
+isolation, malformed bounds and strict replay of raw and compressed
+Rust failures. Arbitrary binary shrinking remains open.
