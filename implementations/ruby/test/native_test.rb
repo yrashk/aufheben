@@ -43,6 +43,15 @@ class NativeTest < Minitest::Test
     assert_equal [-13971594670261638], actual[:trace][19][:draws]
   end
 
+  def test_duplicate_groups_reform_after_reduction
+    p = {kind: "list", lo: 0, hi: 9, minimum: 0, maximum: 3, fail_at: 9}
+    events = Portable.run({program: p, seed: 18121792426341327168, budget: 1})[:trace]
+    assert_equal [[3, 4, 4]], events.first[:draws]
+    assert events[14][:accepted]
+    assert_equal [[3, 3, 3]], events[14][:draws]
+    assert_equal [0, 1, 2].map { |n| [[n] * 3] }, events[16..18].map { |e| e[:draws] }
+  end
+
   def test_prefix_order_after_redistribution
     p = {kind: "list", lo: 0, hi: 7, minimum: 0, maximum: 3, fail_at: 6}
     actual = Portable.run({program: p, seed: 18012348902572729743, budget: 1})

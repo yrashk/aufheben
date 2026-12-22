@@ -389,3 +389,18 @@ this probe even if subsequent values in the same list qualify.
 python differential.py --replay reports/ruby-holdout.json
 python differential.py --family sum-triplets --vary-budget --cases 200 --seed 8534402957415442837 --out fresh.json
 ```
+
+The [original Ruby run](reports/sum-triplets.json) found 93 disagreements
+in 200 inputs. Correcting the coarse probe cutoff made all 200 generated
+inputs match in the [repeat](reports/sum-triplets-fixed.json). Shrinking
+those original disagreements by category produced two more cases to test.
+One exposed a second bug despite the green repeat. With seed
+18121792426341327168 and budget 1, [3, 4, 4] becomes [3, 3, 3]. The next
+duplicate reduction must consider all three positions together before
+trying individual positions. Engines now rebuild groups after each
+productive pass. Always run both commands when a report contains findings.
+
+```sh
+python differential.py --replay reports/sum-triplets.json
+python differential.py --replay-all reports/sum-triplets.json
+```

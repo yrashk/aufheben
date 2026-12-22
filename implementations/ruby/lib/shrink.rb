@@ -164,14 +164,17 @@ module Hegel
       end
       return if @best.size < 2
       attempt([])
-      @best.uniq.each do |value|
-        places = @best.each_index.select { |i| @best[i] == value }
-        next if value.zero? || places.size < 2
-        reduce_group(places)
-        next unless places.size.between?(3,8)
-        places.each do |skip|
-          break unless places.all? { |i| @best[i] == value }
-          reduce_group(places - [skip])
+      repeat do
+        snapshot = @best
+        snapshot.uniq.each do |value|
+          places = snapshot.each_index.select { |i| snapshot[i] == value }
+          next if value.zero? || places.size < 2
+          reduce_group(places)
+          next unless places.size.between?(3,8)
+          places.each do |skip|
+            break unless places.all? { |i| @best[i] == value }
+            reduce_group(places - [skip])
+          end
         end
       end
     end

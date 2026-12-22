@@ -314,7 +314,7 @@ sum threshold and does not establish general shrinking compatibility.
 The [Ruby engine and two API subsets](implementations/ruby/README.md)
 matched 673 of 739 frozen runs, covering 23,210 callbacks and all 198
 failure replays. The remaining 66 are explicitly skipped (32 float,
-19 text, 9 binary and 6 recursive). Six native tests and 50 selected
+19 text, 9 binary and 6 recursive). Seven native tests and 50 selected
 upstream API tests passed on CRuby 3.4.6.
 
 The [initial campaign](properties/reports/ruby-before.json) caught

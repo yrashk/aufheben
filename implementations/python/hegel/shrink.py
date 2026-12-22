@@ -188,15 +188,19 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                 break
         if len(best) > 1:
             attempt(())
-            for value in dict.fromkeys(best):
-                places = [i for i, x in enumerate(best) if x == value]
-                if value and len(places) > 1:
-                    reduce_group(places)
-                    if 3 <= len(places) <= 8:
-                        for skip in places:
-                            if any(best[i] != value for i in places):
-                                break
-                            reduce_group([i for i in places if i != skip])
+            while True:
+                snapshot = best
+                for value in dict.fromkeys(snapshot):
+                    places = [i for i, x in enumerate(snapshot) if x == value]
+                    if value and len(places) > 1:
+                        reduce_group(places)
+                        if 3 <= len(places) <= 8:
+                            for skip in places:
+                                if any(best[i] != value for i in places):
+                                    break
+                                reduce_group([i for i in places if i != skip])
+                if best == snapshot:
+                    break
 
     def tape(xs):
         return [n["value"] for n in nodes(xs)]

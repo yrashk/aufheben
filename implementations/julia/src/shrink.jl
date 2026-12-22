@@ -195,17 +195,21 @@ function shrink!(p,trace,r)
         end
         if length(best)>1
             attempt(Int[])
-            for value in unique(best)
-                places = findall(==(value),best)
-                if value != 0 && length(places)>1
-                    reducegroup!(places)
-                    if 3 <= length(places) <= 8
-                        for skip in places
-                            any(i->best[i]!=value,places) && break
-                            reducegroup!(filter(!=(skip),places))
+            while true
+                local snapshot = best
+                for value in unique(snapshot)
+                    places = findall(==(value),snapshot)
+                    if value != 0 && length(places)>1
+                        reducegroup!(places)
+                        if 3 <= length(places) <= 8
+                            for skip in places
+                                any(i->best[i]!=value,places) && break
+                                reducegroup!(filter(!=(skip),places))
+                            end
                         end
                     end
                 end
+                best == snapshot && break
             end
         end
     end

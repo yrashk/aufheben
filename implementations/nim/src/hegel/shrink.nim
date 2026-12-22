@@ -170,14 +170,17 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
       if old == best: break
     if best.len > 1:
       attempt(@[])
-      for value in best.deduplicate:
-        let places = toSeq(0..<best.len).filterIt(best[it] == value)
-        if value != 0 and places.len > 1:
-          reduceGroup(places)
-          if places.len in 3..8:
-            for skip in places:
-              if places.anyIt(best[it] != value): break
-              reduceGroup(places.filterIt(it != skip))
+      while true:
+        let snapshot = best[0..^1]
+        for value in snapshot.deduplicate:
+          let places = toSeq(0..<best.len).filterIt(snapshot[it] == value)
+          if value != 0 and places.len > 1:
+            reduceGroup(places)
+            if places.len in 3..8:
+              for skip in places:
+                if places.anyIt(best[it] != value): break
+                reduceGroup(places.filterIt(it != skip))
+        if best == snapshot: break
 
   proc tape(xs:seq[int]):seq[JsonNode] = nodes(xs).mapIt(it["value"])
   proc truth(v:JsonNode):bool =

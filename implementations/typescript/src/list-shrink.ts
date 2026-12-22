@@ -95,16 +95,19 @@ export function shrinkList(
     } while (old !== best);
     if (best.length < 2) return;
     attempt([]);
-    for (const value of new Set(best)) {
-      const places = best.flatMap((x, i) => (x === value ? [i] : []));
-      if (value === 0n || places.length < 2) continue;
-      reduceGroup(places);
-      if (places.length >= 3 && places.length <= 8)
-        for (const skip of places) {
-          if (places.some((i) => best[i] !== value)) break;
-          reduceGroup(places.filter((i) => i !== skip));
-        }
-    }
+    do {
+      old = best;
+      for (const value of new Set(old)) {
+        const places = old.flatMap((x, i) => (x === value ? [i] : []));
+        if (value === 0n || places.length < 2) continue;
+        reduceGroup(places);
+        if (places.length >= 3 && places.length <= 8)
+          for (const skip of places) {
+            if (places.some((i) => best[i] !== value)) break;
+            reduceGroup(places.filter((i) => i !== skip));
+          }
+      }
+    } while (old !== best);
   }
   function raw(ts: Choice[]) {
     const xs: bigint[] = [];

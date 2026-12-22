@@ -301,29 +301,35 @@ func (s *reducer) deleteAndGroup() {
 		return
 	}
 	s.attempt(nil, reduce)
-	seen := map[int64]bool{}
-	for _, value := range s.best {
-		if value == 0 || seen[value] {
-			continue
-		}
-		seen[value] = true
-		places := []int{}
-		for i, v := range s.best {
-			if v == value {
-				places = append(places, i)
+	for {
+		snapshot := s.best
+		seen := map[int64]bool{}
+		for _, value := range snapshot {
+			if value == 0 || seen[value] {
+				continue
 			}
-		}
-		if len(places) < 2 {
-			continue
-		}
-		s.group(places)
-		if len(places) >= 3 && len(places) <= 8 {
-			for j := range places {
-				if slices.ContainsFunc(places, func(i int) bool { return s.best[i] != value }) {
-					break
+			seen[value] = true
+			places := []int{}
+			for i, v := range snapshot {
+				if v == value {
+					places = append(places, i)
 				}
-				s.group(slices.Concat(places[:j], places[j+1:]))
 			}
+			if len(places) < 2 {
+				continue
+			}
+			s.group(places)
+			if len(places) >= 3 && len(places) <= 8 {
+				for j := range places {
+					if slices.ContainsFunc(places, func(i int) bool { return s.best[i] != value }) {
+						break
+					}
+					s.group(slices.Concat(places[:j], places[j+1:]))
+				}
+			}
+		}
+		if slices.Equal(snapshot, s.best) {
+			break
 		}
 	}
 }
