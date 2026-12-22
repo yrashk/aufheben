@@ -46,6 +46,13 @@ bool supported(const json& p) {
         return p.size() == 6 && p.at("lo") == 0 && p.at("minimum") == 0 && bound(p.at("fail_at")) > 0;
     if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
     if (k == "sequence") return p.at("element").at("kind") == "boolean";
+    if (k == "characters")
+        return p.size() == 6 && p.contains("codec") && p.contains("include_characters") &&
+               p.contains("exclude_characters") && number(p.at("min_codepoint")) <= 0x10ffff &&
+               number(p.at("max_codepoint")) <= 0x10ffff;
+    if (k == "text")
+        return p.size() == (p.contains("alphabet") ? 4 : 3) &&
+               number(p.at("minimum")) <= number(p.at("maximum"));
     if (k == "binary")
         return p.size() == 3 && number(p.at("minimum")) <= number(p.at("maximum"));
     if (k == "ipv4") {
@@ -249,6 +256,33 @@ json run(const json& program, uint64_t seed, uint64_t budget) {
     if (!supported(program)) throw std::invalid_argument("unsupported program");
     if (kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
         return vector_run(program,seed,budget);
+    if (kind == "text" || kind == "characters") {
+        auto gen = [&] {
+            if (kind == "characters")
+                return gs::characters({.codec=program.at("codec").get<std::string>(),
+                    .min_codepoint=program.at("min_codepoint").get<uint32_t>(),
+                    .max_codepoint=program.at("max_codepoint").get<uint32_t>(),
+                    .include_characters=program.at("include_characters").get<std::string>(),
+                    .exclude_characters=program.at("exclude_characters").get<std::string>()});
+            gs::TextParams params{.min_size=number(program.at("minimum")),.max_size=number(program.at("maximum"))};
+            if (program.contains("alphabet")) params.alphabet = program.at("alphabet").get<std::string>();
+            return gs::text(params);
+        }();
+        auto trace = json::array();
+        hegel::test([&](hegel::TestCase& tc) {
+            auto value = tc.draw(gen);
+            auto nodes = json::array();
+            for (auto& node : tc.choices()) {
+                auto& s = std::get<hegel::StringChoice>(node);
+                nodes.push_back({{"type","string"},{"value",hegel::detail::utf8(s.value)},
+                                 {"constraints",{{"min_size",s.min_size},{"max_size",s.max_size},
+                                                 {"intervals",s.intervals}}},{"was_forced",false}});
+            }
+            trace.push_back({{"draws",json::array({value})},{"verdict","pass"},
+                             {"phase","generate"},{"choice_nodes",nodes}});
+        }, {.test_cases = budget, .seed = seed});
+        return {{"trace",trace}, {"result",{{"status","pass"}}}};
+    }
     if (kind == "binary") {
         auto gen = gs::binary({number(program.at("minimum")),number(program.at("maximum"))});
         auto trace = json::array();

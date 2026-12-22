@@ -504,6 +504,34 @@ class OracleProperties(unittest.TestCase):
             self.assertTrue({0x8000000000000000, 0x7ff0000000000000,
                              0xfff0000000000000, 0x7fff257d70174927} <= found)
 
+    def test_scalar_filters(self):
+        def prop(tc):
+            p = program(tc, "character-filters")
+            c = tc.draw(oracle.generator(p))
+            self.assertEqual(len(c), 1)
+            self.assertFalse(0xd800 <= ord(c) <= 0xdfff)
+            self.assertEqual(c.encode(p["codec"]).decode(p["codec"]), c)
+            self.assertNotIn(c, p["exclude_characters"])
+            self.assertTrue(c in p["include_characters"] or
+                            p["min_codepoint"] <= ord(c) <= p["max_codepoint"])
+        self.check(prop)
+        p = dict(kind="characters", codec="ascii", min_codepoint=48, max_codepoint=57,
+                 include_characters="a", exclude_characters="3")
+        event = oracle.record(p, 42, 2)["trace"][0]
+        self.assertEqual(event["choice_nodes"][0]["constraints"]["intervals"],
+                         [[48, 50], [52, 57], [97, 97]])
+
+    def test_unicode_failure_replay(self):
+        for n, blob in [(1, "AAEAAAAEAQAAALIDAAA="),
+                        (20, "AXicrcRBEQAACALBczSC/UOQEELw2B3gPmm7DFpgDj4=")]:
+            seen = []
+            def prop(tc):
+                seen.append(tc.draw(g.text("🙂β", min_size=n, max_size=n)))
+                raise RuntimeError("Unicode sequence")
+            with self.assertRaisesRegex(RuntimeError, "Unicode sequence"):
+                h.run(prop, database=None, reproduce_blob=blob)
+            self.assertEqual(seen, ["β"*n])
+
     def test_byte_length_boundaries(self):
         def prop(tc):
             p = program(tc, "byte-lengths")

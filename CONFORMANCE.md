@@ -606,3 +606,15 @@ failure replays with 97 traces skipped. All eleven workers matched
 The [length boundary campaign](properties/DIFFERENTIAL.md#binary-length-boundaries)
 covers base64 padding, the one-byte pool and lengths crossing 255.
 The oracle and C++ tests separately replay Rust blobs for lengths 1 and 40.
+
+### C++ Unicode scalar choices
+
+The C++ checker matched 661 runs, 22,333 callbacks and 198 failure
+replays. It skips 78 traces. The C++ history check matched 2,054 generated
+programs and one reduced input across binary and text. All eleven workers
+matched [280 fresh cases](properties/reports/cpp-text.json). C++ also
+matched [256 character filter programs](properties/reports/cpp-characters.json).
+The verifier counts code points and compares every observed interval,
+including gaps around surrogate code points. Named Unicode categories
+and arbitrary string shrinking are open. The native tests passed GCC
+14.2.0 undefined behavior sanitization.

@@ -51,9 +51,15 @@ PROGRAMS = [
 ]
 
 
+# Campaign-only kinds stay separate from the versioned frozen corpus.
+VALUE_KINDS = {q["kind"] for q in PROGRAMS} | {"characters"}
+
+
 def generator(p):
     kind = p["kind"]
     sizes = dict(min_size=p.get("minimum", 0), max_size=p.get("maximum"))
+    if kind == "characters":
+        return g.characters(**{key: value for key, value in p.items() if key != "kind"})
     if kind == "uuid":
         return g.uuids(version=p["version"] or None, allow_nil=p["allow_nil"])
     if kind == "ipv6":
@@ -124,7 +130,7 @@ def validate_dependent(p, event):
 
 
 def record(p, seed, budget=ref.OPTIONS["test_cases"]):
-    if p["kind"] not in {q["kind"] for q in PROGRAMS}:
+    if p["kind"] not in VALUE_KINDS:
         run = ref.record(p, seed, budget=budget)
         if p["kind"] == "dependent":
             for event in run["trace"]:

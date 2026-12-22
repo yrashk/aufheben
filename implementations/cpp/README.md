@@ -197,3 +197,18 @@ python recheck.py --family ipv4 --family ipv4-boundaries --family ipv6 reports/*
 a separate copy of the returned value. Native tests check mutation
 isolation, malformed bounds and strict replay of raw and compressed
 Rust failures. Arbitrary binary shrinking remains open.
+
+### Text and characters
+
+`gs::text({.min_size=2,.max_size=8,.alphabet="β🙂"})` returns UTF-8
+strings and counts Unicode scalar values. `gs::characters({.codec="ascii"})`
+returns a one-scalar string. Both support inclusive code point bounds,
+explicit inclusions and exclusions, and the ASCII, Latin-1 and UTF-8
+codecs. Supplying an alphabet conflicts with filters. Category filters
+are still unsupported. The unrestricted alphabet skips surrogate code
+points. The sampler preserves repeated pool entries and uses the ordered
+constants from Hegel under [LICENSE.hegel](LICENSE.hegel).
+
+The verifier matched 661 frozen runs and 198 failure replays. Native
+tests cover raw and compressed text replay, invalid UTF-8, conflicting
+filters, and alphabet mismatches. Text shrinking remains open.

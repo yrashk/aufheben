@@ -690,3 +690,18 @@ this family and the original binary family. To regenerate from properties
 ```sh
 python differential.py --family binary --family byte-lengths --cases 128 --vary-budget --seed 320480152645637292 --out /tmp/bytes.json --worker ../implementations/cpp/build/check
 ```
+
+### Character filters
+
+The opt-in `character-filters` family calls the public character
+generator with an inclusive code point interval, a codec, inclusions and
+exclusions. The oracle observes a single string choice of size one.
+This exercises bounds at the surrogate gap, the first ASCII digits, the
+Latin-1 limit and the final Unicode scalar. The default `text` and
+`alphabet` families still cover whole strings.
+
+```sh
+worker=../implementations/cpp/build/check
+python differential.py --family character-filters --cases 256 --vary-budget --seed 13571121418134852502 --out /tmp/characters.json --worker "$worker"
+python recheck.py --family unicode --family alphabet --family text --family unicode-seams --family string-boundaries --family binary --family byte-lengths reports/*strings.json reports/cpp-text.json reports/cpp-bytes.json --worker "$worker"
+```

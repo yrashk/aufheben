@@ -134,6 +134,10 @@ public:
         return std::clamp(Wide(std::round(x)), lo, hi);
     }
 
+    size_t character_index(size_t n) {
+        if (n <= 256) return index(n);
+        return unit() < 0.2 ? 256+index(n-256) : index(256);
+    }
     bool from_pool(size_t size) { return unit() < std::min(0.5,0.01*size); }
     size_t length(size_t low, size_t high) {
         if (low == high) return low;
@@ -213,7 +217,18 @@ inline Tape decode(const std::string& blob) {
     for (uint64_t i = 0; i < count; ++i) {
         if (raw.size()-pos < 2) throw std::invalid_argument("truncated choice");
         int type = raw[pos++], tag = raw[pos++];
-        if (type == 3) {
+        if (type == 4) {
+            --pos;
+            auto n = length();
+            if (n > (raw.size()-pos)/4) throw std::invalid_argument("truncated string choice");
+            std::u32string text;
+            for (size_t i = 0; i < n; ++i) {
+                auto c = length();
+                if (!scalar(c)) throw std::invalid_argument("invalid text choice");
+                text += char32_t(c);
+            }
+            values.emplace_back(std::move(text));
+        } else if (type == 3) {
             --pos; // The second byte belongs to the length.
             auto n = length();
             if (n > raw.size()-pos) throw std::invalid_argument("truncated binary choice");
@@ -277,6 +292,26 @@ public:
     }
 };
 namespace generators {
+struct TextParams {
+    size_t min_size = 0;
+    std::optional<size_t> max_size = {};
+    std::optional<std::string> codec = {};
+    std::optional<uint32_t> min_codepoint = {}, max_codepoint = {};
+    std::optional<std::vector<std::string>> categories = {}, exclude_categories = {};
+    std::optional<std::string> include_characters = {}, exclude_characters = {}, alphabet = {};
+};
+inline Generator<std::string> text(const TextParams& params = {});
+struct CharactersParams {
+    std::optional<std::string> codec = {};
+    std::optional<uint32_t> min_codepoint = {}, max_codepoint = {};
+    std::optional<std::vector<std::string>> categories = {}, exclude_categories = {};
+    std::optional<std::string> include_characters = {}, exclude_characters = {};
+};
+inline Generator<std::string> characters(const CharactersParams& params = {}) {
+    return text({1,1,params.codec,params.min_codepoint,params.max_codepoint,
+                 params.categories,params.exclude_categories,params.include_characters,
+                 params.exclude_characters,{}});
+}
 struct BinaryParams {
     size_t min_size = 0;
     std::optional<size_t> max_size = {};
@@ -340,7 +375,12 @@ inline Generator<bool> booleans() { return weighted_booleans(0.5); }
 struct BooleanChoice { double p; bool value, forced, collection = false; };
 struct IntegerChoice { detail::Wide lo, hi, value; bool standalone = true; };
 struct BinaryChoice { size_t min_size, max_size; detail::Bytes value; };
-using Choice = std::variant<BooleanChoice,IntegerChoice,BinaryChoice>;
+struct StringChoice {
+    size_t min_size, max_size;
+    detail::Intervals intervals;
+    std::u32string value;
+};
+using Choice = std::variant<BooleanChoice,IntegerChoice,BinaryChoice,StringChoice>;
 class TestCase {
     std::optional<detail::Stream> stream;
     const detail::Tape* tape;
@@ -377,6 +417,7 @@ public:
     template<class T> T draw(Generator<T> generator) { return integer(generator.lo,generator.hi,true); }
 
 private:
+    friend Generator<std::string> generators::text(const generators::TextParams&);
     friend Generator<std::string> generators::uuids(generators::UuidsParams);
     friend Generator<std::string> generators::ip_addresses(generators::IpAddressesParams);
     template<class T> T integer(T lo, T hi, bool standalone) {
@@ -490,6 +531,53 @@ private:
     }
 };
 
+inline Generator<std::string> generators::text(const TextParams& params) {
+    using namespace detail;
+    const auto low = params.min_size, high = size_limit(low,params.max_size);
+    if (params.categories || params.exclude_categories)
+        throw std::invalid_argument("Unicode category filters are not supported yet");
+    if (params.alphabet && (params.codec || params.min_codepoint || params.max_codepoint ||
+                            params.include_characters || params.exclude_characters))
+        throw std::invalid_argument("alphabet conflicts with character filters");
+    Alphabet alphabet(params.alphabet,character_ranges(params.codec,
+        params.min_codepoint.value_or(0),params.max_codepoint.value_or(0x10ffff),
+        params.include_characters.value_or(""),params.exclude_characters.value_or("")));
+    if (!alphabet.size) {
+        if (low) throw std::invalid_argument("empty alphabet with positive minimum");
+        return {[](TestCase&) { return std::string(); }};
+    }
+    // Keep repeated pool entries. Each gets its own sampling probability.
+    std::vector<std::u32string> pool{std::u32string(low,alphabet.at(0))};
+    if (!low && high) pool.emplace_back();
+    for (size_t n : {1,2}) if (low <= n && n <= high) pool.emplace_back(n,alphabet.at(0));
+    for (const auto& word : string_pool)
+        if (low <= word.size() && word.size() <= high && alphabet.contains(word)) pool.push_back(word);
+    return {[low,high,alphabet = std::move(alphabet),pool = std::move(pool)](TestCase& tc) {
+        std::u32string value;
+        if (tc.tape && (!tc.source || tc.nodes.size() < tc.tape->size())) {
+            tc.check_remaining();
+            auto s = std::get_if<std::u32string>(&(*tc.tape)[tc.nodes.size()]);
+            if (!s || s->size() < low || s->size() > high || !alphabet.contains(*s))
+                throw std::invalid_argument("incompatible string choice");
+            value = *s;
+        } else if (!tc.stream) {
+            value = pool.front();
+        } else {
+            auto& stream = *tc.stream;
+            if (stream.from_pool(pool.size())) value = pool[stream.index(pool.size())];
+            else {
+                std::u32string subset;
+                size_t n = 1+stream.index(std::min(size_t(10),alphabet.size));
+                for (size_t i = 0; i < n; ++i) subset += alphabet.at(stream.character_index(alphabet.size));
+                value.resize(stream.length(low,high));
+                for (auto& c : value) c = subset[stream.index(n)];
+            }
+        }
+        tc.nodes.emplace_back(StringChoice{low,high,alphabet.ranges,value});
+        return utf8(value);
+    }};
+}
+
 inline Generator<std::string> generators::uuids(UuidsParams params) {
     if (params.version && (*params.version < 1 || *params.version > 5))
         throw std::invalid_argument("uuids version must be between 1 and 5");
@@ -598,6 +686,8 @@ public:
             if (auto integer = std::get_if<IntegerChoice>(&node)) {
                 if (integer->standalone) ints.push_back(values.size());
                 values.emplace_back(integer->value);
+            } else if (auto text = std::get_if<StringChoice>(&node)) {
+                values.emplace_back(text->value);
             } else if (auto binary = std::get_if<BinaryChoice>(&node)) {
                 values.emplace_back(binary->value);
             } else {

@@ -1,6 +1,7 @@
 #pragma once
 #include <zlib.h>
 #include "integers.h"
+#include "text.h"
 #include <bit>
 #include <map>
 #include <variant>
@@ -130,7 +131,7 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
 }
 
 using Bytes = std::vector<uint8_t>;
-using Tape = std::vector<std::variant<bool,Wide,Bytes>>;
+using Tape = std::vector<std::variant<bool,Wide,Bytes,std::u32string>>;
 inline std::string base64(const Bytes& bytes) {
     constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     std::string encoded;
@@ -155,6 +156,19 @@ inline std::string blob(const Tape& tape) {
         if (auto flag = std::get_if<bool>(&value)) {
             bytes.push_back(1);
             bytes.push_back(*flag);
+            continue;
+        }
+        if (auto text = std::get_if<std::u32string>(&value)) {
+            if (text->size() > UINT32_MAX) throw std::length_error("oversized text");
+            auto put = [&](uint32_t x) {
+                for (int i = 0; i < 4; ++i) bytes.push_back(uint8_t(x >> (8*i)));
+            };
+            bytes.push_back(4);
+            put(uint32_t(text->size()));
+            for (auto c : *text) {
+                if (!scalar(c)) throw std::invalid_argument("invalid text choice");
+                put(c);
+            }
             continue;
         }
         if (auto data = std::get_if<Bytes>(&value)) {

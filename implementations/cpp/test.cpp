@@ -96,6 +96,36 @@ int main() {
         });
     }
 
+    // Unicode sizes count scalar values even for multi-byte UTF-8.
+    expect<std::invalid_argument>([] { gs::text({.min_size=1,.alphabet=""}); });
+    expect<std::invalid_argument>([] { gs::text({.alphabet="\xed\xa0\x80"}); });
+    expect<std::invalid_argument>([] { gs::text({.alphabet="\xc0\x80"}); });
+    expect<std::invalid_argument>([] { gs::text({.codec="ascii",.alphabet="abc"}); });
+    expect<std::invalid_argument>([] { gs::characters({.codec="ascii",.include_characters="β"}); });
+    expect<std::invalid_argument>([] { gs::characters({.include_characters="a",.exclude_characters="a"}); });
+    hegel::test([](hegel::TestCase& tc) {
+        auto digit = tc.draw(gs::characters({.codec="ascii",.min_codepoint=48,.max_codepoint=57,
+                                              .include_characters="a",.exclude_characters="3"}));
+        assert(digit.size() == 1 && digit.find_first_of("012456789a") == 0);
+        auto s = tc.draw(gs::text({.min_size=3,.max_size=3,.alphabet=std::string("β🙂")+'\0'}));
+        auto scalars = hegel::detail::from_utf8(s);
+        assert(scalars.size() == 3 && hegel::detail::utf8(scalars) == s);
+        assert(hegel::detail::decode(hegel::detail::blob({scalars})) == hegel::detail::Tape{scalars});
+    }, {.test_cases=128,.seed=76});
+    for (size_t n : {1,20}) {
+        std::string encoded = n == 1 ? "AAEAAAAEAQAAALIDAAA=" : "AXicrcRBEQAACALBczSC/UOQEELw2B3gPmm7DFpgDj4=";
+        expect<Failure>([&] {
+            hegel::test([&](hegel::TestCase& tc) {
+                auto value = tc.draw(gs::text({.min_size=n,.max_size=n,.alphabet="🙂β"}));
+                assert(hegel::detail::from_utf8(value) == std::u32string(n,U'β'));
+                throw Failure{};
+            }, {}, {encoded});
+        });
+        expect<std::invalid_argument>([&] {
+            hegel::test([&](hegel::TestCase& tc) { tc.draw(gs::text({.alphabet="ab"})); }, {}, {encoded});
+        });
+    }
+
     // UUID format and parameter cases adapted from upstream
     // tests/test_generators_strings.cpp (LICENSE.hegel).
     for (int bad : {-1,0,6})

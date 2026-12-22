@@ -29,7 +29,8 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths")
-SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
+FILTERS = ("character-filters",)
+SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL + FILTERS
 FAMILIES += ADDITIONAL
 
 
@@ -85,6 +86,22 @@ def program(tc, family):
         alphabet = "".join(reversed(values)) + "\0" + values[0] + "\u0301"
         a = num(0, 4)
         return dict(kind="text", alphabet=alphabet, minimum=a, maximum=num(a, 16))
+    if family == "character-filters":
+        codec = tc.draw(g.sampled_from(["ascii", "latin-1", "utf-8"]))
+        limit = {"ascii": 127, "latin-1": 255, "utf-8": 0x10ffff}[codec]
+        starts = [0, 1, 47, 48, 65, 90, 126, limit]
+        if codec == "utf-8":
+            starts.extend([0xd7fe, 0xe000, 0x1f642, 0x10fffe])
+        lo = tc.draw(g.sampled_from(starts))
+        hi = min(limit, lo+tc.draw(g.sampled_from([0, 1, 2, 10, 64, 255, 256, 0x805, limit])))
+        if 0xd800 <= hi <= 0xdfff:
+            hi = 0xe000
+        include = tc.draw(g.sampled_from(["", "A", "09", chr(limit)]))
+        exclude = tc.draw(g.sampled_from(["", "B", "Z", "!#"]))
+        if lo == hi and chr(lo) in exclude and not include:
+            exclude = ""
+        return dict(kind="characters", codec=codec, min_codepoint=lo, max_codepoint=hi,
+                    include_characters=include, exclude_characters=exclude)
     if family == "byte-lengths":
         # Cover size limits around the one-byte boundary, base64 padding,
         # and pool entries restricted to sizes zero and one.
@@ -455,7 +472,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=secrets.randbits(64))
     parser.add_argument("--cases", type=int, default=40)
-    parser.add_argument("--family", choices=FAMILIES + EXPERIMENTAL, action="append")
+    parser.add_argument("--family", choices=FAMILIES + EXPERIMENTAL + FILTERS, action="append")
     parser.add_argument("--extended", action="store_true", help="only new generator families")
     parser.add_argument("--out", type=Path, default=Path("campaign.json"))
     parser.add_argument("--vary-budget", action="store_true",
@@ -506,7 +523,7 @@ def main():
                     if "budget" in x:
                         run["budget"] = budget
                     if ("budget" in x or "multiple_of" in x["program"] or "fail_through" in x["program"]
-                            or x["program"]["kind"] in {p["kind"] for p in oracle.PROGRAMS}):
+                            or x["program"]["kind"] in oracle.VALUE_KINDS):
                         corpus["schema"] = "oracle-values-1"
                     corpus["runs"].append(run)
                 args.export.write_text(json.dumps(ref.encode(corpus), sort_keys=True, indent=2) + "\n")
