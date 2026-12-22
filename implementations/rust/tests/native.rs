@@ -203,3 +203,64 @@ fn filter_limits() {
         assert_eq!(err.downcast_ref::<&str>(), Some(&reason));
     }
 }
+
+#[test]
+fn fixed_pair_mutation_and_replay() {
+    let pair = gs::vecs(gs::integers::<u8>().max_value(1))
+        .min_size(2)
+        .max_size(2);
+    let mut generated = Vec::new();
+    let mut blob = String::new();
+    let err = catch_unwind(std::panic::AssertUnwindSafe(|| {
+        Hegel::new(|tc| {
+            let xs = tc.draw(&pair);
+            if tc.phase() == hegel::Phase::Generate {
+                generated.push(xs.clone());
+            }
+            if xs.iter().sum::<u8>() >= 2 {
+                blob = tc.failure_blob();
+                resume_unwind(Box::new(xs))
+            }
+        })
+        .settings(
+            Settings::new()
+                .seed(Some(5877597224025531635))
+                .test_cases(11),
+        )
+        .run()
+    }))
+    .unwrap_err();
+    assert_eq!(generated.len(), 11);
+    assert_eq!(&generated[9..], &[vec![1, 0], vec![1, 1]]);
+    assert_eq!(err.downcast_ref::<Vec<u8>>(), Some(&vec![1, 1]));
+    let err = catch_unwind(|| {
+        Hegel::new(|tc| resume_unwind(Box::new(tc.draw(&pair))))
+            .reproduce_failure(blob)
+            .run()
+    })
+    .unwrap_err();
+    assert_eq!(err.downcast_ref::<Vec<u8>>(), Some(&vec![1, 1]));
+}
+
+#[test]
+fn pair_sum_minima() {
+    for seed in 0..32 {
+        let threshold = 1 + seed % 11;
+        let err = catch_unwind(|| {
+            Hegel::new(|tc| {
+                let pair = tc.draw(
+                    gs::vecs(gs::integers::<u64>().max_value(11))
+                        .min_size(2)
+                        .max_size(2),
+                );
+                if pair.iter().sum::<u64>() >= threshold {
+                    resume_unwind(Box::new(pair))
+                }
+            })
+            .settings(Settings::new().test_cases(64).seed(Some(seed)))
+            .run()
+        })
+        .unwrap_err();
+        assert_eq!(err.downcast_ref::<Vec<u64>>(), Some(&vec![0, threshold]));
+    }
+}

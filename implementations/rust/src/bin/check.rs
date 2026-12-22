@@ -48,6 +48,16 @@ fn scalar(tc: &TestCase, p: &J) -> J {
             }
             encode(x)
         }
+        "list" => {
+            assert_eq!(p["minimum"], p["maximum"], "variable list unsupported");
+            let size = p["minimum"].as_u64().unwrap();
+            assert!(size <= 1024);
+            J::Array(
+                (0..size)
+                    .map(|_| encode(tc.integer(int(&p["lo"]), int(&p["hi"]))))
+                    .collect(),
+            )
+        }
         "tuple" => J::Array(
             p["parts"]
                 .as_array()
@@ -70,13 +80,26 @@ fn run(req: &J) -> J {
     };
     let mut trace = vec![];
     let body = |tc: TestCase| {
-        let value = scalar(&tc, p);
+        let value = match catch_unwind(AssertUnwindSafe(|| scalar(&tc, p))) {
+            Ok(v) => v,
+            Err(e) => {
+                if tc.phase() == Phase::Shrink {
+                    let nodes = tc.choices().into_iter().map(node).collect::<Vec<_>>();
+                    trace.push(json!({"draws":[],"choice_nodes":nodes,"phase":"shrink","verdict":"interrupted","accepted":false}));
+                }
+                resume_unwind(e)
+            }
+        };
         let rejected = (p["even_only"] == true && int(&value) % 2 != 0)
             || (!p["multiple_of"].is_null() && int(&value) % int(&p["multiple_of"]) != 0);
         let fail = if p["fail_at"].is_null() {
             replay
         } else {
-            let n = int(&value);
+            let n = if p["kind"] == "list" {
+                value.as_array().unwrap().iter().map(int).sum()
+            } else {
+                int(&value)
+            };
             n >= int(&p["fail_at"]) && (p["fail_through"].is_null() || n <= int(&p["fail_through"]))
         };
         let nodes = tc.choices().into_iter().map(node).collect::<Vec<_>>();
@@ -165,10 +188,13 @@ fn verify(dir: &Path, counts: &mut Counts) {
         let corpus: J = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
         for item in corpus["runs"].as_array().expect("expected corpus") {
             let p = &item["program"];
-            let simple = matches!(
-                p["kind"].as_str(),
-                Some("integer" | "affine" | "boolean" | "weighted")
-            );
+            let fixed_pair =
+                p["kind"] == "list" && p["minimum"] == 2 && p["maximum"] == 2 && p["lo"] == 0;
+            let simple = fixed_pair
+                || matches!(
+                    p["kind"].as_str(),
+                    Some("integer" | "affine" | "boolean" | "weighted")
+                );
             if simple && item["result"]["status"] == "fail" {
                 let blob = &item["result"]["blob"];
                 let out = run(&json!({"op":"replay","program":p,"blob":blob}));

@@ -13,8 +13,13 @@
            (run p (hash-ref input 'seed) (hash-ref input 'budget)))
          (hash 'trace trace 'result result)]
         [("replay")
-         (unless (equal? (hash-ref p 'kind) "tuple") (error 'replay "expected tuple"))
-         (define event (replay (hash-set p 'predicate (lambda (_) #f)) (hash-ref input 'blob)))
+         (define spec
+           (case (hash-ref p 'kind)
+             [("tuple") (hash-set p 'predicate (lambda (_) #f))]
+             [("list") p]
+             [else (error 'replay "expected tuple or list")]))
+         (define event (replay spec (hash-ref input 'blob)))
+         (unless (equal? "fail" (hash-ref event 'verdict)) (error 'replay "failure did not reproduce"))
          (hash 'event event 'blob (failure-blob (map (lambda (node) (hash-ref node 'value))
                                                     (hash-ref event 'choice_nodes))))]
         [else (error 'worker "unknown operation")]))

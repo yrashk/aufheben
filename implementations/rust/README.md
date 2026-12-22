@@ -1,4 +1,4 @@
-# Native Rust scalar subset
+# Native Rust scalar and fixed-vector subset
 
 The local `hegeltest` package exports `hegel`. It implements the random
 stream, generation, callback runner and failure tapes in Rust without
@@ -34,9 +34,15 @@ from improvements. `TestCase::phase()` and `eligible()` are local extensions.
 Rejection uses the early filter check and exhaustion limit.
 `Settings::suppress_filter(true)` disables the early check.
 
-Multiple-choice and Boolean failures still propagate immediately. Mutation,
+Use `gs::vecs(elements).min_size(n).max_size(n)` for fixed-length vectors.
+The [pair reducer](src/shrink/pair.rs) supports two integer choices with
+equal bounds starting at zero. The tested predicates fail on a positive
+sum threshold. Generation duplicates compatible integer spans after ten
+valid cases. See [fixed-pair commands](../../properties/README.md#fixed-pair-sum).
+
+Other multi-choice and Boolean failures propagate immediately. General mutation,
 multiple failure identities, database, complete health checks, observability,
-macro options, arbitrary integers, floats, collections and the remaining
+macro options, arbitrary integers, floats, variable-length collections and the remaining
 frontend API are open. The verifier checks complete scalar traces and
 separately replays every supported failure.
 

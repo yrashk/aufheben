@@ -78,3 +78,39 @@ impl<T: Integer> Generator<T> for IntegerGenerator<T> {
             .unwrap()
     }
 }
+
+/// Fixed-length vectors. Both size bounds must currently agree.
+pub struct VecGenerator<G, T> {
+    elements: G,
+    min: usize,
+    max: Option<usize>,
+    item: std::marker::PhantomData<T>,
+}
+pub fn vecs<T, G: Generator<T>>(elements: G) -> VecGenerator<G, T> {
+    VecGenerator {
+        elements,
+        min: 0,
+        max: None,
+        item: std::marker::PhantomData,
+    }
+}
+impl<G, T> VecGenerator<G, T> {
+    pub fn min_size(mut self, n: usize) -> Self {
+        self.min = n;
+        self
+    }
+    pub fn max_size(mut self, n: usize) -> Self {
+        self.max = Some(n);
+        self
+    }
+}
+impl<T, G: Generator<T>> Generator<Vec<T>> for VecGenerator<G, T> {
+    fn do_draw(&self, tc: &TestCase) -> Vec<T> {
+        assert_eq!(
+            self.max,
+            Some(self.min),
+            "only fixed-size vectors are supported"
+        );
+        (0..self.min).map(|_| tc.draw(&self.elements)).collect()
+    }
+}

@@ -82,76 +82,6 @@ impl<F: FnMut(i128, bool) -> bool> Reducer<F> {
         };
         self.replace(x, mode);
     }
-    fn minimize(&mut self) {
-        self.magnitude(0);
-        self.magnitude(1);
-        let initial = self.best.abs();
-        let size = i128::from(128 - initial.leading_zeros());
-        search(|k| k < size && self.magnitude(initial % (1i128 << (size - k))));
-        let base = self.best.abs();
-        if base > 255 {
-            self.magnitude(base >> (base.ilog2() - 7));
-            self.magnitude(base & 255);
-        }
-        while self.best != 0 {
-            let before = self.best.abs();
-            search(|k| k < 128 && self.magnitude(before >> k));
-            for d in [3, 5, 7, 10] {
-                if self.best.abs() >= d {
-                    self.magnitude(self.best.abs() / d);
-                }
-            }
-            let mut n = self.best.abs();
-            for d in 2..=1000 {
-                if d * d > n {
-                    break;
-                }
-                if n % d == 0 {
-                    if d > 7 {
-                        self.magnitude(self.best.abs() / d);
-                    }
-                    while n % d == 0 {
-                        n /= d;
-                    }
-                }
-            }
-            if n > 7 {
-                self.magnitude(self.best.abs() / n);
-            }
-            for radix in [10, 2] {
-                let n = self.best.abs();
-                let mut power = radix;
-                while power < n && n % power == 0 {
-                    if (n / power) % radix != 0 {
-                        self.magnitude(power);
-                        break;
-                    }
-                    power *= radix;
-                }
-            }
-            for step in [2, 1] {
-                let base = self.best.abs();
-                search(|k| k <= base / step && self.magnitude(base - step * k));
-            }
-            if before == self.best.abs() {
-                break;
-            }
-        }
-        let distance = self.best.abs();
-        if distance > 255 {
-            let width = distance.ilog2() + 1;
-            let (mut keep, mut step) = (2u32, 1);
-            while keep < width {
-                if self.replace(self.best.signum() * (distance >> (width - keep)), Reduce) {
-                    break;
-                }
-                if keep >= 8 && keep.is_power_of_two() {
-                    step = keep / 2;
-                }
-                keep += step;
-            }
-        }
-    }
     fn run(&mut self) {
         loop {
             let original = self.best;
@@ -216,3 +146,93 @@ pub(super) fn integer(
     reducer.run();
     origin + sign * reducer.best
 }
+
+trait Minimize {
+    fn current(&self) -> i128;
+    fn magnitude(&mut self, x: i128) -> bool;
+    fn prefix(&mut self, x: i128) -> bool;
+    fn minimize(&mut self) {
+        self.magnitude(0);
+        self.magnitude(1);
+        let initial = self.current().abs();
+        let size = i128::from(128 - initial.leading_zeros());
+        search(|k| k < size && self.magnitude(initial % (1i128 << (size - k))));
+        let base = self.current().abs();
+        if base > 255 {
+            self.magnitude(base >> (base.ilog2() - 7));
+            self.magnitude(base & 255);
+        }
+        while self.current() != 0 {
+            let before = self.current().abs();
+            search(|k| k < 128 && self.magnitude(before >> k));
+            for d in [3, 5, 7, 10] {
+                if self.current().abs() >= d {
+                    self.magnitude(self.current().abs() / d);
+                }
+            }
+            let mut n = self.current().abs();
+            for d in 2..=1000 {
+                if d * d > n {
+                    break;
+                }
+                if n % d == 0 {
+                    if d > 7 {
+                        self.magnitude(self.current().abs() / d);
+                    }
+                    while n % d == 0 {
+                        n /= d;
+                    }
+                }
+            }
+            if n > 7 {
+                self.magnitude(self.current().abs() / n);
+            }
+            for radix in [10, 2] {
+                let n = self.current().abs();
+                let mut power = radix;
+                while power < n && n % power == 0 {
+                    if (n / power) % radix != 0 {
+                        self.magnitude(power);
+                        break;
+                    }
+                    power *= radix;
+                }
+            }
+            for step in [2, 1] {
+                let base = self.current().abs();
+                search(|k| k <= base / step && self.magnitude(base - step * k));
+            }
+            if before == self.current().abs() {
+                break;
+            }
+        }
+        let distance = self.current().abs();
+        if distance > 255 {
+            let width = distance.ilog2() + 1;
+            let (mut keep, mut step) = (2u32, 1);
+            while keep < width {
+                if self.prefix(self.current().signum() * (distance >> (width - keep))) {
+                    break;
+                }
+                if keep >= 8 && keep.is_power_of_two() {
+                    step = keep / 2;
+                }
+                keep += step;
+            }
+        }
+    }
+}
+impl<F: FnMut(i128, bool) -> bool> Minimize for Reducer<F> {
+    fn current(&self) -> i128 {
+        self.best
+    }
+    fn magnitude(&mut self, x: i128) -> bool {
+        Reducer::magnitude(self, x)
+    }
+    fn prefix(&mut self, x: i128) -> bool {
+        self.replace(x, Reduce)
+    }
+}
+
+mod pair;
+pub(super) use pair::pair;

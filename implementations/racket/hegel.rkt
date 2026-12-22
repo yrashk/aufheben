@@ -46,6 +46,9 @@
 (define (replay-basic p tape)
   (define xs (if (equal? (hash-ref p 'kind) "list")
                  (list (filter exact-integer? tape)) tape))
+  (when (equal? (hash-ref p 'kind) "list")
+    (unless (<= (hash-ref p 'minimum) (length (car xs)) (hash-ref p 'maximum))
+      (error 'replay "list length outside bounds")))
   (define event
     (if (equal? (hash-ref p 'kind) "affine")
         (let* ([y (+ (hash-ref p 'offset) (* (car xs) (hash-ref p 'scale)))]

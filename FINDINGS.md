@@ -1105,6 +1105,57 @@ The [fresh campaign](properties/reports/rust-scalars.json) passed even
 before the fix. Keep the [native regression](implementations/rust/tests/native.rs)
 and [historical checks](implementations/rust/README.md) alongside fresh seeds.
 
+## F58. Pair mutation changes which failures generation discovers
+
+**Fixed in native Rust.** Generate two integers in 0..1, fail on sum ≥ 2,
+use seed `5877597224025531635` and budget 11. Callback 10 draws `[1,0]`.
+At callback 11 the oracle (libhegel 0.53.8), Racket and corrected Rust draw
+`[1,1]` and fail. Rust previously drew `[0,0]` and exhausted the budget
+without discovering the failure. See the [reduced generation witness](properties/reports/fixed-pair-before.json).
+
+After ten valid cases the engine tries to duplicate one compatible span
+over the other. A cached result skips the callback. Even choosing from a
+singleton consumes randomness. The [native runner](implementations/rust/src/lib.rs)
+now models this for matching nonnegative integer pairs. The [native regression](implementations/rust/tests/native.rs)
+checks the transition and replays the resulting failure.
+
+## F59. Repeating a successful shrink pass changes the next callback
+
+**Fixed in native Rust.** Draw two integers in 0..5 and fail on sum ≥ 5.
+With seed `5877597224025531540` and budget 8, libhegel 0.53.8 first
+reduces `[5,5]` to `[3,3]`. At callback 15 it tries `[1,1]`. Native Rust
+previously moved on to `[0,3]`. The duplicate-value pass must repeat on
+the improved pair before moving on to individual values.
+
+The [second shrink witness](properties/reports/fixed-pair-before.json)
+uses seed `5877597224025531536` and budget 1. After sorting `[4,3]`
+to `[3,4]`, callback 12 tries `[3,0]` and declines it. Native Rust had
+already accepted `[1,4]` at that position. Rechecking zeros after the
+swap restored the missing callback. [Rust](implementations/rust/src/shrink/pair.rs)
+and [Racket](implementations/racket/shrink.rkt) now match both traces.
+
+## F60. Fixed-size lists have no continuation choices
+
+**Fixed in Racket and native Rust. Open in native Python and Go.**
+Use [seed 5877597224025530516](properties/reports/fixed-pair.json), budget
+33, two integers in 0..31 and failure on sum ≥ 62. All paths find
+`[31,31]`. At callback 23 libhegel 0.53.8 tries `[0,0]`, with two integer
+choices. The native Python worker and Go try a one-element list `[31]`
+with Boolean continuation choices. Their final blob is
+`AXicY2VgYGBkZOBiBNLyCAYDAAOwAF8=`. The oracle, corrected Racket and
+native Rust emit `AXicY2IAAi5GICEPpQACHABX`. The extra flags change
+replay even when the final public values agree.
+
+Racket initially stopped after 17 generation calls instead of completing
+70 calls. Enabling the variable-list reducer also left 52 mismatches
+across 512 programs. For example, with seed `5877597224025532267`,
+budget 32, upper bound 10 and threshold 16, callback 26 tried `[5,10]`
+instead of `[0,1]`. The two integers occupy adjacent tape positions.
+Racket now tests compensating changes to the second integer immediately
+after lowering the first. An unseen one-choice prefix interrupts the
+callback before it returns a list. The [campaign procedure](properties/README.md#fixed-pair-sum)
+covers both the trace and independent blob replay.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

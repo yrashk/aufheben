@@ -15,6 +15,31 @@ from oracle import g, h
 
 
 class OracleProperties(unittest.TestCase):
+    def test_fixed_pair_sum(self):
+        def prop(tc):
+            p = program(tc, "fixed-pair-sum")
+            seed = tc.draw(g.integers(0, 2**64-1))
+            run = oracle.record(p, seed, 16)
+            for e in run["trace"]:
+                nodes = e["choice_nodes"]
+                if e["verdict"] == "interrupted":
+                    self.assertEqual(e["phase"], "shrink")
+                    self.assertFalse(e["accepted"])
+                    self.assertEqual(e["draws"], [])
+                    self.assertLess(len(nodes), 2)
+                    continue
+                (xs,) = e["draws"]
+                self.assertEqual(len(xs), 2)
+                if nodes is not None:
+                    self.assertEqual([n["value"] for n in nodes], xs)
+                    self.assertEqual([n["type"] for n in nodes], ["integer"]*2)
+                self.assertEqual(e["verdict"], "fail" if sum(xs) >= p["fail_at"] else "pass")
+            if run["result"]["status"] == "fail":
+                # Transfer as much of the sum as possible to the second slot.
+                b = min(p["fail_at"], p["hi"])
+                self.assertEqual(run["result"]["draws"], [[p["fail_at"] - b, b]])
+        self.check(prop)
+
     def test_shifted_window_minimum(self):
         data = json.loads((Path(__file__).parent / "reports/shifted-window.json").read_text())
         outcomes = set()

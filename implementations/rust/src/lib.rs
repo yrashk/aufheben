@@ -52,6 +52,12 @@ impl State {
         {
             resume_unwind(Box::new(Rejected));
         }
+        if self.phase == Phase::Generate {
+            return self
+                .replay
+                .as_ref()
+                .and_then(|xs| xs.get(self.nodes.len()).copied());
+        }
         self.replay
             .as_ref()
             .map(|xs| *xs.get(self.nodes.len()).expect("missing replay choice"))
@@ -222,11 +228,54 @@ impl<F: FnMut(TestCase)> Hegel<F> {
         });
         let mut root = Stream::new(seed);
         let (mut valid, mut rejected) = (0, 0);
+        let mut seen = std::collections::HashSet::new();
+        let mut pending: Option<([i128; 2], usize)> = None;
         while valid < self.settings.cases {
+            let mut prefix = None;
+            while let Some(([a, b], remaining)) = pending.take() {
+                if remaining == 0 {
+                    break;
+                }
+                pending = Some(([a, b], remaining - 1));
+                // Select a group and two different spans, then copy one
+                // span over the other. Even singleton selections consume
+                // a random word, and cached mutations do not spawn a case.
+                root.word();
+                root.word();
+                root.word();
+                let value = if root.word() >> 63 != 0 { a } else { b };
+                if !seen.contains(&[value, value]) {
+                    prefix = Some(vec![Value::Number(value); 2]);
+                    break;
+                }
+            }
+            let mutated = prefix.is_some();
             let rng = (valid + rejected > 0 || self.settings.cases == 1).then(|| root.spawn());
-            let case = TestCase::new(rng, None);
+            let case = TestCase::new(rng, prefix);
+            case.0.borrow_mut().phase = Phase::Generate;
             let state = case.0.clone();
-            match catch_unwind(AssertUnwindSafe(|| (self.body)(case))) {
+            let result = catch_unwind(AssertUnwindSafe(|| (self.body)(case)));
+            if let [
+                Choice::Integer {
+                    lo: 0,
+                    hi,
+                    value: a,
+                },
+                Choice::Integer {
+                    lo: 0,
+                    hi: h,
+                    value: b,
+                },
+            ] = state.borrow().nodes[..]
+            {
+                if hi == h {
+                    seen.insert([a, b]);
+                    if !mutated && result.is_ok() && valid >= 9 {
+                        pending = Some(([a, b], 5));
+                    }
+                }
+            }
+            match result {
                 Ok(()) => valid += 1,
                 Err(e) if e.is::<Rejected>() => {
                     rejected += 1;
@@ -240,18 +289,35 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                     }
                 }
                 Err(e) => {
-                    let [Choice::Integer { lo, hi, value }] = state.borrow().nodes[..] else {
-                        resume_unwind(e)
+                    let (lo, hi, initial) = match state.borrow().nodes[..] {
+                        [Choice::Integer { lo, hi, value }] => (lo, hi, vec![value]),
+                        [
+                            Choice::Integer {
+                                lo: 0,
+                                hi,
+                                value: a,
+                            },
+                            Choice::Integer {
+                                lo: 0,
+                                hi: h,
+                                value: b,
+                            },
+                        ] if h == hi => (0, hi, vec![a, b]),
+                        _ => resume_unwind(e),
                     };
-                    let mut replay = |n, phase, eligible| {
-                        let tc = TestCase::new(None, Some(vec![Value::Number(n)]));
+                    let mut replay = |xs: &[i128], phase, eligible| {
+                        let tc = TestCase::new(
+                            None,
+                            Some(xs.iter().copied().map(Value::Number).collect()),
+                        );
                         tc.0.borrow_mut().phase = phase;
                         tc.0.borrow_mut().eligible = eligible;
                         let state = tc.0.clone();
                         let result = catch_unwind(AssertUnwindSafe(|| (self.body)(tc)));
                         match result {
                             Err(payload)
-                                if !payload.is::<Rejected>() && state.borrow().nodes.len() == 1 =>
+                                if !payload.is::<Rejected>()
+                                    && state.borrow().nodes.len() == xs.len() =>
                             {
                                 Some(payload)
                             }
@@ -260,14 +326,21 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                     };
                     for _ in 0..5 {
                         assert!(
-                            replay(value, Phase::Unreported, false).is_some(),
+                            replay(&initial, Phase::Unreported, false).is_some(),
                             "unstable failure"
                         );
                     }
-                    let best = shrink::integer(lo, hi, value, |n, eligible| {
-                        replay(n, Phase::Shrink, eligible).is_some()
-                    });
-                    resume_unwind(replay(best, Phase::Final, false).expect("unstable failure"))
+                    let best = if initial.len() == 1 {
+                        vec![shrink::integer(lo, hi, initial[0], |n, eligible| {
+                            replay(&[n], Phase::Shrink, eligible).is_some()
+                        })]
+                    } else {
+                        shrink::pair(hi, [initial[0], initial[1]], |xs, eligible| {
+                            replay(xs, Phase::Shrink, eligible).is_some()
+                        })
+                        .to_vec()
+                    };
+                    resume_unwind(replay(&best, Phase::Final, false).expect("unstable failure"))
                 }
             }
             if state.borrow().nodes.is_empty() {

@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -188,6 +188,10 @@ def program(tc, family):
         radius = tc.draw(g.sampled_from([0, 1, 127, 128, 2**31, 2**53 + 1]))
         return dict(kind="list", minimum=minimum, maximum=minimum + extra,
                     lo=-radius, hi=radius)
+    if family == "fixed-pair-sum":
+        hi = tc.draw(g.sampled_from([1, 2, 5, 9, 10, 11, 16, 31, 127, 128, 255, 256]))
+        return dict(kind="list", lo=0, hi=hi, minimum=2, maximum=2,
+                    fail_at=num(1, 2*hi))
     if family == "shifted-window":
         # Shrink in a narrow interval far from zero. Both the passing and
         # failing regions can straddle a binary64 or signed-byte boundary.

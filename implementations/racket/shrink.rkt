@@ -94,7 +94,9 @@
   (cond [(equal? (hash-ref end 'verdict) "fail")
          (if (or (equal? (hash-ref p 'kind) "integer")
                  (and (equal? (hash-ref p 'kind) "list")
-                      (zero? (hash-ref p 'minimum)) (zero? (hash-ref p 'lo))
+                      (or (zero? (hash-ref p 'minimum))
+                          (= 2 (hash-ref p 'minimum) (hash-ref p 'maximum)))
+                      (zero? (hash-ref p 'lo))
                       (hash-has-key? p 'fail_at) (positive? (hash-ref p 'fail_at))))
              (shrink p rng generated xs)
              (values generated (hash 'status "fail" 'draws xs)))]
@@ -104,6 +106,7 @@
 
 (define (shrink p rng generated initial)
   (define list-mode? (list? (car initial)))
+  (define fixed-pair? (and list-mode? (= 2 (hash-ref p 'minimum) (hash-ref p 'maximum))))
   (define reflected? (and (not list-mode?) (negative? (hash-ref p 'hi))))
   (define origin (cond [list-mode? 0] [reflected? (hash-ref p 'hi)] [else (max 0 (hash-ref p 'lo))]))
   (define sign (if reflected? -1 1))
@@ -122,7 +125,8 @@
     (set! log (cons (hash-set e 'accepted accepted) log)))
   (define (try vs [mode 'reduce])
     (define better (smaller? vs best))
-    (and (or better (not (eq? mode 'reduce)))
+    (and (or (not fixed-pair?) (= 2 (length vs)))
+         (or better (not (eq? mode 'reduce)))
          (let* ([known (hash-has-key? seen vs)]
                 [e (evaluate p (draws vs) "shrink")]
                 [ok (and better (not (eq? mode 'inspect)) (equal? "fail" (hash-ref e 'verdict)))])
@@ -197,6 +201,7 @@
                        [else (- paired j)]) mode)))
   (when list-mode?
     (for ([i (length best)] #:when (<= (list-ref best i) 10)) (replace i 0 'inspect)))
+  (when fixed-pair? (try '(0 0)))
   (define (lower-common-offset)
     (define active (for/list ([x best] [i (in-naturals)]
                               #:when (and (positive? x) (hash-has-key? changed i))) i))
@@ -274,19 +279,20 @@
       (define (prefix xs)
         (when (and (try xs) (< (length best) n)) (shortened (void))))
       (when room? (prefix (drop-right best 1)))
-      (for* ([gap '(1 2 3)] [i n])
+      (for* ([gap (if fixed-pair? '(1) '(1 2 3))] [i n])
         (when (= gap 1) (prefix (take best i)))
         (define a (list-ref best i))
         (for ([v (remove-duplicates (list 0 (sub1 a)))] #:when (< -1 v a))
           (define xs (list-set best i v))
           (cond
-            [(= gap 1)
+            [(and (= gap 1) (not fixed-pair?))
              (try xs)
              (prefix (take xs (add1 i)))
              (when (and room? (= (add1 i) n)) (extend-prefix xs))]
-            [(and (= gap 2) (< (add1 i) n))
+            [(and (or fixed-pair? (= gap 2)) (< (add1 i) n))
              (define b (list-ref best (add1 i)))
              (define (bump y) (and (<= y hi) (two i v (add1 i) y)))
+             (when fixed-pair? (try xs))
              (unless (for/or ([k '(1 2 4)]) (bump (+ b k)))
                (for ([k '(1 2 4 8 16 32 64 128)] #:break (> k hi))
                  (bump (sub1 k))
@@ -302,7 +308,8 @@
     ;; sweep. Deletions take priority over value-only improvements.
     (when early-search? (binary-pass))
     (when list-mode?
-      (cond [groups-first?
+      (cond [fixed-pair? (duplicates)]
+            [groups-first?
              (duplicates)
              (delete-spans)
              (when (< (length best) (length original)) (set! groups-first? #f))]
@@ -316,7 +323,16 @@
       (replace i 0)
       (when (negative? (list-ref best i)) (replace i (- (list-ref best i)))))
     (when (and list-mode? (> (length best) 1)) (try (sort best <)))
-    (when (and list-mode? (> (length best) 1))
+    (when fixed-pair?
+      ;; The fixed-size tape contains no continuation flags. A deletion
+      ;; reaching an unseen prefix interrupts both structural passes.
+      (for ([i 2]) (replace i 0))
+      (define tail (cadr best))
+      (unless (for/or ([known (in-hash-keys seen)]) (= (car known) tail))
+        (for ([_ 2])
+          (emit (hash 'phase "shrink" 'draws '() 'verdict "interrupted"
+                      'choice_nodes (list (int-node p tail))) #f))))
+    (when (and list-mode? (not fixed-pair?) (> (length best) 1))
       (chunks)
       ;; Zero blocks of decreasing width on the interleaved choice tape.
       (define tape (map (lambda (node) (hash-ref node 'value)) (nodes p (draws best))))
@@ -356,7 +372,7 @@
           (define total (+ (list-ref best i) (list-ref best (add1 i))))
           (when (<= total hi) (try (list-set (list-set best i 0) (add1 i) total))))
         (unless (equal? start best) (redistribute))))
-    (when (and list-mode? (not multi?))
+    (when (and list-mode? (not fixed-pair?) (not multi?))
       ;; Boolean sorting cannot swap a forced stop with the preceding continuation.
       (when (< 1 (length best) (hash-ref p 'maximum)) (try (drop-right best 1)))
       (for ([k (in-range 1 (length best))]) (try (take best k)))

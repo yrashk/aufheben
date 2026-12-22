@@ -253,3 +253,13 @@
                          (caar (hash-ref (car b) 'draws)))
                  (equal? (car (hash-ref (car a) 'choice_nodes))
                          (car (hash-ref (car b) 'choice_nodes))))))
+
+(property 'fixed-pair-sum seeds
+          (lambda (seed)
+            (define limit (add1 (modulo seed 18)))
+            (define p (hash-set (lists (integers 0 9) 2 2) 'fail_at limit))
+            (define-values (trace result) (run p seed 32))
+            (or (equal? (hash-ref result 'status) "pass")
+                (let ([b (min 9 limit)])
+                  (and (equal? (hash-ref result 'draws) (list (list (- limit b) b)))
+                       (equal? (last trace) (replay p (hash-ref result 'blob))))))))

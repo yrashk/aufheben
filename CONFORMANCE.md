@@ -1089,3 +1089,16 @@ The reference found 146 failures with 552 accepted improvements. All
 reached the closest failing integer to zero. The [semantic test and commands](properties/README.md#shifted-integer-failure-windows)
 check this independently of worker agreement. General multi-choice reduction
 and distinguishing separate panic causes are still open.
+
+### Fixed-size pair sums and mutation
+
+[Procedure](properties/README.md#fixed-pair-sum) and [findings F58–F60](FINDINGS.md#f58-pair-mutation-changes-which-failures-generation-discovers).
+Native Rust and Racket matched the original 128 inputs, three reductions,
+the 256-input rerun and 256 inputs with a separate seed. Counts overlap.
+Both standalone verifiers checked 9,590 callbacks and 226 blob replays
+across the independent 256 inputs and the three reductions. Both ports
+have self-hosted minimum checks. Rust supports fixed-size vectors and
+pair mutation. Reduction evidence covers two equally bounded integers
+starting at zero and a positive sum threshold. Native Go and Python
+still need fixed-list tape handling during shrinking. No claim here
+covers arbitrary lengths or heterogeneous choice constraints.

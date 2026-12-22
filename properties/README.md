@@ -307,3 +307,28 @@ python differential.py --family shifted-window --cases 160 --vary-budget --seed 
 python -m unittest test_oracle.OracleProperties.test_shifted_window_minimum
 python recheck.py reports/shifted-window.json --worker 'racket ../implementations/racket/worker.rkt' --worker ../implementations/rust/target/debug/check
 ```
+
+### Fixed pair sum
+
+`fixed-pair-sum` generates exactly two integers from zero through a shared
+upper bound, then fails when their sum reaches a threshold. The oracle
+checks the lexicographic minimum and interrupted draws. The retained
+[initial Rust report](reports/fixed-pair-before.json) contains three
+reduced discrepancies. The first 128 programs overlap the 256-case rerun.
+A second seed supplies a separate campaign.
+
+From this directory with the Rust worker built, use a fresh directory
+for exporting full traces. Both native verifiers consume the same files.
+
+```bash
+worker=../implementations/rust/target/debug/check
+out=$(mktemp -d)
+for seed in 15522275302122066163 3169189817856574318; do
+  python differential.py --family fixed-pair-sum --cases 256 --vary-budget --seed "$seed" --out "$out-$seed.json" --worker "$worker"
+done
+python recheck.py reports/{fixed-pair-before,fixed-pair,fixed-pair-fresh}.json --worker 'racket ../implementations/racket/worker.rkt' --worker "$worker"
+python differential.py --replay reports/fixed-pair-before.json --export "$out/reduced.json" --worker "$worker"
+python differential.py --replay-all reports/fixed-pair-fresh.json --export "$out/fresh.json" --worker "$worker"
+"$worker" "$out"
+for file in "$out"/*.json; do racket ../implementations/racket/compare.rkt "$file"; done
+```
