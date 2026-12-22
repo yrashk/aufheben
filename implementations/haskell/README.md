@@ -68,10 +68,10 @@ w=$(cabal list-bin exe:check)
 ```
 
 The four verifier counts are complete runs, callbacks, independent
-failure replays and skipped runs. The verifier matched 573 runs,
-19,447 callbacks and 134 replays. It skipped 166 other runs. The 27
+failure replays and skipped runs. The verifier matched 637 runs,
+22,058 callbacks and 198 replays. It skipped 102 other runs. The 30
 Hspec examples include all three unchanged BasicProperties tests and
-24 local tests. These cover nested threshold checks, typed bounds,
+27 local tests. These cover nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation,
 distinct integers beyond 64 bits, duplicate retries, list replay and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
@@ -205,7 +205,7 @@ affine maps, dependent integer draws, rejection, nested lists, tuples,
 sampling, branches, ordered distinct lists, sets, filters, dependent lists,
 permutations, subsequences and dictionaries. List sum failure blobs can
 be replayed and checked against changed predicates. The worker runs sum searches
-for fixed pairs of integers from zero through a common upper bound.
+for fixed pairs and variable lists of integers from zero through a common upper bound.
 General shrinking across multiple draws, floats,
 text, recursive and stateful generators, targets, databases, concurrent
 properties, multiple failures and rich reporting remain open. Origins
@@ -247,3 +247,20 @@ python recheck.py reports/{pair-cache,pair-limit,zig-pair-limit-before,fixed-pai
 All 144 fresh programs matched. Historical checks matched 992 generated
 inputs, four reductions and 19 witnesses. The worker reproduced 581
 failure blobs and passed the 581 changed predicates.
+
+## Variable integer lists
+
+With `G.list 2 10 (G.integer 0 1)`, a property that requires a zero
+sum can reduce to `[0,1]`. The native tests verify two consecutive
+interrupted attempts at a single remaining element and check the
+number of interrupted probes with minimum lengths three through five.
+The campaign below matched 980 generated programs and eleven reductions,
+including 767 failure replays and 767 changed thresholds. Run from
+`properties/` with the same worker path.
+
+```bash
+python recheck.py reports/{clojure-bisection-before,zig-deletion-before,elixir-list-before,sum-required-triples-before,sum-pairs-before,sum-continuation-before}.json --worker "$w" --replay --check-fixed
+```
+
+These checks cover sum predicates. Other predicates and reductions
+over nested generators require separate evidence.

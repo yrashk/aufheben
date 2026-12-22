@@ -13,6 +13,7 @@ import Data.Text.Encoding qualified as TE
 import Data.Typeable
 import Hegel.Internal
 import Hegel.Internal.Replay
+import Hegel.ListShrink qualified as ListShrink
 import Hegel.Phase
 import Hegel.Report
 import Hegel.Replay
@@ -84,7 +85,7 @@ checkWith observe opts body = report $ \counts -> do
       active = fromMaybe [Generate,Shrink] opts.phases
       suppressed = FilterTooMuch `elem` fromMaybe [] opts.suppressHealthCheck
       call = invoke counts observe body
-      finish r = do
+      finish root r = do
         let xs = map value r.choices
             confirm phase vs = do
               row <- call phase (Replay vs) False
@@ -106,6 +107,13 @@ checkWith observe opts body = report $ \counts -> do
                   row <- call "shrink" (Replay (map Tape.Number ns)) eligible
                   pure (row.verdict == Fail && row.origin == r.origin)
                 pure [Tape.Number u, Tape.Number v]
+          ContinuationNode _ _ True : IntNode 0 hi _ : _
+            | Just (low,high) <- r.bounds, low < high, Shrink `elem` active
+            , let items = [v | IntNode 0 h v <- r.choices, h == hi]
+            , xs == concatMap (\x -> [Tape.Flag True,Tape.Number x]) items ++ [Tape.Flag False] ->
+                ListShrink.variable root low high hi items $ \vs eligible -> do
+                  row <- call "shrink" (Replay vs) eligible
+                  pure (row.verdict == Fail && row.origin == r.origin)
           _ -> pure xs
         failure opts.printBlob <$> confirm "final" best
       constraints (IntNode l h _) = Left (l,h)
@@ -135,7 +143,7 @@ checkWith observe opts body = report $ \counts -> do
                          more | v >= 9 && isNothing prefix && not (null r.ranges) = Just (xs,r.ranges,5)
                               | otherwise = remaining
                      in generate next (v+1) i (Set.insert (map snd xs) seen) more
-            Fail -> finish r
+            Fail -> finish next r
             _ | v < 10 && i+1 >= 50 && not suppressed -> pure (Aborted (UnhealthyInput "filter_too_much"))
               | i+1 > 458+100*v -> pure (if v == 0 then GaveUp "unsatisfiable" else Ok)
               | otherwise -> generate next v (i+1) (Set.insert (map value r.choices) seen) remaining

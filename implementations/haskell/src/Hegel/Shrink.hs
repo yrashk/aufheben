@@ -1,4 +1,4 @@
-module Hegel.Shrink (integer, pair) where
+module Hegel.Shrink (integer, pair, stable, bisect, search, minimize) where
 
 import Control.Monad
 import Data.Bits

@@ -85,7 +85,8 @@ supported p = case kind p of
   "branch" -> all supported (parts p)
   "sequence" -> supported (get p "element" KM.empty)
   "list" -> not (KM.member "fail_at" p) ||
-            (num p "lo" == 0 && num p "minimum" == 2 && num p "maximum" == 2)
+            (num p "lo" == 0 && (num p "minimum" < num p "maximum" ||
+             (num p "minimum" == 2 && num p "maximum" == 2)))
   "filter" -> num p "divisor" > 0
   "flatmap" -> num p "lo" >= 0 && num p "hi" <= toInteger (maxBound :: Int)
   k -> k `elem` ["boolean","weighted","integer","affine","dependent","constant","sample","unique","set",

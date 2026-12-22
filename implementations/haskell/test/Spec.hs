@@ -113,6 +113,47 @@ main = hspec $ do
       length (filter id attempts) `shouldBe` 500
       take 1 attempts `shouldBe` [True]
       map noteText (failureNotes r.result) `shouldBe` ["[33554432,1152921504573292545]"]
+    it "keeps the repeated interruption after deleting down to the minimum" $ do
+      events <- newIORef []
+      let observe phase nodes verdict ok = modifyIORef' events ((phase,nodes,verdict,ok):)
+      r <- R.checkWith observe s{H.seed=Just (H.SeedFixed 12128749746589158075),H.testCases=Just 1} $ do
+        xs <- H.forAll (G.list 2 10 (G.integer 0 1))
+        H.assert (sum xs == 0) "sum"
+      history <- reverse <$> readIORef events
+      let marker = R.ContinuationNode (1-1/6) True True
+      take 2 (drop 18 history) `shouldBe`
+        replicate 2 ("shrink",[marker,R.IntNode 0 1 1,marker],R.Interrupted,False)
+      map noteText (failureNotes r.result) `shouldBe` ["[0,1]"]
+    it "redistributes variable list failures and changes replay thresholds" $ do
+      forM_ [0..11] $ \seed -> do
+        let failsAt t = do
+              xs <- H.forAll (G.list (fromIntegral (seed `mod` 3)) 5 (G.integer 0 6))
+              H.assert (sum xs < t) "sum"
+        r <- H.check s{H.seed=Just (H.SeedFixed seed),H.testCases=Just 128} (failsAt 13)
+        map noteText (failureNotes r.result) `shouldBe` ["[1,6,6]"]
+        f <- requireFailure r
+        Just token <- pure f.failureReplayToken
+        again <- H.replay s token (failsAt 13)
+        map noteText (failureNotes again.result) `shouldBe` ["[1,6,6]"]
+        fixed <- requireFailure =<< H.replay s token (failsAt 14)
+        case fixed.failureEvidence of
+          H.Diverged (H.ReplayDivergence H.DidNotReproduce) -> pure ()
+          _ -> expectationFailure (show fixed)
+    it "checks forced marker windows for minima from three through five" $ do
+      forM_ [(3,4,1,1,1451872,1,35,22),
+             (4,7,4,3,668900221,3,123,88),
+             (5,8,4,4,8622777460,8,146,88)] $
+        \(lo,hi,bound,limit,seed,budget,calls,interruptions) -> do
+          events <- newIORef []
+          let observe _ _ verdict _ = modifyIORef' events (verdict:)
+          r <- R.checkWith observe s{H.seed=Just (H.SeedFixed seed),H.testCases=Just budget} $ do
+            xs <- H.forAll (G.list lo hi (G.integer 0 bound))
+            H.assert (sum xs < limit) "sum"
+          history <- readIORef events
+          length history `shouldBe` calls
+          length (filter (== R.Interrupted) history) `shouldBe` interruptions
+          let expected = replicate (lo-1) 0 ++ [limit]
+          map noteText (failureNotes r.result) `shouldBe` [T.pack (show expected)]
     it "rejects malformed and incompatible replay tokens" $ do
       forM_ ["hegel-replay:other:61:AAAA","hegel-replay:aufheben-haskell-0.1:61:bad!"] $ \txt -> do
         Right tok <- pure (H.decodeReplayToken txt)

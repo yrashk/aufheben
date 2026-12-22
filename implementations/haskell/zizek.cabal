@@ -14,7 +14,7 @@ library
   import: defaults
   hs-source-dirs: src
   exposed-modules: Hegel, Hegel.Gen, Hegel.Settings, Hegel.Phase, Hegel.Seed, Hegel.Replay, Hegel.Report, Hegel.Property, Hegel.Runner
-  other-modules: Hegel.Internal.Replay, Hegel.Stream, Hegel.ShortDeflate, Hegel.Shrink, Hegel.Tape, Hegel.Internal
+  other-modules: Hegel.Internal.Replay, Hegel.Stream, Hegel.ShortDeflate, Hegel.Shrink, Hegel.ListShrink, Hegel.Tape, Hegel.Internal
   build-depends: binary, base64-bytestring, zlib, random, data-default-class
 executable check
   import: defaults

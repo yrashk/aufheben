@@ -58,3 +58,14 @@ integers and the native scalar minimizer. The runner registers ordinary
 list bounds and requires the list to occupy the entire tape. Failed
 prefix replays still reach the observer. Only complete pairs enter the
 outcome cache.
+
+## Variable list reduction
+
+The [list reducer](src/Hegel/ListShrink.hs) shares integer simplification
+and ordered search with the scalar and pair reducers. Its variable list
+passes follow the [native Clojure engine](../clojure/src/aufheben/shrink.clj).
+For repeating windows, Haskell follows the pinned Rust shrinker's
+`delete_between_repeats` in `libhegel/src/native/shrinker/deletion.rs`.
+Matching windows must agree in node type, value and forced flags.
+Extension probes use a child of the generation stream. Explicit replay
+continues to require a compatible choice prefix.
