@@ -213,7 +213,8 @@
   (define minimum
     (cond [(equal? (verdict p '(0)) "fail") (shrink-zero p rng initial probe) '(0)]
           [(equal? (verdict p '(1 0)) "fail") (shrink-one p rng initial probe) '(1 0)]
-          [else (shrink-two p rng initial probe) '(2 0 0)]))
+          [(equal? (verdict p '(2 0 0)) "fail") (shrink-two p rng initial probe) '(2 0 0)]
+          [else (error 'shrink-counted "unsupported counted minimum")]))
   (values (append generated (reverse log) (list (evaluate p minimum "final")))
           (hash 'status "fail" 'draws minimum 'blob (failure-blob minimum))))
 
@@ -227,10 +228,7 @@
   (cond [(and (equal? (hash-ref end 'verdict) "fail")
               (equal? (hash-ref p 'kind) "counted")
               (zero? (hash-ref p 'lo))
-              (or (equal? (verdict p '(0)) "fail")
-                  (and (<= (hash-ref p 'hi) 10)
-                       (or (equal? (verdict p '(1 0)) "fail")
-                           (equal? (hash-ref p 'fail_at #f) 2)))))
+              (or (equal? (verdict p '(0)) "fail") (<= (hash-ref p 'hi) 10)))
          (shrink-counted p rng generated xs)]
         [(equal? (hash-ref end 'verdict) "fail")
          (if (or (equal? (hash-ref p 'kind) "integer")

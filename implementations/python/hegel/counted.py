@@ -8,8 +8,9 @@ def shrink_counted(p, trace, rng):
     initial = trace[-1]["draws"]
     n = initial[0]
     empty = verdict(p, [0]) == "fail"
-    pair = hi <= 10 and p.get("fail_at") == 2 and verdict(p, [2, 0, 0]) == "fail"
-    if p["lo"] != 0 or not (empty or pair or (hi <= 10 and verdict(p, [1, 0]) == "fail")):
+    single = not empty and hi <= 10 and verdict(p, [1, 0]) == "fail"
+    pair = not (empty or single) and hi <= 10 and verdict(p, [2, 0, 0]) == "fail"
+    if p["lo"] != 0 or not (empty or single or pair):
         raise ValueError("unsupported counted predicate")
 
     def event(xs, phase, accepted=False):

@@ -8,6 +8,16 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_counted_filter_precedes_threshold(self):
+        p = dict(kind="counted", lo=0, hi=2, fail_at=1, multiple_of=2)
+        trace, result = run_program(p, 0, 1)
+        self.assertEqual(len(trace), 17)
+        self.assertEqual(result["draws"], [2, 0, 0])
+        self.assertEqual(trace[-1], replay(p, result["blob"]))
+        self.assertEqual(run_program(dict(p, fail_through=1), 0, 1)[1]["status"], "pass")
+        with self.assertRaises(ValueError):
+            run_program(dict(p, hi=3, multiple_of=3, fail_at=2), 0, 1)
+
     def test_counted_replay_consumes_only_valid_prefix(self):
         for hi in range(2, 33):
             p = dict(kind="counted", lo=0, hi=hi, sized=True, fail_at=1)

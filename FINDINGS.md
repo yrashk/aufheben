@@ -2498,6 +2498,64 @@ The [fresh campaign](properties/reports/counted-two-fresh.json) and
 cover both the fixed and count-dependent bounds. These were native
 implementation errors. The original bindings agreed on draws and verdicts.
 
+## F120 A filter can remove the lower endpoint or the entire window
+
+Use seed 0, budget 1, count and elements in 0..2. Draw n elements,
+reject odd n, then fail for n in 1..2. Python 0.6.1 and Rust 0.54.8
+on libhegel 0.53.8 took 17 calls and minimized to `[2,0,0]`. At
+a885f9d Racket stopped after one call without a replay blob. Julia,
+Nim and the native Python engine reported unsupported predicates.
+The native Python public frontend already matched the oracle.
+
+Narrowing the window to 1..1 makes failure impossible. Rust and
+Python passed in one call, while Julia and Nim still reported an
+unsupported minimum. See the [two examples](properties/reports/filtered-minimum-before.json)
+and the [reduced Racket discrepancy](properties/reports/counted-filter-window-before.json).
+
+The reducer was selected from the declared threshold. The effective
+minimum is the first count that survives filtering and fails. Reducer
+selection now happens after a failure, using actual verdicts. All five
+paths match both examples and the [fresh campaign](properties/reports/counted-filter-window.json).
+The [original bindings](baselines/reports/rust-counted.json) agreed on
+draws, verdicts and status.
+
+## F121 A rejected sequence was reported as a counterexample
+
+Take seed 0, budget 1, count and elements in 0..3. Reject counts
+indivisible by three and fail in 2..3. The original Rust and Python
+bindings from F120 took 31 calls and returned `[3,0,0,0]`. Racket,
+Julia and Nim took 21 calls and reported `[2,0,0]` as a failure,
+even though their last callback said `reject`. The native Python
+engine already declined this predicate. The [saved results](properties/reports/filtered-minimum-before.json)
+include the final verdict separately from the result.
+
+The two-element reducer assumed that a threshold of two guaranteed
+a failing pair. All four engines now report an unsupported minimum
+for this example. This prevents a false failure while leaving the
+three-element history open. The [semantic check](properties/counted_replay.py)
+requires the final event to fail and agree with the reported choices.
+The Python public frontend uses a separate fallback, discussed in F122.
+
+## F122 The observed blob could point at an earlier failure
+
+For F121 the native Python public frontend returned the correct draws
+`[3,0,0,0]` in 27 calls, but the last observed reproduction blob
+decoded to `[3,0,0,2]`. The Python oracle on libhegel 0.53.8 emitted
+a blob for `[3,0,0,0]`. Compare the third example in the
+[pre-fix report](properties/reports/filtered-minimum-before.json).
+The original Rust comparison covers callback values and verdicts.
+It does not measure Python observation metadata.
+
+The generic reducer reran the final callback without attaching the
+observation listeners. The recorder therefore retained an earlier
+blob. The native frontend now publishes the final observation. Its
+[self-hosted test](implementations/python/test_frontend.py) replays
+that blob and checks the exception arguments. Both tapes can fail,
+so a successful replay alone cannot detect this error. The
+[regression](properties/test_counted_replay.py) also compares decoded
+choices. The final blob now matches, while 27 versus 31 callbacks
+remains an open history discrepancy.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

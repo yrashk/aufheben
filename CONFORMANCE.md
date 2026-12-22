@@ -1745,3 +1745,28 @@ callbacks and 1,506 replays. See [F118–F119](FINDINGS.md#f118-a-passing-shorte
 for the two Racket fixes. Full positive-count histories for larger
 thresholds, larger bounds, combined filters, arbitrary callbacks
 and remaining ports are still open.
+
+### Count filters and failure windows
+
+The 135th family combines rejection with a bounded failure predicate.
+Across [the first campaign](properties/reports/counted-filter-window-before.json),
+[varied budgets](properties/reports/counted-filter-window.json) and
+[single-case budgets](properties/reports/counted-filter-window-single.json),
+Julia, Nim, Racket and the two native Python paths each matched 512
+generated inputs and one reduction. The 27,420 callbacks include 5,282
+rejections and 16,530 interruptions. There were 223 passes, 10 filter
+health checks and 280 failures. Every failure matched on positive replay
+and stopped reproducing with a changed predicate. In 22 failures the
+window began at one but the filter moved the minimum to two. In 160
+programs the window contained no admissible count. All five paths
+also passed the 1,823 earlier counted histories and 1,314 replays
+with the new semantic checks enabled.
+
+The [original binding baseline](baselines/reports/rust-counted.json)
+also includes three separate boundary examples. Its totals are 2,918
+programs, 173,327 callbacks and 1,788 replays. Native full-history
+coverage for this family stops at minimum two with bounds through ten.
+For the minimum-three example, four paths report an unsupported reducer.
+Native Python's public API reproduces the correct final tape with a
+different history. See [commands](properties/README.md#count-filters-and-failure-windows)
+and [F120–F122](FINDINGS.md#f120-a-filter-can-remove-the-lower-endpoint-or-the-entire-window).

@@ -207,3 +207,13 @@ end
     @test length(out["trace"]) == 29
     @test [e["draws"] for e in out["trace"][9:13]] == [[1,1],[1,1],[1,3],[1,3],[2,1,0]]
 end
+
+@testset "Count filter precedes threshold" begin
+    p = A.Object("kind"=>"counted","lo"=>0,"hi"=>2,"fail_at"=>1,"multiple_of"=>2)
+    out = A.runprogram(p,0,1)
+    @test length(out["trace"]) == 17
+    @test out["result"]["draws"] == [2,0,0]
+    @test A.replay(p,out["result"]["blob"]) == last(out["trace"])
+    @test A.runprogram(merge(p,A.Object("fail_through"=>1)),0,1)["result"]["status"] == "pass"
+    @test_throws ArgumentError A.runprogram(merge(p,A.Object("hi"=>3,"multiple_of"=>3,"fail_at"=>2)),0,1)
+end

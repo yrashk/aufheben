@@ -492,7 +492,13 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
   for _ in 1..5:
     trace.add(%*{"phase":"unreported","draws":initial,
                  "choice_nodes":nil,"verdict":"fail"})
-  if p{"fail_at"}.getInt == 2:
+  # A filter can remove the lower endpoint or the entire failure window.
+  let empty = verdict(p,%*[0]) == "fail"
+  let single = not empty and verdict(p,%*[1,0]) == "fail"
+  let pair = not empty and not single and verdict(p,%*[2,0,0]) == "fail"
+  if p["lo"].asInt != 0 or (not empty and (hi > 10 or not (single or pair))):
+    raise newException(ValueError, "unsupported counted minimum")
+  if pair:
     let a = initial[1]
     let b = initial[2]
     probe(@[0])
@@ -540,7 +546,7 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
           for v in 1..min(bound(2),5): change(i,v,false)
     trace.add(initCase(nil,@[%2,%0,%0]).event(p,"final"))
     return %*{"status":"fail","draws":[2,0,0],"blob":blob(@[%2,%0,%0])}
-  if verdict(p,%*[0]) != "fail":
+  if single:
     let x = initial[1]
     probe(@[0])
     if n > 1: probe(@[1,x],true)

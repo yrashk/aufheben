@@ -8,6 +8,7 @@ import subprocess
 import zlib
 
 from conformance import compare, difference, request
+from counted_replay import oracle_check, validate_history
 from mixed_campaign import payload as tape_payload
 from differential import h, oracle, ref
 
@@ -46,7 +47,7 @@ def main():
     parser.add_argument("--replay", action="store_true",
                         help="also replay every oracle failure and compare the consumed tape")
     parser.add_argument("--check-fixed", action="store_true",
-                        help="replay scalar failures with a changed predicate that passes")
+                        help="replay scalar and counted failures with a changed predicate that passes")
     args = parser.parse_args()
     if args.check_fixed and not args.replay:
         parser.error("--check-fixed requires --replay")
@@ -71,17 +72,21 @@ def main():
         for origin, case in inputs:
             budget = case.get("budget", ref.OPTIONS["test_cases"])
             run = oracle.record(case["program"], case["seed"], budget)
+            if case["program"]["kind"] == "counted":
+                validate_history(case["program"], run)
             expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
             payload = ref.encode(dict(case, budget=budget))
             replay = args.replay and expected["result"]["status"] == "fail"
             if replay:
                 replays += 1
             fixed = None
-            if replay and args.check_fixed and case["program"]["kind"] in ("integer", "affine"):
-                x, = run["result"]["draws"]
+            if replay and args.check_fixed and case["program"]["kind"] in ("integer", "affine", "counted"):
+                x = run["result"]["draws"][0]
                 target = x-1 if x > 0 else x+1
                 fixed = dict(op="replay", blob=expected["result"]["blob"],
                              program=ref.encode(dict(case["program"], fail_at=target, fail_through=target)))
+                if case["program"]["kind"] == "counted":
+                    oracle_check(fixed["program"], case["seed"], fixed["blob"], None)
                 controls += 1
             for command, worker in workers:
                 diff = compare(expected, request(worker, payload))
@@ -113,7 +118,7 @@ def main():
         print(f"{replays} independent replays per worker")
     if args.check_fixed:
         if not controls:
-            parser.error("no scalar failures for changed-predicate controls")
+            parser.error("no eligible failures for changed-predicate controls")
         print(f"{controls} changed predicates per worker")
     reduced = sum(origin == "reduced" for origin, _ in inputs)
     print(f"{len(inputs)-reduced} generated, {reduced} reduced, {len(workers)} workers, "

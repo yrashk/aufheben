@@ -154,6 +154,10 @@ class Battery(unittest.TestCase):
             if "runs" in source:
                 self.assertEqual(part["runs"], len(source["runs"]))
                 self.assertEqual(part["replays"], part["runs"])
+            elif "examples" in source:
+                self.assertEqual(part["runs"], len(source["examples"]))
+                self.assertEqual(part["replays"], sum(e["reference"]["last"] == "fail"
+                                                     for e in source["examples"]))
             else:
                 batches = source["batches"]
                 self.assertEqual(part["runs"], sum(len(b["inputs"]) + len(b["findings"]) for b in batches))

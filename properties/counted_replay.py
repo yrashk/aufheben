@@ -62,6 +62,35 @@ def raw(xs):
     return base64.b64encode(b"\0" + body(xs)).decode()
 
 
+def validate_history(p, run):
+    """Check counted semantics independently of reference and candidate equality."""
+    for event in run["trace"]:
+        n, *xs = event["draws"]
+        limit = p["hi"] // max(1, n) if p.get("sized") else p["hi"]
+        if (not p["lo"] <= n <= p["hi"] or len(xs) > n
+                or any(not p["lo"] <= x <= limit for x in xs)):
+            raise ValueError(("invalid count or element", p, event))
+        verdict = "pass"
+        if len(xs) < n:
+            verdict = "interrupted"
+        elif n % p.get("multiple_of", 1) or (p.get("even_only") and n % 2):
+            verdict = "reject"
+        elif "fail_at" in p and p["fail_at"] <= n <= p.get("fail_through", n):
+            verdict = "fail"
+        if event["verdict"] != verdict or (event.get("accepted") and verdict != "fail"):
+            raise ValueError(("incorrect counted verdict", p, event))
+    result = run["result"]
+    if result["status"] == "fail":
+        xs = result["draws"]
+        final = run["trace"][-1]
+        if final["phase"] != "final" or final["verdict"] != "fail" or final["draws"] != xs:
+            raise ValueError(("invalid final failure", p, final, result))
+        if payload(result["blob"]) != body(xs):
+            raise ValueError(("stale counted blob", p, result))
+    elif any(e["verdict"] == "fail" for e in run["trace"]):
+        raise ValueError(("lost counted failure", p, result))
+
+
 def variants(run):
     p, xs, blob = run["program"], run["draws"], run["blob"]
     n = xs[0]

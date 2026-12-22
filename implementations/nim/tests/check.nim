@@ -206,3 +206,17 @@ block countedContinuations:
   doAssert output["trace"].len == 29
   for i,xs in [@[1,1],@[1,1],@[1,3],@[1,3],@[2,1,0]]:
     doAssert output["trace"][8+i]["draws"] == %xs
+
+block countedFilterWindow:
+  let p = %*{"kind":"counted","lo":0,"hi":2,"fail_at":1,"multiple_of":2}
+  let output = generate(p,seeded(0),1)
+  doAssert output["trace"].len == 17
+  doAssert output["result"]["draws"] == %*[2,0,0]
+  doAssert replay(p,output["result"]["blob"].str) == output["trace"][^1]
+  p["fail_through"] = %1
+  doAssert generate(p,seeded(0),1)["result"]["status"].str == "pass"
+  let three = %*{"kind":"counted","lo":0,"hi":3,"fail_at":2,"multiple_of":3}
+  var unsupported = false
+  try: discard generate(three,seeded(0),1)
+  except ValueError: unsupported = true
+  doAssert unsupported

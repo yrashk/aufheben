@@ -779,7 +779,14 @@ class Run:
                     break
             if previous == best:
                 break
-        final = callback(TestCase(None, best))
+        # Publish the final tape, including when a specialized reducer
+        # deferred to this fallback after trying a different branch.
+        check = TestCase(None, best)
+        check.phase = None
+        check.listeners = ObservationListener.current()
+        check.start = getattr(case, "start", time.time())
+        check.property = getattr(case, "property", "<unknown>")
+        final = callback(check)
         if final.exception is not None and final.origin == outcome.origin:
             failure = final.exception
         return failure, blob(best)

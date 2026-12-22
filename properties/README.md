@@ -801,7 +801,7 @@ the historical and negative controls.
 
 ### Checking whether a failure still applies
 
-For an integer or affine failure with output x, `--check-fixed` also sends
+For an integer or affine output x, or a failing count x, `--check-fixed` sends
 the original blob with a singleton failure interval one step away from x.
 The bounds and mapping remain unchanged. A worker should either report a
 passing event or reject the request because the failure no longer reproduces.
@@ -851,7 +851,7 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 134 default families include `clone-streams` and `clone-failures`.
+The 135 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step begins with an operation and
@@ -1130,3 +1130,31 @@ python counted_replay.py reports/counted-replay-shrunk.json --history-minimum 2 
 The history command selects 15 earlier threshold-two failures for live
 comparison and exercises edited replay tapes for all 64 saved programs.
 See [F118 and F119](../FINDINGS.md#f118-a-passing-shorter-branch-gets-three-random-continuations).
+
+### Count filters and failure windows
+
+`counted-filter-window` draws n and n elements with bounds as in
+`counted-two`. Reject n unless it is a multiple of the divisor, then
+fail if n falls inside the generated inclusive window. Divisor two can
+move the first failure from one to two. For larger divisors the window
+either includes zero or ends before the first positive multiple.
+This deliberately includes unreachable failures and filter health checks.
+
+From `properties/` with the five-worker array defined above, run
+
+```bash
+python differential.py --family counted-filter-window --cases 256 --vary-budget \
+  --seed 942516897 --out /tmp/filtered-window.json
+python differential.py --family counted-filter-window --cases 160 --budget 1 \
+  --seed 6719359812 --out /tmp/filtered-single.json \
+  --worker python -S ../implementations/python/frontend_worker.py
+python recheck.py reports/counted-filter-window*.json --replay --check-fixed "${workers[@]}"
+python -m unittest test_counted_replay
+```
+
+For counted runs `recheck.py` independently checks element bounds,
+completion, rejection before failure, accepted attempts and agreement
+between the final failure and decoded blob. It also asks the live oracle
+to reject each changed-predicate replay. The separate [boundary witnesses](reports/filtered-minimum-before.json)
+include a minimum of three outside this family's supported history
+range. See [F120–F122](../FINDINGS.md#f120-a-filter-can-remove-the-lower-endpoint-or-the-entire-window).

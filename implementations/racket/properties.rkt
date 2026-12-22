@@ -446,3 +446,17 @@
                  (for/and ([e events] #:when (equal? (hash-ref e 'verdict) "interrupted"))
                    (define xs (hash-ref e 'draws))
                    (and (= 3 (length xs)) (> (car xs) 2))))))
+
+(property 'filtered-counted-minimum (integers 2 10)
+          (lambda (hi)
+            (define p (hash 'kind "counted" 'lo 0 'hi hi 'sized (odd? hi)
+                            'multiple_of 2 'fail_at 1))
+            (define-values (events result) (run p hi 32))
+            (and (equal? (hash-ref result 'draws) '(2 0 0))
+                 (equal? (last events) (replay p (hash-ref result 'blob)))
+                 (for/and ([e events] #:when (= (car (hash-ref e 'draws)) 1))
+                   (equal? (hash-ref e 'verdict) "reject")))))
+
+;; A rejected count cannot be returned as the minimum.
+(must-reject (lambda () (run (hash 'kind "counted" 'lo 0 'hi 3
+                                    'multiple_of 3 'fail_at 2) 0 1)))

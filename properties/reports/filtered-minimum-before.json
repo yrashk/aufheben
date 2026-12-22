@@ -1,0 +1,200 @@
+{
+  "revision": "a885f9d",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "examples": [
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 2,
+          "fail_at": 1,
+          "multiple_of": 2,
+          "fail_through": 2
+        },
+        "seed": 0,
+        "budget": 1
+      },
+      "reference": {
+        "result": {
+          "status": "fail",
+          "draws": [
+            2,
+            0,
+            0
+          ],
+          "blob": "AXicY2YAAi5GIMEEoaA8BgACLAAn"
+        },
+        "callbacks": 17,
+        "last": "fail"
+      },
+      "julia": {
+        "error": "ArgumentError: unsupported counted minimum"
+      },
+      "nim": {
+        "error": "unsupported counted minimum"
+      },
+      "python": {
+        "error": "unsupported counted predicate"
+      },
+      "racket": {
+        "result": {
+          "draws": [
+            2,
+            0,
+            0
+          ],
+          "status": "fail"
+        },
+        "callbacks": 1,
+        "last": "fail"
+      },
+      "frontend": {
+        "result": {
+          "status": "fail",
+          "draws": [
+            2,
+            0,
+            0
+          ],
+          "blob": "AXicY2YAAi5GIMEEoaA8BgACLAAn"
+        },
+        "callbacks": 17,
+        "last": "fail"
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 2,
+          "fail_at": 1,
+          "multiple_of": 2,
+          "fail_through": 1
+        },
+        "seed": 0,
+        "budget": 1
+      },
+      "reference": {
+        "result": {
+          "status": "pass"
+        },
+        "callbacks": 1,
+        "last": "pass"
+      },
+      "julia": {
+        "error": "ArgumentError: unsupported counted minimum"
+      },
+      "nim": {
+        "error": "unsupported counted minimum"
+      },
+      "python": {
+        "result": {
+          "status": "pass"
+        },
+        "callbacks": 1,
+        "last": "pass"
+      },
+      "racket": {
+        "result": {
+          "status": "pass"
+        },
+        "callbacks": 1,
+        "last": "pass"
+      },
+      "frontend": {
+        "result": {
+          "status": "pass"
+        },
+        "callbacks": 1,
+        "last": "pass"
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 3,
+          "fail_at": 2,
+          "multiple_of": 3,
+          "fail_through": 3
+        },
+        "seed": 0,
+        "budget": 1
+      },
+      "reference": {
+        "result": {
+          "status": "fail",
+          "draws": [
+            3,
+            0,
+            0,
+            0
+          ],
+          "blob": "AXicY2EAAi5GIMEMoRhQKQADtAA0"
+        },
+        "callbacks": 31,
+        "last": "fail"
+      },
+      "julia": {
+        "result": {
+          "blob": "AXicY2YAAi5GIMEEoaA8BgACLAAn",
+          "draws": [
+            2,
+            0,
+            0
+          ],
+          "status": "fail"
+        },
+        "callbacks": 21,
+        "last": "reject"
+      },
+      "nim": {
+        "result": {
+          "status": "fail",
+          "draws": [
+            2,
+            0,
+            0
+          ],
+          "blob": "AXicY2YAAi5GIMEEoaA8BgACLAAn"
+        },
+        "callbacks": 21,
+        "last": "reject"
+      },
+      "python": {
+        "error": "unsupported counted predicate"
+      },
+      "racket": {
+        "result": {
+          "blob": "AXicY2YAAi5GIMEEoaA8BgACLAAn",
+          "draws": [
+            2,
+            0,
+            0
+          ],
+          "status": "fail"
+        },
+        "callbacks": 21,
+        "last": "reject"
+      },
+      "frontend": {
+        "result": {
+          "status": "fail",
+          "draws": [
+            3,
+            0,
+            0,
+            0
+          ],
+          "blob": "AXicY2EAAi5GIMEMoRhQKCYAA7YANg=="
+        },
+        "callbacks": 27,
+        "last": "fail"
+      }
+    }
+  ]
+}

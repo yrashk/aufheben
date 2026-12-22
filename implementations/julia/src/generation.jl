@@ -166,10 +166,6 @@ function event!(tc,p,phase="generate")
     local draws,status
     try
         if p["kind"] == "counted"
-            if phase != "final" && haskey(p,"fail_at") && (p["lo"] != 0 ||
-                    (verdict(p,[0]) != "fail" && (p["hi"] > 10 || (verdict(p,[1,0]) != "fail" && p["fail_at"] != 2))))
-                throw(ArgumentError("unsupported counted minimum"))
-            end
             lo,hi = p["lo"],p["hi"]
             n = integerdraw!(tc,lo,hi)
             limit = get(p,"sized",false) ? hi ÷ max(n,1) : hi

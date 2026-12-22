@@ -2,10 +2,28 @@ import json
 from pathlib import Path
 import unittest
 
-from counted_replay import check, expected, oracle_check, raw, variants
+from counted_replay import check, expected, oracle_check, raw, validate_history, variants
 
 
 class CountedReplay(unittest.TestCase):
+    def test_filtered_minima_and_stale_blobs(self):
+        import reference as ref
+        path = Path(__file__).parent / "reports/filtered-minimum-before.json"
+        for example in json.loads(path.read_text())["examples"]:
+            case = example["case"]
+            p = case["program"]
+            run = ref.record(p, case["seed"], budget=case["budget"])
+            validate_history(p, run)
+            self.assertEqual(run["result"], example["reference"]["result"])
+            self.assertEqual(len(run["trace"]), example["reference"]["callbacks"])
+        # The final example used to attach an earlier tape to the minimum.
+        bad = dict(run["result"], blob=example["frontend"]["result"]["blob"])
+        with self.assertRaisesRegex(ValueError, "stale counted blob"):
+            validate_history(p, dict(run, result=bad))
+        rejected = dict(run["trace"][-1], draws=[2, 0, 0], verdict="reject")
+        with self.assertRaisesRegex(ValueError, "invalid final failure"):
+            validate_history(p, dict(run, trace=[rejected], result=example["racket"]["result"]))
+
     def test_suffix_repair_is_forbidden_on_explicit_replay(self):
         p = dict(kind="counted", lo=0, hi=6, sized=True, fail_at=0)
         oracle_check(p, 0, raw([1, 6, 0]), [1, 6])

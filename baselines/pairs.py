@@ -20,7 +20,9 @@ SUITES = {
                 "counted-zero-before", "counted-zero-frontend-before", "counted-zero-cache-before",
                 "counted-zero-range", "counted-zero-random", "counted-zero-fresh",
                 "counted-one-before", "counted-one", "counted-one-single",
-                "counted-two-before", "counted-two-cache-before", "counted-two-fresh", "counted-two-single"),
+                "counted-two-before", "counted-two-cache-before", "counted-two-fresh", "counted-two-single",
+                "filtered-minimum-before", "counted-filter-window-before",
+                "counted-filter-window", "counted-filter-window-single"),
     "streams": (
         "clone-before", "clone-streams", "clone-shrink", "clone-window",
         "clone-siblings", "clone-sibling-window", "clone-sibling-bounds-before",
@@ -38,7 +40,10 @@ SUITES = {
 
 
 def inputs(source):
-    if "batches" in source:
+    if "examples" in source:
+        for example in source["examples"]:
+            yield example["case"]
+    elif "batches" in source:
         for _, case in cases(source, None):
             yield dict(case, budget=case.get("budget", ref.OPTIONS["test_cases"]))
     else:
@@ -92,6 +97,11 @@ def run(cache, suite="fixed"):
                     case = dict(case, program=dict(p, shrink=source["shrink"]))
                 else:
                     result = oracle.record(p, case["seed"], case["budget"])
+                    if "examples" in source:
+                        frozen = source["examples"][index]["reference"]
+                        if (result["result"] != frozen["result"] or len(result["trace"]) != frozen["callbacks"]
+                                or result["trace"][-1]["verdict"] != frozen["last"]):
+                            raise ValueError(("oracle drift", report, index))
                 for name, worker in workers.items():
                     counts = summary[name]["counts"]
                     seed = case["seed"]

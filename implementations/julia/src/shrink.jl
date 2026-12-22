@@ -570,7 +570,15 @@ function shrink_counted!(p,trace,rng)
         push!(trace,Object("phase"=>"unreported","draws"=>initial,
                            "choice_nodes"=>nothing,"verdict"=>"fail"))
     end
-    if get(p,"fail_at",nothing) == 2
+    # Only a generated failure requires a reducer. A filter can remove
+    # the lower endpoint or the entire failure window.
+    empty = verdict(p,[0]) == "fail"
+    single = !empty && verdict(p,[1,0]) == "fail"
+    pair = !empty && !single && verdict(p,[2,0,0]) == "fail"
+    if p["lo"] != 0 || (!empty && (hi > 10 || !(single || pair)))
+        throw(ArgumentError("unsupported counted minimum"))
+    end
+    if pair
         a,b = initial[2:3]
         probe([0])
         probe([1,a])
@@ -630,7 +638,7 @@ function shrink_counted!(p,trace,rng)
         push!(trace,event!(Case(nothing,Any[2,0,0]),p,"final"))
         return Object("status"=>"fail","draws"=>[2,0,0],"blob"=>blob([2,0,0]))
     end
-    if verdict(p,[0]) != "fail"
+    if single
         x = initial[2]
         probe([0])
         n > 1 && probe([1,x],true)
