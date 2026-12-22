@@ -273,3 +273,19 @@ block signed128Boundary:
     doAssert replay(p,encoded) == run["trace"][^1]
     p["fail_at"] = number(target+initBigInt(1))
     doAssert replay(p,encoded)["verdict"].str == "pass"
+
+block cloneReplay:
+  let g = cloned(cloned(pairs(integers(1,10),booleans())))
+  proc roundtrip(seed:int):bool =
+    let expected = g.sample(seed.uint64)
+    proc different(x:(int,bool)):bool = x != expected
+    try: g.check(different,seed.uint64,1)
+    except PropertyFailure as original:
+      try: g.reproduce(different,original.blob)
+      except PropertyFailure as again: return again.blob == original.blob
+  integers(0,1 shl 30).check(roundtrip,73,128)
+  for record in [%1, %*{"clone":[]}, %*{"clone":[false]}, %*{"clone":[2]}]:
+    var rejected = false
+    try: cloned(integers(0,1)).reproduce(proc(x:int):bool = false,blob(@[record]))
+    except ValueError: rejected = true
+    doAssert rejected

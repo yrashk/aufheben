@@ -48,7 +48,7 @@ proc check*[T](g: Generator[T], property: Property[T], seed = 0'u64, cases = 100
 
 proc reproduce*[T](g: Generator[T], property: Property[T], encoded:string) =
   ## Re-execute one failing draw. Reject a changed tape or a passing result.
-  let tc = initCase(nil, choices(encoded))
+  let tc = initCase(nil, choices(encoded),true)
   let value = g(tc)
   let consumed = tc.checkedTape
   if property(value): raise newException(ValueError,"failure did not reproduce")
@@ -91,3 +91,7 @@ proc characters*(codec="utf-8", minCodepoint=0, maxCodepoint=0x10ffff,
                 "max_codepoint":maxCodepoint,"include_characters":includeCharacters,
                 "exclude_characters":excludeCharacters}
   result = proc(tc:TestCase):string = tc.draw(spec).str
+
+proc cloned*[T](g: Generator[T]): Generator[T] =
+  ## Run this generator on a new child and preserve its nested choices.
+  result = proc(tc: TestCase): T = g(tc.child)

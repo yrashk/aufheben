@@ -67,11 +67,13 @@ proc unpack(data:string):string =
       raise newException(ValueError, "invalid compressed replay")
     capacity *= 2
 
-proc blob*(tape: seq[JsonNode]): string =
-  var data = "\0"
+proc writeTape(data:var string,tape:seq[JsonNode]) =
   data.appendCount(tape.len)
   for v in tape:
-    if v.kind == JBool:
+    if v.kind == JObject and v.hasKey("clone"):
+      data.add(char(5))
+      data.writeTape(v["clone"].elems)
+    elif v.kind == JBool:
       data.add(char(1))
       data.add(char(ord(v.bval)))
     elif v.kind == JFloat or (v.kind == JArray and v[0].getStr == "float"):
@@ -98,6 +100,10 @@ proc blob*(tape: seq[JsonNode]): string =
       for i in 0..<width:
         let octet = toInt[uint8]((mag shr (8*i)) and initBigInt(255)).get
         data.add(char(if negative: not octet else: octet))
+
+proc blob*(tape: seq[JsonNode]): string =
+  var data = "\0"
+  data.writeTape(tape)
   if data.len-1 <= 128:
     let compressed = shortDeflate(data[1..^1])
     if compressed.len > 0:

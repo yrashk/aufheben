@@ -3,15 +3,21 @@ import stream, wire, bigints
 
 type
   Span = tuple[a,b: int]
-  Interrupted = object of CatchableError
+  Interrupted = object of ValueError
   TestCase* = ref object
     rng*: Stream
     prefix: seq[JsonNode]
     nodes*: seq[JsonNode]
+    strict: bool
+    depth: int
+    spans: JsonNode
+    children: seq[(int,TestCase)]
     groups: OrderedTable[string, seq[Span]]
 
-proc initCase*(r: Stream, prefix: seq[JsonNode] = @[]): TestCase =
-  TestCase(rng: r, prefix: prefix)
+proc initCase*(r: Stream, prefix: seq[JsonNode] = @[], strict=false): TestCase =
+  TestCase(rng: r, prefix: prefix, strict:strict)
+
+include clones
 
 template span(tc: TestCase, name: string, body: untyped) =
   block:
@@ -99,6 +105,7 @@ proc draw*(tc: TestCase, p: JsonNode): JsonNode =
   template lo: int = p["lo"].asInt
   template hi: int = p["hi"].asInt
   let kind = p["kind"].str
+  if kind in ["integer","boolean","weighted"]: tc.primitive(kind)
   tc.span(p.label):
     case kind
     of "text","binary","characters": result = tc.sized(p)
@@ -194,6 +201,9 @@ proc verdict*(p, draws: JsonNode): string =
   var x = initBigInt(0)
   if p["kind"].str == "list":
     for item in draws[0]: x += item.asBig
+  elif p["kind"].str == "streams":
+    for item in draws:
+      x += (if item.kind == JBool: initBigInt(ord(item.bval)) else: item.asBig)
   else: x = draws[0].asBig
   if p{"even_only"}.getBool and x mod initBigInt(2) != initBigInt(0): return "reject"
   if p.hasKey("multiple_of") and x mod p["multiple_of"].asBig != initBigInt(0): return "reject"
@@ -205,7 +215,19 @@ proc event*(tc: TestCase, p: JsonNode, phase = "generate"): JsonNode =
   let draws = newJArray()
   var status: string
   try:
-    if p["kind"].str == "counted":
+    if p["kind"].str == "streams":
+      var streams = @[tc]
+      for step in p["steps"]:
+        let parent = streams[step[1].asInt]
+        case step[0].str
+        of "clone": streams.add(parent.child)
+        of "int":
+          let lo = if step.len == 4: step[2] else: p["lo"]
+          let hi = if step.len == 4: step[3] else: p["hi"]
+          draws.add(parent.draw(%*{"kind":"integer","lo":lo,"hi":hi}))
+        of "boolean": draws.add(parent.draw(%*{"kind":"boolean"}))
+        else: raise newException(ValueError,"unsupported stream operation")
+    elif p["kind"].str == "counted":
       let lo = p["lo"].asInt
       let hi = p["hi"].asInt
       let n = tc.intDraw(lo, hi)
@@ -227,9 +249,12 @@ proc event*(tc: TestCase, p: JsonNode, phase = "generate"): JsonNode =
     else: draws.add(tc.draw(p))
     status = verdict(p, draws)
   except Interrupted: status = "interrupted"
+  tc.syncChildren()
   %*{"draws":draws, "verdict":status, "phase":phase, "choice_nodes":tc.nodes}
 
-proc tape*(tc: TestCase): seq[JsonNode] = tc.nodes.mapIt(it["value"])
+proc tape*(tc: TestCase): seq[JsonNode] =
+  tc.syncChildren()
+  values(tc.nodes)
 
 iterator mutations(tc: TestCase, rng: Stream): seq[JsonNode] =
   var groups: seq[seq[Span]]
@@ -290,19 +315,29 @@ proc generate*(p: JsonNode, rng: Stream, budget: int): JsonNode =
           emit(initCase(rng.spawn, proposal))
           if done: break
   if outcome["status"].str == "fail":
-    outcome = if p["kind"].str == "counted": shrinkCounted(p,trace,rng)
-              else: shrink(p,trace,rng)
+    if p["kind"].str == "streams":
+      if p{"shrink"}.getBool: raise newException(ValueError,"unsupported stream shrinking")
+      let tape = values(trace[^1]["choice_nodes"].elems)
+      for i in 1..4:
+        let e = initCase(nil,tape,true).event(p,"unreported")
+        e["choice_nodes"] = newJNull()
+        trace.add(e)
+      trace.add(initCase(nil,tape,true).event(p,"final"))
+      outcome["blob"] = %blob(tape)
+    elif p["kind"].str == "counted": outcome = shrinkCounted(p,trace,rng)
+    else: outcome = shrink(p,trace,rng)
   %*{"trace": trace, "result": outcome}
 
 proc validatePrefix(tc: TestCase) =
   let used = tc.tape
-  if used.len > tc.prefix.len or used != tc.prefix[0..<used.len]:
+  if not validPrefix(used,tc.prefix):
     raise newException(ValueError,"invalid choice shape or value")
 
 proc replay*(p:JsonNode, encoded:string): JsonNode =
   let prefix = choices(encoded)
-  let tc = initCase(nil,prefix)
+  let tc = initCase(nil,prefix,true)
   result = tc.event(p,"final")
+  if result["verdict"].str == "interrupted": raise newException(ValueError,"invalid replay")
   tc.validatePrefix()
 
 proc checkedTape*(tc: TestCase): string =

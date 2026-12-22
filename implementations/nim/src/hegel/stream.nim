@@ -253,3 +253,8 @@ proc hostValue*(r:Stream,n:int):Wide =
   result.lo = uint64(x-result.hi.float*radix)
 
 include wide
+
+proc childStream*(r:Stream):Stream =
+  if r == nil: return nil
+  result = Stream(ints:r.ints, floats:r.floats)
+  for i in 0..3: result.words[i] = r.word
