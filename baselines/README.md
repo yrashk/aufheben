@@ -293,3 +293,12 @@ integer. Original Rust matched all 352 runs. Both reproduced 136 failures,
 including replays independent of the original seed. The comparison checks
 callback draws, verdicts and status. Omit `--variable` to repeat the
 original fixed pair campaign.
+
+### Required list elements
+
+`python pairs.py --minimum --cache /tmp/battery --out /tmp/minimum.json`
+runs the same original bindings on [one and two required elements](../properties/README.md#required-list-elements).
+The [recorded comparison](reports/minimum.json) matched all 384 original
+Rust histories and all 187 representable seeds on grouped OCaml.
+197 seeds were outside OCaml's signed integer range. Both bindings
+replayed all 372 failure tapes.

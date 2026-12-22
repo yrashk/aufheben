@@ -81,6 +81,7 @@ def order(xs):
 
 def shrink(p, trace, rng, evaluate=None, report=None):
     lists = p["kind"] == "list"
+    minimum = p["minimum"] if lists else 0
     fixed_pair = lists and p["minimum"] == p["maximum"] == 2
     lo, hi = p["lo"], p["hi"]
     best = tuple(n["value"] for n in trace[-1]["choice_nodes"] if n["type"] == "integer")
@@ -102,8 +103,8 @@ def shrink(p, trace, rng, evaluate=None, report=None):
         if fixed_pair:
             return [int_node(lo, hi, x) for x in xs]
         out = []
-        for x in xs:
-            out.extend((bool_node(True, q, False), int_node(lo, hi, x)))
+        for i, x in enumerate(xs):
+            out.extend((bool_node(True, q, i < minimum), int_node(lo, hi, x)))
         return out + [bool_node(False, q, len(xs) == p["maximum"])]
 
     def event(xs, phase, cached=None):
@@ -123,7 +124,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
 
     def attempt(xs, mode="reduce"):
         nonlocal best
-        if fixed_pair and len(xs) != 2:
+        if len(xs) < minimum or (fixed_pair and len(xs) != 2):
             return False
         better = order(xs) < order(best)
         if not better and mode == "reduce":
@@ -196,17 +197,23 @@ def shrink(p, trace, rng, evaluate=None, report=None):
 
     def delete_spans():
         while True:
-            old, k = best, 0
+            old, k, previous = best, 0, None
             while k < 2 * len(best):
                 i = k // 2
-                attempt(best[:i] + best[i+1:])
+                shorter = best[:i] + best[i+1:]
+                if len(best) == minimum and previous != (best, i):
+                    previous = best, i
+                    raw(tape(shorter))
+                else:
+                    attempt(shorter)
                 k += 1
             if old == best:
                 break
 
     def duplicates():
         if len(best) > 1:
-            attempt(())
+            if not minimum:
+                attempt(())
             while True:
                 snapshot = best
                 for value in dict.fromkeys(snapshot):
@@ -230,14 +237,22 @@ def shrink(p, trace, rng, evaluate=None, report=None):
         for i, x in enumerate(ts):
             if i % 2:
                 xs += (int(x),)
-            elif not x:
+            elif not x and len(xs) >= minimum:
                 attempt(xs)
                 return
         ns = nodes(xs)
-        partial = ns[:-1] + (ns[:1] if len(ts) % 2 else [])
+        partial = ns[:-1] + ([bool_node(True, q, len(xs) < minimum)] if len(ts) % 2 else [])
         interrupted(partial)
 
+    # A longer interrupted path predicts strict prefixes. Repeating the
+    # exact exhausted tape still invokes the callback.
+    partial_paths = set()
+
     def interrupted(partial):
+        prefix = tuple(n["value"] for n in partial)
+        if any(len(path) > len(prefix) and path[:len(prefix)] == prefix for path in partial_paths):
+            return
+        partial_paths.add(prefix)
         if not any(nodes(v)[:len(partial)] == partial for v in seen):
             if evaluate:
                 evaluate(partial, "interrupted")
@@ -258,6 +273,10 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                 if i and ts[i-1]:
                     shorter[i-1] = False if ts[i-1] is True else ts[i-1]-1
                     raw(shorter)
+        # At the two-element floor, delete_between_repeats removes
+        # the interval between the two forced true continuations.
+        if minimum == 2 and len(best) == 2:
+            raw(ts[2:])
         ts = tape(best)
         k = len(ts)
         while k:
@@ -266,7 +285,11 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                 if not ts[i]:
                     i += 1
                 else:
-                    raw(ts[:i] + [type(x)() for x in ts[i:i+k]] + ts[i+k:])
+                    # A replacement touching any forced node is refused
+                    # as a whole. The scan still advances by the block width.
+                    if (not any(i <= 2*j < i+k for j in range(minimum))
+                            and (i+k < len(ts) or len(best) < p["maximum"])):
+                        raw(ts[:i] + [type(x)() for x in ts[i:i+k]] + ts[i+k:])
                     i += k
             k //= 2
 
@@ -350,10 +373,12 @@ def shrink(p, trace, rng, evaluate=None, report=None):
         if len(best) > 1:
             while True:
                 old = best
-                for i in reversed(range(len(best)-1)):
-                    total = best[i] + best[i+1]
-                    if total <= hi:
-                        attempt(best[:i]+(0,total)+best[i+2:])
+                for gap in range(1, min(len(best), 8)):
+                    for i in reversed(range(len(best)-gap)):
+                        j = i+gap
+                        total = best[i]+best[j]
+                        if total <= hi:
+                            attempt(best[:i]+(0,)+best[i+1:j]+(total,)+best[j+1:])
                 if old == best:
                     break
             if fixed_pair:
@@ -423,7 +448,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
     structural = [duplicates] if fixed_pair else [delete_spans, duplicates]
     while lists:
         original = best
-        if early:
+        if early == "first":
             binary()
         if lists:
             # Stable ties retain pass order. Deletions precede value
@@ -434,6 +459,10 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                 step()
                 priorities[step] = -1 if len(best) < len(start) else int(best == start)
             structural.sort(key=priorities.get)
+            if early == "after_delete":
+                binary()
+            if minimum and not fixed_pair:
+                attempt((0,)*minimum)
         for i in range(len(best)):
             replace(i, 0)
             if best[i] < 0:
@@ -451,7 +480,12 @@ def shrink(p, trace, rng, evaluate=None, report=None):
         before = best
         if not early:
             binary()
-        early = len(original) == len(best) > 1 and before != best
+        early = False
+        if len(best) > 1 and before != best:
+            if len(original) == len(best):
+                early = "first"
+            elif len(best) == minimum:
+                early = "after_delete"
         bisect()
         lower_offset()
         if lists and best:

@@ -11,12 +11,14 @@ from recheck import cases
 import oracle
 
 
-def run(cache, variable=False):
+def run(cache, variable=False, minimum=False):
     if (oracle.h.__version__, oracle.h._native.version()) != ("0.6.1", "0.53.8"):
         raise RuntimeError("use the pinned oracle environment")
     reports = ("ocaml-pairs", "ocaml-pairs-small", "fixed-pair-wide")
     if variable:
         reports = ("rust-multi", "rust-four")
+    if minimum:
+        reports = ("nonempty", "min-two-fresh")
     summary = {}
     with ExitStack() as stack:
         workers = {}
@@ -29,7 +31,7 @@ def run(cache, variable=False):
                 raise RuntimeError(identity)
             workers[name] = worker
             summary[name] = dict(identity=identity, core=version(name), counts=Counter(), differences=[])
-        if variable:
+        if variable or minimum:
             summary["ocaml"]["element_generator"] = "grouped composite"
         for report in reports:
             source = json.loads((ROOT / "properties/reports" / (report + ".json")).read_text())
@@ -44,7 +46,7 @@ def run(cache, variable=False):
                     fits = name != "ocaml" or -2**62 <= seed < 2**62
                     for replay in (False, True):
                         payload = dict(case, seed=seed if fits else 0)
-                        if variable and name == "ocaml":
+                        if (variable or minimum) and name == "ocaml":
                             payload["group_elements"] = True
                         if replay:
                             if result["result"]["status"] != "fail":
@@ -74,10 +76,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, default=DEFAULT)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--variable", action="store_true",
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--minimum", action="store_true",
+                       help="compare lists with one or two required elements")
+    group.add_argument("--variable", action="store_true",
                         help="compare multi-element sum campaigns with matching spans")
     args = parser.parse_args()
-    summary = run(args.cache.resolve(), args.variable)
+    summary = run(args.cache.resolve(), args.variable, args.minimum)
     args.out.write_text(json.dumps(summary, indent=2)+"\n")
     for name, data in summary.items():
         print(name, data["counts"], len(data["differences"]), "differences")

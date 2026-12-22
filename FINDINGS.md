@@ -1428,6 +1428,45 @@ prefix attempts matter. For threshold 4 and bound 2 the minimum stayed
 include fresh pair, triple and four-element thresholds. Both native test
 suites assert the two minima above and replay their failure blobs.
 
+## F72. Shrinking dropped the forced continuation marker
+
+**Native Python engine, fixed.** Seed 7774064195582126077, budget 1,
+one to two integers in 0…1, failure at sum ≥ 1. On callback 7 the
+[old worker](properties/reports/nonempty-before.json) and the pinned
+Python 0.6.1 recorder on core 0.53.8 both drew `[0]`. Only the recorder
+marked the leading true flag as forced. All 16 initial programs exposed
+the same discrepancy. The old shrinker reconstructed every true flag as
+optional. It could also propose lists below the declared minimum.
+
+A [second reduction](properties/reports/nonempty-duplicates-before.json)
+with seed 7774070607822058085, budget 1, length 1…3, values 0…3 and
+threshold 3 exposed a pass ordering error. The intermediate native
+implementation tried `[1]` on callback 11. The reference tried `[0,0,0]`.
+A forced first flag prevents a simultaneous replacement of all true flags.
+The duplicate integer reduction still runs before the whole-list trivial
+candidate. Tracking forced positions and separating these two proposals
+restored both histories. The [original binding comparison](baselines/reports/minimum.json)
+checks draws and verdicts. The full node evidence comes from the recorder.
+
+## F73. A forced choice invalidates the entire replacement
+
+**Native Racket reducer, fixed.** With seed 728035019723207003, budget
+1, length 2…4, integers 0…5 and failure at sum ≥ 5, callback 49 was
+`[0,2,2]` in an intermediate Racket implementation. The Python recorder
+on core 0.53.8 tried `[1,0]`. Four of 192 programs differed in this
+[initial two-element campaign](properties/reports/min-two-before.json).
+
+The [zeroing pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L121-L144)
+advances a whole block even when the
+[replacement](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/mod.rs#L640-L659)
+is refused for touching a forced choice. Our old code applied the rest of
+the block. This differs from replay after a cut, where a required flag can
+consume the last available slot and interrupt the draw. The updated workers
+also track interrupted paths. A known longer path predicts a strict prefix,
+while identical exhausted attempts can recur. See the
+[rechecks](properties/README.md#required-list-elements) and
+[fresh histories](properties/reports/min-two-fresh.json).
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

@@ -537,3 +537,22 @@ python differential.py --family sum-required-four --cases 96 --vary-budget --see
 python recheck.py reports/{rust-multi-before,rust-multi,rust-four}.json --worker "$w" --worker "$oc"
 python recheck.py reports/{sum-pairs*,sum-required-triples*,sum-wide-pairs,java-sum-bytes,sum-triplets*}.json --worker "$w" --worker "$oc"
 ```
+
+### Required list elements
+
+`sum-nonempty` and `sum-min-two` require one and two elements respectively.
+The maximum is one to three larger. The element range is 0…hi with hi
+in 1…9. The threshold is in 1…hi, so a minimum-length counterexample can
+put the whole threshold in its last slot. [F72](../FINDINGS.md#f72-shrinking-dropped-the-forced-continuation-marker)
+and [F73](../FINDINGS.md#f73-a-forced-choice-invalidates-the-entire-replacement)
+document the earlier workers. The reports whose names end in `before`
+retain those failures. Recheck the inputs against a current worker.
+
+```bash
+rk='racket ../implementations/racket/worker.rkt'
+workers=(--worker "$rk" --worker 'python -S ../implementations/python/worker.py' --worker 'python -S ../implementations/python/frontend_worker.py' --worker ../implementations/rust/target/debug/check --worker ../implementations/ocaml/_build/default/check.exe)
+python differential.py --family sum-nonempty --cases 192 --vary-budget --seed 3289068666409126 --out /tmp/nonempty.json --worker racket ../implementations/racket/worker.rkt
+python differential.py --family sum-min-two --cases 192 --vary-budget --seed 10322378412 --out /tmp/min-two.json --worker racket ../implementations/racket/worker.rkt
+python recheck.py reports/{nonempty*,min-two*}.json "${workers[@]}"
+python recheck.py reports/{rust-multi,rust-four,ocaml-span-sums,rust-lists}.json "${workers[@]}"
+```

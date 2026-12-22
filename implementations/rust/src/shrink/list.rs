@@ -18,12 +18,14 @@ pub(crate) fn tape(xs: &[i128], variable: bool) -> Vec<Value> {
 
 struct Lists<'a, F> {
     root: &'a mut Stream,
+    min: usize,
     max: usize,
     p: f64,
     hi: i128,
     best: Vec<i128>,
     checkpoint: Vec<i128>,
     changed: Vec<bool>,
+    partials: Vec<Vec<Value>>,
     seen: HashMap<Vec<i128>, bool>,
     index: usize,
     evaluate: F,
@@ -31,6 +33,9 @@ struct Lists<'a, F> {
 
 impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
     fn attempt(&mut self, xs: Vec<i128>, mode: Mode) -> bool {
+        if xs.len() < self.min {
+            return false;
+        }
         let better = (xs.len(), &xs) < (self.best.len(), &self.best);
         if !better && matches!(mode, Reduce) {
             return false;
@@ -105,11 +110,21 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
         loop {
             let n = self.best.len();
             let mut k = 0;
+            let mut previous = None;
             // Both the element and its primitive draw occupy spans.
             while k < 2 * self.best.len() {
                 let mut xs = self.best.clone();
                 xs.remove(k / 2);
-                self.attempt(xs, Reduce);
+                if xs.len() < self.min {
+                    if previous != Some(k / 2) {
+                        previous = Some(k / 2);
+                        let mut prefix = tape(&xs, true);
+                        *prefix.last_mut().unwrap() = Value::Flag(true);
+                        self.interrupt(prefix);
+                    }
+                } else {
+                    self.attempt(xs, Reduce);
+                }
                 k += 1;
             }
             if self.best.len() == n {
@@ -179,7 +194,7 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
         // A cut may move an integer into a flag slot, or vice versa.
         let mut xs = Vec::new();
         for pair in ts.chunks(2) {
-            if pair[0] == 0 {
+            if pair[0] == 0 && xs.len() >= self.min {
                 self.attempt(xs, Reduce);
                 return;
             }
@@ -192,8 +207,21 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
         if ts.len() % 2 == 1 {
             prefix.push(Value::Flag(true));
         }
-        if !self.seen.keys().any(|v| tape(v, true).starts_with(&prefix)) {
-            (self.evaluate)(&prefix, false);
+        self.interrupt(prefix);
+    }
+    fn interrupt(&mut self, prefix: Vec<Value>) {
+        // A previous exhaustion only predicts strictly shorter paths.
+        if self.seen.keys().any(|v| tape(v, true).starts_with(&prefix))
+            || self
+                .partials
+                .iter()
+                .any(|v| v.len() > prefix.len() && v.starts_with(&prefix))
+        {
+            return;
+        }
+        (self.evaluate)(&prefix, false);
+        if !self.partials.contains(&prefix) {
+            self.partials.push(prefix);
         }
     }
     fn chunks(&mut self) {
@@ -217,6 +245,10 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
                 }
             }
         }
+        if self.min == 2 && self.best.len() == 2 {
+            // Delete between the repeated forced continuations.
+            self.raw(&ts[2..]);
+        }
         let ts = self.slots();
         let mut k = ts.len();
         while k > 0 {
@@ -224,6 +256,12 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
             while i + k <= ts.len() {
                 if ts[i] == 0 {
                     i += 1;
+                    continue;
+                }
+                if (0..self.min).any(|j| (i..i + k).contains(&(2 * j)))
+                    || (i + k == ts.len() && self.best.len() == self.max)
+                {
+                    i += k;
                     continue;
                 }
                 let mut cleared = ts.clone();
@@ -413,11 +451,16 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
                 self.replace(i, 0, Inspect);
             }
         }
-        let mut early = false;
+        enum Order {
+            Normal,
+            First,
+            AfterDelete,
+        }
+        let mut order = Order::Normal;
         let mut structural = [Self::delete as fn(&mut Self), Self::duplicates];
         loop {
             let original = self.best.clone();
-            if early {
+            if matches!(order, Order::First) {
                 self.binary();
             }
             let priorities = structural.map(|pass| {
@@ -432,6 +475,12 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
             if priorities[1] < priorities[0] {
                 structural.swap(0, 1);
             }
+            if matches!(order, Order::AfterDelete) {
+                self.binary();
+            }
+            if self.min > 0 {
+                self.attempt(vec![0; self.min], Reduce);
+            }
             for i in 0..self.best.len() {
                 self.replace(i, 0, Reduce);
             }
@@ -442,10 +491,18 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
                 self.chunks();
             }
             let before = self.best.clone();
-            if !early {
+            if matches!(order, Order::Normal) {
                 self.binary();
             }
-            early = original.len() == self.best.len() && self.best.len() > 1 && self.best != before;
+            order = if self.best.len() <= 1 || self.best == before {
+                Order::Normal
+            } else if original.len() == self.best.len() {
+                Order::First
+            } else if self.best.len() == self.min {
+                Order::AfterDelete
+            } else {
+                Order::Normal
+            };
             loop {
                 let old = self.best.clone();
                 for i in 0..self.best.len() {
@@ -491,6 +548,7 @@ impl<F: FnMut(&[Value], bool) -> bool> Minimize for Lists<'_, F> {
 }
 pub(crate) fn list(
     root: &mut Stream,
+    min: usize,
     max: usize,
     p: f64,
     hi: i128,
@@ -499,6 +557,8 @@ pub(crate) fn list(
 ) -> Vec<i128> {
     let mut s = Lists {
         root,
+        min,
+        partials: Vec::new(),
         max,
         p,
         hi,

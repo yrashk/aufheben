@@ -366,3 +366,27 @@ fn coordinated_vector_minima() {
         assert_eq!(replay.downcast_ref(), Some(witness));
     }
 }
+
+#[test]
+fn required_continuations_survive_shrinking() {
+    let mut history = Vec::new();
+    let err = catch_unwind(std::panic::AssertUnwindSafe(|| {
+        Hegel::new(|tc| {
+            let xs = tc.draw(
+                gs::vecs(gs::integers::<u64>().max_value(5))
+                    .min_size(2)
+                    .max_size(4),
+            );
+            assert!(xs.len() >= 2);
+            history.push(xs.clone());
+            if xs.iter().sum::<u64>() >= 5 {
+                resume_unwind(Box::new(xs));
+            }
+        })
+        .settings(Settings::new().test_cases(1).seed(Some(728035019723207003)))
+        .run()
+    }))
+    .unwrap_err();
+    assert_eq!(err.downcast_ref::<Vec<u64>>(), Some(&vec![0, 5]));
+    assert!(history.contains(&vec![1, 0]));
+}

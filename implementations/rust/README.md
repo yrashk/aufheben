@@ -48,7 +48,7 @@ valid cases. See [fixed-pair commands](../../properties/README.md#fixed-pair-sum
 
 Use `gs::vecs(elements).min_size(a).max_size(b)` with an explicit maximum
 for bounded vectors. The [vector reducer](src/shrink/list.rs) handles
-one integer vector with minimum size zero, element bounds 0…hi and a sum
+one integer vector with minimum size zero, one or two, element bounds 0…hi and a sum
 threshold. Tested cases include minima requiring up to four elements. It replays interrupted cuts, ranks deletion and duplicate
 passes by their success and probes longer vectors on fresh child streams.
 The [tests](tests/native.rs) check 32 minima and exact replay, incompatible

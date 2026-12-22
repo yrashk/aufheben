@@ -365,7 +365,9 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                             Choice::Boolean { .. },
                             Choice::Integer { lo: 0, hi, .. },
                             ..,
-                        ] if homogeneous && matches!(vector, Some((0, _, _))) => (0, hi, integers),
+                        ] if homogeneous && matches!(vector, Some((0..=2, _, _))) => {
+                            (0, hi, integers)
+                        }
                         _ => resume_unwind(e),
                     };
                     let mut replay = |xs: &[Value], phase, eligible| {
@@ -392,8 +394,8 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                         );
                     }
                     let best = if variable {
-                        let (_, max, p) = vector.unwrap();
-                        shrink::list(&mut root, max, p, hi, initial, |xs, eligible| {
+                        let (min, max, p) = vector.unwrap();
+                        shrink::list(&mut root, min, max, p, hi, initial, |xs, eligible| {
                             replay(xs, Phase::Shrink, eligible).is_some()
                         })
                     } else if initial.len() == 1 {

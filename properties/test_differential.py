@@ -57,6 +57,19 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(attempts[-5], ("minimize_individual_choices", 6))
         self.assertEqual(attempts[-4:], [("mutate_and_shrink", d) for d in (11, 12, 5, 14)])
 
+    def test_forced_list_replacement(self):
+        import oracle
+        p = dict(kind="list", minimum=2, maximum=4, lo=0, hi=9, fail_at=8)
+        run = oracle.record(p, 92948307410, 33)
+        self.assertEqual(run["result"]["draws"], [[0, 8]])
+        self.assertEqual([e["draws"][0] for e in run["trace"][52:55]],
+                         [[2, 0], [0, 3, 4], [2, 0, 4]])
+        for e in run["trace"]:
+            if e["draws"]:
+                self.assertGreaterEqual(len(e["draws"][0]), 2)
+            for i, flag in enumerate((e["choice_nodes"] or [])[::2]):
+                self.assertEqual(flag["was_forced"], i < 2 or i == 4)
+
     def test_multi_element_minima(self):
         import oracle
         for seed, budget, hi, n, threshold in [

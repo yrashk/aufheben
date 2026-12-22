@@ -8,6 +8,20 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_required_prefix(self):
+        for seed in range(32):
+            minimum, threshold = 1+seed%2, 1+seed%5
+            p = dict(kind="list", lo=0, hi=5, minimum=minimum, maximum=minimum+2,
+                     fail_at=threshold)
+            trace, result = run_program(p, seed, 32)
+            self.assertEqual(result["draws"], [[0]*(minimum-1)+[threshold]])
+            self.assertEqual(replay(p, result["blob"]), trace[-1])
+            for event in trace:
+                if event["draws"]:
+                    self.assertGreaterEqual(len(event["draws"][0]), minimum)
+                for i, flag in enumerate((event["choice_nodes"] or [])[::2]):
+                    self.assertEqual(flag["was_forced"], i < minimum or i == p["maximum"])
+
     def test_scalar_mutation_snapshot(self):
         p = dict(kind="integer", lo=32762, hi=32793, multiple_of=3,
                  fail_at=32764, fail_through=32769, suppress_filter=True)

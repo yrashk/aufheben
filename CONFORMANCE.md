@@ -1258,3 +1258,17 @@ Original Rust matched all 352 callback histories, and original OCaml matched
 [separate baseline](baselines/reports/multi.json). This covers specific
 nonnegative sum predicates with two through four required elements.
 More general predicates and arbitrary nested span layouts remain open.
+
+### Lists with one or two required elements
+
+Racket, Rust, OCaml and both Python workers matched 784 generated cases
+and three reductions in the [required-element campaigns](properties/README.md#required-list-elements).
+They also matched 736 earlier inputs across four list reports.
+The [original baseline](baselines/reports/minimum.json) used grouped
+OCaml elements and the original Rust frontend. [F72](FINDINGS.md#f72-shrinking-dropped-the-forced-continuation-marker)
+and [F73](FINDINGS.md#f73-a-forced-choice-invalidates-the-entire-replacement)
+cover the forced flags and the order of replacement attempts.
+
+For these new families, only the five workers above have been verified.
+Minimum sizes above two, combined minimum and high-threshold constraints,
+and general nested lists remain open.

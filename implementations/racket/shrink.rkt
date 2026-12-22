@@ -94,7 +94,8 @@
   (cond [(equal? (hash-ref end 'verdict) "fail")
          (if (or (equal? (hash-ref p 'kind) "integer")
                  (and (equal? (hash-ref p 'kind) "list")
-                      (or (zero? (hash-ref p 'minimum))
+                      (or (and (<= (hash-ref p 'minimum) 2)
+                               (< (hash-ref p 'minimum) (hash-ref p 'maximum)))
                           (= 2 (hash-ref p 'minimum) (hash-ref p 'maximum)))
                       (zero? (hash-ref p 'lo))
                       (hash-has-key? p 'fail_at) (positive? (hash-ref p 'fail_at))))
@@ -106,6 +107,7 @@
 
 (define (shrink p rng generated initial)
   (define list-mode? (list? (car initial)))
+  (define minimum (if list-mode? (hash-ref p 'minimum) 0))
   (define fixed-pair? (and list-mode? (= 2 (hash-ref p 'minimum) (hash-ref p 'maximum))))
   (define reflected? (and (not list-mode?) (negative? (hash-ref p 'hi))))
   (define origin (cond [list-mode? 0] [reflected? (hash-ref p 'hi)] [else (max 0 (hash-ref p 'lo))]))
@@ -125,7 +127,8 @@
     (set! log (cons (hash-set e 'accepted accepted) log)))
   (define (try vs [mode 'reduce])
     (define better (smaller? vs best))
-    (and (or (not fixed-pair?) (= 2 (length vs)))
+    (and (>= (length vs) minimum)
+         (or (not fixed-pair?) (= 2 (length vs)))
          (or better (not (eq? mode 'reduce)))
          (let* ([known (hash-has-key? seen vs)]
                 [e (evaluate p (draws vs) "shrink")]
@@ -148,27 +151,40 @@
     ;; after a successful deletion, then the pass restarts if improved.
     (let sweep ()
       (define old best)
+      (define previous #f)
       (for ([k (in-naturals)] #:break (>= k (* 2 (length best))))
         (define i (quotient k 2))
-        (try (append (take best i) (drop best (add1 i)))))
+        (define shorter (append (take best i) (drop best (add1 i))))
+        (if (= (length best) minimum)
+            (unless (equal? previous (cons best i))
+              (set! previous (cons best i))
+              (raw (map (lambda (n) (hash-ref n 'value)) (nodes p (draws shorter)))))
+            (try shorter)))
       (unless (equal? old best) (sweep))))
   ;; Replay a short choice tape. A mismatched bool/int is reinterpreted
   ;; by index. An exhausted input can be predicted only on a known path.
+  (define partial-paths (make-hash))
   (define (raw tape)
     (let loop ([ts tape] [vs '()] [element? #f])
       (cond [(null? ts)
              (define ns (nodes p (draws vs)))
              (define partial (if element?
-                                 (append (drop-right ns 1) (list (car ns)))
+                                 (append (drop-right ns 1)
+                                         (list (bool-node #t (probability p) (< (length vs) minimum))))
                                  (drop-right ns 1)))
-             (unless (for/or ([known (in-hash-keys seen)])
-                       (list-prefix? partial (nodes p (draws known))))
+             ;; Exhaustion predicts strict prefixes, but not the whole attempt.
+             (hash-set! partial-paths partial #t)
+             (unless (or (for/or ([known (in-hash-keys seen)])
+                           (list-prefix? partial (nodes p (draws known))))
+                         (for/or ([path (in-hash-keys partial-paths)])
+                           (and (< (length partial) (length path)) (list-prefix? partial path))))
                (emit (hash 'phase "shrink" 'draws '() 'verdict "interrupted"
                            'choice_nodes partial) #f))]
             [element?
              (define x (car ts))
              (loop (cdr ts) (append vs (list (if (integer? x) x (if x 1 0)))) #f)]
-            [(or (eq? (car ts) #f) (equal? (car ts) 0)) (try vs)]
+            [(and (>= (length vs) minimum)
+                  (or (eq? (car ts) #f) (equal? (car ts) 0))) (try vs)]
             [else (loop (cdr ts) vs #t)])))
   (define (chunks)
     (define tape (map (lambda (node) (hash-ref node 'value)) (nodes p (draws best))))
@@ -227,7 +243,7 @@
     (unless (equal? best before) (binary-pass)))
   (define (duplicates)
     (when (> (length best) 1)
-      (try '())
+      (when (zero? minimum) (try '()))
       (let regroup ([snapshot best])
         (for ([value (remove-duplicates snapshot)])
           (define places (indexes-of snapshot value))
@@ -335,7 +351,7 @@
     (define original best)
     ;; A productive pass precedes previously idle passes on the next
     ;; sweep. Deletions take priority over value-only improvements.
-    (when early-search? (binary-pass))
+    (when (eq? early-search? 'first) (binary-pass))
     (when list-mode?
       (cond [fixed-pair? (duplicates)]
             [groups-first?
@@ -348,6 +364,8 @@
              (duplicates)
              (set! groups-first? (and (= (length original) (length best))
                                      (not (equal? best before-groups))))]))
+    (when (eq? early-search? 'after-delete) (binary-pass))
+    (when (and (positive? minimum) (not fixed-pair?)) (try (make-list minimum 0)))
     (for ([i (length best)])
       (replace i 0)
       (when (negative? (list-ref best i)) (replace i (- (list-ref best i)))))
@@ -363,6 +381,9 @@
                       'choice_nodes (list (int-node p tail))) #f))))
     (when (and list-mode? (not fixed-pair?) (> (length best) 1))
       (chunks)
+      ;; Delete between the two repeated forced continuation flags.
+      (when (= minimum (length best) 2)
+        (raw (drop (map (lambda (node) (hash-ref node 'value)) (nodes p (draws best))) 2)))
       ;; Zero blocks of decreasing width on the interleaved choice tape.
       (define tape (map (lambda (node) (hash-ref node 'value)) (nodes p (draws best))))
       (let widths ([k (length tape)])
@@ -372,14 +393,20 @@
               (define v (list-ref tape i))
               (if (or (eq? v #f) (equal? v 0)) (scan (add1 i))
                   (begin
-                    (raw (for/list ([x tape] [j (in-naturals)])
-                           (if (<= i j (+ i k -1)) (if (boolean? x) #f 0) x)))
+                    (unless (or (for/or ([j minimum]) (<= i (* 2 j) (+ i k -1)))
+                                (and (= (+ i k) (length tape))
+                                     (= (length best) (hash-ref p 'maximum))))
+                      (raw (for/list ([x tape] [j (in-naturals)])
+                             (if (<= i j (+ i k -1)) (if (boolean? x) #f 0) x))))
                     (scan (+ i k))))))
           (widths (quotient k 2)))))
     (define before-search best)
     (unless early-search? (binary-pass))
-    (define promote? (and (= (length original) (length best))
-                          (not (equal? best before-search)) (> (length best) 1)))
+    (define promote?
+      (and (not (equal? best before-search)) (> (length best) 1)
+           (cond [(= (length original) (length best)) 'first]
+                 [(= minimum (length best)) 'after-delete]
+                 [else #f])))
     ;; Bind deletion bisects each integer before redistribution.
     ;; Each accepted bisection changes the starting point of the
     ;; next pass. A sparse predicate can improve more than once here.
@@ -390,9 +417,11 @@
     (when (and list-mode? (not multi?) (> (length best) 1))
       (let redistribute ()
         (define start best)
-        (for ([i (in-range (- (length best) 2) -1 -1)])
-          (define total (+ (list-ref best i) (list-ref best (add1 i))))
-          (when (<= total hi) (try (list-set (list-set best i 0) (add1 i) total))))
+        (for* ([gap (in-range 1 (min 8 (length best)))]
+               [i (in-range (- (length best) gap 1) -1 -1)])
+          (define j (+ i gap))
+          (define total (+ (list-ref best i) (list-ref best j)))
+          (when (<= total hi) (try (list-set (list-set best i 0) j total))))
         (unless (equal? start best) (redistribute))))
     (when (and list-mode? (not fixed-pair?) (not multi?))
       ;; Boolean sorting cannot swap a forced stop with the preceding continuation.

@@ -266,3 +266,17 @@
                 (let ([b (min 9 limit)])
                   (and (equal? (hash-ref result 'draws) (list (list (- limit b) b)))
                        (equal? (last trace) (replay p (hash-ref result 'blob))))))))
+
+(property 'required-list-prefix seeds
+          (lambda (seed)
+            (define minimum (add1 (modulo seed 2)))
+            (define threshold (add1 (modulo seed 5)))
+            (define p (hash-set (lists (integers 0 5) minimum (+ 2 minimum))
+                                'fail_at threshold))
+            (define-values (trace result) (run p seed 32))
+            (and (equal? (hash-ref result 'status) "fail")
+                 (equal? (hash-ref result 'draws)
+                         (list (append (make-list (sub1 minimum) 0) (list threshold))))
+                 (equal? (last trace) (replay p (hash-ref result 'blob)))
+                 (for/and ([e trace] #:unless (null? (hash-ref e 'draws)))
+                   (>= (length (car (hash-ref e 'draws))) minimum)))))

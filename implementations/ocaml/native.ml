@@ -258,3 +258,17 @@ let () =
     ["4840416558516898675",1,7,2,8,[1;7];
      "16876471439365264537",1,127,2,128,[1;127];
      "0",64,3,4,10,[1;3;3;3]]
+
+let () =
+  let settings = Settings.with_seed64 ~test_cases:1 728035019723207003L in
+  let history = ref [] in
+  let property tc =
+    let xs = draw tc (lists (integers ~min_value:0 ~max_value:5 ())
+      ~group_elements:true ~min_size:2 ~max_size:4 ()) in
+    assert (List.length xs >= 2);
+    history := xs :: !history;
+    if List.fold_left (+) 0 xs >= 5 then raise (Pair (xs, failure_blob tc))
+  in
+  match run_hegel_test ~settings property with
+  | exception Pair ([0;5], _) -> assert (List.mem [1;0] !history)
+  | () -> failwith "missed minimum-length failure"

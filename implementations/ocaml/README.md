@@ -108,7 +108,7 @@ The local option `~group_elements:true` selects the additional span used
 in portable traces. The worker defaults to that convention. See
 [F06](../../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths).
 
-The tested variable-length shrink scope is one list with minimum zero,
+The tested variable-length shrink scope is one list with minimum zero, one or two,
 integer bounds 0…hi and a sum threshold. [Coordinated reductions](../../properties/README.md#multi-element-sums)
 cover minima requiring up to four elements. Longer minima,
 multiple interacting lists, nested draws and other predicates remain

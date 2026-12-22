@@ -203,9 +203,9 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
               let x,y = Shrink.pair hi (a,b) evaluate in [x;y])
           | _, None ->
             match tc.collection, choices tc with
-            | Some (0,limit,q,grouped), Continuation _ :: Integer (lo,hi,_) :: _
-              when Z.equal lo Z.zero ->
+            | Some (minimum,limit,q,grouped), Continuation _ :: Integer (lo,hi,_) :: _
+              when minimum <= 2 && Z.equal lo Z.zero ->
               let xs = List.filter_map (function Integer (_,_,x) -> Some x | _ -> None) (choices tc) in
-              minimize Fun.id (values tc) (Shrink.list root limit q grouped hi xs)
+              minimize Fun.id (values tc) (Shrink.list root minimum limit q grouped hi xs)
             | _ -> raise exn
     in loop 0 0
