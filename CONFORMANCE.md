@@ -1225,7 +1225,7 @@ baseline counts still report the original 29 differences.
 matched 523 complete runs with 18,096 callbacks and 198 failure replays.
 216 runs remain outside its verifier. The [480 new cases](properties/reports/ocaml-lists.json)
 matched OCaml, Racket, both Python paths, Go, Nim, Julia, Ruby, C++, Java,
-C#, F# and TypeScript. Native Rust still lacks this list support.
+C#, F# and TypeScript. Native Rust subsequently passed this campaign too.
 Coverage includes forced continuation flags, mutation, interrupted
 attempts and nonnegative sum failures with one-element minima.
 
@@ -1233,3 +1233,14 @@ The [original comparison](properties/README.md#list-element-spans) matched
 94 fixture and 93 generated callback histories in each span convention.
 Three generated seeds exceed the original OCaml machine range. The
 portable worker also matched all 96 generated histories with full seeds.
+
+### Native Rust bounded vectors
+
+[Native Rust](implementations/rust/README.md) passed 523 complete fixture
+runs, 18,096 callbacks and 198 explicit replays. It still skips 216 runs.
+It matched 1,440 historical list and pair inputs and three reductions.
+All 14 native worker paths matched [288 fresh inputs](properties/reports/rust-lists.json)
+covering repeated mutation candidates and single-element sum minima.
+The [negative control](properties/README.md#duplicate-vector-mutations)
+caught all eight deliberately missing forced flags. The vector reducer
+does not yet claim thresholds requiring multiple elements.

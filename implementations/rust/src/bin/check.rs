@@ -44,8 +44,8 @@ fn encode_big(n: &IBig) -> J {
 }
 fn node(n: Choice) -> J {
     match n {
-        Choice::Boolean { p, value } => {
-            json!({"type":"boolean","value":value,"was_forced":p==0.||p==1.,"constraints":{"p":p}})
+        Choice::Boolean { p, value, forced } => {
+            json!({"type":"boolean","value":value,"was_forced":forced,"constraints":{"p":p}})
         }
         Choice::BigInteger { lo, hi, value } => {
             json!({"type":"integer","value":encode_big(&value),"was_forced":false,"constraints":{"min_value":encode_big(&lo),"max_value":encode_big(&hi),"weights":null,"shrink_towards":0}})
@@ -71,14 +71,19 @@ fn scalar(tc: &TestCase, p: &J) -> J {
             encode(x)
         }
         "list" => {
-            assert_eq!(p["minimum"], p["maximum"], "variable list unsupported");
-            let size = p["minimum"].as_u64().unwrap();
-            assert!(size <= 1024);
-            J::Array(
-                (0..size)
-                    .map(|_| encode(tc.integer(int(&p["lo"]), int(&p["hi"]))))
-                    .collect(),
-            )
+            struct Range(i128, i128);
+            impl gs::Generator<i128> for Range {
+                fn do_draw(&self, tc: &TestCase) -> i128 {
+                    tc.integer(self.0, self.1)
+                }
+            }
+            let max = p["maximum"].as_u64().unwrap();
+            assert!(max <= 1024);
+            let elements = Range(int(&p["lo"]), int(&p["hi"]));
+            let generator = gs::vecs(elements)
+                .min_size(p["minimum"].as_u64().unwrap() as usize)
+                .max_size(max as usize);
+            J::Array(tc.draw(generator).into_iter().map(encode).collect())
         }
         "tuple" => J::Array(
             p["parts"]
@@ -210,9 +215,7 @@ fn verify(dir: &Path, counts: &mut Counts) {
         let corpus: J = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
         for item in corpus["runs"].as_array().expect("expected corpus") {
             let p = &item["program"];
-            let fixed_pair =
-                p["kind"] == "list" && p["minimum"] == 2 && p["maximum"] == 2 && p["lo"] == 0;
-            let simple = fixed_pair
+            let simple = p["kind"] == "list"
                 || matches!(
                     p["kind"].as_str(),
                     Some("integer" | "affine" | "boolean" | "weighted")

@@ -16,7 +16,7 @@ use stream::Stream;
 
 #[derive(Debug, Clone)]
 pub enum Choice {
-    Boolean { p: f64, value: bool },
+    Boolean { p: f64, value: bool, forced: bool },
     BigInteger { lo: IBig, hi: IBig, value: IBig },
     Integer { lo: i128, hi: i128, value: i128 },
 }
@@ -44,6 +44,7 @@ struct State {
     rng: Option<Stream>,
     replay: Option<Vec<Value>>,
     nodes: Vec<Choice>,
+    vector: Option<(usize, usize, f64)>,
 }
 impl State {
     fn next(&self) -> Option<Value> {
@@ -83,6 +84,7 @@ impl TestCase {
             rng,
             replay,
             nodes: vec![],
+            vector: None,
         })))
     }
     pub fn draw<T>(&self, g: impl Generator<T>) -> T {
@@ -116,6 +118,18 @@ impl TestCase {
                 .collect::<Vec<_>>(),
         )
     }
+    fn more(&self, p: f64, n: usize, min: usize, max: usize) -> bool {
+        let mut s = self.0.borrow_mut();
+        let forced = n < min || n >= max;
+        let value = match s.next() {
+            Some(Value::Flag(b)) if !forced || b == (n < max) => b,
+            Some(_) => panic!("incompatible continuation"),
+            None if forced => n < max,
+            None => s.rng.as_mut().is_some_and(|r| r.coin(p)),
+        };
+        s.nodes.push(Choice::Boolean { p, value, forced });
+        value
+    }
     fn flag(&self, p: f64) -> bool {
         assert!((0.0..=1.0).contains(&p), "invalid probability");
         let mut s = self.0.borrow_mut();
@@ -128,7 +142,11 @@ impl TestCase {
                 .as_mut()
                 .is_some_and(|r| r.word() < (p * 18446744073709551616.) as u64),
         };
-        s.nodes.push(Choice::Boolean { p, value });
+        s.nodes.push(Choice::Boolean {
+            p,
+            value,
+            forced: p == 0. || p == 1.,
+        });
         value
     }
     /// Decode an arbitrary-width integer from an explicit failure tape.
@@ -253,23 +271,28 @@ impl<F: FnMut(TestCase)> Hegel<F> {
         let mut root = Stream::new(seed);
         let (mut valid, mut rejected) = (0, 0);
         let mut seen = std::collections::HashSet::new();
-        let mut pending: Option<([i128; 2], usize)> = None;
+        let mut pending: Option<(Vec<i128>, bool, usize)> = None;
         while valid < self.settings.cases {
             let mut prefix = None;
-            while let Some(([a, b], remaining)) = pending.take() {
-                if remaining == 0 {
+            while let Some((xs, variable, remaining)) = pending.as_mut() {
+                if *remaining == 0 {
                     break;
                 }
-                pending = Some(([a, b], remaining - 1));
-                // Select a group and two different spans, then copy one
-                // span over the other. Even singleton selections consume
-                // a random word, and cached mutations do not spawn a case.
-                root.word();
-                root.word();
-                root.word();
-                let value = if root.word() >> 63 != 0 { a } else { b };
-                if !seen.contains(&[value, value]) {
-                    prefix = Some(vec![Value::Number(value.into()); 2]);
+                *remaining -= 1;
+                root.word(); // select the single span group
+                let i = root.index(xs.len());
+                let j = root.index(xs.len() - 1);
+                let j = j + usize::from(j >= i);
+                let mut candidate = xs.clone();
+                let v = xs[if root.word() >> 63 != 0 {
+                    i.min(j)
+                } else {
+                    i.max(j)
+                }];
+                candidate[i] = v;
+                candidate[j] = v;
+                if !seen.contains(&candidate) {
+                    prefix = Some(shrink::tape(&candidate, *variable));
                     break;
                 }
             }
@@ -279,24 +302,35 @@ impl<F: FnMut(TestCase)> Hegel<F> {
             case.0.borrow_mut().phase = Phase::Generate;
             let state = case.0.clone();
             let result = catch_unwind(AssertUnwindSafe(|| (self.body)(case)));
-            if let [
-                Choice::Integer {
-                    lo: 0,
-                    hi,
-                    value: a,
-                },
-                Choice::Integer {
-                    lo: 0,
-                    hi: h,
-                    value: b,
-                },
-            ] = state.borrow().nodes[..]
-            {
-                if hi == h {
-                    seen.insert([a, b]);
-                    if !mutated && result.is_ok() && valid >= 9 {
-                        pending = Some(([a, b], 5));
-                    }
+            let vector = state.borrow().vector;
+            let variable = vector.is_some_and(|(a, b, _)| a != b);
+            let integers: Vec<_> = state
+                .borrow()
+                .nodes
+                .iter()
+                .filter_map(|node| match node {
+                    Choice::Integer { value, .. } => Some(*value),
+                    _ => None,
+                })
+                .collect();
+            let homogeneous = {
+                let s = state.borrow();
+                let stride = if variable { 2 } else { 1 };
+                let mut bounds = None;
+                s.nodes.len() == integers.len() * stride + usize::from(variable)
+                    && s.nodes.iter().enumerate().all(|(i, node)| match node {
+                        Choice::Boolean { .. } => variable && i % 2 == 0,
+                        Choice::Integer { lo, hi, .. } => {
+                            (!variable || i % 2 == 1)
+                                && *bounds.get_or_insert((*lo, *hi)) == (*lo, *hi)
+                        }
+                        _ => false,
+                    })
+            };
+            if homogeneous && (vector.is_some() || integers.len() == 2) {
+                seen.insert(integers.clone());
+                if !mutated && result.is_ok() && valid >= 9 && integers.len() >= 2 {
+                    pending = Some((integers.clone(), variable, 5));
                 }
             }
             match result {
@@ -327,18 +361,15 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                                 value: b,
                             },
                         ] if h == hi => (0, hi, vec![a, b]),
+                        [
+                            Choice::Boolean { .. },
+                            Choice::Integer { lo: 0, hi, .. },
+                            ..,
+                        ] if homogeneous && matches!(vector, Some((0, _, _))) => (0, hi, integers),
                         _ => resume_unwind(e),
                     };
-                    let mut replay = |xs: &[i128], phase, eligible| {
-                        let tc = TestCase::new(
-                            None,
-                            Some(
-                                xs.iter()
-                                    .copied()
-                                    .map(|v| Value::Number(v.into()))
-                                    .collect(),
-                            ),
-                        );
+                    let mut replay = |xs: &[Value], phase, eligible| {
+                        let tc = TestCase::new(None, Some(xs.to_vec()));
                         tc.0.borrow_mut().phase = phase;
                         tc.0.borrow_mut().eligible = eligible;
                         let state = tc.0.clone();
@@ -355,21 +386,30 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                     };
                     for _ in 0..5 {
                         assert!(
-                            replay(&initial, Phase::Unreported, false).is_some(),
+                            replay(&shrink::tape(&initial, variable), Phase::Unreported, false)
+                                .is_some(),
                             "unstable failure"
                         );
                     }
-                    let best = if initial.len() == 1 {
+                    let best = if variable {
+                        let (_, max, p) = vector.unwrap();
+                        shrink::list(&mut root, max, p, hi, initial, |xs, eligible| {
+                            replay(xs, Phase::Shrink, eligible).is_some()
+                        })
+                    } else if initial.len() == 1 {
                         vec![shrink::integer(lo, hi, initial[0], |n, eligible| {
-                            replay(&[n], Phase::Shrink, eligible).is_some()
+                            replay(&shrink::tape(&[n], false), Phase::Shrink, eligible).is_some()
                         })]
                     } else {
                         shrink::pair(hi, [initial[0], initial[1]], |xs, eligible| {
-                            replay(xs, Phase::Shrink, eligible).is_some()
+                            replay(&shrink::tape(xs, false), Phase::Shrink, eligible).is_some()
                         })
                         .to_vec()
                     };
-                    resume_unwind(replay(&best, Phase::Final, false).expect("unstable failure"))
+                    resume_unwind(
+                        replay(&shrink::tape(&best, variable), Phase::Final, false)
+                            .expect("unstable failure"),
+                    )
                 }
             }
             if state.borrow().nodes.is_empty() {

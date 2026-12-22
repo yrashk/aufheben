@@ -57,6 +57,18 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(attempts[-5], ("minimize_individual_choices", 6))
         self.assertEqual(attempts[-4:], [("mutate_and_shrink", d) for d in (11, 12, 5, 14)])
 
+    def test_saturated_mutations(self):
+        import oracle
+        p = dict(kind="list", minimum=2, maximum=5, lo=0, hi=0)
+        trace = oracle.record(p, 7, 12)["trace"]
+        self.assertEqual([len(e["draws"][0]) for e in trace[-3:]], [4, 4, 3])
+        for event in trace:
+            xs, = event["draws"]
+            flags = event["choice_nodes"][::2]
+            self.assertEqual([node["value"] for node in flags], [True]*len(xs)+[False])
+            self.assertEqual([node["was_forced"] for node in flags],
+                             [i < 2 or i == 5 for i in range(len(xs)+1)])
+
     def test_span_deletion(self):
         import oracle
         programs = []

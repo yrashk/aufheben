@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -180,6 +180,13 @@ def program(tc, family):
         start = tc.draw(g.sampled_from([0, 47, 90, 0x1f600]))
         alphabet = "".join(map(chr, range(start, start + n)))
         return dict(kind="text", alphabet=alphabet, minimum=a, maximum=b)
+    if family == "list-saturation":
+        # Duplicate mutations still advance the root stream. Even a
+        # constant element can reveal drift through the next list length.
+        minimum = num(2, 5)
+        lo = tc.draw(g.sampled_from([-1, 0, 1, 2**53]))
+        return dict(kind="list", minimum=minimum, maximum=minimum+num(1, 3),
+                    lo=lo, hi=lo+num(0, 1))
     if family == "list-precision":
         # Adjacent elements need distinct mutation keys even when binary64 rounds them together.
         pivot = tc.draw(g.sampled_from([2**53, 2**54, 2**62]))
@@ -613,6 +620,9 @@ class Campaign:
             actual = request(self.worker, ref.encode(dict(case, budget=budget)))
             if self.control and p["kind"] == "integer" and p["hi"] >= 5:
                 actual["trace"][0]["choice_nodes"][0]["was_forced"] = True
+            if self.control and p["kind"] == "list" and 0 < p["minimum"] < p["maximum"]:
+                # Drop the required continuation marker without changing the draw.
+                actual["trace"][0]["choice_nodes"][0]["was_forced"] = False
             self.cache[key] = compare(expected, actual)
         return self.cache[key]
 

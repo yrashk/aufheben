@@ -1,4 +1,4 @@
-# Native Rust scalar and fixed-vector subset
+# Native Rust scalar and bounded-vector subset
 
 The local `hegeltest` package exports `hegel`. It implements the random
 stream, generation, callback runner and failure tapes in Rust without
@@ -29,7 +29,7 @@ without a threshold models an unconditional failure for the tape campaigns.
 For explicit replay, the local `TestCase::replay_integer` extension
 uses Dashu integers to read older signed and unsigned fixed widths and
 arbitrary-width tag 10 fields. The worker uses this for plain integer
-fields. Generation, affine maps and fixed vectors retain their previous
+fields. Generation, affine maps and bounded vectors retain their previous
 machine integer bounds.
 
 A failure drawing one integer enters five confirmation calls, then
@@ -46,10 +46,20 @@ equal bounds starting at zero. The tested predicates fail on a positive
 sum threshold. Generation duplicates compatible integer spans after ten
 valid cases. See [fixed-pair commands](../../properties/README.md#fixed-pair-sum).
 
-Other multi-choice and Boolean failures propagate immediately. General mutation,
+Use `gs::vecs(elements).min_size(a).max_size(b)` with an explicit maximum
+for bounded vectors. The [vector reducer](src/shrink/list.rs) handles
+one integer vector with minimum size zero, element bounds 0…hi and a sum
+threshold in 1…hi. It replays interrupted cuts, ranks deletion and duplicate
+passes by their success and probes longer vectors on fresh child streams.
+The [tests](tests/native.rs) check 32 minima and exact replay, incompatible
+forced flags and stream advancement when all mutations are duplicates.
+Larger thresholds and interacting vectors remain outside the tested scope.
+See the [vector campaigns](../../properties/README.md#duplicate-vector-mutations).
+
+Other multi-choice and Boolean failures may propagate immediately. General mutation,
 multiple failure identities, database, complete health checks, observability,
-macro options, arbitrary integers, floats, variable-length collections and the remaining
-frontend API are open. The verifier checks complete scalar traces and
+macro options, arbitrary integers, floats, unbounded collections and the remaining
+frontend API are open. The verifier checks complete scalar and integer vector traces and
 separately replays every supported failure.
 
 ## Reproduce

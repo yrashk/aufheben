@@ -79,7 +79,7 @@ impl<T: Integer> Generator<T> for IntegerGenerator<T> {
     }
 }
 
-/// Fixed-length vectors. Both size bounds must currently agree.
+/// Bounded vectors with an explicit maximum.
 pub struct VecGenerator<G, T> {
     elements: G,
     min: usize,
@@ -106,11 +106,21 @@ impl<G, T> VecGenerator<G, T> {
 }
 impl<T, G: Generator<T>> Generator<Vec<T>> for VecGenerator<G, T> {
     fn do_draw(&self, tc: &TestCase) -> Vec<T> {
-        assert_eq!(
-            self.max,
-            Some(self.min),
-            "only fixed-size vectors are supported"
-        );
-        (0..self.min).map(|_| tc.draw(&self.elements)).collect()
+        let max = self.max.expect("requires an explicit maximum");
+        assert!(self.min <= max, "inverted size bounds");
+        let p = 1. - 1. / (2. + (self.min.max(5) as f64).min((max - self.min) as f64 / 2.));
+        let mut xs = Vec::new();
+        let outer = tc.0.borrow().nodes.is_empty();
+        while if max == self.min {
+            xs.len() < max
+        } else {
+            tc.more(p, xs.len(), self.min, max)
+        } {
+            xs.push(tc.draw(&self.elements));
+        }
+        if outer {
+            tc.0.borrow_mut().vector = Some((self.min, max, p));
+        }
+        xs
     }
 }

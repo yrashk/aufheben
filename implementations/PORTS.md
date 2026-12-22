@@ -15,7 +15,7 @@ and [engine notice](racket/LICENSE.hegel) for adapted code.
 
 | Project | API examples | Reference dependency | Toolchain and upstream tests |
 | --- | --- | --- | --- |
-| [Rust][rust] | `#[hegel::test]`, generators, test cases | hegeltest-c crate 0.53.8 | Cargo, macros, src and tests/. [Native scalar subset](rust/README.md) |
+| [Rust][rust] | `#[hegel::test]`, generators, test cases | hegeltest-c crate 0.53.8 | Cargo, macros, src and tests/. [Native scalar and bounded-vector subset](rust/README.md) |
 | [Python][python] | `@hegel.test`, run, tc.draw, observe, stateful | PyO3 hegel._native | Python, pytest tests/, maturin for upstream |
 | [Go][go] | hegel.Test, Draw, Lists, stateful | internal/libhegel, purego and cgo | [Native subset](go/README.md), Go 1.26.12, go test ./... |
 | [C++][cpp] | HEGEL_TEST, tc.draw, gs::vectors | linked C ABI | [Native subset](cpp/README.md), CMake, tests/ |

@@ -496,3 +496,21 @@ python differential.py --family list --family list-precision --family list-bound
 python recheck.py reports/{ocaml-lists,ocaml-span-sums}.json --worker "$w"
 python ocaml_spans_native.py --cache /tmp/battery
 ```
+
+### Duplicate vector mutations
+
+`list-saturation` uses one or two possible values for every element.
+After ten valid examples, copying a span often produces a cached vector.
+Choosing the spans still advances the parent stream. With seed 7, lengths
+2…5 and constant zero elements, calls 10 through 12 have lengths 4, 4, 3.
+The test also checks which continuation flags are forced. The last command
+removes a forced marker from the worker response. Expect exit 1 with all
+eight cases detected at `.choice_nodes[0].was_forced`.
+
+```bash
+w=../implementations/rust/target/debug/check
+python recheck.py reports/{ocaml-lists,ocaml-span-sums,fixed-pair*}.json --worker "$w"
+python differential.py --family list-saturation --family sum-span --family sum --cases 96 --vary-budget --seed 1076680800079467349 --out /tmp/rust-lists.json --worker "$w"
+python recheck.py reports/rust-lists.json --worker "$w"
+python differential.py --control --family list-saturation --cases 8 --vary-budget --seed 135317544 --out /tmp/rust-list-control.json --worker "$w"
+```

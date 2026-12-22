@@ -284,3 +284,58 @@ fn replay_failure_before_end_of_tape() {
         assert_eq!(err.downcast_ref::<Vec<u8>>(), Some(&vec![31; consumed]));
     }
 }
+
+#[test]
+fn duplicate_mutations_advance_the_stream() {
+    let mut sizes = vec![];
+    Hegel::new(|tc| {
+        let xs = tc.draw(
+            gs::vecs(gs::integers::<u8>().max_value(0))
+                .min_size(2)
+                .max_size(5),
+        );
+        sizes.push(xs.len());
+        assert_eq!(tc.choices().len(), 2 * xs.len() + 1);
+    })
+    .settings(Settings::new().test_cases(12).seed(Some(7)))
+    .run();
+    assert_eq!(sizes, [2, 3, 2, 5, 5, 5, 2, 5, 5, 4, 4, 3]);
+}
+
+#[test]
+fn vector_minima_replay() {
+    for seed in 0..32 {
+        let threshold = 1 + seed % 9;
+        let property = |tc: TestCase| {
+            let xs = tc.draw(gs::vecs(gs::integers::<u64>().max_value(9)).max_size(6));
+            if xs.iter().sum::<u64>() >= threshold {
+                resume_unwind(Box::new((xs, tc.failure_blob())))
+            }
+        };
+        let failure = catch_unwind(|| {
+            Hegel::new(property)
+                .settings(Settings::new().test_cases(64).seed(Some(seed)))
+                .run()
+        })
+        .unwrap_err();
+        let witness = failure.downcast_ref::<(Vec<u64>, String)>().unwrap();
+        assert_eq!(witness.0, [threshold]);
+        let replay =
+            catch_unwind(|| Hegel::new(property).reproduce_failure(&witness.1).run()).unwrap_err();
+        assert_eq!(replay.downcast_ref(), Some(witness));
+        let wrong = catch_unwind(|| {
+            Hegel::new(|tc| {
+                let xs = tc.draw(
+                    gs::vecs(gs::integers::<u64>().max_value(9))
+                        .min_size(2)
+                        .max_size(6),
+                );
+                resume_unwind(Box::new(xs))
+            })
+            .reproduce_failure(&witness.1)
+            .run()
+        })
+        .unwrap_err();
+        assert!(wrong.downcast_ref::<Vec<u64>>().is_none());
+    }
+}

@@ -69,14 +69,20 @@ impl Stream {
         child
     }
     fn pick(&mut self, values: &[i128]) -> i128 {
-        let n = values.len() as u32;
+        values[self.index(values.len())]
+    }
+    pub fn coin(&mut self, p: f64) -> bool {
+        self.word() & 255 >= ((256. * (1. - p)) as u64).clamp(1, 255)
+    }
+    pub fn index(&mut self, len: usize) -> usize {
+        let n = u32::try_from(len).unwrap();
         let mut product = || (self.word() >> 32) * u64::from(n);
         let p = product();
         let mut i = p >> 32;
         if p as u32 > n.wrapping_neg() && (p as u32).overflowing_add((product() >> 32) as u32).1 {
             i += 1
         }
-        values[i as usize]
+        i as usize
     }
     fn uniform(&mut self, n: u128) -> i128 {
         // Multiply a 128-bit variate by the range length, low word first.
