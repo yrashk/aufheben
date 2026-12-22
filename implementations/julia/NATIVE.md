@@ -15,3 +15,9 @@ A new Julia package provides generators and check. Native modules implement gene
 
 See [the local guide](README.md) for build commands, tests and current limits.
 The [inventory](../PORTS.md) records upstream dependencies and attribution.
+
+The [list reducer](src/shrink.jl) follows the repeated-window deletion
+order of libhegel 0.53.8 in `libhegel/src/native/shrinker/deletion.rs`.
+Compare the [native Go implementation](../go/shrink.go). Julia groups
+windows by position parity as well as value because an integer one
+compares equal to a Boolean true.

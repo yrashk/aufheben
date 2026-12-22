@@ -263,13 +263,36 @@ function shrink!(p,trace,r)
         push!(trace,Object("phase"=>"shrink","draws"=>Any[],"choice_nodes"=>partial,
                            "verdict"=>"interrupted","accepted"=>false))
     end
+    function repeated_cuts!(ts)
+        # Positions alternate Bool and Int. Include parity since true == 1
+        # in Julia. The previous occurrence is indexed by typed values,
+        # then checked for matching forced continuation flags.
+        forced(i) = isodd(i) && (i <= 2*required || i == 2*limit+1)
+        cuts = Set{Tuple{Int,Int}}()
+        for width in 4:-1:1
+            previous = Dict{Tuple,Int}()
+            for i in 1:length(ts)-width+1
+                key = (isodd(i), Tuple(@view ts[i:i+width-1]))
+                j = get(previous,key,0)
+                previous[key] = i
+                if j > 0 && all(k -> forced(j+k) == forced(i+k), 0:width-1)
+                    push!(cuts,(j,i))
+                end
+            end
+        end
+        # Distinct cuts can produce identical tape exhaustion callbacks.
+        for (j,i) in sort!(collect(cuts),rev=true)
+            live = valuesof(best)
+            i <= length(live)+1 && raw!(vcat(live[1:j-1],live[i:end]))
+        end
+    end
     function chunks!()
         ts = valuesof(best)
         n = length(ts)
         for k in 5:-1:1, i in 1:n-k+1
             raw!(vcat(ts[1:i-1],ts[i+k:end]))
         end
-        for k in n-1:-1:1, i in n-k:-1:1
+        for k in min(8,n-1):-1:1, i in n-k:-1:1
             shorter = vcat(ts[1:i-1],ts[i+k:end])
             raw!(shorter)
             if i>1 && !iszero(ts[i-1])
@@ -277,7 +300,7 @@ function shrink!(p,trace,r)
                 raw!(shorter)
             end
         end
-        required == length(best) == 2 && raw!(ts[3:end])
+        repeated_cuts!(ts)
         ts = valuesof(best)
         k = length(ts)
         while k>0
@@ -495,9 +518,13 @@ function shrink!(p,trace,r)
         end
         afterdelete && binary!()
         required>0 && attempt(zeros(Int,required))
-        for i in eachindex(best)
-            replaceat(i,0)
-            best[i] < 0 && replaceat(i,-best[i])
+        while true
+            before_zero = best
+            for i in eachindex(best)
+                replaceat(i,0)
+                best[i] < 0 && replaceat(i,-best[i])
+            end
+            (fixed || before_zero == best) && break
         end
         if fixed
             if attempt(sort(best))

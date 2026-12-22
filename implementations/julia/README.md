@@ -25,7 +25,7 @@ The [worker](../../properties/README.md) reads one request per line. Integer gen
 
 Distribution algorithms follow Hegel and the other Aufheben ports. See [Hegel's license](LICENSE.hegel), [the SunPro notice for the inverse-CDF tail](LICENSE.expm1) and [source inventory](../PORTS.md).
 
-Tested on Julia 1.11.9 with JSON.jl 1.14.0. The native verifier matched all 701 runs, 24,005 calls and 196 failure replays. The worker also passed the [historical audit](../../properties/reports/julia-audit.json) of 3,224 inputs and 12 reduced witnesses, [250 value programs](../../properties/reports/julia-values.json), [400 dependent edge programs](../../properties/reports/dependent-edges.json) and [1,280 new inputs](../../properties/reports/julia-40.json) across all 40 families.
+Tested on Julia 1.11.9 with JSON.jl 1.14.0. The native verifier matched all 739 runs, 25,261 calls and 198 failure replays. The worker also passed the [historical audit](../../properties/reports/julia-audit.json) of 3,224 inputs and 12 reduced witnesses, [250 value programs](../../properties/reports/julia-values.json), [400 dependent edge programs](../../properties/reports/dependent-edges.json) and [1,280 new inputs](../../properties/reports/julia-40.json) across all 40 families.
 
 From `properties/` with the pinned oracle environment active, use
 
@@ -126,3 +126,25 @@ integer each. These reducers target the portable sum and window predicates.
 Offsets may be arbitrary precision. The search distances must fit a native
 `Int`. The public `check` reports and replays the original failure. General
 shrinking of arbitrary Julia callbacks and arbitrary clone trees remains open.
+
+### Repeated choices in required lists
+
+At seed 1451875 and budget one, draw three or four integers from 0–2.
+Fail if the sum reaches one. The reference tries three deletions in
+succession that all stop at the same missing integer. The [native tests](test/runtests.jl)
+check all three interruptions and replay the final list. They repeat
+the check with a threshold of two.
+
+From `properties/`, generate the two fresh reports in the
+[required list campaign](../../properties/README.md#required-list-elements-and-repeated-choices)
+and run the Julia worker.
+
+```bash
+w='julia --project=../implementations/julia ../implementations/julia/worker.jl'
+python recheck.py reports/list-minima-before.json /tmp/minfresh187.json /tmp/sf187.json --worker "$w" --replay --check-fixed
+```
+
+Julia 1.11.9 matched all 88 generated larger-minimum programs, two
+reductions and 528 varied-budget sum programs. All 446 failing runs
+passed independent replay and the changed-threshold checks. These
+checks cover the portable sum predicate.

@@ -312,3 +312,19 @@ end
         @test A.replay(p,blob)["verdict"] == "pass"
     end
 end
+
+@testset "Repeated deletions of required elements" begin
+    for threshold in 1:2
+        p = A.Object("kind"=>"list","lo"=>0,"hi"=>2,"minimum"=>3,
+                     "maximum"=>4,"fail_at"=>threshold)
+        run = A.runprogram(p,1451875,1)
+        @test run["result"]["draws"] == [[0,0,threshold]]
+        @test exact(A.replay(p,run["result"]["blob"]),last(run["trace"]))
+        for probe in run["trace"][37:39]
+            @test probe["verdict"] == "interrupted"
+            @test probe["accepted"] === false && isempty(probe["draws"])
+            @test exact(Any[n["value"] for n in probe["choice_nodes"]],
+                        Any[true,0,true,2,true])
+        end
+    end
+end
