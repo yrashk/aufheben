@@ -57,7 +57,7 @@ class CatalogTest(unittest.TestCase):
         ids = {item['id'] for item in self.items}
         data = ports(json.loads((DOCS/'ports.json').read_text()))
         labels, report = matrix_data(data, ids)
-        self.assertTrue({'cpp', 'cpp-adapted'} <= labels.keys())
+        self.assertTrue({'cpp', 'cpp-adapted', 'ruby', 'ruby-meganemura-adapted'} <= labels.keys())
         for family in ids:
             html = matrix(family, labels, report)
             self.assertIn('<details class="matrix">', html)

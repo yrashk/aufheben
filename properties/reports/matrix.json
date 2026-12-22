@@ -19858,6 +19858,10 @@
  ],
  "libhegel": "0.53.8",
  "revision": "26c43dced3fb9a5480c271b4f58eec2d7388b69d",
+ "revisions": {
+  "ruby": "c88bdd7e38db0ea74f0dfd2d8cb7796b52ab9c5c",
+  "ruby-meganemura-adapted": "c88bdd7e38db0ea74f0dfd2d8cb7796b52ab9c5c"
+ },
  "seed": 8019339572,
  "workers": {
   "clojure": {
@@ -41357,6 +41361,843 @@
    }
   },
   "ruby": {
+   "affine-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "alias-branches": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "alphabet": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "alphabet-order": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "bigint": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "binary": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "boolean": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "bounded-integral": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "branch": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "byte-lengths": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "byte-plateau": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "character-filters": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-failures": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-idle-chain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-interleaved": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-offset-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair-above": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair-below": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair-limit-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair-limits": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair-negative": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair-nested": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair-primitive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair-transfer": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-shrink": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-sibling-bounds": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-sibling-offsets": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-sibling-seams": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-sibling-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-siblings": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-streams": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-unsigned-seam": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-continuation": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-draws": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-eight": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-exact-length": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-filter": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-filter-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-five": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-four": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-nine": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-one": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-seven": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-six": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-ten": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-three": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-three-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-two": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-zero": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "crossing-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-compact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-edges": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-span": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-unsigned": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "descending-map": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dict": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dict-capacity": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "discard": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "divisible": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "divisible-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "exhausted": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "filter": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "filter-boundaries": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-bytes": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-sum": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-vector-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "flags": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "flatmap": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "float-adjacent": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "float-bounds": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "float-extremes": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "float-fraction": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "float-normal-seam": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "float-subnormal": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "float-zero": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "float32": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "float64": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "i128-failure": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "int32-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "integer": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "integer-byte-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "integer-edges": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "integer-i128-seam": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "integer-int63": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "integer-landmarks": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "integer-seam": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "integer-tag-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "integer-tails": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "integer-upper-seam": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "ipv4": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "ipv4-boundaries": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "ipv6": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "list": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "list-boundaries": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "list-precision": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "list-saturation": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "mapped": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "mapped-even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "mapped-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "mixed-records": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "negative-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "nested": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "nested-alias-paths": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "nested-limits": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "offset-threshold": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "palette": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "permutation": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "probability-edges": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "probability-half": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "probability-mantissa": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "probability-neighbors": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "product": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "records": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "repeated-populations": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "replay-block-pattern": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "replay-block-width": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "set": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "shifted-divisible": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "shifted-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "signed-endpoints": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "signed-wide-tail": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "sized-draws": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "sparse": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "sparse-threshold": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "string-boundaries": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "subsequence": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "sum": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "sum-byte-boundaries": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "sum-continuation": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "sum-min-two": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "sum-nonempty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "sum-pairs": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "sum-required-four": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "sum-required-triples": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "sum-span": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "sum-triplets": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "sum-wide-pairs": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "text": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "threshold": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "tree": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "tree-budgets": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "tree-capacity": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "tree-limits": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "tuple-copies": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "unicode": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "unicode-seams": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "unique": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "unique-precision": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "unique-pressure": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "unsigned-threshold": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "unsigned64": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "uuid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "weighted": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "wide-offset-failure": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "wide-residue": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "ruby-meganemura-adapted": {
    "affine-copies": {
     "differences": 0,
     "errors": 0,

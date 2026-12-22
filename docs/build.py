@@ -106,8 +106,8 @@ def profile_url(p):
 def worker_key(p):
     if p['directory'] == 'swift':
         return p['project']
-    if p['project'] == 'adapted':
-        return p['directory'] + '-adapted'
+    if p['project'] == 'adapted' or (p['project'] or '').endswith('-adapted'):
+        return p['directory'] + '-' + p['project']
     return p['directory']
 
 
@@ -237,6 +237,9 @@ def profile(p, data, report, items):
     if p['project'] == 'adapted':
         other = next(s for s in siblings if not s['project'])
         related = f'<a href="{profile_url(other)}">From scratch →</a><a href="{profile_url(other)}#baseline">Upstream comparison →</a>'
+    elif (p['project'] or '').endswith('-adapted'):
+        other = next(s for s in siblings if s['project'] == p['project'].removesuffix('-adapted'))
+        related += f'<a href="{profile_url(other)}#baseline">Upstream comparison →</a>'
     source = folder/p['project'] if p['project'] else folder
     page(profile_url(p), title, f'''<section class="sub profile">
     <a class="kicker" href="index.html#implementations">01 / Implementations</a>
@@ -412,6 +415,9 @@ def matrix_data(data, ids):
     for p in data:
         key = worker_key(p)
         labels[key] = native_name(p)
+        if (p['project'] or '').endswith('-adapted'):
+            upstream = p['project'].removesuffix('-adapted')
+            labels[key] = esc(p['language']) + f' <small>{esc(upstream)} adaptation</small>'
     for p in data:
         if p['project'] == 'adapted':
             labels[p['directory']] = esc(p['language']) + ' <small>from scratch</small>'
@@ -527,7 +533,7 @@ def matrix(family, labels, report):
     summary = ' · '.join(f'{n} {kind}' for n,kind in zip(totals,('differ','incomplete','matched','untested')) if n)
     return f'''<details class="matrix"><summary>Implementation results <small>{summary}</small></summary>
     <p class="note">Same {report["count"]} generated inputs per worker.
-    Worker names open implementation guides with tested revisions. Within C++ and Clojure, the two frontends share an engine.
+    Worker names open implementation guides with tested revisions. C++, Clojure and Ruby each share an engine across frontend paths.
     Counts show exact trace matches. Open a difference for the input and first discrepancy.
     Callback numbers start at one. The raw call index starts at zero.</p>
     <table><thead><tr><th>Worker</th><th>Outcome</th><th>Matches</th><th>First issue</th></tr></thead>
@@ -572,7 +578,7 @@ def guide(items, branches, source, data):
     <p class="note"><b>{complete} of {len(items)} properties matched on every input across all {len(labels)} worker paths.</b>
     For the same program, seed and budget, the <a href="{BLOB}/properties/conformance.py">shared comparison</a> checks choices, rejections, shrink attempts and final results against the <a href="{BLOB}/properties/oracle.py">oracle</a>.
     The <a href="{BLOB}/properties/reports/matrix.json">comparison sample</a> measures these inputs only.
-    An error means the worker could not provide a comparable trace. The Ruby APIs share one engine worker.
+    An error means the worker could not provide a comparable trace. The Ruby adaptation exercises meganemura generators on the same engine as the shared Ruby worker.
     <a href="{BLOB}/properties/README.md#property-matrix">Method and limits ↗</a></p>
     {cumulative(items, labels, report)}
     {toolbar('properties', sorted({i['group'] for i in items}), len(cards))}

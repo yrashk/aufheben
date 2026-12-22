@@ -40,7 +40,7 @@ for APIs where source reuse would impose incompatible terms.
 | [Haskell][MercuryTechnologies] | jkachmar, MPL-2.0 | Hegel.Gen, monadic draws, rules | C FFI via pkg-config hegel | [Native scalar subset](haskell/README.md), GHC 9.12, Cabal, upstream BasicProperties |
 | [Lean][alok] | Alok Singh, MIT | @[hegel_test], Property, generators | C bridge, engine-lock 0.43.1 | [Native scalar subset](lean/README.md), Lean 4.37.1, Lake Tests/ |
 | [Odin][deepankarsharma] | deepankarsharma/hegel-odin, Apache-2.0 | hegel.test, Test_Case | static libhegel 0.43.7 | [Native scalar subset](odin/README.md), dev-2026-08, upstream tests/ and integration_test/ |
-| [Ruby, meganemura][meganemura] | meganemura, MIT and NOTICE-libhegel.txt | Hegel.test, tc.draw, RSpec, Minitest, stateful | packaged native engine | [Native subset](ruby/README.md), Ruby 3.4+, Bundler, Rake test/, sig/ |
+| [Ruby, meganemura][meganemura] | meganemura, MIT and NOTICE-libhegel.txt | Hegel.test, tc.draw, RSpec, Minitest, stateful | packaged native engine | [From scratch](ruby/README.md) and [adapted generators](ruby/meganemura-adapted/README.md), Ruby 3.4+, Bundler, Rake test/, sig/ |
 | [Ruby, hiasinho][hiasinho] | Hegel Ruby contributors, MIT | Hegel.test, arrays, assumptions, Minitest | ffi, libhegel 0.44.0 | [Native subset](ruby/README.md), CRuby, Bundler, Rake test/ |
 | [Swift, nassersala][nassersala] | Nasser Ali Alzahrani, MIT | forAll, tc.draw, .propertyTesting | CHegel.xcframework 0.43.1 | [Native Gen subset](swift/README.md), SwiftPM 6.0, Tests/ and Conformance/ |
 | [Swift, Semantical][Semantical] | Semantical, MIT | @Test(.hegel), draw, state-machine macros | CHegel 0.53.3 artifact bundle | [Native Generator subset](swift/README.md), SwiftPM 6.4, Tests/ |

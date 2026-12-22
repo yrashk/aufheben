@@ -1,9 +1,11 @@
 # Pure Ruby Hegel subsets
 
-The meganemura frontend is **from scratch**. The hiasinho frontend is a **native adaptation** of upstream code.
+The meganemura API has two frontends, one written from scratch and one
+[adapted from upstream](meganemura-adapted/README.md). The hiasinho
+frontend also adapts upstream code.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
-Both entry points use the same Ruby engine, targeting the portable
+All three entry points use the same Ruby engine, targeting the portable
 libhegel 0.53.8 observations. Select one load path per process because
 both projects define Hegel. The engine and verifier run with gems disabled.
 The API tests use Minitest. Tested with CRuby 3.4.6.
@@ -32,7 +34,7 @@ ruby -Ihiasinho/lib -rhegel -e 'Hegel.test(seed: 7) { |tc| tc.draw(Hegel.integer
   uses aufheben-ruby. Only the [original baseline](../../baselines/)
   targets this binding's libhegel 0.44.0.
 * See [engine attribution](LICENSE.hegel) and [expm1 attribution](LICENSE.expm1).
-  Neither entry point loads an upstream binding or worker.
+  No entry point loads an upstream binding or worker.
 
 The standalone verifier compares callbacks, exact choices, verdicts,
 results and re-execution of real failure blobs. The JSON-lines worker

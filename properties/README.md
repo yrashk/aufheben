@@ -1296,7 +1296,9 @@ python matrix.py --out /tmp/matrix.json \
 
 Use one `--worker ID COMMAND` for each built worker. IDs match the directory,
 except `python-frontend` for the public runner and `nassersala` and
-`semantical` for Swift. Ruby uses one shared portable interpreter.
+`semantical` for Swift. C++ and Clojure have separate `-adapted` paths.
+Ruby uses one shared portable interpreter. The `ruby-meganemura-adapted`
+worker runs it with the [adapted constructors](../implementations/ruby/meganemura-adapted/README.md).
 Workers receive a program, seed and budget. The comparison covers full traces
 and results, including failure blobs. Separate explicit replay checks, self-hosted
 properties and the original binding baselines are outside this table.

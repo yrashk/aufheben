@@ -87,7 +87,7 @@ def ports(items):
             require((folder/f).is_file(), f"Missing {name}/{f}")
         notes = (folder/'NATIVE.md').read_text()
         if p['project']:
-            section = f"## {p['language']} {p['project']}"
+            section = f"## {p['language']} {p['project']}\n"
             require(section.lower() in notes.lower(), f"Missing notes for {key}")
             notes = re.split(re.escape(section), notes, maxsplit=1, flags=re.I)[1].split('\n## ', 1)[0]
         elif '## ' + p['language'] + ' adapted' in notes:
@@ -106,6 +106,10 @@ def ports(items):
             require(link, f"Missing pinned source for {key}")
             p['source_repo'], p['source_revision'] = link.groups()
             p['source_url'] = link.group()
+            if (p['project'] or '').endswith('-adapted'):
+                original = p['project'].removesuffix('-adapted')
+                require(p['source_revision'] == PINS[original] and
+                        p['source_repo'] == ARCHIVES[PINS[original]][0], f'Wrong source for {key}')
         if p['baseline']:
             pin = PIN if p['baseline'] == 'python' else PINS[p['baseline']]
             repo = ARCHIVES[pin][0]

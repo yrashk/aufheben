@@ -2331,3 +2331,19 @@ exactly and 8,530 were unsupported or errored. No completed trace differed.
 All workers matched all six cases in 47 families. Seven workers matched
 all 1,002 inputs. The [19 original bindings](baselines/README.md#generated-callback-comparisons)
 have separate callback results.
+
+### Ruby generator adaptation
+
+The [meganemura adaptation](implementations/ruby/meganemura-adapted/README.md)
+shares the Ruby engine and runs selected upstream generators. Both Ruby
+workers matched 1,002 matrix requests, 856 generated inputs and one reduced
+case. Each verifier completed 763 runs, 26,554 callbacks and 220 replays.
+The Ruby test script passed 133 tests with 8,288 assertions on CRuby 3.4.6.
+This includes a changed-predicate control and checks that the portable
+compiler constructs the adapted classes.
+
+The 25 worker paths now report 16,520 exact matches, zero completed
+differences and 8,530 unsupported or errored requests. The sample inputs
+and 19 baseline reports are unchanged. The additional worker measures
+a frontend path on the same engine. Framework integration, state machines
+and full settings support remain open for this adaptation.

@@ -14,6 +14,23 @@ The local entry point implements the API subset over the shared Ruby engine in `
 
 **Scope.** Derandomization uses seed zero. Reporting and settings are partial.
 
+## Ruby meganemura-adapted
+
+**Native adaptation.** This frontend retains code from [meganemura/hegel-ruby at `cdf4dccd`](https://github.com/meganemura/hegel-ruby/tree/cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c).
+The [entry point](meganemura-adapted/lib/hegel.rb) loads selected
+[syntax methods](meganemura-adapted/lib/hegel/syntax/methods.rb) and
+[generator classes](meganemura-adapted/lib/hegel/generators.rb).
+The integer class retains the upstream width dispatch. Both branches use
+Ruby integers. The test case owns spans and the native controller handles
+array sizes and uniqueness. The public runner is shared with the scratch
+frontend. The [generator tests](meganemura-adapted/test/hegel/test_generators.rb)
+retain upstream test bodies with a local assertion helper.
+See the [MIT license](meganemura-adapted/LICENSE.txt).
+
+The [unmodified original](../../baselines/reports/meganemura.json) has
+a separate report. Its native extension is absent from this adaptation.
+Compare the files with `python3 implementations/provenance.py ruby --diff`.
+
 ## Ruby hiasinho
 
 **Native adaptation.** This frontend retains code from [hiasinho/hegel-ruby at `35927a2f`](https://github.com/hiasinho/hegel-ruby/tree/35927a2f4bde5af2de485ad9b4495ba6da108e6d) and uses a native engine.
