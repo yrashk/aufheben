@@ -258,6 +258,26 @@ class NativeProperties(unittest.TestCase):
                 self.assertEqual(zlib.decompress(compress(data)), data)
         self.assertEqual(blob([(0,), 0, ()]), "AXicY2ZgYGBlBBIMXGASSrGCCAACVQAl")
 
+    def test_required_list_deletion_callbacks(self):
+        for threshold in (1, 2):
+            calls = []
+
+            def prop(tc):
+                calls.append(None)
+                xs = tc.draw(g.lists(g.integers(0, 2), min_size=3, max_size=4))
+                calls[-1] = xs
+                if sum(xs) >= threshold:
+                    raise ValueError(xs)
+
+            with self.assertRaises(ValueError) as failure:
+                hegel.run(prop, database=None, seed=1451875, test_cases=1)
+            self.assertEqual(failure.exception.args, ([0, 0, threshold],))
+            self.assertEqual(calls[36:40], [None, None, None, [0, 0, 1]])
+            with self.assertRaises(ValueError) as replayed:
+                hegel.run(prop, database=None,
+                          reproduce_blob=blob([True, 0, True, 0, True, threshold, False]))
+            self.assertEqual(replayed.exception.args, failure.exception.args)
+
     def test_fixed_pair_and_early_failure(self):
         pair = "AXicY2IAAi5GICEPpQACHABX"
         def prop(tc):

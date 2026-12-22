@@ -3,6 +3,23 @@ from .engine import Case, bool_node, int_node, probability, verdict
 from .wire import blob, node_values
 
 
+def repeat_cuts(ns):
+    """Find consecutive occurrences of typed windows, then compare full nodes."""
+    cuts = set()
+    for width in (4, 3, 2, 1):
+        previous = {}
+        for i in range(len(ns) - width + 1):
+            window = ns[i:i+width]
+            # A True flag and integer 1 compare equal in Python. Include
+            # the node type, then verify constraints and forced state too.
+            key = tuple((n["type"], n["value"]) for n in window)
+            j = previous.get(key)
+            if j is not None and i-j >= 2 and ns[j:j+width] == window:
+                cuts.add((j, i))
+            previous[key] = i
+    return sorted(cuts, reverse=True)
+
+
 def search(attempt):
     k = 1
     while attempt(k):
@@ -355,17 +372,17 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         for k in range(min(5,n-1),0,-1):
             for i in range(n-k+1):
                 raw(ts[:i]+ts[i+k:])
-        for k in range(n-1, 0, -1):
+        for k in range(min(8, n-1), 0, -1):
             for i in reversed(range(n-k)):
                 shorter = ts[:i]+ts[i+k:]
                 raw(shorter)
                 if i and ts[i-1]:
                     shorter[i-1] = False if ts[i-1] is True else ts[i-1]-1
                     raw(shorter)
-        # At the two-element floor, delete_between_repeats removes
-        # the interval between the two forced true continuations.
-        if minimum == 2 and len(best) == 2:
-            raw(ts[2:])
+        for start, end in repeat_cuts(nodes(best)):
+            ts = tape(best)
+            if end <= len(ts):
+                raw(ts[:start] + ts[end:])
         ts = tape(best)
         k = len(ts)
         while k:
@@ -705,10 +722,14 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                 binary()
             if minimum and not fixed_pair:
                 attempt((0,)*minimum)
-        for i in range(len(best)):
-            replace(i, 0)
-            if best[i] < 0:
-                replace(i, -best[i])
+        while True:
+            before = best
+            for i in range(len(best)):
+                replace(i, 0)
+                if best[i] < 0:
+                    replace(i, -best[i])
+            if fixed_pair or before == best:
+                break
         if lists and len(best) > 1:
             attempt(tuple(sorted(best)))
             if fixed_pair:

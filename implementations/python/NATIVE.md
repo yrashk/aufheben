@@ -22,3 +22,13 @@ From the repository root, compare tracked source files to the pinned
 archive with `python3 implementations/provenance.py python --diff`.
 The [comparison guide](../PORTS.md#comparing-source-files) explains which
 paths are mapped and how to interpret the output.
+
+## Required list elements
+
+The public frontend and portable worker both use [the local reducer](hegel/shrink.py).
+Variable integer lists starting at zero now use the same deletion pass
+for every minimum length. It compares consecutive windows of one through
+four typed choices, verifies their constraints and forced flags, and tries
+later cuts first. This follows `delete_between_repeats` in libhegel 0.53.8.
+The local frontend sends each proposal through the property callback.
+See the [direct engine tests](test_engine.py) and [public API tests](test_frontend.py).

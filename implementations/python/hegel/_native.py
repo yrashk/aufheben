@@ -498,7 +498,7 @@ class Run:
             return (len(case.nodes) == 2 and all(n["type"] == "integer" for n in case.nodes)
                     and case.nodes[0]["constraints"]["min_value"] == 0
                     and case.nodes[0]["constraints"] == case.nodes[1]["constraints"])
-        if not c.count or c.spec["minimum"] > 2 or c.rejected or len(case.nodes) != 2*c.count+1:
+        if not c.count or c.rejected or len(case.nodes) != 2*c.count+1:
             return False
         flags, items = case.nodes[::2], case.nodes[1::2]
         return (all(n["type"] == "boolean" for n in flags)

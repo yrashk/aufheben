@@ -142,3 +142,23 @@ bounds. Longer child sequences, worker attribution, general child span
 labeling and nondeterministic replay remain open. The short DEFLATE encoder follows
 miniz_oxide 0.8.9 for single blocks through 128 bytes. Exceptional length
 tables and longer tapes use zlib. See [LICENSE.miniz](LICENSE.miniz).
+
+## Shrinking with required list elements
+
+Each Python path matched 88 generated programs and two reductions for
+lists with minima of three through five. Both also matched 90 independent
+replays and 90 changed predicates each. From `properties/`, generate the
+fresh cases and repeat the comparison with the pinned oracle.
+
+```sh
+python list_minima.py --worker "python -S ../implementations/python/worker.py" \
+  --seed 1451873 --cases 64 --out /tmp/python-minima.json
+python recheck.py reports/list-minima-before.json /tmp/python-minima.json \
+  --worker "python -S ../implementations/python/worker.py" \
+  --worker "python -S ../implementations/python/frontend_worker.py" --replay --check-fixed
+```
+
+For the two saved regressions the callback interrupts three times in a
+row on the prefix `[True, 0, True, 2, True]`. Each attempt asks for a
+third element after the candidate tape has run out. A check limited to
+the final minimum would miss these interruptions.

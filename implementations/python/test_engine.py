@@ -83,7 +83,7 @@ class Conformance(unittest.TestCase):
 
     def test_required_prefix(self):
         for seed in range(32):
-            minimum, threshold = 1+seed%2, 1+seed%5
+            minimum, threshold = 1+seed%5, 1+(seed//5)%5
             p = dict(kind="list", lo=0, hi=5, minimum=minimum, maximum=minimum+2,
                      fail_at=threshold)
             trace, result = run_program(p, seed, 32)
@@ -94,6 +94,27 @@ class Conformance(unittest.TestCase):
                     self.assertGreaterEqual(len(event["draws"][0]), minimum)
                 for i, flag in enumerate((event["choice_nodes"] or [])[::2]):
                     self.assertEqual(flag["was_forced"], i < minimum or i == p["maximum"])
+
+    def test_repeat_cuts_preserve_forced_state(self):
+        from hegel.engine import bool_node, int_node
+        from hegel.shrink import repeat_cuts
+        forced = bool_node(True, 0.75, True)
+        optional = bool_node(True, 0.75, False)
+        one = int_node(0, 2, 1)
+        # Adjacent boolean and integer choices are distinct in the tape.
+        self.assertEqual(repeat_cuts([forced, one, forced, one, optional]), [(1, 3), (0, 2)])
+        self.assertEqual(repeat_cuts([forced, one, optional]), [])
+
+    def test_required_prefix_interruptions(self):
+        for threshold in (1, 2):
+            p = dict(kind="list", lo=0, hi=2, minimum=3, maximum=4, fail_at=threshold)
+            trace, result = run_program(p, 1451875, 1)
+            self.assertEqual(result["draws"], [[0, 0, threshold]])
+            self.assertEqual(replay(p, result["blob"]), trace[-1])
+            for event in trace[36:39]:
+                self.assertEqual(event["verdict"], "interrupted")
+                self.assertFalse(event["accepted"])
+                self.assertEqual([n["value"] for n in event["choice_nodes"]], [True, 0, True, 2, True])
 
     def test_scalar_mutation_snapshot(self):
         p = dict(kind="integer", lo=32762, hi=32793, multiple_of=3,
