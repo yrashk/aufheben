@@ -16030,6 +16030,10 @@
  ],
  "libhegel": "0.53.8",
  "revision": "3df06fb5e4465eaea0d069d5fd02a712d3838920",
+ "revisions": {
+  "julia": "6a99ce75066fdd2cc83ada2f3e186e9e5ee69567",
+  "nim": "6a99ce75066fdd2cc83ada2f3e186e9e5ee69567"
+ },
  "seed": 8019339572,
  "workers": {
   "clojure": {
@@ -26566,12 +26570,8 @@
    },
    "i128-failure": {
     "differences": 0,
-    "error": {
-     "index": 660,
-     "message": "InexactError: Int64(170141183460469231731687303715884105728)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "int32-window": {
     "differences": 0,
@@ -29608,12 +29608,8 @@
    },
    "i128-failure": {
     "differences": 0,
-    "error": {
-     "index": 660,
-     "message": "expected signed 64-bit value"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "int32-window": {
     "differences": 0,

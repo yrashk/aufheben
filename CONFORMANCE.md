@@ -1971,3 +1971,13 @@ public frontend, all four paths matched 64 new cancellation programs,
 are inherited. Creation order fixes the nested tape while scheduling
 controls the callback's draw order. Tested shrinking covers one or two
 integer leaves in chains and one integer in each of two siblings.
+
+### Signed 128-bit shrink boundary
+
+[Reproduction](properties/README.md#signed-128-bit-shrink-boundary).
+Julia 1.11.9 and Nim 2.2.4 each passed 739 frozen runs, 25,261 callbacks
+and 198 replays. Together with Racket and direct Python they each matched
+128 fresh and 128 historical programs, 250 independent replays and 250
+changed predicates. Scalar search translates arbitrary-precision choices
+to machine-sized distances before shrinking. This checks narrow intervals
+around both signed boundaries. Large search distances remain unverified.

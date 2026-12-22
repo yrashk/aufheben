@@ -910,6 +910,13 @@
       "category": "Counted draws",
       "case": "Ask for two elements with no choices left. The callback still saw the count.",
       "body": "Draw a count in `0..3`, then that many integers in the same range. Fail only at count zero. With seed `0` and budget `2`, the first failure is `[0]`. After five confirmations and two longer probes, callback nine receives the tape `[2]`.\n\n| Path | Draws | Verdict |\n| --- | --- | --- |\n| Reference and Semantical | `[2]` | interrupted |\n| Earlier Nassersala adaptation | `[]` | fail |\n\nThe count was read before the first element exhausted the tape. The typed generator converts exhaustion into `HegelError.stopTest`. The adapter was treating that control signal like a user exception. Mapping it back to an interruption preserves partial draws and prevents an overrun from qualifying as a counterexample.\n\n**Resolved in the native adaptation.** Both Swift paths now retain the partial choices. This is a local adapter finding. It does not establish a bug in the original upstream binding."
+    },
+    {
+      "id": "F131",
+      "title": "A one-step shrink can cross the signed 128-bit boundary",
+      "category": "Integers",
+      "case": "Choose between 2¹²⁷ − 1 and 2¹²⁷. Only the larger value fails.",
+      "body": "Use seed `4054718686258508388` and budget `1` with [i128-failure](properties/differential.py). The first draw is `170141183460469231731687303715884105728`. It needs 17 signed bytes, even though its distance from the lower bound is just **one**.\n\n| Path | Before the fix |\n| --- | --- |\n| Rust reference | Reports the larger value and replays it exactly |\n| Julia | Converting the absolute choice to `Int64` raises `InexactError` |\n| Nim | Evaluating the predicate requires a signed 64-bit value |\n\n**Resolved in both native workers.** Keep the predicate, bounds and choices at full precision. Subtract the nearest bound before narrowing the distance, then restore the original value when recording the choice. On a negative interval, measure from the upper bound instead.\n\nThe [regression campaign](properties/README.md#signed-128-bit-shrink-boundary) covers both signs. It checks the shrink attempts, serialized failure and replay under a changed predicate. Intervals with distances beyond the machine integer range remain outside this check."
     }
   ]
 }

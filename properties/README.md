@@ -1378,3 +1378,13 @@ workers+=(--worker 'python -S ../implementations/python/frontend_worker.py')
 python recheck.py --replay /tmp/canc1.json "${workers[@]}"
 python clone_replay.py /tmp/canc1.json "${workers[@]}"
 ```
+
+### Signed 128-bit shrink boundary
+
+The nearest failing choice crosses from 16 to 17 signed bytes. Compare
+the entire search and replay it again after changing the predicate.
+
+```bash
+python differential.py --seed 873602412 --cases 128 --family i128-failure --vary-budget --out /tmp/wide412.json --worker ../implementations/nim/build/worker
+python recheck.py /tmp/wide412.json reports/lean-wide-failures.json --family i128-failure --worker ../implementations/nim/build/worker --worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl' --worker 'racket ../implementations/racket/worker.rkt' --worker 'python -S ../implementations/python/worker.py' --replay --check-fixed
+```
