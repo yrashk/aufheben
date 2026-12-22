@@ -50,7 +50,7 @@ fn unpack(input: &[u8]) -> Option<Vec<u8>> {
         }
         output.extend(&buf[..status.bytes_written]);
         match status.status.ok()? {
-            MZStatus::StreamEnd => return (pos == input.len()).then_some(output),
+            MZStatus::StreamEnd => return Some(output),
             _ if status.bytes_written + status.bytes_consumed == 0 => return None,
             _ => {}
         }
@@ -75,7 +75,7 @@ pub(crate) fn decode(blob: &str) -> Option<Vec<Value>> {
     let mut tape = Vec::new();
     for _ in 0..count {
         tape.push(match read(&mut src)? {
-            [1, b] if b < 2 => Value::Flag(b == 1),
+            [1, b] => Value::Flag(b != 0),
             [0, 10] => {
                 let n = u32::from_le_bytes(read(&mut src)?) as usize;
                 if !(1..=16).contains(&n) {
@@ -97,5 +97,5 @@ pub(crate) fn decode(blob: &str) -> Option<Vec<Value>> {
             _ => return None,
         });
     }
-    (src.position() == raw.len() as u64).then_some(tape)
+    Some(tape)
 }

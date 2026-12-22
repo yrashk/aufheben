@@ -60,17 +60,7 @@ export function decode(blob: string): Choice[] {
   let data = envelope;
   if (envelope[0] === 1) {
     const payload = envelope.subarray(1);
-    // Node's info option returns both the output and the consumed byte count.
-    const inflated = inflateSync(payload, {
-      maxOutputLength: 64 << 20,
-      info: true,
-    }) as unknown as {
-      buffer: Buffer;
-      engine: { bytesWritten: number };
-    };
-    if (inflated.engine.bytesWritten !== payload.length)
-      throw Error("trailing compressed data");
-    data = Buffer.concat([Buffer.of(0), inflated.buffer]);
+    data = Buffer.concat([Buffer.of(0), inflateSync(payload, { maxOutputLength: 64 << 20 })]);
   }
   let pos = 5;
   const out: Choice[] = [];
@@ -97,8 +87,9 @@ export function decode(blob: string): Choice[] {
       continue;
     }
     const sub = data[pos++];
-    if (tag === 1 && (sub === 0 || sub === 1)) {
+    if (tag === 1 && sub !== undefined) {
       out.push(!!sub);
+      data[pos - 1] = Number(!!sub); // Normalize before checking the other record encodings.
       continue;
     }
     if (tag !== 0 || sub !== 10 || pos + 4 > data.length)
@@ -111,8 +102,7 @@ export function decode(blob: string): Choice[] {
     out.push(x);
     pos += n;
   }
-  if (pos !== data.length) throw Error("trailing bytes");
-  if (encode(out, false) !== data.toString("base64"))
+  if (encode(out, false) !== data.subarray(0, pos).toString("base64"))
     throw Error("noncanonical blob");
   return out;
 }

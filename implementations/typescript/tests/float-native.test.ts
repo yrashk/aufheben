@@ -26,7 +26,8 @@ for (const { length, blob, prefix, draws } of corpus.runs) {
     expect(attempts).toEqual([draws]);
     expect(result.error).toEqual(Error("failure"));
     const extra = Buffer.concat([Buffer.from(blob, "base64"), Buffer.of(0)]);
-    expect(() => decode(extra.toString("base64"))).toThrow();
+    expect(decode(extra.toString("base64"))).toEqual(decode(blob));
+    expect(() => decode(extra.subarray(0, -2).toString("base64"))).toThrow();
   });
 }
 

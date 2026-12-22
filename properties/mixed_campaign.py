@@ -205,6 +205,36 @@ def check_prefixes(workers, case, original=None):
                 raise ValueError(("prefix replay", worker.args, n, case["seed"], response.get("error"), diff))
 
 
+def check_decoder_variants(workers, case, original=None):
+    """Move a noncanonical Boolean through a tuple without shifting later fields."""
+    event = case["event"]
+    nodes = event["choice_nodes"]
+    i = next(j for j, n in enumerate(nodes) if n["type"] == "boolean")
+    body = bytearray(payload(case["blob"]))
+    offset = len(prefix_payload(body, i))
+    if body[offset] != 1:
+        raise ValueError("expected Boolean tag")
+    body[offset+1] = 255
+    # Keep the original count. A tag outside that count is never parsed.
+    alternate = b"\1" + zlib.compress(body + b"\xff") + zlib.compress(b"unused")
+    encoded = base64.b64encode(alternate).decode()
+    body[offset+1] = 1
+    draws = event["draws"][0].copy()
+    draws[i] = True
+    expected_nodes = nodes.copy()
+    expected_nodes[i] = dict(nodes[i], value=True)
+    expected = dict(event, draws=[draws], choice_nodes=expected_nodes)
+    if original is not None:
+        replayed, _ = reference(original, encoded)
+        if difference([draws], replayed["draws"]):
+            raise ValueError(("oracle decoder", original, replayed))
+    for worker in workers:
+        response = request(worker, dict(op="replay", program=case["program"], blob=encoded))
+        diff = difference(expected, response.get("event"))
+        if diff or payload(response["blob"]) != body:
+            raise ValueError(("decoder replay", worker.args, case["seed"], response.get("error"), diff))
+
+
 def reject_bad_tapes(worker, case):
     parts = case["program"]["parts"]
     # The unique Boolean is off-center, so reversal changes the type sequence.
@@ -265,6 +295,7 @@ def main():
                 check(worker, case, event, blob, None if args.offline else item)
             items[i] = dict(case, blob=blob, event=event)
             check_prefixes(workers, items[i], None if args.offline else item)
+            check_decoder_variants(workers, items[i], None if args.offline else item)
         for worker in workers:
             check_envelopes(worker, items[0])
             reject_bad_tapes(worker, items[0])

@@ -209,7 +209,7 @@ inline Tape decode(const std::string& blob) {
             source = raw.size()-1;
             int rc = uncompress2(bytes.data()+1, &length, raw.data()+1, &source);
             if (rc == Z_BUF_ERROR) continue;
-            if (rc != Z_OK || source != raw.size()-1) throw std::invalid_argument("invalid zlib tape");
+            if (rc != Z_OK) throw std::invalid_argument("invalid zlib tape");
             bytes.resize(length+1);
             raw.swap(bytes);
             break;
@@ -250,8 +250,8 @@ inline Tape decode(const std::string& blob) {
             if (n > raw.size()-pos) throw std::invalid_argument("truncated binary choice");
             values.emplace_back(Bytes(raw.begin()+pos,raw.begin()+pos+n));
             pos += n;
-        } else if (type == 1 && tag <= 1) {
-            values.emplace_back(tag == 1);
+        } else if (type == 1) {
+            values.emplace_back(tag != 0);
         } else if (type == 0 && tag == 10) {
             auto n = length();
             if (!n || n > raw.size()-pos) throw std::invalid_argument("invalid integer");
@@ -272,7 +272,6 @@ inline Tape decode(const std::string& blob) {
             values.emplace_back(std::bit_cast<Wide>(x));
         } else throw std::invalid_argument("unsupported choice");
     }
-    if (pos != raw.size()) throw std::invalid_argument("trailing bytes");
     return values;
 }
 } // namespace detail

@@ -52,7 +52,7 @@ module Hegel
             raise ArgumentError if raw.bytesize + chunk.bytesize > (64 << 20)
             raw << chunk
           end
-          raise ArgumentError unless stream.finished? && stream.total_in == compressed.bytesize
+          raise ArgumentError unless stream.finished?
         ensure
           stream.close
         end
@@ -63,8 +63,8 @@ module Hegel
       raw.unpack1("@1V").times do
         tag, sub = raw.getbyte(pos), raw.getbyte(pos + 1)
         pos += 2
-        if tag == 1 && [0, 1].include?(sub)
-          values << (sub == 1)
+        if tag == 1 && sub
+          values << !sub.zero?
         elsif tag == 2
           raise ArgumentError if pos+7 > raw.bytesize
           values << raw.unpack1("E", offset: pos-1)
@@ -86,6 +86,11 @@ module Hegel
           n = raw.unpack1("V", offset: pos)
           pos += 4
           raise ArgumentError unless n && n.positive? && pos + n <= raw.bytesize
+          if n > 1
+            sign = raw.getbyte(pos+n-1)
+            prev = raw.getbyte(pos+n-2)
+            raise ArgumentError if (sign == 0 && prev < 128) || (sign == 255 && prev >= 128)
+          end
           x = raw.getbyte(pos + n - 1) >= 128 ? -1 : 0
           (n-1).downto(0) { |i| x = (x << 8) | raw.getbyte(pos + i) }
           pos += n
@@ -94,7 +99,6 @@ module Hegel
           raise ArgumentError
         end
       end
-      raise ArgumentError unless pos == raw.bytesize && encode(values, compress: false) == [raw].pack("m0")
       values
     rescue ArgumentError, RangeError, Zlib::Error
       raise Error, "reproduction run failed: blob could not be decoded"

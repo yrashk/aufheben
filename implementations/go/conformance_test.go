@@ -106,7 +106,7 @@ func TestGeneratedReplayRoundTrip(t *testing.T) {
 			tc.Fatal("changed choice type or value")
 		}
 	}, WithTestCases(1000), WithSeed(88))
-	for _, bad := range []string{"", "AAIAAAA=", "AAAAAAAB", "not a blob"} {
+	for _, bad := range []string{"", "AAIAAAA=", "AAIAAAABAf8B", "not a blob"} {
 		if _, err := choices(bad); err == nil {
 			t.Fatalf("accepted %q", bad)
 		}

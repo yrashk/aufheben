@@ -40,7 +40,6 @@ final class Tape {
                     throw new IllegalArgumentException("Invalid compressed tape");
                 output.write(chunk, 0, n);
             }
-            if (z.getRemaining() != 0) throw new IllegalArgumentException("Trailing bytes");
             return ByteBuffer.wrap(output.toByteArray());
         } catch (DataFormatException e) {
             throw new IllegalArgumentException("Invalid compressed tape", e);
@@ -87,8 +86,8 @@ final class Tape {
     boolean next(double p) {
         if (count-- <= 0 || data.remaining() < 2 || data.get() != 1)
             throw new DidNotReproduceException("Expected Boolean");
-        int bit = data.get();
-        if ((bit != 0 && bit != 1) || (p == 1 && bit == 0) || (p == 0 && bit == 1))
+        int bit = data.get() == 0 ? 0 : 1;
+        if ((p == 1 && bit == 0) || (p == 0 && bit == 1))
             throw new DidNotReproduceException("Incompatible Boolean");
         return bit == 1;
     }
@@ -119,7 +118,7 @@ final class Tape {
                 default -> throw new DidNotReproduceException("Unknown choice type");
             }
         }
-        if (count!=0 || data.hasRemaining()) throw new DidNotReproduceException("Invalid choice count");
+        if (count!=0) throw new DidNotReproduceException("Invalid choice count");
     }
 
     private static void writeInt(ByteArrayOutputStream out, int n) {

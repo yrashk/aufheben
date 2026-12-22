@@ -51,7 +51,7 @@
                (not (bitwise-bit-set? (bytes-ref data 2) 5))
                (zero? (modulo (integer-bytes->integer data #f #t 1 3) 31)))
     (error 'blob "invalid zlib header"))
-  (define in (open-input-bytes (subbytes data 3 end)))
+  (define in (open-input-bytes (subbytes data 3)))
   (define out (open-output-bytes))
   (define bounded
     (make-output-port 'choices always-evt
@@ -62,7 +62,7 @@
       void))
   (inflate in bounded)
   (define body (get-output-bytes out))
-  (unless (and (eof-object? (read-byte in)) (bytes=? (adler32 body) (subbytes data end)))
+  (unless (equal? (adler32 body) (read-bytes 4 in))
     (error 'blob "invalid compressed payload"))
   body)
 
@@ -87,7 +87,7 @@
   (define choices
     (for/list ([i (count)])
       (case (read-byte in)
-        [(1) (case (read-byte in) [(0) #f] [(1) #t] [else (error 'blob "boolean")])]
+        [(1) (not (zero? (bytes-ref (take 1) 0)))]
         [(2)
          (define raw (take 8))
          (define x (floating-point-bytes->real raw #f))
@@ -107,5 +107,4 @@
                    ([j (in-range (sub1 n) -1 -1)])
            (+ (* x 256) (bytes-ref bs j)))]
         [else (error 'blob "unsupported choice")])))
-  (unless (eof-object? (read-byte in)) (error 'blob "trailing bytes"))
   choices)

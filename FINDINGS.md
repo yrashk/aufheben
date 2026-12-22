@@ -1192,24 +1192,24 @@ records even though it decodes lazily.
 
 ## F62. The v1 Boolean decoder accepts nonzero bytes other than one
 
-**Open decoder discrepancy.** Replay `AAEAAAABAg==` on a tuple containing
+**Fixed on all 13 worker paths.** Replay `AAEAAAABAg==` on a tuple containing
 one Boolean with an unconditional failure. Original Python 0.6.1 over
 libhegel 0.53.8 reports true, as it does for `AAEAAAAB/w==`. The value
-bytes are 2 and 255. All 13 Aufheben workers rejected both. All accepted
+bytes are 2 and 255. All 13 Aufheben workers initially rejected both. All accepted
 the canonical `AAEAAAABAQ==` and returned true.
 
 The [wire format](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/database.rs#L217-L226)
 specifies 0 or 1. The [decoder](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/database.rs#L419-L425)
 tests whether the byte is nonzero. This affects externally supplied blobs.
-Keep encoding canonical Booleans and test the complete byte range on
-input. See [oracle controls](properties/test_pair_replay.py).
+The [decoder campaign](properties/reports/v1-decoder.json) now covers all
+256 input bytes in both envelopes and verifies canonical output. See [oracle controls](properties/test_pair_replay.py).
 
 ## F63. Raw replay stops decoding at the declared choice count
 
-**Open decoder discrepancy.** `AAEAAAABAQEA` declares one Boolean true,
+**Fixed on all 13 worker paths.** `AAEAAAABAQEA` declares one Boolean true,
 followed by bytes for a Boolean false outside the declared list. Original
 Python 0.6.1 over libhegel 0.53.8 reproduces a failure on true. All 13
-workers rejected this input. Conversely, `AAIAAAABAf8B` declares two
+workers initially rejected this input. Conversely, `AAIAAAABAf8B` declares two
 choices with an unknown second tag. All workers and the core reject it,
 even if the callback would have failed after the first choice.
 
@@ -1218,8 +1218,52 @@ uses [deserialize_choices](https://github.com/hegeldev/hegel/blob/d5c3c7388768de
 which discards the end position. The adjacent exact decoder requires
 full consumption. This differs from F61, where every record is declared
 and decoded. [Regression inputs](properties/test_pair_replay.py) cover raw
-payloads. Test extra bytes inside a compressed body separately from
-bytes following a completed zlib stream.
+payloads. The [decoder checks](properties/README.md#v1-decoder-boundaries)
+also cover extra bytes inside a compressed body.
+
+## F64. The first complete zlib stream determines replay
+
+**Fixed on all 13 worker paths.** For an always-failing single Boolean,
+`AXicY2RgYGBkAAAADgADeJxjZGBgYGQEAAAPAAQ=` contains two compressed
+streams, false followed by true. Python 0.6.1 over libhegel 0.53.8 returns
+false. Appending one zero byte instead, `AXicY2RgYGBkAAAADgADAA==`,
+also yields false. Native Rust previously insisted on consuming every
+compressed byte. C# and F# looked at the last four bytes of the input
+to check the checksum, which can belong to a different stream.
+
+The [reference decompressor](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/blob.rs#L193-L203)
+returns the first complete stream. Each worker now checks that stream's
+integrity and ignores subsequent bytes. Truncating the stream or changing
+its checksum still fails. See the [648-case report](properties/reports/v1-decoder.json)
+and [tests](properties/test_decoder_campaign.py).
+
+## F65. Legacy integer width tags remain readable
+
+**Open compatibility gap.** Use a tuple containing one integer in
+−300..300 and an unconditional failure. With Python 0.6.1 over libhegel
+0.53.8, `AAEAAAAAAP8=` gives −1 and `AAEAAAAABf8=` gives 255. Both
+carry the byte FF. Native Go, Python, Rust and Racket rejected both.
+
+The [integer reader](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/database.rs#L335-L371)
+accepts signed tags 0–4 and unsigned tags 5–9 in increasing widths
+from 8 to 128 bits. Current writers emit tag 10, so new recordings
+alone miss this behavior. [Oracle controls](properties/test_decoder_campaign.py)
+also verify rejection of tag 11. Check each legacy width at its endpoints
+and require canonical tag 10 on output.
+
+## F66. Tag 10 accepts redundant sign bytes and empty zero
+
+**Open compatibility gap.** Use the same property as F65.
+`AAEAAAAACgIAAAABAA==` encodes 1 with a redundant zero byte.
+The pinned core, native Python and Racket return 1. Native Go and Rust
+reject it. For `AAEAAAAACgAAAAA=` the core returns 0, while all four
+reject the empty payload.
+
+The [tag 10 branch](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/database.rs#L361-L369)
+reads exactly the declared bytes as a signed little-endian number without
+checking minimality. The [oracle controls](properties/test_decoder_campaign.py)
+cover both examples. Extend the checks to negative sign extension and
+truncated inputs before changing reader validation.
 
 ## Maintaining this file
 

@@ -59,7 +59,7 @@ proc unpack(data:string):string =
     var size = culong(capacity)
     var length = culong(data.len-1)
     let status = uncompress2(addr result[1],size,unsafeAddr data[1],length)
-    if status == 0 and length == culong(data.len-1):
+    if status == 0:
       result.setLen(int(size)+1)
       return
     if status != -5 or capacity >= maxBody:
@@ -123,8 +123,7 @@ proc choices*(encoded: string): seq[JsonNode] =
     case read(1)
     of 1:
       let x = read(1)
-      if x > 1: raise newException(ValueError, "invalid Boolean")
-      result.add(%(x == 1))
+      result.add(%(x != 0))
     of 2: result.add(floatNode(read(8)))
     of 3:
       let n = int(read(4))
@@ -158,4 +157,3 @@ proc choices*(encoded: string): seq[JsonNode] =
       let mag = initBigInt(limbs)
       result.add(number(if last >= 128: not mag else: mag))
     else: raise newException(ValueError, "unsupported choice kind")
-  if pos != data.len: raise newException(ValueError, "trailing blob bytes")

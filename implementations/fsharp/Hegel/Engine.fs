@@ -56,26 +56,29 @@ module internal Blob =
             Convert.ToBase64String(if packed.Length < int64 data.Length then packed.ToArray() else data)
 
 
+    // Fail if zlib needs more input before validating the first stream.
+    type private CompressedInput(data:byte[]) =
+        inherit MemoryStream(data,1,data.Length-1)
+        override stream.Read(buffer:byte[],offset,count) =
+            if count>0 && stream.Position=stream.Length then raise (EndOfStreamException())
+            base.Read(buffer,offset,count)
+        override stream.Read(buffer:Span<byte>) =
+            if not buffer.IsEmpty && stream.Position=stream.Length then raise (EndOfStreamException())
+            base.Read(buffer)
+
     let private inflate (data:byte[]) =
         if data.Length<7 then raise (DidNotReproduceException "Truncated compressed tape")
-        use input = new MemoryStream(data,1,data.Length-1)
+        use input = new CompressedInput(data)
         use zlib = new Compression.ZLibStream(input,Compression.CompressionMode.Decompress)
         use output = new MemoryStream()
         output.WriteByte(0uy)
         let buffer = Array.zeroCreate<byte> 8192
         let mutable n = zlib.Read(buffer,0,buffer.Length)
-        // ZLibStream can stop at EOF without a complete checksum trailer.
-        let mutable a,b = 1u,0u
         while n>0 do
             if output.Length+int64 n>16777216L then
                 raise (DidNotReproduceException "Expanded tape exceeds 16 MiB")
-            for i in 0..n-1 do
-                a <- (a+uint32 buffer[i])%65521u
-                b <- (b+a)%65521u
             output.Write(buffer,0,n)
             n <- zlib.Read(buffer,0,buffer.Length)
-        let checksum = Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(ReadOnlySpan<byte>(data,data.Length-4,4))
-        if checksum<>((b <<< 16) ||| a) then raise (DidNotReproduceException "Invalid zlib checksum")
         output.ToArray()
 
     let decode (blob:string) =
@@ -94,7 +97,7 @@ module internal Blob =
                 | 2uy,_ ->
                     stream.Position <- stream.Position-1L
                     FloatBits (r.ReadUInt64())
-                | 1uy,b when b<2uy -> Bit (b=1uy)
+                | 1uy,b -> Bit (b<>0uy)
                 | (3uy | 4uy) as tag,_ ->
                     stream.Position <- stream.Position-1L
                     let n = r.ReadInt32()
@@ -111,9 +114,10 @@ module internal Blob =
                 | 0uy,10uy ->
                     let n = r.ReadInt32()
                     if n<1 || int64 n > stream.Length-stream.Position then invalid()
-                    Number (BigInteger(r.ReadBytes n))
+                    let value = BigInteger(r.ReadBytes n)
+                    if value.GetByteCount() <> n then invalid()
+                    Number value
                 | _ -> invalid())
-            if raw values <> data then invalid()
             values
         with
         | :? FormatException | :? InvalidDataException | :? EndOfStreamException -> invalid()

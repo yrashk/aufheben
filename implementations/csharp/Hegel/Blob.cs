@@ -52,30 +52,36 @@ internal static class Blob
         }
     }
 
+    // ZLibStream can return partial data if the source ends early. Requiring
+    // a complete stream lets zlib validate its own trailer before any suffix.
+    sealed class CompressedInput(byte[] data) : MemoryStream(data, 1, data.Length - 1)
+    {
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (count > 0 && Position == Length) throw new EndOfStreamException();
+            return base.Read(buffer, offset, count);
+        }
+        public override int Read(Span<byte> buffer)
+        {
+            if (!buffer.IsEmpty && Position == Length) throw new EndOfStreamException();
+            return base.Read(buffer);
+        }
+    }
     static byte[] Inflate(byte[] bytes)
     {
         if (bytes.Length < 7) throw new DidNotReproduceException("Short compressed tape");
-        using var input = new MemoryStream(bytes, 1, bytes.Length - 1);
+        using var input = new CompressedInput(bytes);
         using var z = new System.IO.Compression.ZLibStream(input, System.IO.Compression.CompressionMode.Decompress);
         using var raw = new MemoryStream();
         raw.WriteByte(0);
-        // ZLibStream can reach EOF before receiving the trailer. Verify Adler-32 too.
-        uint a = 1, b = 0;
         byte[] buffer = new byte[8192];
         int n;
         while ((n = z.Read(buffer)) > 0)
         {
             if (raw.Length + n > 16 * 1024 * 1024)
                 throw new DidNotReproduceException("Expanded tape exceeds 16 MiB");
-            foreach (byte x in buffer.AsSpan(0, n))
-            {
-                a = (a + x) % 65521;
-                b = (b + a) % 65521;
-            }
             raw.Write(buffer, 0, n);
         }
-        if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(^4)) != ((b << 16) | a))
-            throw new DidNotReproduceException("Invalid zlib checksum");
         return raw.ToArray();
     }
 
@@ -86,16 +92,16 @@ internal static class Blob
         if (bytes.Length > 0 && bytes[0] == 1)
         {
             bytes = Inflate(bytes);
-            blob = Convert.ToBase64String(bytes);
         }
         using var r = new BinaryReader(new MemoryStream(bytes));
         if (r.ReadByte() != 0) throw new DidNotReproduceException("Expected raw deterministic tape");
         int count = r.ReadInt32();
+        if (count < 0) throw new DidNotReproduceException("Invalid count");
         List<object> values = [];
         for (int i = 0; i < count; i++)
         {
             int tag = r.ReadByte(), sub = r.ReadByte();
-            if (tag == 1 && sub <= 1) values.Add(sub == 1);
+            if (tag == 1) values.Add(sub != 0);
             else if (tag == 2) { r.BaseStream.Position--; values.Add(r.ReadDouble()); }
             else if (tag is 3 or 4)
             {
@@ -121,12 +127,12 @@ internal static class Blob
                 int size = r.ReadInt32();
                 if (size < 1 || size > bytes.Length - r.BaseStream.Position)
                     throw new DidNotReproduceException("Invalid integer length");
-                values.Add(new I(r.ReadBytes(size)));
+                var value = new I(r.ReadBytes(size));
+                if (value.GetByteCount() != size) throw new DidNotReproduceException("Redundant integer sign");
+                values.Add(value);
             }
             else throw new DidNotReproduceException("Unknown choice");
         }
-        object[] result = values.ToArray();
-        if (Encode(result, false) != blob) throw new DidNotReproduceException("Noncanonical tape");
-        return result;
+        return values.ToArray();
     }
 }

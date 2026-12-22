@@ -39,7 +39,7 @@ function unpack(data)
         status = ccall((:uncompress2, "libz"), Cint,
                        (Ptr{UInt8},Ref{Culong},Ptr{UInt8},Ref{Culong}),
                        out,size,view(data,2:length(data)),source)
-        if status == 0 && source[] == length(data)-1
+        if status == 0
             return resize!(out,size[])
         end
         status == -5 && capacity < MAX_BODY || throw(ArgumentError("invalid compressed replay"))
@@ -100,8 +100,7 @@ function choices(encoded)
         tag = read(io,UInt8)
         if tag == 1
             v = read(io,UInt8)
-            v <= 1 || throw(ArgumentError("invalid boolean"))
-            push!(xs,Bool(v))
+            push!(xs,!iszero(v))
         elseif tag == 0
             read(io,UInt8) == 10 || throw(ArgumentError("invalid integer"))
             width = Int(ltoh(read(io,UInt32)))
@@ -136,6 +135,5 @@ function choices(encoded)
             throw(ArgumentError("unknown choice"))
         end
     end
-    eof(io) || throw(ArgumentError("trailing bytes"))
     xs
 end

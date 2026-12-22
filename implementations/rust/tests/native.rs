@@ -85,7 +85,7 @@ fn reject_incompatible() {
 }
 
 #[test]
-fn rejects_trailing_zlib_data() {
+fn replay_uses_first_complete_stream() {
     let mut blob = vec![1];
     blob.extend(miniz_oxide::deflate::compress_to_vec_zlib(
         &[1, 0, 0, 0, 1, 0],
@@ -93,12 +93,12 @@ fn rejects_trailing_zlib_data() {
     ));
     blob.push(0);
     let err = catch_unwind(|| {
-        Hegel::new(|_| resume_unwind(Box::new(42usize)))
+        Hegel::new(|tc| resume_unwind(Box::new(tc.draw(gs::booleans()))))
             .reproduce_failure(STANDARD.encode(blob))
             .run()
     })
     .unwrap_err();
-    assert!(err.downcast_ref::<usize>().is_none());
+    assert_eq!(err.downcast_ref::<bool>(), Some(&false));
 }
 
 #[test]

@@ -275,7 +275,8 @@ class NativeTest {
         String blob = "AAEAAAAACgEAAAAN";
         var tape = new Tape(blob);
         new Tape(blob).finish();
-        assertThrows(DidNotReproduceException.class, () -> new Tape("AAEAAAABAg==").finish());
+        assertTrue(new Tape("AAEAAAABAg==").next(.5));
+        assertThrows(DidNotReproduceException.class, () -> new Tape("AAIAAAABAf8B").finish());
         assertThrows(DidNotReproduceException.class, () -> new Tape("AAEAAAAACgIAAAANAA==").finish());
         assertThrows(DidNotReproduceException.class, () -> new Tape(blob).next(.5));
         assertThrows(DidNotReproduceException.class, () -> tape.integer(BigInteger.ZERO, BigInteger.TEN));

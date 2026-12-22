@@ -123,7 +123,7 @@ func choices(encoded string) ([]any, error) {
 			return nil, errInvalidArg
 		}
 		body, e := io.ReadAll(io.LimitReader(z, (64<<20)+1))
-		if z.Close() != nil || e != nil || len(body) > 64<<20 || input.Len() != 0 {
+		if z.Close() != nil || e != nil || len(body) > 64<<20 {
 			return nil, errInvalidArg
 		}
 		b = append([]byte{0}, body...)
@@ -142,10 +142,7 @@ func choices(encoded string) ([]any, error) {
 		b = b[1:]
 		switch tag {
 		case 1:
-			if b[0] > 1 {
-				return nil, errInvalidArg
-			}
-			tape = append(tape, b[0] == 1)
+			tape = append(tape, b[0] != 0)
 			b = b[1:]
 		case 2:
 			if len(b) < 8 {
@@ -216,9 +213,6 @@ func choices(encoded string) ([]any, error) {
 		default:
 			return nil, errInvalidArg
 		}
-	}
-	if len(b) != 0 {
-		return nil, errInvalidArg
 	}
 	return tape, nil
 }

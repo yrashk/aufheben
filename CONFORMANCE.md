@@ -1124,3 +1124,14 @@ controls. [Commands and reports](properties/README.md#replay-every-tuple-prefix)
 All 13 still rejected the noncanonical raw examples in F62 and F63
 accepted by libhegel 0.53.8. These are outside the tested canonical
 encoder output.
+
+### V1 decoder compatibility
+
+[F62–F64](FINDINGS.md#f62-the-v1-boolean-decoder-accepts-nonzero-bytes-other-than-one)
+are fixed on the 13 paths above. The [decoder battery](properties/README.md#v1-decoder-boundaries)
+matched all 648 cases per worker, including 640 accepted tapes, eight
+rejections and exact canonical re-encoding. The 64 integer programs
+and 53 mixed programs also passed with an edited Boolean byte, extra
+data inside the compressed payload and an extra zlib stream. The original
+replay and prefix checks ran alongside the edits. Legacy integer tags
+and nonminimal tag 10 payloads remain open in F65–F66.

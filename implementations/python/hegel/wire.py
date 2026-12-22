@@ -79,7 +79,7 @@ def choices(encoded):
             body = stream.decompress(data[1:], MAX_BODY + 1)
         except zlib.error as error:
             raise ValueError("invalid compressed blob") from error
-        if len(body) > MAX_BODY or not stream.eof or stream.unused_data:
+        if len(body) > MAX_BODY or not stream.eof:
             raise ValueError("invalid compressed payload")
         data = b"\0" + body
     if not 5 <= len(data) <= MAX_BODY+1 or data[0]:
@@ -107,7 +107,7 @@ def choices(encoded):
             continue
         pair = data[pos:pos+2]
         pos += 2
-        if pair in (b"\1\0", b"\1\1"):
+        if len(pair) == 2 and pair[0] == 1:
             result.append(bool(pair[1]))
         elif pair == b"\0\n" and pos + 4 <= len(data):
             size = int.from_bytes(data[pos:pos+4], "little")
@@ -118,6 +118,4 @@ def choices(encoded):
             pos += size
         else:
             raise ValueError("invalid choice")
-    if pos != len(data):
-        raise ValueError("trailing bytes")
     return result

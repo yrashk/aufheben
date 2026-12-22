@@ -382,3 +382,28 @@ workers+=(--worker ../implementations/rust/target/debug/check)
 python mixed_campaign.py --integer-tapes --seed 3805626539963124969 --cases 64 --out /tmp/prefix-integers.json "${workers[@]}"
 python -S mixed_campaign.py --offline reports/prefix-integers.json "${workers[@]}"
 ```
+
+### V1 decoder boundaries
+
+The [decoder report](reports/v1-decoder.json) records a one-Boolean tuple
+from the pinned frontend. It covers every possible value byte in a raw
+and a compressed tape, plus 32 Hegel-generated combinations of a Boolean
+byte and an arbitrary suffix. Each combination runs with the suffix
+inside a raw payload, inside a compressed payload, after a zlib stream
+and with a second zlib stream encoding the opposite Boolean. Eight
+invalid cases exercise incomplete records, unknown tags and broken zlib
+streams. Successful replays must re-encode a canonical 0 or 1.
+
+Use the 13-worker Bash array from [tuple replay](#replay-every-tuple-prefix).
+
+```bash
+python decoder_campaign.py --seed 11622969135701482301 --cases 32 --out /tmp/v1-decoder.json
+python -S decoder_campaign.py --offline reports/v1-decoder.json "${workers[@]}"
+python -m unittest test_decoder_campaign
+```
+
+The mixed campaign also replaces a Boolean byte with 255 in each tuple,
+adds an undeclared byte and a second compressed stream, and checks
+that the other choices retain their exact bits. The payload checker
+remains strict for worker output. Input compatibility allows more than
+the canonical encoder emits.
