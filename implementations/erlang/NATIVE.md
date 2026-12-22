@@ -44,3 +44,7 @@ header and six upstream tests remain unchanged.
 The adapted list generator now draws a continuation before each element
 and at termination for variable sizes. Fixed-size lists skip length draws.
 The OTP engine validates forced continuation markers on explicit replay.
+
+The local [list reducer](src/hegel_list_shrink.erl) follows the OCaml search order.
+It operates on both logical elements and the alternating continuation
+and integer tape. Each run owns its candidate cache and random stream.

@@ -48,10 +48,10 @@ mix test
 ./upstream.sh
 ```
 
-Eleven self-hosted tests include nested runs, wide integers, filter limits,
+Thirteen self-hosted tests include nested runs, wide integers, filter limits,
 16 independent threshold failures, malformed blobs and closed cases.
-The verifier matched 538 complete runs, 17,862 callbacks and 134
-standalone failure replays. It skipped 201 other runs. The optional upstream
+The verifier matched 602 complete runs, 20,473 callbacks and 198
+standalone failure replays. It skipped 137 other runs. The optional upstream
 script downloads three checksum-pinned test files to _build and runs 26
 selected test bodies unchanged. It covers basic and mapped generators,
 exceptions, notes, seeds and replay. The full upstream suite remains open.
@@ -75,7 +75,7 @@ detected nine affected cases and reduced the first to 0…5.
 
 The checked programs use booleans, weighted booleans, integers and affine
 maps. Mixed scalar tuples have [generation and replay coverage](../../properties/README.md#elixir-mixed-tuples). Exact reduction covers
-one integer choice and fixed nonnegative integer pairs. Other failures get confirmation and final replay
+one integer choice, fixed pairs and selected variable lists. Other failures get confirmation and final replay
 without general reduction. Composites and flat maps are
 available for basic draws. Their mutation and shrinking remain open.
 Only seed, test_cases, print_blob and filter suppression are implemented
@@ -101,7 +101,7 @@ The [bounded list checks](../../properties/README.md#bounded-lists-and-replay-on
 and samples. Fixed sizes consume no length choice. Variable sizes record
 continuation choices, including forced decisions at both limits.
 The worker can independently replay a list sum failure and report a
-passing callback when the threshold increases. Variable-length list shrinking remains open.
+passing callback when the threshold increases.
 
 ## Fixed integer pairs
 
@@ -112,3 +112,14 @@ compares every probe, including truncated candidates and moves that
 preserve the failure but are ineligible for acceptance. Tests cover
 sum thresholds. Other predicates and arbitrary multi-choice failures
 still need separate checks.
+
+## Variable-length integer lists
+
+For a single list with integer bounds 0 to H, the reducer can remove
+entries, lower repeated values together and redistribute a sum between
+elements. The [variable-length campaign](../../properties/README.md#variable-list-reduction-on-the-beam)
+covers list minima of zero, one and two, including thresholds that need
+four nonzero elements. It compares interrupted callbacks as well as
+accepted candidates, final choices, failure blobs and independent replays.
+Larger required minima, nested collections and other predicates remain
+unverified.

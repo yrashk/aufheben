@@ -488,7 +488,7 @@
   {
     "id": "sum",
     "group": "List shrinking",
-    "description": "Fail when a nonnegative list reaches a sum threshold. Check both element reduction and removal of unnecessary entries.",
+    "description": "Fail when a nonnegative list reaches a sum threshold. Compare element reductions and deletions, including repeated attempts that exhaust the tape before returning a list.",
     "reviewed": "18d1753de12df0b3198b7ab4b2ac794ef965bc7c10d5d50f3449c0efead6f423"
   },
   {

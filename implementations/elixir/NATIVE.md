@@ -31,6 +31,12 @@ miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
 
+## Variable-length lists
+
+The local [list reducer](lib/hegel/list_shrink.ex) follows the OCaml search order.
+It operates on both logical elements and the alternating continuation
+and integer tape. Each run owns its candidate cache and random stream.
+
 ## Elixir adapted
 
 **Native adaptation.** This frontend retains code from
@@ -51,3 +57,7 @@ The [unmodified binding](../../baselines/reports/elixir.json) has its own compar
 
 Both Elixir frontends delegate list continuation and replay to
 `Hegel.TestCase` and use their own generator callbacks for each element.
+
+Both frontends share the [list reducer](lib/hegel/list_shrink.ex) for
+variable-length integer lists. The search tracks interrupted deletions
+and coordinated element changes in each isolated run.

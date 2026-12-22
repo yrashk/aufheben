@@ -34,11 +34,11 @@ exhaustion. Explicit seeds take precedence over HEGEL_SEED.
 
 Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
 as errors, run EUnit and check the corpus without Python or Rust.
-All six upstream hegel_tests and twelve local tests passed. The local suite
+All six upstream hegel_tests and thirteen local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
-The verifier matched 538 runs with 17,862 callbacks and 134 independent
-replays. It skipped 201 unsupported runs.
+The verifier matched 602 runs with 20,473 callbacks and 198 independent
+replays. It skipped 137 unsupported runs.
 
 From properties/ with Bash and the pinned oracle environment
 
@@ -61,7 +61,7 @@ forced-flag control detected nine mismatches and reduced the first to 0…5.
 
 The portable run adapter covers boolean, weighted boolean, integer and
 affine generators, constants, samples and flat scalar tuples. Exact shrinking
-covers a single integer and fixed nonnegative integer pairs. Other failures receive confirmation and
+covers a single integer, fixed pairs and selected variable lists. Other failures receive confirmation and
 final replay. Map, bind, frequency and filter combinators can
 generate values but lack general reduction and portable mutation coverage.
 This engine follows the pinned oracle search, including the behavior in
@@ -97,7 +97,7 @@ The [bounded list checks](../../properties/README.md#bounded-lists-and-replay-on
 and samples. Fixed sizes consume no length choice. Variable sizes record
 continuation choices, including forced decisions at both limits.
 The worker can independently replay a list sum failure and report a
-passing callback when the threshold increases. Variable-length list shrinking remains open.
+passing callback when the threshold increases.
 
 ## Fixed integer pairs
 
@@ -108,3 +108,14 @@ compares every probe, including truncated candidates and moves that
 preserve the failure but are ineligible for acceptance. Tests cover
 sum thresholds. Other predicates and arbitrary multi-choice failures
 still need separate checks.
+
+## Variable-length integer lists
+
+For a single list with integer bounds 0 to H, the reducer can remove
+entries, lower repeated values together and redistribute a sum between
+elements. The [variable-length campaign](../../properties/README.md#variable-list-reduction-on-the-beam)
+covers list minima of zero, one and two, including thresholds that need
+four nonzero elements. It compares interrupted callbacks as well as
+accepted candidates, final choices, failure blobs and independent replays.
+Larger required minima, nested collections and other predicates remain
+unverified.

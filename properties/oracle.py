@@ -187,7 +187,27 @@ def validate_sequence(p, run):
     low, high = p["minimum"], p["maximum"]
     probability = 1 - 1 / (2 + min(max(low, 5), (high-low)/2))
     for event in run["trace"]:
-        if event["phase"] == "unreported" or event["verdict"] == "interrupted":
+        if event["phase"] == "unreported":
+            continue
+        if event["verdict"] == "interrupted":
+            # An interrupted shrink consumes a proper prefix without returning
+            # a list. Every continuation on that prefix must request an element.
+            if event["phase"] != "shrink" or event["accepted"] is not False or event["draws"] != []:
+                raise ValueError("invalid interrupted sequence event")
+            nodes = event["choice_nodes"]
+            if low == high:
+                if len(nodes) >= high:
+                    raise ValueError("complete fixed sequence marked interrupted")
+            else:
+                if len(nodes) > 2*high:
+                    raise ValueError("interrupted sequence exceeds maximum length")
+                for i, flag in enumerate(nodes[::2]):
+                    expected = dict(type="boolean", value=True, was_forced=i<low,
+                                    constraints=dict(p=probability))
+                    if difference(expected, flag):
+                        raise ValueError("incorrect interrupted continuation")
+                nodes = nodes[1::2]
+            scalar_fields([element]*len(nodes), nodes)
             continue
         xs, = event["draws"]
         n = len(xs)

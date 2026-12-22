@@ -135,6 +135,21 @@ class OracleProperties(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fixed sequence"):
             oracle.validate_sequence(fixed, run)
 
+    def test_interrupted_sequence_requires_an_unfinished_tape(self):
+        from copy import deepcopy
+        p = dict(kind="list", lo=0, hi=1, minimum=2, maximum=3, fail_at=1)
+        run = oracle.record(p, 728034928049165770, 1)
+        event = run["trace"][8]
+        self.assertEqual(event["verdict"], "interrupted")
+        for patch in [dict(accepted=True), dict(draws=[[]]), dict(phase="generate")]:
+            with self.assertRaises(ValueError):
+                oracle.validate_sequence(p, dict(trace=[dict(event, **patch)]))
+        for key in ("value", "was_forced"):
+            wrong = deepcopy(event)
+            wrong["choice_nodes"][-1][key] = False
+            with self.assertRaisesRegex(ValueError, "interrupted continuation"):
+                oracle.validate_sequence(p, dict(trace=[wrong]))
+
     def test_list_precision(self):
         def prop(tc):
             p = program(tc, "list-precision")

@@ -1095,7 +1095,14 @@ class Campaign:
             actual = request(self.worker, ref.encode(dict(case, budget=budget)))
             if self.control and p["kind"] == "integer" and p["hi"] >= 5:
                 actual["trace"][0]["choice_nodes"][0]["was_forced"] = True
-            if self.control and p["kind"] == "list" and 0 < p["minimum"] < p["maximum"]:
+            if self.control and p["kind"] == "list" and "fail_at" in p and p["minimum"] < p["maximum"]:
+                # Drop one repeated interrupted callback, preserving every completed draw.
+                trace = actual.get("trace", [])
+                for i, event in enumerate(trace[1:], 1):
+                    if event["verdict"] == "interrupted" and event == trace[i-1]:
+                        del trace[i]
+                        break
+            elif self.control and p["kind"] == "list" and 0 < p["minimum"] < p["maximum"]:
                 # Drop the required continuation marker without changing the draw.
                 actual["trace"][0]["choice_nodes"][0]["was_forced"] = False
             if self.control and p["kind"] == "list" and p["minimum"] == p["maximum"] == 2:

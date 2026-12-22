@@ -9,9 +9,9 @@ mix test
 ./worker.sh ../../../fixtures
 ```
 
-The verifier matched 538 runs, 17,862 callbacks and 134 blob replays.
-It skipped 201 runs. The 23 tests include 12 selected upstream tests and
-eleven shared native tests. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
+The verifier matched 602 runs, 20,473 callbacks and 198 blob replays.
+It skipped 137 runs. The 25 tests include 12 selected upstream tests and
+thirteen shared native tests. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
 covers both frontends and Racket.
 
 ```elixir
@@ -35,7 +35,7 @@ The [bounded list checks](../../../properties/README.md#bounded-lists-and-replay
 and samples. Fixed sizes consume no length choice. Variable sizes record
 continuation choices, including forced decisions at both limits.
 The worker can independently replay a list sum failure and report a
-passing callback when the threshold increases. Variable-length list shrinking remains open.
+passing callback when the threshold increases.
 
 ## Fixed integer pairs
 
@@ -46,3 +46,14 @@ compares every probe, including truncated candidates and moves that
 preserve the failure but are ineligible for acceptance. Tests cover
 sum thresholds. Other predicates and arbitrary multi-choice failures
 still need separate checks.
+
+## Variable-length integer lists
+
+For a single list with integer bounds 0 to H, the reducer can remove
+entries, lower repeated values together and redistribute a sum between
+elements. The [variable-length campaign](../../../properties/README.md#variable-list-reduction-on-the-beam)
+covers list minima of zero, one and two, including thresholds that need
+four nonzero elements. It compares interrupted callbacks as well as
+accepted candidates, final choices, failure blobs and independent replays.
+Larger required minima, nested collections and other predicates remain
+unverified.

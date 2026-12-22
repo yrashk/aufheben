@@ -1043,6 +1043,13 @@
       "title": "Erlang confirmed a failing pair without shrinking it",
       "case": "Draw two integers from 0 to 1. Fail if their sum reaches 1. Use seed 8802065996235391809 and budget 1.",
       "body": "**Fixed for the tested pairs.** Both engines initially found `[1, 1]` and repeated the failure five times. Their seventh callbacks differed.\n\n| Engine | Callback 7 | Final pair |\n| --- | --- | --- |\n| Rust | Inspect `[0, 1]` without accepting the probe | `[0, 1]` |\n| Initial native Erlang | Replay `[1, 1]` as final | `[1, 1]` |\n\nThe [first campaign](properties/reports/erlang-pair-before.json) found 19 differences in 24 programs. The native engine only reduced single integers. Erlang and Elixir now try individual and coordinated changes to fixed pairs. A probe can be cached and later used for a reduction. The [negative control](properties/README.md#fixed-pair-reduction-on-the-beam) flips only the first acceptance decision. It catches a wrong search trace even when the minimum is correct."
+    },
+    {
+      "id": "F150",
+      "category": "Shrinking",
+      "title": "Elixir skipped a repeated interruption at the list minimum",
+      "case": "Draw two or three integers from 0 to 1. Fail when their sum reaches 1. Use seed 728034928049165770 and budget 1.",
+      "body": "**Fixed in both native Elixir paths.** Rust and the first Elixir reducer agreed on the smallest failure, `[0, 1]`. Their attempts to get there differed.\n\n| Callback | Rust | First Elixir reducer |\n| --- | --- | --- |\n| 9 | Interrupted after `[true, 1, true]` | Interrupted after the same prefix |\n| 10 | Interrupted again on the same prefix | Returned `[0, 0]` |\n\nThe last `true` requests another integer but the tape is already empty. The attempted deletion returns no list. Rust still records the callback. After a successful deletion reached the minimum, Elixir skipped one of these attempts. The fix tracks the last interrupted position instead of inferring it from the cursor.\n\nEarlier versions of [Erlang](properties/reports/erlang-sum-before.json) and [Elixir](properties/reports/elixir-list-before.json) only confirmed variable-length failures. The [intermediate Elixir report](properties/reports/elixir-deletion-before.json) preserves nine remaining differences after adding the search. The [regression](implementations/elixir/test/native_test.exs) checks both repeated prefixes, the callback count and the final blob."
     }
   ]
 }

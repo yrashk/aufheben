@@ -2292,3 +2292,51 @@ Zig matched all 896 fresh programs. With historical inputs, the worker
 matched 1,624 generated cases and six reductions. The sequence checks
 cover generation through length 64 in the native API. List failure
 replay and reduction remain open.
+
+## Variable list reduction on the BEAM
+
+Use Elixir 1.19.7 on OTP 28.5.0.9 and the workers built for the bounded
+list campaign. From this directory in Bash, run
+
+```bash
+b=../implementations
+beam=(--worker "$b/erlang/worker.sh" --worker "$b/elixir/worker.sh" --worker "$b/elixir/adapted/worker.sh")
+python differential.py --family sum --family sum-triplets --family sum-pairs --family sum-wide-pairs \
+  --family sum-required-triples --family sum-byte-boundaries --family sum-required-four \
+  --family sum-span --family sum-nonempty --family sum-min-two --family sum-continuation \
+  --cases 48 --seed 3964102439 --vary-budget --out /tmp/erl167fresh.json --worker "$b/erlang/worker.sh"
+python differential.py --family sum --family sum-span --family sum-triplets --family sum-pairs \
+  --family sum-wide-pairs --family sum-byte-boundaries --family sum-required-triples \
+  --family sum-required-four --family sum-nonempty --family sum-min-two --family sum-continuation \
+  --cases 48 --vary-budget --seed 784672104 --out /tmp/ex168.json --worker "$b/elixir/adapted/worker.sh"
+inputs=(/tmp/erl167fresh.json reports/{erlang-sum-before,elixir-list-before,elixir-deletion-before,sum-continuation-before,sum-required-triples-before,sum-pairs-before,sum-triplets-fresh}.json)
+python recheck.py "${inputs[@]}" --replay --check-fixed "${beam[@]}" \
+  --worker "racket $b/racket/worker.rkt" --worker "$b/ocaml/_build/default/adapted/check.exe"
+python recheck.py "${inputs[@]}" --replay-only --check-fixed "${beam[@]}"
+# Expected failure. Drop one repeated interrupted callback without editing the returned lists.
+python differential.py --family sum-min-two --cases 16 --vary-budget --seed 748604017 \
+  --control --out /tmp/neg168.json --worker "$b/elixir/worker.sh"
+```
+
+The [Erlang baseline for this change](reports/erlang-sum-before.json)
+had 24 differences in 24 sum programs with seed 880317341. The first
+[Elixir comparison](reports/elixir-list-before.json) had 42 differences
+across 48 sum and sum-min-two cases with seed 266981702. The
+[first Elixir reducer](reports/elixir-deletion-before.json) missed nine
+interruption traces with seed 784672104. A successful deletion can reach
+the minimum between two spans at one position. Only an interrupted attempt
+marks the position visited.
+
+Both 528-case campaigns matched after the fix. Across five workers the
+recheck matched 1,404 generated inputs and 12 reductions per worker.
+Every path replayed 1,075 failures with changed-predicate controls. The
+stricter replay-only check on the three BEAM paths required all 1,075
+changed events to return a passing verdict with the original choices and
+skipped 341 nonfailures. The oracle now checks interrupted scalar list
+prefixes as well as completed lists. An interrupted prefix cannot contain
+a terminating false marker or yield a list.
+
+The tested scope is one list of integers from zero to a shared upper
+bound with minimum size zero through two. Sum predicates require up to
+four nonzero elements. General multi-list and nested shrinking, larger
+required minima and arbitrary predicates still need separate evidence.

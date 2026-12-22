@@ -2449,3 +2449,16 @@ with 337 matching inputs. The seven new families cover bounded lists,
 fixed vectors, Boolean flags and sampled sequences. Eleven native tests
 passed. The frozen verifier matched 537 runs, 17,830 callbacks and
 134 replays, with 202 skips. See [fresh and historical checks](properties/README.md#zig-bounded-lists).
+
+## Variable list shrinking on the BEAM
+
+Erlang and both Elixir paths gained all eleven variable list sum
+families, reaching 76 complete families and 460 matching inputs each.
+The native verifiers matched 602 runs, 20,473 callbacks and 198
+failure replays per path with 137 skips. Erlang passed 19 tests,
+Elixir 13 and adapted Elixir 25. See the [five-worker campaign](properties/README.md#variable-list-reduction-on-the-beam)
+for replay evidence and the interrupted deletion regression.
+
+Including the preceding Zig results, the 30-path matrix has 18,837
+matches, 11,223 unsupported or errored inputs and zero completed
+differences. These counts cover the pinned six inputs per family.
