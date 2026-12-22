@@ -14,10 +14,18 @@ exception Usage_error of string
 exception Unsatisfiable
 exception Filter_too_much
 exception Did_not_reproduce
+exception Interrupted
+val span : test_case -> string -> (unit -> 'a) -> 'a
 
 module Generators : sig
+  val dependent_integer : test_case -> lo:Z.t -> hi:Z.t -> Z.t
+  val index : test_case -> int -> int
+  val filtered : test_case -> ('a -> bool) -> (unit -> 'a) -> 'a
+  val select_map : test_case -> size:int -> min_size:int -> max_size:int -> (int -> 'a) -> 'a list
   val just : 'a -> ('a, printable) generator
   val map : ('a -> 'b) -> ('a, 'p) generator -> ('b, printable) generator
+  val one_of : ('a, printable) generator list -> ('a, printable) generator
+  val flat_map : ('a -> ('b, 'q) generator) -> ('a, 'p) generator -> ('b, 'q) generator
   val sample_index : int -> (int, printable) generator
   val sampled_from : 'a list -> ('a, printable) generator
   val composite : (test_case -> 'a) -> ('a, printable) generator

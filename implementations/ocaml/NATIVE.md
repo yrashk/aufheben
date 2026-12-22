@@ -44,3 +44,14 @@ witnesses, combinators and selected tests retain upstream source.
 Run `python3 implementations/provenance.py ocaml-adapted --diff` to compare
 the modules to the pinned templates. See the [build guide](adapted/README.md)
 and the [separate upstream report](../../baselines/reports/ocaml.json).
+
+## Choice spans and collection retries
+
+The [OCaml engine](hegel.ml) tracks generator ranges in first-use order,
+following the [Python generation algorithm](../python/hegel/engine.py).
+Both workers compile [check.ml](check.ml) against their own frontend.
+The adaptation retains the original typed `one_of` and `flat_map`
+constructors. Branch selection now uses the engine's primitive index to
+avoid an extra integer generator span. The adapted list representation
+passes its uniqueness flag through to the engine. Position sampling
+and retry-limited filters are local extensions shared by both paths.

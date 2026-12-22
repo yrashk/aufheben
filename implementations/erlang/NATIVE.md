@@ -35,7 +35,7 @@ is still unverified. See the [patterned replay checks](../../properties/README.m
 
 The generator wrappers record the start and end of each draw. The engine
 groups repeated labels by entry order, including empty spans for constants.
-The stream copies only single choices whose constraints agree. The native
+The stream copies complete spans when the constraints on their first choices agree. The native
 `sampled_from/1` extension and tuple tests are local additions. The upstream
 header and six upstream tests remain unchanged.
 
@@ -48,3 +48,18 @@ The OTP engine validates forced continuation markers on explicit replay.
 The local [list reducer](src/hegel_list_shrink.erl) follows the OCaml search order.
 It operates on both logical elements and the alternating continuation
 and integer tape. Each run owns its candidate cache and random stream.
+
+## Structural generation and retries
+
+The [stream](src/hegel_stream.erl) copies complete generator ranges and
+the [runner](src/hegel.erl) repairs stale mutation choices while keeping
+explicit replay strict. Generator labels reflect nested element types and
+ordering. The [generators](src/hegel_gen.erl) use the portable zero-based
+branch index and three-attempt filter limit. This changes the earlier local
+one-based branch tapes and 100-attempt rejection behavior.
+
+`unique/3`, `permutation/1`, `subsequence/3` and `dict/4` are native
+extensions. The algorithms follow the [Python engine](../python/hegel/engine.py).
+The [worker](test/aufheben_check.erl) uses `bind/2` for dependent flag
+lists and normalizes sets after the draw. Tests include shortened replay
+tapes, distinct attempts, repeated positions and a changed predicate.

@@ -171,3 +171,72 @@ variable_list_reduction_test() ->
          {0,4,5,11,[1,5,5],140,48},
          {0,4,5,16,[1,5,5,5],217,61},
          {1,10,1,1,[1],19,0}]).
+
+record_spans_test() ->
+    %% F158. A singleton sample contributes a selection and a primitive
+    %% choice, but must not contribute a second selection wrapper.
+    Pair = hegel_gen:tuple([hegel_gen:boolean(),hegel_gen:sampled_from([v0])]),
+    G = hegel_gen:list(Pair,0,3),
+    Ref = make_ref(),
+    Observe = fun(#{draws := [Xs]}) -> self() ! {Ref,Xs} end,
+    hegel:check(fun(TC) -> hegel:draw(TC,G) end,
+                #{seed => 7681369315912972329,test_cases => 15,observe => Observe}),
+    Rows = [receive {Ref,Xs} -> Xs after 100 -> error(no_draw) end || _ <- lists:seq(1,15)],
+    ?assertEqual([{true,v0},{true,v0},{false,v0}],lists:last(Rows)).
+
+distinct_attempts_test() ->
+    G = hegel_gen:unique(hegel_gen:integer(0,3),2,5),
+    Ref = make_ref(),
+    Observe = fun
+        (#{verdict := interrupted,choice_nodes := Ns,draws := []}) ->
+            ?assertEqual(10,length(Ns)), self() ! {Ref,miss};
+        (#{verdict := pass,draws := [Xs]}) ->
+            ?assertEqual(lists:uniq(Xs),Xs),
+            ?assert(2 =< length(Xs) andalso length(Xs) =< 4)
+    end,
+    hegel:check(fun(TC) -> hegel:draw(TC,G) end,(opts())#{observe => Observe}),
+    receive {Ref,miss} -> ok after 0 -> error(no_duplicate_attempts) end.
+
+distinct_replay_test() ->
+    G = hegel_gen:unique(hegel_gen:integer(0,2),1,2),
+    Body = fun(TC) -> error({found,hegel:draw(TC,G)}) end,
+    Attempts = lists:append(lists:duplicate(5,[true,1])),
+    Blob = hegel_tape:encode(Attempts ++ [false]),
+    ?assertError({found,[1]},hegel:reproduce(Body,Blob)),
+    Fixed = fun(TC) -> [1] = hegel:draw(TC,G) end,
+    ?assertError({hegel_stale_reproduction,Blob},hegel:reproduce(Fixed,Blob)),
+    Bad = hegel_tape:encode(Attempts ++ [true,2,false]),
+    ?assertError({hegel_stale_reproduction,Bad},hegel:reproduce(Body,Bad)).
+
+filtered_attempts_test() ->
+    G = hegel_gen:filter(fun(N) -> N rem 2 /= 0 end,hegel_gen:integer(0,6)),
+    Body = fun(TC) -> error({found,hegel:draw(TC,G)}) end,
+    ?assertError({found,3},hegel:reproduce(Body,hegel_tape:encode([0,2,3]))),
+    Bad = hegel_tape:encode([0,2,4,3]),
+    ?assertError({hegel_stale_reproduction,Bad},hegel:reproduce(Body,Bad)),
+    Never = hegel_gen:filter(fun(_) -> false end,hegel_gen:integer(1,1)),
+    P = fun(TC) -> hegel:draw(TC,Never) end,
+    ?assertMatch(#{error := filter_too_much},hegel:run(P,opts())),
+    ?assertMatch(#{error := unsatisfiable},hegel:run(P,(opts())#{suppress_filter => true})).
+
+position_replay_test() ->
+    Pick = fun(G,Tape) ->
+        hegel:reproduce(fun(TC) -> error({found,hegel:draw(TC,G)}) end,hegel_tape:encode(Tape))
+    end,
+    G = hegel_gen:subsequence([a,b,a],2,2),
+    ?assertError({found,[a,a]},Pick(G,[2,0])),
+    ?assertError({found,[b,a]},Pick(G,[2,1])),
+    ?assertError({found,[b,a,a]},Pick(hegel_gen:permutation([a,b,a]),[1,1,0])),
+    Bad = hegel_tape:encode([2,2]),
+    ?assertError({hegel_stale_reproduction,Bad},Pick(G,[2,2])),
+    Dict = hegel_gen:dict([a,b],hegel_gen:boolean(),1,2),
+    ?assertError({found,#{a := true,b := false}},Pick(Dict,[true,1,false,true,0,true])),
+    ?assertError(badarg,hegel_gen:dict([a,a],hegel_gen:boolean(),1,2)).
+
+branch_replay_test() ->
+    G = hegel_gen:one_of([hegel_gen:constant(a),hegel_gen:boolean()]),
+    Body = fun(TC) -> error({found,hegel:draw(TC,G)}) end,
+    ?assertError({found,a},hegel:reproduce(Body,hegel_tape:encode([0]))),
+    ?assertError({found,true},hegel:reproduce(Body,hegel_tape:encode([1,true]))),
+    Bad = hegel_tape:encode([1,1]),
+    ?assertError({hegel_stale_reproduction,Bad},hegel:reproduce(Body,Bad)).

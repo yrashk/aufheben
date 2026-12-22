@@ -51,6 +51,7 @@ type 'a core =
   | CompositeList :
       { elements : 'a core
       ; group_elements : bool
+      ; unique : bool
       ; min_size : int
       ; max_size : int option
       ; label : int64
@@ -76,9 +77,9 @@ let rec do_draw : type a. a core -> Internal.test_case -> a =
   | Mapped {source; f;_} -> f (do_draw source tc)
   | FlatMapped {source; f;_} -> do_draw (f (do_draw source tc)) tc
   | Composite {generate_fn;_} -> generate_fn tc
-  | CompositeList {elements;min_size;max_size;group_elements;_} ->
+  | CompositeList {elements;min_size;max_size;group_elements;unique;_} ->
     let gen = Hegel.Generators.composite (do_draw elements) in
-    Hegel.draw tc (Hegel.Generators.lists gen ~min_size ?max_size ~group_elements ())
+    Hegel.draw tc (Hegel.Generators.lists gen ~min_size ?max_size ~group_elements ~unique ())
 
 type printable = private [ `Printable ]
 

@@ -23,6 +23,26 @@ generator(#{<<"kind">> := <<"list">>}=P) ->
     generator(P#{<<"kind">> := <<"sequence">>, <<"element">> => P#{<<"kind">> := <<"integer">>}});
 generator(#{<<"kind">> := <<"sequence">>,<<"minimum">> := A,<<"maximum">> := B,<<"element">> := Element}=P) ->
     hegel_gen:list(generator(Element),A,B,maps:get(<<"group_elements">>,P,true));
+generator(#{<<"kind">> := <<"filter">>,<<"divisor">> := D}=P) ->
+    hegel_gen:filter(fun(X) -> X rem D /= 0 end,generator(P#{<<"kind">> := <<"integer">>}));
+generator(#{<<"kind">> := <<"flatmap">>}=P) ->
+    hegel_gen:bind(generator(P#{<<"kind">> := <<"integer">>}),fun(N) ->
+        hegel_gen:map(fun(Flags) -> {N,Flags} end,hegel_gen:list(hegel_gen:boolean(),N,N))
+    end);
+generator(#{<<"kind">> := K,<<"minimum">> := A,<<"maximum">> := B}=P)
+  when K == <<"set">>; K == <<"unique">> ->
+    G = hegel_gen:unique(generator(P#{<<"kind">> := <<"integer">>}),A,B),
+    case K of
+        <<"set">> -> hegel_gen:map(fun(Xs) -> {<<"set">>,lists:sort(Xs)} end,G);
+        _ -> G
+    end;
+generator(#{<<"kind">> := <<"permutation">>,<<"values">> := Vs}) -> hegel_gen:permutation(Vs);
+generator(#{<<"kind">> := <<"subsequence">>,<<"minimum">> := A,<<"maximum">> := B,<<"values">> := Vs}) ->
+    hegel_gen:subsequence(Vs,A,B);
+generator(#{<<"kind">> := <<"dict">>,<<"minimum">> := A,<<"maximum">> := B,<<"values">> := Vs}) ->
+    hegel_gen:dict(Vs,hegel_gen:boolean(),A,B);
+generator(#{<<"kind">> := <<"branch">>,<<"parts">> := Parts}) ->
+    hegel_gen:one_of([generator(P) || P <- Parts]);
 generator(#{<<"kind">> := <<"tuple">>,<<"parts">> := Parts}) ->
     hegel_gen:tuple([generator(P) || P <- Parts]).
 
@@ -37,7 +57,7 @@ run(#{<<"program">> := Input}=Req) ->
         case P of
             #{<<"kind">> := <<"dependent">>} ->
                 Y = hegel:draw(TC,G),
-                hegel:draw(TC,hegel_gen:integer(min(X,Y),max(X,Y)));
+                hegel:draw(TC,hegel_gen:dependent_integer(min(X,Y),max(X,Y)));
             _ -> ok
         end,
         maps:get(<<"even_only">>,P,false) andalso hegel:assume(X rem 2 == 0),
@@ -102,13 +122,14 @@ supported(#{<<"kind">> := <<"list">>,<<"minimum">> := 2,<<"maximum">> := 2,<<"lo
 supported(#{<<"kind">> := <<"list">>,<<"minimum">> := A,<<"maximum">> := B,<<"lo">> := 0})
     when A =< 2, A < B -> true;
 supported(#{<<"kind">> := <<"list">>}=P) -> not maps:is_key(<<"fail_at">>,P);
-supported(#{<<"kind">> := <<"sequence">>,<<"element">> := #{<<"kind">> := Kind}}) ->
-    lists:member(Kind,[<<"integer">>,<<"boolean">>,<<"sample">>]);
-supported(#{<<"kind">> := <<"tuple">>,<<"parts">> := Parts}) ->
+supported(#{<<"kind">> := <<"sequence">>,<<"element">> := G}=P) ->
+    not maps:is_key(<<"fail_at">>,P) andalso supported(G);
+supported(#{<<"kind">> := K,<<"parts">> := Parts}) when K == <<"tuple">>; K == <<"branch">> ->
     lists:all(fun supported/1, Parts);
 supported(#{<<"kind">> := Kind}) ->
     lists:member(Kind,[<<"boolean">>,<<"weighted">>,<<"integer">>,<<"dependent">>,
-                       <<"affine">>,<<"sample">>,<<"constant">>]).
+                       <<"affine">>,<<"sample">>,<<"constant">>,<<"set">>,<<"unique">>,
+                       <<"filter">>,<<"flatmap">>,<<"permutation">>,<<"subsequence">>,<<"dict">>]).
 
 verify_run(File,Doc,#{<<"program">> := P,<<"trace">> := Trace,<<"result">> := Result}=Row,{N,C,B,S}) ->
     case supported(P) of

@@ -20,7 +20,7 @@ type test_case = {
   rng : Stream.t option;
   mutable tape : Tape.value list option;
   mutable nodes : choice list;
-  mutable spans : (string * int * bool) list;
+  mutable spans : (string * int * int ref) list;
   mutable position : int;
   mutable collection : (int * int * float * bool) option;
   mutable closed : bool;
@@ -29,6 +29,7 @@ type printable
 type ('a,'p) generator = test_case -> 'a
 exception Unstable_failure
 exception Usage_error of string
+exception Interrupted
 exception Reject
 exception Unsatisfiable
 exception Filter_too_much
@@ -48,33 +49,41 @@ let next tc =
   ensure_open tc;
   match tc.tape with
   | None -> None
+  | Some [] when tc.phase = Generate -> None
   | Some [] -> raise Did_not_reproduce
   | Some (x::xs) -> tc.tape <- Some xs; Some x
 
 (* Keep generator and primitive spans in encounter order. Empty spans can
    be selected but cannot contribute a choice to a mutation. *)
+let span tc label f =
+  let stop = ref tc.position in
+  tc.spans <- (label,tc.position,stop) :: tc.spans;
+  let x = f () in
+  stop := tc.position;
+  x
+
 let mark ?(empty=false) tc label =
-  tc.spans <- (label,tc.position,empty) :: tc.spans
+  let stop = if empty then tc.position else tc.position + 1 in
+  tc.spans <- (label,tc.position,ref stop) :: tc.spans
 
 let mutation_groups tc =
   let positions = Hashtbl.create 8 and labels = ref [] in
-  List.iter (fun (label,i,empty) ->
+  List.iter (fun (label,i,stop) ->
     let previous = match Hashtbl.find_opt positions label with
       | Some xs -> xs
       | None -> labels := label :: !labels; []
     in
-    match previous with
-    | (j,_)::_ when i=j -> ()
-    | _ -> Hashtbl.replace positions label ((i,empty)::previous)
+    Hashtbl.replace positions label ((i,!stop)::previous)
   ) (List.rev tc.spans);
   List.rev !labels |> List.filter_map (fun label ->
-    match Hashtbl.find positions label with
-    | _::_::_ as xs -> Some (Array.of_list (List.rev xs))
+    match List.sort_uniq compare (Hashtbl.find positions label) with
+    | _::_::_ as xs -> Some (Array.of_list xs)
     | _ -> None) |> Array.of_list
 
 let compatible a b = match a,b with
   | Integer (lo,hi,_), Integer (l,h,_) -> Z.equal lo l && Z.equal hi h
-  | Boolean (p,_), Boolean (q,_) -> p=q
+  | (Boolean (p,_) | Continuation (p,_,_)),
+    (Boolean (q,_) | Continuation (q,_,_)) -> p=q
   | _ -> false
 
 module Generators = struct
@@ -84,6 +93,7 @@ module Generators = struct
       if not (p >= 0. && p <= 1.) then raise (Usage_error "requires a probability in [0.0, 1.0]");
       let v = match next tc with
         | Some (Tape.Flag b) when (p > 0. && p < 1.) || b = (p = 1.) -> b
+        | Some _ when tc.phase = Generate -> p > 0.
         | Some _ -> raise Did_not_reproduce
         | None -> p = 1. || (p > 0. && Option.fold ~none:false ~some:(fun r -> Stream.boolean r p) tc.rng)
       in
@@ -91,27 +101,38 @@ module Generators = struct
       tc.position <- tc.position + 1;
       tc.nodes <- Boolean (p,v) :: tc.nodes; v
 
-  let number ~label ~lo ~hi =
+  let number ?(dependent=false) ~label ~lo ~hi =
     fun tc ->
       if Z.gt lo hi then raise (Usage_error "generate_integer requires min_value <= max_value");
       let v = match next tc with
         | Some (Tape.Number x) when Z.leq lo x && Z.leq x hi -> x
         (* Only generated prefixes may change later bounds. *)
-        | Some (Tape.Number _) when tc.phase = Generate -> Z.max lo (Z.min Z.zero hi)
+        | Some _ when tc.phase = Generate ->
+          let center = Z.max lo (Z.min Z.zero hi) in
+          if dependent then center else
+          if Z.lt center hi then Z.succ center else Z.max lo (Z.pred center)
         | Some _ -> raise Did_not_reproduce
         | None -> match tc.rng with
           | None -> Z.max lo (Z.min Z.zero hi)
           | Some r -> Stream.integer r lo hi
       in
-      mark tc label; mark tc "int";
+      if label <> "" then mark tc label;
+      mark tc "int";
       tc.position <- tc.position + 1;
       tc.nodes <- Integer (lo,hi,v) :: tc.nodes; v
 
-  let wide_integers = number ~label:"integer"
+  let wide_integers = number ~dependent:false ~label:"integer"
+  let dependent_integer tc ~lo ~hi = number ~dependent:true ~label:"integer" ~lo ~hi tc
+  let index tc n = Z.to_int (number ~label:"" ~lo:Z.zero ~hi:(Z.of_int (n-1)) tc)
+  let one_of generators =
+    let n = List.length generators in
+    if n = 0 then raise (Usage_error "one_of requires at least one generator");
+    fun tc -> List.nth generators (index tc n) tc
+  let flat_map f gen tc = f (gen tc) tc
   let sample_index n tc =
     Z.to_int (number ~label:"sample" ~lo:Z.zero ~hi:(Z.of_int (n-1)) tc)
   let just x tc = mark ~empty:true tc "constant"; x
-  let map f gen tc = mark tc "mapped"; f (gen tc)
+  let map f gen tc = span tc "mapped" (fun () -> f (gen tc))
   let sampled_from xs =
     if xs = [] then raise (Usage_error "sampled_from requires at least one element");
     fun tc -> List.nth xs (sample_index (List.length xs) tc)
@@ -120,30 +141,56 @@ module Generators = struct
     let gen = wide_integers ~lo:(Z.of_int min_value) ~hi:(Z.of_int max_value) in
     fun tc -> Z.to_int (gen tc)
 
-  let lists gen ?(min_size=0) ?max_size ?(group_elements=false) ?(unique=false) () tc =
-    let limit = Option.value max_size ~default:(-1) in
-    if unique || min_size < 0 || limit < min_size then
-      raise (Usage_error "requires bounded nonunique lists");
-    let outer = tc.nodes = [] in
+  let filtered tc accept draw =
+    let rec attempt n =
+      if n = 0 then raise Interrupted;
+      let x = span tc "attempt" draw in
+      if accept x then x else attempt (n-1)
+    in attempt 3
+
+  let continuation tc min_size limit =
+    if min_size < 0 || limit < min_size then raise (Usage_error "requires bounded sizes");
     let gap = min (float (max min_size 5)) (float (limit-min_size) /. 2.) in
     let p = 1. -. 1. /. (2. +. gap) in
-    let more i =
+    let more i stop =
+      if stop && i < min_size then raise Interrupted;
       if min_size = limit then i < limit else
-      let forced = i < min_size || i >= limit in
+      let forced = i < min_size || stop || i >= limit in
       let v = match next tc with
-        | Some (Tape.Flag b) when not forced || b = (i < limit) -> b
+        | Some (Tape.Flag b) when not forced || b = (i < min_size) -> b
+        | Some _ when tc.phase = Generate -> not forced || i < min_size
         | Some _ -> raise Did_not_reproduce
-        | None -> if forced then i < limit else
+        | None -> if forced then i < min_size else
             Option.fold ~none:false ~some:(fun r -> Stream.coin r p) tc.rng
       in
       tc.position <- tc.position + 1;
       tc.nodes <- Continuation (p,v,forced) :: tc.nodes; v
+    in p,more
+
+  let select_map tc ~size ~min_size ~max_size f =
+    let _,more = continuation tc min_size (min size max_size) in
+    let rec loop i left acc =
+      if i = size || not (more i false) then List.rev acc else
+      let k = index tc (size-i) in
+      let x = List.nth left k in
+      let rest = List.take k left @ List.drop (k+1) left in
+      loop (i+1) rest (f x :: acc)
+    in loop 0 (List.init size Fun.id) []
+
+  let lists gen ?(min_size=0) ?max_size ?(group_elements=false) ?(unique=false) () tc =
+    let limit = Option.value max_size ~default:(-1) in
+    let outer = tc.nodes = [] in
+    let p,more = continuation tc min_size limit in
+    let seen = Hashtbl.create 8 in
+    let rec loop i retries acc =
+      if not (more i (retries > max 3 (2*i))) then List.rev acc else
+      let x = gen tc in
+      if unique && Hashtbl.mem seen x then loop i (retries+1) acc else (
+        if unique then Hashtbl.add seen x ();
+        loop (i+1) retries (x::acc))
     in
-    let rec loop i acc =
-      if more i then loop (i+1) (gen tc :: acc) else List.rev acc
-    in
-    let result = loop 0 [] in
-    if outer then tc.collection <- Some (min_size,limit,p,group_elements);
+    let result = loop 0 0 [] in
+    if outer then tc.collection <- (if unique then None else Some (min_size,limit,p,group_elements));
     result
 end
 
@@ -165,7 +212,7 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
       let tc = make ~eligible phase None (Some (encode values)) in
       match invoke tc with
       | () -> None
-      | exception (Reject | Did_not_reproduce) -> None
+      | exception (Reject | Interrupted | Did_not_reproduce) -> None
       | exception (Out_of_memory | Stack_overflow | Sys.Break as exn) -> raise exn
       | exception exn ->
         if tc.tape = Some [] then Some (exn, Printexc.get_raw_backtrace ()) else None
@@ -189,7 +236,7 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
   match failure_blobs with
   | [blob] ->
     let tape = try Tape.decode blob with _ -> raise Did_not_reproduce in
-    (try invoke (make Final None (Some tape)) with Reject -> raise Did_not_reproduce);
+    (try invoke (make Final None (Some tape)) with Reject | Interrupted -> raise Did_not_reproduce);
     raise Did_not_reproduce
   | _::_ -> invalid_arg "multiple blobs unsupported"
   | [] ->
@@ -207,10 +254,14 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
         let i = pick size in
         let j = pick (size-1) in
         let j = if j >= i then j+1 else j in
-        let a,empty = indices.(min i j) and b,other_empty = indices.(max i j) in
-        if empty || other_empty || not (compatible nodes.(a) nodes.(b)) then mutation () else
-        let x = List.nth vs (if Stream.word root < 0L then a else b) in
-        let candidate = List.mapi (fun k v -> if k=a || k=b then x else v) vs in
+        let a,b = indices.(min i j) and c,d = indices.(max i j) in
+        if a=b || c=d || not (compatible nodes.(a) nodes.(c)) then mutation () else
+        let slice i j = List.take (j-i) (List.drop i vs) in
+        let candidate =
+          if d <= b then List.take c vs @ List.drop a vs else
+          let copy = if Stream.word root < 0L then slice a b else slice c d in
+          List.take a vs @ copy @ slice b c @ copy @ List.drop d vs
+        in
         if Hashtbl.mem seen candidate then mutation () else Some candidate
       | _ -> pending := None; None
     in
@@ -229,7 +280,8 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
             if Array.length groups > 0 then
               pending := Some (vs,Array.of_list (choices tc),groups,5));
           if tc.nodes <> [] then loop (valid+1) rejected
-        | exception Reject ->
+        | exception (Reject | Interrupted) ->
+          Hashtbl.replace seen (values tc) ();
           let rejected = rejected+1 in
           if not settings.suppress_filter && valid < 10 && rejected >= 50 then
             raise Filter_too_much;

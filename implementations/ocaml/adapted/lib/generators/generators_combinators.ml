@@ -47,7 +47,7 @@ let one_of (generators : ('a, printable) generator list)
         { label = Labels.combine (Labels.one_of :: List.map label_of generators)
         ; generate_fn =
             (fun data ->
-              let idx = Internal.generate_integer data ~min_value:0 ~max_value:(n - 1) in
+              let idx = Hegel.Generators.index data n in
               Atomic.set drawn idx;
               do_draw (core_of (List.nth generators idx)) data)
         }

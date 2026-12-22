@@ -1,4 +1,4 @@
-# Native Erlang scalar subset
+# Native Erlang property testing
 
 **Native adaptation.** This frontend retains upstream code and runs on a local engine.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
@@ -34,11 +34,11 @@ exhaustion. Explicit seeds take precedence over HEGEL_SEED.
 
 Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
 as errors, run EUnit and check the corpus without Python or Rust.
-All six upstream hegel_tests and thirteen local tests passed. The local suite
+All six upstream hegel_tests and nineteen local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
-The verifier matched 602 runs with 20,473 callbacks and 198 independent
-replays. It skipped 137 unsupported runs.
+The verifier matched 637 runs with 22,058 callbacks and 198 independent
+replays. It skipped 102 unsupported runs.
 
 From properties/ with Bash and the pinned oracle environment
 
@@ -60,10 +60,10 @@ forced-flag control detected nine mismatches and reduced the first to 0…5.
 ## Scope
 
 The portable run adapter covers boolean, weighted boolean, integer and
-affine generators, constants, samples and flat scalar tuples. Exact shrinking
+affine generators, constants, samples, nested tuples, branches, filters,
+dependent Boolean lists and distinct or positional collections. Exact shrinking
 covers a single integer, fixed pairs and selected variable lists. Other failures receive confirmation and
-final replay. Map, bind, frequency and filter combinators can
-generate values but lack general reduction and portable mutation coverage.
+final replay. General reduction for mapped, filtered and dependent generators remains open.
 This engine follows the pinned oracle search, including the behavior in
 [F80](https://yrashk.com/aufheben/findings.html#F80).
 Upstream float, binary, text, event, target, database, multiple failures,
@@ -117,5 +117,45 @@ elements. The [variable-length campaign](../../properties/README.md#variable-lis
 covers list minima of zero, one and two, including thresholds that need
 four nonzero elements. It compares interrupted callbacks as well as
 accepted candidates, final choices, failure blobs and independent replays.
-Larger required minima, nested collections and other predicates remain
-unverified.
+Shrinking larger required minima, nested collections and other predicates
+remains unverified.
+
+## Nested and distinct collections
+
+`hegel_gen:one_of/1` draws a zero-based branch index. Tuples, branches
+and lists group equivalent generator structures for copying. The copied
+prefix may be shorter than the new draw. Generation can then continue
+using its own child stream. An explicit failure replay still requires
+every choice on the consumed prefix to be present and valid.
+
+```erlang
+G = hegel_gen:unique(hegel_gen:integer(0, 3), 2, 5),
+hegel:check(fun(TC) ->
+    Xs = hegel:draw(TC, G),
+    Xs = lists:uniq(Xs)
+end, #{seed => 7, test_cases => 32}).
+```
+
+Unique draws compare exact Erlang terms, retain first occurrence order
+and record every rejected duplicate. The portable adapter sorts integers
+only when presenting a set. `filter/2` interrupts the current draw on
+three misses. A failed assumption in a property still rejects the case.
+
+`permutation/1` and `subsequence/3` sample positions without replacement.
+Equal values may occur at multiple positions. `dict(Keys, Generator, Min, Max)`
+requires distinct keys and draws a value immediately after each key.
+
+Run in Bash from `properties/` after `./test.sh` has built the worker.
+
+```bash
+w=../implementations/erlang/worker.sh
+python differential.py --family records --family nested --family nested-limits --family nested-alias-paths --family branch --family alias-branches --family mixed-records --family unique --family unique-precision --family unique-pressure --family set --family filter --family filter-boundaries --family discard --family flatmap --family permutation --family subsequence --family repeated-populations --family dict --family dict-capacity --cases 24 --vary-budget --seed 7341841 --out /tmp/erl184.json --worker "$w"
+# Deliberate corruption. Expect a nonzero exit.
+python differential.py --family nested --family filter --family unique-precision --control --cases 12 --budget 12 --seed 7341842 --out /tmp/erl184ctrl.json --worker "$w"
+python recheck.py /tmp/erl184ctrl.json reports/{lean-spans-before,swift-nested-before,zig-filter-before}.json --worker "$w"
+```
+
+All 480 fresh programs matched. The comparator detected 36 changes
+to mutation flags, rejected filter attempts and duplicate retries.
+With corruption disabled, all 1,188 generated cases and 13 reductions
+matched, including the F155, F156 and F158 regressions.

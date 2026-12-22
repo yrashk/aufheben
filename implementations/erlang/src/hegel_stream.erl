@@ -58,22 +58,30 @@ copy_pair(Root, Nodes, Groups) ->
     put({?MODULE,R},Root),
     try
         Group = pick(R,Groups),
-        {I,EndI} = First = pick(R,Group),
-        {J,EndJ} = pick(R,lists:delete(First,Group)),
-        %% Only compatible scalar spans consume a direction word.
-        case {EndI-I,EndJ-J} of
-            {1,1} ->
-                #{constraints := C} = lists:nth(I,Nodes),
-                case lists:nth(J,Nodes) of
-                    #{constraints := C} ->
-                        From = case word(R) bsr 63 of 1 -> min(I,J); 0 -> max(I,J) end,
-                        #{value := V} = lists:nth(From,Nodes),
-                        {[if K == I; K == J -> V; true -> X end ||
-                          {K,#{value := X}} <- lists:enumerate(Nodes)],get({?MODULE,R})};
-                    _ -> {none,get({?MODULE,R})}
-                end;
-            _ -> {none,get({?MODULE,R})}
-        end
+        First = pick(R,Group),
+        Second = pick(R,lists:delete(First,Group)),
+        {A,B} = min(First,Second),
+        {C,D} = max(First,Second),
+        %% Empty spans still participate in selection. Only disjoint,
+        %% compatible spans consume a direction word.
+        Result = case A < B andalso C < D andalso
+                      maps:get(constraints,lists:nth(A,Nodes)) =:=
+                      maps:get(constraints,lists:nth(C,Nodes)) of
+            false -> none;
+            true ->
+                Xs = [X || #{value := X} <- Nodes],
+                case D =< B of
+                    true -> lists:sublist(Xs,C-1) ++ lists:nthtail(A-1,Xs);
+                    false ->
+                        Copy = case word(R) bsr 63 of
+                            1 -> lists:sublist(Xs,A,B-A);
+                            0 -> lists:sublist(Xs,C,D-C)
+                        end,
+                        lists:sublist(Xs,A-1) ++ Copy ++ lists:sublist(Xs,B,C-B)
+                            ++ Copy ++ lists:nthtail(D-1,Xs)
+                end
+        end,
+        {Result,get({?MODULE,R})}
     after close(R) end.
 
 pick(R,Pool) ->

@@ -1,4 +1,4 @@
-# Native OCaml scalar and bounded-list subset
+# Native OCaml property testing
 
 **From scratch.** This frontend independently implements part of an existing API.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
@@ -31,9 +31,9 @@ one explicit failure tape. Failures with one integer choice or a supported
 integer list enter five confirmation calls, then
 shrink by rerunning the callback and propagating the final exception.
 Other failures still propagate immediately. The runner does not yet
-separate distinct exception origins. Unbounded and unique lists,
+separate distinct exception origins. Unbounded lists,
 PPX, databases and stateful tests are unsupported.
-Labels and source locations are accepted but ignored. The original
+Draw labels and source locations are accepted but ignored. Use `span` to group choices. The original
 binding's [list shrink discrepancy](https://yrashk.com/aufheben/findings.html#F06)
 is explained by how it groups primitive elements.
 
@@ -64,7 +64,7 @@ python differential.py --control --family integer --cases 16 --vary-budget --see
 ```
 
 The standalone verifier counts complete histories and final failure replays
-separately. All 134 replayed failures also have complete histories. The self-hosted test captures and replays 256 integer/Boolean pairs,
+separately. All 198 replayed failures also have complete histories. The self-hosted test captures and replays 256 integer/Boolean pairs,
 checks both values and choice metadata, and rejects incompatible tapes.
 
 ### Scalar shrinking
@@ -118,8 +118,7 @@ integer bounds 0…hi and a sum threshold. [Coordinated reductions](../../proper
 cover minima requiring up to four elements. Longer minima,
 multiple interacting lists, nested draws and other predicates remain
 unverified. The native tests exercise both paths at callback 10 and
-check minima and blob replay for 32 seeds. The verifier covers 523 runs,
-18,096 callbacks and 198 replays. It skips 216 other programs.
+check minima and blob replay for 32 seeds.
 See the [differential runs](../../properties/README.md#list-element-spans).
 
 ## Dependent integer draws
@@ -128,19 +127,59 @@ The worker draws two endpoints, then draws within their inclusive range.
 The [sampling campaign](../../properties/README.md#dependent-sampling-cutoff)
 matched 472 generated cases and one reduction, including changes to the
 interval during mutation. General dependent shrinking remains open.
-The frozen verifier completed 586 runs, 19,992 callbacks and 198 replays,
-with 153 runs skipped.
 
 ## Mixed tuples
 
 Sampling, constants and mapped integers participate in the same mutation
 schedule as booleans and integers. The [mixed tuple campaign](../../properties/README.md#ocaml-mixed-tuples)
 covers both this frontend and the [adapted generators](adapted/README.md).
-The expanded verifier matched 602 runs, 20,473 callbacks and 198 replays,
-with 137 skips.
 
 ## Bounded sequence coverage
 
 The worker now checks boolean and sampled sequences through the
 native list generator. A sampled element records its zero-based index.
-See the [six-worker checks](../../properties/README.md#bounded-lists-and-replay-on-the-beam). General nested sequences remain open.
+See the [six-worker checks](../../properties/README.md#bounded-lists-and-replay-on-the-beam).
+
+## Structural collections and retry limits
+
+The worker composes nested tuples, branches and sequences. Repeated
+generator shapes share a span label. Mutation can copy whole subtrees
+of choices, including the contents of a variable-length sequence.
+Explicit replay validates every type, bound and forced continuation.
+Only generated prefixes may repair stale choices or draw a fresh suffix.
+
+```ocaml
+open Hegel
+open Generators
+
+let () =
+  let g = lists (integers ~min_value:0 ~max_value:3 ())
+      ~min_size:2 ~max_size:5 ~unique:true () in
+  run_hegel_test ~settings:(Settings.create ~test_cases:64 ~seed:17 ()) (fun tc ->
+    let xs = draw tc g in
+    assert (List.length xs = List.length (List.sort_uniq compare xs)))
+```
+
+Distinct draws use OCaml structural equality. Repeated attempts remain in
+the tape. Integer sets are sorted only when producing their JSON values.
+`filtered tc keep draw` tries up to three times. Exhaustion interrupts
+generation before the property receives a value. `select_map` removes
+positions as they are chosen and calls the supplied function on each
+index. This lets subsequences retain repeated values and dictionaries
+draw each Boolean before picking another key. The dictionary worker
+requires distinct string keys. General nested shrinking remains open.
+
+Both frozen verifiers matched 637 runs, 22,058 callbacks and 198 failure
+replays. They skipped 102 unsupported runs. The [native tests](native.ml)
+include the F158 mutation regression, filter exhaustion, position sampling
+and a distinct list replayed with a changed predicate.
+
+From `properties/` with both executables built and the pinned oracle installed,
+repeat the 640-case smoke check in Bash.
+
+```bash
+w=../implementations/ocaml/_build/default/check.exe
+a=../implementations/ocaml/_build/default/adapted/check.exe
+python differential.py --family records --family nested --family nested-limits --family nested-alias-paths --family branch --family alias-branches --family mixed-records --family unique --family unique-precision --family unique-pressure --family set --family filter --family filter-boundaries --family flatmap --family permutation --family subsequence --family repeated-populations --family dict --family dict-capacity --family discard --cases 32 --vary-budget --seed 7351841 --out /tmp/ocaml184.json --worker "$w"
+python recheck.py /tmp/ocaml184.json --worker "$w" --worker "$a"
+```

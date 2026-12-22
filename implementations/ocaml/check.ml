@@ -22,31 +22,72 @@ let node choice =
   `Assoc ["type",`String kind; "value",value; "was_forced",`Bool forced;
           "constraints",`Assoc constraints]
 
+let rec shape p =
+  let kind = to_string (get p "kind") in
+  match kind with
+  | "tuple" | "branch" ->
+    kind ^ "(" ^ String.concat "," (List.map shape (to_list (get p "parts"))) ^ ")"
+  | "sequence" -> "sequence(" ^ shape (get p "element") ^ ")"
+  | _ -> kind
+
 let rec scalar tc p =
+  match get p "kind" with
+  | `String ("tuple" | "branch" | "sequence") ->
+    span tc (shape p) (fun () -> generate tc p)
+  | _ -> generate tc p
+and generate tc p =
   let field = get p in
   match field "kind" with
   | `String "dependent" ->
     let gen = Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi")) in
     let a = draw tc gen in
     let b = draw tc gen in
-    let c = draw tc (Generators.wide_integers ~lo:(Z.min a b) ~hi:(Z.max a b)) in
+    let c = Generators.dependent_integer tc ~lo:(Z.min a b) ~hi:(Z.max a b) in
     `List [encode a; encode b; encode c]
   | `String "sample" -> draw_silent tc (Generators.sampled_from (to_list (field "values")))
   | `String "constant" -> draw_silent tc (Generators.just (field "value"))
   | `String "tuple" -> `List (List.map (scalar tc) (to_list (field "parts")))
+  | `String "branch" ->
+    let part p = Generators.composite (fun tc -> scalar tc p) in
+    draw tc (Generators.one_of (List.map part (to_list (field "parts"))))
   | `String "sequence" ->
-    let element = field "element" in
-    let collect gen encode =
-      let xs = draw tc (Generators.lists gen ~min_size:(to_int (field "minimum"))
-                         ~max_size:(to_int (field "maximum")) ()) in
-      `List (List.map encode xs)
-    in
-    (match get element "kind" with
-     | `String "boolean" -> collect (Generators.booleans ()) (fun b -> `Bool b)
-     | `String "sample" ->
-       let options = Array.of_list (to_list (get element "values")) in
-       collect (Generators.sample_index (Array.length options)) (Array.get options)
-     | _ -> invalid_arg "unsupported sequence element")
+    let gen = Generators.composite (fun tc -> scalar tc (field "element")) in
+    `List (draw tc (Generators.lists gen ~min_size:(to_int (field "minimum"))
+                         ~max_size:(to_int (field "maximum")) ()))
+  | `String ("set" | "unique") ->
+    let lo = num (field "lo") and hi = num (field "hi") in
+    let min_size = to_int (field "minimum") and max_size = to_int (field "maximum") in
+    if Z.gt (Z.of_int min_size) (Z.succ (Z.sub hi lo)) then invalid_arg "unattainable minimum";
+    let gen = Generators.wide_integers ~lo ~hi in
+    let xs = draw tc (Generators.lists gen ~min_size ~max_size ~unique:true ()) in
+    if field "kind" = `String "set" then
+      `List [`String "set"; `List (List.map encode (List.sort Z.compare xs))]
+    else `List (List.map encode xs)
+  | `String "filter" ->
+    let gen = Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi")) in
+    let divisor = num (field "divisor") in
+    let keep x = not (Z.equal Z.zero (Z.rem x divisor)) in
+    encode (Generators.filtered tc keep (fun () -> draw tc gen))
+  | `String "flatmap" ->
+    let size = Generators.integers ~min_value:(to_int (field "lo"))
+                 ~max_value:(to_int (field "hi")) () in
+    let flags_of n = Generators.lists (Generators.booleans ()) ~min_size:n ~max_size:n () in
+    let flags = draw_silent tc (Generators.flat_map flags_of size) in
+    `List [`Int (List.length flags); `List (List.map (fun b -> `Bool b) flags)]
+  | `String ("dict" | "subsequence" | "permutation" as kind) ->
+    let xs = Array.of_list (to_list (field "values")) in
+    let size = Array.length xs in
+    let min_size,max_size = if kind="permutation" then size,size
+      else to_int (field "minimum"), to_int (field "maximum") in
+    let pick f = Generators.select_map tc ~size ~min_size ~max_size f in
+    if kind="dict" then (
+      if List.length (List.sort_uniq compare (Array.to_list xs)) <> size
+      then invalid_arg "duplicate dictionary keys";
+      `Assoc (pick (fun i -> to_string xs.(i), `Bool (draw tc (Generators.booleans ())))))
+    else
+      let positions = pick Fun.id in
+      let positions = if kind="subsequence" then List.sort Int.compare positions else positions in
+      `List (List.map (Array.get xs) positions)
   | `String "list" ->
     let gen = Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi")) in
     let xs = draw tc (Generators.lists gen ~group_elements:(field "group_elements" <> `Bool false) ~min_size:(to_int (field "minimum"))
@@ -74,6 +115,10 @@ let run req =
   let history = ref [] in
   let body tc =
     let x = try scalar tc (get req "program") with
+      | Interrupted when phase tc = Generate ->
+        history := `Assoc ["draws",`List []; "choice_nodes",`List (List.map node (choices tc));
+          "phase",`String "generate"; "verdict",`String "interrupted"] :: !history;
+        raise Interrupted
       | Did_not_reproduce when phase tc = Shrink ->
         history := `Assoc ["draws",`List []; "choice_nodes",`List (List.map node (choices tc));
           "phase",`String "shrink"; "verdict",`String "interrupted";
@@ -133,10 +178,9 @@ let verify path =
       let rec simple p = match get p "kind" with
         | `String ("boolean"|"weighted"|"integer"|"affine"|"dependent") -> true
         | `String ("list"|"constant"|"sample") -> true
-        | `String "sequence" ->
-          (match get (get p "element") "kind" with
-           | `String ("boolean"|"sample") -> true | _ -> false)
-        | `String "tuple" -> List.for_all simple (to_list (get p "parts"))
+        | `String ("set"|"unique"|"filter"|"flatmap"|"dict"|"permutation"|"subsequence") -> true
+        | `String "sequence" -> simple (get p "element")
+        | `String ("tuple"|"branch") -> List.for_all simple (to_list (get p "parts"))
         | _ -> false in
       let simple = simple p in
       let check expected actual =

@@ -39,8 +39,7 @@ let lists
   validate_size_bounds ~min_size ~max_size;
   let element_core = (core_of) elements in
   let render output xs = render_list output (render elements output) xs in
-  if unique then raise (Internal.Usage_error "unique lists unsupported");
   let core = CompositeList
-    {elements=element_core; min_size; max_size; group_elements;
+    {elements=element_core; min_size; max_size; group_elements; unique;
      label=Labels.combine [Labels.list; label_of elements]} in
   Printable {core;render}

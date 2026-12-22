@@ -21,19 +21,26 @@ _build/default/adapted/check.exe ../../fixtures
 The tests run six upstream primitive examples and the shared native
 regressions through both frontends. The adaptation also runs three upstream
 combinator examples and checks branch printers, mapping and dependent draws.
-The frozen verifier matched 602 runs, 20,473 callbacks and 198 failure
-replays. It skipped 137 runs.
+The frozen verifier matched 637 runs, 22,058 callbacks and 198 failure
+replays. It skipped 102 runs.
 
 ## Scope
 
 The subset includes integers, booleans, bounded lists, sampling, constants,
 `map`, `flat_map` and `one_of`. Unprintable generators require `draw_silent`
 or `with_printer`. Printer tests cover direct rendering only. The runner
-ignores source locations and labels. PPX support, observation reporting,
+ignores source locations and draw labels. Explicit spans guide mutation. PPX support, observation reporting,
 general nested shrinking and full combinator trace coverage remain open.
 
 ## Bounded sequence coverage
 
 The worker now checks boolean and sampled sequences through the
 native list generator. A sampled element records its zero-based index.
-See the [six-worker checks](../../../properties/README.md#bounded-lists-and-replay-on-the-beam). General nested sequences remain open.
+See the [six-worker checks](../../../properties/README.md#bounded-lists-and-replay-on-the-beam).
+
+The shared worker now also composes nested sequences, tuples and
+alternatives. Branches use the adapted `one_of` constructor and dependent
+Boolean lists use `flat_map`. Distinct lists retain the upstream printer
+and pass `~unique:true` into the local engine. The worker's generic
+`composite` wrapper uses an opaque placeholder printer. The JSON adapter
+serializes those values directly. See the [shared campaign and limits](../README.md#structural-collections-and-retry-limits).

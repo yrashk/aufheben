@@ -125,8 +125,8 @@ choice(TC,{continuation,P,Required,Stop}) ->
     choose(TC,continuation,#{p => P},Forced,
            fun(S) -> Required orelse (not Stop andalso S /= simple andalso hegel_stream:continue_list(S,P)) end,
            fun(X) -> is_boolean(X) andalso (not Forced orelse X == Required) end);
-choice(TC,{integer,L,H}) ->
-    choose(TC,integer,#{min_value => L,max_value => H,shrink_towards => 0,weights => null},
+choice(TC,{K,L,H}) when K == integer; K == dependent ->
+    choose(TC,K,#{min_value => L,max_value => H,shrink_towards => 0,weights => null},
            false,fun(S) -> hegel_stream:integer(S,L,H) end,
            fun(X) -> is_integer(X) andalso X >= L andalso X =< H end);
 choice(TC,{boolean,P}) ->
@@ -140,8 +140,8 @@ choose(TC,Kind,C,Forced,Draw,Valid) ->
     {X,Next} = case Source of
         [] -> throw(hegel_overrun);
         [Y|Ys] ->
-            case Kind == integer andalso maps:get(phase,State) == generate andalso not Valid(Y) of
-                true -> {Draw(simple),Ys};
+            case maps:get(phase,State) == generate andalso not Valid(Y) of
+                true -> {repair(Kind,C,Forced,Draw),Ys};
                 false -> {Y,Ys}
             end;
         S -> {Draw(S),S}
@@ -150,11 +150,21 @@ choose(TC,Kind,C,Forced,Draw,Valid) ->
     %% A continuation occupies a choice position but is not an element.
     {Type,Updated} = case Kind of
         continuation -> {boolean,Spans};
+        dependent -> {integer,[{Id,integer,{Pos,Pos+1}}|Spans]};
         _ -> {Kind,[{Id,Kind,{Pos,Pos+1}}|Spans]}
     end,
     Node = #{type => Type,constraints => C,value => X,was_forced => Forced},
     put(TC,State#{source := Next,nodes := [Node|Nodes],pos := Pos+1,serial := Id+1,
                   spans := Updated}), X.
+
+%% Copied choices may land on different types or bounds. Explicit replay
+%% never calls this repair path.
+repair(integer,#{min_value := L,max_value := H},_,Draw) ->
+    X = Draw(simple),
+    if X < H -> X+1; X > L -> X-1; true -> X end;
+repair(dependent,_,_,Draw) -> Draw(simple);
+repair(_,_,true,Draw) -> Draw(simple);
+repair(_,_,false,_) -> true.
 
 invoke({Property,Opts},Phase,Source,Eligible) ->
     TC = make_ref(),
@@ -189,7 +199,7 @@ propose(Root,Seen,{Xs,Groups,N}) when N > 0 ->
 propose(Root,_,_) -> {none,Root,none}.
 
 mutation_groups(Spans) ->
-    Ordered = lists:keysort(1,Spans),
+    Ordered = [{Id,hegel_gen:shape(Label),Pair} || {Id,Label,Pair} <- lists:keysort(1,Spans)],
     Labels = lists:uniq([Label || {_,Label,_} <- Ordered]),
     Groups = [lists:usort([Pair || {_,L,Pair} <- Ordered,L == Label]) || Label <- Labels],
     [G || [_,_|_]=G <- Groups].
@@ -200,7 +210,9 @@ generate({_,Opts}=Config,Parent,Left,V,I,Seen,Pending) ->
     R = make_ref(),
     {Source,Next} = if V+I == 0, Left > 1 -> {simple,Root};
                        true -> hegel_stream:child(Root,R) end,
-    Input = case Prefix of none -> Source; _ -> Prefix end,
+    %% A mutation can consume more choices than its source. Continue
+    %% with the fresh child stream when the copied prefix is exhausted.
+    Input = case Prefix of none -> Source; _ -> Prefix ++ Source end,
     Row = try invoke(Config,generate,Input,false) after hegel_stream:close(R) end,
     Suppress = maps:get(suppress_filter,Opts,false),
     case Row of
@@ -214,12 +226,13 @@ generate({_,Opts}=Config,Parent,Left,V,I,Seen,Pending) ->
                    true -> More
                 end,
             generate(Config,Next,Left-1,V+1,I,Seen#{Xs => true},P);
-        #{result := invalid} when V < 10, I+1 >= 50, not Suppress -> failed_run(filter_too_much,[]);
-        #{result := invalid} when I+1 > 458+100*V ->
-            if V == 0 -> failed_run(unsatisfiable,[]); true -> passed() end;
-        #{result := invalid} -> generate(Config,Next,Left,V,I+1,Seen,More);
         #{result := {failed,F}} -> finish(Config,Row,F,Next);
-        _ -> failed_run(overrun,[])
+        #{result := Kind,values := Xs} when Kind == invalid; Kind == overrun ->
+            if V < 10, I+1 >= 50, not Suppress -> failed_run(filter_too_much,[]);
+               I+1 > 458+100*V ->
+                    if V == 0 -> failed_run(unsatisfiable,[]); true -> passed() end;
+               true -> generate(Config,Next,Left,V,I+1,Seen#{Xs => true},More)
+            end
     end.
 passed() -> #{status => passed,failures => []}.
 failed_run(Reason,Fs) -> #{status => error,error => Reason,failures => Fs}.
@@ -252,13 +265,13 @@ finish({_,Opts}=Config,#{nodes := Nodes,values := Xs,spans := Spans},#{origin :=
             [#{type := integer,constraints := #{min_value := 0,max_value := H}},
              #{type := integer,constraints := #{min_value := 0,max_value := H}}] ->
                 case Outer of
-                    {0,{list,2,2,_},{1,3}} -> hegel_shrink:pair(H,Xs,Evaluate);
+                    {0,{list,2,2,_,integers},{1,3}} -> hegel_shrink:pair(H,Xs,Evaluate);
                     _ -> Xs
                 end;
             [#{type := boolean,constraints := #{p := Q}},
              #{type := integer,constraints := #{min_value := 0,max_value := H}} | _] ->
                 case Outer of
-                    {0,{list,Min,Max,Grouped},{1,End}}
+                    {0,{list,Min,Max,Grouped,integers},{1,End}}
                       when Min < Max, Min =< 2, End == length(Nodes)+1 ->
                         hegel_list_shrink:reduce(Root,Min,Max,Q,Grouped,H,Nodes,Evaluate);
                     _ -> Xs

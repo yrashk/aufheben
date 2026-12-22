@@ -340,3 +340,64 @@ let () =
     let b = draw tc (booleans ()) in
     last := (a,b));
   assert (!last = (false,false))
+
+(* F158. A singleton still consumes an index, with one sample label and
+   one primitive span. Extra labels change the mutation schedule. *)
+let () =
+  let rows = ref [] in
+  let pair = composite (fun tc -> span tc "pair" (fun () ->
+    let flag = draw tc (booleans ()) in
+    let value = draw_silent tc (sampled_from ["v0"]) in
+    flag, value)) in
+  let settings = Settings.with_seed64 ~test_cases:31 7681369315912972329L in
+  run_hegel_test ~settings (fun tc ->
+    rows := draw tc (lists pair ~max_size:3 ()) :: !rows);
+  assert (List.nth (List.rev !rows) 14 = [true,"v0"; true,"v0"; false,"v0"])
+
+(* Required integer attempts exhaust the initial all-zero example.
+   Save a successful draw with duplicate attempts and replay it twice. *)
+let () =
+  let gen = lists (integers ~min_value:0 ~max_value:3 ())
+    ~min_size:2 ~max_size:5 ~unique:true () in
+  let starts = ref 0 and completed = ref 0 and saved = ref None in
+  let settings = Settings.create ~test_cases:64 ~seed:17 () in
+  run_hegel_test ~settings (fun tc ->
+    incr starts;
+    let xs = draw tc gen in
+    let n = List.length xs in
+    assert (2 <= n && n <= 4 && n = List.length (List.sort_uniq compare xs));
+    incr completed;
+    if List.length (choices tc) > 2*n+1 then saved := Some (failure_blob tc,xs));
+  assert (!completed = 64 && !starts > !completed);
+  let blob,expected = Option.get !saved in
+  let property fail tc =
+    let xs = draw tc gen in
+    if fail then raise (Pair (xs, failure_blob tc))
+  in
+  (match run_hegel_test ~failure_blobs:[blob] (property true) with
+   | exception Pair (xs,same) -> assert (xs = expected && same = blob)
+   | () -> failwith "lost unique attempt");
+  match run_hegel_test ~failure_blobs:[blob] (property false) with
+  | exception Did_not_reproduce -> ()
+  | () -> failwith "changed predicate failed"
+
+let () =
+  let picks = ref 0 in
+  run_hegel_test ~settings:(Settings.create ~test_cases:32 ~seed:4 ()) (fun tc ->
+    let xs = select_map tc ~size:3 ~min_size:3 ~max_size:3
+        (fun i -> i, draw tc (booleans ())) in
+    assert (List.sort compare (List.map fst xs) = [0;1;2]);
+    assert (List.length (choices tc) = 6);
+    incr picks);
+  assert (!picks = 32);
+  List.iter (fun suppress_filter ->
+    let count = ref 0 in
+    let settings = Settings.with_seed64 ~suppress_filter 7L in
+    let body tc =
+      ignore (filtered tc (fun n -> n > 0) (fun () ->
+        incr count; draw tc (integers ~min_value:0 ~max_value:0 ())))
+    in
+    match run_hegel_test ~settings body with
+    | exception Filter_too_much -> assert (not suppress_filter && !count = 3*50)
+    | exception Unsatisfiable -> assert (suppress_filter && !count = 3*459)
+    | () -> failwith "expected exhausted filter") [false;true]
