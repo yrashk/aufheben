@@ -214,16 +214,34 @@
 (defn- positive-choice? [v]
   (if (boolean? v) v (pos? v)))
 
+(defn- repeat-cuts [ts low high]
+  ;; A repeated window proposes removing the choices between its starts.
+  ;; Compare forced markers too, then probe distinct cuts from right to left.
+  (let [forced? (fn [i] (and (even? i) (or (< i (* 2 low)) (= i (* 2 high)))))
+        cuts (volatile! #{})]
+    (doseq [width [4 3 2 1]]
+      (reduce (fn [seen i]
+                (let [window (subvec ts i (+ i width))
+                      j (seen window)]
+                  (when (and j (>= (- i j) 2)
+                             (every? #(= (forced? (+ j %)) (forced? (+ i %))) (range width)))
+                    (vswap! cuts conj [j i]))
+                  (assoc seen window i)))
+              {} (range (inc (- (count ts) width)))))
+    (sort #(compare %2 %1) @cuts)))
+
 (defn- chunk-probes [best low high raw]
   (let [ts (tape @best) n (count ts)]
     (doseq [k [5 4 3 2 1] i (range (inc (- n k)))]
       (raw (cut ts i k)))
-    (doseq [k (range (dec n) 0 -1) i (range (- n k 1) -1 -1)]
+    (doseq [k (range (min 8 (dec n)) 0 -1) i (range (- n k 1) -1 -1)]
       (let [shorter (cut ts i k)]
         (raw shorter)
         (when (and (pos? i) (positive-choice? (ts (dec i))))
           (raw (update shorter (dec i) #(if (true? %) false (dec %)))))))
-    (when (= low 2 (count @best)) (raw (subvec ts 2))))
+    (doseq [[start end] (repeat-cuts ts low high)]
+      (let [live (tape @best)]
+        (when (<= end (count live)) (raw (cut live start (- end start)))))))
   (let [ts (tape @best) n (count ts)]
     (doseq [k (take-while pos? (iterate #(quot % 2) n))]
       (loop [i 0]
@@ -394,7 +412,7 @@
                                   (and (= size (count @best)) (not= before @best)))))]
           (when after-delete (binary))
           (when (pos? low) (attempt (vec (repeat low 0N))))
-          (doseq [i (indices)] (put i :reduce 0N))
+          (stabilize current #(doseq [i (indices)] (put i :reduce 0N)))
           (when (> (count @best) 1)
             (attempt (vec (sort @best)))
             (chunk-probes best low high raw))

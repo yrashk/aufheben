@@ -32,7 +32,7 @@ checksum-pinned jars to build/deps and works offline once cached.
 ./upstream.sh
 ```
 
-On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 376 assertions,
+On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 396 assertions,
 637 complete fixture runs (22,058 callbacks) and 198 separate failure replays.
 102 unsupported runs were skipped. The optional upstream script downloads
 the pinned generator test source into build/, verifies its hash and runs
@@ -197,5 +197,13 @@ consume `[true 1 true]` while trying to remove a required element.
 The [comparison](../../properties/README.md#clojure-vectors-and-finite-maps)
 checks every attempted change, independent replay and a changed threshold.
 Evidence covers variable vectors with integer bounds starting at zero,
-size minima through two and sum thresholds. Other predicates, larger
+size minima through five and sum thresholds. Other predicates, larger
 minima and nested reductions need additional testing.
+
+### Repeated choices in required lists
+
+The [larger minimum campaign](../../properties/README.md#required-list-elements-and-repeated-choices)
+checks 88 generated programs and two reductions with three to five
+required integers. All 90 traces, independent failure replays and
+changed thresholds matched. The smallest examples include three
+identical interruptions before the engine finishes shrinking.

@@ -236,3 +236,15 @@
     (is (= {"xs" [2 4]} (get-in report [:failures 0 :draws])))
     (is (= [[2 4]] (:draws (@events 28))))
     (is (true? (:accepted (@events 28))))))
+
+(deftest repeated-required-markers
+  (doseq [threshold [1 2]]
+    (let [events (atom [])
+          r (h/test! {:seed 1451875 :test-cases 1 :observe #(swap! events conj %)}
+              (h/let [xs (g/vector {:min-size 3 :max-size 4} (g/long 0 2))]
+                (assert (< (reduce + xs) threshold))))]
+      (is (= {"xs" [0 0 threshold]} (get-in r [:failures 0 :draws])))
+      (doseq [e (subvec @events 36 39)]
+        (is (= "interrupted" (:verdict e)))
+        (is (false? (:accepted e)))
+        (is (= [true 0 true 2 true] (mapv :value (:choice_nodes e))))))))
