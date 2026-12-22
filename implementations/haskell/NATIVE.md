@@ -49,3 +49,12 @@ It uses `Data.Sequence` to delete each selected position. The adapter
 composes dependent generators using the Haskell `Gen` monad. Each filter
 attempt has a separate mutation span. A new regression checks callbacks
 44 and 45 from [F155](https://yrashk.com/aufheben/findings.html#F155).
+
+## Fixed pair reduction
+
+The [Haskell reducer](src/Hegel/Shrink.hs) follows the search schedule of
+the [Zig pair reducer](../zig/src/shrink.zig) using arbitrary-precision
+integers and the native scalar minimizer. The runner registers ordinary
+list bounds and requires the list to occupy the entire tape. Failed
+prefix replays still reach the observer. Only complete pairs enter the
+outcome cache.

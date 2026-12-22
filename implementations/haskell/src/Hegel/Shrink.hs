@@ -1,4 +1,4 @@
-module Hegel.Shrink (integer) where
+module Hegel.Shrink (integer, pair) where
 
 import Control.Monad
 import Data.Bits
@@ -20,7 +20,7 @@ schedule current passes = do
   let (wins,idle) = partition fst results
   unless (null wins) $ schedule current (map snd (wins ++ idle))
 
-stable :: IO Integer -> IO () -> IO ()
+stable :: Eq a => IO a -> IO () -> IO ()
 stable current f = do
   before <- current
   f
@@ -140,3 +140,123 @@ minimize current mag reduce = do
   v <- current
   let len = width (abs v)
   when (len > 8) $ probe v len 2 1
+
+data Mode = Reduce | Inspect | Probe deriving Eq
+
+-- Fixed-length two-element lists have no continuation choices. A failed
+-- inspection can be adopted later, without emitting another callback.
+pair :: Integer -> (Integer,Integer) -> ([Integer] -> Bool -> IO Bool) -> IO (Integer,Integer)
+pair hi initial evaluate = do
+  best <- newIORef initial
+  wins <- newIORef (0 :: Int)
+  seen <- newIORef (M.singleton initial True)
+  checkpoint <- newIORef initial
+  changed <- newIORef (False,False)
+  let current = readIORef best
+      attempt mode xs@(a,b) = do
+        old <- current
+        count <- readIORef wins
+        let lower = xs < old
+            eligible = lower && mode /= Inspect
+        if count >= 500 || min a b < 0 || max a b > hi || (not lower && mode == Reduce)
+          then pure False
+          else do
+            cache <- readIORef seen
+            fails <- case M.lookup xs cache of
+              Just v -> pure v
+              Nothing -> do
+                v <- evaluate [a,b] eligible
+                modifyIORef' seen (M.insert xs v)
+                pure v
+            when (eligible && fails) $ do
+              writeIORef best xs
+              modifyIORef' wins (+1)
+              (x,y) <- readIORef checkpoint
+              modifyIORef' changed $ \(l,r) -> (l || a /= x, r || b /= y)
+            pure (eligible && fails)
+      reduce = attempt Reduce
+      each f = f fst (\v (_,b) -> (v,b)) >> f snd (\v (a,_) -> (a,v))
+      fields f = each $ \get replace -> f (get <$> current) $ \mode v -> do
+        xs <- current
+        if v == get xs then pure True else attempt mode (replace v xs)
+      lowerBoth = do
+        (a,b) <- current
+        search $ \k -> reduce (a-k,b-k)
+      offset = do
+        flags <- readIORef changed
+        (x,y) <- current
+        when (flags == (True,True) && min x y > 0) $ do
+          lowerBoth
+          writeIORef changed (False,False)
+          current >>= writeIORef checkpoint
+      individual = stable current $ fields $ \get put -> do
+        let magnitude v = do
+              ok <- put Reduce v
+              when ok offset
+              pure ok
+        minimize get magnitude (put Reduce)
+      duplicates = stable current $ do
+        (a,b) <- current
+        when (a == b && a > 0) $ do
+          let both v = reduce (v,v)
+          void $ both 0
+          x <- fst <$> current
+          search $ \k -> if k >= toInteger (width x) + 1 then pure False
+                         else both (shiftR x (fromInteger k))
+          forM_ [2,1] $ \d -> search $ \k -> do
+            v <- fst <$> current
+            both (v-k*d)
+      zeros = fields $ \_ put -> void (put Reduce 0)
+      deletion = do
+        b <- snd <$> current
+        cache <- readIORef seen
+        count <- readIORef wins
+        -- A previously explored first choice predicts this incomplete
+        -- prefix. Otherwise both deletion attempts interrupt independently.
+        when (count < 500 && all ((/= b) . fst) (M.keys cache)) $
+          replicateM_ 2 (evaluate [b] False)
+      transfer = do
+        stable current $ do
+          (a,b) <- current
+          let move v = reduce (v,a+b-v)
+          moved <- move 0
+          unless moved (bisect 0 a (fmap not . move))
+        lowerBoth
+        (a,b) <- current
+        when (a > 0) $ forM_ [0,a-1] $ \x -> do
+          let probe y = reduce (x,y)
+              nearby [] = pure False
+              nearby (d:ds) = probe (b+d) >>= \ok -> if ok then pure True else nearby ds
+          void $ probe b
+          moved <- nearby [1,2,4]
+          unless moved $ do
+            forM_ (takeWhile (<= min hi 128) (iterate (*2) 1)) $ \k ->
+              probe (k-1) >> probe k
+            void $ probe hi
+      loop early = do
+        original <- current
+        when early individual
+        duplicates
+        zeros
+        (a,b) <- current
+        swapped <- reduce (b,a)
+        when swapped zeros
+        deletion
+        before <- current
+        unless early individual
+        next <- (/= before) <$> current
+        fields $ \get put -> get >>= \x -> bisect 0 x (fmap not . put Reduce)
+        offset
+        transfer
+        fields $ \get put -> do
+          x <- get
+          void (put Probe (x+1))
+          void (put Probe hi)
+        fields $ \get put -> do
+          x <- get
+          forM_ [1..5] $ \d -> put Inspect (x+d) >> put Inspect (x-d)
+        result <- current
+        if result == original then pure result else loop next
+  fields $ \get put -> get >>= \v -> when (v <= 10) (void (put Inspect 0))
+  void $ reduce (0,0)
+  loop False

@@ -69,9 +69,9 @@ w=$(cabal list-bin exe:check)
 
 The four verifier counts are complete runs, callbacks, independent
 failure replays and skipped runs. The verifier matched 573 runs,
-19,447 callbacks and 134 replays. It skipped 166 other runs. The 24
+19,447 callbacks and 134 replays. It skipped 166 other runs. The 27
 Hspec examples include all three unchanged BasicProperties tests and
-21 local tests. These cover nested threshold checks, typed bounds,
+24 local tests. These cover nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation,
 distinct integers beyond 64 bits, duplicate retries, list replay and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
@@ -204,8 +204,8 @@ coverage includes booleans, weighted booleans, bounded and wide integers,
 affine maps, dependent integer draws, rejection, nested lists, tuples,
 sampling, branches, ordered distinct lists, sets, filters, dependent lists,
 permutations, subsequences and dictionaries. List sum failure blobs can
-be replayed and checked against changed predicates. The worker declines list sum searches
-because the engine cannot yet shrink those failures.
+be replayed and checked against changed predicates. The worker runs sum searches
+for fixed pairs of integers from zero through a common upper bound.
 General shrinking across multiple draws, floats,
 text, recursive and stateful generators, targets, databases, concurrent
 properties, multiple failures and rich reporting remain open. Origins
@@ -229,3 +229,21 @@ time-limited reduction. All matched after the individual pass fix.
 Counts include historical reports with overlapping seeds. The
 [findings log](https://yrashk.com/aufheben/findings.html#F85)
 also records a smaller independent witness.
+
+## Fixed integer pairs
+
+Use `G.list 2 2 (G.integer 0 9)` to draw two integers. With the property
+`H.assert (sum xs < 12) "sum"` the native tests reduce a failure to
+`[3,9]`. They also check the repeated interrupted deletion, the reuse of
+an earlier failing probe and the limit of 500 improvements. From
+`properties/` with the pinned Python oracle and `w` set to the absolute
+worker path, run
+
+```bash
+python differential.py --family fixed-pair-sum --family fixed-pair-bytes --family fixed-pair-wide --cases 48 --vary-budget --seed 1451878 --out /tmp/hs187.json --worker "$w"
+python recheck.py reports/{pair-cache,pair-limit,zig-pair-limit-before,fixed-pair-before,fixed-pair-fresh,fixed-pair-wide,fixed-pair-bytes}.json --worker "$w" --replay --check-fixed
+```
+
+All 144 fresh programs matched. Historical checks matched 992 generated
+inputs, four reductions and 19 witnesses. The worker reproduced 581
+failure blobs and passed the 581 changed predicates.

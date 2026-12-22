@@ -75,6 +75,44 @@ main = hspec $ do
         case stale.failureEvidence of
           H.Diverged (H.ReplayDivergence H.DidNotReproduce) -> pure ()
           _ -> expectationFailure (show stale)
+    it "reduces integer pairs and replays against a changed sum threshold" $ do
+      let failsAt t = do
+            xs <- H.forAll (G.list 2 2 (G.integer 0 9))
+            H.assert (sum xs < t) "sum"
+      forM_ [0..15] $ \seed -> do
+        r <- H.check s{H.seed=Just (H.SeedFixed seed),H.testCases=Just 128} (failsAt 12)
+        map noteText (failureNotes r.result) `shouldBe` ["[3,9]"]
+        f <- requireFailure r
+        Just token <- pure f.failureReplayToken
+        again <- H.replay s token (failsAt 12)
+        map noteText (failureNotes again.result) `shouldBe` ["[3,9]"]
+        fixed <- requireFailure =<< H.replay s token (failsAt 13)
+        case fixed.failureEvidence of
+          H.Diverged (H.ReplayDivergence H.DidNotReproduce) -> pure ()
+          _ -> expectationFailure (show fixed)
+    it "keeps both interrupted deletions and adopts a cached failing pair silently" $ do
+      events <- newIORef []
+      let observe phase xs verdict ok = modifyIORef' events ((phase,xs,verdict,ok):)
+      r <- R.checkWith observe s{H.seed=Just (H.SeedFixed 0),H.testCases=Just 32} $ do
+        xs <- H.forAll (G.list 2 2 (G.integer 0 5))
+        H.assert (sum xs < 1) "sum"
+      history <- reverse <$> readIORef events
+      history !! 7 `shouldBe` ("shrink",[R.IntNode 0 5 0,R.IntNode 0 5 1],R.Fail,False)
+      take 2 (drop 10 history) `shouldBe` replicate 2 ("shrink",[R.IntNode 0 5 1],R.Interrupted,False)
+      [() | (_,_,_,True) <- history] `shouldBe` []
+      map noteText (failureNotes r.result) `shouldBe` ["[0,1]"]
+    it "counts pair improvements separately from unsuccessful probes" $ do
+      events <- newIORef []
+      let hi = 2^(60::Int)
+          observe phase _ _ ok = when (phase == "shrink") $ modifyIORef' events (ok:)
+      r <- R.checkWith observe s{H.seed=Just (H.SeedFixed 17511437125488159440),H.testCases=Just 31} $ do
+        xs <- H.forAll (G.list 2 2 (G.integer 0 hi))
+        H.assert (sum xs <= hi) "sum"
+      attempts <- readIORef events
+      length attempts `shouldBe` 1092
+      length (filter id attempts) `shouldBe` 500
+      take 1 attempts `shouldBe` [True]
+      map noteText (failureNotes r.result) `shouldBe` ["[33554432,1152921504573292545]"]
     it "rejects malformed and incompatible replay tokens" $ do
       forM_ ["hegel-replay:other:61:AAAA","hegel-replay:aufheben-haskell-0.1:61:bad!"] $ \txt -> do
         Right tok <- pure (H.decodeReplayToken txt)

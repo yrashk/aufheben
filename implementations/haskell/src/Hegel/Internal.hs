@@ -18,12 +18,20 @@ value (IntNode _ _ x) = Number x
 value (BoolNode _ x) = Flag x
 value (ContinuationNode _ _ x) = Flag x
 
-data Context = Context { source :: Source, nodes :: [Node], journal :: [Note], position :: !Int, spans :: [(Text,[(Int,Int)])] }
+data Context = Context { source :: Source, nodes :: [Node], journal :: [Note], position :: !Int, listBounds :: Maybe (Int,Int), spans :: [(Text,[(Int,Int)])] }
 type TC = IORef Context
 newtype Gen a = Gen (ReaderT TC IO a) deriving newtype (Functor,Applicative,Monad)
 newtype Property a = Property (ReaderT TC IO a) deriving newtype (Functor,Applicative,Monad,MonadIO,MonadFail)
 data Control = Reject | Overrun | Invalid String deriving Show
 instance Exception Control
+
+-- A list reducer may run only if this collection occupied the whole tape.
+recordList :: Int -> Int -> Gen a -> Gen a
+recordList lo hi (Gen action) = Gen $ ReaderT $ \tc -> do
+  start <- position <$> readIORef tc
+  result <- runReaderT action tc
+  when (start == 0) $ modifyIORef' tc $ \ctx -> ctx{listBounds=Just (lo,hi)}
+  pure result
 
 -- Register on entry: enclosing records precede their fields in mutation order.
 grouped :: Text -> Gen a -> Gen a
@@ -61,4 +69,4 @@ choose simplest repair draw validate = Gen $ ReaderT $ \tc -> do
     Replay (v:vs) -> pure (v, Replay vs)
   case validate x of
     Nothing -> throwIO Overrun
-    Just node -> writeIORef tc ctx{source=next,nodes=node:ctx.nodes,position=ctx.position+1} >> pure x
+    Just node -> writeIORef tc ctx{source=next,nodes=node:ctx.nodes,position=ctx.position+1,listBounds=Nothing} >> pure x

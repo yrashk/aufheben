@@ -25,7 +25,7 @@ import System.Random (randomIO)
 
 data Verdict = Pass | Fail | Rejected | Interrupted deriving (Eq,Show)
 type Observer = Text -> [Node] -> Verdict -> Bool -> IO ()
-data Row = Row { verdict :: Verdict, choices :: [Node], ranges :: [[(Int,Int)]], origin :: Text, evidence :: FailureEvidence }
+data Row = Row { verdict :: Verdict, choices :: [Node], ranges :: [[(Int,Int)]], bounds :: Maybe (Int,Int), origin :: Text, evidence :: FailureEvidence }
 
 version :: Text
 version = "aufheben-haskell-0.1"
@@ -37,7 +37,7 @@ sync e = case fromException e :: Maybe SomeAsyncException of
 
 invoke :: IORef Stats -> Observer -> Property () -> Text -> Source -> Bool -> IO Row
 invoke counts observe (Property body) phase src eligible = do
-  tc <- newIORef (Context src [] [] 0 [])
+  tc <- newIORef (Context src [] [] 0 Nothing [])
   outcome <- tryJust sync (runReaderT body tc)
   ctx <- readIORef tc
   (status,key,msg) <- case outcome of
@@ -55,7 +55,7 @@ invoke counts observe (Property body) phase src eligible = do
     Interrupted | phase == "generate" -> s{invalid=s.invalid+1}
                 | otherwise -> s
   observe phase xs status (eligible && status == Fail)
-  pure (Row status xs (groups ctx) key (FailureEvidence msg (reverse ctx.journal)))
+  pure (Row status xs (groups ctx) ctx.listBounds key (FailureEvidence msg (reverse ctx.journal)))
 
 report :: (IORef Stats -> IO Result) -> IO Report
 report body = do
@@ -100,6 +100,12 @@ checkWith observe opts body = report $ \counts -> do
               row <- call "shrink" (Replay [Tape.Number n]) (lower && not coarse)
               pure (row.verdict == Fail && row.origin == r.origin)
             pure [Tape.Number y]
+          [IntNode 0 hi a, IntNode 0 h b]
+            | hi == h && r.bounds == Just (2,2) && Shrink `elem` active -> do
+                (u,v) <- Shrink.pair hi (a,b) $ \ns eligible -> do
+                  row <- call "shrink" (Replay (map Tape.Number ns)) eligible
+                  pure (row.verdict == Fail && row.origin == r.origin)
+                pure [Tape.Number u, Tape.Number v]
           _ -> pure xs
         failure opts.printBlob <$> confirm "final" best
       constraints (IntNode l h _) = Left (l,h)

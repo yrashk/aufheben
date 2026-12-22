@@ -104,7 +104,7 @@ oneOf :: [Gen a] -> Gen a
 oneOf xs = index xs >>= id
 
 list :: Int -> Int -> Gen a -> Gen [a]
-list = collection () (\() _ -> Just ())
+list lo hi element = recordList lo hi (collection () (\() _ -> Just ()) lo hi element)
 
 -- Preserve draw order and consume every duplicate, even on a fixed-length tape.
 uniqueList :: Ord a => Int -> Int -> Gen a -> Gen [a]
