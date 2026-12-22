@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 47 families. Sparse and exhausted use a
+The default campaign covers 49 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -334,3 +334,19 @@ python -m unittest test_reference.Properties.test_identical_results_have_distinc
 python differential.py --replay-all reports/typescript-composition.json
 python differential.py --family alias-branches --cases 100 --vary-budget --out fresh.json
 ```
+
+## String and floating-point boundaries
+
+The string-boundaries family combines fixed and variable lengths around
+100 with alphabets on either side of the 256-character sampling cutoff.
+The float-adjacent family draws one to four representable steps from a
+power of two, varying sign, exponent and precision. The oracle tests check
+the number of steps, membership and exact width independently.
+
+From this directory run `python -m unittest test_oracle` and
+`python differential.py --replay-all reports/float-adjacent.json`.
+Run `python mixed_replay.py` to regenerate [two mixed failure tapes](reports/mixed-replay.json).
+The pinned frontend shrinks an always-failing tuple of a binary32 value,
+bytes and supplementary Unicode text, then replays each resulting blob.
+The short example uses raw bytes and the longer one uses zlib. These are
+replay checks only. They do not assert a particular shrink transcript.

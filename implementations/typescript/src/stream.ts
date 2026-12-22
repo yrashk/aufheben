@@ -9,6 +9,7 @@ export class Stream {
   private b: bigint;
   private c: bigint;
   private d: bigint;
+  floatWeights: number[] = [];
   private weights: number[] = [];
   private constructor(next: () => bigint) {
     this.a = next();
@@ -60,7 +61,11 @@ export class Stream {
     const sum = weights.reduce((a, b) => a + b, 0);
     child.weights = weights.map((v) => v / sum);
     // Every case consumes the float parameters, even for integers.
-    for (let i = 0; i < 17; i++) child.gamma(i === 16 ? 4 : i >= 9 && i < 14 ? 0.125 : 0.25);
+    const floats = Array.from({ length: 17 }, (_, i) =>
+      child.gamma(i === 16 ? 4 : i >= 9 && i < 14 ? 0.125 : 0.25),
+    );
+    const total = floats.reduce((a, b) => a + b, 0);
+    child.floatWeights = floats.map((x) => x / total);
     return child;
   }
   coin(p: number) {

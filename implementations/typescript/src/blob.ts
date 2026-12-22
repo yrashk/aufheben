@@ -1,4 +1,5 @@
-export type Choice = bigint | boolean | string | Uint8Array;
+import { inflateSync } from "node:zlib";
+export type Choice = bigint | boolean | string | Uint8Array | { bits: bigint };
 
 function count(n: number) {
   const bytes = Buffer.alloc(4);
@@ -23,6 +24,12 @@ export function encode(choices: Choice[]) {
       parts.push(Buffer.of(3), count(x.length), Buffer.from(x));
       continue;
     }
+    if (typeof x === "object") {
+      const data = Buffer.alloc(8);
+      data.writeBigUInt64LE(x.bits);
+      parts.push(Buffer.of(2), data);
+      continue;
+    }
     const magnitude = x < 0n ? ~x : x;
     const size = Math.floor(magnitude.toString(2).length / 8) + 1;
     const bytes = Buffer.alloc(size);
@@ -32,13 +39,29 @@ export function encode(choices: Choice[]) {
   return Buffer.concat(parts).toString("base64");
 }
 export function decode(blob: string): Choice[] {
-  const data = Buffer.from(blob, "base64");
-  if (data.toString("base64") !== blob || data.length < 5 || data[0] !== 0)
-    throw Error("expected raw failure blob");
+  const envelope = Buffer.from(blob, "base64");
+  if (envelope.toString("base64") !== blob || envelope.length < 5 || envelope[0] > 1)
+    throw Error("expected deterministic failure blob");
+  let data = envelope;
+  if (envelope[0] === 1) {
+    const payload = envelope.subarray(1);
+    // Node's info option returns both the output and the consumed byte count.
+    const inflated = inflateSync(payload, { maxOutputLength: 64 << 20, info: true }) as unknown as {
+      buffer: Buffer;
+      engine: { bytesWritten: number };
+    };
+    if (inflated.engine.bytesWritten !== payload.length) throw Error("trailing compressed data");
+    data = Buffer.concat([Buffer.of(0), inflated.buffer]);
+  }
   let pos = 5;
   const out: Choice[] = [];
   for (let i = 0; i < data.readUInt32LE(1); i++) {
     const tag = data[pos++];
+    if (tag === 2) {
+      out.push({ bits: data.readBigUInt64LE(pos) });
+      pos += 8;
+      continue;
+    }
     if (tag === 3 || tag === 4) {
       const n = data.readUInt32LE(pos);
       pos += 4;
@@ -68,6 +91,6 @@ export function decode(blob: string): Choice[] {
     pos += n;
   }
   if (pos !== data.length) throw Error("trailing bytes");
-  if (encode(out) !== blob) throw Error("noncanonical blob");
+  if (encode(out) !== data.toString("base64")) throw Error("noncanonical blob");
   return out;
 }

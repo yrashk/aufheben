@@ -29,7 +29,7 @@ npm test
 node dist/verify.js
 cd ../../properties
 worker=../implementations/typescript/dist/worker.js
-for name in typescript-primitives unsigned64 uuid bigint-before bigint typescript-shrink typescript-lists typescript-composition unsigned-threshold-before unsigned-threshold; do
+for name in typescript-primitives unsigned64 uuid bigint-before bigint typescript-shrink typescript-lists typescript-composition unsigned-threshold-before unsigned-threshold typescript-addresses typescript-trees typescript-strings typescript-floats typescript-48 float-adjacent; do
   python differential.py --replay-all reports/$name.json --worker node "$worker"
 done
 python audit.py --out /tmp/typescript-audit.json --worker node "$worker"
@@ -37,15 +37,11 @@ python differential.py --family bigint --cases 600 --vary-budget --out /tmp/fres
 python differential.py --family integer --cases 12 --vary-budget --seed 4628297716282153373 --control --out /tmp/control.json --worker node "$worker"
 ```
 
-All 61 selected upstream tests passed. The selection includes the arrays,
-booleans, integers, just and sampled-from files, the UUID block from formats,
-the first tuple block, map, filter and the first flatMap test. Ten local tests cover
-generated intervals, reduced regressions, wire precision, scalar shrinking,
-raw failure replay and negative controls. The final command deliberately
-fails on nine altered forced flags.
+All 127 tests pass, including the pinned upstream tests for text, binary
+and floats. The native verifier requires every frozen program to be
+supported. It matched 739 runs, 25,261 calls and 198 failure replays.
+The control command deliberately alters forced flags.
 
-The standalone verifier matched 658 runs and 22,730 calls, including
-198 independent replays of oracle blobs. It explicitly skipped 81 runs.
 The worker supports integer and affine thresholds, failure windows,
 divisibility assumptions, rejection budgets, filter health checks,
 booleans, weighted booleans, UUIDs, integer lists and list sums.
@@ -58,7 +54,8 @@ portable worker removes them and implements Python's optional nil branch.
 The synchronous runner supports tc.assume, tc.reject and scalar integer
 shrinking. Arrays support size bounds, mapped and filtered elements and uniqueness.
 The list reducer covers nonnegative integer lists with a zero minimum size.
-The Hegel builder accepts raw integer and boolean failure tapes.
+The Hegel builder accepts deterministic raw and zlib-compressed tapes
+containing integers, booleans, bytes, strings and floats.
 
 ```ts
 new hegel.Hegel(tc => {
@@ -75,12 +72,9 @@ reducer is validated for positive thresholds on ranges containing zero.
 
 ## Address and recursive generator update
 
-The suite now passes 85 tests. The additional selections include the
+The selections include the
 upstream address generators, five IPv6 formatting cases with a byte adapter
-and six recursive generator tests. The portable verifier now matches 679
-runs and 23,402 calls with 198 blob replays. It skips 60 float, text and
-byte runs. Replay reports/typescript-addresses.json and reports/typescript-trees.json
-using the worker command above. The local derandomize option currently
+and six recursive generator tests. The local derandomize option currently
 uses seed zero. Recursive failure shrinking is still open.
 
 ## Text and binary data
@@ -90,6 +84,17 @@ categories, alphabet filters and byte buffers. The portable generator uses
 scalar intervals and Hegel’s string constants. Public category filtering
 uses the Node Unicode tables and supports ASCII, Latin-1 and UTF-8 codecs.
 Other codecs and cross-version Unicode category drift are untested.
-Raw choice tapes support bytes and strings. General string and byte shrinking
-and compressed failure blobs remain open. Replay the 500 fresh programs
+Raw choice tapes support bytes and strings. General string and byte shrinking remains open. Replay the 500 fresh programs
 from properties/ with the worker command above and reports/typescript-strings.json.
+
+## Floating-point choices and mixed replay
+
+The raw choice is always binary64. The worker encodes the returned number
+separately, including the binary32 conversion and finite overflow remapping.
+Raw bit storage preserves NaN payloads and signed zero through replay.
+The original frontend tests cover bounded, exclusive, subnormal and width
+options. Differential comparisons cover inclusive bounds and defaults.
+The [mixed replay test](tests/float-native.test.ts) consumes real oracle
+blobs with both deterministic encodings. The encoder still emits only raw
+blobs. Compressed output identity, general float shrinking and nondeterministic
+tapes remain open.

@@ -4,7 +4,6 @@ import { parse, replayEvent, run, stringify, supported } from "./portable.js";
 
 let replays = 0;
 let count = 0,
-  skipped = 0,
   calls = 0;
 for (const path of globSync("../../fixtures/**/*.json")) {
   const source = readFileSync(path, "utf8");
@@ -13,10 +12,7 @@ for (const path of globSync("../../fixtures/**/*.json")) {
   ok(corpus.runs.length);
   for (const [index, example] of corpus.runs.entries()) {
     const expected = expectedRuns[index];
-    if (!supported(example.program)) {
-      skipped++;
-      continue;
-    }
+    ok(supported(example.program), path + " unsupported program at index " + index);
     const actual = run({ ...example, budget: example.budget ?? corpus.settings.test_cases });
     deepStrictEqual(
       parse(stringify(actual), false),
@@ -35,4 +31,4 @@ for (const path of globSync("../../fixtures/**/*.json")) {
   }
 }
 ok(count);
-console.log({ count, calls, replays, skipped });
+console.log({ count, calls, replays });

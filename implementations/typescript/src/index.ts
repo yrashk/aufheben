@@ -1,3 +1,4 @@
+import { real, type distribution } from "./floats.js";
 import { Stream } from "./stream.js";
 import { randomBytes } from "node:crypto";
 import { decode, encode, type Choice } from "./blob.js";
@@ -34,6 +35,12 @@ function label(schema: Record<string, unknown> | undefined): string {
 class Rejected extends Error {}
 class InvalidReplay extends Error {}
 type Node =
+  | {
+      type: "float";
+      value: { bits: bigint };
+      constraints: Record<string, unknown>;
+      was_forced: false;
+    }
   | {
       type: "bytes" | "string";
       value: string | Uint8Array;
@@ -162,6 +169,19 @@ export class TestCase {
       was_forced: false,
     });
     return value;
+  }
+  float(spec: ReturnType<typeof distribution>) {
+    const prefix = this.tape?.[this.nodes.length];
+    const valid = typeof prefix === "object" && "bits" in prefix && spec.valid(real(prefix.bits));
+    if (this.tape && !this.rng && !valid) throw new InvalidReplay("invalid float choice");
+    const raw = valid ? prefix.bits : spec.sample(this.rng);
+    this.nodes.push({
+      type: "float",
+      value: { bits: raw },
+      constraints: spec.constraints,
+      was_forced: false,
+    });
+    return spec.project(raw);
   }
   interrupt(): never {
     throw new Interrupted();

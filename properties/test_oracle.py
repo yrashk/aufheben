@@ -1,10 +1,13 @@
 import ipaddress
 import json
 import math
+from pathlib import Path
 import struct
 import unittest
 
 import oracle
+import mixed_replay
+from differential import program
 from oracle import g, h
 
 
@@ -88,6 +91,24 @@ class OracleProperties(unittest.TestCase):
             addr = tc.draw(oracle.generator(dict(kind="ipv4", base=base, prefix=prefix)))
             self.assertIn(addr, ipaddress.IPv4Network((base, prefix)))
             self.assertEqual(oracle.portable(addr), str(addr))
+        self.check(prop)
+
+    def test_mixed_failure_tapes(self):
+        path = Path(__file__).parent / "reports/mixed-replay.json"
+        self.assertEqual(mixed_replay.corpus(), json.loads(path.read_text()))
+
+    def test_adjacent_float_values(self):
+        def prop(tc):
+            p = program(tc, "float-adjacent")
+            lo, hi = p["lo"], p["hi"]
+            width = p["width"]
+            fmt = ">f" if width == 32 else ">d"
+            def index(x):
+                return int.from_bytes(struct.pack(fmt, x), "big")
+            self.assertIn(abs(index(hi) - index(lo)), range(1, 5))
+            x = tc.draw(oracle.generator(p))
+            self.assertTrue(lo <= x <= hi)
+            self.assertEqual(x, struct.unpack(fmt, struct.pack(fmt, x))[0])
         self.check(prop)
 
     def test_float_width_and_bounds(self):

@@ -24,7 +24,7 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
 # Some ports still have fixed-width integer bounds.
 EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
-ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries")
+ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -33,6 +33,17 @@ def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
+    if family == "float-adjacent":
+        # One to four ULPs above an exact power of two. Reflect the whole
+        # interval to probe both rounding directions without rounding inputs.
+        width = tc.draw(g.sampled_from([32, 64]))
+        precision = 23 if width == 32 else 52
+        exponent = tc.draw(g.sampled_from([-10, -1, 0, 1, 10, precision]))
+        lo = 2.0 ** exponent
+        hi = lo + num(1, 4) * 2.0 ** (exponent - precision)
+        if tc.draw(g.booleans()):
+            lo, hi = -hi, -lo
+        return dict(kind="float", width=width, lo=lo, hi=hi)
     if family == "string-boundaries":
         # Exercise the switch to weighted character sampling at 257 scalars,
         # fixed lengths, multi-byte scalars and the default size boundary.

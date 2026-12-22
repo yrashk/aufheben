@@ -273,3 +273,17 @@ sampling above 256 distinct scalars. TypeScript matched 707 frozen runs,
 Raw string replay counts code points, and raw byte replay preserves the
 original choices if the property mutates its Uint8Array. Compressed blobs
 and shrinking failures on these types remain open.
+
+## TypeScript floating-point generation and mixed replay
+
+The TypeScript verifier now requires every program and matches 739 runs,
+25,261 callbacks and all 198 recorded failure replays. The historical audit
+still matches its 3,224 inputs and 12 reduced witnesses. All 127 native and
+selected upstream tests passed. Fresh runs matched all [1,440 inputs across
+48 families](properties/reports/typescript-48.json) and [750 float programs](properties/reports/typescript-floats.json).
+All seven native worker paths matched [200 more programs](properties/reports/float-adjacent.json)
+in the 49th default family, with float bounds one to four representable
+steps apart. The [mixed replay oracle](properties/mixed_replay.py) checks
+both raw and compressed deterministic input in TypeScript. Output is still
+raw. General float, text and byte shrinking, nondeterministic replay and
+full frontend behavior are outside the tested scope.

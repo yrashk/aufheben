@@ -259,3 +259,10 @@ export function text(opts: TextOptions = {}) {
 export function characters(opts: CharacterOptions = {}) {
   return text({ ...opts, minSize: 1, maxSize: 1 });
 }
+
+import { distribution, type FloatOptions } from "./floats.js";
+export type { FloatOptions };
+export function floats(options: FloatOptions = {}) {
+  const spec = distribution(options);
+  return new BasicGenerator(spec.schema, (tc) => tc.float(spec));
+}

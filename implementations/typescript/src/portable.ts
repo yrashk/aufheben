@@ -1,7 +1,9 @@
 import { ipv4, ipv6 } from "./addresses.js";
 import { execute, replay, type TestCase } from "./index.js";
 import * as gs from "./generators.js";
+import { bits, real } from "./floats.js";
 type Program =
+  | { kind: "float"; lo?: number; hi?: number; width: 32 | 64 }
   | {
       kind: "binary" | "text";
       minimum: number;
@@ -69,6 +71,21 @@ function compile(p: Program): gs.Generator<unknown> {
     maxSize: p.maximum,
   });
   switch (p.kind) {
+    case "float": {
+      const gen = gs.floats({
+        width: p.width,
+        minValue: p.lo === undefined ? undefined : Number(p.lo),
+        maxValue: p.hi === undefined ? undefined : Number(p.hi),
+      });
+      return {
+        doDraw(tc) {
+          const x = tc.draw(gen),
+            node = tc.nodes.at(-1)!;
+          const raw = Number.isNaN(x) && node.type === "float" ? node.value.bits : bits(x);
+          return ["f64", raw.toString(16).padStart(16, "0")];
+        },
+      };
+    }
     case "binary":
       return gs.binary(sizes(p));
     case "text":
@@ -163,6 +180,7 @@ function compile(p: Program): gs.Generator<unknown> {
   }
 }
 export function supported(p: Program): boolean {
+  if (p.kind === "float") return true;
   if (p.kind === "text" || p.kind === "binary") return true;
   if (p.kind === "tree" || p.kind === "ipv4" || p.kind === "ipv6") return true;
   if (p.kind === "tuple" || p.kind === "branch") return p.parts.every(supported);
@@ -287,6 +305,23 @@ export function parse(line: string, decode = true) {
 const { rawJSON } = JSON as JSON & { rawJSON: (s: string) => unknown };
 export function stringify(x: unknown) {
   return JSON.stringify(x, (key, v) => {
+    if (v?.type === "float" && typeof v.value?.bits === "bigint") {
+      const wire = (n: bigint) => {
+        const x = real(n);
+        if (!Number.isFinite(x) || Object.is(x, -0)) return ["float", n];
+        const s = String(x);
+        return rawJSON(/^-?\d+$/.test(s) ? s + ".0" : s);
+      };
+      return {
+        ...v,
+        value: wire(v.value.bits),
+        constraints: {
+          ...v.constraints,
+          min_value: wire(bits(v.constraints.min_value)),
+          max_value: wire(bits(v.constraints.max_value)),
+        },
+      };
+    }
     if (v instanceof Uint8Array) return ["bytes", Buffer.from(v).toString("base64")];
     if (typeof v === "bigint")
       return v <= -(1n << 63n) || v >= 1n << 63n ? ["integer", String(v)] : rawJSON(String(v));
