@@ -1,0 +1,59 @@
+using Aufheben, JSON, Test
+const A = Aufheben
+
+function exact(a,b)
+    if a isa AbstractDict
+        return b isa AbstractDict && keys(a) == keys(b) && all(exact(a[k],b[k]) for k in keys(a))
+    elseif a isa AbstractVector
+        return b isa AbstractVector && length(a) == length(b) && all(exact(a[i],b[i]) for i in eachindex(a))
+    end
+    a === b
+end
+
+@testset "Portable programs" begin
+    matched = calls = blobs = skipped = 0
+    for (dir,_,files) in walkdir(joinpath(@__DIR__,"../../../fixtures"))
+        for file in files
+            endswith(file,".json") || continue
+            corpus = A.decode(JSON.parse(read(joinpath(dir,file),String)))
+            @test corpus["schema"] in (2,"oracle-values-1")
+            @test !isempty(corpus["runs"])
+            for run in corpus["runs"]
+                p = run["program"]
+                if p["kind"] in ("tree","text","binary","float")
+                    skipped += 1
+                    continue
+                end
+                budget = get(run,"budget",corpus["settings"]["test_cases"])
+                out = A.runprogram(p,run["seed"],budget)
+                for k in ("trace","result")
+                    @test exact(out[k],run[k])
+                end
+                matched += 1
+                calls += length(out["trace"])
+                if run["result"]["status"] == "fail"
+                    encoded = run["result"]["blob"]
+                    @test exact(A.replay(p,encoded),last(run["trace"]))
+                    @test A.blob(A.choices(encoded)) == encoded
+                    blobs += 1
+                end
+            end
+        end
+    end
+    @test matched > 0 && blobs > 0
+    @info "Verified" matched calls blobs skipped
+end
+
+@testset "Native properties" begin
+    check(integers(),cases=1024) do n
+        A.decode(A.encode(n)) === n && only(A.choices(A.blob([n]))) === n
+    end
+    check(x->0 <= x <= 10000, map(x->x*x,integers(-100,100)))
+    @test sample(booleans(1)) && !sample(booleans(0))
+    @test_throws PropertyFailure check(!iszero,integers())
+    @test !exact([false],[0])
+    p = A.Object("kind"=>"integer","lo"=>0,"hi"=>10,"fail_at"=>5)
+    for xs in ([false],[11],[1,2])
+        @test_throws ArgumentError A.replay(p,A.blob(xs))
+    end
+end

@@ -54,6 +54,7 @@ shrinking and historical results.
 - [implementations/racket/](implementations/racket/) holds the independent engine and verifier.
 - [Python](implementations/python/) has a native engine and partial frontend support. The [inventory](implementations/PORTS.md) tracks all target projects.
 - [Nim](implementations/nim/) includes a typed generator API, standalone verifier and JSON-lines worker.
+- [Julia](implementations/julia/) provides a native package, verifier and JSON-lines worker.
 
 The Python recorder requires the pinned reference wheel. The Racket engine
 reads no fixtures and calls no reference code.

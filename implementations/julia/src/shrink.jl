@@ -1,0 +1,342 @@
+# Deterministic passes for scalar thresholds and nonnegative list sums.
+function search!(attempt)
+    k = 1
+    while attempt(k)
+        k = k < 5 ? k+1 : k*2
+    end
+    if k > 5
+        a = k ÷ 2
+        while k-a > 1
+            mid = (a+k) ÷ 2
+            if attempt(mid)
+                a = mid
+            else
+                k = mid
+            end
+        end
+    end
+end
+
+function divisors(n)
+    ds = Int[]
+    for d in 2:1000
+        d*d > n && break
+        if n % d == 0
+            push!(ds,d)
+            while n % d == 0
+                n ÷= d
+            end
+        end
+    end
+    n > 1 && push!(ds,n)
+    ds
+end
+
+function minimize!(current,attempt)
+    attempt(0)
+    attempt(1)
+    initial = current()
+    size = ndigits(initial,base=2,pad=0)
+    search!(k->k < size && attempt(initial % (1 << (size-k))))
+    while current() > 0
+        before = current()
+        search!(k->attempt(before >> k))
+        for d in (3,5,7,10)
+            attempt(current() ÷ d)
+        end
+        for d in divisors(current())
+            d > 7 && attempt(current() ÷ d)
+        end
+        for radix in (10,2)
+            n,power = current(),radix
+            while power < n && n % power == 0
+                if (n ÷ power) % radix != 0
+                    attempt(power)
+                    break
+                end
+                power *= radix
+            end
+        end
+        for step in (2,1)
+            base = current()
+            search!(k->base >= k*step && attempt(base-k*step))
+        end
+        before == current() && break
+    end
+end
+
+rank(x) = 2*abs(Int128(x))-(x>0)
+better(xs,ys) = length(xs) == length(ys) ? isless(rank.(xs),rank.(ys)) : length(xs) < length(ys)
+
+function shrink!(p,trace,r)
+    lists = p["kind"] == "list"
+    lo,hi = p["lo"],p["hi"]
+    limit = get(p,"maximum",0)
+    q = probability(get(p,"minimum",0),limit)
+    best = Int[n["value"] for n in last(trace)["choice_nodes"] if n["type"] == "integer"]
+    checkpoint = best
+    changed,seen = Set{Int}(),Set([best])
+
+    function nodes(xs)
+        ns = Object[]
+        for x in xs
+            lists && push!(ns,boolnode(q,true,false))
+            push!(ns,intnode(lo,hi,x))
+        end
+        lists && push!(ns,boolnode(q,false,length(xs)==limit))
+        ns
+    end
+    valuesof(xs) = Any[n["value"] for n in nodes(xs)]
+    function event(xs,phase)
+        draws = lists ? [xs] : p["kind"] == "affine" ? [p["offset"]+p["scale"]*xs[1]] : xs
+        Object("phase"=>phase,"draws"=>draws,"verdict"=>verdict(p,draws),
+               "choice_nodes"=>(phase == "unreported" ? nothing : nodes(xs)))
+    end
+    for _ in 1:5
+        push!(trace,event(best,"unreported"))
+    end
+    function attempt(xs,mode=:reduce)
+        lower = better(xs,best)
+        !lower && mode == :reduce && return false
+        e = event(xs,"shrink")
+        ok = lower && mode != :inspect && e["verdict"] == "fail"
+        if xs ∉ seen || mode == :continuation
+            mode == :probe && spawn!(r)
+            push!(seen,xs)
+            e["accepted"] = ok
+            push!(trace,e)
+        end
+        if ok
+            best = xs
+            if length(best) == length(checkpoint)
+                union!(changed,findall(best .!= checkpoint))
+            else
+                empty!(changed)
+            end
+        end
+        ok
+    end
+    function replaceat(i,x,mode=:reduce)
+        x == best[i] && return true
+        lo <= x <= hi || return false
+        xs = copy(best)
+        xs[i] = x
+        attempt(xs,mode)
+    end
+    function byindex(i,delta,mode=:inspect)
+        j = (lo == 0 ? best[i] : rank(best[i])) + delta
+        if j >= 0
+            replaceat(i,lo == 0 ? j : isodd(j) ? (j+1)÷2 : -(j÷2),mode)
+        end
+    end
+
+    function offset!()
+        active = filter(i->best[i]>0,changed)
+        if length(active)>1
+            base = best
+            offset = minimum(base[i] for i in active)
+            search!(k->k <= offset && attempt([i in active ? x-k : x for (i,x) in enumerate(base)]))
+            empty!(changed)
+            checkpoint = best
+        end
+    end
+    function binary!()
+        while true
+            local old = best
+            for i in eachindex(best)
+                function lower(v)
+                    if replaceat(i,v) || (v>0 && replaceat(i,-v))
+                        offset!()
+                        return true
+                    end
+                    false
+                end
+                minimize!(() -> best[i],lower)
+            end
+            old == best && break
+        end
+    end
+
+    function reducegroup!(places)
+        group(v) = v >= 0 && attempt([i in places ? v : x for (i,x) in enumerate(best)])
+        group(0)
+        while true
+            v = best[first(places)]
+            group(v÷2)
+            for step in (2,1)
+                search!(k->group(best[first(places)]-k*step))
+            end
+            best[first(places)] == v && break
+        end
+    end
+
+    function deletegroups!()
+        while true
+            local old = best
+            k = 0
+            while k < 2*length(best)
+                attempt(deleteat!(copy(best),1+k÷2))
+                k += 1
+            end
+            old == best && break
+        end
+        if length(best)>1
+            attempt(Int[])
+            for value in unique(best)
+                places = findall(==(value),best)
+                if value != 0 && length(places)>1
+                    reducegroup!(places)
+                    if 3 <= length(places) <= 8
+                        for skip in places
+                            any(i->best[i]!=value,places) && break
+                            reducegroup!(filter(!=(skip),places))
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    function raw!(ts)
+        xs = Int[]
+        for (i,x) in enumerate(ts)
+            if iseven(i)
+                push!(xs,Int(x))
+            elseif iszero(x)
+                attempt(xs)
+                return
+            end
+        end
+        ns = nodes(xs)
+        partial = ns[1:end-1]
+        isodd(length(ts)) && push!(partial,ns[1])
+        for v in seen
+            vs = nodes(v)
+            length(vs) >= length(partial) && vs[1:length(partial)] == partial && return
+        end
+        push!(trace,Object("phase"=>"shrink","draws"=>Any[],"choice_nodes"=>partial,
+                           "verdict"=>"interrupted","accepted"=>false))
+    end
+    function chunks!()
+        ts = valuesof(best)
+        n = length(ts)
+        for k in 4:-1:1, i in 1:n-k+1
+            raw!(vcat(ts[1:i-1],ts[i+k:end]))
+        end
+        for k in n-1:-1:1, i in n-k:-1:1
+            shorter = vcat(ts[1:i-1],ts[i+k:end])
+            raw!(shorter)
+            if i>1 && !iszero(ts[i-1])
+                shorter[i-1] = ts[i-1] === true ? false : ts[i-1]-1
+                raw!(shorter)
+            end
+        end
+        ts = valuesof(best)
+        k = length(ts)
+        while k>0
+            i = 1
+            while i+k-1 <= length(ts)
+                if iszero(ts[i])
+                    i += 1
+                else
+                    copyts = copy(ts)
+                    for j in i:i+k-1
+                        copyts[j] = zero(ts[j])
+                    end
+                    raw!(copyts)
+                    i += k
+                end
+            end
+            k ÷= 2
+        end
+    end
+    function redistribute!()
+        if length(best)>1
+            while true
+                local old = best
+                for i in length(best)-1:-1:1
+                    total = best[i]+best[i+1]
+                    total <= hi && attempt(vcat(best[1:i-1],0,total,best[i+2:end]))
+                end
+                old == best && break
+            end
+            attempt(best[1:end-1])
+        end
+        for k in 1:length(best)-2
+            attempt(best[1:k])
+        end
+        for target in unique([0,last(best)-1])
+            if target >= 0
+                lowered = vcat(best[1:end-1],target)
+                attempt(lowered)
+                if length(best)<limit
+                    for _ in 1:3
+                        raw!(vcat(valuesof(lowered)[1:end-1],Any[true]))
+                    end
+                end
+            end
+        end
+    end
+
+    if lists
+        for i in eachindex(best)
+            replaceat(i,0,:inspect)
+        end
+    end
+    early = false
+    while true
+        original = best
+        early && binary!()
+        lists && deletegroups!()
+        for i in eachindex(best)
+            replaceat(i,0)
+        end
+        if lists && length(best)>1
+            attempt(sort(best))
+            chunks!()
+        end
+        before = best
+        early || binary!()
+        early = length(original) == length(best) > 1 && before != best
+        offset!()
+        while true
+            old = best
+            for i in eachindex(best)
+                a,b = 0,best[i]
+                while b-a > 1
+                    mid = a+(b-a)÷2
+                    if replaceat(i,mid)
+                        b = mid
+                    else
+                        a = mid
+                    end
+                end
+            end
+            old == best && break
+        end
+        lists && !isempty(best) && redistribute!()
+        for i in eachindex(best)
+            byindex(i,1,:probe)
+            replaceat(i,lo == 0 ? hi : lo,:probe)
+        end
+        if lists && 0 < length(best) < limit
+            child = spawn!(r)
+            extended = copy(best)
+            while true
+                push!(extended,integer!(child,lo,hi))
+                if length(extended) == limit || !coin!(child,q)
+                    attempt(extended,:continuation)
+                    break
+                end
+            end
+        end
+        for i in eachindex(best), delta in 1:5
+            byindex(i,delta)
+            byindex(i,-delta)
+        end
+        original == best && break
+    end
+    final = event(best,"final")
+    push!(trace,final)
+    Object("status"=>"fail","draws"=>final["draws"],"blob"=>blob(valuesof(best)))
+end

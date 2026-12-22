@@ -52,7 +52,7 @@ before retirement. Keep the two Ruby and two Swift API targets distinct.
 
 | Language | Intended toolchain | Status |
 | --- | --- | --- |
-| Julia | Project.toml, Pkg.test, Test | Planned |
+| Julia | Project.toml, Test, Julia 1.11.9 | [Native subset](julia/README.md), portable worker, raw replay and verifier |
 | Nim | Nimble, Nim 2.2.4 | [Native subset](nim/README.md), typed generators, portable worker, raw replay and verifier |
 
 ## Promotion criteria

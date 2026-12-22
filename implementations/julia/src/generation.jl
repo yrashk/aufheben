@@ -1,0 +1,241 @@
+struct Interrupted <: Exception end
+const Span = Tuple{Int,Int}
+
+struct Case
+    rng::Union{Stream,Nothing}
+    prefix::Vector{Any}
+    nodes::Vector{Object}
+    groups::Vector{Vector{Span}}
+    labels::Dict{Any,Int}
+end
+Case(r, prefix=Any[]) = Case(r,prefix,Object[],Vector{Span}[],Dict{Any,Int}())
+
+function span(f,tc,label)
+    k = get!(tc.labels,label) do
+        push!(tc.groups,Span[])
+        length(tc.groups)
+    end
+    group = tc.groups[k]
+    i = length(group)+1
+    start = length(tc.nodes)+1
+    push!(group,(start,0))
+    try
+        f()
+    finally
+        group[i] = (start,length(tc.nodes)+1)
+    end
+end
+
+intnode(lo,hi,x) = Object("type"=>"integer","value"=>x,"was_forced"=>false,
+    "constraints"=>Object("min_value"=>lo,"max_value"=>hi,"shrink_towards"=>0,"weights"=>nothing))
+boolnode(q,x,forced) = Object("type"=>"boolean","value"=>x,"was_forced"=>forced,
+    "constraints"=>Object("p"=>q))
+
+function int!(tc,lo,hi,dependent=false)
+    span(tc,"int") do
+        i = length(tc.nodes)+1
+        if i <= length(tc.prefix)
+            x = tc.prefix[i]
+            if !(x isa Int && lo <= x <= hi)
+                x = clamp(0,lo,hi)
+                if !dependent && lo != hi
+                    x += x < hi ? 1 : -1
+                end
+            end
+        else
+            x = integer!(tc.rng,lo,hi)
+        end
+        push!(tc.nodes,intnode(lo,hi,x))
+        x
+    end
+end
+
+function flag!(tc,q,forced=nothing,collection=false)
+    i = length(tc.nodes)+1
+    x = if forced !== nothing
+        forced
+    elseif i <= length(tc.prefix)
+        tc.prefix[i] !== false
+    elseif tc.rng === nothing
+        false
+    elseif collection
+        coin!(tc.rng,q)
+    else
+        word!(tc.rng) < trunc(UInt64,q*2.0^64)
+    end
+    push!(tc.nodes,boolnode(q,x,forced !== nothing))
+    x
+end
+
+probability(a,b) = a == b ? 0.99 : 1-1/(2+min(max(a,5),(b-a)/2))
+function more!(tc,p,n,stop=false)
+    a,b = p["minimum"],p["maximum"]
+    a == b && return n < a
+    forced = stop || n >= b ? false : n < a ? true : nothing
+    flag!(tc,probability(a,b),forced,true)
+end
+
+function label(p)
+    kind = p["kind"]
+    kind in ("branch","tuple") && return (kind,Tuple(label.(p["parts"])))
+    kind == "sequence" && return (kind,label(p["element"]))
+    kind
+end
+integerdraw!(tc,lo,hi,dep=false) = span(()->int!(tc,lo,hi,dep),tc,"integer")
+draw!(tc,p) = span(()->generatevalue!(tc,p),tc,label(p))
+
+function generatevalue!(tc,p)
+    kind = p["kind"]
+    ints() = integerdraw!(tc,p["lo"],p["hi"])
+    boolean() = draw!(tc,Object("kind"=>"boolean"))
+    if kind == "integer"
+        return int!(tc,p["lo"],p["hi"])
+    elseif kind == "constant"
+        return p["value"]
+    elseif kind in ("boolean","weighted")
+        q = Float64(get(p,"p",0.5))
+        return span(()->flag!(tc,q,q in (0,1) ? Bool(q) : nothing),tc,"bool")
+    elseif kind == "affine"
+        return p["offset"] + p["scale"]*ints()
+    elseif kind in ("sample","branch")
+        xs = kind == "sample" ? p["values"] : p["parts"]
+        x = xs[1+int!(tc,0,length(xs)-1)]
+        return kind == "sample" ? x : draw!(tc,x)
+    elseif kind == "tuple"
+        return Any[draw!(tc,x) for x in p["parts"]]
+    elseif kind in ("list","sequence","set","unique")
+        xs,rejected = Any[],0
+        while true
+            stop = rejected > max(3,2*length(xs))
+            stop && length(xs) < p["minimum"] && throw(Interrupted())
+            more!(tc,p,length(xs),stop) || break
+            x = kind == "sequence" ? draw!(tc,p["element"]) : ints()
+            if kind in ("set","unique") && x in xs
+                rejected += 1
+            else
+                push!(xs,x)
+            end
+        end
+        return kind == "set" ? Any["set",sort(xs)] : xs
+    elseif kind == "filter"
+        for _ in 1:3
+            x = span(ints,tc,"attempt")
+            x % p["divisor"] != 0 && return x
+        end
+        throw(Interrupted())
+    elseif kind == "flatmap"
+        n = ints()
+        return Any[n,[boolean() for _ in 1:n]]
+    elseif kind in ("permutation","subsequence","dict")
+        xs = p["values"]
+        left,picked,dict = collect(eachindex(xs)),Int[],Object()
+        while !isempty(left) && (kind == "permutation" || more!(tc,p,length(picked)))
+            i = popat!(left,1+int!(tc,0,length(left)-1))
+            push!(picked,i)
+            kind == "dict" && (dict[xs[i]] = boolean())
+        end
+        kind == "dict" && return dict
+        kind == "subsequence" && sort!(picked)
+        return xs[picked]
+    end
+    throw(ArgumentError("unknown generator $kind"))
+end
+
+function verdict(p,draws)
+    x = p["kind"] == "list" ? sum(draws[1],init=0) : first(draws)
+    get(p,"even_only",false) && isodd(x) && return "reject"
+    haskey(p,"multiple_of") && x % p["multiple_of"] != 0 && return "reject"
+    haskey(p,"fail_at") && p["fail_at"] <= x <= get(p,"fail_through",x) && return "fail"
+    "pass"
+end
+
+function event!(tc,p,phase="generate")
+    local draws,status
+    try
+        if p["kind"] == "dependent"
+            a,b = ntuple(_->integerdraw!(tc,p["lo"],p["hi"]),2)
+            draws = Any[a,b,integerdraw!(tc,min(a,b),max(a,b),true)]
+        else
+            draws = Any[draw!(tc,p)]
+        end
+        status = verdict(p,draws)
+    catch err
+        err isa Interrupted || rethrow()
+        draws,status = Any[],"interrupted"
+    end
+    Object("draws"=>draws,"phase"=>phase,"verdict"=>status,"choice_nodes"=>tc.nodes)
+end
+
+tape(tc) = Any[node["value"] for node in tc.nodes]
+key(xs) = [(typeof(x),x) for x in xs]
+
+function mutate!(emit,tc,r,seen)
+    groups = filter(xs->length(xs)>1,[sort!(unique(g)) for g in tc.groups])
+    isempty(groups) && return
+    vs = tape(tc)
+    for _ in 1:5
+        group = pick!(r,groups)
+        i = index!(r,length(group))
+        j = index!(r,length(group)-1)
+        j += j >= i
+        (a,b),(c,d) = group[min(i,j)],group[max(i,j)]
+        (a == b || c == d || tc.nodes[a]["constraints"] != tc.nodes[c]["constraints"]) && continue
+        prefix = if d <= b
+            vcat(vs[1:c-1],vs[a:end])
+        else
+            src = isone(word!(r)>>63) ? vs[a:b-1] : vs[c:d-1]
+            vcat(vs[1:a-1],src,vs[b:c-1],src,vs[d:end])
+        end
+        if key(prefix) ∉ seen
+            emit(Case(spawn!(r),prefix)) && return
+        end
+    end
+end
+
+function replay(p,encoded)
+    prefix = choices(encoded)
+    tc = Case(nothing,prefix)
+    event = event!(tc,p,"final")
+    key(tape(tc)) == key(prefix) || throw(ArgumentError("invalid choice shape or value"))
+    event
+end
+
+function runprogram(p,seed,budget)
+    budget > 0 || throw(ArgumentError("invalid budget"))
+    r = Stream(seed)
+    seen,trace = Set{Any}(),Object[]
+    valid,invalid = 0,0
+    done = false
+    outcome = Object("status"=>"pass")
+    function emit(tc)
+        e = event!(tc,p)
+        push!(trace,e)
+        push!(seen,key(tape(tc)))
+        if e["verdict"] == "pass"
+            valid += 1
+        elseif e["verdict"] == "fail"
+            outcome = Object("status"=>"fail","draws"=>e["draws"])
+            done = true
+        else
+            invalid += 1
+            if valid < 10 && invalid >= 50 && !get(p,"suppress_filter",false)
+                outcome = Object("status"=>"health_check","check"=>"filter_too_much")
+                done = true
+            elseif invalid > 458+100*valid
+                valid == 0 && (outcome = Object("status"=>"unsatisfiable"))
+                done = true
+            end
+        end
+        done |= valid >= budget || isempty(tc.nodes)
+    end
+    budget > 1 && emit(Case(nothing))
+    while !done
+        tc = Case(spawn!(r))
+        emit(tc)
+        if !done && valid >= 10 && last(trace)["verdict"] == "pass"
+            mutate!(emit,tc,r,seen)
+        end
+    end
+    outcome["status"] == "fail" && (outcome = shrink!(p,trace,r))
+    Object("trace"=>trace,"result"=>outcome)
+end
