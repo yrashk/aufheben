@@ -215,9 +215,11 @@
     (unless (eq verdict :fail) (error "Failure did not reproduce"))
     (make-failure :blob used :values (trial-draws final))))
 
-(defun shrink-failure (property trial observe)
+(defun shrink-failure (property trial observe root)
   (let* ((nodes (trial-nodes trial))
          (tape (loop for node in nodes collect (getf node :value)))
+         (sizes (trial-vector-bounds trial))
+         (element (getf (second nodes) :constraints))
          (x (car tape)) (bounds (getf (first nodes) :constraints))
          (lo (getf bounds :min-value)) (hi (getf bounds :max-value)))
     (dotimes (i 5) (confirm property tape :unreported observe))
@@ -225,6 +227,17 @@
              (eq :fail (invoke property nil xs :shrink observe eligible))))
       (let* ((best
                (cond
+                 ((and sizes (< (car sizes) (cdr sizes))
+                       ;; A single integer vector consumes the entire tape.
+                       (loop for (flag item . tail) on nodes by #'cddr
+                             always (and (equal "boolean" (getf flag :type))
+                                         (if (getf flag :value)
+                                             (and item tail (equal "integer" (getf item :type))
+                                                  (eql 0 (getf element :min-value))
+                                                  (equal element (getf item :constraints)))
+                                             (null item)))))
+                  (shrink-vector root (car sizes) (cdr sizes)
+                                 (getf element :max-value 0) tape #'evaluate))
                  ((and (equal (trial-vector-bounds trial) '(2 . 2))
                        (= (length tape) 2) (every #'integerp tape) (eql lo 0)
                        (equal bounds (getf (second nodes) :constraints)))
@@ -259,7 +272,7 @@
                       (setf groups (loop for entry in (reverse (trial-spans trial))
                                          when (cddr entry) collect (sort (copy-list (cdr entry)) #'< :key #'car))
                             previous nodes tries (if groups 5 0))))
-                   (:fail (return (shrink-failure property trial observe)))
+                   (:fail (return (shrink-failure property trial observe root)))
                    ((:reject :interrupted)
                     (incf invalid)
                     (when (and (not suppress-filter) (< valid 10) (>= invalid 50))

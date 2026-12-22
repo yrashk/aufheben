@@ -8,4 +8,5 @@
 (load (merge-pathnames "random.lisp" *load-truename*))
 (load (merge-pathnames "tape.lisp" *load-truename*))
 (load (merge-pathnames "shrink.lisp" *load-truename*))
+(load (merge-pathnames "list-shrink.lisp" *load-truename*))
 (load (merge-pathnames "engine.lisp" *load-truename*))

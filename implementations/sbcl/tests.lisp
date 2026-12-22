@@ -170,4 +170,40 @@
       (assert (= 500 wins))
       (assert (= 1092 attempts))
       (assert (equalp '(#(33554432 1152921504573292545)) (failure-values r))))))
+
+;; A deletion to the minimum leaves two identical interrupted attempts.
+(let ((g (vectors (integers 0 1) 2 10)) events)
+  (let* ((r (check (lambda () (when (plusp (reduce #'+ (draw g))) (fail)))
+                   :seed 12128749746589158075 :test-cases 1
+                   :observe (lambda (e) (push e events))))
+         (trace (nreverse events)))
+    (assert (equalp (failure-values r) '(#(0 1))))
+    (assert (equalp (nth 18 trace) (nth 19 trace)))
+    (assert (equal "interrupted" (getf (nth 19 trace) :verdict)))
+    (assert (equal '(t 1 t) (loop for x across (getf (nth 19 trace) :choice-nodes)
+                                  collect (getf x :value))))))
+
+(dotimes (seed 12)
+  (let ((g (vectors (integers 0 6) (mod seed 3) 5)) (limit 13))
+    (flet ((property () (when (>= (reduce #'+ (draw g)) limit) (fail))))
+      (let* ((r (check #'property :seed seed :test-cases 128))
+             (blob (failure-blob r)))
+        (assert (equalp (failure-values r) '(#(1 6 6))))
+        (assert (equal blob (failure-blob (replay #'property blob))))
+        (incf limit)
+        (assert (rejects (lambda () (replay #'property blob))))))))
+
+;; Repeated forced markers permit three distinct cuts with the same prefix.
+(dolist (threshold '(1 2))
+  (let ((g (vectors (integers 0 2) 3 4)) events)
+    (let* ((r (check (lambda () (when (>= (reduce #'+ (draw g)) threshold) (fail)))
+                     :seed 1451875 :test-cases 1 :observe (lambda (e) (push e events))))
+           (trace (nreverse events)))
+      (assert (equalp (failure-values r) (list (vector 0 0 threshold))))
+      (loop for i from 36 to 38 for event = (nth i trace) do
+        (assert (equal "interrupted" (getf event :verdict)))
+        (assert (not (getf event :accepted)))
+        (assert (equal '(t 0 t 2 t)
+                       (loop for x across (getf event :choice-nodes) collect (getf x :value))))))))
+
 (format t "Native SBCL checks passed.~%")

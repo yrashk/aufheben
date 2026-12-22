@@ -1194,14 +1194,17 @@ class Divergence(Exception):
     pass
 
 
-def exercise(campaign, family, salt, count, vary_budget=False, budget=None):
+def exercise(campaign, family, salt, count, vary_budget=False, budget=None, *, make_case=None):
+    if make_case is None:
+        def make_case(tc):
+            return draw(tc, family, salt, vary_budget, budget)
     cases = []
     groups = {}
     settings = dict(seed=salt, test_cases=count, database=None, print_blob=False,
                     suppress_health_check=[h.HealthCheck.too_slow])
 
     def collect(tc):
-        case = draw(tc, family, salt, vary_budget, budget)
+        case = make_case(tc)
         cases.append(case)
         mismatch = campaign.check(case)
         if mismatch:
@@ -1217,7 +1220,7 @@ def exercise(campaign, family, salt, count, vary_budget=False, budget=None):
         def prop(tc):
             nonlocal attempts
             attempts += 1
-            case = draw(tc, family, salt, vary_budget, budget)
+            case = make_case(tc)
             mismatch = campaign.check(case)
             if mismatch and mismatch["category"] == category:
                 raise Divergence(case)

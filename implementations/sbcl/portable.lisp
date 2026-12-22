@@ -12,7 +12,8 @@
 (defun supported-list-p (p)
   (or (not (field p "fail_at"))
       (and (equal "list" (field p "kind")) (zerop (field p "lo"))
-           (= 2 (field p "minimum") (field p "maximum")))))
+           (or (< (field p "minimum") (field p "maximum"))
+               (= 2 (field p "minimum") (field p "maximum"))))))
 
 (defun generator (program)
   (let ((kind (field program "kind")))
