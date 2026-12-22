@@ -98,3 +98,14 @@ The [mixed replay test](tests/float-native.test.ts) consumes real oracle
 blobs with both deterministic encodings. The encoder still emits only raw
 blobs. Compressed output identity, general float shrinking and nondeterministic
 tapes remain open.
+
+## Public and portable behavior
+
+The [original Node control](../../baselines/workers/typescript-control.mjs)
+checks NaN canonicalization and empty alphabets. After building, run
+`node ../../baselines/workers/typescript-control.mjs . --native` here.
+Public float draws canonicalize NaNs. The raw tape and the portable worker
+retain the payload. Public text draws reject an empty alphabet with positive
+maximum length using RangeError. The original throws LibhegelError.
+The portable program follows the Python oracle and returns an empty string
+without a choice when the minimum is zero and the alphabet is empty.

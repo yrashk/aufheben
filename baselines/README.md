@@ -15,7 +15,7 @@ status](../implementations/PORTS.md).
 | C# | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/csharp.json) |
 | F# | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/fsharp.json) |
 | Java JNA | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/java.json) |
-| TypeScript | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/typescript.json) |
+| TypeScript | 0.53.8 | 641 / 646 | 198 / 198 | [callbacks](reports/typescript.json) |
 | meganemura Ruby 0.5.11 | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/meganemura.json) |
 | Clojure | 0.51.0 | 382 / 581 | 0 / 198 | [callbacks](reports/clojure.json) |
 | Haskell, zizek | 0.48.0 | 383 / 581 | 198 / 198 | [callbacks](reports/haskell.json) |
@@ -58,6 +58,25 @@ Only this precise pattern is classified as a frontend difference. The
 also replays failures, but 307 comparisons diverge earlier or otherwise differ.
 Treat these as unresolved across versions. A mismatch alone cannot identify a
 frontend bug. Check the adapter and compare with a same-version core first.
+
+### TypeScript strings and floats on 0.53.8
+
+The TypeScript adapter additionally compares byte, text and float callbacks.
+Of 60 additional runs, 55 match exactly. Run
+`python run.py typescript --control` for [two isolated checks](workers/typescript-control.mjs).
+This command asserts the observed frontend behavior. Both differences
+remain counted against the oracle.
+
+* With an empty alphabet and a maximum length of one, the original binding
+  raises an invalid-argument error. A maximum of zero yields the empty
+  string. [Python handles the empty alphabet before generation](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python/python/hegel/generators/strings.py#L282).
+  Three seeded examples differ.
+* The other two differences occur on callback 14 of seed 2 at widths 32
+  and 64. Replaying a single NaN choice of `7fff257d70174927` yields
+  `7ff8000000000000` through Node at both widths. A local Buffer round trip
+  retains the input bits. The [Python control](../properties/test_oracle.py)
+  preserves the payload through the same replay. This isolates an observable
+  difference between stacks. The precise conversion site is unconfirmed.
 
 ### OCaml and Rust on 0.53.8
 
@@ -207,5 +226,5 @@ It exits nonzero if either replay or suppression differs from Java.
 Each `python run.py PROJECT` replaces its checked-in JSON report. Use `--out PATH` for a separate result.
 Reports group the first differing field by program family and preserve a
 representative request with its fixture path and index. Exit status is nonzero
-for unexpected differences (including OCaml and older stacks), preparation errors and
+for unexpected differences (including TypeScript, OCaml and older stacks), preparation errors and
 worker crashes. Add `--strict` to fail on the extra reporting callbacks too.

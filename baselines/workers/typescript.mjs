@@ -15,6 +15,25 @@ function check({ program: p, seed, budget, blob }) {
     let x = 0n,
       draws;
     switch (p.kind) {
+      case "binary": {
+        const value = draw(g.binary({ minSize: p.minimum, maxSize: p.maximum }));
+        draws = [["bytes", Buffer.from(value).toString("base64")]];
+        break;
+      }
+      case "text":
+        draws = [draw(g.text({ minSize: p.minimum, maxSize: p.maximum, alphabet: p.alphabet }))];
+        break;
+      case "float": {
+        const value = draw(g.floats({
+          width: p.width,
+          minValue: p.lo === undefined ? undefined : Number(p.lo),
+          maxValue: p.hi === undefined ? undefined : Number(p.hi),
+        }));
+        const bytes = Buffer.alloc(8);
+        bytes.writeDoubleBE(value);
+        draws = [["f64", bytes.toString("hex")]];
+        break;
+      }
       case "boolean":
         draws = [draw(g.booleans())];
         break;
@@ -84,7 +103,7 @@ for await (const line of createInterface({ input: process.stdin })) {
   try {
     const data = JSON.parse(line, (k, x, ctx) =>
       ["seed", "lo", "hi", "fail_at", "fail_through", "multiple_of", "scale", "offset"].includes(k)
-        ? BigInt(ctx.source)
+        && /^-?\d+$/.test(ctx.source) ? BigInt(ctx.source)
         : x,
     );
     console.log(

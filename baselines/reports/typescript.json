@@ -4,10 +4,13 @@
   "counts": {
     "replay_matches": 198,
     "replays": 198,
-    "run_matches": 586,
-    "runs": 586
+    "run_matches": 641,
+    "runs": 646
   },
-  "differences": {},
+  "differences": {
+    "run/float/.trace[].draws[][]": 2,
+    "run/text/.error": 3
+  },
   "frontend_differences": {},
   "identity": {
     "core": "0.53.8",
@@ -17,24 +20,54 @@
   "project": "typescript",
   "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f",
   "skipped": {
-    "binary": 9,
     "branch": 5,
     "dict": 3,
     "filter": 5,
     "flatmap": 3,
-    "float": 32,
     "ipv4": 9,
     "ipv6": 6,
     "permutation": 3,
     "sequence": 14,
     "set": 3,
     "subsequence": 3,
-    "text": 19,
     "tree": 6,
     "tuple": 9,
     "unique": 3,
     "uuid": 21
   },
-  "transcript_sha256": "4de9fddc731a38d96aa37b7b1c8b76aa5ee290373a0af4452b3ca6dd4980a9a8",
-  "witnesses": {}
+  "transcript_sha256": "ed396d12a64ad4c9e86dea6d29517d8dd0b1b96a4bfc9fa041f07669654438a4",
+  "witnesses": {
+    "run/float/.trace[].draws[][]": {
+      "actual": "7ff8000000000000",
+      "expected": "7fff257d70174927",
+      "field": ".trace[13].draws[0][1]",
+      "file": "fixtures/oracle/floats.json",
+      "index": 1,
+      "request": {
+        "budget": 32,
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 2
+      }
+    },
+    "run/text/.error": {
+      "actual": "LibhegelError: hegel_string_generator_text failed: InvalidArgument: No valid characters in the specified range. The alphabet's codec/codepoint/category/include/exclude constraints leave no characters available.",
+      "expected": "missing",
+      "field": ".error",
+      "file": "fixtures/oracle/values.json",
+      "index": 21,
+      "request": {
+        "budget": 32,
+        "program": {
+          "alphabet": "",
+          "kind": "text",
+          "maximum": 5,
+          "minimum": 0
+        },
+        "seed": 0
+      }
+    }
+  }
 }

@@ -252,9 +252,11 @@ export function binary(opts: BinaryOptions = {}) {
 }
 export function text(opts: TextOptions = {}) {
   const spec = strings(opts);
-  return new BasicGenerator({ type: "string", ...spec.constraints }, (tc) =>
-    spec.constraints.intervals.length ? tc.sized("string", spec) : "",
-  );
+  return new BasicGenerator({ type: "string", ...spec.constraints }, (tc) => {
+    if (spec.constraints.intervals.length) return tc.sized("string", spec);
+    if (spec.constraints.max_size === 0) return "";
+    throw RangeError("No valid characters in the specified range.");
+  });
 }
 export function characters(opts: CharacterOptions = {}) {
   return text({ ...opts, minSize: 1, maxSize: 1 });
@@ -264,5 +266,10 @@ import { distribution, type FloatOptions } from "./floats.js";
 export type { FloatOptions };
 export function floats(options: FloatOptions = {}) {
   const spec = distribution(options);
-  return new BasicGenerator(spec.schema, (tc) => tc.float(spec));
+  return new BasicGenerator(spec.schema, (tc) => {
+    const value = tc.float(spec);
+    // The Node frontend canonicalizes NaNs at the public draw boundary.
+    // Keep the original payload on the choice tape.
+    return Number.isNaN(value) ? Number.NaN : value;
+  });
 }

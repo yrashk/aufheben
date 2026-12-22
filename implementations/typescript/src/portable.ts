@@ -89,6 +89,8 @@ function compile(p: Program): gs.Generator<unknown> {
     case "binary":
       return gs.binary(sizes(p));
     case "text":
+      // The Python oracle short-circuits an empty alphabet before drawing.
+      if (p.alphabet === "" && p.minimum === 0) return gs.just("");
       return gs.text({ ...sizes(p), alphabet: p.alphabet });
     case "tree":
       return gs.recursive<unknown>(bounds(p), (child) => gs.tuples(child, child), {

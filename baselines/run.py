@@ -131,6 +131,8 @@ def unsupported(name, p):
     if name == "python":
         return None
     kind = p["kind"]
+    if name == "typescript" and kind in {"binary", "text", "float"}:
+        return None
     if kind not in BASIC or (name == "elixir" and kind == "weighted"):
         return kind
     if name == "hiasinho" and kind not in {"integer", "list", "dependent"}:
@@ -261,7 +263,7 @@ def main():
     parser.add_argument("--cache", type=Path, default=DEFAULT)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--strict", action="store_true")
-    parser.add_argument("--control", action="store_true", help="Clojure vs its own Java backend")
+    parser.add_argument("--control", action="store_true", help="isolated Clojure or TypeScript probes")
     parser.add_argument(
         "--peer", action="store_true", help="compare with another original on the same core"
     )
@@ -269,9 +271,12 @@ def main():
     if args.peer and args.name not in PEERS:
         parser.error("--peer requires one of " + ", ".join(sorted(PEERS)))
     cache = args.cache.resolve()
-    if args.control and args.name != "clojure":
-        parser.error("--control requires clojure")
+    if args.control and args.name not in {"clojure", "typescript"}:
+        parser.error("--control requires clojure or typescript")
     cmd = command(args.name, cache)
+    if args.control and args.name == "typescript":
+        probe = [cmd[0], HERE / "workers/typescript-control.mjs", cmd[-1]]
+        return subprocess.run(probe, cwd=cache).returncode
     if args.control:
         return subprocess.run([*cmd[:-1], HERE / "workers/replay.clj"], cwd=cache).returncode
     with ExitStack() as stack:

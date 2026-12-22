@@ -1,3 +1,4 @@
+import base64
 import ipaddress
 import json
 import math
@@ -92,6 +93,21 @@ class OracleProperties(unittest.TestCase):
             self.assertIn(addr, ipaddress.IPv4Network((base, prefix)))
             self.assertEqual(oracle.portable(addr), str(addr))
         self.check(prop)
+
+    def test_nan_payload_replay(self):
+        # Same single-choice tape as baselines/workers/typescript-control.mjs.
+        payload = 0x7fff257d70174927
+        tape = base64.b64encode(struct.pack("<BIBQ", 0, 1, 2, payload)).decode()
+        for width in (32, 64):
+            calls = []
+            def body(tc):
+                x = tc.draw(g.floats(width=width))
+                calls.append(int.from_bytes(struct.pack(">d", x), "big"))
+                raise oracle.ref.Counterexample
+            with self.assertRaises(oracle.ref.Counterexample):
+                h.run(body, **oracle.ref.OPTIONS, phases=oracle.ref.PHASES,
+                      seed=0, reproduce_blob=tape)
+            self.assertEqual(calls, [payload])
 
     def test_mixed_failure_tapes(self):
         path = Path(__file__).parent / "reports/mixed-replay.json"
