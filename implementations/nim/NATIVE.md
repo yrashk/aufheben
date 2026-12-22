@@ -15,3 +15,10 @@ This new Nim package exposes typed generators. Native stream, generation, reduct
 
 See [the local guide](README.md) for build commands, tests and current limits.
 The [inventory](../PORTS.md) records upstream dependencies and attribution.
+
+The [Nim list reducer](src/hegel/shrink.nim) follows
+`delete_between_repeats` in libhegel 0.53.8
+(`libhegel/src/native/shrinker/deletion.rs`). Compare the
+[Go implementation](../go/shrink.go). The search uses typed choice values
+to find the previous window and verifies full node equality, including
+forced markers, before proposing a cut. All probes run in Nim.

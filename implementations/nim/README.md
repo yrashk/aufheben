@@ -81,6 +81,28 @@ The [fixed pair checks](../../properties/README.md#fixed-pair-worker-rechecks)
 cover two equally bounded integers in 0…hi with a positive sum threshold,
 including interrupted attempts, redistribution and prefix replay.
 
+### Repeated choices in required lists
+
+A list with three required integers can produce three consecutive
+interrupted probes with choices `[true, 0, true, 2, true]`. Each one
+requests a third integer after exhausting its tape. The native tests
+check both reduced thresholds and replay the final failure.
+
+To run the [larger minimum campaign](../../properties/README.md#required-list-elements-and-repeated-choices)
+from `properties/` with the pinned oracle environment, use
+
+```sh
+worker=../implementations/nim/build/worker
+python list_minima.py --worker "$worker" --out /tmp/minfresh187.json --seed 1451873 --cases 64
+python recheck.py reports/list-minima-before.json /tmp/minfresh187.json --worker "$worker" --replay --check-fixed
+```
+
+The previous worker differed on 25 choice histories and 17 acceptance
+flags. After the fix all 88 generated programs and two reductions
+matched, including 90 independent replays and 90 changed thresholds.
+These examples require three to five elements and allow one nonzero
+integer to reach the threshold.
+
 ### Counted draws
 
 The portable worker supports a zero-based count followed by that many

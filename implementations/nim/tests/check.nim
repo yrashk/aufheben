@@ -148,6 +148,20 @@ block fixedPairShrink:
         doAssert probe["verdict"].str == "interrupted"
         doAssert probe["choice_nodes"].len == 1 and probe["draws"].len == 0
 
+block repeatedListDeletion:
+  for threshold in [1,2]:
+    let p = %*{"kind":"list","lo":0,"hi":2,"minimum":3,"maximum":4,"fail_at":threshold}
+    let run = generate(p,seeded(1451875),1)
+    doAssert run["result"]["draws"] == %*[[0,0,threshold]]
+    doAssert replay(p,run["result"]["blob"].str) == run["trace"][^1]
+    for i in 36..38:
+      let event = run["trace"][i]
+      doAssert event["verdict"].str == "interrupted"
+      doAssert event["draws"].len == 0 and not event["accepted"].getBool
+      var values: seq[JsonNode]
+      for node in event["choice_nodes"]: values.add(node["value"])
+      doAssert values == @[%true,%0,%true,%2,%true]
+
 block counted:
   let p = %*{"kind":"counted","lo":0,"hi":2}
   let trace = generate(p,seeded(4),11)["trace"]

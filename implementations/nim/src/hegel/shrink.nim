@@ -234,19 +234,38 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
         inc k
       if old == best: break
 
+  proc repeatCuts() =
+    # Group by typed value, then compare complete nodes to distinguish
+    # forced continuation choices from optional ones with the same value.
+    let snapshot = nodes(best)
+    let ts = snapshot.mapIt(it["value"])
+    var cuts = initHashSet[Span]()
+    for width in countdown(4,1):
+      var last = initTable[seq[JsonNode],int]()
+      for i in 0..ts.len-width:
+        let key = ts[i..<i+width]
+        let j = last.getOrDefault(key,-1)
+        last[key] = i
+        if j >= 0 and i-j >= 2 and snapshot[j..<j+width] == snapshot[i..<i+width]:
+          cuts.incl((j,i))
+    # Distinct cuts can exhaust the tape at the same choice.
+    for (a,b) in cuts.toSeq.sorted(Descending):
+      let live = tape(best)
+      if b <= live.len: raw(live[0..<a] & live[b..^1])
+
   proc chunks() =
     var ts = tape(best)
     let n = ts.len
     for k in countdown(5,1):
       for i in 0..n-k: raw(ts[0..<i] & ts[i+k..^1])
-    for k in countdown(n-1,1):
+    for k in countdown(min(8,n-1),1):
       for i in countdown(n-k-1,0):
         var shorter = ts[0..<i] & ts[i+k..^1]
         raw(shorter)
         if i > 0 and truth(ts[i-1]):
           shorter[i-1] = if ts[i-1].kind == JBool: %false else: %(ts[i-1].asInt-1)
           raw(shorter)
-    if minimum == 2 and best.len == 2: raw(ts[2..^1])
+    repeatCuts()
     ts = tape(best)
     var k = ts.len
     while k > 0:
@@ -436,9 +455,12 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
         groupsFirst = original.len == best.len and beforeGroups != best
     if afterDelete: binary()
     if minimum > 0: attempt(newSeq[int](minimum))
-    for i in 0..<best.len:
-      replace(i,0)
-      if best[i] < 0: replace(i,-best[i])
+    while true:
+      let prior = best
+      for i in 0..<best.len:
+        replace(i,0)
+        if best[i] < 0: replace(i,-best[i])
+      if fixed or prior == best: break
     if fixed:
       if attempt(best.sorted):
         for i in 0..1: replace(i,0)
