@@ -8,6 +8,8 @@ import unittest
 
 import oracle
 import mixed_replay
+import mixed_campaign
+import zlib
 from differential import program
 from oracle import g, h
 
@@ -557,6 +559,27 @@ class OracleProperties(unittest.TestCase):
                 h.run(body, **oracle.ref.OPTIONS, phases=oracle.ref.PHASES,
                       seed=0, reproduce_blob=tape)
             self.assertEqual(calls, [payload])
+
+    def test_signed_integer_tape_boundaries(self):
+        for bit in (7, 15, 31, 53, 63, 64, 127, 128, 255, 511):
+            for sign in (-1, 1):
+                for delta in (-1, 0, 1):
+                    n = sign * (1 << bit) + delta
+                    parts = [dict(kind="integer", lo=n, hi=n), dict(kind="boolean")]
+                    case = dict(program=dict(kind="tuple", parts=parts), seed=0)
+                    event, blob = mixed_campaign.reference(case)
+                    integer, flag = event["draws"][0]
+                    self.assertEqual(integer, ["integer", str(n)] if abs(n) >= 2**63 else n)
+                    size = (n if n >= 0 else ~n).bit_length() // 8 + 1
+                    body = struct.pack("<IBBI", 2, 0, 10, size)
+                    body += n.to_bytes(size, "little", signed=True) + bytes([1, flag])
+                    self.assertEqual(mixed_campaign.payload(blob), body)
+
+    def test_mixed_envelope_requires_one_complete_stream(self):
+        stream = zlib.compress(b"test")
+        for data in (stream[:-1], stream + b"x", stream + stream):
+            with self.assertRaises(ValueError):
+                mixed_campaign.payload(base64.b64encode(bytes([1]) + data))
 
     def test_mixed_failure_tapes(self):
         path = Path(__file__).parent / "reports/mixed-replay.json"

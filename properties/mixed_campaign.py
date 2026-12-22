@@ -20,7 +20,7 @@ def generator(program):
                       else ref.compile_generator(part) for part in program["parts"]))
 
 
-def programs(seed, cases, unbounded=False, repeated=False):
+def programs(seed, cases, unbounded=False, repeated=False, seams=False):
     from reference import g, h
     items = []
 
@@ -42,6 +42,14 @@ def programs(seed, cases, unbounded=False, repeated=False):
             parts.extend([dict(kind="float", width=96-width),
                           dict(kind="binary", minimum=size, maximum=size),
                           dict(kind="text", alphabet="🙂a", minimum=size, maximum=size)])
+        if seams:
+            # Force boundaries that random wide draws rarely reach. Include
+            # a neighboring interval so one tape mixes constant and sampled integers.
+            exponent = tc.draw(g.sampled_from([7, 15, 31, 53, 63, 64, 127, 128, 255, 511]))
+            edge = (1 << exponent) * tc.draw(g.sampled_from([-1, 1]))
+            delta = tc.draw(g.integers(-1, 1))
+            parts.extend([dict(kind="integer", lo=edge+delta, hi=edge+delta),
+                          dict(kind="integer", lo=edge-1, hi=edge+1)])
         order = tc.draw(g.permutations(list(range(len(parts)))))
         items.append(dict(program=dict(kind="tuple", parts=[parts[i] for i in order]),
                           seed=tc.draw(g.integers(0, 2**64-1))))
@@ -77,6 +85,19 @@ def reference(case, blob=None):
     return ref.encode(event), run["result"]["blob"]
 
 
+def payload(encoded):
+    raw = base64.b64decode(encoded, validate=True)
+    if not raw or raw[0] not in (0, 1):
+        raise ValueError("unexpected envelope")
+    if not raw[0]:
+        return raw[1:]
+    decoder = zlib.decompressobj()
+    body = decoder.decompress(raw[1:])
+    if not decoder.eof or decoder.unused_data:
+        raise ValueError("truncated or trailing compressed data")
+    return body
+
+
 def check(worker, case, expected, blob, original=None):
     fresh = request(worker, dict(case, budget=1))
     target = dict(trace=[dict(expected, phase="generate", verdict="pass")], result=dict(status="pass"))
@@ -93,18 +114,13 @@ def check(worker, case, expected, blob, original=None):
         if difference(expected["draws"], replayed["draws"]):
             raise ValueError(("reverse replay", case, replayed))
     # Check the exact raw choices as well as their public projections.
-    def payload(encoded):
-        raw = base64.b64decode(encoded, validate=True)
-        if raw[0] not in (0, 1):
-            raise ValueError("unexpected envelope")
-        return raw[1:] if not raw[0] else zlib.decompress(raw[1:])
     if payload(blob)!=payload(response["blob"]):
         raise ValueError(("changed choice bits", case))
 
 
 def reject_bad_tapes(worker, case):
     parts = case["program"]["parts"]
-    # The single Boolean and integer cannot both stay in place on reversal.
+    # A unique Boolean and at least one other unique type prevent a palindrome.
     for wrong in (parts[:-1], parts + parts[:1], list(reversed(parts))):
         response = request(worker, dict(op="replay", program=dict(kind="tuple", parts=wrong),
                                         blob=case["blob"]))
@@ -120,11 +136,12 @@ def main():
     mode.add_argument("--offline", type=Path)
     parser.add_argument("--unbounded", action="store_true", help="allow all IEEE float patterns")
     parser.add_argument("--repeated", action="store_true", help="mix two float widths and repeated bytes and text")
+    parser.add_argument("--seams", action="store_true", help="force signed integer byte and precision boundaries")
     parser.add_argument("--cases", type=int, default=64)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.offline:
-        if args.unbounded or args.repeated:
+        if args.unbounded or args.repeated or args.seams:
             parser.error("--offline uses stored programs")
         if args.out:
             parser.error("--offline cannot write an oracle")
@@ -132,7 +149,7 @@ def main():
     else:
         import reference as ref
         versions = ref.corpus(seeds=())
-        items = programs(args.seed, args.cases, args.unbounded, args.repeated)
+        items = programs(args.seed, args.cases, args.unbounded, args.repeated, args.seams)
     if not items:
         parser.error("no inputs")
     counts = Counter()

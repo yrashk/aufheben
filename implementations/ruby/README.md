@@ -111,3 +111,17 @@ python recheck.py reports/ruby-all.json --worker 'ruby --disable-gems ../impleme
 These checks do not cover every option combination, general shrinking,
 or all upstream APIs. The modern suite runs 68 selected tests and the
 legacy suite runs 23. The engine suite runs ten more.
+
+### Mixed tuple worker
+
+After building, run from `properties/` to check generation, native
+replay, consumed choice bytes and three incompatible-program controls.
+
+```sh
+for campaign in campaign unbounded repeated seams; do
+  python -S mixed_campaign.py --offline "reports/mixed-$campaign.json" --worker 'ruby --disable-gems ../implementations/ruby/worker.rb'
+done
+```
+
+The [live campaign](../../properties/README.md#signed-integer-boundaries-in-mixed-tuples)
+also sends re-encoded tapes back through the Rust reference.

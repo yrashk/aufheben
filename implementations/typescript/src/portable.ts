@@ -1,3 +1,4 @@
+import { encode } from "./blob.js";
 import { ipv4, ipv6 } from "./addresses.js";
 import { execute, replay, type TestCase } from "./index.js";
 import * as gs from "./generators.js";
@@ -69,7 +70,7 @@ type Program =
     }
   | { kind: "weighted"; p: number }
   | { kind: "uuid"; version: 0 | 1 | 2 | 3 | 4 | 5; allow_nil: boolean };
-type Request = { seed: bigint; budget?: number; program: Program };
+type Request = { op?: "run"; seed: bigint; budget?: number; program: Program };
 
 function compile(p: Program): gs.Generator<unknown> {
   const bounds = (p: { lo: bigint; hi: bigint }) =>
@@ -269,6 +270,24 @@ export function replayEvent(program: Program, blob: string) {
   );
   if (out.error !== failure) throw out.error;
   return { phase: "final", draws, verdict: "fail", choice_nodes: out.tc.nodes };
+}
+export function dispatch(request: Request | { op: "replay"; program: Program; blob: string }) {
+  if (request.op === undefined || request.op === "run") return run(request);
+  if (request.op !== "replay") throw new Error("unsupported operation");
+  const { program, blob } = request;
+  if (program.kind !== "tuple" || !supported(program))
+    throw new Error("unsupported operation");
+  const gen = compile(program);
+  const draws: unknown[] = [];
+  const out = replay((tc) => {
+    draws.push(tc.draw(gen));
+    throw failure;
+  }, blob);
+  if (out.error !== failure) throw out.error;
+  return {
+    event: { phase: "final", draws, verdict: "fail", choice_nodes: out.tc.nodes },
+    blob: encode(out.tc.nodes.map((node) => node.value)),
+  };
 }
 export function run({ seed, budget = 32, program }: Request) {
   if (!supported(program)) throw new Error("unsupported program");

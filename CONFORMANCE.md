@@ -940,3 +940,20 @@ python recheck.py reports/fsharp-wide.json \
   --worker 'dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll' \
   --worker 'racket ../implementations/racket/worker.rkt'
 ```
+
+### Mixed replay in TypeScript and Ruby
+
+Node 24.22.3 and Ruby 3.4.6 each passed 739 frozen runs, 25,261 calls
+and 198 replays. Their workers passed 517 mixed cases offline and live
+across the bounded, unbounded and repeated-field campaigns. The Ruby
+worker exercises the native engine shared by both API packages. Their
+public tests run separately.
+
+The [signed integer campaign](properties/reports/mixed-seams.json)
+adds 160 programs, 10 raw and 150 compressed. TypeScript, Ruby, C#, F#,
+Java, Racket and both Python workers matched live generation, final
+replay events and decompressed choices. Rust accepted all eight workers'
+re-encoded tapes. [Reproduction commands](properties/README.md#signed-integer-boundaries-in-mixed-tuples)
+include the seed. A separate 60-case check validates minimal signed
+width, byte order and JSON tagging against the reference. These tuple
+campaigns still disable failure minimization.

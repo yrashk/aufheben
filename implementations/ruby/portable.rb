@@ -95,11 +95,19 @@ module Portable
 
   def run(request, blob: nil)
     p = request.fetch(:program)
+    mixed = request[:op] == "replay" && p[:kind] == "tuple"
+    if mixed
+      blob = request.fetch(:blob)
+      raise ArgumentError, "missing blob" unless blob.is_a?(String)
+    elsif request.fetch(:op, "run") != "run"
+      raise ArgumentError, "unsupported operation"
+    end
     gen = compile(p)
     trace = []
-    engine = Hegel::Engine.new(seed: request[:seed], test_cases: request.fetch(:budget,32),
+    engine = Hegel::Engine.new(seed: mixed ? 0 : request[:seed], test_cases: request.fetch(:budget,32),
                                suppress: p[:suppress_filter], observer: trace.method(:<<)) do |tc|
       x = tc.draw(gen)
+      raise Failure if mixed
       if p[:kind] == "dependent"
         lo, hi = [x,tc.draw(gen)].minmax
         tc.draw(Hegel::Generator.new(:integer) { |t| t.integer(lo,hi,dependent: true) })
@@ -111,6 +119,7 @@ module Portable
     end
     result = blob ? engine.replay(blob) : engine.run
     raise engine.final.error if engine.final && !engine.final.error.is_a?(Failure)
+    return encode({event: trace.fetch(0), blob: Hegel::Blob.encode(engine.final.tc.values)}) if mixed
     encode({trace: trace, result: result})
   end
 end

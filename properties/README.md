@@ -112,3 +112,28 @@ python mixed_campaign.py --repeated --seed 15481357421707484504 --cases 128 \
   --worker 'racket ../implementations/racket/worker.rkt' \
   --worker ../implementations/java/worker.sh --out /tmp/repeated.json
 ```
+
+### Signed integer boundaries in mixed tuples
+
+The [integer campaign](reports/mixed-seams.json) adds a singleton and
+a three-value interval around a signed power of two. The exponents include
+7, 15, 31, 53, 63, 64, 127, 128, 255 and 511. Permuting these fields with
+other choices checks both signed encoding and stream position. Run from
+this directory after building the workers.
+
+```sh
+python mixed_campaign.py --seams --seed 13896047582396645230 --cases 160 \
+  --worker 'node ../implementations/typescript/dist/worker.js' \
+  --worker 'ruby --disable-gems ../implementations/ruby/worker.rb' \
+  --worker 'dotnet ../implementations/csharp/Check/bin/Release/net8.0/Check.dll' \
+  --worker 'dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll' \
+  --worker 'python -S ../implementations/python/worker.py' \
+  --worker 'python -S ../implementations/python/frontend_worker.py' \
+  --worker 'racket ../implementations/racket/worker.rkt' \
+  --worker ../implementations/java/worker.sh --out /tmp/seams.json
+```
+
+The oracle test `test_signed_integer_tape_boundaries` independently builds
+the expected two-choice payload with signed little-endian bytes for
+both signs and all three offsets at every exponent. The comparison
+requires exactly one complete zlib stream for compressed tapes.

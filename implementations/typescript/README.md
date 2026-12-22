@@ -109,3 +109,17 @@ retain the payload. Public text draws reject an empty alphabet with positive
 maximum length using RangeError. The original throws LibhegelError.
 The portable program follows the Python oracle and returns an empty string
 without a choice when the minimum is zero and the alphabet is empty.
+
+### Mixed tuple worker
+
+After building, run from `properties/` to check generation, native
+replay, consumed choice bytes and three incompatible-program controls.
+
+```sh
+for campaign in campaign unbounded repeated seams; do
+  python -S mixed_campaign.py --offline "reports/mixed-$campaign.json" --worker 'node ../implementations/typescript/dist/worker.js'
+done
+```
+
+The [live campaign](../../properties/README.md#signed-integer-boundaries-in-mixed-tuples)
+also sends re-encoded tapes back through the Rust reference.
