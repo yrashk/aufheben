@@ -11,7 +11,7 @@ function exact(a,b)
 end
 
 @testset "Portable programs" begin
-    matched = calls = blobs = skipped = 0
+    matched = calls = blobs = 0
     for (dir,_,files) in walkdir(joinpath(@__DIR__,"../../../fixtures"))
         for file in files
             endswith(file,".json") || continue
@@ -20,10 +20,6 @@ end
             @test !isempty(corpus["runs"])
             for run in corpus["runs"]
                 p = run["program"]
-                if p["kind"] in ("tree","text","binary","float")
-                    skipped += 1
-                    continue
-                end
                 budget = get(run,"budget",corpus["settings"]["test_cases"])
                 out = A.runprogram(p,run["seed"],budget)
                 for k in ("trace","result")
@@ -41,7 +37,7 @@ end
         end
     end
     @test matched > 0 && blobs > 0
-    @info "Verified" matched calls blobs skipped
+    @info "Verified" matched calls blobs
 end
 
 @testset "Native properties" begin
@@ -56,4 +52,19 @@ end
     for xs in ([false],[11],[1,2])
         @test_throws ArgumentError A.replay(p,A.blob(xs))
     end
+end
+
+@testset "Strings and bytes" begin
+    check(x->isvalid(x) && 3 <= length(x) <= 12, text(3,12))
+    check(x->length(x) == 5, binary(5,5))
+    @test_throws ArgumentError text(-1,2)
+end
+
+@testset "Floating-point widths" begin
+    for width in (32,64)
+        check(floats(-1,1,width=width)) do x
+            -1 <= x <= 1 && (width == 64 || Float64(Float32(x)) == x)
+        end
+    end
+    @test_throws ArgumentError floats(1,-1)
 end

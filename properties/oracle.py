@@ -88,9 +88,26 @@ def portable(x):
     return x
 
 
+def validate_dependent(p, event):
+    a, b, x = event["draws"]
+    lo, hi = sorted((a, b))
+    if not p["lo"] <= lo <= x <= hi <= p["hi"]:
+        raise ValueError("dependent draw outside its bounds")
+    nodes = event["choice_nodes"]
+    if ref.encode([n["value"] for n in nodes]) != ref.encode([a, b, x]):
+        raise ValueError("draw and choice tape disagree")
+    bounds = [(n["constraints"]["min_value"], n["constraints"]["max_value"]) for n in nodes]
+    if ref.encode(bounds) != ref.encode([(p["lo"], p["hi"])] * 2 + [(lo, hi)]):
+        raise ValueError("incorrect dynamic constraints")
+
+
 def record(p, seed, budget=ref.OPTIONS["test_cases"]):
     if p["kind"] not in {q["kind"] for q in PROGRAMS}:
-        return ref.record(p, seed, budget=budget)
+        run = ref.record(p, seed, budget=budget)
+        if p["kind"] == "dependent":
+            for event in run["trace"]:
+                validate_dependent(p, event)
+        return run
     run = ref.record(p, seed, budget=budget, generator=generator(p))
     for event in run["trace"]:
         event["draws"] = portable(event["draws"])

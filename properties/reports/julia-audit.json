@@ -1,0 +1,61 @@
+{
+  "reports": [
+    {
+      "name": "baseline",
+      "generated": 320,
+      "unique_seeds": 296,
+      "seed_overlap": 0,
+      "historical_mismatches": 32,
+      "reduced": 7,
+      "remaining": []
+    },
+    {
+      "name": "validation",
+      "generated": 600,
+      "unique_seeds": 546,
+      "seed_overlap": 0,
+      "historical_mismatches": 1,
+      "reduced": 1,
+      "remaining": []
+    },
+    {
+      "name": "holdout",
+      "generated": 800,
+      "unique_seeds": 722,
+      "seed_overlap": 0,
+      "historical_mismatches": 3,
+      "reduced": 2,
+      "remaining": []
+    },
+    {
+      "name": "final-check",
+      "generated": 480,
+      "unique_seeds": 448,
+      "seed_overlap": 0,
+      "historical_mismatches": 0,
+      "reduced": 0,
+      "remaining": []
+    },
+    {
+      "name": "independent",
+      "generated": 512,
+      "unique_seeds": 456,
+      "seed_overlap": 0,
+      "historical_mismatches": 2,
+      "reduced": 2,
+      "remaining": []
+    },
+    {
+      "name": "unseen",
+      "generated": 512,
+      "unique_seeds": 469,
+      "seed_overlap": 0,
+      "historical_mismatches": 0,
+      "reduced": 0,
+      "remaining": []
+    }
+  ],
+  "distinct_programs": 2152,
+  "fresh_seeds": 2937,
+  "unique_comparisons": 3208
+}

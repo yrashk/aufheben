@@ -11,6 +11,14 @@ class OracleProperties(unittest.TestCase):
     def check(self, prop):
         h.run(prop, seed=91342, test_cases=100, database=None)
 
+    def test_dynamic_constraints_are_checked_independently(self):
+        p = dict(kind="dependent", lo=-(1 << 63), hi=-(1 << 63) + 256)
+        event = oracle.record(p, 42, 2)["trace"][0]
+        oracle.validate_dependent(p, event)
+        event["choice_nodes"][2]["constraints"]["max_value"] = 0
+        with self.assertRaisesRegex(ValueError, "dynamic constraints"):
+            oracle.validate_dependent(p, event)
+
     def test_float_width_and_bounds(self):
         def prop(tc):
             width = tc.draw(g.sampled_from([32, 64]))

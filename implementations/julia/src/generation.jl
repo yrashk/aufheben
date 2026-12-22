@@ -88,6 +88,9 @@ function generatevalue!(tc,p)
     kind = p["kind"]
     ints() = integerdraw!(tc,p["lo"],p["hi"])
     boolean() = draw!(tc,Object("kind"=>"boolean"))
+    kind == "tree" && return tree!(tc,p)
+    kind == "float" && return ["f64",string(bits(floatdraw!(tc,p)),base=16,pad=16)]
+    kind in ("text","binary") && return sized!(tc,p)
     if kind == "integer"
         return int!(tc,p["lo"],p["hi"])
     elseif kind == "constant"

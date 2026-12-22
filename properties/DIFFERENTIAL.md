@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 39 families. Sparse and exhausted use a
+The default campaign covers 40 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -184,3 +184,18 @@ python differential.py --family integer-edges --vary-budget --cases 500 --out fr
 The Unicode index carry witness can be regenerated with
 `python differential.py --replay reports/nim-strings.json --export ../fixtures/oracle/unicode-index.json`.
 Use `--replay-all reports/unicode-index.json` for the independent follow-up.
+
+## Dependent integer windows
+
+`dependent-edges` extends the power-of-two ranges to three consecutive
+draws. The first two determine the bounds of the last draw. This tests
+stream position after a uniform fallback, duplicate endpoints and dynamic
+constraints during mutation. For all dependent programs the oracle checks
+the returned values against the choice tape and independently reconstructs
+the expected bounds. A negative control corrupts the final upper bound.
+
+```sh
+python dependent_edges.py --check
+python differential.py --replay-all reports/dependent-edges.json
+python differential.py --family dependent-edges --cases 400 --vary-budget --out fresh.json
+```

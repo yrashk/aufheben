@@ -31,6 +31,7 @@ python composition.py --check
 python oracle.py --check
 python budgets.py --check
 python outcomes.py --check
+python dependent_edges.py --check
 python differential.py --vary-budget --cases 50 --out /tmp/campaign.json --worker racket ../implementations/racket/worker.rkt
 ```
 

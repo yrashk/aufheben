@@ -18,20 +18,21 @@ EXTENDED = ("flags", "palette", "product", "branch", "records", "nested", "mappe
 VALUES = ("weighted", "binary", "text", "permutation", "subsequence", "dict",
           "unique", "set", "flatmap", "filter")
 FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exhausted", "discard",
-                                         "window", "divisible", "alphabet", "probability-edges", "float-bounds", "unicode", "tree", "integer-edges")
+                                         "window", "divisible", "alphabet", "probability-edges", "float-bounds", "unicode", "tree", "integer-edges", "dependent-edges")
 
 
 def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
-    if family == "integer-edges":
+    if family in ("integer-edges", "dependent-edges"):
         power = tc.draw(g.sampled_from([8, 16, 31, 32, 52, 53, 54, 62, 63]))
         sign = tc.draw(g.sampled_from([-1, 1]))
         width = tc.draw(g.sampled_from([0, 1, 2, 127, 254, 255, 256, 257, 1023, 65536]))
         anchor = sign * (1 << power)
         lo = max(-(1 << 63), min(anchor - num(0, width), (1 << 63) - 1 - width))
-        return dict(kind="integer", lo=lo, hi=lo + width)
+        kind = "dependent" if family == "dependent-edges" else "integer"
+        return dict(kind=kind, lo=lo, hi=lo + width)
     if family == "float-bounds":
         p = dict(kind="float", width=tc.draw(g.sampled_from([32, 64])))
         mode = num(0, 2)

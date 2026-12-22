@@ -116,3 +116,22 @@ Python paths agreed with the oracle throughout. A negative control
 detected all eight injected forced-flag changes. See [the Nim guide](implementations/nim/README.md)
 for reproduction and limits. In particular, the typed callback API still
 needs general shrinking, replay and rejection handling.
+
+## Native Julia gate and dependent windows
+
+Julia 1.11.9 matched 696 frozen runs, 23,958 calls and 196 failure
+replays. Its [audit](properties/reports/julia-audit.json) passed 3,224
+inputs and 12 reduced witnesses. The negative control caught all eight
+injected forced-flag differences. The [Julia API](implementations/julia/README.md)
+still needs general callback shrinking, replay and rejection.
+
+The 40th family checks the constraints and values of each of three
+consecutive draws near precision boundaries. The first two determine the
+bounds of the third. The [four frozen cases](fixtures/oracle/dependent-edges.json)
+cover a range crossing -2^53, a one-case budget above 2^62 and both
+signed 64-bit endpoints. [Reproduction](properties/DIFFERENTIAL.md#dependent-integer-windows)
+includes a control that changes a bound independently of the drawn value.
+
+Racket, Nim, Julia, Python's direct interpreter and the public Python
+frontend all matched the [400 dependent cases](properties/reports/dependent-edges.json)
+and [1,280 inputs across 40 families](properties/reports/julia-40.json).

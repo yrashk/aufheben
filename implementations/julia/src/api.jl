@@ -37,3 +37,19 @@ function check(property,g::Generator; seed::Integer=0,cases::Int=100)
     end
     nothing
 end
+
+export text, binary
+function sizedgenerator(kind,a,b)
+    0 <= a <= b || throw(ArgumentError("invalid size range"))
+    p = Object("kind"=>kind,"minimum"=>a,"maximum"=>b)
+    Generator(tc->draw!(tc,p))
+end
+text(a::Int=0,b::Int=64) = sizedgenerator("text",a,b)
+binary(a::Int=0,b::Int=64) = map(x->base64decode(x[2]),sizedgenerator("binary",a,b))
+
+export floats
+function floats(lo::Real=-Inf,hi::Real=Inf; width::Int=64)
+    width in (32,64) && lo <= hi && lo < Inf && hi > -Inf || throw(ArgumentError("invalid float range"))
+    p = Object("kind"=>"float","lo"=>Float64(lo),"hi"=>Float64(hi),"width"=>width)
+    Generator(tc->floatdraw!(tc,p))
+end
