@@ -162,6 +162,17 @@ block repeatedListDeletion:
       for node in event["choice_nodes"]: values.add(node["value"])
       doAssert values == @[%true,%0,%true,%2,%true]
 
+block repeatedRedistribution:
+  let p = %*{"kind":"list","lo":0,"hi":2,"minimum":5,"maximum":7,"fail_at":4}
+  let run = generate(p,seeded(4347296510'u64),9)
+  # The first sweep moves the ones to the right. A second sweep must
+  # combine the middle two before trying to lower both ends together.
+  for i,values in [[0,1,1,0,2], [0,1,0,1,2], [0,0,1,1,2], [0,0,0,2,2]]:
+    let event = run["trace"][89+i]
+    doAssert event["accepted"].getBool and event["draws"] == %*[values]
+  doAssert run["trace"].len == 164
+  doAssert replay(p,run["result"]["blob"].str) == run["trace"][^1]
+
 block counted:
   let p = %*{"kind":"counted","lo":0,"hi":2}
   let trace = generate(p,seeded(4),11)["trace"]

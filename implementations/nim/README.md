@@ -103,6 +103,29 @@ matched, including 90 independent replays and 90 changed thresholds.
 These examples require three to five elements and allow one nonzero
 integer to reach the threshold.
 
+### Repeated transfers between list elements
+
+With seed 4347296510 and budget 9, draw five to seven integers from 0 to
+2 and fail at a sum of 4. Three transfers leave `[0,0,1,1,2]`. The next
+sweep combines the ones into `[0,0,0,2,2]` on callback 93. Nim previously
+tried lowering both ones first. It reached the same final list with
+a different trace.
+
+In the nested reducer, Nim 2.2.4 compiled `let start = best` as a borrow
+of the sequence storage. Accepted transfers could update both sides of
+the comparison. The reducer now compares the improvement count before
+and after each sweep. The native regression checks the four consecutive
+acceptances, the 164-call trace length and the final replay.
+
+From `properties/` after building the worker, run
+
+```sh
+python recheck.py reports/list-minima-multiple.json --worker ../implementations/nim/build/worker --replay --check-fixed
+```
+
+All 36 programs matched, including 34 independent failure replays and
+34 changed thresholds. These cases require at least two nonzero values.
+
 ### Counted draws
 
 The portable worker supports a zero-based count followed by that many

@@ -290,7 +290,9 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
       xs[j] = y
       attempt(xs)
     while true:
-      let start = best
+      # Nested attempts can mutate the captured sequence behind a borrowed
+      # alias. Count accepted changes to decide whether to repeat the pass.
+      let start = improvements
       for gap in 1..<min(8,n):
         for i in countdown(n-gap-1,0):
           let j = i+gap
@@ -304,7 +306,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
             let delta = a-mid
             if delta <= hi-b and two(i,mid,j,b+delta): right = mid
             else: left = mid
-      if start == best: break
+      if start == improvements: break
     for i in 0..<n:
       for j in i+1..<min(n,i+4):
         let x = best[i]
