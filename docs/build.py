@@ -45,8 +45,14 @@ def plate():
     return ''.join(parts)
 
 
+def asset_url(name):
+    # Pages and static assets have different cache lifetimes.
+    digest = hashlib.sha256((DOCS / name).read_bytes()).hexdigest()[:16]
+    return f'{name}?v={digest}'
+
+
 def page(file, title, body, interactive=True):
-    script = '<script defer src="site.js"></script>' if interactive else ""
+    script = f'<script defer src="{asset_url("site.js")}"></script>' if interactive else ""
     nav = [('index.html#implementations','Implementations'), ('properties.html','Properties'),
            ('baselines.html','Baselines'), ('findings.html','Findings')]
     links = ''.join(f'<a href="{url}" class="{"here" if url == file else ""}">{label}</a>' for url,label in nav)
@@ -55,7 +61,7 @@ def page(file, title, body, interactive=True):
 <title>{title} · Aufheben</title>
 <meta name="description" content="An executable specification for Hegel. Explore native implementations, property generators and comparisons with original bindings.">
 <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">{script}</head>
+<link rel="stylesheet" href="{asset_url("style.css")}">{script}</head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><a class="brand" href="index.html">{LOGO}Aufheben</a><nav>{links}</nav>
 <a class="github" href="{REPO}">GitHub ↗</a></header>
@@ -312,7 +318,7 @@ def home(data, items):
     <p class="intro">Rank counts properties that matched all {report["count"]} sampled inputs.
     Ties share a rank. Select a score to inspect the results.</p>
     {toolbar('implementations',['Native adaptation','From scratch'],len(rows))}
-    <table><thead><tr><th>Language</th><th>Frontend origin</th><th>Upstream project</th><th aria-sort="none"><button id="rank" type="button">Rank · Properties <span>↕</span></button></th></tr></thead>
+    <table><thead><tr><th>Language</th><th>Frontend origin</th><th>Upstream project</th><th aria-sort="none"><button id="rank" type="button" title="Sort by matched properties">Rank · Properties <span>↕</span></button></th></tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     </section>''')
 

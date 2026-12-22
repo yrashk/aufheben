@@ -102,6 +102,19 @@ class CatalogTest(unittest.TestCase):
             self.assertIn(f'&quot;seed&quot;: {seed}', html)
         self.assertIn('1 differ · 1 incomplete · 1 matched · 1 untested', html)
 
+    def test_page_uses_current_asset_versions(self):
+        import build
+        import hashlib
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory, patch.object(build, "SITE", Path(directory)):
+            build.page("index.html", "Test", "")
+            body = (Path(directory) / "index.html").read_text()
+            for name in ("site.js", "style.css"):
+                version = hashlib.sha256((DOCS / name).read_bytes()).hexdigest()[:16]
+                self.assertIn(f'"{name}?v={version}"', body)
+
     def test_completion_ties_shared_workers_and_missing_inputs(self):
         from build import completion
         data = [dict(directory=k, project=None) for k in ('ruby', 'ruby', 'python', 'go', 'nim', 'zig')]
