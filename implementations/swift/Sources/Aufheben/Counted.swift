@@ -28,7 +28,8 @@ struct Counted {
             for i in initial.indices where (1...10).contains(initial[i]) {
                 var xs = initial
                 xs[i] = 0
-                try probe(xs)
+                // The duplicate pass starts from the unmodified failure.
+                _ = try run(xs, false)
             }
             var seen = Set<Int>()
             for x in initial where x != 0 && seen.insert(x).inserted && initial.filter({$0 == x}).count > 1 {

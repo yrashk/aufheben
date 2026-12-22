@@ -72,6 +72,39 @@ class HarnessTests(unittest.TestCase):
                 failures += 1
         self.assertGreater(failures, 0)
 
+    def test_counted_coarse_probe_does_not_change_duplicate_pass(self):
+        import json
+        import oracle
+        from counted_replay import validate_history
+        from pathlib import Path
+        path = Path(__file__).parent / "reports/counted-continuation-before.json"
+        batch, = json.loads(path.read_text())["batches"]
+        finding, = batch["findings"]
+        case = finding["reduced"]
+        p = case["program"]
+        run = oracle.record(p, case["seed"], case["budget"])
+        validate_history(p, run)
+        initial, coarse, duplicates = (run["trace"][i] for i in (0,6,7))
+        self.assertEqual(initial["draws"][15], 6)
+        self.assertEqual(coarse["draws"][15], 0)
+        self.assertFalse(coarse["accepted"])
+        self.assertTrue(duplicates["accepted"])
+        self.assertEqual(duplicates["draws"], [0 if v == 21 else v for v in initial["draws"]])
+        self.assertEqual(run["result"]["draws"], [0])
+
+    def test_counted_continuation_limit(self):
+        import oracle
+        from counted_replay import validate_history
+        for hi in (15,16,17,31,32,33,63,64,65):
+            for sized in (True, False):
+                p = dict(kind="counted", lo=0, hi=hi, sized=sized, multiple_of=3, fail_at=0)
+                run = oracle.record(p, 42, 10)
+                validate_history(p, run)
+                probe, = [e for e in run["trace"] if e["draws"][0] == hi]
+                self.assertEqual(len(probe["draws"]), 1 + min(16, hi))
+                self.assertEqual(probe["verdict"], "interrupted" if hi > 16 else
+                                 "reject" if hi % 3 else "fail")
+
     def test_counted_empty_branch(self):
         import oracle
         for hi, status in [(16, "fail"), (17, "interrupted")]:

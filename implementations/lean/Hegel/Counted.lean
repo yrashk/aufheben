@@ -133,8 +133,9 @@ def reduce (initial : Row) (hi : Nat) (sized : Bool) (parent : Root)
   let n := initial[0]!
   let s : Search := ⟨hi,sized,← IO.mkRef parent,← IO.mkRef initial,← IO.mkRef ∅,run⟩
   if n > 10 then
+    -- Inspect isolated zeroes without adopting them before the duplicate pass.
     for i in [:initial.size] do
-      if 0 < initial[i]! && initial[i]! <= 10 then discard <| s.probe (initial.set! i 0)
+      if 0 < initial[i]! && initial[i]! <= 10 then discard <| s.run (initial.set! i 0) false
     for x in initial.toList.eraseDups do
       if x == 0 || initial.toList.count x < 2 then continue
       if x == n then break

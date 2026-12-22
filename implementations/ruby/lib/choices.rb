@@ -202,7 +202,8 @@ module Hegel
       boolean: %w[11831254163728645249 14264759746430117512]
     }.freeze
 
-    def initialize(rng = nil, tape = nil, depth: 0, log: [], child_spans: [])
+    def initialize(rng = nil, tape = nil, depth: 0, log: [], child_spans: [], choice_limit: nil)
+      @choice_limit = choice_limit
       @depth, @child_spans, @children = depth, child_spans, {}
       @rng, @tape = depth.zero? ? rng&.parameters : rng, tape
       @nodes, @drawn_values, @spans = [], log, {}
@@ -280,6 +281,7 @@ module Hegel
     end
 
     def prefix
+      raise Interrupted if @choice_limit && @nodes.size >= @choice_limit
       if @tape && !@rng && @nodes.size >= @tape.size
         raise ReproductionMismatch, "reproduction overran while drawing values"
       end

@@ -6,6 +6,7 @@ require_relative "floats"
 require_relative "shrink"
 require_relative "siblings"
 require_relative "branch_pair"
+require_relative "counted"
 
 module Hegel
   class Engine
@@ -22,8 +23,8 @@ module Hegel
       @budget, @suppress, @observer, @property = test_cases, suppress, observer, property
     end
 
-    def invoke(stream, tape, phase, eligible = nil, partial = false)
-      tc = TestCase.new(stream, tape)
+    def invoke(stream, tape, phase, eligible = nil, partial = false, choice_limit: nil)
+      tc = TestCase.new(stream, tape, choice_limit:)
       verdict = "pass"
       failure = nil
       begin
@@ -76,6 +77,14 @@ module Hegel
 
     def reduce(tc)
       tape = tc.values
+      if tc.root.is_a?(Array) && tc.root.first == :counted && tape.size == tape.first+1
+        confirm(tape, 5)
+        reducer = Counted.new(tape, *tc.root.drop(1)) do |prefix, extra, adopt|
+          stream = @rng.spawn if extra.positive?
+          invoke(stream, prefix, "shrink", adopt, true, choice_limit: prefix.size+extra)
+        end
+        return replay(Blob.encode(reducer.run))
+      end
       depth, leaf = 0, tc.nodes
       branched = tape.any? { |v| v.is_a?(Blob::CloneRecord) }
       if @shrink_branches && tc.integer_siblings?

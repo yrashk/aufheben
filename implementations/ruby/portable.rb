@@ -61,8 +61,8 @@ module Portable
       end
       nil
     when "counted"
-      raise NotImplementedError, "unsupported counted reduction" if p[:fail_at] || p[:multiple_of]
-      ints
+      raise NotImplementedError, "unsupported count minimum" unless lo.zero?
+      nil
     when "integer", "dependent" then ints
     when "float"
       floats(min_value: lo, max_value: hi, width: p[:width]).map { |x| ["f64", [x].pack("G").unpack1("H*")] }
@@ -117,7 +117,7 @@ module Portable
 
   def run(request, blob: nil)
     p = request.fetch(:program)
-    replay = request[:op] == "replay" && %w[tuple list integer affine streams].include?(p[:kind])
+    replay = request[:op] == "replay" && %w[tuple list integer affine streams counted].include?(p[:kind])
     mixed = replay && p[:kind] == "tuple"
     if replay
       blob = request.fetch(:blob)
@@ -143,10 +143,7 @@ module Portable
             end
             tc.drawn_values.sum { |v| v == true ? 1 : v == false ? 0 : v }
           when "counted"
-            n = tc.draw(gen)
-            item = p[:sized] ? integers(min_value: p[:lo], max_value: p[:hi]/[n,1].max) : gen
-            n.times { tc.draw(item) }
-            n
+            tc.draw_counted(max_count: p[:hi], sized: p[:sized]).length
           else tc.draw(gen)
           end
       raise Failure if mixed

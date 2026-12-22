@@ -934,5 +934,11 @@
     "group": "Cloned streams",
     "description": "Draw two integers inside a nested clone. One range is small enough to be a singleton. The other reaches a larger boundary. Check how shrinking reorders or deletes choices when a value no longer fits its new position, and require the replayed sum to stay within the failure window.",
     "reviewed": "1213f3b87c4c0874be4d3c52d50c7acb51a27ddb4ba14f1c7092a129e4c6a295"
+  },
+  {
+    "id": "counted-continuation",
+    "group": "Counted sequences",
+    "description": "Shrink a failing count to zero, then explore longer sequences. A continuation can draw up to 16 fresh elements. Compare complete and interrupted callbacks on either side of that limit, including filters and element bounds that change with the count.",
+    "reviewed": "dd51f3b00fe3010b776389ed322c1b84cedd110c97edb04ba28e5668e188ef27"
   }
 ]

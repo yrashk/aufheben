@@ -86,6 +86,9 @@ reduce_counted :: proc(e: ^Engine,root: ^Root,spec: Counted,values: []Value) -> 
                 count_probe(&s,xs)
             }
         }
+        // The preceding zero probes are observational. Do not carry their
+        // tentative choices into the first duplicate reduction.
+        s.best = initial
         seen: map[int]bool
         for x in initial {
             if x==0 || x in seen {continue}
