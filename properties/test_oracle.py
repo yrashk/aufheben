@@ -13,6 +13,15 @@ from oracle import g, h
 
 
 class OracleProperties(unittest.TestCase):
+    def test_unicode_seams(self):
+        def prop(tc):
+            p = program(tc, "unicode-seams")
+            value = tc.draw(oracle.generator(p))
+            self.assertTrue(p["minimum"] <= len(value) <= p["maximum"])
+            self.assertTrue(set(value) <= set(p["alphabet"]))
+            self.assertEqual(value.encode("utf-16").decode("utf-16"), value)
+        self.check(prop)
+
     def check(self, prop):
         h.run(prop, seed=91342, test_cases=100, database=None)
 

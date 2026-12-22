@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 53 families. Sparse and exhausted use a
+The default campaign covers 54 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -452,3 +452,12 @@ The campaign seed is fixed here so the initial 24 cases are included.
 ```sh
 python differential.py --family sparse-threshold --seed 12707539444896944814 --vary-budget --cases 48 --out fresh.json
 ```
+
+## Unicode scalar boundaries
+
+The unicode-seams family uses reversed, overlapping alphabets on both
+sides of UTF-8 width changes, the surrogate range, the supplementary
+plane boundary and the last scalar. It includes NUL and a combining
+mark. All nine worker paths matched [96 fresh programs](reports/unicode-seams.json).
+The oracle suite independently checks scalar counts, alphabet membership
+and UTF-16 round trips.

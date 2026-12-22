@@ -25,7 +25,7 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
 EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
-              "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold")
+              "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -52,6 +52,13 @@ def program(tc, family):
         if tc.draw(g.booleans()):
             lo, hi = -hi, -lo
         return dict(kind="float", width=width, lo=lo, hi=hi)
+    if family == "unicode-seams":
+        pivot = tc.draw(g.sampled_from([0x80, 0x800, 0xd800, 0xe000, 0x10000, 0x10ffff]))
+        values = [chr(x) for x in range(pivot - 2, pivot + 3)
+                  if x <= 0x10ffff and not 0xd800 <= x <= 0xdfff]
+        alphabet = "".join(reversed(values)) + "\0" + values[0] + "\u0301"
+        a = num(0, 4)
+        return dict(kind="text", alphabet=alphabet, minimum=a, maximum=num(a, 16))
     if family == "string-boundaries":
         # Exercise the switch to weighted character sampling at 257 scalars,
         # fixed lengths, multi-byte scalars and the default size boundary.

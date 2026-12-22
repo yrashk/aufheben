@@ -96,6 +96,24 @@ internal static class Tests
         All(trees.MaxLeaves(3), n => n >= 1 && n <= 3);
         Throws<ArgumentOutOfRangeException>(() => trees.MaxDepth(-1));
         Throws<ArgumentOutOfRangeException>(() => trees.MaxLeaves(0));
+        All(Generators.Text().MinSize(2).MaxSize(3), s => s.EnumerateRunes().Count() is 2 or 3);
+        All(Generators.Characters().Alphabet("🙂"), s => s == "🙂");
+        All(Generators.Text().Codec("ascii"), s => s.All(c => c < 128));
+        All(Generators.Characters().Codepoints(0x10000, 0x10002),
+            s => char.ConvertToUtf32(s, 0) is >= 0x10000 and <= 0x10002);
+        All(Generators.Binary().MinSize(2).MaxSize(5), b => b.Length is >= 2 and <= 5);
+        Throws<ArgumentException>(() => Generators.Text().Alphabet("abc").Codec("ascii"));
+        Throws<ArgumentOutOfRangeException>(() => Generators.Binary().MinSize(2).MaxSize(1));
+        void Mixed(TestCase tc)
+        {
+            tc.Draw(Generators.Binary().MinSize(3).MaxSize(3));
+            tc.Draw(Generators.Characters().Alphabet("🙂"));
+            throw new Counterexample();
+        }
+        var mixed = Property.Run(Mixed, settings).Failures.Single();
+        var mixedReplay = settings with { ReproduceFailure = [mixed.ReproduceBlob] };
+        Throws<Counterexample>(() => Property.Test(Mixed, mixedReplay));
+        Throws<DidNotReproduceException>(() => Property.Test(tc => tc.Draw(Generators.Text()), mixedReplay));
         TestCase? retained = null;
         Property.Test(tc => retained = tc, settings);
         Throws<HegelException>(() => retained!.Draw(Generators.Integers()));

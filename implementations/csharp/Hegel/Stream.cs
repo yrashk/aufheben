@@ -35,7 +35,7 @@ internal sealed class Stream64(ulong a, ulong b, ulong c, ulong d)
     }
 
     public Stream64 Spawn() => new(Word(), Word(), Word(), Word());
-    double Unit() => (Word() >> 11) / 9007199254740992.0;
+    public double Unit() => (Word() >> 11) / 9007199254740992.0;
     public int Index(int n)
     {
         ulong x = (Word() >> 32) * (uint)n;

@@ -33,10 +33,22 @@ internal sealed class DoubleCodec : JsonConverter<double>
     }
 }
 
+internal sealed class ByteCodec : JsonConverter<byte[]>
+{
+    public override byte[] Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions opts) => throw new NotSupportedException();
+    public override void Write(Utf8JsonWriter writer, byte[] value, JsonSerializerOptions opts)
+    {
+        writer.WriteStartArray();
+        writer.WriteStringValue("bytes");
+        writer.WriteBase64StringValue(value);
+        writer.WriteEndArray();
+    }
+}
+
 internal sealed class Counterexample : Exception;
 internal static class Program
 {
-    static readonly JsonSerializerOptions Options = new() { Converters = { new IntegerCodec(), new DoubleCodec() } };
+    static readonly JsonSerializerOptions Options = new() { Converters = { new IntegerCodec(), new DoubleCodec(), new ByteCodec() } };
     static I Number(J? n) => n is JsonArray a && (string?)a[0] == "integer" ? I.Parse((string)a[1]!) : I.Parse(n!.ToString());
     static Generator<object> Box<T>(Generator<T> gen) => new(gen.Label, tc => gen.Generate(tc)!);
 
@@ -47,6 +59,11 @@ internal static class Program
         BigIntegerGenerator Ints() => new(Number(p["lo"]), Number(p["hi"]));
         switch (kind)
         {
+            case "binary": return Box(Generators.Binary().MinSize(min).MaxSize(max));
+            case "text":
+                if ((string?)p["alphabet"] == "" && min == 0) return Box(Generators.Just(""));
+                var text = Generators.Text().MinSize(min).MaxSize(max);
+                return Box(p["alphabet"] == null ? text : text.Alphabet((string)p["alphabet"]!));
             case "tree":
                 return Generators.Recursive(Box(Ints()), child => new Generator<object>("tuple:recursive,recursive",
                     tc => new object[] { child.Generate(tc), child.Generate(tc) }))
@@ -196,7 +213,7 @@ internal static class Program
                 int budget = (int)(example["budget"] ?? corpus["settings"]!["test_cases"]!);
                 J actual;
                 try { actual = Run(example, budget); }
-                catch (NotSupportedException ex) when (ex.Message is "float" or "text" or "binary")
+                catch (NotSupportedException ex) when (ex.Message is "float")
                 {
                     skipped[ex.Message] = skipped.GetValueOrDefault(ex.Message) + 1;
                     continue;

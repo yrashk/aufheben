@@ -352,8 +352,8 @@ settings support and API parity remain open.
 ## C# and sparse thresholds
 
 The [native .NET 8 port](implementations/csharp/README.md) matched
-679 frozen runs, 23,402 callbacks and 198 failure replays. It skips
-32 float, 19 text and 9 binary runs.
+707 frozen runs, 24,237 callbacks and 198 failure replays. It skips
+32 float runs.
 The [first campaign](properties/reports/csharp-core.json) found three
 differences in 912 inputs. Integer prefix probes now preserve the sign
 in every port. All nine worker paths matched the [48-case repeat](properties/reports/sparse-threshold.json).

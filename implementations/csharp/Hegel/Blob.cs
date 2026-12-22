@@ -12,6 +12,18 @@ internal static class Blob
         foreach (var x in values)
         {
             if (x is bool b) { writer.Write((byte)1); writer.Write(b); }
+            else if (x is byte[] binary)
+            {
+                writer.Write((byte)3);
+                writer.Write(binary.Length);
+                writer.Write(binary);
+            }
+            else if (x is string text)
+            {
+                writer.Write((byte)4);
+                writer.Write(text.EnumerateRunes().Count());
+                foreach (var cp in text.EnumerateRunes()) writer.Write(cp.Value);
+            }
             else
             {
                 var data = ((I)x).ToByteArray();
@@ -33,6 +45,25 @@ internal static class Blob
         {
             int tag = r.ReadByte(), sub = r.ReadByte();
             if (tag == 1 && sub <= 1) values.Add(sub == 1);
+            else if (tag is 3 or 4)
+            {
+                r.BaseStream.Position--;
+                int n = r.ReadInt32();
+                if (n < 0 || (tag == 3 ? n : 4L*n) > bytes.Length - r.BaseStream.Position)
+                    throw new DidNotReproduceException("Invalid string length");
+                if (tag == 3) values.Add(r.ReadBytes(n));
+                else
+                {
+                    var text = new System.Text.StringBuilder();
+                    for (int j = 0; j < n; j++)
+                    {
+                        int cp = r.ReadInt32();
+                        if (!System.Text.Rune.IsValid(cp)) throw new DidNotReproduceException("Invalid scalar");
+                        text.Append(char.ConvertFromUtf32(cp));
+                    }
+                    values.Add(text.ToString());
+                }
+            }
             else if (tag == 0 && sub == 10)
             {
                 int size = r.ReadInt32();

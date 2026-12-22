@@ -92,3 +92,12 @@ depth, size and invalid budget checks in CombinatorTests.cs. Replaying
 the two Ruby-era tree campaigns matched 164 inputs. A [fresh tree run](../../properties/reports/csharp-tree.json)
 matched 128 more. These comparisons exercise binary integer trees.
 Recursive shrinking and arbitrary user-defined branching need further testing.
+
+## Text and binary
+
+Text, Characters and Binary count Unicode scalars and bytes respectively.
+Text supports explicit alphabets, codepoint intervals and the ascii,
+latin-1 and utf-8 codecs. The constants follow libhegel under LICENSE.hegel.
+Native checks include a supplementary scalar and mixed binary/text replay.
+The worker matched 240 prior inputs from ruby-strings.json and
+[250 fresh inputs](../../properties/reports/csharp-strings.json).
