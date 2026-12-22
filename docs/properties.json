@@ -922,5 +922,11 @@
     "group": "Cloned streams",
     "description": "Shrink a single integer inside one to three cloned streams. Place the failure window just beyond a power of two and mirror it across zero. Compare interrupted branch deletions, accepted moves and the full nested replay blob, including offsets above 2⁵¹¹.",
     "reviewed": "7b4aa0bb7232f79951f2e198bc7da8013d225bea6e4c60768d2f61192ae534fc"
+  },
+  {
+    "id": "clone-sibling-offsets",
+    "group": "Cloned streams",
+    "description": "Give two sibling streams opposite integer bounds near the same power of two. Swap their signs and draw order independently. Shrink a failure on the small sum and check the exact values, partial draws, interrupted choices and replay order for both children.",
+    "reviewed": "24fb6383046f92e5109e287ffbf968922774e14160d7ce4ac0083fc258ac11e1"
   }
 ]

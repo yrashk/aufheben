@@ -45,7 +45,10 @@ module Portable
       if p[:shrink]
         prefix = p[:steps][0...-1]
         chain = prefix.each_with_index.all? { |step, i| step == ["clone", i] }
-        unless chain && !prefix.empty? && p[:steps].last.take(2) == ["int", prefix.size]
+        singleton = chain && !prefix.empty? && p[:steps].last.take(2) == ["int", prefix.size]
+        siblings = p[:steps].take(2) == [["clone", 0], ["clone", 0]] &&
+                   p[:steps].drop(2).map { |step| step.take(2) }.sort == [["int", 1], ["int", 2]]
+        unless singleton || siblings
           raise NotImplementedError, "unsupported clone shrink"
         end
       end

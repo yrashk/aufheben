@@ -431,6 +431,12 @@ module Hegel
       9.times { @evaluate.call(nest([], level), false, true) }
     end
 
+    # Sibling scheduling already handles the parent deletion pass.
+    def reduce_leaf
+      scalar
+      tape(@best).first.children.first
+    end
+
     def descend(level)
       return scalar if level == @depth
       schedule([-> { delete_child(level) },

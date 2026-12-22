@@ -4,6 +4,7 @@ require_relative "recursive"
 require_relative "strings"
 require_relative "floats"
 require_relative "shrink"
+require_relative "siblings"
 
 module Hegel
   class Engine
@@ -41,11 +42,14 @@ module Hegel
         tc.close
       end
       expected = phase == "final" && tape ? tape.first(tc.values.size) : tape
-      if !stream && tape && Blob.encode(tc.values, compress: false) != Blob.encode(expected, compress: false)
+      # An empty child can stop a partial replay before the other child
+      # consumes its record. Complete replays still validate every child.
+      incomplete = partial && verdict == "interrupted"
+      if !incomplete && !stream && tape && Blob.encode(tc.values, compress: false) != Blob.encode(expected, compress: false)
         raise ReproductionMismatch, "unused or invalid replay choices"
       end
       if @observer
-        event = {draws: verdict == "interrupted" ? [] : tc.drawn_values, verdict: verdict,
+        event = {draws: tc.drawn_values, verdict: verdict,
                  phase: phase, choice_nodes: phase == "unreported" ? nil : tc.nodes}
         event[:accepted] = eligible && verdict == "fail" unless eligible.nil?
         @observer.call(event)
@@ -63,10 +67,23 @@ module Hegel
       {status: "fail", draws: @final.tc.drawn_values, blob: blob}
     end
 
+    def confirm(tape, count)
+      count.times do
+        raise ReproductionMismatch, "unstable failure" unless invoke(nil, tape, "unreported").error
+      end
+    end
+
     def reduce(tc)
       tape = tc.values
       depth, leaf = 0, tc.nodes
       branched = tape.any? { |v| v.is_a?(Blob::CloneRecord) }
+      if @shrink_branches && tc.integer_siblings?
+        confirm(tape, 5)
+        reducer = Siblings.new(tc.nodes, @rng) do |choices, eligible, partial|
+          invoke(nil, choices, "shrink", eligible, partial).verdict == "fail"
+        end
+        return replay(Blob.encode(reducer.run))
+      end
       if branched && @shrink_branches
         while leaf.size == 1 && leaf.first[:type] == "clone"
           depth += 1
@@ -74,9 +91,7 @@ module Hegel
         end
       end
       if branched && !(depth.positive? && leaf.size == 1 && leaf.first[:type] == "integer")
-        4.times do
-          raise ReproductionMismatch, "unstable failure" unless invoke(nil, tape, "unreported").error
-        end
+        confirm(tape, 4)
         return replay(Blob.encode(tape))
       end
       list = tc.root.is_a?(Array) && tc.root.take(2) == [:list,:integer] &&
@@ -87,10 +102,7 @@ module Hegel
       pair = tc.root == [:list,:integer,2,2] && tape.size == 2 &&
              tc.nodes.all? { |node| node[:constraints][:min_value] == 0 }
       if depth.positive? || pair || list || (tape.size == 1 && tape.first.is_a?(Integer))
-        5.times do
-          outcome = invoke(nil, tape, "unreported")
-          raise ReproductionMismatch, "unstable failure" unless outcome.error
-        end
+        confirm(tape, 5)
         bounds = leaf[list ? 1 : 0][:constraints]
         values = depth.zero? ? tape.grep(Integer) : [leaf.first[:value]]
         shrinker = Shrink.new(values, bounds[:min_value], bounds[:max_value],

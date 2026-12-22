@@ -155,6 +155,31 @@ class CloneStreams(unittest.TestCase):
                                  [[0, 0, False]] * 2)
         self.assertEqual(depths, {1, 2})
 
+    def test_opposite_sibling_offsets(self):
+        cases = []
+        h.run(lambda tc: cases.append(draw(tc, "clone-sibling-offsets", 612, True)),
+              seed=612, database=None, test_cases=48)
+        orders = set()
+        for case in cases:
+            p = case["program"]
+            steps = p["steps"]
+            run = oracle.record(p, case["seed"], case["budget"])
+            if run["result"]["status"] != "fail":
+                continue
+            orders.add((steps[2][1], steps[2][2] > 0))
+            result = run["result"]
+            nearest = max(p["fail_at"], min(p["fail_through"], 0))
+            self.assertEqual(sum(result["draws"]), nearest)
+            for x, (_, _, lo, hi) in zip(result["draws"], steps[2:], strict=True):
+                self.assertTrue(lo <= x <= hi)
+            # Reorder whole draws, keeping each explicit range on its child.
+            swapped = dict(p, steps=steps[:2] + steps[2:][::-1])
+            other = oracle.record(swapped, case["seed"], case["budget"])
+            self.assertEqual(result["blob"], other["result"]["blob"])
+            self.assertEqual(result["draws"], other["result"]["draws"][::-1])
+            self.assertEqual(run["trace"][-1]["choice_nodes"], other["trace"][-1]["choice_nodes"])
+        self.assertEqual(orders, {(i, positive) for i in (1,2) for positive in (False,True)})
+
     def test_sibling_creation_order(self):
         def run(order):
             steps = [["clone", 0], ["clone", 0]] + [["int", i] for i in order]

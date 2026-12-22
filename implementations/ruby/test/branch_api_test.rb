@@ -47,6 +47,41 @@ class BranchApiTest < Minitest::Test
     assert_equal 119, calls
   end
 
+  def test_sibling_shrinking_preserves_creation_order
+    blobs = [false, true].map do |reverse|
+      calls = 0
+      output = StringIO.new
+      reported = nil
+      options = if Hegel.respond_to?(:integers)
+                  {on_failure: ->(report) { reported = report.blob }}
+                else
+                  {output: output}
+                end
+      body = lambda do |tc|
+        calls += 1
+        children = [tc.branch, tc.branch]
+        children.reverse! if reverse
+        values = children.map do |child|
+          if child.respond_to?(:draw_integer)
+            child.draw_integer(0, 100)
+          else
+            child.draw(Hegel.integers(min_value: 0, max_value: 100))
+          end
+        end
+        raise Found, values.inspect if values.sum >= 4
+      end
+      failure = assert_raises(Found) { Hegel.test(seed: 1, test_cases: 1, **options, &body) }
+      assert_equal (reverse ? [4, 0] : [0, 4]).inspect, failure.message
+      assert_equal 111, calls
+      blob = reported || output.string[/Reproduction blob: (\S+)/, 1]
+      replay = assert_raises(Found) { Hegel.test(reproduce_failure: blob, **options, &body) }
+      assert_equal failure.message, replay.message
+      assert_equal 112, calls
+      blob
+    end
+    assert_equal blobs.first, blobs.last
+  end
+
   def test_sibling_order_against_python_baseline
     path = File.expand_path("../../../baselines/reports/python-clones.json", __dir__)
     JSON.parse(File.read(path)).fetch("runs").each do |example|

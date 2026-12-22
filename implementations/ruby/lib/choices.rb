@@ -208,6 +208,11 @@ module Hegel
       @nodes, @drawn_values, @spans = [], log, {}
     end
 
+    def integer_siblings?
+      @children.size == 2 && !@interleaved && @nodes.size == 2 &&
+        @children.values.all? { |tc| tc.nodes.size == 1 && tc.nodes.first[:type] == "integer" }
+    end
+
     def branch
       raise ClosedTestCase if @closed
       raise Interrupted if @depth >= 100
@@ -218,6 +223,7 @@ module Hegel
       spans = []
       child = TestCase.new(@rng&.branch, record&.children, depth: @depth+1,
                            log: @drawn_values, child_spans: spans)
+      @interleaved = true unless @drawn_values.empty?
       @children[@nodes.length] = child
       @nodes << {type: "clone", value: child.nodes, was_forced: false, constraints: {spans: spans}}
       child
