@@ -4,13 +4,14 @@
   "counts": {
     "replay_matches": 198,
     "replays": 198,
-    "run_matches": 673,
-    "runs": 679
+    "run_matches": 689,
+    "runs": 698
   },
   "differences": {
     "run/dict/.trace[].draws[].a": 1,
     "run/dict/.trace[].draws[].b": 1,
     "run/dict/.trace[].draws[].d": 1,
+    "run/text/.error": 3,
     "run/tree/.trace[].draws[]": 2,
     "run/tree/.trace[].draws[][]": 1
   },
@@ -26,10 +27,9 @@
   "skipped": {
     "float": 32,
     "network": 6,
-    "nil_uuid": 3,
-    "text": 19
+    "nil_uuid": 3
   },
-  "transcript_sha256": "c6989f26b301822e00eac2860f8a224f54e41bb90fe92ab867ed8ac70b658b4d",
+  "transcript_sha256": "88149f5fbd55c91cf59386a095076cfd86042052e229dc58072785f4741d9003",
   "witnesses": {
     "run/dict/.trace[].draws[].a": {
       "actual": true,
@@ -95,6 +95,23 @@
           ]
         },
         "seed": 42
+      }
+    },
+    "run/text/.error": {
+      "actual": "dev.hegel.InvalidArgument: InvalidArgument: No valid characters in the specified range. The alphabet's codec/codepoint/category/include/exclude constraints leave no characters available.",
+      "expected": "missing",
+      "field": ".error",
+      "file": "fixtures/oracle/values.json",
+      "index": 21,
+      "request": {
+        "budget": 32,
+        "program": {
+          "alphabet": "",
+          "kind": "text",
+          "maximum": 5,
+          "minimum": 0
+        },
+        "seed": 0
       }
     },
     "run/tree/.trace[].draws[]": {

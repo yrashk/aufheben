@@ -3,7 +3,7 @@
 The engine runs on Java 21 using the JDK alone. It implements Boolean
 and weighted Boolean draws, `integers()`, `longs()`, `bigIntegers()`,
 `lists()`, `oneOf()`, `sampledFrom()`, typed and variadic tuples, deterministic case streams, span mutation, filters, mapping,
-basic settings, rejection, integer and list shrinking, first-failure reports and mixed integer, Boolean and byte tape replay.
+basic settings, rejection, integer and list shrinking, first-failure reports and mixed integer, Boolean, byte and string tape replay.
 The [original Java baseline](../../baselines/reports/java.json) runs in
 a separate process with the original Rust-backed JNA binding.
 
@@ -40,9 +40,9 @@ python recheck.py reports/java-lists.json reports/java-list-precision.json --wor
 python recheck.py reports/java-integers*.json reports/java-bigint.json --worker ../implementations/java/worker.sh
 ```
 
-OpenJDK 21.0.13 passed 688 frozen runs and 23,690 callbacks. The verifier
-explicitly skips 51 inputs outside the current subset. Four original
-label tests, four adapted recursion tests, twelve adapted UUID cases, one adapted binary test and 28 native tests passed. The native suite generates
+OpenJDK 21.0.13 passed 707 frozen runs and 24,237 callbacks. The verifier
+explicitly skips 32 floating-point inputs outside the current subset. Four original
+label tests, four adapted recursion tests, twelve adapted UUID cases, adapted text and binary bounds tests and 32 native tests passed. The native suite generates
 probability pairs with Java itself, replays two Rust Boolean failures,
 tests invalid probabilities, conflicting forced values, malformed and
 non-reproducing tapes, and checks the rejection health check.
@@ -158,3 +158,23 @@ and `GenerationQualityTest`. Byte-specific shrinking remains open.
 
 From `properties/` run
 `python recheck.py reports/java-binary.json --worker ../implementations/java/worker.sh`.
+
+## Unicode strings
+
+`text()` and `characters()` sample Unicode scalars. Lengths and replay
+tapes count code points, including supplementary characters. The native
+engine uses ordered intervals and the global example strings from Hegel
+under [LICENSE.hegel](LICENSE.hegel). The public generator and size
+test derive from the Java frontend's `TextGenerator` and
+`GenerationQualityTest`. The public API rejects an empty alphabet with
+positive maximum size. The portable worker follows Python's empty-string
+shortcut in [F04](../../FINDINGS.md#f04-typescript-rejects-an-empty-alphabet-with-room-for-one-character).
+
+The generated comparisons cover alphabets, ranges, codec limits, and
+explicit inclusions and exclusions. Category filters use the JDK Unicode
+tables. Category parity across Unicode versions and string shrinking
+remain open. Recheck from `properties/` with
+
+```sh
+python recheck.py reports/java-text.json --worker ../implementations/java/worker.sh
+```

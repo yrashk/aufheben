@@ -867,3 +867,16 @@ Two additional Rust failures exercise raw and compressed byte replay.
 Byte minimization remains unverified. The [original Java binding](baselines/reports/java.json)
 matched all nine binary runs and retains the six earlier differences
 on map sampling and recursive retries.
+
+### Java Unicode strings
+
+Native Java passed 707 of 739 frozen runs (24,237 callbacks), 198 stored
+failure replays and 54 JUnit cases. The remaining 32 frozen runs cover
+floating point. Java matched 3,889 historical inputs and one reduced
+case from 27 reports, plus [336 fresh inputs](properties/DIFFERENTIAL.md#alphabet-order).
+Two separate Rust failure tapes exercise raw and compressed string replay.
+Unicode category parity and string shrinking remain open.
+
+The [Java baseline](baselines/reports/java.json) matched 16 of 19 text
+runs. All three differences reproduce the empty alphabet behavior
+documented for TypeScript in [F04](FINDINGS.md#f04-typescript-rejects-an-empty-alphabet-with-room-for-one-character).

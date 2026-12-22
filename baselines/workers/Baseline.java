@@ -75,6 +75,10 @@ public final class Baseline {
             .max(p.get("hi").getAsBigInteger()) : null;
         return switch (kind) {
             case "retry-probe" -> retryProbe(p.get("extra").getAsBoolean());
+            case "text" -> {
+                var strings = text().minSize(min).maxSize(max);
+                yield p.has("alphabet") ? strings.alphabet(p.get("alphabet").getAsString()) : strings;
+            }
             case "binary" -> binary().minSize(min).maxSize(max);
             case "ipv4" -> Generators.ipAddresses().v4();
             case "ipv6" -> p.get("mixed").getAsBoolean() ? Generators.ipAddresses() : Generators.ipAddresses().v6();

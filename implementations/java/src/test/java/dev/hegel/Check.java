@@ -45,6 +45,9 @@ public final class Check {
 
     private static boolean supported(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
+            case "text" -> p.has("minimum") && p.has("maximum") && p.size()==(p.has("alphabet") ? 4 : 3);
+            case "characters" -> p.size()==6 && p.has("codec") && p.has("min_codepoint") &&
+                p.has("max_codepoint") && p.has("include_characters") && p.has("exclude_characters");
             case "binary" -> p.size()==3 && p.has("minimum") && p.has("maximum");
             case "ipv4" -> p.size()==1 || (p.size()==3 && p.has("base") && p.has("prefix"));
             case "ipv6" -> p.size()==2 && p.has("mixed");
@@ -156,6 +159,18 @@ public final class Check {
             case "boolean" -> Generators.booleans();
             case "weighted" -> Generators.weightedBooleans(p.get("p").getAsDouble());
             case "list" -> list(p);
+            case "text" -> {
+                int min = p.get("minimum").getAsInt(), max = p.get("maximum").getAsInt();
+                var strings = Generators.text().minSize(min).maxSize(max);
+                if (!p.has("alphabet")) yield strings;
+                String alphabet = p.get("alphabet").getAsString();
+                // Python allows empty alphabets whenever the minimum is zero (F04).
+                yield alphabet.isEmpty() && min==0 ? Generators.just("") : strings.alphabet(alphabet);
+            }
+            case "characters" -> Generators.characters().codec(p.get("codec").getAsString())
+                .codepoints(p.get("min_codepoint").getAsInt(),p.get("max_codepoint").getAsInt())
+                .includeCharacters(p.get("include_characters").getAsString())
+                .excludeCharacters(p.get("exclude_characters").getAsString());
             case "binary" -> Generators.binary().minSize(p.get("minimum").getAsInt())
                 .maxSize(p.get("maximum").getAsInt());
             case "ipv4" -> {
@@ -233,6 +248,9 @@ public final class Check {
             var nodes = new JsonArray();
             for (var node : tc.choices) {
                 switch (node) {
+                    case TestCase.TextChoice n -> nodes.add(JSON.toJsonTree(Map.of(
+                        "type", "string", "constraints", Map.of("min_size",n.min(),"max_size",n.max(),
+                            "intervals",n.intervals()), "value",n.value(), "was_forced",false)));
                     case TestCase.ByteChoice n -> nodes.add(JSON.toJsonTree(Map.of(
                         "type", "bytes", "constraints", Map.of("min_size",n.min(),"max_size",n.max()),
                         "value", encoded(n.value()), "was_forced", false)));

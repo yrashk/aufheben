@@ -31,7 +31,7 @@ public final class Hegel {
                     body.accept(tc);
                 } catch (AssumeRejected ignored) {
                     continue;
-                } catch (HegelException e) {
+                } catch (HegelException | InvalidArgument e) {
                     throw e;
                 } catch (RuntimeException | AssertionError failure) {
                     tape.finish();
@@ -64,7 +64,7 @@ public final class Hegel {
                     return new RunReport(RunStatus.ERROR, new RunStatistics(valid,invalid,0,0),
                         "Too many rejected cases", RunErrorKind.HEALTH_CHECK, HealthCheck.FILTER_TOO_MUCH, List.of());
                 if (invalid > 458 + 100*valid) break;
-            } catch (HegelException e) {
+            } catch (HegelException | InvalidArgument e) {
                 throw e;
             } catch (RuntimeException | AssertionError failure) {
                 observer.record(tc,"generate",CaseOutcome.INTERESTING,false);

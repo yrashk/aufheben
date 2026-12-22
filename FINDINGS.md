@@ -84,6 +84,18 @@ API. Check the intended API contract before assigning responsibility.
 Run `python run.py typescript --control`. The [control](baselines/workers/typescript-control.mjs)
 asserts the current differences for F04 and F05, so success reproduces them.
 
+**Java JNA also reproduces this difference.** With libhegel 0.53.8,
+`text().alphabet("").maxSize(1)` raises `dev.hegel.InvalidArgument`.
+With `maxSize(0)` it returns the empty string. Java and TypeScript
+both reach the core validator. Python bypasses it for this input.
+The [original Java report](baselines/reports/java.json) records three
+differences. The [Java control](baselines/java_text.py) compared 265
+generated text cases and two minimal controls. All nine differences
+were empty alphabets with a positive maximum. Run `python java_text.py`
+in `baselines/` with the oracle environment and prepared Java worker.
+Native Java preserves the public error and its portable worker uses a
+constant empty string when Python does.
+
 ## F05 TypeScript loses a NaN payload
 
 **Confirmed bit difference, conversion site open · 0.53.8.** With seed 2

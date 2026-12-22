@@ -1,0 +1,311 @@
+package dev.hegel.generators;
+
+import dev.hegel.Label;
+import dev.hegel.TestCase;
+import java.util.List;
+
+/**
+ * Generates strings with fine-grained control over length and character selection.
+ *
+ * <p>The engine never generates surrogate codepoints (Unicode category {@code Cs}), so generated
+ * strings round-trip cleanly through Java.
+ *
+ * <p>Without an explicit {@link #maxSize(int)}, the engine picks the maximum length: 100
+ * characters, or {@code minSize + 100} for a minimum above 100. Set one for longer strings.
+ *
+ * <p>Characters come either from a fixed {@link #alphabet(String) alphabet} or from the
+ * restrictions the other methods set ({@link #codec(String) codec}, {@link #codepoints(int, int)
+ * codepoints}, {@link #categories(String...) categories} and so on); the two cannot be combined.
+ */
+public final class TextGenerator extends ValueGenerator<String> {
+    private static final List<String> CODECS = List.of("ascii", "latin-1", "iso-8859-1", "utf-8");
+
+    private final long minSize;
+    private final long maxSize;
+    private final String codec;
+    private final Integer minCodepoint;
+    private final Integer maxCodepoint;
+    private final List<String> categories;
+    private final List<String> excludeCategories;
+    private final String includeChars;
+    private final String excludeChars;
+    private final String alphabet;
+
+    public TextGenerator(
+            long minSize,
+            long maxSize,
+            Integer minCodepoint,
+            Integer maxCodepoint,
+            List<String> categories,
+            List<String> excludeCategories,
+            String includeChars,
+            String excludeChars) {
+        this(
+                minSize,
+                maxSize,
+                null,
+                minCodepoint,
+                maxCodepoint,
+                categories,
+                excludeCategories,
+                includeChars,
+                excludeChars,
+                null);
+    }
+
+    private TextGenerator(
+            long minSize,
+            long maxSize,
+            String codec,
+            Integer minCodepoint,
+            Integer maxCodepoint,
+            List<String> categories,
+            List<String> excludeCategories,
+            String includeChars,
+            String excludeChars,
+            String alphabet) {
+        Sizes.validate(minSize, maxSize, "text");
+        if (alphabet != null
+                && (codec != null
+                        || minCodepoint != null
+                        || maxCodepoint != null
+                        || categories != null
+                        || excludeCategories != null
+                        || includeChars != null
+                        || excludeChars != null)) {
+            throw new IllegalArgumentException("text: an alphabet cannot be combined with character restrictions");
+        }
+        this.minSize = minSize;
+        this.maxSize = maxSize;
+        this.codec = codec;
+        this.minCodepoint = minCodepoint;
+        this.maxCodepoint = maxCodepoint;
+        this.categories = categories;
+        this.excludeCategories = excludeCategories;
+        this.includeChars = includeChars;
+        this.excludeChars = excludeChars;
+        this.alphabet = alphabet;
+    }
+
+    private TextGenerator with(
+            long minSize,
+            long maxSize,
+            String codec,
+            Integer minCodepoint,
+            Integer maxCodepoint,
+            List<String> categories,
+            List<String> excludeCategories,
+            String includeChars,
+            String excludeChars,
+            String alphabet) {
+        return new TextGenerator(
+                minSize,
+                maxSize,
+                codec,
+                minCodepoint,
+                maxCodepoint,
+                categories,
+                excludeCategories,
+                includeChars,
+                excludeChars,
+                alphabet);
+    }
+
+    /**
+     * @param minSize the minimum codepoint length
+     * @return a copy with the minimum size set
+     */
+    public TextGenerator minSize(int minSize) {
+        return with(
+                minSize,
+                maxSize,
+                codec,
+                minCodepoint,
+                maxCodepoint,
+                categories,
+                excludeCategories,
+                includeChars,
+                excludeChars,
+                alphabet);
+    }
+
+    /**
+     * @param maxSize the maximum codepoint length
+     * @return a copy with the maximum size set
+     */
+    public TextGenerator maxSize(int maxSize) {
+        Sizes.checkMax(maxSize, "text");
+        return with(
+                minSize,
+                maxSize,
+                codec,
+                minCodepoint,
+                maxCodepoint,
+                categories,
+                excludeCategories,
+                includeChars,
+                excludeChars,
+                alphabet);
+    }
+
+    /**
+     * Use only the characters of {@code chars}: every character of a generated string is one of
+     * them. Cannot be combined with the other character restrictions.
+     *
+     * @param chars the alphabet
+     * @return a copy drawing from the alphabet
+     */
+    public TextGenerator alphabet(String chars) {
+        return with(
+                minSize,
+                maxSize,
+                codec,
+                minCodepoint,
+                maxCodepoint,
+                categories,
+                excludeCategories,
+                includeChars,
+                excludeChars,
+                chars);
+    }
+
+    /**
+     * Restrict to characters the named codec can encode: {@code "ascii"} (codepoints up to {@code
+     * U+007F}), {@code "latin-1"} or its alias {@code "iso-8859-1"} (up to {@code U+00FF}), or
+     * {@code "utf-8"} (no restriction). The codec's range intersects with any {@link
+     * #codepoints(int, int) codepoint range}.
+     *
+     * @param codec the codec's name
+     * @return a copy with the codec set
+     * @throws IllegalArgumentException for any other name
+     */
+    public TextGenerator codec(String codec) {
+        if (!CODECS.contains(codec)) {
+            throw new IllegalArgumentException("text: invalid codec: " + codec);
+        }
+        return with(
+                minSize,
+                maxSize,
+                codec,
+                minCodepoint,
+                maxCodepoint,
+                categories,
+                excludeCategories,
+                includeChars,
+                excludeChars,
+                alphabet);
+    }
+
+    /**
+     * Restrict to the inclusive Unicode codepoint range {@code [min, max]}.
+     *
+     * @param min the minimum codepoint
+     * @param max the maximum codepoint
+     * @return a copy with the codepoint range set
+     */
+    public TextGenerator codepoints(int min, int max) {
+        if (min > max) {
+            throw new IllegalArgumentException("text: minCodepoint > maxCodepoint");
+        }
+        return with(
+                minSize, maxSize, codec, min, max, categories, excludeCategories, includeChars, excludeChars, alphabet);
+    }
+
+    /**
+     * Restrict to the listed Unicode general categories (e.g. {@code "Lu"}, {@code "Nd"}).
+     *
+     * @param cats the allowed categories
+     * @return a copy with the categories set
+     */
+    public TextGenerator categories(String... cats) {
+        return with(
+                minSize,
+                maxSize,
+                codec,
+                minCodepoint,
+                maxCodepoint,
+                List.of(cats),
+                excludeCategories,
+                includeChars,
+                excludeChars,
+                alphabet);
+    }
+
+    /**
+     * @param cats categories to exclude
+     * @return a copy with excluded categories set
+     */
+    public TextGenerator excludeCategories(String... cats) {
+        return with(
+                minSize,
+                maxSize,
+                codec,
+                minCodepoint,
+                maxCodepoint,
+                categories,
+                List.of(cats),
+                includeChars,
+                excludeChars,
+                alphabet);
+    }
+
+    /**
+     * @param chars characters always eligible for inclusion
+     * @return a copy with the include set
+     */
+    public TextGenerator includeCharacters(String chars) {
+        return with(
+                minSize,
+                maxSize,
+                codec,
+                minCodepoint,
+                maxCodepoint,
+                categories,
+                excludeCategories,
+                chars,
+                excludeChars,
+                alphabet);
+    }
+
+    /**
+     * @param chars characters never included
+     * @return a copy with the exclude set
+     */
+    public TextGenerator excludeCharacters(String chars) {
+        return with(
+                minSize,
+                maxSize,
+                codec,
+                minCodepoint,
+                maxCodepoint,
+                categories,
+                excludeCategories,
+                includeChars,
+                chars,
+                alphabet);
+    }
+
+    /** @hidden */
+    @Override
+    public long label() {
+        return Label.of("hegel.text");
+    }
+
+    /** @hidden */
+    @Override
+    public String doDraw(TestCase tc) {
+        return tc.generateString(minSize, maxSize, domain());
+    }
+
+    private volatile dev.hegel.TextDomain cached;
+
+    private dev.hegel.TextDomain domain() {
+        var result = cached;
+        if (result == null) {
+            result = new dev.hegel.TextDomain(alphabet, codec, minCodepoint, maxCodepoint,
+                    categories, excludeCategories, includeChars, excludeChars);
+            cached = result;
+        }
+        return result;
+    }
+}

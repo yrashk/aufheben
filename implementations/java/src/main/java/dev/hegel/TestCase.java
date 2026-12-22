@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 public final class TestCase {
     sealed interface Node {}
     record IntegerChoice(BigInteger lo, BigInteger hi, BigInteger value) implements Node {}
+    record TextChoice(int min, int max, List<List<Integer>> intervals, String value) implements Node {}
     record ByteChoice(int min, int max, ByteBuffer data) implements Node {
         ByteChoice(int min, int max, byte[] bytes) {
             this(min,max,ByteBuffer.wrap(bytes.clone()).asReadOnlyBuffer());
@@ -109,15 +110,52 @@ public final class TestCase {
             if (i==0) return new byte[min];
             return new byte[]{i==pool-1 ? (byte)0xff : 0};
         }
+        int size = sampleLength(min,max);
+        byte[] bytes = new byte[size];
+        for (int i=0; i<size; i++) bytes[i] = (byte)(rng.word()>>>32);
+        return bytes;
+    }
+
+    private int sampleLength(int min, int max) {
         int size = min;
         if (min<max) {
             double u = rng.unit();
             double p = continuation(min,max);
             size += (int)Math.min(max-min,Math.log(u)/Math.log(p));
         }
-        byte[] bytes = new byte[size];
-        for (int i=0; i<size; i++) bytes[i] = (byte)(rng.word()>>>32);
-        return bytes;
+        return size;
+    }
+
+    public String generateString(long minimum, long maximum, TextDomain domain) {
+        if (maximum==-1) maximum = minimum<=100 ? 100 : Math.addExact(minimum,100);
+        if (minimum<0 || maximum<minimum || maximum>Integer.MAX_VALUE)
+            throw new IllegalArgumentException("Invalid string length");
+        int min = (int)minimum, max = (int)maximum;
+        if (domain.size==0) {
+            if (max==0) return "";
+            throw new InvalidArgument("No valid characters in the specified range");
+        }
+        Object proposal = proposed();
+        String value;
+        if (tape!=null) value = tape.text(min,max,domain);
+        else if (proposal instanceof String str && domain.contains(str)
+                && str.codePointCount(0,str.length())>=min && str.codePointCount(0,str.length())<=max)
+            value = str;
+        else if (proposal!=null || rng==null) value = Character.toString(domain.scalar(0)).repeat(min);
+        else {
+            var pool = domain.examples(min,max);
+            if (rng.unit()<Math.min(.5,pool.size()*.01)) value = pool.get(rng.index(pool.size()));
+            else {
+                int[] subset = new int[1+rng.index(Math.min(10,domain.size))];
+                for (int i=0; i<subset.length; i++) subset[i] = domain.sample(rng);
+                int length = sampleLength(min,max);
+                var result = new StringBuilder(length);
+                for (int i=0; i<length; i++) result.appendCodePoint(subset[rng.index(subset.length)]);
+                value = result.toString();
+            }
+        }
+        choices.add(new TextChoice(min,max,domain.intervals,value));
+        return value;
     }
 
     private static double continuation(long min, long max) {

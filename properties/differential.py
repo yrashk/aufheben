@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -110,6 +110,14 @@ def program(tc, family):
         if tc.draw(g.booleans()):
             lo, hi = -hi, -lo
         return dict(kind="float", width=width, lo=lo, hi=hi)
+    if family == "alphabet-order":
+        # Exercise both ordering pivots with holes and duplicate supplementary scalars.
+        lower = tc.draw(g.sampled_from(["", "/", "0", "01", " !/0", "9A"]))
+        upper = tc.draw(g.sampled_from(["", "Y", "Z", "[", "YZ[", "az"]))
+        raw = lower + upper + tc.draw(g.sampled_from(["🙂", "\0", "β", "\U0010ffff"]))
+        alphabet = raw[::-1] + raw
+        minimum = num(0, 3)
+        return dict(kind="text", alphabet=alphabet, minimum=minimum, maximum=num(minimum, 16))
     if family == "unicode-seams":
         pivot = tc.draw(g.sampled_from([0x80, 0x800, 0xd800, 0xe000, 0x10000, 0x10ffff]))
         values = [chr(x) for x in range(pivot - 2, pivot + 3)

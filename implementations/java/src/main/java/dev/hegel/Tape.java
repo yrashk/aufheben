@@ -49,6 +49,24 @@ final class Tape {
         }
     }
 
+    String text(int min, int max, TextDomain domain) {
+        if (count--<=0 || data.remaining()<5 || data.get()!=4)
+            throw new DidNotReproduceException("Expected string");
+        int n = data.getInt();
+        if (n<min || n>max || n>data.remaining()/4)
+            throw new DidNotReproduceException("Invalid string length");
+        var value = new StringBuilder(n);
+        for (int i=0; i<n; i++) {
+            int scalar = data.getInt();
+            if (!Character.isValidCodePoint(scalar) || scalar>=0xd800 && scalar<=0xdfff)
+                throw new DidNotReproduceException("Invalid scalar");
+            value.appendCodePoint(scalar);
+        }
+        String result = value.toString();
+        if (!domain.contains(result)) throw new DidNotReproduceException("Outside alphabet");
+        return result;
+    }
+
     byte[] bytes(int min, int max) {
         if (count-- <= 0 || data.remaining()<5 || data.get()!=3)
             throw new DidNotReproduceException("Expected bytes");
@@ -96,6 +114,12 @@ final class Tape {
         writeInt(out,choices.size());
         for (var node : choices) {
             switch (node) {
+                case TestCase.TextChoice c -> {
+                    out.write(4);
+                    String s = c.value();
+                    writeInt(out,s.codePointCount(0,s.length()));
+                    s.codePoints().forEach(cp -> writeInt(out,cp));
+                }
                 case TestCase.ByteChoice c -> {
                     out.write(3);
                     byte[] bytes = c.value();

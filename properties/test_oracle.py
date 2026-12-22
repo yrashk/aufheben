@@ -762,6 +762,25 @@ class OracleProperties(unittest.TestCase):
         self.assertEqual(event["choice_nodes"][0]["constraints"]["intervals"],
                          [[48, 50], [52, 57], [97, 97]])
 
+    def test_alphabet_normalization(self):
+        def prop(tc):
+            p = program(tc, "alphabet-order")
+            seed = tc.draw(g.integers(0, 2**64-1))
+            alphabet = "".join(sorted(set(p["alphabet"])))
+            trace = oracle.record(p, seed, 12)["trace"]
+            normalized = oracle.record(dict(p, alphabet=alphabet), seed, 12)["trace"]
+            self.assertEqual(trace, normalized)
+            for event in trace:
+                node, = event["choice_nodes"]
+                value, = event["draws"]
+                self.assertEqual(node["value"], value)
+                self.assertTrue(p["minimum"] <= len(value) <= p["maximum"])
+                self.assertTrue(set(value) <= set(alphabet))
+                ranges = node["constraints"]["intervals"]
+                self.assertEqual([c for a, b in ranges for c in range(a,b+1)],
+                                 list(map(ord, alphabet)))
+        self.check(prop)
+
     def test_unicode_failure_replay(self):
         for n, blob in [(1, "AAEAAAAEAQAAALIDAAA="),
                         (20, "AXicrcRBEQAACALBczSC/UOQEELw2B3gPmm7DFpgDj4=")]:

@@ -26,6 +26,7 @@ final class Mutations {
 
     static List<Object> values(TestCase tc) {
         return tc.choices.stream().map(n -> (Object)switch (n) {
+            case TextChoice t -> t.value();
             case ByteChoice b -> b.data().duplicate();
             case IntegerChoice i -> i.value();
             case Choice b -> b.value();
@@ -33,6 +34,8 @@ final class Mutations {
     }
 
     private static boolean compatible(Node a, Node b) {
+        if (a instanceof TextChoice x && b instanceof TextChoice y)
+            return x.min()==y.min() && x.max()==y.max() && x.intervals().equals(y.intervals());
         if (a instanceof ByteChoice x && b instanceof ByteChoice y)
             return x.min()==y.min() && x.max()==y.max();
         if (a instanceof IntegerChoice x && b instanceof IntegerChoice y)

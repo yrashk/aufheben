@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 88 families. Sparse and exhausted use a
+The default campaign covers 89 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -1016,4 +1016,20 @@ C++ and Java. Reproduce from this directory with
 ```sh
 python -m unittest test_oracle.OracleProperties.test_byte_plateau_trace
 python differential.py --family binary --family byte-lengths --family byte-plateau --cases 64 --vary-budget --seed 10229494520406760855 --out /tmp/java-binary.json --worker ../implementations/java/worker.sh
+```
+
+### Alphabet order
+
+The `alphabet-order` family generates sparse alphabets around U+0030
+and U+005A, reverses them and repeats each scalar. The semantic property
+checks that sorting and deduplicating an alphabet preserves every event.
+It also expands the stored intervals and verifies the exact scalar set.
+
+[The campaign](reports/java-text.json) matched all 336 fresh inputs on
+Racket, both Python workers, Ruby, Nim, Go, Julia, TypeScript, C#, F#,
+C++ and Java. Run from this directory with
+
+```sh
+python -m unittest test_oracle.OracleProperties.test_alphabet_normalization
+python differential.py --family text --family alphabet --family unicode --family unicode-seams --family character-filters --family string-boundaries --family alphabet-order --cases 48 --vary-budget --seed 1126146476224894849 --out /tmp/java-text.json --worker ../implementations/java/worker.sh
 ```
