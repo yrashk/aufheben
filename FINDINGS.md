@@ -504,7 +504,7 @@ at 97fa169 found 26 mismatches. Two reduced examples use budget 32.
 The oracle treats continuation booleans as tape slots in some passes
 and skips them in others. Lowering an integer and raising a later
 continuation can exhaust a prefix. The [Rust pass list](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/mod.rs#L754-L780)
-also tries five-slot deletions before shorter cuts. Python and C++ now
+also tries five-slot deletions before shorter cuts. Racket, Python and C++ now
 exercise these passes. Compare the [128 varied-budget programs](properties/reports/sum-required-triples-python.json).
 The other ports still need the same checks and repairs.
 

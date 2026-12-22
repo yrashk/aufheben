@@ -657,3 +657,12 @@ python differential.py --family sum-required-triples --cases 36 --seed 139785998
 python differential.py --family sum-required-triples --cases 128 --vary-budget --seed 3211123764221391656 --out /tmp/holdout.json --worker python -S ../implementations/python/worker.py
 python recheck.py reports/sum-required-triples*.json reports/sum-pairs*.json reports/sum-wide-pairs.json reports/cpp-sums.json reports/sum-triplets*.json --worker ../implementations/cpp/build/check --worker 'python -S ../implementations/python/worker.py' --worker 'python -S ../implementations/python/frontend_worker.py'
 ```
+
+Racket passed the same 1,644 checks, all frozen runs and 28 self-hosted
+properties. Its new property varies the number of required positive
+values, checks the sum on each failure and replays the final choices.
+It also matched [96 additional generated cases](reports/sum-required-triples-racket.json).
+
+```sh
+python differential.py --family sum-required-triples --cases 96 --vary-budget --seed 9681122573468894274 --out /tmp/racket-triples.json
+```

@@ -151,3 +151,17 @@
 (unless (and (equal? (blob-choices pair-blob) '(#t 1 #t 1 #f))
              (equal? (failure-blob '(#t 1 #t 1 #f)) pair-blob))
   (error 'pairs "compressed choice replay"))
+
+(property 'required-positive-elements seeds
+          (lambda (seed)
+            (define required (+ 2 (modulo seed 2)))
+            (define hi (add1 (modulo (quotient seed 2) 6)))
+            (define threshold (+ (* hi (sub1 required)) 1 (modulo seed hi)))
+            (define p (hash-set (lists (integers 0 hi) 0 required) 'fail_at threshold))
+            (define-values (calls result) (run p seed 32))
+            (and (for/and ([e calls] #:when (equal? (hash-ref e 'verdict) "fail"))
+                   (define xs (car (hash-ref e 'draws)))
+                   (and (= (length xs) required) (andmap positive? xs)
+                        (>= (apply + xs) threshold)))
+                 (or (equal? (hash-ref result 'status) "pass")
+                     (equal? (last calls) (replay p (hash-ref result 'blob)))))))
