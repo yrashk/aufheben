@@ -1916,3 +1916,21 @@ budgets. Across the 147-family matrix all 23 worker paths matched all six
 inputs in each of the two copy families. The C++ adaptation matched 318
 of 882 inputs and declined the other 564. This sample supersedes the
 146-family snapshot above.
+
+### Swift counted reduction and short-tape encoding
+
+Swift 6.4.2 on Linux x86-64 passed 10 engine tests, 6 Nassersala tests
+and 9 Semantical tests. The standalone verifier matched 394 runs, 13,572
+callbacks and 134 replays for Nassersala (345 skipped). Semantical and
+the shared engine each matched 399 runs, 13,619 callbacks and 134 replays
+(340 skipped).
+
+The [intermediate campaign](properties/reports/swift-counted-deflate-before.json)
+isolated 109 blob differences after adding reduction but before replacing
+short zlib output. Each Swift package matched all 416 generated inputs,
+5 reductions, 321 independent failure replays and 321 changed predicates
+after the encoder and interrupted-draw fixes. A second seed (93077329874926)
+gave 156 additional exact cases, 114 independent replays and 114 changed
+predicates per path across both packages, Racket and direct Python.
+The [commands](properties/README.md#swift-counted-regressions) cover
+count-based windows, sizes and filters, excluding arbitrary element predicates.

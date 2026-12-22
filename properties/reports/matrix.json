@@ -15647,7 +15647,9 @@
  "libhegel": "0.53.8",
  "revision": "2e6e8144e79c4cbedfbd53b25c5c29cf72337672",
  "revisions": {
-  "cpp-adapted": "a09b2980ab35f51f6bf264c0396d72c256d57855"
+  "cpp-adapted": "a09b2980ab35f51f6bf264c0396d72c256d57855",
+  "nassersala": "cb3a1fa5aef85bd5aa0311f3f210b861a69ce332",
+  "semantical": "cb3a1fa5aef85bd5aa0311f3f210b861a69ce332"
  },
  "seed": 8019339572,
  "workers": {
@@ -28116,31 +28118,9 @@
     "matched": 6
    },
    "counted-eight": {
-    "difference": {
-     "call": 17,
-     "candidate": "missing",
-     "candidate_draws": [
-      8,
-      8,
-      7,
-      2,
-      5,
-      4,
-      9,
-      3,
-      3
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 847,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 4,
+    "differences": 0,
     "errors": 0,
-    "matched": 2
+    "matched": 6
    },
    "counted-filter": {
     "differences": 0,
@@ -28148,287 +28128,64 @@
     "matched": 6
    },
    "counted-filter-window": {
-    "difference": {
-     "call": 6,
-     "candidate": 1,
-     "candidate_draws": [],
-     "category": "shrink:.choice_nodes.length",
-     "field": ".choice_nodes.length",
-     "index": 805,
-     "rust": 2,
-     "rust_draws": [
-      1,
-      0
-     ]
-    },
-    "differences": 3,
+    "differences": 0,
     "errors": 0,
-    "matched": 3
+    "matched": 6
    },
    "counted-five": {
-    "difference": {
-     "call": 8,
-     "candidate": "missing",
-     "candidate_draws": [
-      5,
-      7,
-      1,
-      5,
-      3,
-      8
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 829,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 5,
+    "differences": 0,
     "errors": 0,
-    "matched": 1
+    "matched": 6
    },
    "counted-four": {
-    "difference": {
-     "call": 7,
-     "candidate": "missing",
-     "candidate_draws": [
-      8,
-      1,
-      1,
-      0,
-      0,
-      1,
-      1,
-      1,
-      1
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 823,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 5,
+    "differences": 0,
     "errors": 0,
-    "matched": 1
+    "matched": 6
    },
    "counted-nine": {
-    "difference": {
-     "call": 7,
-     "candidate": "missing",
-     "candidate_draws": [
-      10,
-      3,
-      8,
-      1,
-      2,
-      4,
-      6,
-      2,
-      1,
-      10,
-      7
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 853,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 4,
+    "differences": 0,
     "errors": 0,
-    "matched": 2
+    "matched": 6
    },
    "counted-one": {
-    "difference": {
-     "call": 6,
-     "candidate": "missing",
-     "candidate_draws": [
-      1,
-      1
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 792,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 6,
+    "differences": 0,
     "errors": 0,
-    "matched": 0
+    "matched": 6
    },
    "counted-seven": {
-    "difference": {
-     "call": 7,
-     "candidate": "missing",
-     "candidate_draws": [
-      7,
-      2,
-      5,
-      0,
-      6,
-      4,
-      7,
-      6
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 841,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 4,
+    "differences": 0,
     "errors": 0,
-    "matched": 2
+    "matched": 6
    },
    "counted-six": {
-    "difference": {
-     "call": 12,
-     "candidate": "missing",
-     "candidate_draws": [
-      6,
-      3,
-      0,
-      3,
-      3,
-      0,
-      5
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 839,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 1,
+    "differences": 0,
     "errors": 0,
-    "matched": 5
+    "matched": 6
    },
    "counted-ten": {
-    "difference": {
-     "call": 10,
-     "candidate": "missing",
-     "candidate_draws": [
-      10,
-      2,
-      2,
-      8,
-      8,
-      1,
-      3,
-      1,
-      10,
-      6,
-      7
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 859,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 5,
+    "differences": 0,
     "errors": 0,
-    "matched": 1
+    "matched": 6
    },
    "counted-three": {
-    "difference": {
-     "call": 7,
-     "candidate": "missing",
-     "candidate_draws": [
-      3,
-      0,
-      1,
-      3
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 810,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 6,
+    "differences": 0,
     "errors": 0,
-    "matched": 0
+    "matched": 6
    },
    "counted-three-wide": {
-    "difference": {
-     "call": 6,
-     "candidate": "missing",
-     "candidate_draws": [
-      3,
-      4,
-      4,
-      3
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 816,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 6,
+    "differences": 0,
     "errors": 0,
-    "matched": 0
+    "matched": 6
    },
    "counted-two": {
-    "difference": {
-     "call": 9,
-     "candidate": "missing",
-     "candidate_draws": [
-      4,
-      2,
-      0,
-      2,
-      0
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 800,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 4,
+    "differences": 0,
     "errors": 0,
-    "matched": 2
+    "matched": 6
    },
    "counted-zero": {
-    "difference": {
-     "call": 6,
-     "candidate": 1,
-     "candidate_draws": [],
-     "category": "shrink:.choice_nodes.length",
-     "field": ".choice_nodes.length",
-     "index": 787,
-     "rust": 2,
-     "rust_draws": [
-      1,
-      29
-     ]
-    },
-    "differences": 5,
+    "differences": 0,
     "errors": 0,
-    "matched": 1
+    "matched": 6
    },
    "crossing-window": {
     "differences": 0,
@@ -36895,31 +36652,9 @@
     "matched": 6
    },
    "counted-eight": {
-    "difference": {
-     "call": 17,
-     "candidate": "missing",
-     "candidate_draws": [
-      8,
-      8,
-      7,
-      2,
-      5,
-      4,
-      9,
-      3,
-      3
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 847,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 4,
+    "differences": 0,
     "errors": 0,
-    "matched": 2
+    "matched": 6
    },
    "counted-filter": {
     "differences": 0,
@@ -36927,287 +36662,64 @@
     "matched": 6
    },
    "counted-filter-window": {
-    "difference": {
-     "call": 6,
-     "candidate": 1,
-     "candidate_draws": [],
-     "category": "shrink:.choice_nodes.length",
-     "field": ".choice_nodes.length",
-     "index": 805,
-     "rust": 2,
-     "rust_draws": [
-      1,
-      0
-     ]
-    },
-    "differences": 3,
+    "differences": 0,
     "errors": 0,
-    "matched": 3
+    "matched": 6
    },
    "counted-five": {
-    "difference": {
-     "call": 8,
-     "candidate": "missing",
-     "candidate_draws": [
-      5,
-      7,
-      1,
-      5,
-      3,
-      8
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 829,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 5,
+    "differences": 0,
     "errors": 0,
-    "matched": 1
+    "matched": 6
    },
    "counted-four": {
-    "difference": {
-     "call": 7,
-     "candidate": "missing",
-     "candidate_draws": [
-      8,
-      1,
-      1,
-      0,
-      0,
-      1,
-      1,
-      1,
-      1
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 823,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 5,
+    "differences": 0,
     "errors": 0,
-    "matched": 1
+    "matched": 6
    },
    "counted-nine": {
-    "difference": {
-     "call": 7,
-     "candidate": "missing",
-     "candidate_draws": [
-      10,
-      3,
-      8,
-      1,
-      2,
-      4,
-      6,
-      2,
-      1,
-      10,
-      7
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 853,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 4,
+    "differences": 0,
     "errors": 0,
-    "matched": 2
+    "matched": 6
    },
    "counted-one": {
-    "difference": {
-     "call": 6,
-     "candidate": "missing",
-     "candidate_draws": [
-      1,
-      1
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 792,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 6,
+    "differences": 0,
     "errors": 0,
-    "matched": 0
+    "matched": 6
    },
    "counted-seven": {
-    "difference": {
-     "call": 7,
-     "candidate": "missing",
-     "candidate_draws": [
-      7,
-      2,
-      5,
-      0,
-      6,
-      4,
-      7,
-      6
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 841,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 4,
+    "differences": 0,
     "errors": 0,
-    "matched": 2
+    "matched": 6
    },
    "counted-six": {
-    "difference": {
-     "call": 12,
-     "candidate": "missing",
-     "candidate_draws": [
-      6,
-      3,
-      0,
-      3,
-      3,
-      0,
-      5
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 839,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 1,
+    "differences": 0,
     "errors": 0,
-    "matched": 5
+    "matched": 6
    },
    "counted-ten": {
-    "difference": {
-     "call": 10,
-     "candidate": "missing",
-     "candidate_draws": [
-      10,
-      2,
-      2,
-      8,
-      8,
-      1,
-      3,
-      1,
-      10,
-      6,
-      7
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 859,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 5,
+    "differences": 0,
     "errors": 0,
-    "matched": 1
+    "matched": 6
    },
    "counted-three": {
-    "difference": {
-     "call": 7,
-     "candidate": "missing",
-     "candidate_draws": [
-      3,
-      0,
-      1,
-      3
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 810,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 6,
+    "differences": 0,
     "errors": 0,
-    "matched": 0
+    "matched": 6
    },
    "counted-three-wide": {
-    "difference": {
-     "call": 6,
-     "candidate": "missing",
-     "candidate_draws": [
-      3,
-      4,
-      4,
-      3
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 816,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 6,
+    "differences": 0,
     "errors": 0,
-    "matched": 0
+    "matched": 6
    },
    "counted-two": {
-    "difference": {
-     "call": 9,
-     "candidate": "missing",
-     "candidate_draws": [
-      4,
-      2,
-      0,
-      2,
-      0
-     ],
-     "category": "shrink:.accepted",
-     "field": ".accepted",
-     "index": 800,
-     "rust": false,
-     "rust_draws": [
-      0
-     ]
-    },
-    "differences": 4,
+    "differences": 0,
     "errors": 0,
-    "matched": 2
+    "matched": 6
    },
    "counted-zero": {
-    "difference": {
-     "call": 6,
-     "candidate": 1,
-     "candidate_draws": [],
-     "category": "shrink:.choice_nodes.length",
-     "field": ".choice_nodes.length",
-     "index": 787,
-     "rust": 2,
-     "rust_draws": [
-      1,
-      29
-     ]
-    },
-    "differences": 5,
+    "differences": 0,
     "errors": 0,
-    "matched": 1
+    "matched": 6
    },
    "crossing-window": {
     "differences": 0,

@@ -1328,3 +1328,27 @@ python differential.py --seed 17192407210407641 --cases 64 --family tuple-copies
 python differential.py --replay reports/tuple-copies-before.json --worker racket ../implementations/racket/worker.rkt
 python differential.py --replay-all reports/tuple-copies-before.json --worker racket ../implementations/racket/worker.rkt
 ```
+
+### Swift counted regressions
+
+Build both packages as described in [the Swift guide](../implementations/swift/README.md).
+Run from this directory with the pinned Python oracle environment.
+
+```bash
+w=../implementations/swift
+workers=(--worker "$w/nassersala/.build/debug/Check" --worker "$w/semantical/.build/debug/Check")
+python recheck.py reports/swift-counted-deflate-before.json --replay --check-fixed "${workers[@]}"
+families=()
+for suffix in zero one two three three-wide four five six seven eight nine ten filter-window; do
+  families+=(--family "counted-$suffix")
+done
+python differential.py --seed 93077329874926 --vary-budget --cases 12 "${families[@]}" --out /tmp/swift-counts.json --worker "$w/nassersala/.build/debug/Check"
+python recheck.py /tmp/swift-counts.json --replay --check-fixed "${workers[@]}" --worker 'racket ../implementations/racket/worker.rkt' --worker 'python -S ../implementations/python/worker.py'
+python matrix.py --out /tmp/swift-matrix.json "${workers[@]}"
+python merge_matrix.py reports/matrix.json /tmp/swift-matrix.json
+```
+
+The merge command checks the oracle versions, seed, sample size and exact
+ordered inputs before replacing complete worker rows. Review the printed
+changes before committing. Rebuild workers from the checked-out revision
+before running the matrix, as the revision identifies the checkout.
