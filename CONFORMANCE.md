@@ -2684,3 +2684,19 @@ frontend pairs each share their language's engine. The
 [branch and replay campaigns](properties/README.md#nested-choices-and-branch-selectors)
 also check invisible selector changes. General nested shrinking and
 complete frontend coverage remain open.
+
+## Zig variable-length lists
+
+Zig 0.14.1 at 5d46ec1 matched 541/1,002 matrix programs. All six cases
+matched in 89/167 families, up from 78. Across 30 native paths the sample
+now has 21,206 matches, 8,854 unavailable or errored inputs and zero
+differences among returned traces. The standalone verifier matched 637
+runs, 22,058 callbacks and 198 independent replays. It skipped 102 runs.
+All 27 Zig tests passed.
+
+The [list campaigns](properties/README.md#zig-variable-list-reduction)
+use hegeltest 0.6.1 and libhegel 0.53.8. They exercise deletion at the
+minimum size, duplicate attempts, redistribution, forced continuations
+and changed predicates. Differential evidence covers zero-based integer
+ranges and list minima through two. General nested shrinking, arbitrary
+precision beyond i128 and the skipped corpus remain open.

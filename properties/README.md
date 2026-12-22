@@ -2675,3 +2675,77 @@ python recheck.py /tmp/e184a.json /tmp/e184c.json --family alias-branches --fami
   --worker "$b/sbcl/worker.sh" --worker "$b/swift/nassersala/.build/debug/Check" \
   --worker "$b/swift/semantical/.build/debug/Check"
 ```
+
+## Zig variable list reduction
+
+A failing list can improve by losing an element even when its first value
+increases. For example, [3] is simpler than [0, 3] when the failure
+threshold is 3. For integer lists starting at zero, `validate_sum_history`
+checks length first and breaks ties by element order. It independently
+checks the sum verdict, five confirmations, visible improvements and the
+final failure against the set of previously failing probes. A cached
+failure can become final without a second acceptance callback.
+
+The [initial campaign](reports/zig-deletion-before.json) caught 19
+differences in 704 programs. After a deletion reached the minimum size,
+the first attempted cut at that size could occur on the second half of
+a span. Skipping that cut lost an interrupted callback. The two reduced
+examples exercise a maximum length of three and ten respectively. At
+5d46ec1 Zig tracks the last attempted position instead of relying on
+the parity of the cursor.
+
+Run from properties/ after building the Zig worker. The first command
+regenerates the original inputs against the current worker. The retained
+report preserves the two original reductions.
+
+```bash
+w=../implementations/zig/zig-out/bin/worker
+python differential.py --family sum --family sum-byte-boundaries --family sum-continuation --family sum-min-two --family sum-nonempty --family sum-pairs --family sum-required-four --family sum-required-triples --family sum-span --family sum-triplets --family sum-wide-pairs --cases 64 --vary-budget --seed 1451851 --out /tmp/z185.json --worker "$w"
+python differential.py --family sum --family sum-byte-boundaries --family sum-continuation --family sum-min-two --family sum-nonempty --family sum-pairs --family sum-required-four --family sum-required-triples --family sum-span --family sum-triplets --family sum-wide-pairs --cases 32 --vary-budget --seed 1451852 --out /tmp/zx185.json --worker "$w"
+python recheck.py reports/zig-deletion-before.json /tmp/zx185.json --replay --check-fixed --worker "$w" --worker "python -S ../implementations/python/worker.py" --worker "racket ../implementations/racket/worker.rkt"
+python recheck.py reports/{erlang-sum-before,elixir-list-before,elixir-deletion-before,sum-continuation-before,sum-required-triples-before,sum-pairs-before,sum-triplets-fresh,java-sums-fixed,java-sum-bytes,fixed-pair-wide}.json reports/zig-deletion-before.json /tmp/zx185.json --replay --check-fixed --worker "$w"
+python matrix.py --worker zig "$w" --out /tmp/zm185.json
+```
+
+Zig, native Python and Racket each matched 1,056 generated cases and
+two reductions with 744 independent replays and 744 changed predicates.
+The combined Zig check also includes 1,308 historical cases and twelve
+earlier reductions.
+
+To test the comparator, remove a repeated interruption when present and
+check detection against an independent count of eligible oracle traces.
+
+```bash
+python - "$w" <<'PY'
+import json, subprocess, sys
+import differential as d
+with subprocess.Popen([sys.argv[1]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as worker:
+    control = d.Campaign(worker, True)
+    for batch in json.load(open("reports/zig-deletion-before.json"))["batches"]:
+        eligible = detected = 0
+        for x in batch["inputs"]:
+            t = d.oracle.record(x["program"], x["seed"], x["budget"])["trace"]
+            repeated = any(a == b and a["verdict"] == "interrupted" for a, b in zip(t, t[1:]))
+            mismatch = control.check(x)
+            assert bool(mismatch) == repeated, (x, mismatch)
+            eligible += repeated
+            detected += bool(mismatch)
+        print(batch["family"], eligible, detected, flush=True)
+PY
+```
+
+The comparator detected all 349 deletions and reported no differences
+on the other 355 inputs. The combined Zig run matched 2,364 programs
+and 14 reductions with 1,650 independent replays and 1,650 changed
+predicates.
+
+A separate negative control generated 32 cases and detected 18 changes.
+With corruption disabled all 32 inputs and five category-specific
+reductions matched, including 37 independent replays and 37 changed
+predicates.
+
+```bash
+# Intentional mismatches. Expect a nonzero exit for the first command.
+python differential.py --family sum-min-two --family sum-continuation --control --cases 16 --budget 12 --seed 1451853 --out /tmp/zc185.json --worker "$w"
+python recheck.py /tmp/zc185.json --worker "$w" --replay --check-fixed
+```

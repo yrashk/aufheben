@@ -441,13 +441,14 @@ def validate_sequence(p, run):
             raise ValueError("sequence fields disagree with choices")
 
 
-def validate_pair_history(p, run):
-    """Check fixed-pair failure history, allowing silent adoption of cached probes."""
-    if not (p["kind"] == "list" and p["minimum"] == p["maximum"] == 2
+def validate_sum_history(p, run):
+    """Check list sum failure history, allowing silent adoption of cached probes."""
+    if not (p["kind"] == "list" and (p["minimum"] < p["maximum"] or p["minimum"] == p["maximum"] == 2)
             and p["lo"] == 0 and "fail_at" in p
             and not p.get("even_only") and "multiple_of" not in p):
         return
     trace, result = run["trace"], run["result"]
+    # Continuation tapes sort by length first, then by the nonnegative values.
     best = None
     failures = set()
     confirmations = accepted = 0
@@ -460,42 +461,42 @@ def validate_pair_history(p, run):
         else:
             expected = "final" if i == len(trace)-1 else "shrink"
         if phase != expected:
-            raise ValueError("incorrect fixed-pair phase")
+            raise ValueError("incorrect list sum phase")
         if verdict == "interrupted":
             if phase != "shrink" or event.get("accepted") is not False:
-                raise ValueError("invalid interrupted pair attempt")
+                raise ValueError("invalid interrupted candidate attempt")
             continue
-        pair = tuple(event["draws"][0])
-        fails = p["fail_at"] <= sum(pair) <= p.get("fail_through", sum(pair))
+        candidate = tuple(event["draws"][0])
+        fails = p["fail_at"] <= sum(candidate) <= p.get("fail_through", sum(candidate))
         if verdict != ("fail" if fails else "pass"):
-            raise ValueError("fixed-pair verdict disagrees with sum")
+            raise ValueError("list sum verdict disagrees with sum")
         if phase == "unreported":
-            if pair != best or event["choice_nodes"] is not None:
-                raise ValueError("fixed-pair confirmation changed")
+            if candidate != best or event["choice_nodes"] is not None:
+                raise ValueError("list sum confirmation changed")
             confirmations += 1
         elif phase == "generate" and fails:
-            best = pair
+            best = candidate
         elif phase == "shrink":
             if type(event.get("accepted")) is not bool:
-                raise ValueError("missing pair acceptance decision")
+                raise ValueError("missing candidate acceptance decision")
             if event["accepted"]:
-                if not fails or pair >= best:
-                    raise ValueError("accepted pair did not improve")
+                if not fails or (len(candidate), candidate) >= (len(best), best):
+                    raise ValueError("accepted candidate did not improve")
                 accepted += 1
-                best = pair
+                best = candidate
         elif phase == "final":
             # An earlier failing probe may have been reused from cache
             # without a second callback reporting its acceptance (F157).
-            if pair not in failures or pair > best:
-                raise ValueError("final pair is unseen or worse")
+            if candidate not in failures or (len(candidate), candidate) > (len(best), best):
+                raise ValueError("final candidate is unseen or worse")
         if fails:
-            failures.add(pair)
+            failures.add(candidate)
     if best is None:
         if result["status"] != "pass":
-            raise ValueError("unexpected fixed-pair result")
+            raise ValueError("unexpected list sum result")
     elif (trace[-1]["phase"] != "final" or result["status"] != "fail"
           or result["draws"] != trace[-1]["draws"] or accepted > 500):
-        raise ValueError("invalid fixed-pair result or improvement count")
+        raise ValueError("invalid list sum result or improvement count")
 
 
 def record(p, seed, budget=ref.OPTIONS["test_cases"]):
@@ -505,7 +506,7 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
         run = ref.record(p, seed, budget=budget)
         if p["kind"] in ("list", "sequence"):
             validate_sequence(p, run)
-            validate_pair_history(p, run)
+            validate_sum_history(p, run)
         if p["kind"] == "tuple":
             validate_product(p["parts"], run, budget)
         elif p["kind"] == "branch" or (p["kind"] == "sequence" and "fail_at" not in p):

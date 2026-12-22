@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 25 native tests passed. The verifier matched 573 runs, 19,447 callbacks and 134 independent replays, skipping 166 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 27 native tests passed. The verifier matched 637 runs, 22,058 callbacks and 198 independent replays, skipping 102 unsupported runs.
 
 ## Native properties
 
@@ -92,6 +92,27 @@ exercise integers, booleans and sampled values. The worker can also shrink
 fixed pairs of nonnegative integers with a lower bound of zero and a sum
 threshold. The reducer tries individual simplifications and redistributes
 values across the pair. It stops after 500 accepted improvements.
+
+For variable lists of integers from zero through an inclusive upper
+bound, use a native property callback or set a sum threshold directly.
+
+```zig
+const p = h.Program{
+    .kind = .list, .minimum = 2, .maximum = 10,
+    .bounds = .{ .lo = 0, .hi = 1 }, .fail_at = 1,
+};
+const opts = h.Settings{ .seed = 12128749746589158075, .budget = 1 };
+const e = (try h.check(std.testing.allocator, p, opts)).final.?;
+try std.testing.expectEqualSlices(i128, &.{ 0, 1 }, e.draws[0..e.count]);
+```
+
+In this example the observer sees two identical interrupted attempts
+after a deletion. Each consumes a forced continue, the value 1 and
+another forced continue. The next element is missing. For partial events
+`event.partial` names the next expected choice, either `.marker` or
+`.element`. The [differential checks](../../properties/README.md#zig-variable-list-reduction)
+cover minima of zero, one and two. Other predicates and larger minima
+still need separate differential evidence.
 
 ## Replay and pair checks
 
@@ -221,6 +242,6 @@ attempt changed 86 of 96 programs and the comparator detected all 86.
 
 ## Limits
 
-Supported programs cover ordinary and weighted booleans, signed i128 integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i128, variable-length list shrinking, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
+Supported programs cover ordinary and weighted booleans, signed i128 integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i128, shrinking nested lists, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
 
 See the [implementation notes](NATIVE.md) for source provenance.

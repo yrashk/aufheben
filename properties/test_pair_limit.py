@@ -49,9 +49,9 @@ class PairHistory(unittest.TestCase):
                 altered = trace.copy()
                 altered[index] = dict(trace[index], **patch)
                 with self.assertRaisesRegex(ValueError, message):
-                    oracle.validate_pair_history(p, dict(run, trace=altered))
+                    oracle.validate_sum_history(p, dict(run, trace=altered))
         with self.assertRaisesRegex(ValueError, "result"):
-            oracle.validate_pair_history(p, dict(run, result=dict(run["result"], draws=[[4, 1]])))
+            oracle.validate_sum_history(p, dict(run, result=dict(run["result"], draws=[[4, 1]])))
 
     def test_visible_improvements_must_be_strict(self):
         import oracle
@@ -61,4 +61,37 @@ class PairHistory(unittest.TestCase):
         first = next(i for i, event in enumerate(trace) if event.get("accepted"))
         trace.insert(first, trace[first])
         with self.assertRaisesRegex(ValueError, "improve"):
-            oracle.validate_pair_history(p, run)
+            oracle.validate_sum_history(p, run)
+
+    def test_list_improvement_orders_length_before_elements(self):
+        import oracle
+        p = dict(kind="list", minimum=1, maximum=3, lo=0, hi=5, fail_at=3)
+        def trial(xs, phase, **extra):
+            return dict(phase=phase, verdict="fail", draws=[xs], choice_nodes=None, **extra)
+        start = [0, 3]
+        trace = [trial(start, "generate")] + [trial(start, "unreported") for _ in range(5)]
+        trace.extend([trial([3], "shrink", accepted=True), trial([3], "final")])
+        run = dict(trace=trace, result=dict(status="fail", draws=[[3]]))
+        oracle.validate_sum_history(p, run)
+        trace.insert(-1, trial(start, "shrink", accepted=True))
+        with self.assertRaisesRegex(ValueError, "improve"):
+            oracle.validate_sum_history(p, run)
+
+    def test_minimum_two_deletion_history(self):
+        import oracle
+        p = dict(kind="list", minimum=2, maximum=10, lo=0, hi=1, fail_at=1)
+        run = oracle.record(p, 12128749746589158075, 1)
+        trace = run["trace"]
+        self.assertEqual(trace[18], trace[19])
+        self.assertEqual(trace[19]["verdict"], "interrupted")
+        for index, patch, message in [
+            (1, dict(draws=[[1, 0]]), "confirmation"),
+            (19, dict(accepted=True), "interrupted"),
+            (20, dict(verdict="fail"), "verdict"),
+            (-1, dict(draws=[[1, 1]]), "worse"),
+        ]:
+            with self.subTest(index=index):
+                changed = trace.copy()
+                changed[index] = dict(trace[index], **patch)
+                with self.assertRaisesRegex(ValueError, message):
+                    oracle.validate_sum_history(p, dict(run, trace=changed))

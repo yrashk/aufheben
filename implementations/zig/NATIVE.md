@@ -30,3 +30,13 @@ Empty generators at different positions contribute separate spans to the
 mutation schedule. Only generated mutations repair stale choices. Explicit
 replay checks types, bounds and forced continuations. The JSON adapter
 normalizes sets after generation and preserves the original choice order.
+
+## Variable list reduction
+
+The [native list reducer](src/list_shrink.zig) follows the search order
+of the [TypeScript reducer](../typescript/src/list-shrink.ts). Zig reuses
+its scalar simplifier and stores the active length alongside each value
+array. The reducer tries shorter spans, shared values and coordinated
+changes, then probes longer continuations with a child stream.
+The native observer distinguishes a missing element from a missing
+continuation. The worker serializes the consumed prefix in both cases.
