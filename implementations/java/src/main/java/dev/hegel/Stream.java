@@ -4,6 +4,7 @@ package dev.hegel;
 final class Stream {
     private long a, b, c, d;
     final double[] weights = {.08, .8, .12, 2.2};
+    final double[] floatWeights = new double[17];
 
     Stream(long seed) {
         long step = 0x9e3779b97f4a7c15L;
@@ -66,8 +67,12 @@ final class Stream {
         double total = 0;
         for (int i=0; i<4; i++) total += (child.weights[i] = child.gamma(child.weights[i]));
         for (int i=0; i<4; i++) child.weights[i] /= total;
-        for (int i = 0; i < 16; i++) child.gamma(i >= 9 && i < 14 ? .125 : .25);
-        child.gamma(4);
+        total = 0;
+        for (int i=0; i<17; i++) {
+            double shape = i==16 ? 4 : i>=9 && i<14 ? .125 : .25;
+            total += (child.floatWeights[i] = child.gamma(shape));
+        }
+        for (int i=0; i<17; i++) child.floatWeights[i] /= total;
         return child;
     }
 

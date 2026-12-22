@@ -1,9 +1,9 @@
 # Native Java subset
 
 The engine runs on Java 21 using the JDK alone. It implements Boolean
-and weighted Boolean draws, `integers()`, `longs()`, `bigIntegers()`,
+and weighted Boolean draws, binary32 and binary64 values, `integers()`, `longs()`, `bigIntegers()`,
 `lists()`, `oneOf()`, `sampledFrom()`, typed and variadic tuples, deterministic case streams, span mutation, filters, mapping,
-basic settings, rejection, integer and list shrinking, first-failure reports and mixed integer, Boolean, byte and string tape replay.
+basic settings, rejection, integer and list shrinking, first-failure reports and mixed integer, Boolean, float, byte and string tape replay.
 The [original Java baseline](../../baselines/reports/java.json) runs in
 a separate process with the original Rust-backed JNA binding.
 
@@ -40,9 +40,10 @@ python recheck.py reports/java-lists.json reports/java-list-precision.json --wor
 python recheck.py reports/java-integers*.json reports/java-bigint.json --worker ../implementations/java/worker.sh
 ```
 
-OpenJDK 21.0.13 passed 707 frozen runs and 24,237 callbacks. The verifier
-explicitly skips 32 floating-point inputs outside the current subset. Four original
-label tests, four adapted recursion tests, twelve adapted UUID cases, adapted text and binary bounds tests and 32 native tests passed. The native suite generates
+OpenJDK 21.0.13 passed all 739 frozen runs and 25,261 callbacks. The
+verifier fails on any skipped input. All 61 JUnit cases passed, including
+adapted tests of UUIDs, recursive generators, floating point, binary and
+text bounds, and four original label tests. The native suite generates
 probability pairs with Java itself, replays two Rust Boolean failures,
 tests invalid probabilities, conflicting forced values, malformed and
 non-reproducing tapes, and checks the rejection health check.
@@ -178,3 +179,23 @@ remain open. Recheck from `properties/` with
 ```sh
 python recheck.py reports/java-text.json --worker ../implementations/java/worker.sh
 ```
+
+## Floating point
+
+`floats()` returns Java `Float` and `doubles()` returns `Double`.
+The generator classes and parameter checks derive from the MIT Java
+frontend. Four tests adapt `FloatVsDoubleTest` and `GenerationQualityTest`.
+The Java sampler draws a category using per-case weights, samples
+magnitudes and signs within bounds, and stores the raw binary64 choice
+before finite width conversion. The public width-32 generator narrows
+NaN payloads like the original Java API. See [F50](../../FINDINGS.md#f50-java-narrows-a-nan-payload-in-the-typed-float-generator)
+for the portable adapter's handling of NaNs.
+
+From `properties/` run
+
+```sh
+python recheck.py reports/java-floats-before.json reports/java-normal-seam.json --worker ../implementations/java/worker.sh
+```
+
+Float shrinking, arbitrary mixed generators, exclusive bounds and
+nondefault flags still need broader differential coverage.

@@ -49,6 +49,12 @@ final class Tape {
         }
     }
 
+    double floating() {
+        if (count--<=0 || data.remaining()<9 || data.get()!=2)
+            throw new DidNotReproduceException("Expected float");
+        return Double.longBitsToDouble(data.getLong());
+    }
+
     String text(int min, int max, TextDomain domain) {
         if (count--<=0 || data.remaining()<5 || data.get()!=4)
             throw new DidNotReproduceException("Expected string");
@@ -114,6 +120,11 @@ final class Tape {
         writeInt(out,choices.size());
         for (var node : choices) {
             switch (node) {
+                case TestCase.FloatChoice c -> {
+                    out.write(2);
+                    writeInt(out,(int)c.bits());
+                    writeInt(out,(int)(c.bits()>>>32));
+                }
                 case TestCase.TextChoice c -> {
                     out.write(4);
                     String s = c.value();

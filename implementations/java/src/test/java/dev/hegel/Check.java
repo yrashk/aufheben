@@ -73,9 +73,25 @@ public final class Check {
                 Set.of("kind","lo","hi","scale","offset","even_only","multiple_of","fail_at",
                        "fail_through","suppress_filter").containsAll(p.keySet());
             case "boolean" -> p.size()==1;
+            case "float" -> p.has("width") && (p.get("width").getAsInt()==32 || p.get("width").getAsInt()==64)
+                && p.size()==2+(p.has("lo") ? 1 : 0)+(p.has("hi") ? 1 : 0);
             case "weighted" -> p.size()==2 && p.has("p");
             default -> false;
         };
+    }
+
+    private static Object floating(double value) {
+        long bits = Double.doubleToRawLongBits(value);
+        return Double.isFinite(value) && bits!=Long.MIN_VALUE ? value :
+            List.of("float",wire(new BigInteger(Long.toUnsignedString(bits))));
+    }
+
+    private static Object floatDraw(Object value, TestCase tc) {
+        double x = ((Number)value).doubleValue();
+        // The portable callback keeps binary64 NaNs even for width 32 (F50).
+        long bits = Double.isNaN(x) ? ((TestCase.FloatChoice)tc.choices.getFirst()).bits() :
+            Double.doubleToRawLongBits(x);
+        return List.of("f64",HexFormat.of().toHexDigits(bits));
     }
 
     private static Object encoded(Object draw) {
@@ -157,6 +173,18 @@ public final class Check {
     private static Generator<?> compile(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
             case "boolean" -> Generators.booleans();
+            case "float" -> {
+                if (p.get("width").getAsInt()==32) {
+                    var g = Generators.floats();
+                    if (p.has("lo")) g = g.min(p.get("lo").getAsFloat());
+                    if (p.has("hi")) g = g.max(p.get("hi").getAsFloat());
+                    yield g;
+                }
+                var g = Generators.doubles();
+                if (p.has("lo")) g = g.min(p.get("lo").getAsDouble());
+                if (p.has("hi")) g = g.max(p.get("hi").getAsDouble());
+                yield g;
+            }
             case "weighted" -> Generators.weightedBooleans(p.get("p").getAsDouble());
             case "list" -> list(p);
             case "text" -> {
@@ -254,6 +282,11 @@ public final class Check {
                     case TestCase.ByteChoice n -> nodes.add(JSON.toJsonTree(Map.of(
                         "type", "bytes", "constraints", Map.of("min_size",n.min(),"max_size",n.max()),
                         "value", encoded(n.value()), "was_forced", false)));
+                    case TestCase.FloatChoice n -> nodes.add(JSON.toJsonTree(Map.of(
+                        "type", "float", "constraints", Map.of("min_value", floating(n.low()),
+                            "max_value", floating(n.high()), "allow_nan", n.nan(), "allow_infinity", n.infinity(),
+                            "smallest_nonzero_magnitude", n.minimum()),
+                        "value", floating(Double.longBitsToDouble(n.bits())), "was_forced", false)));
                     case TestCase.Choice n -> nodes.add(JSON.toJsonTree(Map.of(
                         "type", "boolean", "constraints", Map.of("p", n.p()),
                         "value", n.value(), "was_forced", n.forced())));
@@ -271,7 +304,8 @@ public final class Check {
             };
             boolean special = List.of("uuid","ipv6").contains(p.get("kind").getAsString());
             var event = JSON.toJsonTree(Map.of("draws",tc.draws.values().stream()
-                .map(x -> special ? specialValue(x) : encoded(x)).toList(),
+                .map(x -> p.get("kind").getAsString().equals("float") ? floatDraw(x,tc) :
+                    special ? specialValue(x) : encoded(x)).toList(),
                 "choice_nodes",phase.equals("unreported") ? JsonNull.INSTANCE : nodes,
                 "verdict",verdict,"phase",phase)).getAsJsonObject();
             if (phase.equals("shrink")) event.addProperty("accepted",accepted);
@@ -314,7 +348,9 @@ public final class Check {
         }
         if (a.isJsonPrimitive() && a.getAsJsonPrimitive().isNumber())
             return b.isJsonPrimitive() && b.getAsJsonPrimitive().isNumber()
-                && a.getAsBigDecimal().compareTo(b.getAsBigDecimal())==0;
+                && (a.getAsBigDecimal().scale()>0 && b.getAsBigDecimal().scale()>0
+                    ? Double.compare(a.getAsDouble(),b.getAsDouble())==0
+                    : a.getAsBigDecimal().compareTo(b.getAsBigDecimal())==0);
         return a.equals(b);
     }
 
@@ -363,6 +399,7 @@ public final class Check {
             }
         }
         if (runs==0) throw new AssertionError("No supported fixtures");
+        if (skipped!=0) throw new AssertionError("Unsupported fixture count: "+skipped);
         System.out.printf("%d runs, %d callbacks, %d skipped, %d replays%n",runs,calls,skipped,replays);
     }
 

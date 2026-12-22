@@ -71,7 +71,7 @@ public final class Baseline {
         var kind = p.get("kind").getAsString();
         int min = p.has("minimum") ? p.get("minimum").getAsInt() : 0;
         int max = p.has("maximum") ? p.get("maximum").getAsInt() : 0;
-        var ints = p.has("lo") ? bigIntegers().min(p.get("lo").getAsBigInteger())
+        var ints = p.has("lo") && !kind.equals("float") ? bigIntegers().min(p.get("lo").getAsBigInteger())
             .max(p.get("hi").getAsBigInteger()) : null;
         return switch (kind) {
             case "retry-probe" -> retryProbe(p.get("extra").getAsBoolean());
@@ -80,6 +80,18 @@ public final class Baseline {
                 yield p.has("alphabet") ? strings.alphabet(p.get("alphabet").getAsString()) : strings;
             }
             case "binary" -> binary().minSize(min).maxSize(max);
+            case "float" -> {
+                if (p.get("width").getAsInt()==32) {
+                    var g = Generators.floats();
+                    if (p.has("lo")) g = g.min(p.get("lo").getAsFloat());
+                    if (p.has("hi")) g = g.max(p.get("hi").getAsFloat());
+                    yield g;
+                }
+                var g = Generators.doubles();
+                if (p.has("lo")) g = g.min(p.get("lo").getAsDouble());
+                if (p.has("hi")) g = g.max(p.get("hi").getAsDouble());
+                yield g;
+            }
             case "ipv4" -> Generators.ipAddresses().v4();
             case "ipv6" -> p.get("mixed").getAsBoolean() ? Generators.ipAddresses() : Generators.ipAddresses().v6();
             case "uuid" -> p.get("version").getAsInt()==0 ? Generators.uuids() :
@@ -135,12 +147,23 @@ public final class Baseline {
                     return;
                 }
                 if (!List.of("list","dependent","integer","affine").contains(kind)) {
-                    Object value = tc.draw(generator(p));
+                    Object value;
+                    if (kind.equals("float") && p.has("primitive")) {
+                        int width = p.get("width").getAsInt();
+                        value = tc.generateFloat(width,Double.NEGATIVE_INFINITY,Double.POSITIVE_INFINITY,
+                            true,true,false,false,width==32 ? Float.MIN_VALUE : Double.MIN_VALUE);
+                    } else value = tc.draw(generator(p));
                     if (kind.equals("uuid") || kind.equals("ipv6")) value = specialValue(value);
+                    if (value instanceof Float || value instanceof Double)
+                        value = List.of("f64", HexFormat.of().toHexDigits(Double.doubleToRawLongBits(((Number)value).doubleValue())));
                     if (value instanceof byte[] bytes) value = List.of("bytes", Base64.getEncoder().encodeToString(bytes));
                     if (value instanceof Set<?> xs)
                         value = List.of("set",xs.stream().map(BigInteger.class::cast).sorted().toList());
                     event.put("draws",List.of(value));
+                    if (kind.equals("float") && request.has("blob")) {
+                        event.put("verdict","fail");
+                        throw new Counterexample();
+                    }
                     event.put("verdict","pass");
                     return;
                 }

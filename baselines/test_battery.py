@@ -27,7 +27,7 @@ class Battery(unittest.TestCase):
             "replay/list/.trace[].draws[].length": "F02",
             "run/integer/.error": "F03",
             "run/text/.error": "F04",
-            "run/float/.trace[].draws[][]": "F05",
+            "run/float/.trace[].draws[][]": "F05 F50",
             "run/list/.trace[].draws[][]": "F06 F19 F20",
             "run/list/.trace[].draws[].length": "F07 F09 F20",
             "run/list/.trace.length": "F08",

@@ -8,6 +8,8 @@ import java.util.function.Supplier;
 public final class TestCase {
     sealed interface Node {}
     record IntegerChoice(BigInteger lo, BigInteger hi, BigInteger value) implements Node {}
+    record FloatChoice(int width, double low, double high, boolean nan, boolean infinity,
+                       double minimum, long bits) implements Node {}
     record TextChoice(int min, int max, List<List<Integer>> intervals, String value) implements Node {}
     record ByteChoice(int min, int max, ByteBuffer data) implements Node {
         ByteChoice(int min, int max, byte[] bytes) {
@@ -82,6 +84,28 @@ public final class TestCase {
         if (span) spans.add(new Span(INT_SLOT, choices.size(), choices.size()+1, false));
         choices.add(new IntegerChoice(min,max,x));
         return x;
+    }
+
+    public double generateFloat(int width, double low, double high, boolean nan, boolean infinity,
+                                boolean excludeMin, boolean excludeMax, double minimum) {
+        if (width!=32 && width!=64) throw new InvalidArgument("Invalid float width");
+        if (excludeMin) low = Double.doubleToRawLongBits(low)==Long.MIN_VALUE ? 0.0 :
+            width==32 ? Math.nextUp((float)low) : Math.nextUp(low);
+        if (excludeMax) high = Double.doubleToRawLongBits(high)==0 ? -0.0 :
+            width==32 ? Math.nextDown((float)high) : Math.nextDown(high);
+        if (Double.isNaN(low) || Double.isNaN(high) || Double.compare(low,high)>0)
+            throw new InvalidArgument("Invalid float bounds");
+        var sampler = new Floating(rng,width,low,high,nan,infinity,minimum);
+        double x;
+        Object proposal = proposed();
+        if (tape!=null) {
+            x = tape.floating();
+            if (!sampler.valid(x)) throw new DidNotReproduceException("Incompatible float");
+        } else if (proposal instanceof Long bits && sampler.valid(Double.longBitsToDouble(bits)))
+            x = Double.longBitsToDouble(bits);
+        else x = proposal!=null || rng==null ? sampler.simplest() : sampler.sample();
+        choices.add(new FloatChoice(width,low,high,nan,infinity,minimum,Double.doubleToRawLongBits(x)));
+        return sampler.result(x);
     }
 
     public byte[] generateBytes(long minimum, long maximum) {

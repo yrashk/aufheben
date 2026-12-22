@@ -7,6 +7,8 @@ import java.util.function.Function;
 
 public final class Generators {
     private Generators() {}
+    public static FloatGenerator floats() { return new FloatGenerator(); }
+    public static DoubleGenerator doubles() { return new DoubleGenerator(); }
     public static TextGenerator text() { return new TextGenerator(0,-1,null,null,null,null,null,null); }
     public static TextGenerator characters() { return text().minSize(1).maxSize(1); }
     public static BinaryGenerator binary() { return new BinaryGenerator(0,-1); }

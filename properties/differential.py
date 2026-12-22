@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -72,6 +72,15 @@ def program(tc, family):
             base = num(0, 127)
         a = num(1, 16)
         lo, hi = base + a * step, base + num(a + 1, 32) * step
+        if tc.draw(g.booleans()):
+            lo, hi = -hi, -lo
+        return dict(kind="float", width=width, lo=lo, hi=hi)
+    if family == "float-normal-seam":
+        width = tc.draw(g.sampled_from([32, 64]))
+        exponent, precision = (-126, 23) if width==32 else (-1022, 52)
+        normal, step = 2.0**exponent, 2.0**(exponent-precision)
+        lo = normal - num(0, 32)*step
+        hi = normal + num(0, 32)*step
         if tc.draw(g.booleans()):
             lo, hi = -hi, -lo
         return dict(kind="float", width=width, lo=lo, hi=hi)

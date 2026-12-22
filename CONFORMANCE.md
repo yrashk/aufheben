@@ -880,3 +880,17 @@ Unicode category parity and string shrinking remain open.
 The [Java baseline](baselines/reports/java.json) matched 16 of 19 text
 runs. All three differences reproduce the empty alphabet behavior
 documented for TypeScript in [F04](FINDINGS.md#f04-typescript-rejects-an-empty-alphabet-with-room-for-one-character).
+
+### Java floating point and frozen corpus milestone
+
+Native Java 21.0.13 matched all 739 frozen runs, 25,261 callbacks and
+198 stored failure replays. Its verifier now fails on skipped inputs.
+All 61 JUnit cases passed. Java matched 5,206 historical float programs
+and four reduced examples from 25 reports. After correcting the nested
+integer encoding in [F51](FINDINGS.md#f51-java-emitted-untagged-high-float-bits),
+all five new reduced witnesses and [512 new inputs](properties/DIFFERENTIAL.md#normal-and-subnormal-boundary)
+matched. The [original Java binding](baselines/reports/java.json) matched
+720 of 730 applicable runs and 198 replays. A typed NaN difference is
+isolated in [F50](FINDINGS.md#f50-java-narrows-a-nan-payload-in-the-typed-float-generator).
+The frozen corpus leaves general shrinking, stateful generation, database
+behavior, richer settings, multiple failures and target search open.

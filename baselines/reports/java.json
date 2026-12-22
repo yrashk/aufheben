@@ -4,13 +4,14 @@
   "counts": {
     "replay_matches": 198,
     "replays": 198,
-    "run_matches": 689,
-    "runs": 698
+    "run_matches": 720,
+    "runs": 730
   },
   "differences": {
     "run/dict/.trace[].draws[].a": 1,
     "run/dict/.trace[].draws[].b": 1,
     "run/dict/.trace[].draws[].d": 1,
+    "run/float/.trace[].draws[][]": 1,
     "run/text/.error": 3,
     "run/tree/.trace[].draws[]": 2,
     "run/tree/.trace[].draws[][]": 1
@@ -25,11 +26,10 @@
   "project": "java",
   "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f",
   "skipped": {
-    "float": 32,
     "network": 6,
     "nil_uuid": 3
   },
-  "transcript_sha256": "88149f5fbd55c91cf59386a095076cfd86042052e229dc58072785f4741d9003",
+  "transcript_sha256": "1c3491f82b1ed07a7887a2e4137f8c6ca947cd29e0e06ebf47450d76ff1ff101",
   "witnesses": {
     "run/dict/.trace[].draws[].a": {
       "actual": true,
@@ -95,6 +95,21 @@
           ]
         },
         "seed": 42
+      }
+    },
+    "run/float/.trace[].draws[][]": {
+      "actual": "7fff257d60000000",
+      "expected": "7fff257d70174927",
+      "field": ".trace[13].draws[0][1]",
+      "file": "fixtures/oracle/floats.json",
+      "index": 5,
+      "request": {
+        "budget": 32,
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 2
       }
     },
     "run/text/.error": {

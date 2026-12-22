@@ -916,6 +916,53 @@ as a negative control alongside the F48 comparison. Preserve the
 original span structure in future adapters and test any conversion
 using budgets long enough to reach mutation.
 
+## F50 Java narrows a NaN payload in the typed float generator
+
+**Expected type conversion on Java 21, JNA and libhegel 0.53.8.**
+Seed 2, width 32, no bounds, budget 32. Callback 14 in the
+[Java baseline](baselines/reports/java.json) returns a NaN with different
+bits from Python. Replay the single choice `AAEAAAACJ0kXcH0l/38=`
+to remove generation and mutation from the comparison.
+
+| Path | Width 32 | Width 64 |
+| --- | --- | --- |
+| Python callback | `7fff257d70174927` | `7fff257d70174927` |
+| Original Java `TestCase.generateFloat` | `7fff257d70174927` | `7fff257d70174927` |
+| Original Java typed generator, widened to double | `7fff257d60000000` | `7fff257d70174927` |
+
+The Rust-backed primitive returns the original binary64 choice at both
+widths. [FloatGenerator.doDraw](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/java/shared/src/main/java/dev/hegel/generators/FloatGenerator.java#L122-L131)
+casts that double to a Java float. Binary32 has fewer payload bits.
+Widening back to binary64 cannot restore them. This differs from the
+canonical NaN observed in [F05](#f05-typescript-loses-a-nan-payload).
+The specific narrowed payload above is the result on the tested JVM.
+
+Run [`python java_float.py`](baselines/java_float.py) in `baselines/`
+with the prepared Java worker. Native Java retains the typed conversion
+and preserves the raw bits on the choice tape. Its portable worker reads
+the recorded bits for NaN callbacks to match Python. The native JUnit
+suite also checks both typed paths independently.
+
+## F51 Java emitted untagged high float bits
+
+**Corrected Aufheben worker error.** With width 32, no bounds, seed
+4861505775584117656 and budget 1, both workers returned
+`3e397cdd00000000`. The lower bound in the recorded choice was different.
+Python encoded negative infinity as
+`["float",["integer","18442240474082181120"]]`. Java emitted the bit
+pattern directly as a JSON number inside the float tag. The integer
+exceeds the portable untagged range. Negative zero hits the same issue
+at exactly 2⁶³.
+
+The [first campaign](properties/reports/java-floats-before.json) found
+90 differing runs and retained five reduced cases. The fix applies the
+existing lossless integer encoder to exceptional float bits. The
+[rerun](properties/reports/java-floats.json) matched every program.
+Run `python recheck.py reports/java-floats-before.json --worker ../implementations/java/worker.sh`
+in `properties/` to verify all 384 inputs and five reduced cases.
+Retain both the raw choice and callback comparisons, since comparing
+only the returned float missed this error.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

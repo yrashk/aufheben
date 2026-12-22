@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 89 families. Sparse and exhausted use a
+The default campaign covers 90 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -1032,4 +1032,21 @@ C++ and Java. Run from this directory with
 ```sh
 python -m unittest test_oracle.OracleProperties.test_alphabet_normalization
 python differential.py --family text --family alphabet --family unicode --family unicode-seams --family character-filters --family string-boundaries --family alphabet-order --cases 48 --vary-budget --seed 1126146476224894849 --out /tmp/java-text.json --worker ../implementations/java/worker.sh
+```
+
+### Normal and subnormal boundary
+
+The `float-normal-seam` family selects a sign and width, then places
+endpoints within 32 smallest subnormal steps of the smallest normal
+magnitude. The semantic property checks the minimum nonzero magnitude,
+bounds, sign and width rounding against the unrounded choice.
+
+[Eight float families](reports/java-floats.json) and [the boundary campaign](reports/java-normal-seam.json)
+matched on all 512 inputs across Racket, both Python workers, Ruby, Nim,
+Go, Julia, TypeScript, C#, F#, C++ and Java. Reproduce with
+
+```sh
+worker=../implementations/java/worker.sh
+python differential.py --family float32 --family float64 --family float-bounds --family float-adjacent --family float-subnormal --family float-fraction --family float-extremes --family float-zero --cases 48 --vary-budget --seed 3590825652533782902 --out /tmp/java-floats.json --worker "$worker"
+python differential.py --family float-normal-seam --cases 128 --vary-budget --seed 7865233689544899686 --out /tmp/java-normal-seam.json --worker "$worker"
 ```

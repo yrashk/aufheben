@@ -16,7 +16,7 @@ status](../implementations/PORTS.md).
 | C++ | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/cpp.json) |
 | C# | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/csharp.json) |
 | F# | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/fsharp.json) |
-| Java JNA | 0.53.8 | 689 / 698 | 198 / 198 | [callbacks](reports/java.json) |
+| Java JNA | 0.53.8 | 720 / 730 | 198 / 198 | [callbacks](reports/java.json) |
 | TypeScript | 0.53.8 | 641 / 646 | 198 / 198 | [callbacks](reports/typescript.json) |
 | meganemura Ruby 0.5.11 | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/meganemura.json) |
 | Clojure | 0.51.0 | 382 / 581 | 0 / 198 | [callbacks](reports/clojure.json) |
@@ -34,6 +34,9 @@ tuples, nested lists, filters, permutations, subsequences, unique lists,
 sets, maps, binary arrays, text, recursive trees, UUIDs and IP addresses. The 27 UUID and IP
 runs match the portable oracle. Java lacks public selectors for nil UUIDs
 and IPv4 subnet bounds, so the baseline skips those nine runs.
+Java matches 31 of 32 floating-point runs. [F50](../FINDINGS.md#f50-java-narrows-a-nan-payload-in-the-typed-float-generator)
+compares the original primitive and typed callbacks. Run `python java_float.py`
+with the prepared Java worker and the same `--cache` as preparation.
 All nine binary array runs match. Three text runs differ on
 [empty alphabets](../FINDINGS.md#f04-typescript-rejects-an-empty-alphabet-with-room-for-one-character).
 Run `python java_text.py` using the pinned oracle environment to compare

@@ -599,6 +599,24 @@ class OracleProperties(unittest.TestCase):
                     if lo.hex() == hi.hex():
                         self.assertEqual(event["draws"], [oracle.portable(lo)])
 
+    def test_normal_seam(self):
+        def prop(tc):
+            p = program(tc, "float-normal-seam")
+            seed = tc.draw(g.integers(0, 2**64-1))
+            narrow = p["width"]==32
+            normal = 2.0**(-126 if narrow else -1022)
+            step = 2.0**(-149 if narrow else -1074)
+            minimum = step if p["lo"]<normal and p["hi"]>-normal else normal
+            for event in oracle.record(p, seed, 12)["trace"]:
+                node, = event["choice_nodes"]
+                self.assertEqual(node["constraints"]["smallest_nonzero_magnitude"], minimum)
+                raw = node["value"]
+                self.assertTrue(p["lo"] <= raw <= p["hi"])
+                rounded = struct.unpack(">f", struct.pack(">f", raw))[0] if narrow else raw
+                self.assertEqual(event["draws"], [oracle.portable(rounded)])
+                self.assertEqual(math.copysign(1, rounded), math.copysign(1, p["lo"]))
+        self.check(prop)
+
     def test_float_zero_programs(self):
         def prop(tc):
             p = program(tc, "float-zero")
