@@ -5,7 +5,7 @@ defmodule Hegel.Tape do
 
   def encode(xs) do
     raw = IO.iodata_to_binary([<<length(xs)::little-32>>, Enum.map(xs, &item/1)])
-    packed = :zlib.compress(raw)
+    packed = Hegel.ShortDeflate.pack(raw)
 
     if byte_size(packed) < byte_size(raw),
       do: Base.encode64(<<1, packed::binary>>),

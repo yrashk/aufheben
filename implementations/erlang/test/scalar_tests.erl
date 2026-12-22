@@ -50,3 +50,12 @@ cleanup_test() ->
     end,
     ok = hegel:check(P,opts()),
     ?assertEqual([second,first],[receive {R,X} -> X after 0 -> missing end || _ <- [1,2]]).
+
+short_block_test() ->
+    ?assertEqual(<<"AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==">>,
+                 hegel_tape:encode([(1 bsl 511)+2])),
+    [begin
+        Raw = << <<((I rem P)*131+254):8>> || I <- lists:seq(1,N) >>,
+        ?assertEqual(Raw,zlib:uncompress(hegel_short_deflate:pack(Raw)))
+     end || N <- lists:seq(0,128), P <- [1,3,7,19,37,71]],
+    ok.

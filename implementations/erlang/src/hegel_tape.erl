@@ -4,7 +4,7 @@
 
 encode(Values) ->
     Raw = iolist_to_binary([<<(length(Values)):32/little>>,[item(X) || X <- Values]]),
-    Packed = zlib:compress(Raw),
+    Packed = hegel_short_deflate:pack(Raw),
     base64:encode(if byte_size(Packed) < byte_size(Raw) -> <<1,Packed/binary>>;
                      true -> <<0,Raw/binary>> end).
 item(true) -> <<1,1>>;

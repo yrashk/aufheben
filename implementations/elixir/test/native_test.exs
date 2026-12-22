@@ -3,6 +3,14 @@ defmodule Hegel.NativeTest do
   import Bitwise
   alias Hegel.{Generators, TestCase, Tape, Failure, EngineError}
   @opts [seed: 459_291_287_244, test_cases: 128, print_blob: false]
+  test "short compressed replay bodies" do
+    assert Tape.encode([(1 <<< 511)+2]) == "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw=="
+    for n <- 0..128, period <- [1,3,7,19,37,71] do
+      data = for i <- 1..n//1, into: <<>>, do: <<(rem(i,period)*131+254)>>
+      assert :zlib.uncompress(Hegel.ShortDeflate.pack(data)) == data
+    end
+  end
+
 
   test "self-hosted intervals, deterministic subruns and lossless integer tapes" do
     Hegel.test!(

@@ -1,0 +1,95 @@
+%% Short V1 bodies follow miniz_oxide 0.8.9 (LICENSE.miniz) and RFC 1951.
+-module(hegel_short_deflate).
+-export([pack/1]).
+-define(LENGTHS,[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115]).
+-define(DISTANCES,[1,2,3,4,5,7,9,13,17,25,33,49,65,97]).
+-define(ORDER,[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]).
+
+pack(B) when byte_size(B)>128 -> zlib:compress(B);
+pack(B) ->
+    Items = tokens(B,0),
+    try
+        {Header,Lit,Dist} = header(byte_size(B),Items),
+        LC = codes(Lit),
+        DC = codes(Dist),
+        Bits = list_to_bitstring([Header|[item(T,LC,DC) || T <- Items]]),
+        Pad = (-bit_size(Bits)) band 7,
+        Body = << <<(reverse(X,8)):8>> || <<X>> <= <<Bits/bitstring,0:Pad>> >>,
+        <<120,156,Body/binary,(erlang:adler32(B)):32>>
+    catch throw:long_code -> zlib:compress(B)
+    end.
+
+reverse(X,N) -> lists:foldl(fun(I,A) -> 2*A+((X bsr I) band 1) end,0,lists:seq(0,N-1)).
+little(X,N) -> <<(reverse(X,N)):N>>.
+slot(X,Table) -> length(lists:takewhile(fun(V) -> V=<X end,Table))-1.
+
+longest(B,I) ->
+    lists:foldl(fun(J,{Best,_}=Acc) ->
+        K = binary:longest_common_prefix([binary:part(B,I,byte_size(B)-I),
+                                          binary:part(B,J,byte_size(B)-J)]),
+        if K>Best -> {K,I-J}; true -> Acc end
+    end,{2,0},lists:seq(max(0,I-1),1,-1)).
+
+tokens(B,I) when I==byte_size(B) -> [{256,0,0}];
+tokens(B,I) ->
+    {N,D} = longest(B,I),
+    case D==0 orelse element(1,longest(B,I+1))>N of
+        true -> [{binary:at(B,I),0,0}|tokens(B,I+1)];
+        false -> [{257+slot(N,?LENGTHS),N,D}|tokens(B,I+N)]
+    end.
+
+widths(Symbols,Min) ->
+    Counts = lists:foldl(fun(V,M) -> maps:update_with(V,fun(X)->X+1 end,1,M) end,#{},Symbols),
+    Size = max(Min,1+lists:max([0|Symbols])),
+    Queue = [{W,V,[V]} || {V,W} <- maps:to_list(Counts)],
+    Sizes = merge(lists:sort(Queue),Size,#{}),
+    [maps:get(I,Sizes,0) || I <- lists:seq(0,Size-1)].
+
+merge([],_,M) -> M;
+merge([{_,_,[V]}],_,M) -> M#{V=>1};
+merge([_],_,M) -> M;
+merge([{A,_,X},{B,_,Y}|Rest],Serial,M) ->
+    Leaves = X++Y,
+    Next = lists:foldl(fun(V,Acc) -> maps:update_with(V,fun(N)->N+1 end,1,Acc) end,M,Leaves),
+    merge(lists:sort([{A+B,Serial,Leaves}|Rest]),Serial+1,Next).
+
+codes(Sizes) ->
+    Ordered = lists:sort([{W,I} || {I,W} <- lists:enumerate(0,Sizes), W>0]),
+    {_,_,Table} = lists:foldl(fun({W,I},{Prev,Next,Acc}) ->
+        Code = Next bsl (W-Prev),
+        {W,Code+1,Acc#{I=><<Code:W>>}}
+    end,{0,0,#{}},Ordered),
+    Table.
+
+runs([]) -> [];
+runs([W|Rest]) ->
+    {Same,Tail} = lists:splitwith(fun(X)->X==W end,Rest),
+    N = length(Same),
+    Group = if W==0 -> repeat(0,N+1); true -> [{W,0,0}|repeat(W,N)] end,
+    Group++runs(Tail).
+repeat(W,N) when N<3 -> lists:duplicate(N,{W,0,0});
+repeat(0,N) when N=<10 -> [{17,N-3,3}];
+repeat(0,N) -> K=min(138,N), [{18,K-11,7}|repeat(0,N-K)];
+repeat(W,N) -> K=min(6,N), [{16,K-3,2}|repeat(W,N-K)].
+
+header(Size,_) when Size<48 ->
+    {little(3,3),lists:duplicate(144,8)++lists:duplicate(112,9)++
+                 lists:duplicate(24,7)++lists:duplicate(8,8),lists:duplicate(32,5)};
+header(_,Items) ->
+    L = widths([V || {V,_,_} <- Items],257),
+    D = widths([slot(X,?DISTANCES) || {_,_,X} <- Items,X>0],1),
+    Runs = runs(L++D),
+    Sizes = widths([V || {V,_,_} <- Runs],19),
+    lists:max(Sizes)>7 andalso throw(long_code),
+    Table = codes(Sizes),
+    Ordered = [lists:nth(I+1,Sizes) || I <- ?ORDER],
+    N = lists:max([4|[I || {I,W} <- lists:enumerate(Ordered),W>0]]),
+    {[little(5,3),little(length(L)-257,5),little(length(D)-1,5),little(N-4,4),
+      [little(W,3) || W <- lists:sublist(Ordered,N)],
+      [[maps:get(V,Table),little(X,W)] || {V,X,W} <- Runs]],L,D}.
+
+item({V,_,0},Lit,_) -> maps:get(V,Lit);
+item({V,N,D},Lit,Dist) ->
+    I=V-257, J=slot(D,?DISTANCES),
+    [maps:get(V,Lit),little(N-lists:nth(I+1,?LENGTHS),max(0,I div 4-1)),
+     maps:get(J,Dist),little(D-lists:nth(J+1,?DISTANCES),max(0,J div 2-1))].
