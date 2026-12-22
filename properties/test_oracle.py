@@ -89,6 +89,22 @@ class OracleProperties(unittest.TestCase):
                 self.assertEqual(node["constraints"]["p"], probability)
                 self.assertIs(node["was_forced"], False)
 
+    def test_probability_half(self):
+        def prop(tc):
+            p = program(tc, "probability-half")
+            q = p["p"]
+            threshold = int(q * 2**64)
+            step = 1024 if q < 0.5 else 2048
+            self.assertEqual((threshold - 2**63) % step, 0)
+            seed = tc.draw(g.integers(0, 2**64 - 1))
+            runs = [oracle.record(dict(kind="weighted", p=x), seed, 3)
+                    for x in sorted((q, 0.5))]
+            for a, b in zip(*(run["trace"] for run in runs)):
+                self.assertLessEqual(a["draws"][0], b["draws"][0])
+                self.assertFalse(a["choice_nodes"][0]["was_forced"])
+                self.assertFalse(b["choice_nodes"][0]["was_forced"])
+        self.check(prop)
+
     def test_probability_mantissa(self):
         def prop(tc):
             p = program(tc, "probability-mantissa")

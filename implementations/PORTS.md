@@ -20,7 +20,7 @@ and [engine notice](racket/LICENSE.hegel) for adapted code.
 | [Go][go] | hegel.Test, Draw, Lists, stateful | internal/libhegel, purego and cgo | [Native subset](go/README.md), Go 1.26.12, go test ./... |
 | [C++][cpp] | HEGEL_TEST, tc.draw, gs::vectors | linked C ABI | [Native subset](cpp/README.md), CMake, tests/ |
 | [TypeScript][typescript] | hegel.test, tc.draw | native library or Wasm | [Native subset](typescript/README.md), npm, TypeScript, Vitest tests/ |
-| [Java][java] | @HegelTest, dev.hegel.lowlevel.Libhegel | native backend providers including JNA | Maven, JUnit, hegel/src/test/ and shared/ |
+| [Java][java] | @HegelTest, dev.hegel.lowlevel.Libhegel | native backend providers including JNA | [Native subset](java/README.md), Java 21, Maven, JUnit, hegel/src/test/ and shared/ |
 | [OCaml][ocaml] | draw, integers, PPX | libhegel shared library | dune runtest, test/ and ppx/ |
 | [C#][csharp] | HegelTest, TestCase.Draw, Generators | NativeMethods and LibraryLoader | [Native subset](csharp/README.md), .NET 8+, xUnit tests/Hegel.Tests/ |
 | [F#][csharp] | Hegel.test, Hegel.run, Gen, gen builder | Hegel.FSharp via C# TestCase | [Native subset](fsharp/README.md), .NET 8, tests/Hegel.FSharp.Tests/ |

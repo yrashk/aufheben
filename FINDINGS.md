@@ -664,6 +664,30 @@ original 24 dictionary inputs and the reduced case. See the
 [reproduction commands](properties/DIFFERENTIAL.md#repeated-populations).
 General nested span mutation needs additional coverage.
 
+## F40 Java recompression changes a Boolean blob
+
+**Encoding difference, OpenJDK 21.0.13 and libhegel 0.53.8.** Use seed
+42 and budget 10. Draw a tuple of 32 Booleans and fail if any is true.
+Rust shrinks to 31 false values followed by true. Both of these blobs
+inflate to the same 68 bytes after removing the compression tag.
+
+| Encoder | Base64 |
+| --- | --- |
+| Rust core | `AXicpcEBDQAAAIIwaGL/lIZgH2DjAQzlAEI=` |
+| Java Deflater level 6 | `AXicU2BgYGCkDDICAAzlAEI=` |
+
+The first Java implementation replayed the correct failing tuple but
+re-encoded it for the failure report. The two encoders selected different
+DEFLATE representations, as in [F33](#f33-different-level-six-encoders-produce-different-bytes).
+Java now returns the original blob after consuming its choices and
+reproducing the failure. Newly generated compressed blobs still need
+byte-level conformance work. The one-Boolean control `AAEAAAABAQ==`
+round-trips byte for byte without compression.
+
+Run `./test.sh` in `implementations/java/`. The
+[replay test](implementations/java/src/test/java/dev/hegel/NativeTest.java)
+checks the two Rust blobs and independently decodes newly encoded tapes.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

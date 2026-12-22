@@ -677,3 +677,16 @@ used 12 varied-budget programs per family. The campaigns overlap with
 the 31-report check. These results cover binary trees and the portable
 program language. Shrinking recursive failures, other branch arities,
 public frontend compatibility and broader engine behavior remain open.
+
+### Native Java Boolean subset
+
+[Java 21](implementations/java/README.md) matched 77 frozen runs and
+2,433 callbacks. The other 662 traces and all 198 frozen failure replays
+remain outside its scope. Two additional Rust Boolean failures replayed
+through the Java API. Seven JUnit tests passed. The [79th default
+family](properties/DIFFERENTIAL.md#half-probability-thresholds) targets
+the unsigned threshold around 0.5. All twelve paths matched 384 fresh
+programs across six Boolean families. Java also matched those families
+in the versioned history, 2,621 cases including the fresh campaign.
+See [F40](FINDINGS.md#f40-java-recompression-changes-a-boolean-blob) for
+the distinction between replay and byte-identical compression.

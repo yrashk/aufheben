@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 78 families. Sparse and exhausted use a
+The default campaign covers 79 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -828,3 +828,18 @@ python recheck.py reports/cpp-recursive.json reports/cpp-78.json --worker "$work
 The second command reproduced the [78-family campaign](reports/cpp-78.json)
 at the revision adding `tree-limits`. Use the saved report to keep this
 set of 936 programs fixed as new families join the default run.
+
+### Half-probability thresholds
+
+`probability-half` tests both sides of the signed 64-bit boundary in
+the unsigned random word comparison. The representable spacing just
+below 0.5 is half the spacing above it. The property checks threshold
+spacing, unforced observations and monotonicity under a shared seed.
+The Java worker and the eleven earlier paths matched all [384 generated
+programs](reports/java-booleans.json) with varied budgets.
+
+```sh
+worker=../implementations/java/worker.sh
+python differential.py --family boolean --family weighted --family probability-edges --family probability-neighbors --family probability-mantissa --family probability-half --cases 64 --vary-budget --seed 2213038044727489250 --out /tmp/java-booleans.json --worker "$worker"
+python recheck.py reports/java-booleans.json reports/cpp-booleans.json --worker "$worker"
+```

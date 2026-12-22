@@ -1,0 +1,61 @@
+package dev.hegel;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static dev.hegel.Generators.*;
+import org.junit.jupiter.api.Test;
+
+class NativeTest {
+    @Test void monotoneAndDeterministic() {
+        Hegel.test(tc -> {
+            int k=0;
+            for (int i=0;i<8;i++) k=2*k+(tc.draw(booleans()) ? 1 : 0);
+            var low = weightedBooleans(k/256.);
+            var high = weightedBooleans((k+1)/256.);
+            var settings = new Settings().seed(k).testCases(16);
+            var values = new java.util.ArrayDeque<Boolean>();
+            Hegel.test(inner -> values.add(inner.draw(low)), settings);
+            Hegel.test(inner -> {
+                boolean a=values.remove(), b=inner.draw(high);
+                assertFalse(a && !b);
+            }, settings);
+            assertTrue(values.isEmpty());
+        }, new Settings().seed(42).testCases(128));
+    }
+
+    @Test void actualRustFailures() {
+        // libhegel 0.53.8, seed 42, fail if any Boolean in a fixed tuple is true.
+        for (int n : new int[]{1,32}) {
+            String blob = n==1 ? "AAEAAAABAQ==" : "AXicpcEBDQAAAIIwaGL/lIZgH2DjAQzlAEI=";
+            var settings = new Settings().reproduceFailure(blob);
+            var result = Hegel.run(tc -> {
+                boolean any=false;
+                for (int i=0;i<n;i++) any |= tc.draw(booleans());
+                if (any) throw new AssertionError("true");
+            }, settings);
+            assertEquals(RunStatus.FAILED, result.status());
+            var failure = result.failures().getFirst();
+            assertEquals(n, failure.draws().size());
+            assertEquals(true, failure.draws().get("draw_"+n));
+            assertEquals(blob, failure.reproduceBlob().orElseThrow());
+            // DEFLATE streams can differ. Also verify newly encoded choices.
+            var choices = new java.util.ArrayList<TestCase.Choice>();
+            for (int i=0;i<n;i++) choices.add(new TestCase.Choice(.5,i==n-1,false));
+            var decoded = new Tape(Tape.encode(choices));
+            for (int i=0;i<n;i++) assertEquals(i==n-1, decoded.next(.5));
+            decoded.finish();
+            assertThrows(AssertionError.class,result::throwIfFailed);
+        }
+    }
+
+    @Test void controls() {
+        for (double p : new double[]{Double.NaN,-.01,1.01})
+            assertThrows(IllegalArgumentException.class, () -> weightedBooleans(p));
+        for (String blob : new String[]{"AAEAAAABAA==", "AAEAAAABAQ==", "AAEAAAABAg=="})
+            assertThrows(DidNotReproduceException.class, () ->
+                Hegel.test(tc -> tc.draw(booleans(0)),new Settings().reproduceFailure(blob)));
+        assertThrows(IllegalArgumentException.class, () -> new Tape("AQID"));
+        assertThrows(HealthCheckFailure.class, () ->
+            Hegel.test(tc -> tc.draw(booleans(0).filter(b -> b)),new Settings().seed(1)));
+        Hegel.test(tc -> assertTrue(tc.draw(booleans(0).map(x -> !x))),new Settings().seed(0));
+    }
+}

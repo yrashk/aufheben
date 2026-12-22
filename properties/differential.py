@@ -28,7 +28,7 @@ EXPERIMENTAL = ("bigint",)
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
-              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits")
+              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -251,6 +251,12 @@ def program(tc, family):
         alphabet = tc.draw(g.text("00AZa!β\x00🙂\u0301\U0010ffff", min_size=0, max_size=14))
         minimum = num(0, 3) if alphabet else 0
         return dict(kind="text", alphabet=alphabet, minimum=minimum, maximum=num(minimum, 16))
+    if family == "probability-half":
+        # At p = 1/2 the unsigned threshold crosses the signed 64-bit range.
+        # The spacings immediately below and above 1/2 differ by a factor of two.
+        offset = tc.draw(g.sampled_from([0, 1, 2, 3, 127, 128, 129, 1023, 1024, 1025]))
+        step = tc.draw(g.sampled_from([-2.0**-54, 2.0**-53]))
+        return dict(kind="weighted", p=0.5 + offset*step)
     if family == "probability-mantissa":
         # Force a nonzero low bit at each precision, including the last
         # representable step in [0.5, 1). Avoid decimal-grid probabilities.

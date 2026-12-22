@@ -1,0 +1,3 @@
+package dev.hegel;
+
+public enum RunErrorKind { HEALTH_CHECK, FLAKY, NONDETERMINISTIC, UNSATISFIABLE, USAGE, INTERNAL }
