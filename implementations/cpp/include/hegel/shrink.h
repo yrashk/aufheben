@@ -1,4 +1,5 @@
 #pragma once
+#include <zlib.h>
 #include "integers.h"
 #include <bit>
 #include <map>
@@ -146,6 +147,16 @@ inline std::string blob(const Tape& tape) {
         }
         bytes.push_back(static_cast<unsigned char>(x));
         bytes[start-4] = static_cast<unsigned char>(bytes.size()-start);
+    }
+    if (bytes.size()-1 <= (64u << 20)) {
+        uLongf size = compressBound(bytes.size()-1);
+        std::vector<unsigned char> packed(size+1);
+        packed[0] = 1;
+        if (compress2(packed.data()+1, &size, bytes.data()+1, bytes.size()-1, 6) == Z_OK
+                && size < bytes.size()-1) {
+            packed.resize(size+1);
+            bytes.swap(packed);
+        }
     }
     constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     std::string encoded;

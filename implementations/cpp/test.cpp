@@ -189,6 +189,14 @@ int main() {
             tc.draw(gs::vectors(gs::integers<int>({0,0}),{.min_size=2,.max_size=2,.unique=true}));
         }, {.seed=42});
     });
+    const std::string pair_blob = "AXicY2VgYGBkZOBiBNNwBgMAAe4AIw==";
+    assert(hegel::detail::blob(hegel::detail::vector_tape({1,1})) == pair_blob);
+    expect<Failure>([&] {
+        hegel::test([](hegel::TestCase& tc) {
+            auto xs = tc.draw(gs::vectors(gs::integers<int>({0,1}),{.max_size=2}));
+            if (xs == std::vector<int>{1,1}) throw Failure{};
+        }, {}, {pair_blob});
+    });
     struct SumFailure { std::vector<int> values; };
     auto sum_body = [](hegel::TestCase& tc) {
         auto xs = tc.draw(gs::vectors(gs::integers<int>({0,7}),{.max_size=3}));

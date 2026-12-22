@@ -13,6 +13,42 @@ from oracle import g, h
 
 
 class OracleProperties(unittest.TestCase):
+    def test_pair_threshold(self):
+        def prop(tc):
+            p = program(tc, "sum-pairs")
+            self.assertLess(p["hi"], p["fail_at"])
+            self.assertLessEqual(p["fail_at"], 2*p["hi"])
+            xs = tc.draw(g.lists(g.integers(0, p["hi"]), min_size=0, max_size=2))
+            if sum(xs) >= p["fail_at"]:
+                self.assertEqual(len(xs), 2)
+                self.assertGreater(min(xs), 0)
+        self.check(prop)
+
+    def test_sum_pair_shrink_and_replay(self):
+        import reference
+        import zlib
+        seed = 4267051902068883773
+        for hi, target, wanted in [(1, 2, [1, 1]), (2, 3, [1, 2]),
+                                   (2, 4, [2, 2]), (4, 6, [2, 4])]:
+            p = dict(kind="list", lo=0, hi=hi, minimum=0, maximum=2, fail_at=target)
+            run = reference.record(p, 42 if hi == 4 else seed, budget=64 if hi == 4 else 32)
+            result = run["result"]
+            self.assertEqual(result["draws"], [wanted])
+            self.assertGreaterEqual(sum(wanted), target)
+            if hi == 2:
+                index, probe = (20, [0, 1]) if target == 3 else (31, [0])
+                self.assertEqual(run["trace"][index]["draws"], [probe])
+            data = base64.b64decode(result["blob"])
+            self.assertEqual(data[0], int(hi != 4))
+            body = zlib.decompress(data[1:]) if data[0] else data[1:]
+            if hi == 4:
+                self.assertEqual(len(zlib.compress(body)), len(body))
+            else:
+                self.assertLess(len(data)-1, len(body))
+            replay = reference.record(p, seed, blob=result["blob"])
+            self.assertEqual(replay["trace"][-1]["draws"], [wanted])
+            self.assertEqual(replay["trace"][-1]["verdict"], "fail")
+
     def test_boolean_boundaries_and_replay(self):
         import reference
         p = dict(kind="boolean", fail_at=1)

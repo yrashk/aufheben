@@ -194,7 +194,49 @@ class VectorReducer {
         }
     }
 
+    void pair_passes() {
+        // Move weight right, then lower both coordinates together.
+        for (;;) {
+            auto start = best;
+            Wide total = best[0]+best[1], left = 0, right = best[0];
+            while (right-left > 1) {
+                Wide mid = (left+right)/2;
+                if (total-mid <= hi && attempt({mid,total-mid})) right = mid;
+                else left = mid;
+            }
+            if (best == start) break;
+        }
+        Wide a = best[0], b = best[1];
+        search([&](Wide k) { return k <= std::min(a,b) && attempt({a-k,b-k}); });
+        a = best[0];
+        b = best[1];
+        for (Wide v : {Wide(0), Wide(a-1)}) {
+            attempt({v,b});
+            attempt({v});
+        }
+        attempt({a});
+        attempt({a,0});
+        attempt({a,b-1});
+        for (Wide v : {Wide(0), Wide(a-1)}) {
+            bool improved = false;
+            for (int bump : {1,2,4}) {
+                if (b+bump <= hi && attempt({v,b+bump})) {
+                    improved = true;
+                    break;
+                }
+            }
+            if (improved) continue;
+            for (Wide n = 1; n <= 128 && n <= hi; n *= 2) {
+                attempt({v,n-1});
+                attempt({v,n});
+            }
+            attempt({v,hi});
+        }
+    }
+
     void redistribute() {
+        if (best.size() == 2 && maximum == 2 && best[0]+best[1] > hi)
+            return pair_passes();
         if (best.size() > 1) {
             Values old;
             do {

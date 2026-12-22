@@ -263,7 +263,51 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                     i += k
             k //= 2
 
+    def pair_passes():
+        # Rebalance a sum while keeping both components within bounds.
+        while True:
+            a, b = best
+            left, right = 0, a
+            if a and a+b <= hi and attempt((0, a+b)):
+                continue
+            while right-left > 1:
+                mid = (left+right)//2
+                if a+b-mid <= hi and attempt((mid, a+b-mid)):
+                    right = mid
+                else:
+                    left = mid
+            if best == (a, b):
+                break
+        a,b = best
+        search(lambda k: k <= min(a,b) and attempt((a-k,b-k)))
+        # Lower one position and reset the suffix or raise its neighbor.
+        a,b = best
+        for v in dict.fromkeys((0, a-1)):
+            if v >= 0:
+                attempt((v,b))
+                attempt((v,))
+        attempt((a,))
+        for v in dict.fromkeys((0,b-1)):
+            if v >= 0:
+                attempt((a,v))
+        for v in dict.fromkeys((0,a-1)):
+            if v < 0:
+                continue
+            for bump in (1,2,4):
+                if b+bump <= hi and attempt((v,b+bump)):
+                    break
+            else:
+                power = 1
+                while power <= min(128, hi):
+                    attempt((v,power-1))
+                    attempt((v,power))
+                    power *= 2
+                attempt((v,hi))
+
     def redistribute():
+        if len(best) == p["maximum"] == 2 and sum(best) > hi:
+            pair_passes()
+            return
         if len(best) > 1:
             while True:
                 old = best

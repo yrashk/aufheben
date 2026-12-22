@@ -1,6 +1,9 @@
-"""Lossless JSON tags and raw deterministic choice blobs."""
+"""Lossless JSON tags and deterministic choice blobs."""
 import base64
 import struct
+import zlib
+
+MAX_BODY = 64 << 20
 
 
 def encode(x):
@@ -41,11 +44,23 @@ def blob(choices):
             data.extend(v.to_bytes(size, "little", signed=True))
         else:
             raise ValueError("unsupported replay type")
+    packed = zlib.compress(data[1:])
+    if len(packed) < len(data)-1 <= MAX_BODY:
+        data = b"\1" + packed
     return base64.b64encode(data).decode()
 
 
 def choices(encoded):
     data = base64.b64decode(encoded, validate=True)
+    if data[:1] == b"\1":
+        stream = zlib.decompressobj()
+        try:
+            body = stream.decompress(data[1:], MAX_BODY + 1)
+        except zlib.error as error:
+            raise ValueError("invalid compressed blob") from error
+        if len(body) > MAX_BODY or not stream.eof or stream.unused_data:
+            raise ValueError("invalid compressed payload")
+        data = b"\0" + body
     if len(data) < 5 or data[0]:
         raise ValueError("expected raw blob")
     result, pos = [], 5

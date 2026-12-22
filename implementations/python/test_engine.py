@@ -19,6 +19,14 @@ class Conformance(unittest.TestCase):
         with self.assertRaises(ValueError):
             choices(blob(tape)[:-4])
 
+    def test_compressed_pair(self):
+        encoded = "AXicY2VgYGBkZOBiBNNwBgMAAe4AIw=="
+        self.assertEqual(blob([True, 1, True, 1, False]), encoded)
+        p = dict(kind="list", lo=0, hi=1, minimum=0, maximum=2, fail_at=2)
+        self.assertEqual(replay(p, encoded)["draws"], [[1, 1]])
+        with self.assertRaises(ValueError):
+            choices(encoded[:-4])
+
     def test_empty_alphabet(self):
         empty = dict(kind="text", minimum=0, maximum=0, alphabet="")
         trace, _ = run_program(empty, 5)

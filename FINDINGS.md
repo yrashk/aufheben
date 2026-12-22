@@ -451,6 +451,48 @@ left holes for unavailable values and used the lower endpoint as the last
 probe even when the positive side was longer. The ports now compute the
 paired span, then use consecutive indices in the remaining tail.
 
+## F30 A sum that requires two elements changes shrink order
+
+With oracle seed `4267051902068883773`, budget 32, draw zero to two integers
+in [0, 2]. Fail when their sum reaches three. On callback 21 the oracle
+tries `[0,1]`. Every native worker at e6f9d26 tries `[2,2]`. Raise the
+threshold to four and callback 32 tries `[0]` while the workers are
+already reporting `[2,2]`. Matching the final pair misses both errors.
+
+Of [48 generated programs](properties/reports/sum-pairs-before.json),
+17 first differed in choice nodes and 17 in acceptance on each of eleven
+worker paths. A singleton could satisfy the older sum tests. Here both
+positions must survive. The Rust core [transfers weight and lowers pairs](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L363-L465)
+and [probes shorter suffixes and neighboring increases](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/index_passes.rs#L49-L145).
+Python and C++ now exercise those passes for the bounded pair family.
+See [384 additional varied-budget programs](properties/reports/sum-pairs.json).
+
+## F31 Repeated choices can make compressed replay shorter
+
+Use the F30 seed and budget with [0, 1] and threshold two. The failure
+is `[1,1]`. The oracle emits `AXicY2VgYGBkZOBiBNNwBgMAAe4AIw==`.
+All eleven workers originally emitted `AAUAAAABAQAKAQAAAAEBAQAKAQAAAAEBAA==`.
+Both decode to true, 1, true, 1, false. This accounted for the other
+12 first differences in the [original run](properties/reports/sum-pairs-before.json).
+
+[Rust's encoder](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/blob.rs#L81-L110)
+uses level six with a zlib wrapper when the body shrinks and its original
+size is at most 64 MiB. In this example 24 bytes become 21. With seed 42,
+budget 64, [0, 4] and threshold six, the failure `[2,4]` uses 24 bytes
+either way and stays raw. Python and C++ now encode and replay these
+examples. Different DEFLATE implementations can still differ on other
+inputs. Exact byte comparison stays enabled.
+
+## F32 Larger failing lists still need general shrinking
+
+With seed 42, budget 64, zero to three integers in [0, 3] and threshold
+seven, the oracle accepts `[1,3,3]` at callback 43. C++ at e6f9d26 tries
+`[3,2,3]` without accepting it. With maximum four, [0, 2] and threshold
+five, callback 54 draws `[0,2,1]` in the oracle while C++ interrupts.
+Both require at least three elements. The pair passes alone cannot
+address the choice of positions and deletion order. Keep this open
+until longer lists match across the whole trace.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete
