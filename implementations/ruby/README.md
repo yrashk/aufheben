@@ -248,3 +248,13 @@ For larger maxima the exact trace claim is limited to generation, filtering
 and failures that reduce to zero. General predicates over elements and
 arbitrary loops remain outside that scope. See the
 [continuation checks](../../properties/README.md#counted-continuation-limit).
+
+### Required list elements
+
+The shared Ruby engine confirms an integer list failure five times before
+shrinking, including when three or more elements are required. Repeated
+windows use the type of each choice and the forced status of list markers.
+Distinct cuts can produce identical interruptions. See the
+[larger minimum checks](../../properties/README.md#required-list-elements-and-repeated-choices)
+for the two workers. The hiasinho API uses the same engine and has
+separate native API tests.

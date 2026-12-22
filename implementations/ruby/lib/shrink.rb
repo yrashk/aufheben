@@ -229,11 +229,31 @@ module Hegel
       @evaluate.call(prefix, false, true)
     end
 
+    # Locate adjacent occurrences of each typed window before checking
+    # forced markers. Distinct cuts may exhaust the same partial tape.
+    def repeat_cuts(ts)
+      forced = ts.each_index.map { |i| i.even? && (i < 2*@minimum || i == 2*@maximum) }
+      cuts = {}
+      4.downto(1) do |width|
+        last = {}
+        ts.each_cons(width).with_index do |window, i|
+          j = last[window]
+          last[window] = i
+          next unless j && i-j >= 2 && forced[j,width] == forced[i,width]
+          cuts[[j,i]] = true
+        end
+      end
+      cuts.keys.sort.reverse_each do |start, stop|
+        current = tape(@best)
+        raw(current.take(start) + current.drop(stop)) if stop <= current.size
+      end
+    end
+
     def chunks
       ts = tape(@best)
       n = ts.size
       [5,4,3,2,1].each { |k| (0..n-k).each { |i| raw(ts.take(i) + ts.drop(i+k)) } }
-      (n-1).downto(1) do |k|
+      [8,n-1].min.downto(1) do |k|
         (n-k-1).downto(0) do |i|
           shorter = ts.take(i) + ts.drop(i+k)
           raw(shorter)
@@ -243,7 +263,7 @@ module Hegel
           raw(shorter)
         end
       end
-      raw(ts.drop(2)) if @minimum == 2 && @best.size == 2
+      repeat_cuts(ts)
       ts = tape(@best)
       k = ts.size
       while k > 0
@@ -475,9 +495,12 @@ module Hegel
         end
         binary if after_delete
         attempt(Array.new(@minimum, 0)) if @minimum.positive?
-        @best.each_index do |i|
-          replace(i, 0)
-          replace(i, -@best[i]) if @best[i].negative?
+        repeat do
+          @best.each_index do |i|
+            replace(i, 0)
+            replace(i, -@best[i]) if @best[i].negative?
+          end
+          break if @fixed
         end
         if @fixed
           @best.each_index { |i| replace(i,0) } if attempt(@best.sort)

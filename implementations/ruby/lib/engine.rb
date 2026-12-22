@@ -112,7 +112,7 @@ module Hegel
         return replay(Blob.encode(tape))
       end
       list = tc.root.is_a?(Array) && tc.root.take(2) == [:list,:integer] &&
-             tc.root[2] <= 2 && tc.root[2] < tc.root.last &&
+             tc.root[2] < tc.root.last &&
              tape.size >= 3 && tape.size.odd? && tc.nodes.each_with_index.all? do |node,i|
                i.odd? ? node[:constraints][:min_value] == 0 : node[:value] == (i < tape.size-1)
              end

@@ -166,6 +166,25 @@ class NativeTest < Minitest::Test
     assert_equal [0, 1, 2].map { |n| [[n] * 3] }, events[16..18].map { |e| e[:draws] }
   end
 
+  def test_required_list_confirmations_and_repeated_interruptions
+    [1, 2].each do |threshold|
+      p = {kind: "list", lo: 0, hi: 2, minimum: 3, maximum: 4, fail_at: threshold}
+      run = Portable.run({program: p, seed: 1451875, budget: 1})
+      trace = run[:trace]
+      assert_equal Array.new(5, "unreported"), trace[1,5].map { |e| e[:phase] }
+      assert trace[1,5].all? { |e| e[:choice_nodes].nil? }
+      trace[36,3].each do |e|
+        assert_equal "interrupted", e[:verdict]
+        assert_equal false, e[:accepted]
+        assert_empty e[:draws]
+        assert_equal [true,0,true,2,true], e[:choice_nodes].map { |node| node[:value] }
+      end
+      assert_equal [[0,0,threshold]], trace.last[:draws]
+      replay = Portable.run({op: "replay", program: p, blob: run[:result][:blob]})
+      assert_equal trace.last, replay[:event]
+    end
+  end
+
   def test_prefix_order_after_redistribution
     p = {kind: "list", lo: 0, hi: 7, minimum: 0, maximum: 3, fail_at: 6}
     actual = Portable.run({program: p, seed: 18012348902572729743, budget: 1})

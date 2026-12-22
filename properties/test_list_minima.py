@@ -8,8 +8,8 @@ from list_minima import draw_case
 
 
 class ListMinima(unittest.TestCase):
-    def test_regenerate_and_verify_witnesses(self):
-        report = json.loads((Path(__file__).parent / "reports/list-minima-before.json").read_text())
+    def regenerate(self, filename):
+        report = json.loads((Path(__file__).parent / "reports" / filename).read_text())
         batch, = report["batches"]
         seed = report["seed"]
         cases = []
@@ -18,6 +18,26 @@ class ListMinima(unittest.TestCase):
               print_blob=False, suppress_health_check=[h.HealthCheck.too_slow])
         self.assertEqual(cases, batch["inputs"])
         self.assertEqual(sum(f["occurrences"] for f in batch["findings"]), batch["failures"])
+        return batch, cases
+
+    def test_missing_confirmation_before_replay(self):
+        batch, cases = self.regenerate("ruby-list-minima-before.json")
+        finding, = batch["findings"]
+        self.assertEqual(finding["occurrences"], len(cases))
+        case = finding["reduced"]
+        run = oracle.record(case["program"], case["seed"], case["budget"])
+        trace = run["trace"]
+        self.assertEqual(trace[0]["draws"], [[0, 1, 0, 1]])
+        self.assertEqual(trace[1:6], [dict(trace[0], phase="unreported", choice_nodes=None)] * 5)
+        self.assertEqual(trace[-1]["draws"], [[0, 0, 1]])
+        # Keep the same minimum and replay, but jump directly to final replay.
+        actual = dict(run, trace=trace[:1] + trace[-1:])
+        diff = compare(ref.encode(run), ref.encode(actual))
+        for key in ("call", "field", "category"):
+            self.assertEqual(diff[key], finding["difference"][key])
+
+    def test_regenerate_and_verify_witnesses(self):
+        batch, cases = self.regenerate("list-minima-before.json")
         self.assertEqual({f["difference"]["category"] for f in batch["findings"]},
                          {"shrink:.accepted", "shrink:.choice_nodes"})
         for finding in batch["findings"]:
