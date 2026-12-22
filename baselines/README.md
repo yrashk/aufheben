@@ -16,7 +16,7 @@ status](../implementations/PORTS.md).
 | C++ | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/cpp.json) |
 | C# | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/csharp.json) |
 | F# | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/fsharp.json) |
-| Java JNA | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/java.json) |
+| Java JNA | 0.53.8 | 634 / 637 | 198 / 198 | [callbacks](reports/java.json) |
 | TypeScript | 0.53.8 | 641 / 646 | 198 / 198 | [callbacks](reports/typescript.json) |
 | meganemura Ruby 0.5.11 | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/meganemura.json) |
 | Clojure | 0.51.0 | 382 / 581 | 0 / 198 | [callbacks](reports/clojure.json) |
@@ -28,6 +28,11 @@ status](../implementations/PORTS.md).
 | Swift, nassersala | 0.43.1 | 73 / 580 | 198 / 198 | [Linux source build](reports/nassersala.json) |
 | Lean | 0.43.1 | 74 / 586 | 198 / 198 | [callbacks](reports/lean.json) |
 | hiasinho Ruby 0.1.0 | 0.44.0 | 188 / 495 | 190 / 190 | [cross-version callbacks](reports/hiasinho.json) |
+
+The Java baseline uses the original public factories for selection,
+tuples, nested lists, filters, permutations, subsequences, unique lists,
+sets and maps. Its three differences are all [map key sampling](../FINDINGS.md#f47-java-maps-retry-keys-that-the-portable-oracle-removes).
+The report retains them so the baseline battery can detect a change.
 
 Python uses an isolated interpreter and checks the installed wheel and PyO3
 extension. It shares the fixture producer, so it detects drift but cannot

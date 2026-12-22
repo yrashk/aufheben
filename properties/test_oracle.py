@@ -764,6 +764,27 @@ class OracleProperties(unittest.TestCase):
                 self.assertTrue(all(p["lo"] <= x <= p["hi"] for x in xs))
         self.assertTrue(interrupted)
 
+    def test_dict_capacity(self):
+        def prop(tc):
+            p = program(tc, "dict-capacity")
+            seed = tc.draw(g.integers(0, 2**64-1))
+            for event in oracle.record(p, seed, 12)["trace"]:
+                drawn, = event["draws"]
+                self.assertTrue(p["minimum"] <= len(drawn) <= p["maximum"])
+                remaining = list(p["values"])
+                nodes = iter(event["choice_nodes"])
+                for key, value in drawn.items():
+                    if p["minimum"] != p["maximum"]:
+                        self.assertIs(next(nodes)["value"], True)
+                    index = next(nodes)
+                    self.assertEqual(index["constraints"]["max_value"], len(remaining)-1)
+                    self.assertEqual(remaining.pop(index["value"]), key)
+                    self.assertIs(next(nodes)["value"], value)
+                if remaining and p["minimum"] != p["maximum"]:
+                    self.assertIs(next(nodes)["value"], False)
+                self.assertEqual(list(nodes), [])
+        self.check(prop)
+
     def test_nested_limits(self):
         def prop(tc):
             p = program(tc, "nested-limits")

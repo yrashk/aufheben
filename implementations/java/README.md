@@ -40,9 +40,9 @@ python recheck.py reports/java-lists.json reports/java-list-precision.json --wor
 python recheck.py reports/java-integers*.json reports/java-bigint.json --worker ../implementations/java/worker.sh
 ```
 
-OpenJDK 21.0.13 passed 622 frozen runs and 21,575 callbacks. The verifier
-explicitly skips 117 inputs outside the current subset. Four original
-label tests and fifteen native tests passed. The native suite generates
+OpenJDK 21.0.13 passed 637 frozen runs and 22,058 callbacks. The verifier
+explicitly skips 102 inputs outside the current subset. Four original
+label tests and seventeen native tests passed. The native suite generates
 probability pairs with Java itself, replays two Rust Boolean failures,
 tests invalid probabilities, conflicting forced values, malformed and
 non-reproducing tapes, and checks the rejection health check.
@@ -61,7 +61,7 @@ metadata matched when regenerated with libhegel 0.53.8.
 
 The source is based on the [MIT Java frontend at d5c3c738](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/java/shared/src).
 See [LICENSE.hegel](LICENSE.hegel). The generator interfaces, classes
-under `generators/`, tuple records, selection and tuple factories, reports, failure and exception classes, label
+under `generators/`, tuple records, selection, collection and tuple factories, reports, failure and exception classes, label
 constants and `LabelTest` derive from that source. Label hashing and
 the filter attempt limit are local. The case stream, runner, tape
 codec and test adapter are implemented in Java here.
@@ -71,8 +71,8 @@ printing, generator spans and settings are limited. The shrinkers cover single i
 choices (including mapped values) and variable lists with minimum
 length zero and nonnegative integer elements starting at zero. List
 search is tested for positive sum thresholds. Other shapes stop at
-the first failure. Failure identity currently uses the exception class. Mutation has only been
-compared for flat integer lists, dependent draws and nested records. Replay keeps
+the first failure. Failure identity currently uses the exception class. Mutation has been
+compared for flat lists, dependent draws, sets, maps and nested records. Replay keeps
 the incoming blob. New compressed failures can differ in bytes from
 Rust ([F40](../../FINDINGS.md#f40-java-recompression-changes-a-boolean-blob)).
 Other generator families,
@@ -89,3 +89,20 @@ boundary and mutation of prior draws. Reproduce from `properties/`.
 ```sh
 python differential.py --family dependent --family dependent-span --family dependent-edges --family dependent-unsigned --cases 64 --vary-budget --seed 8576266687624439494 --out /tmp/java-dependent.json --worker ../implementations/java/worker.sh
 ```
+
+## Finite collections and Java maps
+
+The public API includes permutations, subsequences, samples, unique
+lists, sets and maps. [The portable campaigns](../../properties/DIFFERENTIAL.md#dictionary-capacity)
+exercise sets, unique lists, permutations, subsequences and dictionaries.
+The native worker keeps two distinct map programs.
+
+* `dict` samples from remaining keys and interleaves Boolean draws using
+  the native collection and primitive APIs. This matches the portable oracle.
+* `java-map` uses `maps(sampledFrom(keys), booleans())`. A duplicate key
+  retries the entry, as in [the original](../../FINDINGS.md#f47-java-maps-retry-keys-that-the-portable-oracle-removes).
+
+Run `python compare_maps.py` here after `./test.sh` and preparing the
+[Java baseline](../../baselines/README.md). Pass the same `--cache`
+directory if using a custom baseline cache. Only this optional comparison
+runs the Rust-backed Java worker alongside the native one.

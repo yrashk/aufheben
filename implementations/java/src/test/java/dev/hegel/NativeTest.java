@@ -240,6 +240,34 @@ class NativeTest {
         assertEquals(1,report.statistics().total());
     }
 
+    @Test void finitePopulations() {
+        var pool = java.util.List.of("a","a","c");
+        Hegel.test(tc -> {
+            var shuffled = tc.draw(permutations(pool));
+            assertEquals(pool,shuffled.stream().sorted().toList());
+            var sample = tc.draw(samples(pool).withoutReplacement().minSize(3));
+            assertEquals(pool,sample.stream().sorted().toList());
+            var ordered = tc.draw(subsequences(pool));
+            assertEquals(ordered,ordered.stream().sorted().toList());
+            var unique = tc.draw(lists(integers().min(0).max(2)).unique().maxSize(5));
+            assertEquals(unique.size(),new java.util.HashSet<>(unique).size());
+            var set = tc.draw(sets(integers().min(0).max(2)).maxSize(5));
+            assertTrue(java.util.Set.of(0,1,2).containsAll(set));
+        },new Settings().seed(11).testCases(120));
+        assertThrows(IllegalArgumentException.class, () -> subsequences(pool).minSize(4));
+        assertThrows(IllegalArgumentException.class, () -> samples(pool).minSize(4).withoutReplacement());
+    }
+
+    @Test void mapRetriesDuplicateKeys() {
+        // Original Java JNA frontend d5c3c738, libhegel 0.53.8.
+        var gen = maps(sampledFrom("a","b"),booleans()).minSize(2).maxSize(2);
+        var results = new java.util.ArrayList<java.util.Map<String,Boolean>>();
+        var run = Hegel.test(tc -> results.add(tc.draw(gen)),new Settings().seed(42).testCases(2));
+        assertEquals(2,run.statistics().invalid());
+        assertEquals(java.util.List.of(java.util.Map.of("b",false,"a",true),
+                                      java.util.Map.of("a",false,"b",false)),results);
+    }
+
     @Test void integerControls() {
         assertFalse(Check.same(JsonParser.parseString("[9007199254740992]"),
                                JsonParser.parseString("[9007199254740993]")));

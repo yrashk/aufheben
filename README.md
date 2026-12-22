@@ -63,7 +63,7 @@ shrinking and historical results.
 - [C#](implementations/csharp/) provides a .NET 8 library, standalone verifier and worker.
 - [F#](implementations/fsharp/) covers all frozen runs, including floats, Unicode, recursive trees and failure replay.
 - [C++](implementations/cpp/) matches the frozen corpus, including recursive trees, mixed records and failure replay.
-- [Java](implementations/java/) implements Boolean, integer and list generation, integer and list shrinking and replay with a standalone Java 21 engine.
+- [Java](implementations/java/) supports Boolean and integer generators, nested collections, tuples, integer and list shrinking, and replay on Java 21.
 
 The Python recorder requires the pinned reference wheel. The Racket engine
 reads no fixtures and calls no reference code.
@@ -77,7 +77,7 @@ across both widths, with 20 frozen runs covering exceptional values. From `prope
 to verify the value and float corpora against the pinned oracle.
 
 The [coverage matrix and porting gate](CONFORMANCE.md) records results
-for 85 default families, opt-in large-integer campaigns and remaining gaps. The [worker protocol](properties/README.md)
+for 86 default families, opt-in large-integer campaigns and remaining gaps. The [worker protocol](properties/README.md)
 lets new implementations run the same frozen and generated comparisons.
 
 ## Current conformance work

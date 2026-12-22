@@ -812,3 +812,20 @@ and [96 nested lists](properties/reports/java-nested-limits.json).
 shared generator label does not override the receiving list's bounds.
 Coverage includes repeated branches and variable-length records.
 General shrinking of nested failures remains open.
+
+### Java finite collections and map semantics
+
+Native Java passed 637 complete traces (22,058 callbacks), 198 failure
+replays and 21 JUnit tests. The remaining 102 frozen traces cover binary,
+text, floating point, IP addresses, UUIDs and recursive trees. Java matched
+3,439 generated and two reduced cases across 23 reports, including the
+[set encoding control](FINDINGS.md#f46-java-worker-dropped-the-portable-set-tag).
+All twelve native worker paths matched [336 fresh finite collections](properties/reports/java-collections.json)
+and [96 dictionary capacity programs](properties/reports/java-dict-capacity.json).
+
+The [original Java baseline](baselines/reports/java.json) checks callback
+values, verdicts and status. It matched 634 of 637 runs and all 198
+replays. Its three map differences are preserved in the report.
+[The separate public API comparison](implementations/java/compare_maps.py)
+matched the original Java maps on 145 cases. Portable dictionary equality
+uses a separate adapter, as described in [F47](FINDINGS.md#f47-java-maps-retry-keys-that-the-portable-oracle-removes).

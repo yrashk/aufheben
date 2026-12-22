@@ -283,4 +283,111 @@ public final class Generators {
     public static PrintableGenerator<List<Object>> tuples(Generator<?>... generators) {
         return new TupleGenerator<>(List.of(generators), parts -> parts);
     }
+
+    /**
+     * Generates permutations of {@code elements}: each list holds every element, in an order the
+     * engine chooses, shrinking toward the original order.
+     *
+     * @param elements the elements to permute
+     * @param <T> the element type
+     * @return a permutation generator
+     */
+    public static <T> PrintableGenerator<List<T>> permutations(List<T> elements) {
+        return new PermutationGenerator<>(elements);
+    }
+
+    /**
+     * Generates permutations of {@code elements}: each list holds every element, in an order the
+     * engine chooses, shrinking toward the original order.
+     *
+     * @param elements the elements to permute
+     * @param <T> the element type
+     * @return a permutation generator
+     */
+    @SafeVarargs
+    public static <T> PrintableGenerator<List<T>> permutations(T... elements) {
+        return permutations(List.of(elements));
+    }
+
+    /**
+     * Generates subsequences of {@code elements}: lists of some of the elements, each used at most
+     * once, in their original order, shrinking toward fewer elements taken from earlier in the list.
+     * Narrow the length with the fluent methods on {@link SubsequenceGenerator}; it is capped at the
+     * number of elements.
+     *
+     * @param elements the elements to pick from
+     * @param <T> the element type
+     * @return a subsequence generator
+     */
+    public static <T> SubsequenceGenerator<T> subsequences(List<T> elements) {
+        return new SubsequenceGenerator<>(elements, 0, -1L);
+    }
+
+    /**
+     * Generates subsequences of {@code elements}: lists of some of the elements, each used at most
+     * once, in their original order, shrinking toward fewer elements taken from earlier in the list.
+     * Narrow the length with the fluent methods on {@link SubsequenceGenerator}; it is capped at the
+     * number of elements.
+     *
+     * @param elements the elements to pick from
+     * @param <T> the element type
+     * @return a subsequence generator
+     */
+    @SafeVarargs
+    public static <T> SubsequenceGenerator<T> subsequences(T... elements) {
+        return subsequences(List.of(elements));
+    }
+
+    /**
+     * Generates samples of {@code elements}: lists of elements chosen from it, with replacement
+     * unless {@link SampleGenerator#withoutReplacement()} is called, shrinking toward fewer elements
+     * taken from earlier in the list. Narrow the length with the fluent methods on {@link
+     * SampleGenerator}.
+     *
+     * @param elements the elements to sample from
+     * @param <T> the element type
+     * @return a sample generator
+     */
+    public static <T> SampleGenerator<T> samples(List<T> elements) {
+        return new SampleGenerator<>(elements, 0, -1L, true);
+    }
+
+    /**
+     * Generates samples of {@code elements}: lists of elements chosen from it, with replacement
+     * unless {@link SampleGenerator#withoutReplacement()} is called, shrinking toward fewer elements
+     * taken from earlier in the list. Narrow the length with the fluent methods on {@link
+     * SampleGenerator}.
+     *
+     * @param elements the elements to sample from
+     * @param <T> the element type
+     * @return a sample generator
+     */
+    @SafeVarargs
+    public static <T> SampleGenerator<T> samples(T... elements) {
+        return samples(List.of(elements));
+    }
+
+    /**
+     * Generates sets of distinct elements.
+     *
+     * @param element the element generator
+     * @param <T> the element type
+     * @return a set generator
+     */
+    public static <T> SetGenerator<T> sets(Generator<T> element) {
+        return new SetGenerator<>(element, 0, -1L);
+    }
+
+    /**
+     * Generates maps from {@code keys} to {@code values}.
+     *
+     * @param keys the key generator
+     * @param values the value generator
+     * @param <K> the key type
+     * @param <V> the value type
+     * @return a map generator
+     */
+    public static <K, V> MapGenerator<K, V> maps(Generator<K> keys, Generator<V> values) {
+        return new MapGenerator<>(keys, values, 0, -1L);
+    }
 }

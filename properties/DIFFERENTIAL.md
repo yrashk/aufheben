@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 85 families. Sparse and exhausted use a
+The default campaign covers 86 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -944,4 +944,20 @@ worker=../implementations/java/worker.sh
 python differential.py --family flags --family palette --family product --family branch --family records --family nested --family alias-branches --family mixed-records --cases 40 --vary-budget --seed 5667409711832298522 --out /tmp/java-composite.json --worker "$worker"
 python differential.py --family nested-limits --cases 96 --vary-budget --seed 4871277360068228109 --out /tmp/java-nested-limits.json --worker "$worker"
 python recheck.py reports/java-composite.json reports/java-nested-limits.json --worker "$worker"
+```
+
+### Dictionary capacity
+
+Family 86 draws dictionaries containing all or all but one key, with
+populations of up to 16 keys. The semantic test walks the observed
+choices in order. It checks that each key index refers to the remaining
+population, every value corresponds to the selected key and no extra
+termination flag is consumed once all keys are used. See [F47](../FINDINGS.md#f47-java-maps-retry-keys-that-the-portable-oracle-removes)
+for the difference from Java's public map generator.
+
+```sh
+worker=../implementations/java/worker.sh
+python differential.py --family unique --family set --family unique-pressure --family permutation --family subsequence --family repeated-populations --family dict --cases 48 --vary-budget --seed 15540180250997874011 --out /tmp/collections.json --worker "$worker"
+python differential.py --family dict-capacity --cases 96 --vary-budget --seed 628631107866512372 --out /tmp/capacity.json --worker "$worker"
+python recheck.py reports/java-collections.json reports/java-dict-capacity.json reports/java-sets-before.json --worker "$worker"
 ```

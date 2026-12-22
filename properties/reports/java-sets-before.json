@@ -1,0 +1,148 @@
+{
+  "seed": 14207077500457034301,
+  "cases": 8,
+  "control": false,
+  "batches": [
+    {
+      "family": "set",
+      "cases": 8,
+      "failures": 8,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "set",
+              "lo": -4,
+              "hi": 4,
+              "minimum": 0,
+              "maximum": 0
+            },
+            "seed": 18169101312956876832,
+            "budget": 1
+          },
+          "reduced": {
+            "program": {
+              "kind": "set",
+              "lo": -4,
+              "hi": 4,
+              "minimum": 0,
+              "maximum": 0
+            },
+            "seed": 18169101312956876832,
+            "budget": 1
+          },
+          "attempts": 736,
+          "difference": {
+            "category": "generate:.draws",
+            "call": 0,
+            "field": ".draws[0].length",
+            "rust": 2,
+            "candidate": 0,
+            "rust_draws": [
+              [
+                "set",
+                []
+              ]
+            ],
+            "candidate_draws": [
+              []
+            ]
+          },
+          "occurrences": 8
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "set",
+            "lo": -4,
+            "hi": 4,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 18169101312956876832,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "set",
+            "lo": -16,
+            "hi": 4,
+            "minimum": 2,
+            "maximum": 8
+          },
+          "seed": 18169101312957969114,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "set",
+            "lo": -13,
+            "hi": 15,
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 18169101312956877022,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "set",
+            "lo": -20,
+            "hi": 6,
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seed": 18169101312957029342,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "set",
+            "lo": -13,
+            "hi": 8,
+            "minimum": 1,
+            "maximum": 7
+          },
+          "seed": 18169101313604452896,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "set",
+            "lo": -13,
+            "hi": 5,
+            "minimum": 2,
+            "maximum": 7
+          },
+          "seed": 18169101312956877791,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "set",
+            "lo": -4,
+            "hi": 18,
+            "minimum": 2,
+            "maximum": 7
+          },
+          "seed": 18169101312956876847,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "set",
+            "lo": -6,
+            "hi": 15,
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 9501014797607450591,
+          "budget": 9
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

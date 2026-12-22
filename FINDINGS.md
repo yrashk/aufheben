@@ -809,6 +809,48 @@ From `properties/` run
 `python differential.py --replay reports/java-sums.json --worker ../implementations/java/worker.sh`
 and the [fresh campaigns](properties/DIFFERENTIAL.md#list-sum-byte-boundaries).
 
+## F46 Java worker dropped the portable set tag
+
+**Fixed in the native Java adapter.** The [initial eight cases](properties/reports/java-sets-before.json)
+all differed. The reduced example uses seed `18169101312956876832`,
+budget 1 and a set of size zero over integers in `[-4,4]`. The oracle
+recorded a single draw `["set", []]`. The adapter returned `[]` for
+the same empty set. This lost the distinction between a list and a set
+even though the choice nodes agreed.
+
+The Java encoder now wraps the sorted, individually encoded members in
+the set tag. The original Java adapter also reports tagged sets, and
+all three frozen set runs match. From `properties/` run
+`python recheck.py reports/java-sets-before.json --worker ../implementations/java/worker.sh`.
+
+## F47 Java maps retry keys that the portable oracle removes
+
+**Frontend difference.** The [unmodified Java JNA baseline](baselines/reports/java.json)
+and Python oracle use libhegel 0.53.8. All three frozen dictionary cases
+differ. With keys `a,b,c,d`, Boolean values, sizes 1 through 4, seed 42
+and budget 32, Java returned false for key `d` on callback 2. The oracle
+returned true.
+
+A smaller control uses keys `a,b`, exactly two entries, seed 42 and
+budget 2. Python's first callback draws `{"a":false,"b":false}`. The
+index bounds shrink from 0–1 to 0–0. Java interrupts its first two
+callbacks and then draws `{"b":false,"a":true}` followed by
+`{"a":false,"b":false}`. The Java
+[MapGenerator](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/java/shared/src/main/java/dev/hegel/generators/MapGenerator.java)
+draws from the original key generator each time. A duplicate rejects
+that attempt and skips the value draw. The portable generator removes
+each selected key before picking the next one. The two algorithms
+consume different choices even on the same core.
+
+Native Java preserves the public retry behavior. Its portable `dict`
+adapter composes the remaining-key algorithm with the native collection,
+integer and Boolean operations. The separate [Java comparison](implementations/java/compare_maps.py)
+matched the original public API on 145 inputs, comparing callback draws,
+verdicts and status. From the repository root after building both Java
+workers, run `python implementations/java/compare_maps.py` with the same
+`--cache` directory used by `baselines/prepare.py`. The fixed-size control
+also runs in `implementations/java/test.sh`.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

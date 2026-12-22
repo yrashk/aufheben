@@ -9,6 +9,47 @@ public final class Baseline {
     static final Gson JSON = new Gson();
     static class Counterexample extends RuntimeException {}
 
+    static Object literal(JsonElement x) {
+        if (x.getAsJsonPrimitive().isString()) return x.getAsString();
+        if (x.getAsJsonPrimitive().isBoolean()) return x.getAsBoolean();
+        return x.getAsBigInteger();
+    }
+
+    static List<Object> population(JsonObject p) {
+        return p.getAsJsonArray("values").asList().stream().map(Baseline::literal).toList();
+    }
+
+    static Generator<?> generator(JsonObject p) {
+        var kind = p.get("kind").getAsString();
+        int min = p.has("minimum") ? p.get("minimum").getAsInt() : 0;
+        int max = p.has("maximum") ? p.get("maximum").getAsInt() : 0;
+        var ints = p.has("lo") ? bigIntegers().min(p.get("lo").getAsBigInteger())
+            .max(p.get("hi").getAsBigInteger()) : null;
+        return switch (kind) {
+            case "integer" -> ints;
+            case "boolean" -> booleans();
+            case "affine" -> ints.map(v -> v.multiply(p.get("scale").getAsBigInteger())
+                .add(p.get("offset").getAsBigInteger()));
+            case "constant" -> just(literal(p.get("value")));
+            case "sample" -> sampledFrom(population(p));
+            case "sequence" -> lists(generator(p.getAsJsonObject("element"))).minSize(min).maxSize(max);
+            case "tuple", "branch" -> {
+                var parts = p.getAsJsonArray("parts").asList().stream()
+                    .map(x -> generator(x.getAsJsonObject())).toArray(Generator<?>[]::new);
+                yield kind.equals("tuple") ? tuples(parts) : oneOf(parts);
+            }
+            case "filter" -> ints.filter(x -> x.mod(p.get("divisor").getAsBigInteger()).signum()!=0);
+            case "flatmap" -> ints.flatMap(n -> lists(booleans()).minSize(n.intValueExact())
+                .maxSize(n.intValueExact()).map(flags -> List.of(n,flags)));
+            case "permutation" -> permutations(population(p));
+            case "subsequence" -> subsequences(population(p)).minSize(min).maxSize(max);
+            case "dict" -> maps(sampledFrom(population(p)),booleans()).minSize(min).maxSize(max);
+            case "unique" -> lists(ints).minSize(min).maxSize(max).unique();
+            case "set" -> sets(ints).minSize(min).maxSize(max);
+            default -> throw new IllegalArgumentException(kind);
+        };
+    }
+
     static Map<String, Object> check(JsonObject request) {
         var p = request.getAsJsonObject("program");
         var settings = new Settings().testCases(request.get("budget").getAsLong())
@@ -32,6 +73,14 @@ public final class Baseline {
                     event.put("draws", List.of(tc.draw(kind.equals("boolean")
                         ? booleans() : booleans(p.get("p").getAsDouble()))));
                     event.put("verdict", "pass");
+                    return;
+                }
+                if (!List.of("list","dependent","integer","affine").contains(kind)) {
+                    Object value = tc.draw(generator(p));
+                    if (value instanceof Set<?> xs)
+                        value = List.of("set",xs.stream().map(BigInteger.class::cast).sorted().toList());
+                    event.put("draws",List.of(value));
+                    event.put("verdict","pass");
                     return;
                 }
                 var ints = bigIntegers().min(p.get("lo").getAsBigInteger()).max(p.get("hi").getAsBigInteger());

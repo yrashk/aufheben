@@ -4,10 +4,14 @@
   "counts": {
     "replay_matches": 198,
     "replays": 198,
-    "run_matches": 586,
-    "runs": 586
+    "run_matches": 634,
+    "runs": 637
   },
-  "differences": {},
+  "differences": {
+    "run/dict/.trace[].draws[].a": 1,
+    "run/dict/.trace[].draws[].b": 1,
+    "run/dict/.trace[].draws[].d": 1
+  },
   "frontend_differences": {},
   "identity": {
     "backend": "JNA",
@@ -19,23 +23,80 @@
   "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f",
   "skipped": {
     "binary": 9,
-    "branch": 5,
-    "dict": 3,
-    "filter": 5,
-    "flatmap": 3,
     "float": 32,
     "ipv4": 9,
     "ipv6": 6,
-    "permutation": 3,
-    "sequence": 14,
-    "set": 3,
-    "subsequence": 3,
     "text": 19,
     "tree": 6,
-    "tuple": 9,
-    "unique": 3,
     "uuid": 21
   },
-  "transcript_sha256": "4de9fddc731a38d96aa37b7b1c8b76aa5ee290373a0af4452b3ca6dd4980a9a8",
-  "witnesses": {}
+  "transcript_sha256": "2d35419eeaa9abf160ff68dfed99223ac9891e0f7f60f71faed646e000050dc5",
+  "witnesses": {
+    "run/dict/.trace[].draws[].a": {
+      "actual": true,
+      "expected": false,
+      "field": ".trace[5].draws[0].a",
+      "file": "fixtures/oracle/values.json",
+      "index": 63,
+      "request": {
+        "budget": 32,
+        "program": {
+          "kind": "dict",
+          "maximum": 4,
+          "minimum": 1,
+          "values": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        },
+        "seed": 0
+      }
+    },
+    "run/dict/.trace[].draws[].b": {
+      "actual": "missing",
+      "expected": false,
+      "field": ".trace[1].draws[0].b",
+      "file": "fixtures/oracle/values.json",
+      "index": 65,
+      "request": {
+        "budget": 32,
+        "program": {
+          "kind": "dict",
+          "maximum": 4,
+          "minimum": 1,
+          "values": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        },
+        "seed": 18446744073709551615
+      }
+    },
+    "run/dict/.trace[].draws[].d": {
+      "actual": false,
+      "expected": true,
+      "field": ".trace[1].draws[0].d",
+      "file": "fixtures/oracle/values.json",
+      "index": 64,
+      "request": {
+        "budget": 32,
+        "program": {
+          "kind": "dict",
+          "maximum": 4,
+          "minimum": 1,
+          "values": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        },
+        "seed": 42
+      }
+    }
+  }
 }

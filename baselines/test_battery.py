@@ -17,6 +17,9 @@ class Battery(unittest.TestCase):
         # These are review categories, not evidence that the causes are identical.
         findings = (ROOT / "FINDINGS.md").read_text()
         reviewed = {
+            "run/dict/.trace[].draws[].a": "F47",
+            "run/dict/.trace[].draws[].b": "F47",
+            "run/dict/.trace[].draws[].d": "F47",
             "replay/affine/.trace[].draws[]": "F02",
             "replay/integer/.trace[].draws[]": "F02",
             "replay/list/.trace[].draws[].length": "F02",

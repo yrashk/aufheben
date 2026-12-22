@@ -45,6 +45,11 @@ public final class Check {
 
     private static boolean supported(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
+            case "set", "unique" -> p.size()==5 && p.has("lo") && p.has("hi") &&
+                p.has("minimum") && p.has("maximum");
+            case "permutation" -> p.size()==2 && p.has("values");
+            case "subsequence", "dict", "java-map" -> p.size()==4 && p.has("values") &&
+                p.has("minimum") && p.has("maximum");
             case "tuple", "branch" -> p.size()==2 && p.has("parts");
             case "sequence" -> p.size()==4 && p.has("element") && p.has("minimum") && p.has("maximum");
             case "sample" -> p.size()==2 && p.has("values");
@@ -67,6 +72,8 @@ public final class Check {
 
     private static Object encoded(Object draw) {
         if (draw instanceof BigInteger x) return wire(x);
+        if (draw instanceof Set<?> xs)
+            return List.of("set",xs.stream().map(BigInteger.class::cast).sorted().map(Check::wire).toList());
         if (draw instanceof List<?> xs) return xs.stream().map(Check::encoded).toList();
         return draw;
     }
@@ -85,11 +92,47 @@ public final class Check {
         return number(x);
     }
 
+    private static List<Object> population(JsonObject p) {
+        return p.getAsJsonArray("values").asList().stream().map(Check::literal).toList();
+    }
+
+    // The portable dict generator samples keys without replacement and
+    // interleaves index and value choices. Java maps() retries duplicates.
+    private static Generator<?> dictionary(JsonObject p) {
+        var keys = population(p);
+        var values = Generators.booleans();
+        Generator<Map<String,Boolean>> draw = tc -> {
+            var available = new ArrayList<>(keys);
+            var result = new LinkedHashMap<String,Boolean>();
+            long id = tc.newCollection(p.get("minimum").getAsLong(),p.get("maximum").getAsLong());
+            try {
+                while (!available.isEmpty() && tc.collectionMore(id)) {
+                    int index = (int)tc.generateInteger(0,available.size()-1);
+                    result.put((String)available.remove(index),tc.drawSilent(values));
+                }
+                return result;
+            } finally {
+                tc.collectionFree(id);
+            }
+        };
+        return draw.printAsRepr();
+    }
+
     private static Generator<?> compile(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
             case "boolean" -> Generators.booleans();
             case "weighted" -> Generators.weightedBooleans(p.get("p").getAsDouble());
             case "list" -> list(p);
+            case "unique" -> Generators.lists(integers(p)).minSize(p.get("minimum").getAsInt())
+                .maxSize(p.get("maximum").getAsInt()).unique();
+            case "set" -> Generators.sets(integers(p)).minSize(p.get("minimum").getAsInt())
+                .maxSize(p.get("maximum").getAsInt());
+            case "permutation" -> Generators.permutations(population(p));
+            case "subsequence" -> Generators.subsequences(population(p))
+                .minSize(p.get("minimum").getAsInt()).maxSize(p.get("maximum").getAsInt());
+            case "dict" -> dictionary(p);
+            case "java-map" -> Generators.maps(Generators.sampledFrom(population(p)),Generators.booleans())
+                .minSize(p.get("minimum").getAsInt()).maxSize(p.get("maximum").getAsInt());
             case "filter" -> integers(p).filter(x -> x.mod(number(p.get("divisor"))).signum()!=0);
             case "flatmap" -> integers(p).flatMap(n -> Generators.lists(Generators.booleans())
                 .minSize(n.intValueExact()).maxSize(n.intValueExact())
@@ -104,8 +147,7 @@ public final class Check {
                     ? Generators.tuples(parts) : Generators.oneOf(parts);
             }
             case "constant" -> Generators.just(literal(p.get("value")));
-            case "sample" -> Generators.sampledFrom(p.getAsJsonArray("values").asList().stream()
-                .map(Check::literal).toList());
+            case "sample" -> Generators.sampledFrom(population(p));
             default -> throw new IllegalArgumentException("Unsupported generator");
         };
     }
