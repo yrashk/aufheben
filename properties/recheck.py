@@ -53,7 +53,7 @@ def main():
     parser.add_argument("--replay", action="store_true",
                         help="also replay every oracle failure and compare the consumed tape")
     parser.add_argument("--check-fixed", action="store_true",
-                        help="replay scalar and counted failures with a changed predicate that passes")
+                        help="replay scalar, counted and cloned failures with a changed predicate that passes")
     args = parser.parse_args()
     if args.check_fixed and not args.replay:
         parser.error("--check-fixed requires --replay")
@@ -86,12 +86,13 @@ def main():
             if replay:
                 replays += 1
             fixed = None
-            if replay and args.check_fixed and case["program"]["kind"] in ("integer", "affine", "counted"):
-                x = run["result"]["draws"][0]
+            if replay and args.check_fixed and case["program"]["kind"] in ("integer", "affine", "counted", "streams"):
+                draws = run["result"]["draws"]
+                x = sum(draws) if case["program"]["kind"] == "streams" else draws[0]
                 target = x-1 if x > 0 else x+1
                 fixed = dict(op="replay", blob=expected["result"]["blob"],
                              program=ref.encode(dict(case["program"], fail_at=target, fail_through=target)))
-                if case["program"]["kind"] == "counted":
+                if case["program"]["kind"] in ("counted", "streams"):
                     oracle_check(fixed["program"], case["seed"], fixed["blob"], None)
                 controls += 1
             for command, worker in workers:

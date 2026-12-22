@@ -3,6 +3,40 @@ require "minitest/autorun"
 require_relative "../portable"
 
 class NativeTest < Minitest::Test
+  def test_branch_order_and_lifetime
+    child = nil
+    engine = Hegel::Engine.new(test_cases: 128, seed: 8852) do |tc|
+      a, b = tc.branch, tc.branch
+      child = a.branch
+      gen = Portable.integers(min_value: -200, max_value: 200)
+      x = b.draw(gen)
+      y = child.draw(Portable.booleans)
+      z = a.draw(gen)
+      assert_equal [x,y,z], tc.drawn_values
+      left, right = Hegel::Blob.decode(Hegel::Blob.encode(tc.values))
+      assert_equal [x], right.children
+      assert_equal [y], left.children.first.children
+      assert_equal z, left.children.last
+    end
+    assert_equal "pass", engine.run[:status]
+    assert_raises(Hegel::ClosedTestCase) { child.branch }
+    assert_raises(Hegel::ClosedTestCase) { child.draw(Portable.booleans) }
+  end
+
+  def test_branch_replay_uses_the_new_callback
+    gen = Portable.integers(min_value: 10, max_value: 100)
+    engine = Hegel::Engine.new(test_cases: 1, seed: 100) do |tc|
+      raise Portable::Failure if tc.branch.draw(gen) >= 10
+    end
+    result = engine.run
+    assert_equal "fail", result[:status]
+    assert_equal result, engine.replay(result[:blob])
+    passing = Hegel::Engine.new(test_cases: 1, seed: 0) { |tc| tc.branch.draw(gen) }
+    assert_raises(Hegel::ReproductionMismatch) { passing.replay(result[:blob]) }
+    assert_raises(Hegel::ReproductionMismatch) { engine.replay(Hegel::Blob.encode([false])) }
+    assert_raises(Hegel::ReproductionMismatch) { engine.replay(Hegel::Blob.encode([13])) }
+  end
+
   def test_short_blocks
     assert_equal "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==", Hegel::Blob.encode([2**511+2])
     (0..128).each do |n|

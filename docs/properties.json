@@ -910,5 +910,11 @@
     "group": "Scalar shrinking",
     "description": "Start beyond a power of two with a value that fails a divisibility filter. Mirror the interval across zero. Compare every rejection, shrink attempt and replay through 511-bit offsets. The search can stop before reaching the nearest failing multiple.",
     "reviewed": "8182d92e01faa905097fdc1f55587445491407510c97b0755480d6d2d8064908"
+  },
+  {
+    "id": "clone-interleaved",
+    "group": "Cloned streams",
+    "description": "Draw from a parent between two sibling clones, then revisit both siblings and a grandchild. Check callback order against the nested replay tape, including empty clones, Boolean choices and distinct positive and negative bounds.",
+    "reviewed": "a1e92881d90248649c0c8aaa6bcec1b0a4d157dfea65fc89a151440e58248526"
   }
 ]

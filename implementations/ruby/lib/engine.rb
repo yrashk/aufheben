@@ -64,6 +64,12 @@ module Hegel
 
     def reduce(tc)
       tape = tc.values
+      if tape.any? { |v| v.is_a?(Blob::CloneRecord) }
+        4.times do
+          raise ReproductionMismatch, "unstable failure" unless invoke(nil, tape, "unreported").error
+        end
+        return replay(Blob.encode(tape))
+      end
       list = tc.root.is_a?(Array) && tc.root.take(2) == [:list,:integer] &&
              tc.root[2] <= 2 && tc.root[2] < tc.root.last &&
              tape.size >= 3 && tape.size.odd? && tc.nodes.each_with_index.all? do |node,i|

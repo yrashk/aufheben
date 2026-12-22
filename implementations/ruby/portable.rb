@@ -41,6 +41,12 @@ module Portable
     a, b = p.values_at(:minimum,:maximum)
     case p[:kind]
     when "boolean", "weighted" then booleans(p: p.fetch(:p,0.5))
+    when "streams"
+      raise NotImplementedError, "unsupported clone shrink" if p[:shrink]
+      nil
+    when "counted"
+      raise NotImplementedError, "unsupported counted reduction" if p[:fail_at] || p[:multiple_of]
+      ints
     when "integer", "dependent" then ints
     when "float"
       floats(min_value: lo, max_value: hi, width: p[:width]).map { |x| ["f64", [x].pack("G").unpack1("H*")] }
@@ -95,7 +101,7 @@ module Portable
 
   def run(request, blob: nil)
     p = request.fetch(:program)
-    replay = request[:op] == "replay" && %w[tuple list integer affine].include?(p[:kind])
+    replay = request[:op] == "replay" && %w[tuple list integer affine streams].include?(p[:kind])
     mixed = replay && p[:kind] == "tuple"
     if replay
       blob = request.fetch(:blob)
@@ -107,7 +113,26 @@ module Portable
     trace = []
     engine = Hegel::Engine.new(seed: replay ? 0 : request[:seed], test_cases: request.fetch(:budget,32),
                                suppress: p[:suppress_filter], observer: trace.method(:<<)) do |tc|
-      x = tc.draw(gen)
+      x = case p[:kind]
+          when "streams"
+            streams = [tc]
+            p.fetch(:steps).each do |op, source, lo, hi|
+              stream = streams.fetch(source)
+              case op
+              when "clone" then streams << stream.branch
+              when "int" then stream.draw(integers(min_value: lo || p[:lo], max_value: hi || p[:hi]))
+              when "boolean" then stream.draw(booleans)
+              else raise NotImplementedError, op
+              end
+            end
+            tc.drawn_values.sum { |v| v == true ? 1 : v == false ? 0 : v }
+          when "counted"
+            n = tc.draw(gen)
+            item = p[:sized] ? integers(min_value: p[:lo], max_value: p[:hi]/[n,1].max) : gen
+            n.times { tc.draw(item) }
+            n
+          else tc.draw(gen)
+          end
       raise Failure if mixed
       if p[:kind] == "dependent"
         lo, hi = [x,tc.draw(gen)].minmax

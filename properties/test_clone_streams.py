@@ -9,6 +9,41 @@ from differential import draw, h
 
 
 class CloneStreams(unittest.TestCase):
+    def test_interleaved_clone_tape_and_draw_order(self):
+        inputs = []
+        h.run(lambda tc: inputs.append(draw(tc, "clone-interleaved", 883, True)),
+              seed=883, database=None, test_cases=40)
+        shapes = set()
+        for case in inputs:
+            p = case["program"]
+            run = oracle.record(p, case["seed"], case["budget"])
+            shapes.add((p["steps"][3][1], len(p["steps"])))
+            for event in run["trace"]:
+                draws = event["draws"]
+                self.assertEqual(event["verdict"], "fail" if sum(draws) >= p["fail_at"] else "pass")
+                if event["phase"] == "unreported":
+                    self.assertIsNone(event["choice_nodes"])
+                    continue
+                streams = [iter(event["choice_nodes"])]
+                values = []
+                for op, source, *bounds in p["steps"]:
+                    node = next(streams[source])
+                    if op == "clone":
+                        self.assertEqual(node["type"], "clone")
+                        streams.append(iter(node["value"]))
+                        continue
+                    value = node["value"]
+                    if op == "boolean":
+                        self.assertIs(type(value), bool)
+                    else:
+                        lo, hi = bounds or (p["lo"], p["hi"])
+                        self.assertIs(type(value), int)
+                        self.assertTrue(lo <= value <= hi)
+                    values.append(value)
+                self.assertEqual(values, draws)
+                self.assertTrue(all(not list(stream) for stream in streams))
+        self.assertEqual(shapes, {(1,11), (2,11), (1,12), (2,12)})
+
     def test_replay_selects_streams_independent_of_family_name(self):
         original = dict(program=dict(kind="streams"), seed=1)
         reduced = dict(program=dict(kind="streams"), seed=0)

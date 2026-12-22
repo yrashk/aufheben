@@ -14,13 +14,23 @@ module Hegel
     module_function
 
     def encode(values, compress: true)
-      data = [0, values.size].pack("CV")
+      data = append_records(+"\x00".b, values)
+      if compress && data.bytesize-1 <= (64 << 20)
+        packed = ShortDeflate.encode(data.byteslice(1..))
+        data = "\x01".b + packed if packed.bytesize < data.bytesize-1
+      end
+      [data].pack("m0")
+    end
+
+    def append_records(data, values)
+      data << [values.size].pack("V")
       values.each do |x|
         case x
         when Integer
           n = x.bit_length / 8 + 1
           data << [0, 10, n].pack("CCV")
           n.times { |i| data << ((x >> (8 * i)) & 255) }
+        when CloneRecord then append_records(data << 5, x.children)
         when Float then data << [2, x].pack("CE")
         when String
           if x.encoding == Encoding::BINARY
@@ -34,11 +44,7 @@ module Hegel
           raise Error, "unsupported replay type"
         end
       end
-      if compress && data.bytesize-1 <= (64 << 20)
-        packed = ShortDeflate.encode(data.byteslice(1..))
-        data = "\x01".b + packed if packed.bytesize < data.bytesize-1
-      end
-      [data].pack("m0")
+      data
     end
 
     def decode(blob)
@@ -190,22 +196,57 @@ module Hegel
   class TestCase
     attr_reader :nodes, :drawn_values, :spans, :root
 
-    def initialize(rng = nil, tape = nil)
-      @rng, @tape = rng&.parameters, tape
-      @nodes, @drawn_values, @spans = [], [], {}
+    # The portable Python oracle labels the direct and primitive spans.
+    CHILD_LABELS = {
+      integer: %w[12151622342271564127 4292566895643532246],
+      boolean: %w[11831254163728645249 14264759746430117512]
+    }.freeze
+
+    def initialize(rng = nil, tape = nil, depth: 0, log: [], child_spans: [])
+      @depth, @child_spans, @children = depth, child_spans, {}
+      @rng, @tape = depth.zero? ? rng&.parameters : rng, tape
+      @nodes, @drawn_values, @spans = [], log, {}
     end
 
-    def close = @closed = true
+    def branch
+      raise ClosedTestCase if @closed
+      raise Interrupted if @depth >= 100
+      record = prefix
+      if !record.nil? && !record.is_a?(Blob::CloneRecord)
+        raise ReproductionMismatch, "expected clone record"
+      end
+      spans = []
+      child = TestCase.new(@rng&.branch, record&.children, depth: @depth+1,
+                           log: @drawn_values, child_spans: spans)
+      @children[@nodes.length] = child
+      @nodes << {type: "clone", value: child.nodes, was_forced: false, constraints: {spans: spans}}
+      child
+    end
+
+    def close
+      @closed = true
+      @children.each_value(&:close)
+    end
+
+    def values
+      @nodes.each_with_index.map do |node,i|
+        @children.key?(i) ? Blob::CloneRecord.new(@children[i].values) : node[:value]
+      end
+    end
+
     def assume(condition) = (reject unless condition)
     def reject = raise Rejected
-    def values = @nodes.map { |node| node[:value] }
 
     def span(label)
-      pair = [@nodes.length, nil]
+      start = @nodes.length
+      pair = [start, nil]
       (@spans[label] ||= []) << pair
       yield
     ensure
       pair[1] = @nodes.length
+      if @depth.positive? && (labels = CHILD_LABELS[label])
+        labels.each { |id| @child_spans << [id, start, @nodes.length, false] }
+      end
     end
 
     def snapshot(value)

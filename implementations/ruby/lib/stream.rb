@@ -17,7 +17,8 @@ module Hegel
       end)
     end
 
-    def initialize(words)
+    def initialize(words, ints = nil, floats = nil)
+      @ints, @floats = ints, floats
       @a, @b, @c, @d = words
     end
 
@@ -36,6 +37,7 @@ module Hegel
     end
 
     def spawn = Stream.new(Array.new(4) { word })
+    def branch = Stream.new(Array.new(4) { word }, @ints, @floats)
     def unit = (word >> 11).fdiv(1 << 53)
     def pick(pool) = pool[index(pool.length)]
 
