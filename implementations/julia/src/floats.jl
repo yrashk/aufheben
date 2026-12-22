@@ -141,6 +141,13 @@ function floatdraw!(tc,p)
         nothing
     end
     function samplefloat()
+        if length(tc.nodes) < length(tc.prefix)
+            x = tc.prefix[length(tc.nodes)+1]
+            if x isa AbstractVector && first(x) == "float"
+                x = frombits(last(x))
+            end
+            return x isa Float64 && valid(x) ? x : simplest
+        end
         r === nothing && return simplest
         u,acc = unit!(r),0.0
         for (j,w) in enumerate(r.floats)

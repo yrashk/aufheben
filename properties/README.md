@@ -155,3 +155,37 @@ Change the output path to `/tmp/combined.json`. Both live and offline
 runs now check the first case in a raw envelope and in a zlib stream
 using stored blocks, including when compression increases size. Each
 worker must return identical events and consumed choice bytes for both.
+
+### Replay after a constraint changes
+
+[The constraint report](reports/replay-constraints.json) records 16 fresh
+permuted programs and eight edits each. For integer and float bounds,
+byte lengths and Unicode alphabets, one edit preserves every legal value
+and one excludes the recorded value. The worker must first replay the
+unaltered program. On a compatible edit it must report the same draws
+and consumed choices with updated constraints. The Rust replay callback
+omits nodes, so the recorder obtains the updated constraint from a fresh
+Rust generation. For disjoint edits the reference must raise
+`DidNotReproduce`. The worker protocol checks for an error without an
+event and does not compare exception text.
+
+```sh
+python replay_constraints.py --seed 4394917410414095172 --cases 16 \
+  --out /tmp/replay-constraints.json \
+  --worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl' \
+  --worker /tmp/go-worker \
+  --worker 'node ../implementations/typescript/dist/worker.js' \
+  --worker 'ruby --disable-gems ../implementations/ruby/worker.rb' \
+  --worker 'dotnet ../implementations/csharp/Check/bin/Release/net8.0/Check.dll' \
+  --worker 'dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll' \
+  --worker 'python -S ../implementations/python/worker.py' \
+  --worker 'python -S ../implementations/python/frontend_worker.py' \
+  --worker 'racket ../implementations/racket/worker.rkt' \
+  --worker ../implementations/java/worker.sh
+```
+
+The live command prints 64 expected reference rejection diagnostics.
+For offline use replace the first two lines with
+`python -S replay_constraints.py --offline reports/replay-constraints.json \`.
+Run `python -S -m unittest test_replay_constraints` to verify the harness
+rejects stale constraints and workers that accept or reject everything.

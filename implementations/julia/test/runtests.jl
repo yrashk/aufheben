@@ -99,3 +99,40 @@ end
     @test_throws ArgumentError characters(include_characters="a",exclude_characters="a")
     @test_throws ArgumentError characters(codec="ascii",include_characters="😀")
 end
+
+@testset "Mixed failure replay" begin
+    function failure(g; kwargs...)
+        try
+            check(_->false,g; kwargs...)
+        catch e
+            e isa PropertyFailure || rethrow()
+            return e
+        end
+        error("missing failure")
+    end
+    # libhegel 0.53.8, properties/reports/mixed-replay.json
+    for (n,tape) in [(1,"AAMAAAACAAAAAAAA8D8DAQAAAAAEAQAAAEL2AQA="),
+                     (32,"AXicxcoxDQAwCADBb6mQOiHBvxgmZgIGGLnktxfg0lzlM3s1WZzVEvEfKJw=")]
+        g = tuples(floats(0.5,1.5,width=32),binary(n,n),text(n,n))
+        err = failure(g,reproduce=tape)
+        @test err.value == (1.0,zeros(UInt8,n),repeat("🙂",n))
+        @test A.choices(err.blob) == A.choices(tape)
+        @test_throws ArgumentError check(_->true,g,reproduce=tape)
+        @test_throws ArgumentError failure(tuples(g,booleans()),reproduce=tape)
+        @test_throws ArgumentError failure(floats(),reproduce=tape)
+        @test_throws ArgumentError failure(tuples(floats(),binary(n+1,n+1),text()),reproduce=tape)
+    end
+    for bits in (0x8000000000000000,0xfff8123456789abc,0x7ff0000000000000)
+        tape = A.blob(Any[A.tagged(A.frombits(bits))])
+        @test A.bits(failure(floats(),reproduce=tape).value) == bits
+    end
+    for k in (63,64,127,128,129,511,1024)
+        edge = big(1)<<k
+        check(x->-edge<=x<=edge,integers(-edge,edge),seed=k,cases=100)
+        g = tuples(integers(-edge,edge),booleans(),floats(),binary(),text())
+        original = failure(g,cases=1,seed=k)
+        reproduced = failure(g,reproduce=original.blob)
+        @test isequal(original.value,reproduced.value)
+        @test original.blob == reproduced.blob
+    end
+end

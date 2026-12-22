@@ -2,7 +2,19 @@ using Aufheben, JSON
 for line in eachline()
     try
         req = Aufheben.decode(JSON.parse(line))
-        result = Aufheben.runprogram(req["program"],req["seed"],req["budget"])
+        p = req["program"]
+        op = get(req,"op","run")
+        result = if op == "run"
+            Aufheben.runprogram(p,req["seed"],req["budget"])
+        elseif op == "replay" && p["kind"] == "tuple"
+            g = Aufheben.Generator(tc->Aufheben.draw!(tc,p))
+            failure,nodes = Aufheben.replayfailure(_->false,g,req["blob"],0)
+            event = Dict("phase"=>"final","verdict"=>"fail","draws"=>Any[failure.value],
+                         "choice_nodes"=>nodes)
+            Dict("event"=>event,"blob"=>failure.blob)
+        else
+            throw(ArgumentError("unsupported operation"))
+        end
         println(JSON.json(Aufheben.encode(result)))
     catch err
         println(JSON.json(Dict("error"=>sprint(showerror,err))))

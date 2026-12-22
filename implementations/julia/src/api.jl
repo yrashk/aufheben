@@ -1,4 +1,4 @@
-export integers, booleans, sample, check, PropertyFailure
+export tuples, integers, booleans, sample, check, PropertyFailure
 
 struct Generator{F}
     draw::F
@@ -8,6 +8,8 @@ function integers(lo::Integer=typemin(Int),hi::Integer=typemax(Int))
     lo <= hi || throw(ArgumentError("empty integer range"))
     Generator(tc->integerdraw!(tc,lo,hi))
 end
+
+tuples(gs::Generator...) = Generator(tc->map(g->g.draw(tc),gs))
 
 function booleans(q::Real=0.5)
     0 <= q <= 1 || throw(ArgumentError("invalid probability"))
@@ -21,19 +23,32 @@ struct PropertyFailure <: Exception
     seed::UInt64
     index::Int
     value
+    blob::String
 end
 function Base.showerror(io::IO,e::PropertyFailure)
     print(io,"Failed at seed ",e.seed,", case ",e.index,", value ",repr(e.value))
 end
 
-"""Check independent draws and throw PropertyFailure on the first false result."""
-function check(property,g::Generator; seed::Integer=0,cases::Int=100)
+function replayfailure(property,g::Generator,encoded,seed)
+    tc = replaycase(encoded)
+    x = g.draw(tc)
+    consumed = finishreplay(tc)
+    property(x) && throw(ArgumentError("failure did not reproduce"))
+    PropertyFailure(seed,1,x,consumed),tc.nodes
+end
+
+"""Check draws until a false result. Pass reproduce=err.blob to replay a PropertyFailure."""
+function check(property,g::Generator; seed::Integer=0,cases::Int=100,reproduce=nothing)
+    if reproduce !== nothing
+        failure,_ = replayfailure(property,g,reproduce,seed)
+        throw(failure)
+    end
     cases >= 1 || throw(ArgumentError("invalid case count"))
     r = Stream(seed)
     for i in 1:cases
         tc = Case(i == 1 && cases > 1 ? nothing : spawn!(r))
         x = g.draw(tc)
-        property(x) || throw(PropertyFailure(seed,i,x))
+        property(x) || throw(PropertyFailure(seed,i,x,blob(tape(tc))))
     end
     nothing
 end

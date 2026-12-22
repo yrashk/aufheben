@@ -976,3 +976,25 @@ python differential.py --seed 3348759069789921690 --family bigint --family integ
 
 These tests cover generation and tape fidelity. Arbitrary-precision
 failure minimization and mixed mutation across many callbacks remain open.
+
+### Julia mixed replay and changed constraints
+
+Julia 1.11.9 matched 739 frozen runs, 25,261 calls and 198 replays.
+Its native suite includes 29 mixed replay assertions and 700 generated
+range checks. The Julia worker passed 778 mixed cases live, including
+reverse Rust replay. Julia, Go and Racket matched [256 further integer
+programs](properties/reports/julia-bigint.json). Generate them from
+properties with
+
+```sh
+python differential.py --seed 12580845545968759718 --family bigint --family integer-seam --cases 128 --vary-budget --out /tmp/julia-bigint.json --worker julia --project=../implementations/julia ../implementations/julia/worker.jl
+```
+
+The [constraint campaign](properties/README.md#replay-after-a-constraint-changes)
+tested Julia, Go, TypeScript, Ruby, C#, F#, both Python workers, Racket
+and Java live and offline. Each replayed 16 original tuples, accepted
+64 compatible edits with revised node constraints and rejected 64
+disjoint edits. This checks replay validity independently of generation
+under the original bounds. Exception messages, overlapping domains that
+exclude only some choices and shrinking under changing constraints
+remain outside this campaign.

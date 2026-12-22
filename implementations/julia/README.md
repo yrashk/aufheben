@@ -18,7 +18,7 @@ julia --project test/runtests.jl
 julia --project worker.jl
 ```
 
-The [worker](../../properties/README.md) reads one request per line. Integer generation includes 64-bit boundaries, narrow CDF windows and the two-word range sampler. The portable interpreter shrinks scalar and affine thresholds and nonnegative list sums. The public API offers integer, boolean, float, text and byte generators, mapping, sampling and first-failure checks. Arbitrary callbacks still need shrinking, rejection and replay support. See [open coverage](../../CONFORMANCE.md).
+The [worker](../../properties/README.md) reads one request per line. Integer generation includes 64-bit boundaries, narrow CDF windows and the two-word range sampler. The portable interpreter shrinks scalar and affine thresholds and nonnegative list sums. The public API offers integer, boolean, float, text and byte generators, mapping, sampling and first-failure checks. Arbitrary callbacks still need shrinking and rejection support. See [open coverage](../../CONFORMANCE.md).
 
 Distribution algorithms follow Hegel and the other Aufheben ports. See [Hegel's license](LICENSE.hegel), [the SunPro notice for the inverse-CDF tail](LICENSE.expm1) and [source inventory](../PORTS.md).
 
@@ -32,3 +32,41 @@ python audit.py --out /tmp/julia-audit.json --worker julia --project=../implemen
 python differential.py --replay-all reports/julia-40.json --worker julia --project=../implementations/julia ../implementations/julia/worker.jl
 python differential.py --cases 32 --vary-budget --out /tmp/fresh.json --worker julia --project=../implementations/julia ../implementations/julia/worker.jl
 ```
+
+## Mixed replay and arbitrary integers
+
+`integers` accepts explicit BigInt bounds. Use `tuples` to draw multiple
+fields from the same stream. A false result raises `PropertyFailure`
+with the recorded tape in `blob`. Replay requires the same choice types,
+valid values under the current constraints and another false result.
+
+```julia
+using Aufheben
+limit = big(1) << 511
+g = tuples(integers(-limit, limit), floats(width=32), binary(1, 8), text(1, 8))
+property = x -> isempty(x[3])
+try
+    check(property, g; seed=37, cases=1)
+catch err
+    err isa PropertyFailure || rethrow()
+    check(property, g; reproduce=err.blob)  # raises the reproduced failure
+end
+```
+
+The replay seed and index describe the current invocation. The tape
+stores choices only. Exception classification, arbitrary failure
+minimization and wide threshold shrinking remain open.
+
+After installing dependencies, run these commands from `properties/`.
+
+```sh
+worker='julia --project=../implementations/julia ../implementations/julia/worker.jl'
+python -S replay_constraints.py --offline reports/replay-constraints.json --worker "$worker"
+for campaign in campaign unbounded repeated seams combined; do
+  python -S mixed_campaign.py --offline "reports/mixed-$campaign.json" --worker "$worker"
+done
+python recheck.py reports/julia-bigint.json --worker "$worker"
+```
+
+The first two checks use stored oracle data. The final command needs the
+Python reference environment.

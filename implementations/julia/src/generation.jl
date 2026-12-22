@@ -36,7 +36,7 @@ function int!(tc,lo,hi,dependent=false)
         i = length(tc.nodes)+1
         if i <= length(tc.prefix)
             x = tc.prefix[i]
-            if !(x isa Union{Int,Int128} && lo <= x <= hi)
+            if !(x isa Union{Int,Int128,BigInt} && lo <= x <= hi)
                 x = clamp(0,lo,hi)
                 if !dependent && lo != hi
                     x += x < hi ? 1 : -1
@@ -205,11 +205,17 @@ function mutate!(emit,tc,r,seen)
     end
 end
 
+replaycase(encoded) = Case(nothing,choices(encoded))
+
+function finishreplay(tc)
+    key(tape(tc)) == key(tc.prefix) || throw(ArgumentError("invalid choice shape or value"))
+    blob(tape(tc))
+end
+
 function replay(p,encoded)
-    prefix = choices(encoded)
-    tc = Case(nothing,prefix)
+    tc = replaycase(encoded)
     event = event!(tc,p,"final")
-    key(tape(tc)) == key(prefix) || throw(ArgumentError("invalid choice shape or value"))
+    finishreplay(tc)
     event
 end
 

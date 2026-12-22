@@ -129,8 +129,10 @@ const unsigned_diffuse = sort!(unique!(vcat(Int128.(diffuse),
     [base+d for base in (Int128(1)<<63,Int128(10)^19,Int128(1)<<64,Int128(32589158477190044730),Int128(1)<<65) for d in -1:1])))
 
 function integer!(r,lo::Integer,hi::Integer)
-    if hi > typemax(Int)
-        0 <= lo <= hi <= typemax(UInt64) || throw(ArgumentError("unsupported integer range"))
+    lo <= hi || throw(ArgumentError("empty range"))
+    if lo < typemin(Int) || hi > typemax(UInt64) || lo < 0 && hi > typemax(Int)
+        return canonical(biginteger!(r,BigInt(lo),BigInt(hi)))
+    elseif hi > typemax(Int)
         x = sampleinteger!(r, Int128(lo), Int128(hi), unsigned_diffuse)
         return x <= typemax(Int) ? Int(x) : x
     end
@@ -182,4 +184,73 @@ function tail_expm1(v)
     k > 56 && return (x-e+1.0)*scale-1.0
     k < 20 && return (x-e+(1.0-1.0/scale))*scale
     (x-(e+1.0/scale)+1.0)*scale
+end
+
+const signed_diffuse = sort!(unique!(vcat(unsigned_diffuse, -unsigned_diffuse)))
+
+# Arbitrary precision intervals switch distributions at the i128 boundary.
+function biginteger!(r,lo,hi)
+    (r === nothing || lo == hi) && return clamp(0,lo,hi)
+    wide = lo < typemin(Int128) || hi > typemax(Int128)
+    width = hi-lo
+    within(xs) = @view xs[searchsortedfirst(xs,lo):searchsortedlast(xs,hi)]
+    u = unit!(r)
+    if !wide && width < 256
+        pool = sort!(unique!(vcat([lo,hi],within(special),within(signed_diffuse))))
+        u < min(0.5,0.01*length(pool)) && return pick!(r,pool)
+    else
+        cutoff = r.ints[1]
+        u < cutoff && return pick!(r,unique([lo,hi,lo+1,hi-1]))
+        cutoff += r.ints[2]
+        u < cutoff && !isempty(within(special)) && return pick!(r,within(special))
+        if u < cutoff + r.ints[3]
+            pool = if wide
+                n = min(128,ndigits(width,base=2))
+                powers = [big(1) << i for i in 1:n]
+                vcat(-reverse(powers),powers)
+            else
+                signed_diffuse
+            end
+            !isempty(within(pool)) && return pick!(r,within(pool))
+        end
+        wide && return magnitude!(r,lo,hi)
+    end
+    a,b = cdf(Float64(lo)-0.5),cdf(Float64(hi)+0.5)
+    if b-a >= 1e-13
+        return clamp(round(BigInt,inverse(a+unit!(r)*(b-a)),RoundNearestTiesAway),lo,hi)
+    end
+    # Inclusive multiply-high fallback with a 128-bit source, low word first.
+    product() = (BigInt(word!(r)) + (BigInt(word!(r)) << 64)) * (width+1)
+    size = big(1) << 128
+    p = product()
+    if mod(p,size) > size-(width+1)
+        p += product() >> 128
+    end
+    lo + (p >> 128)
+end
+
+function magnitude!(r,lo,hi)
+    center = clamp(big(0),lo,hi)
+    below,above = center-lo,hi-center
+    extent = max(below,above)
+    a,b = cdf(-0.5),cdf(min(Float64(extent),floatmax())+0.5)
+    sample = round(BigInt,inverse(a+unit!(r)*(b-a)),RoundNearestTiesAway)
+    bitlength(x) = ndigits(x,base=2,pad=0)
+    width = min(bitlength(extent),bitlength(sample))
+    m = big(0)
+    if width > 0
+        base = big(1) << (width-1)
+        room = min(base-1,extent-base)
+        n = bitlength(room)
+        while true
+            m = big(0)
+            for i in 0:8:n-1
+                m |= BigInt((word!(r) >> 32) & 255) << i
+            end
+            m &= (big(1)<<n)-1
+            m <= room && break
+        end
+        m += base
+    end
+    m <= below && (m > above || isone(word!(r)>>63)) ? center-m : center+m
 end

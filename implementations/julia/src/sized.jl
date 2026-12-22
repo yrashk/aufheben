@@ -83,7 +83,17 @@ function sized!(tc,p)
         end
     end
 
-    raw = if r === nothing
+    raw = if length(tc.nodes) < length(tc.prefix)
+        x = tc.prefix[length(tc.nodes)+1]
+        if binary && x isa AbstractVector && first(x) == "bytes"
+            data = base64decode(last(x))
+            a <= length(data) <= b ? String(data) : first(pool)
+        elseif !binary && x isa String && a <= length(x) <= b && all(allowed,x)
+            x
+        else
+            first(pool)
+        end
+    elseif r === nothing
         first(pool)
     elseif unit!(r) < min(0.5,0.01*length(pool))
         pick!(r,pool)

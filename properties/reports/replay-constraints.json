@@ -1,0 +1,3876 @@
+{
+  "seed": 4394917410414095172,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "cases": [
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "boolean"
+          },
+          {
+            "kind": "integer",
+            "lo": -128,
+            "hi": 128
+          },
+          {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.0,
+            "hi": 1.0
+          },
+          {
+            "kind": "binary",
+            "minimum": 0,
+            "maximum": 0
+          },
+          {
+            "kind": "text",
+            "alphabet": "🙂",
+            "minimum": 0,
+            "maximum": 0
+          }
+        ]
+      },
+      "seed": 0,
+      "blob": "AAUAAAABAAAKAQAAADACd11ExAYJTTkDAAAAAAQAAAAA",
+      "event": {
+        "draws": [
+          [
+            false,
+            48,
+            [
+              "f64",
+              "394d0906c0000000"
+            ],
+            [
+              "bytes",
+              ""
+            ],
+            ""
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": false,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 128,
+              "min_value": -128,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 48,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.0,
+              "min_value": -1.0,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 1.1183975143268471e-32,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 0,
+              "min_size": 0
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              ""
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  128578,
+                  128578
+                ]
+              ],
+              "max_size": 0,
+              "min_size": 0
+            },
+            "type": "string",
+            "value": "",
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 1,
+          "patch": {
+            "hi": 129
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": 129,
+            "min_value": -128,
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "lo": 129,
+            "hi": 130
+          },
+          "accepts": false
+        },
+        {
+          "index": 2,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 1.401298464324817e-45
+          }
+        },
+        {
+          "index": 2,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        },
+        {
+          "index": 3,
+          "patch": {
+            "maximum": 1
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 1,
+            "min_size": 0
+          }
+        },
+        {
+          "index": 3,
+          "patch": {
+            "minimum": 1,
+            "maximum": 1
+          },
+          "accepts": false
+        },
+        {
+          "index": 4,
+          "patch": {
+            "alphabet": "🙂Ж"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                1046,
+                1046
+              ],
+              [
+                128578,
+                128578
+              ]
+            ],
+            "max_size": 0,
+            "min_size": 0
+          }
+        },
+        {
+          "index": 4,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 1
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "integer",
+            "lo": [
+              "integer",
+              "-18446744073709551616"
+            ],
+            "hi": [
+              "integer",
+              "18446744073709551616"
+            ]
+          },
+          {
+            "kind": "boolean"
+          },
+          {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 8
+          },
+          {
+            "kind": "float",
+            "width": 64,
+            "lo": -0.0,
+            "hi": -0.0
+          },
+          {
+            "kind": "text",
+            "alphabet": "🙂",
+            "minimum": 2,
+            "maximum": 7
+          }
+        ]
+      },
+      "seed": 32496,
+      "blob": "AAUAAAAACgIAAAAA/gEBAwUAAADz7+wJgAIAAAAAAAAAgAQDAAAAQvYBAEL2AQBC9gEA",
+      "event": {
+        "draws": [
+          [
+            -512,
+            true,
+            [
+              "bytes",
+              "8+/sCYA="
+            ],
+            [
+              "f64",
+              "8000000000000000"
+            ],
+            "🙂🙂🙂"
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "18446744073709551616"
+              ],
+              "min_value": [
+                "integer",
+                "-18446744073709551616"
+              ],
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": -512,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": true,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 8,
+              "min_size": 2
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "8+/sCYA="
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": [
+                "float",
+                [
+                  "integer",
+                  "9223372036854775808"
+                ]
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "9223372036854775808"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "9223372036854775808"
+              ]
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  128578,
+                  128578
+                ]
+              ],
+              "max_size": 7,
+              "min_size": 2
+            },
+            "type": "string",
+            "value": "🙂🙂🙂",
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 0,
+          "patch": {
+            "hi": [
+              "integer",
+              "18446744073709551617"
+            ]
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": [
+              "integer",
+              "18446744073709551617"
+            ],
+            "min_value": [
+              "integer",
+              "-18446744073709551616"
+            ],
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 0,
+          "patch": {
+            "lo": [
+              "integer",
+              "18446744073709551617"
+            ],
+            "hi": [
+              "integer",
+              "18446744073709551618"
+            ]
+          },
+          "accepts": false
+        },
+        {
+          "index": 2,
+          "patch": {
+            "maximum": 9
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 9,
+            "min_size": 2
+          }
+        },
+        {
+          "index": 2,
+          "patch": {
+            "minimum": 9,
+            "maximum": 9
+          },
+          "accepts": false
+        },
+        {
+          "index": 3,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 5e-324
+          }
+        },
+        {
+          "index": 3,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        },
+        {
+          "index": 4,
+          "patch": {
+            "alphabet": "🙂Ж"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                1046,
+                1046
+              ],
+              [
+                128578,
+                128578
+              ]
+            ],
+            "max_size": 7,
+            "min_size": 2
+          }
+        },
+        {
+          "index": 4,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "float",
+            "width": 32,
+            "lo": 0.5,
+            "hi": 1.5
+          },
+          {
+            "kind": "binary",
+            "minimum": 64,
+            "maximum": 71
+          },
+          {
+            "kind": "boolean"
+          },
+          {
+            "kind": "text",
+            "alphabet": "𝄞􏿿",
+            "minimum": 64,
+            "maximum": 68
+          },
+          {
+            "kind": "integer",
+            "lo": [
+              "integer",
+              "-18446744073709551616"
+            ],
+            "hi": [
+              "integer",
+              "18446744073709551616"
+            ]
+          }
+        ]
+      },
+      "seed": 166,
+      "blob": "AXicjZAvCMJQEMbv6UQQg2DRsBWDf8BosWzMVZugQSyCYHOgGDUowpKC2ardBYNdk0ysgxVXx2Asv72Fwdh4bOHjuPvd93FcDgAygrJs768WnxVJt5ofX33DfLTGF1HiqveeW+l8tGdDKo8m7G+o8P+83Zwtiu5aM7p1GU/lAavf1E1NZ5y3ejiddwgxAgnCuATcF8Xkz2kszJP8AQ/XqNJkpvXT9mn3QQGRL2w9JTeCjA==",
+      "event": {
+        "draws": [
+          [
+            [
+              "f64",
+              "3feea78520000000"
+            ],
+            [
+              "bytes",
+              "dWmQx03f5bgqXJ5CRB4Zs0P1GDXO0LwoRBNYXh3TV4o/5AfwKWZwDPV30N86J3H/Y3FUHdyotH8j3ATzyLSHkZSE"
+            ],
+            true,
+            "􏿿𝄞𝄞𝄞𝄞𝄞􏿿􏿿𝄞𝄞𝄞𝄞𝄞𝄞􏿿􏿿􏿿𝄞𝄞𝄞𝄞𝄞􏿿􏿿􏿿𝄞􏿿𝄞􏿿􏿿􏿿􏿿􏿿𝄞𝄞􏿿􏿿􏿿𝄞𝄞𝄞𝄞􏿿𝄞􏿿􏿿􏿿􏿿􏿿𝄞𝄞􏿿𝄞𝄞􏿿𝄞􏿿􏿿𝄞𝄞𝄞𝄞􏿿􏿿",
+            -128
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.5,
+              "min_value": 0.5,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 0.9579492461965131,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 71,
+              "min_size": 64
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "dWmQx03f5bgqXJ5CRB4Zs0P1GDXO0LwoRBNYXh3TV4o/5AfwKWZwDPV30N86J3H/Y3FUHdyotH8j3ATzyLSHkZSE"
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": true,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  119070,
+                  119070
+                ],
+                [
+                  1114111,
+                  1114111
+                ]
+              ],
+              "max_size": 68,
+              "min_size": 64
+            },
+            "type": "string",
+            "value": "􏿿𝄞𝄞𝄞𝄞𝄞􏿿􏿿𝄞𝄞𝄞𝄞𝄞𝄞􏿿􏿿􏿿𝄞𝄞𝄞𝄞𝄞􏿿􏿿􏿿𝄞􏿿𝄞􏿿􏿿􏿿􏿿􏿿𝄞𝄞􏿿􏿿􏿿𝄞𝄞𝄞𝄞􏿿𝄞􏿿􏿿􏿿􏿿􏿿𝄞𝄞􏿿𝄞𝄞􏿿𝄞􏿿􏿿𝄞𝄞𝄞𝄞􏿿􏿿",
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "18446744073709551616"
+              ],
+              "min_value": [
+                "integer",
+                "-18446744073709551616"
+              ],
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": -128,
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 0,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 1.401298464324817e-45
+          }
+        },
+        {
+          "index": 0,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        },
+        {
+          "index": 1,
+          "patch": {
+            "maximum": 72
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 72,
+            "min_size": 64
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "minimum": 72,
+            "maximum": 72
+          },
+          "accepts": false
+        },
+        {
+          "index": 3,
+          "patch": {
+            "alphabet": "𝄞􏿿Ж"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                1046,
+                1046
+              ],
+              [
+                119070,
+                119070
+              ],
+              [
+                1114111,
+                1114111
+              ]
+            ],
+            "max_size": 68,
+            "min_size": 64
+          }
+        },
+        {
+          "index": 3,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 68
+          },
+          "accepts": false
+        },
+        {
+          "index": 4,
+          "patch": {
+            "hi": [
+              "integer",
+              "18446744073709551617"
+            ]
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": [
+              "integer",
+              "18446744073709551617"
+            ],
+            "min_value": [
+              "integer",
+              "-18446744073709551616"
+            ],
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 4,
+          "patch": {
+            "lo": [
+              "integer",
+              "18446744073709551617"
+            ],
+            "hi": [
+              "integer",
+              "18446744073709551618"
+            ]
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "boolean"
+          },
+          {
+            "kind": "integer",
+            "lo": [
+              "integer",
+              "-9223372036854775808"
+            ],
+            "hi": [
+              "integer",
+              "9223372036854775808"
+            ]
+          },
+          {
+            "kind": "float",
+            "width": 64,
+            "lo": 0.5,
+            "hi": 1.5
+          },
+          {
+            "kind": "text",
+            "alphabet": "β🙂",
+            "minimum": 1,
+            "maximum": 6
+          },
+          {
+            "kind": "binary",
+            "minimum": 1,
+            "maximum": 1
+          }
+        ]
+      },
+      "seed": 17014571,
+      "blob": "AAUAAAABAAAKAQAAAPgCBqt8wwCj9T8EAQAAALIDAAADAQAAAA8=",
+      "event": {
+        "draws": [
+          [
+            false,
+            -8,
+            [
+              "f64",
+              "3ff5a300c37cab06"
+            ],
+            "β",
+            [
+              "bytes",
+              "Dw=="
+            ]
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": false,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "9223372036854775808"
+              ],
+              "min_value": [
+                "integer",
+                "-9223372036854775808"
+              ],
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": -8,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.5,
+              "min_value": 0.5,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": 1.3522956501207672,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  946,
+                  946
+                ],
+                [
+                  128578,
+                  128578
+                ]
+              ],
+              "max_size": 6,
+              "min_size": 1
+            },
+            "type": "string",
+            "value": "β",
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 1,
+              "min_size": 1
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "Dw=="
+            ],
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 1,
+          "patch": {
+            "hi": [
+              "integer",
+              "9223372036854775809"
+            ]
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": [
+              "integer",
+              "9223372036854775809"
+            ],
+            "min_value": [
+              "integer",
+              "-9223372036854775808"
+            ],
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "lo": [
+              "integer",
+              "9223372036854775809"
+            ],
+            "hi": [
+              "integer",
+              "9223372036854775810"
+            ]
+          },
+          "accepts": false
+        },
+        {
+          "index": 2,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 5e-324
+          }
+        },
+        {
+          "index": 2,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        },
+        {
+          "index": 3,
+          "patch": {
+            "alphabet": "β🙂Ж"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                946,
+                946
+              ],
+              [
+                1046,
+                1046
+              ],
+              [
+                128578,
+                128578
+              ]
+            ],
+            "max_size": 6,
+            "min_size": 1
+          }
+        },
+        {
+          "index": 3,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "accepts": false
+        },
+        {
+          "index": 4,
+          "patch": {
+            "maximum": 2
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 2,
+            "min_size": 1
+          }
+        },
+        {
+          "index": 4,
+          "patch": {
+            "minimum": 2,
+            "maximum": 2
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "boolean"
+          },
+          {
+            "kind": "integer",
+            "lo": [
+              "integer",
+              "-9223372036854775808"
+            ],
+            "hi": [
+              "integer",
+              "9223372036854775808"
+            ]
+          },
+          {
+            "kind": "float",
+            "width": 64,
+            "lo": 0.5,
+            "hi": 1.5
+          },
+          {
+            "kind": "binary",
+            "minimum": 64,
+            "maximum": 71
+          },
+          {
+            "kind": "text",
+            "alphabet": "𝄞􏿿",
+            "minimum": 64,
+            "maximum": 70
+          }
+        ]
+      },
+      "seed": 3960038636,
+      "blob": "AXic7Yy9CoJAAIDv+oFwuaK2lqCcagsbIgiFaGho9wFudoggSBwUdXcT3Fx10MEncPMFxElRHAURHM97EIePj2/55gAACAEDqfOJdirCFDf3KU9TtNvV/ypzxwQ5Yq2snxnbYUmtSnMn+P2bxYYsxS6//ewPZLHpuIvOvDyEfrdHFkRf1zrPBHohZDlCGQAF9qqb",
+      "event": {
+        "draws": [
+          [
+            true,
+            -31,
+            [
+              "f64",
+              "3fef66d9b3e22c84"
+            ],
+            [
+              "bytes",
+              "WpryEXw6fTUrzA+dWud/E0fbJfRmcIPl5IggQq73TyVmh31wxaRBG3QjJP8IFPQ1NoYKS60PD3k8Rduyt3akkzM="
+            ],
+            "􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿"
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": true,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "9223372036854775808"
+              ],
+              "min_value": [
+                "integer",
+                "-9223372036854775808"
+              ],
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": -31,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.5,
+              "min_value": 0.5,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": 0.9813049805974434,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 71,
+              "min_size": 64
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "WpryEXw6fTUrzA+dWud/E0fbJfRmcIPl5IggQq73TyVmh31wxaRBG3QjJP8IFPQ1NoYKS60PD3k8Rduyt3akkzM="
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  119070,
+                  119070
+                ],
+                [
+                  1114111,
+                  1114111
+                ]
+              ],
+              "max_size": 70,
+              "min_size": 64
+            },
+            "type": "string",
+            "value": "􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿􏿿",
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 1,
+          "patch": {
+            "hi": [
+              "integer",
+              "9223372036854775809"
+            ]
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": [
+              "integer",
+              "9223372036854775809"
+            ],
+            "min_value": [
+              "integer",
+              "-9223372036854775808"
+            ],
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "lo": [
+              "integer",
+              "9223372036854775809"
+            ],
+            "hi": [
+              "integer",
+              "9223372036854775810"
+            ]
+          },
+          "accepts": false
+        },
+        {
+          "index": 2,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 5e-324
+          }
+        },
+        {
+          "index": 2,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        },
+        {
+          "index": 3,
+          "patch": {
+            "maximum": 72
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 72,
+            "min_size": 64
+          }
+        },
+        {
+          "index": 3,
+          "patch": {
+            "minimum": 72,
+            "maximum": 72
+          },
+          "accepts": false
+        },
+        {
+          "index": 4,
+          "patch": {
+            "alphabet": "𝄞􏿿Ж"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                1046,
+                1046
+              ],
+              [
+                119070,
+                119070
+              ],
+              [
+                1114111,
+                1114111
+              ]
+            ],
+            "max_size": 70,
+            "min_size": 64
+          }
+        },
+        {
+          "index": 4,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 70
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "binary",
+            "minimum": 64,
+            "maximum": 67
+          },
+          {
+            "kind": "float",
+            "width": 64,
+            "lo": -0.0,
+            "hi": -0.0
+          },
+          {
+            "kind": "integer",
+            "lo": [
+              "integer",
+              "-9223372036854775808"
+            ],
+            "hi": [
+              "integer",
+              "9223372036854775808"
+            ]
+          },
+          {
+            "kind": "text",
+            "alphabet": "A\u0000Z",
+            "minimum": 64,
+            "maximum": 69
+          },
+          {
+            "kind": "boolean"
+          }
+        ]
+      },
+      "seed": 1871553796,
+      "blob": "AXic5YW7CoJgGEA/uw3RIzQFQeRQBI1BQlvRIwRdaHIS1NX9X3wEEUQHFwdBFxFFdBZFdHF1FtwU/MHH8MA5Zw4AUwrnQwo5qk8K57P0Mzlf4sMttfWV9/pt/+G9WnRWpO5EFFhy+2i8jbZG7+Jo7DPF5EvJJRlnAgMCLAm87+yKS41cAnqONjS/",
+      "event": {
+        "draws": [
+          [
+            [
+              "bytes",
+              "YiuA2YvyMqV2w3VsTtQ1PdIvRNW5rAzCXmQlZsdL6Ab9uMinKJCLxbii/Ez1wiKoHIth2jCxKteltXffoMArcr4="
+            ],
+            [
+              "f64",
+              "8000000000000000"
+            ],
+            99,
+            "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            false
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_size": 67,
+              "min_size": 64
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "YiuA2YvyMqV2w3VsTtQ1PdIvRNW5rAzCXmQlZsdL6Ab9uMinKJCLxbii/Ez1wiKoHIth2jCxKteltXffoMArcr4="
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": [
+                "float",
+                [
+                  "integer",
+                  "9223372036854775808"
+                ]
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "9223372036854775808"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "9223372036854775808"
+              ]
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "9223372036854775808"
+              ],
+              "min_value": [
+                "integer",
+                "-9223372036854775808"
+              ],
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 99,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  65,
+                  65
+                ],
+                [
+                  90,
+                  90
+                ]
+              ],
+              "max_size": 69,
+              "min_size": 64
+            },
+            "type": "string",
+            "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": false,
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 0,
+          "patch": {
+            "maximum": 68
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 68,
+            "min_size": 64
+          }
+        },
+        {
+          "index": 0,
+          "patch": {
+            "minimum": 68,
+            "maximum": 68
+          },
+          "accepts": false
+        },
+        {
+          "index": 1,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 5e-324
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        },
+        {
+          "index": 2,
+          "patch": {
+            "hi": [
+              "integer",
+              "9223372036854775809"
+            ]
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": [
+              "integer",
+              "9223372036854775809"
+            ],
+            "min_value": [
+              "integer",
+              "-9223372036854775808"
+            ],
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 2,
+          "patch": {
+            "lo": [
+              "integer",
+              "9223372036854775809"
+            ],
+            "hi": [
+              "integer",
+              "9223372036854775810"
+            ]
+          },
+          "accepts": false
+        },
+        {
+          "index": 3,
+          "patch": {
+            "alphabet": "A\u0000ZЖ"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                0,
+                0
+              ],
+              [
+                65,
+                65
+              ],
+              [
+                90,
+                90
+              ],
+              [
+                1046,
+                1046
+              ]
+            ],
+            "max_size": 69,
+            "min_size": 64
+          }
+        },
+        {
+          "index": 3,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 69
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "boolean"
+          },
+          {
+            "kind": "integer",
+            "lo": [
+              "integer",
+              "-680564733841876926926749214863536422912"
+            ],
+            "hi": [
+              "integer",
+              "680564733841876926926749214863536422912"
+            ]
+          },
+          {
+            "kind": "binary",
+            "minimum": 32,
+            "maximum": 33
+          },
+          {
+            "kind": "text",
+            "alphabet": "🙂",
+            "minimum": 32,
+            "maximum": 34
+          },
+          {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.0,
+            "hi": 1.0
+          }
+        ]
+      },
+      "seed": 459,
+      "blob": "AXicxYo/CkBQHIB/z5+BAxgMYpJ6gzLYDI6gDEwyKKdwAMngAMokmYRVuYBieasbmGT0nMLw9fXVxwMAQiAK1HnLmIXcn8BqtGx/M9ZIt6rQm9tScoJE2btHGTBOp9rGB+G+y73R7zDqGDfZRZYXW8c/+g==",
+      "event": {
+        "draws": [
+          [
+            true,
+            [
+              "integer",
+              "16261401548226209931"
+            ],
+            [
+              "bytes",
+              "N1XPKcJgJzOTWlK2qI8WPllmHtKq+B6yLCxptZ83LNPY"
+            ],
+            "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            [
+              "f64",
+              "bfd8f07fa262b420"
+            ]
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": true,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "680564733841876926926749214863536422912"
+              ],
+              "min_value": [
+                "integer",
+                "-680564733841876926926749214863536422912"
+              ],
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "16261401548226209931"
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 33,
+              "min_size": 32
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "N1XPKcJgJzOTWlK2qI8WPllmHtKq+B6yLCxptZ83LNPY"
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  128578,
+                  128578
+                ]
+              ],
+              "max_size": 34,
+              "min_size": 32
+            },
+            "type": "string",
+            "value": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.0,
+              "min_value": -1.0,
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": -0.38967886789288464,
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 1,
+          "patch": {
+            "hi": [
+              "integer",
+              "680564733841876926926749214863536422913"
+            ]
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": [
+              "integer",
+              "680564733841876926926749214863536422913"
+            ],
+            "min_value": [
+              "integer",
+              "-680564733841876926926749214863536422912"
+            ],
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "lo": [
+              "integer",
+              "680564733841876926926749214863536422913"
+            ],
+            "hi": [
+              "integer",
+              "680564733841876926926749214863536422914"
+            ]
+          },
+          "accepts": false
+        },
+        {
+          "index": 2,
+          "patch": {
+            "maximum": 34
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 34,
+            "min_size": 32
+          }
+        },
+        {
+          "index": 2,
+          "patch": {
+            "minimum": 34,
+            "maximum": 34
+          },
+          "accepts": false
+        },
+        {
+          "index": 3,
+          "patch": {
+            "alphabet": "🙂Ж"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                1046,
+                1046
+              ],
+              [
+                128578,
+                128578
+              ]
+            ],
+            "max_size": 34,
+            "min_size": 32
+          }
+        },
+        {
+          "index": 3,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 34
+          },
+          "accepts": false
+        },
+        {
+          "index": 4,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 5e-324
+          }
+        },
+        {
+          "index": 4,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "boolean"
+          },
+          {
+            "kind": "text",
+            "alphabet": "0́",
+            "minimum": 32,
+            "maximum": 40
+          },
+          {
+            "kind": "binary",
+            "minimum": 32,
+            "maximum": 32
+          },
+          {
+            "kind": "integer",
+            "lo": -2147483648,
+            "hi": 2147483648
+          },
+          {
+            "kind": "float",
+            "width": 64,
+            "lo": -0.0,
+            "hi": -0.0
+          }
+        ]
+      },
+      "seed": 808174,
+      "blob": "AXicxY6tDYAwFITf48fgMYQQWIBgGQFFkOBYAYVAYJkACAsgmYJUdYumpkk3aNo3RS+5O/OJLwYAxKh013huSBKmu/r5yFDxaa22+1vyU75/wXAUjx7SGpLAUa2hpewWC7kXdg==",
+      "event": {
+        "draws": [
+          [
+            true,
+            "00000000000000000000000000000000",
+            [
+              "bytes",
+              "/kmYT2GJGgHszlp4IXyZsHIcl+eoxh7IAVnlm+9RFS4="
+            ],
+            -455,
+            [
+              "f64",
+              "8000000000000000"
+            ]
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": true,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  48,
+                  48
+                ],
+                [
+                  769,
+                  769
+                ]
+              ],
+              "max_size": 40,
+              "min_size": 32
+            },
+            "type": "string",
+            "value": "00000000000000000000000000000000",
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 32,
+              "min_size": 32
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "/kmYT2GJGgHszlp4IXyZsHIcl+eoxh7IAVnlm+9RFS4="
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 2147483648,
+              "min_value": -2147483648,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": -455,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": [
+                "float",
+                [
+                  "integer",
+                  "9223372036854775808"
+                ]
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "9223372036854775808"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "9223372036854775808"
+              ]
+            ],
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 1,
+          "patch": {
+            "alphabet": "0́Ж"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                48,
+                48
+              ],
+              [
+                769,
+                769
+              ],
+              [
+                1046,
+                1046
+              ]
+            ],
+            "max_size": 40,
+            "min_size": 32
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "accepts": false
+        },
+        {
+          "index": 2,
+          "patch": {
+            "maximum": 33
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 33,
+            "min_size": 32
+          }
+        },
+        {
+          "index": 2,
+          "patch": {
+            "minimum": 33,
+            "maximum": 33
+          },
+          "accepts": false
+        },
+        {
+          "index": 3,
+          "patch": {
+            "hi": 2147483649
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": 2147483649,
+            "min_value": -2147483648,
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 3,
+          "patch": {
+            "lo": 2147483649,
+            "hi": 2147483650
+          },
+          "accepts": false
+        },
+        {
+          "index": 4,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 5e-324
+          }
+        },
+        {
+          "index": 4,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "integer",
+            "lo": -128,
+            "hi": 128
+          },
+          {
+            "kind": "text",
+            "alphabet": "🙂",
+            "minimum": 2,
+            "maximum": 4
+          },
+          {
+            "kind": "boolean"
+          },
+          {
+            "kind": "float",
+            "width": 32,
+            "lo": -0.0,
+            "hi": -0.0
+          },
+          {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 4
+          }
+        ]
+      },
+      "seed": 44816545618,
+      "blob": "AXicY2UAAi5GIJHJwgwknb4xwjEjAxMDBDQwg1hrJwEAdUEF8w==",
+      "event": {
+        "draws": [
+          [
+            105,
+            "🙂🙂🙂",
+            false,
+            [
+              "f64",
+              "8000000000000000"
+            ],
+            [
+              "bytes",
+              "rZI="
+            ]
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 128,
+              "min_value": -128,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 105,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  128578,
+                  128578
+                ]
+              ],
+              "max_size": 4,
+              "min_size": 2
+            },
+            "type": "string",
+            "value": "🙂🙂🙂",
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": false,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": [
+                "float",
+                [
+                  "integer",
+                  "9223372036854775808"
+                ]
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "9223372036854775808"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "9223372036854775808"
+              ]
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 4,
+              "min_size": 2
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "rZI="
+            ],
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 0,
+          "patch": {
+            "hi": 129
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": 129,
+            "min_value": -128,
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 0,
+          "patch": {
+            "lo": 129,
+            "hi": 130
+          },
+          "accepts": false
+        },
+        {
+          "index": 1,
+          "patch": {
+            "alphabet": "🙂Ж"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                1046,
+                1046
+              ],
+              [
+                128578,
+                128578
+              ]
+            ],
+            "max_size": 4,
+            "min_size": 2
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "accepts": false
+        },
+        {
+          "index": 3,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 1.401298464324817e-45
+          }
+        },
+        {
+          "index": 3,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        },
+        {
+          "index": 4,
+          "patch": {
+            "maximum": 5
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 5,
+            "min_size": 2
+          }
+        },
+        {
+          "index": 4,
+          "patch": {
+            "minimum": 5,
+            "maximum": 5
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "integer",
+            "lo": [
+              "integer",
+              "-9223372036854775808"
+            ],
+            "hi": [
+              "integer",
+              "9223372036854775808"
+            ]
+          },
+          {
+            "kind": "float",
+            "width": 64,
+            "lo": -8.0,
+            "hi": -1.0
+          },
+          {
+            "kind": "boolean"
+          },
+          {
+            "kind": "text",
+            "alphabet": "𝄞􏿿",
+            "minimum": 2,
+            "maximum": 6
+          },
+          {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 10
+          }
+        ]
+      },
+      "seed": 2048,
+      "blob": "AAUAAAAACgQAAABv0Hv/AgAAAAAAACDAAQEEBAAAAP//EAD//xAA//8QAP//EAADCgAAAJFndwN6DTxKZ74=",
+      "event": {
+        "draws": [
+          [
+            -8662929,
+            [
+              "f64",
+              "c020000000000000"
+            ],
+            true,
+            "􏿿􏿿􏿿􏿿",
+            [
+              "bytes",
+              "kWd3A3oNPEpnvg=="
+            ]
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "9223372036854775808"
+              ],
+              "min_value": [
+                "integer",
+                "-9223372036854775808"
+              ],
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": -8662929,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -8.0,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": -8.0,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": true,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  119070,
+                  119070
+                ],
+                [
+                  1114111,
+                  1114111
+                ]
+              ],
+              "max_size": 6,
+              "min_size": 2
+            },
+            "type": "string",
+            "value": "􏿿􏿿􏿿􏿿",
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 10,
+              "min_size": 2
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "kWd3A3oNPEpnvg=="
+            ],
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 0,
+          "patch": {
+            "hi": [
+              "integer",
+              "9223372036854775809"
+            ]
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": [
+              "integer",
+              "9223372036854775809"
+            ],
+            "min_value": [
+              "integer",
+              "-9223372036854775808"
+            ],
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 0,
+          "patch": {
+            "lo": [
+              "integer",
+              "9223372036854775809"
+            ],
+            "hi": [
+              "integer",
+              "9223372036854775810"
+            ]
+          },
+          "accepts": false
+        },
+        {
+          "index": 1,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 5e-324
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        },
+        {
+          "index": 3,
+          "patch": {
+            "alphabet": "𝄞􏿿Ж"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                1046,
+                1046
+              ],
+              [
+                119070,
+                119070
+              ],
+              [
+                1114111,
+                1114111
+              ]
+            ],
+            "max_size": 6,
+            "min_size": 2
+          }
+        },
+        {
+          "index": 3,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "accepts": false
+        },
+        {
+          "index": 4,
+          "patch": {
+            "maximum": 11
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 11,
+            "min_size": 2
+          }
+        },
+        {
+          "index": 4,
+          "patch": {
+            "minimum": 11,
+            "maximum": 11
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "float",
+            "width": 64,
+            "lo": -0.0,
+            "hi": -0.0
+          },
+          {
+            "kind": "binary",
+            "minimum": 1,
+            "maximum": 1
+          },
+          {
+            "kind": "text",
+            "alphabet": "β🙂",
+            "minimum": 1,
+            "maximum": 1
+          },
+          {
+            "kind": "boolean"
+          },
+          {
+            "kind": "integer",
+            "lo": -2147483648,
+            "hi": 2147483648
+          }
+        ]
+      },
+      "seed": 2047,
+      "blob": "AXicY2VgYGBigIAGZkYguY8FRDp9Y2QA0lxguR8ALzsDjQ==",
+      "event": {
+        "draws": [
+          [
+            [
+              "f64",
+              "8000000000000000"
+            ],
+            [
+              "bytes",
+              "vg=="
+            ],
+            "🙂",
+            false,
+            -2048
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": [
+                "float",
+                [
+                  "integer",
+                  "9223372036854775808"
+                ]
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "9223372036854775808"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "9223372036854775808"
+              ]
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 1,
+              "min_size": 1
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "vg=="
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  946,
+                  946
+                ],
+                [
+                  128578,
+                  128578
+                ]
+              ],
+              "max_size": 1,
+              "min_size": 1
+            },
+            "type": "string",
+            "value": "🙂",
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": false,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 2147483648,
+              "min_value": -2147483648,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": -2048,
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 0,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 5e-324
+          }
+        },
+        {
+          "index": 0,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        },
+        {
+          "index": 1,
+          "patch": {
+            "maximum": 2
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 2,
+            "min_size": 1
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "minimum": 2,
+            "maximum": 2
+          },
+          "accepts": false
+        },
+        {
+          "index": 2,
+          "patch": {
+            "alphabet": "β🙂Ж"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                946,
+                946
+              ],
+              [
+                1046,
+                1046
+              ],
+              [
+                128578,
+                128578
+              ]
+            ],
+            "max_size": 1,
+            "min_size": 1
+          }
+        },
+        {
+          "index": 2,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 1
+          },
+          "accepts": false
+        },
+        {
+          "index": 4,
+          "patch": {
+            "hi": 2147483649
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": 2147483649,
+            "min_value": -2147483648,
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 4,
+          "patch": {
+            "lo": 2147483649,
+            "hi": 2147483650
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "float",
+            "width": 32,
+            "lo": -0.0,
+            "hi": -0.0
+          },
+          {
+            "kind": "binary",
+            "minimum": 1,
+            "maximum": 1
+          },
+          {
+            "kind": "text",
+            "alphabet": "β🙂",
+            "minimum": 1,
+            "maximum": 1
+          },
+          {
+            "kind": "boolean"
+          },
+          {
+            "kind": "integer",
+            "lo": -2147483648,
+            "hi": 2147483648
+          }
+        ]
+      },
+      "seed": 2047,
+      "blob": "AXicY2VgYGBigIAGZkYguY8FRDp9Y2QA0lxguR8ALzsDjQ==",
+      "event": {
+        "draws": [
+          [
+            [
+              "f64",
+              "8000000000000000"
+            ],
+            [
+              "bytes",
+              "vg=="
+            ],
+            "🙂",
+            false,
+            -2048
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": [
+                "float",
+                [
+                  "integer",
+                  "9223372036854775808"
+                ]
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "9223372036854775808"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "9223372036854775808"
+              ]
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 1,
+              "min_size": 1
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "vg=="
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  946,
+                  946
+                ],
+                [
+                  128578,
+                  128578
+                ]
+              ],
+              "max_size": 1,
+              "min_size": 1
+            },
+            "type": "string",
+            "value": "🙂",
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": false,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 2147483648,
+              "min_value": -2147483648,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": -2048,
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 0,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 1.401298464324817e-45
+          }
+        },
+        {
+          "index": 0,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        },
+        {
+          "index": 1,
+          "patch": {
+            "maximum": 2
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 2,
+            "min_size": 1
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "minimum": 2,
+            "maximum": 2
+          },
+          "accepts": false
+        },
+        {
+          "index": 2,
+          "patch": {
+            "alphabet": "β🙂Ж"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                946,
+                946
+              ],
+              [
+                1046,
+                1046
+              ],
+              [
+                128578,
+                128578
+              ]
+            ],
+            "max_size": 1,
+            "min_size": 1
+          }
+        },
+        {
+          "index": 2,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 1
+          },
+          "accepts": false
+        },
+        {
+          "index": 4,
+          "patch": {
+            "hi": 2147483649
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": 2147483649,
+            "min_value": -2147483648,
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 4,
+          "patch": {
+            "lo": 2147483649,
+            "hi": 2147483650
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "float",
+            "width": 32,
+            "lo": -0.0,
+            "hi": -0.0
+          },
+          {
+            "kind": "integer",
+            "lo": [
+              "integer",
+              "-9223372036854775808"
+            ],
+            "hi": [
+              "integer",
+              "9223372036854775808"
+            ]
+          },
+          {
+            "kind": "text",
+            "alphabet": "🙂",
+            "minimum": 32,
+            "maximum": 35
+          },
+          {
+            "kind": "binary",
+            "minimum": 32,
+            "maximum": 32
+          },
+          {
+            "kind": "boolean"
+          }
+        ]
+      },
+      "seed": 8,
+      "blob": "AXicxY4tCoAwAIXf/IFhFO0Wk0HFbNGsRzCYvYN2MXkSDyEMxGK0WgWbxeA2doh98Hh87bMBGFAMcKi4X9FbgZDiJVpnyog76bzzonHo1nnkb9V+tClby296ZpaNzULAAafWPsU=",
+      "event": {
+        "draws": [
+          [
+            [
+              "f64",
+              "8000000000000000"
+            ],
+            9223372036854775807,
+            "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            [
+              "bytes",
+              "7DBsFNrjCC8lEk49KxXLTc3SYjHIxUP7je+TyDOLXrE="
+            ],
+            false
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": [
+                "float",
+                [
+                  "integer",
+                  "9223372036854775808"
+                ]
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "9223372036854775808"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "9223372036854775808"
+              ]
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "9223372036854775808"
+              ],
+              "min_value": [
+                "integer",
+                "-9223372036854775808"
+              ],
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 9223372036854775807,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  128578,
+                  128578
+                ]
+              ],
+              "max_size": 35,
+              "min_size": 32
+            },
+            "type": "string",
+            "value": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 32,
+              "min_size": 32
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "7DBsFNrjCC8lEk49KxXLTc3SYjHIxUP7je+TyDOLXrE="
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": false,
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 0,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 1.401298464324817e-45
+          }
+        },
+        {
+          "index": 0,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        },
+        {
+          "index": 1,
+          "patch": {
+            "hi": [
+              "integer",
+              "9223372036854775809"
+            ]
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": [
+              "integer",
+              "9223372036854775809"
+            ],
+            "min_value": [
+              "integer",
+              "-9223372036854775808"
+            ],
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "lo": [
+              "integer",
+              "9223372036854775809"
+            ],
+            "hi": [
+              "integer",
+              "9223372036854775810"
+            ]
+          },
+          "accepts": false
+        },
+        {
+          "index": 2,
+          "patch": {
+            "alphabet": "🙂Ж"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                1046,
+                1046
+              ],
+              [
+                128578,
+                128578
+              ]
+            ],
+            "max_size": 35,
+            "min_size": 32
+          }
+        },
+        {
+          "index": 2,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 35
+          },
+          "accepts": false
+        },
+        {
+          "index": 3,
+          "patch": {
+            "maximum": 33
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 33,
+            "min_size": 32
+          }
+        },
+        {
+          "index": 3,
+          "patch": {
+            "minimum": 33,
+            "maximum": 33
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "text",
+            "alphabet": "A\u0000Z",
+            "minimum": 0,
+            "maximum": 4
+          },
+          {
+            "kind": "binary",
+            "minimum": 0,
+            "maximum": 1
+          },
+          {
+            "kind": "float",
+            "width": 64,
+            "lo": -8.0,
+            "hi": -1.0
+          },
+          {
+            "kind": "boolean"
+          },
+          {
+            "kind": "integer",
+            "lo": [
+              "integer",
+              "-680564733841876926926749214863536422912"
+            ],
+            "hi": [
+              "integer",
+              "680564733841876926926749214863536422912"
+            ]
+          }
+        ]
+      },
+      "seed": 4026479372613157,
+      "blob": "AAUAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAADAQAAAAECJTvJEXIdFsABAQAKAgAAACQL",
+      "event": {
+        "draws": [
+          [
+            "\u0000\u0000\u0000\u0000",
+            [
+              "bytes",
+              "AQ=="
+            ],
+            [
+              "f64",
+              "c0161d7211c93b25"
+            ],
+            true,
+            2852
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  65,
+                  65
+                ],
+                [
+                  90,
+                  90
+                ]
+              ],
+              "max_size": 4,
+              "min_size": 0
+            },
+            "type": "string",
+            "value": "\u0000\u0000\u0000\u0000",
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 1,
+              "min_size": 0
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "AQ=="
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -8.0,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": -5.528755453021209,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": true,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "680564733841876926926749214863536422912"
+              ],
+              "min_value": [
+                "integer",
+                "-680564733841876926926749214863536422912"
+              ],
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 2852,
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 0,
+          "patch": {
+            "alphabet": "A\u0000ZЖ"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                0,
+                0
+              ],
+              [
+                65,
+                65
+              ],
+              [
+                90,
+                90
+              ],
+              [
+                1046,
+                1046
+              ]
+            ],
+            "max_size": 4,
+            "min_size": 0
+          }
+        },
+        {
+          "index": 0,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "accepts": false
+        },
+        {
+          "index": 1,
+          "patch": {
+            "maximum": 2
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 2,
+            "min_size": 0
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "minimum": 2,
+            "maximum": 2
+          },
+          "accepts": false
+        },
+        {
+          "index": 2,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 5e-324
+          }
+        },
+        {
+          "index": 2,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        },
+        {
+          "index": 4,
+          "patch": {
+            "hi": [
+              "integer",
+              "680564733841876926926749214863536422913"
+            ]
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": [
+              "integer",
+              "680564733841876926926749214863536422913"
+            ],
+            "min_value": [
+              "integer",
+              "-680564733841876926926749214863536422912"
+            ],
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 4,
+          "patch": {
+            "lo": [
+              "integer",
+              "680564733841876926926749214863536422913"
+            ],
+            "hi": [
+              "integer",
+              "680564733841876926926749214863536422914"
+            ]
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "text",
+            "alphabet": "A\u0000Z",
+            "minimum": 0,
+            "maximum": 1
+          },
+          {
+            "kind": "binary",
+            "minimum": 0,
+            "maximum": 1
+          },
+          {
+            "kind": "float",
+            "width": 64,
+            "lo": -8.0,
+            "hi": -1.0
+          },
+          {
+            "kind": "boolean"
+          },
+          {
+            "kind": "integer",
+            "lo": [
+              "integer",
+              "-680564733841876926926749214863536422912"
+            ],
+            "hi": [
+              "integer",
+              "680564733841876926926749214863536422912"
+            ]
+          }
+        ]
+      },
+      "seed": 4026479372613157,
+      "blob": "AXicY2VgYGBhZIAAZjCDKdpIbIGhEPcBRkYGLiaggMofACSTA5A=",
+      "event": {
+        "draws": [
+          [
+            "\u0000",
+            [
+              "bytes",
+              "AA=="
+            ],
+            [
+              "f64",
+              "c00b1231a016325b"
+            ],
+            true,
+            -988
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  65,
+                  65
+                ],
+                [
+                  90,
+                  90
+                ]
+              ],
+              "max_size": 1,
+              "min_size": 0
+            },
+            "type": "string",
+            "value": "\u0000",
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 1,
+              "min_size": 0
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "AA=="
+            ],
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -8.0,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": -3.3838837153219123,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": true,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "680564733841876926926749214863536422912"
+              ],
+              "min_value": [
+                "integer",
+                "-680564733841876926926749214863536422912"
+              ],
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": -988,
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 0,
+          "patch": {
+            "alphabet": "A\u0000ZЖ"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                0,
+                0
+              ],
+              [
+                65,
+                65
+              ],
+              [
+                90,
+                90
+              ],
+              [
+                1046,
+                1046
+              ]
+            ],
+            "max_size": 1,
+            "min_size": 0
+          }
+        },
+        {
+          "index": 0,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 1
+          },
+          "accepts": false
+        },
+        {
+          "index": 1,
+          "patch": {
+            "maximum": 2
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 2,
+            "min_size": 0
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "minimum": 2,
+            "maximum": 2
+          },
+          "accepts": false
+        },
+        {
+          "index": 2,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 5e-324
+          }
+        },
+        {
+          "index": 2,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        },
+        {
+          "index": 4,
+          "patch": {
+            "hi": [
+              "integer",
+              "680564733841876926926749214863536422913"
+            ]
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": [
+              "integer",
+              "680564733841876926926749214863536422913"
+            ],
+            "min_value": [
+              "integer",
+              "-680564733841876926926749214863536422912"
+            ],
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 4,
+          "patch": {
+            "lo": [
+              "integer",
+              "680564733841876926926749214863536422913"
+            ],
+            "hi": [
+              "integer",
+              "680564733841876926926749214863536422914"
+            ]
+          },
+          "accepts": false
+        }
+      ]
+    },
+    {
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "boolean"
+          },
+          {
+            "kind": "text",
+            "alphabet": "β🙂",
+            "minimum": 2,
+            "maximum": 3
+          },
+          {
+            "kind": "float",
+            "width": 64,
+            "lo": -8.0,
+            "hi": -1.0
+          },
+          {
+            "kind": "integer",
+            "lo": [
+              "integer",
+              "-680564733841876926926749214863536422912"
+            ],
+            "hi": [
+              "integer",
+              "680564733841876926926749214863536422912"
+            ]
+          },
+          {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 7
+          }
+        ]
+      },
+      "seed": 16,
+      "blob": "AAUAAAABAAQDAAAAQvYBAEL2AQBC9gEAAgAAAAAAAPC/AAoFAAAAPNWRzfwDBAAAAFgne+4=",
+      "event": {
+        "draws": [
+          [
+            false,
+            "🙂🙂🙂",
+            [
+              "f64",
+              "bff0000000000000"
+            ],
+            -13730982596,
+            [
+              "bytes",
+              "WCd77g=="
+            ]
+          ]
+        ],
+        "verdict": "fail",
+        "phase": "final",
+        "choice_nodes": [
+          {
+            "constraints": {
+              "p": 0.5
+            },
+            "type": "boolean",
+            "value": false,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "intervals": [
+                [
+                  946,
+                  946
+                ],
+                [
+                  128578,
+                  128578
+                ]
+              ],
+              "max_size": 3,
+              "min_size": 2
+            },
+            "type": "string",
+            "value": "🙂🙂🙂",
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -8.0,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": -1.0,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "680564733841876926926749214863536422912"
+              ],
+              "min_value": [
+                "integer",
+                "-680564733841876926926749214863536422912"
+              ],
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": -13730982596,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_size": 7,
+              "min_size": 2
+            },
+            "type": "bytes",
+            "value": [
+              "bytes",
+              "WCd77g=="
+            ],
+            "was_forced": false
+          }
+        ]
+      },
+      "variants": [
+        {
+          "index": 1,
+          "patch": {
+            "alphabet": "β🙂Ж"
+          },
+          "accepts": true,
+          "constraints": {
+            "intervals": [
+              [
+                946,
+                946
+              ],
+              [
+                1046,
+                1046
+              ],
+              [
+                128578,
+                128578
+              ]
+            ],
+            "max_size": 3,
+            "min_size": 2
+          }
+        },
+        {
+          "index": 1,
+          "patch": {
+            "alphabet": "Ж",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "accepts": false
+        },
+        {
+          "index": 2,
+          "patch": {
+            "lo": -16.0,
+            "hi": 16.0
+          },
+          "accepts": true,
+          "constraints": {
+            "allow_infinity": false,
+            "allow_nan": false,
+            "max_value": 16.0,
+            "min_value": -16.0,
+            "smallest_nonzero_magnitude": 5e-324
+          }
+        },
+        {
+          "index": 2,
+          "patch": {
+            "lo": 32.0,
+            "hi": 64.0
+          },
+          "accepts": false
+        },
+        {
+          "index": 3,
+          "patch": {
+            "hi": [
+              "integer",
+              "680564733841876926926749214863536422913"
+            ]
+          },
+          "accepts": true,
+          "constraints": {
+            "max_value": [
+              "integer",
+              "680564733841876926926749214863536422913"
+            ],
+            "min_value": [
+              "integer",
+              "-680564733841876926926749214863536422912"
+            ],
+            "shrink_towards": 0,
+            "weights": null
+          }
+        },
+        {
+          "index": 3,
+          "patch": {
+            "lo": [
+              "integer",
+              "680564733841876926926749214863536422913"
+            ],
+            "hi": [
+              "integer",
+              "680564733841876926926749214863536422914"
+            ]
+          },
+          "accepts": false
+        },
+        {
+          "index": 4,
+          "patch": {
+            "maximum": 8
+          },
+          "accepts": true,
+          "constraints": {
+            "max_size": 8,
+            "min_size": 2
+          }
+        },
+        {
+          "index": 4,
+          "patch": {
+            "minimum": 8,
+            "maximum": 8
+          },
+          "accepts": false
+        }
+      ]
+    }
+  ]
+}
