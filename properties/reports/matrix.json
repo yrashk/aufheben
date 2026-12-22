@@ -17615,6 +17615,93 @@
   },
   {
    "budget": 1,
+   "family": "counted-exact-length",
+   "program": {
+    "fail_at": 3,
+    "fail_through": 3,
+    "hi": 3,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 1,
+    "sized": false
+   },
+   "seed": 578051491934994965
+  },
+  {
+   "budget": 12,
+   "family": "counted-exact-length",
+   "program": {
+    "fail_at": 5,
+    "fail_through": 5,
+    "hi": 9,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 5,
+    "sized": false
+   },
+   "seed": 578051491954546901
+  },
+  {
+   "budget": 1,
+   "family": "counted-exact-length",
+   "program": {
+    "fail_at": 6,
+    "fail_through": 6,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 3,
+    "sized": false
+   },
+   "seed": 578051491934995178
+  },
+  {
+   "budget": 12,
+   "family": "counted-exact-length",
+   "program": {
+    "fail_at": 4,
+    "fail_through": 4,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": [
+    "integer",
+    "17868692581774556651"
+   ]
+  },
+  {
+   "budget": 1,
+   "family": "counted-exact-length",
+   "program": {
+    "fail_at": 5,
+    "fail_through": 5,
+    "hi": 7,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 5,
+    "sized": false
+   },
+   "seed": 578051491933354918
+  },
+  {
+   "budget": 9,
+   "family": "counted-exact-length",
+   "program": {
+    "fail_at": 8,
+    "fail_through": 8,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 578051491934995267
+  },
+  {
+   "budget": 1,
    "family": "bigint",
    "program": {
     "hi": [
@@ -17789,7 +17876,7 @@
   }
  ],
  "libhegel": "0.53.8",
- "revision": "43a4f310ffe159751f3e043ba8e5871851b42158",
+ "revision": "a85e84d692695403a1cfcb7887ae0fa490d93272",
  "seed": 8019339572,
  "workers": {
   "clojure": {
@@ -18105,6 +18192,15 @@
     "differences": 0,
     "error": {
      "index": 846,
+     "message": "java.lang.IllegalArgumentException: No matching clause: counted"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "counted-exact-length": {
+    "differences": 0,
+    "error": {
+     "index": 930,
      "message": "java.lang.IllegalArgumentException: No matching clause: counted"
     },
     "errors": 6,
@@ -19289,6 +19385,15 @@
     "errors": 6,
     "matched": 0
    },
+   "counted-exact-length": {
+    "differences": 0,
+    "error": {
+     "index": 930,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "counted-filter": {
     "differences": 0,
     "error": {
@@ -20259,6 +20364,15 @@
     "differences": 0,
     "error": {
      "index": 846,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "counted-exact-length": {
+    "differences": 0,
+    "error": {
+     "index": 930,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -21403,6 +21517,15 @@
     "errors": 6,
     "matched": 0
    },
+   "counted-exact-length": {
+    "differences": 0,
+    "error": {
+     "index": 930,
+     "message": "counted"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "counted-filter": {
     "differences": 0,
     "error": {
@@ -22373,6 +22496,15 @@
     "differences": 0,
     "error": {
      "index": 846,
+     "message": "no function clause matching in Portable.generator/1"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "counted-exact-length": {
+    "differences": 0,
+    "error": {
+     "index": 930,
      "message": "no function clause matching in Portable.generator/1"
     },
     "errors": 6,
@@ -23605,6 +23737,15 @@
     "errors": 6,
     "matched": 0
    },
+   "counted-exact-length": {
+    "differences": 0,
+    "error": {
+     "index": 930,
+     "message": "function_clause"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "counted-filter": {
     "differences": 0,
     "error": {
@@ -24800,6 +24941,15 @@
     "errors": 6,
     "matched": 0
    },
+   "counted-exact-length": {
+    "differences": 0,
+    "error": {
+     "index": 930,
+     "message": "counted"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "counted-filter": {
     "differences": 0,
     "error": {
@@ -25718,147 +25868,88 @@
    },
    "counted-continuation": {
     "differences": 0,
-    "error": {
-     "index": 924,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-draws": {
     "differences": 0,
-    "error": {
-     "index": 666,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-eight": {
     "differences": 0,
-    "error": {
-     "index": 846,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-exact-length": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter": {
     "differences": 0,
-    "error": {
-     "index": 780,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter-window": {
     "differences": 0,
-    "error": {
-     "index": 804,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-five": {
     "differences": 0,
-    "error": {
-     "index": 828,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-four": {
     "differences": 0,
-    "error": {
-     "index": 822,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-nine": {
     "differences": 0,
-    "error": {
-     "index": 852,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-one": {
     "differences": 0,
-    "error": {
-     "index": 792,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-seven": {
     "differences": 0,
-    "error": {
-     "index": 840,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-six": {
     "differences": 0,
-    "error": {
-     "index": 834,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-ten": {
     "differences": 0,
-    "error": {
-     "index": 858,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-three": {
     "differences": 0,
-    "error": {
-     "index": 810,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-three-wide": {
     "differences": 0,
-    "error": {
-     "index": 816,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-two": {
     "differences": 0,
-    "error": {
-     "index": 798,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-zero": {
     "differences": 0,
-    "error": {
-     "index": 786,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "crossing-window": {
     "differences": 0,
@@ -26222,12 +26313,8 @@
    },
    "sized-draws": {
     "differences": 0,
-    "error": {
-     "index": 672,
-     "message": "unsupported generator counted"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse": {
     "differences": 0,
@@ -26713,6 +26800,15 @@
     "differences": 0,
     "error": {
      "index": 846,
+     "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "counted-exact-length": {
+    "differences": 0,
+    "error": {
+     "index": 930,
      "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
     },
     "errors": 6,
@@ -27913,6 +28009,15 @@
     "errors": 6,
     "matched": 0
    },
+   "counted-exact-length": {
+    "differences": 0,
+    "error": {
+     "index": 930,
+     "message": "java.lang.IllegalArgumentException: Unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "counted-filter": {
     "differences": 0,
     "error": {
@@ -28752,6 +28857,11 @@
     "matched": 6
    },
    "counted-eight": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-exact-length": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -29663,6 +29773,11 @@
     "errors": 0,
     "matched": 6
    },
+   "counted-exact-length": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "counted-filter": {
     "differences": 0,
     "errors": 0,
@@ -30552,7 +30667,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 930,
+     "index": 936,
      "message": "unsupported"
     },
     "errors": 6,
@@ -30822,6 +30937,11 @@
     "matched": 6
    },
    "counted-eight": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-exact-length": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -31188,7 +31308,7 @@
    "integer-seam": {
     "differences": 0,
     "error": {
-     "index": 936,
+     "index": 942,
      "message": "unsupported"
     },
     "errors": 6,
@@ -31901,6 +32021,11 @@
     "matched": 6
    },
    "counted-eight": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-exact-length": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -32824,6 +32949,15 @@
     "errors": 6,
     "matched": 0
    },
+   "counted-exact-length": {
+    "differences": 0,
+    "error": {
+     "index": 930,
+     "message": "Invalid_argument(\"unsupported generator\")"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "counted-filter": {
     "differences": 0,
     "error": {
@@ -33693,7 +33827,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 930,
+     "index": 936,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -33963,6 +34097,11 @@
     "matched": 6
    },
    "counted-eight": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-exact-length": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -35026,6 +35165,11 @@
     "errors": 0,
     "matched": 6
    },
+   "counted-exact-length": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "counted-filter": {
     "differences": 0,
     "errors": 0,
@@ -35809,6 +35953,11 @@
     "matched": 6
    },
    "counted-eight": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-exact-length": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -36600,6 +36749,11 @@
     "errors": 0,
     "matched": 6
    },
+   "counted-exact-length": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "counted-filter": {
     "differences": 0,
     "errors": 0,
@@ -37383,6 +37537,11 @@
     "matched": 6
    },
    "counted-eight": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-exact-length": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -38306,6 +38465,15 @@
     "errors": 6,
     "matched": 0
    },
+   "counted-exact-length": {
+    "differences": 0,
+    "error": {
+     "index": 930,
+     "message": "unsupported generator"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "counted-filter": {
     "differences": 0,
     "error": {
@@ -39175,7 +39343,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 930,
+     "index": 936,
      "message": "unsupported"
     },
     "errors": 6,
@@ -39445,6 +39613,11 @@
     "matched": 6
    },
    "counted-eight": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "counted-exact-length": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -40607,6 +40780,15 @@
     "differences": 0,
     "error": {
      "index": 846,
+     "message": "Error: unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "counted-exact-length": {
+    "differences": 0,
+    "error": {
+     "index": 930,
      "message": "Error: unsupported program"
     },
     "errors": 6,

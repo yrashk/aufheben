@@ -26,3 +26,11 @@ paths are mapped and how to interpret the output.
 The native encoder follows [miniz_oxide 0.8.9](LICENSE.miniz) for
 single-block replay bodies up to 128 bytes. Longer tapes and exceptional
 Huffman tables fall back to zlib and may differ in compressed bytes.
+
+## Counted draws
+
+[DrawCounted](counted.go) is an Aufheben extension. It records the length
+and each element as separate draws. The [public runner](runner.go) and
+[portable worker](program.go) share the reducer. Probes re-enter the
+callback with a limited prefix and, for continuation probes, a fresh
+stream. The worker additionally records which probes were accepted.

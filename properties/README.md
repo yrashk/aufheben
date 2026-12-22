@@ -1699,3 +1699,34 @@ python recheck.py $(find reports -name 'count*.json' ! -name 'counted-replay*' |
 python counted_replay.py reports/counted-replay.json --worker "$w"
 python counted_replay.py reports/counted-replay-shrunk.json --all-histories --worker "$w"
 ```
+
+### Exact-length failures
+
+The [first Go campaign](reports/go-counted-before.json) varied 17 families
+with seed `7021546571`, 32 programs per family and varied budgets. Three
+attempt histories differed. Hegel reduced the two affected families in
+2,024 and 167 attempts. Both discrepancies were in the acceptance flag
+when shrinking duplicates. The public test in
+[Go](../implementations/go/counted_test.go) and the
+[oracle test](test_differential.py) preserve the six-element case.
+
+`counted-exact-length` holds the lower and upper failure thresholds equal.
+An element can equal the length. The filter divides the failing length
+exactly, so the target is reachable while shorter probes can be rejected.
+The comparison covers the order of the probes, including those that pass.
+
+From this directory, build the Go worker and reuse the Bash `workers`
+array in [Counted continuation limit](#counted-continuation-limit).
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go test ./... &&
+  CGO_ENABLED=0 go build -o /tmp/go141 ./cmd/worker)
+python differential.py --family counted-exact-length --cases 128 --seed 1630014721 \
+  --vary-budget --out /tmp/exact141.json --worker /tmp/go141
+python recheck.py /tmp/exact141.json reports/go-counted-before.json \
+  --replay --check-fixed --worker /tmp/go141 "${workers[@]}"
+python recheck.py $(find reports -name 'count*.json' ! -name 'counted-replay*' | sort) \
+  --replay --check-fixed --worker /tmp/go141
+python counted_replay.py reports/counted-replay.json --worker /tmp/go141
+python counted_replay.py reports/counted-replay-shrunk.json --all-histories --worker /tmp/go141
+```

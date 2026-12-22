@@ -99,3 +99,30 @@ strings. The portable scalar reducer works with arbitrary-precision offsets and
 signed 64-bit search distances. List reduction still assumes machine
 integers. General minimization of arbitrary integers and mixed tuples
 remains open. See the [wide offset campaign](../../properties/README.md#wide-offset-failures).
+
+## Counted integer sequences
+
+The local `DrawCounted` helper draws a length followed by that many direct
+integer choices. With sizing enabled, a length of four and maximum ten
+gives elements in the range zero through two.
+
+```go
+err := hegel.Run(func(tc hegel.TestCase) {
+    xs := hegel.DrawCounted(tc, 10, true)
+    tc.Assume(len(xs)%2 == 0)
+    if len(xs) >= 2 {
+        tc.Fail()
+    }
+}, hegel.WithSeed(42), hegel.WithTestCases(32))
+```
+
+This deliberately fails. The smallest failing array contains two zeros.
+Its replay tape is `[2, 0, 0]`, including the count. Pass the printed blob
+to `hegel.WithReplay` to repeat the failure. The [API tests](counted_test.go)
+check the callback counts and reject replays with a passing predicate.
+
+The [exact-length campaign](../../properties/README.md#exact-length-failures)
+checks standalone failures determined by length. Positive minima are tested
+through maximum ten. Bounds through 65 cover reductions to zero. Arbitrary
+element predicates, nested counted loops and matching every mutation in the
+public runner remain outside this scope.

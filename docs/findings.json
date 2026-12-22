@@ -966,6 +966,13 @@
       "title": "A tentative zero leaked into the next shrink attempt",
       "case": "Draw 16 integers between zero and 31. The sequence contains two copies of 21 and one six. Try replacing the six, then shrink the repeated values.",
       "body": "The [reduced program](properties/reports/counted-continuation-before.json) uses seed `7624080738346329602`, budget one and a failure window covering counts zero through 16. Only three positions matter. Positions below are one-based within the elements, excluding the count.\n\n| Callback | Element 6 | Element 13 | Element 15 | Accepted |\n| --- | ---: | ---: | ---: | --- |\n| Original failure | 21 | 21 | 6 | — |\n| First probe | 21 | 21 | 0 | No |\n| Next probe in Rust | 0 | 0 | 6 | Yes |\n| Earlier Lean, Odin and both Swift paths | 0 | 0 | 0 | Yes |\n\n**Why it matters.** The first probe still fails, but the reference only uses it to inspect the shape of the callback. The duplicate pass starts from the original failure. Four workers had treated a smaller failing probe as an improvement and kept the tentative zero. Comparing only the final empty sequence would miss this error.\n\n**Resolved on this sample.** The four corrected paths and six other workers matched [640 generated programs and one reduction](properties/README.md#counted-continuation-limit), with 385 independent replays and 385 changed predicates each."
+    },
+    {
+      "id": "F139",
+      "category": "Counted draws",
+      "title": "Go retried the count before finishing a duplicate pass",
+      "case": "Fail only at length six. A six also appears inside the sequence, alongside two fours. Which group should the shrinker try next?",
+      "body": "The [reduced case](properties/reports/go-counted-before.json) uses seed `2634055118910479523` and budget eight. The first value in each row is the count. Callback indices start at zero.\n\n| Callback | Rust | Earlier native Go |\n| --- | --- | --- |\n| 40 | `[6, 0, 6, 0, 4, 4, 0]` | Same |\n| 41 | `[6, 0, 6, 0, 0, 0, 0]` accepted | `[3, 0, 3, 0]` passed |\n| 42 | `[3, 0, 3, 0]` passed | `[4, 0, 4, 0, 4]` passed |\n\n**Cause.** The count and the inner six belong to one group. Visiting that group again after clearing another value created extra attempts before the two fours were cleared. Rust tries each group once per pass.\n\n**Resolution.** The [native Go reducer](implementations/go/counted.go) now skips later copies of the count during that pass. The [regression test](implementations/go/counted_test.go) checks 112 callbacks and the accepted tape at index 41. This was an Aufheben bug. The original Go binding was unchanged."
     }
   ]
 }

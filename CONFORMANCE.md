@@ -2149,3 +2149,26 @@ The six-case matrix across 23 workers records 13,631 matches, zero unequal
 traces and 8,035 unsupported or errored comparisons. Only 36 of 157 families
 matched all six cases on every worker. These results measure the selected
 programs and worker paths. Public API coverage is tracked separately.
+
+### Go counted draws and exact lengths
+
+Go 1.26.12 with CGO disabled matched 816 of 948 sampled cases. The remaining
+132 involve cloned streams. Run `go test ./...` and `go vet ./...` from
+`implementations/go` with `CGO_ENABLED=0`. The frozen verifier matched 739
+runs, 25,261 callbacks and 198 failure replays. The public API tests compare
+callback counts at six minima, reproduce failures and change the predicate.
+
+The [exact-length checks](properties/README.md#exact-length-failures) cover
+positive minima through maximum ten. The [first campaign](properties/reports/go-counted-before.json)
+exposed three callback differences in two families. F139 records why the
+same count group was visited twice. Both Go and Ruby matched the archived
+5,312 generated programs, 18 reductions and two witnesses, with 3,347
+independent replays and 3,347 changed predicates each. Go also matched
+2,304 replay checks, including 64 histories. These campaigns overlap.
+
+After the fix, Go, Ruby, Racket, Nim, Julia, both Python paths, Lean,
+Odin and both Swift paths matched 672 generated cases and both reductions.
+That includes 128 fresh exact-length programs. Each path matched 445
+independent failure replays and 445 changed predicates. Across all 23
+workers the 158-family matrix has 13,799 matches, zero unequal traces and
+8,005 unsupported or errored comparisons.
