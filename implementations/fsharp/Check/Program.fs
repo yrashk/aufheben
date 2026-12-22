@@ -28,7 +28,57 @@ let private node (choice:Node) =
     | _ -> failwith "Invalid node"
 
 let draws (pairs:(string*obj)[]) =
-    pairs |> Array.map (fun (_,x) -> match x with :? bigint as n -> wire n | _ -> x)
+    pairs |> Array.map (fun (_,x) ->
+        match x with
+        | :? bigint as n -> wire n
+        | :? (bigint list) as xs -> box (List.map wire xs)
+        | _ -> x)
+
+let private boxed (g:Generator<'T>) = Generator<obj>(g.Label,fun tc -> box (g.Generate tc))
+
+let rec private compile (p:JsonNode) : Generator<obj> =
+    let kind = p["kind"].GetValue<string>()
+    let num (key:string) = number p[key]
+    let size (key:string) = if isNull p[key] then 0 else p[key].GetValue<int>()
+    let low,high = size "minimum",size "maximum"
+    let ints () = IntegerGenerator<bigint>(id,id,num "lo",num "hi")
+    let integer (g:Generator<bigint>) = Generator(g.Label,fun tc -> wire (g.Generate tc))
+    match kind with
+    | "boolean" -> boxed Gen.bool
+    | "integer" -> integer (ints())
+    | "affine" -> ints() |> Gen.map (fun x -> x*num "scale"+num "offset") |> integer
+    | "sample" -> Gen.item (p["values"].AsArray()) |> boxed
+    | "constant" -> Gen.constant p["value"] |> boxed
+    | "branch" | "tuple" ->
+        let parts = p["parts"].AsArray() |> Seq.map compile |> Seq.toArray
+        if kind="branch" then Gen.oneOf parts
+        else
+            let label = "tuple:" + (parts |> Seq.map _.Label |> String.concat ",")
+            Generator(label,fun tc -> box (parts |> Array.map (fun g -> g.Generate tc)))
+    | "list" | "sequence" | "unique" ->
+        let child = if kind="sequence" then compile p["element"] else integer (ints())
+        let xs = (Gen.array child).MinSize(low).MaxSize(high)
+        boxed (if kind="unique" then xs.Unique() else xs)
+    | "set" ->
+        let xs = (Gen.set (ints())).MinSize(low).MaxSize(high)
+        xs |> Gen.map (fun values -> [|box "set";box (values |> Seq.map wire |> Seq.toArray)|]) |> boxed
+    | "dict" | "permutation" | "subsequence" ->
+        let values = p["values"].AsArray()
+        Generator(kind,fun tc ->
+            let remaining = ResizeArray<int>(seq {0..values.Count-1})
+            let selected = ResizeArray<int>()
+            let entries = Collections.Generic.Dictionary<string,bool>()
+            while remaining.Count>0 && (kind="permutation" || tc.More(low,high,selected.Count,false)) do
+                let i = int (tc.Integer(0I,bigint (remaining.Count-1)))
+                let k = remaining[i]
+                remaining.RemoveAt i
+                selected.Add k
+                if kind="dict" then entries.Add(values[k].GetValue<string>(),Gen.bool.Generate tc)
+            if kind="dict" then box entries
+            else
+                if kind="subsequence" then selected.Sort()
+                box (selected |> Seq.map (fun i -> values[i]) |> Seq.toArray))
+    | _ -> raise (NotSupportedException kind)
 
 let run (request:JsonNode) (budget:int) replay =
     let p = request["program"]
@@ -68,7 +118,15 @@ let run (request:JsonNode) (budget:int) replay =
                 if not (isNull p["multiple_of"]) then tc.Assume (x % num "multiple_of" = 0I)
                 if not (isNull p["fail_at"]) && x>=num "fail_at" &&
                    (isNull p["fail_through"] || x<=num "fail_through") then raise Counterexample
-        | _ -> raise (NotSupportedException kind)
+        | "list" when not (isNull p["fail_at"]) ->
+            let g = IntegerGenerator<bigint>(id,id,num "lo",num "hi")
+            let values = (Gen.list g).MinSize(int (num "minimum")).MaxSize(int (num "maximum"))
+            fun tc ->
+                let xs = tc.Draw values
+                if List.sum xs >= num "fail_at" then raise Counterexample
+        | _ ->
+            let g = compile p
+            fun tc -> tc.Draw g |> ignore
     let trace = ResizeArray<obj>()
     let observe (o:Outcome) (phase:string) (accepted:bool option) =
         match o.Failure with Some Counterexample | None -> () | Some e -> raise e
@@ -111,7 +169,9 @@ let verify path =
         for i,row in corpus["runs"].AsArray() |> Seq.indexed do
             let budget = (if isNull row["budget"] then corpus["settings"].["test_cases"] else row["budget"]).GetValue<int>()
             match row["program"].["kind"].GetValue<string>() with
-            | "boolean" | "weighted" | "integer" | "affine" | "dependent" | "filter" | "flatmap" ->
+            | "boolean" | "weighted" | "integer" | "affine" | "dependent" | "filter" | "flatmap"
+            | "list" | "sequence" | "unique" | "set" | "dict" | "subsequence" | "permutation"
+            | "branch" | "tuple" | "constant" | "sample" ->
                 let actual = run row budget None
                 count <- count+1
                 calls <- calls+actual["trace"].AsArray().Count
@@ -147,6 +207,13 @@ let tests () =
         (fun (x,y,z) -> min x y<=z && z<=max x y)
     let blocked = Gen.constant 1 |> Gen.filter (fun _ -> false)
     require (Hegel.run(settings,fun tc -> tc.Draw blocked |> ignore).Error=Some "unsatisfiable")
+    holds ((Gen.list Gen.int).MinSize(1).MaxSize(3)) (fun xs -> xs.Length>=1 && xs.Length<=3)
+    holds ((Gen.array Gen.int).MinSize(2).MaxSize(2)) (fun xs -> xs.Length=2)
+    holds ((Gen.set Gen.int).MinSize(1).MaxSize(4)) (fun xs -> xs.Count>=1 && xs.Count<=4)
+    holds ((Gen.mapOf Gen.int Gen.bool).MinSize(1).MaxSize(2)) (fun m -> m.Count=1 || m.Count=2)
+    holds ((Gen.list Gen.int).UniqueBy(fun x -> x%3)) (fun xs -> List.distinctBy (fun x -> x%3) xs = xs)
+    let impossible = (Gen.list (Gen.constant 1)).MinSize(2).MaxSize(2).Unique()
+    require (Hegel.run(settings,fun tc -> tc.Draw impossible |> ignore).Error=Some "unsatisfiable")
     holds (Gen.weightedBool 0.) not
     holds (Gen.weightedBool 1.) id
     holds (Gen.bigint.Min(1I <<< 72)) (fun n -> n >= (1I <<< 72))
@@ -166,6 +233,19 @@ let tests () =
     invalid failure.ReproduceBlob (fun tc -> tc.Draw Gen.bool |> ignore)
     invalid failure.ReproduceBlob (fun _ -> raise Counterexample)
     invalid failure.ReproduceBlob (fun tc -> tc.Draw Gen.int |> ignore)
+    let values = (Gen.list (Gen.int.Min(0).Max(9))).MaxSize(3)
+    let sum (tc:TestCase) =
+        if List.sum (tc.Draw(values,"xs")) >= 9 then raise Counterexample
+    let trials = ResizeArray<Outcome>()
+    let sumSettings = Settings(Seed=Nullable 18121792426341327168UL,TestCases=1L)
+    let reduced = Engine.run sumSettings sum (fun o _ _ -> trials.Add o)
+    let witness = Array.exactlyOne reduced.Failures
+    require (unbox<int list> witness.Draws["xs"] = [9])
+    require (witness.ReproduceBlob="AAMAAAABAQAKAQAAAAkBAA==")
+    require (trials.Count=94 && trials[29].Verdict="interrupted" && trials[29].Case.Draws.Length=0)
+    try replay witness.ReproduceBlob sum; failwith "Missed list failure"
+    with Counterexample -> ()
+    invalid witness.ReproduceBlob (fun tc -> tc.Draw((Gen.list Gen.bool).MaxSize(3)) |> ignore)
     require (not (same (JsonNode.Parse "1") (JsonNode.Parse "1.0")))
     require (not (same (JsonNode.Parse "false") (JsonNode.Parse "true")))
     // Exercise tiered optimization in a single long-lived process.

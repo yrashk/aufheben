@@ -386,7 +386,7 @@ The [five-family audit](properties/reports/fsharp-audit.json) matched
 [warm-up correction](FINDINGS.md#f21-native-f-shifted-the-stream-after-warm-up),
 F# and Racket matched 1,032 generated inputs and ten reduced witnesses.
 All ten paths passed the new probability-neighbors and repeatability checks.
-The independent F# port still needs multi-draw mutation, collections,
+At this stage the F# port still needed multi-draw mutation, collections,
 general shrinking and the other generators and settings listed in its guide.
 
 ## F# dependent draws and unsigned mutation
@@ -400,3 +400,15 @@ dynamic bounds, filtering, interruption and dependent Boolean sequences.
 The 56th family found [unsigned conversion and mutation errors](FINDINGS.md#f22-go-and-nim-rejected-unsigned-dependent-bounds)
 in Go, Nim and Julia. All ten paths matched all 224 unsigned dependent
 cases after correction. This does not cover unsigned failure shrinking.
+
+## F# collections and list shrinking
+
+F# matched 637 frozen runs, 22,058 callbacks and all 198 failure replays.
+The 102 skipped runs cover text, bytes, floating point, recursive trees,
+IP addresses and UUIDs. The [eight-family audit](properties/reports/fsharp-full-audit.json)
+matched 3,224 historical inputs and 12 reduced examples. F# also matched
+392 prior sum-triplet inputs and three reduced cases. Racket and F#
+matched [448 collection inputs](properties/reports/fsharp-collections.json)
+and [192 sum programs](properties/reports/fsharp-sums.json).
+List shrinking specializes in nonnegative element sums. See the
+[F# guide](implementations/fsharp/README.md) for other limits.

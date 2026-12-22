@@ -9,7 +9,6 @@ exception DidNotReproduceException of string
 exception internal Rejected
 exception internal Interrupted
 
-type internal Value = Bit of bool | Number of bigint
 type internal Constraint = Probability of float | Bounds of bigint * bigint
 type internal Node = { Value:Value; Constraint:Constraint; Forced:bool }
 
@@ -106,6 +105,7 @@ type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option) =
                             Array.concat [xs[..a-1]; source; xs[b..c-1]; source; xs[d..]]
                     if not (seen.Contains(Blob.encode proposal)) then yield proposal
     }
+    member val internal ListLimit = 0 with get,set
     member internal _.Nodes = nodes.ToArray()
     member internal _.Draws = draws.ToArray()
     member internal _.Close() =
@@ -167,6 +167,36 @@ type IntegerGenerator<'T> internal (convert:'T -> bigint, project:bigint -> 'T,l
     member _.Min(value:'T) = IntegerGenerator(convert,project,convert value,hi)
     member _.Max(value:'T) = IntegerGenerator(convert,project,lo,convert value)
 
+type CollectionGen<'T,'R> internal
+    (element:Generator<'T>, low:int, high:int option, key:('T -> obj) option, finish:'T[] -> 'R) =
+    inherit Generator<'R>((if key.IsSome then "unique:" else "list:") + element.Label,fun tc ->
+        let limit = defaultArg high Int32.MaxValue
+        if low=0 && key.IsNone && element.Label="integer" && tc.Nodes.Length=0 then tc.ListLimit <- limit
+        let keys = HashSet<obj>(HashIdentity.Structural)
+        let items = ResizeArray<'T>()
+        let mutable rejected = 0
+        let more () =
+            let stop = rejected > max 3 (2*items.Count)
+            if stop && items.Count<low then raise Interrupted
+            tc.More(low,limit,items.Count,stop)
+        while more() do
+            let value = element.Generate tc
+            match key with
+            | Some f when not (keys.Add(f value)) -> rejected <- rejected+1
+            | _ -> items.Add value
+        finish (items.ToArray()))
+    do
+        if low<0 || Option.exists ((>) low) high then invalidArg "size" "Invalid size interval"
+    member _.MinSize n = CollectionGen(element,n,high,key,finish)
+    member _.MaxSize n = CollectionGen(element,low,Some n,key,finish)
+    member _.Unique() = CollectionGen(element,low,high,Some box,finish)
+    member _.UniqueBy f = CollectionGen(element,low,high,Some (f >> box),finish)
+
+type ListGen<'T> = CollectionGen<'T,'T list>
+type ArrayGen<'T> = CollectionGen<'T,'T[]>
+type SetGen<'T when 'T:comparison> = CollectionGen<'T,Set<'T>>
+type MapGen<'K,'V when 'K:comparison> = CollectionGen<'K*'V,Map<'K,'V>>
+
 // API and computation expression adapted from hegeldev/hegel d5c3c738 (LICENSE.hegel).
 [<RequireQualifiedAccess>]
 module Gen =
@@ -193,6 +223,10 @@ module Gen =
         Generator("tuple:"+a.Label+","+b.Label,fun tc -> a.Generate tc,b.Generate tc)
     let tuple3 (a:Generator<_>) (b:Generator<_>) (c:Generator<_>) =
         Generator("tuple:"+a.Label+","+b.Label+","+c.Label,fun tc -> a.Generate tc,b.Generate tc,c.Generate tc)
+    let list (g:Generator<'T>) : ListGen<'T> = CollectionGen(g,0,None,None,List.ofArray)
+    let array (g:Generator<'T>) : ArrayGen<'T> = CollectionGen(g,0,None,None,id)
+    let set (g:Generator<'T>) : SetGen<'T> = CollectionGen(g,0,None,Some box,Set.ofArray)
+    let mapOf keys values = CollectionGen(tuple2 keys values,0,None,Some (fst >> box),Map.ofArray)
     let weightedBool p =
         if not (p>=0. && p<=1.) then invalidArg "p" "Probability outside [0,1]"
         let forced = if p=0. || p=1. then Some (p=1.) else None
@@ -232,7 +266,7 @@ module internal Engine =
         if settings.TestCases<=0L then invalidArg "TestCases" "Positive budget required"
         let seed = if settings.Seed.HasValue then settings.Seed.Value else BitConverter.ToUInt64(Security.Cryptography.RandomNumberGenerator.GetBytes 8)
         let stream = Stream.Seed seed
-        let invoke rng tape =
+        let invoke partial rng tape =
             let tc = TestCase(rng,tape)
             let result verdict failure = { Case=tc; Verdict=verdict; Failure=failure }
             try
@@ -240,11 +274,12 @@ module internal Engine =
                 with
                 | Interrupted -> result "interrupted" None
                 | Rejected -> result "reject" None
+                | DidNotReproduceException _ when partial -> result "interrupted" None
                 | DidNotReproduceException _ -> reraise()
                 | e -> result "fail" (Some e)
             finally tc.Close()
         let replay blob =
-            let outcome = invoke None (Some (Blob.decode blob))
+            let outcome = invoke false None (Some (Blob.decode blob))
             observe outcome "final" None
             match outcome.Failure with
             | None -> raise (DidNotReproduceException "Failure disappeared")
@@ -254,20 +289,35 @@ module internal Engine =
         let reduce outcome =
             let nodes = outcome.Case.Nodes
             let tape = nodes |> Array.map _.Value
-            match nodes with
-            | [|{Value=Number x; Constraint=Bounds(lo,hi)}|] ->
+            let confirm () =
                 for _ in 1..5 do
-                    let check = invoke None (Some tape)
+                    let check = invoke false None (Some tape)
                     observe check "unreported" None
                     if check.Failure.IsNone then raise (DidNotReproduceException "Unstable property")
-                let attempt n eligible =
-                    let trial = invoke None (Some [|Number n|])
-                    let accept = eligible && (trial.Failure |> Option.exists (fun e -> e.GetType()=outcome.Failure.Value.GetType()))
-                    observe trial "shrink" (Some accept)
-                    accept
-                tape[0] <- Number (Scalar.reduce lo hi x attempt)
-            | _ -> ()
-            replay (Blob.encode tape)
+            let evaluate xs eligible partial =
+                let trial = invoke partial None (Some xs)
+                let fails = trial.Failure |> Option.exists (fun e -> e.GetType()=outcome.Failure.Value.GetType())
+                observe trial "shrink" (Some (eligible && fails))
+                fails
+            let limit = outcome.Case.ListLimit
+            let isList =
+                limit>0 && tape.Length>=3 && tape.Length%2=1 &&
+                (nodes |> Array.indexed |> Array.forall (fun (i,node) ->
+                    if i%2=0 then node.Value=Bit (i<tape.Length-1)
+                    else match node.Constraint with Bounds(lo,_) -> lo=0I | _ -> false))
+            let reduced =
+                match nodes with
+                | [|{Value=Number x; Constraint=Bounds(lo,hi)}|] ->
+                    confirm()
+                    let attempt n eligible = evaluate [|Number n|] eligible false && eligible
+                    [|Number (Scalar.reduce lo hi x attempt)|]
+                | _ when isList ->
+                    confirm()
+                    let xs = tape |> Array.choose (function Number n -> Some n | _ -> None)
+                    let high = match nodes[1].Constraint with Bounds(_,hi) -> hi | _ -> invalidOp "List bounds"
+                    Lists.reduce xs limit high stream evaluate
+                | _ -> tape
+            replay (Blob.encode reduced)
         let finish valid =
             if valid=0 then {Status=Error; Failures=[||]; Error=Some "unsatisfiable"}
             else {Status=Passed; Failures=[||]; Error=None}
@@ -276,7 +326,7 @@ module internal Engine =
         let rec loop valid invalid =
             let prefix = if pending.MoveNext() then Some pending.Current else None
             let rng = if valid+invalid=0 && settings.TestCases>1L then None else Some(stream.Spawn())
-            let outcome = invoke rng prefix
+            let outcome = invoke false rng prefix
             let tc = outcome.Case
             tc.Nodes |> Array.map _.Value |> Blob.encode |> seen.Add |> ignore
             observe outcome "generate" None

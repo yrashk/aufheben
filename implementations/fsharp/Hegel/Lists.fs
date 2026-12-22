@@ -1,0 +1,193 @@
+namespace Hegel.FSharp
+
+open System.Collections.Generic
+
+type internal Value = Bit of bool | Number of bigint
+
+// List passes operate on values. Chunk deletion instead works on the
+// interleaved continuation flags and integer choices, including partial tapes.
+module internal Lists =
+    type Mode = Reduce | Probe | Inspect | Continuation
+
+    let tape (xs:bigint[]) =
+        Array.init (2*xs.Length+1) (fun i ->
+            if i%2=0 then Bit (i<2*xs.Length) else Number xs[i/2])
+
+    let numeric = function Bit true -> 1I | Bit false -> 0I | Number x -> x
+    let cut i n (xs:'a[]) = Array.append xs[..i-1] xs[i+n..]
+
+    let reduce (initial:bigint[]) limit high (stream:Stream) evaluate =
+        let mutable best,checkpoint = initial,initial
+        let changed = HashSet<int>()
+        let seen = Dictionary<bigint[],bool>(HashIdentity.Structural)
+        seen[initial] <- true
+        let attempt mode (xs:bigint[]) =
+            let better = xs.Length<best.Length || (xs.Length=best.Length && xs<best)
+            if not better && mode=Reduce then false
+            else
+                let eligible = better && mode<>Inspect
+                if mode=Continuation || not (seen.ContainsKey xs) then
+                    if mode=Probe then stream.Spawn() |> ignore
+                    seen[xs] <- evaluate (tape xs) eligible false
+                if eligible && seen[xs] then
+                    best <- xs
+                    if xs.Length<>checkpoint.Length then changed.Clear()
+                    else
+                        for i in 0..xs.Length-1 do
+                            if xs[i]<>checkpoint[i] then changed.Add i |> ignore
+                    true
+                else false
+        let replace mode i x =
+            if best[i]=x then true
+            elif x<0I || x>high then false
+            else
+                let xs = Array.copy best
+                xs[i] <- x
+                attempt mode xs
+        let offset () =
+            let active = changed |> Seq.filter (fun i -> best[i]>0I) |> Set.ofSeq
+            if active.Count>=2 then
+                let basis = best
+                let bound = active |> Seq.map (fun i -> basis[i]) |> Seq.min
+                Scalar.search (fun k ->
+                    k<=bound && attempt Reduce (basis |> Array.mapi (fun i x -> if active.Contains i then x-k else x)))
+                changed.Clear()
+                checkpoint <- best
+        let rec repeat f =
+            let old = best
+            f()
+            if not (obj.ReferenceEquals(old,best)) then repeat f
+        let binary () =
+            repeat (fun () ->
+                for i in 0..best.Length-1 do
+                    let lower x =
+                        if replace Reduce i x then
+                            offset()
+                            true
+                        else false
+                    Scalar.minimize (fun () -> best[i]) lower (replace Reduce i))
+        let group (places:int[]) =
+            let lower x =
+                x>=0I && attempt Reduce (best |> Array.mapi (fun i v -> if Array.contains i places then x else v))
+            lower 0I |> ignore
+            repeat (fun () ->
+                lower (best[places[0]]/2I) |> ignore
+                for step in [2I;1I] do Scalar.search (fun k -> lower (best[places[0]]-step*k)))
+        let deleteAndGroup () =
+            repeat (fun () ->
+                let mutable k = 0
+                while k < 2*best.Length do
+                    attempt Reduce (cut (k/2) 1 best) |> ignore
+                    k <- k+1)
+            if best.Length>=2 then
+                attempt Reduce [||] |> ignore
+                repeat (fun () ->
+                    let snapshot = best
+                    let groups = Array.init snapshot.Length id |> Array.groupBy (fun i -> snapshot[i])
+                    for value,places in groups do
+                        if value<>0I && places.Length>=2 then
+                            group places
+                            if places.Length>=3 && places.Length<=8 then
+                                for skip in places do
+                                    if places |> Array.forall (fun i -> best[i]=value) then
+                                        group (Array.filter ((<>) skip) places))
+        let raw (choices:Value[]) =
+            let xs = ResizeArray<bigint>()
+            let mutable i = 0
+            while i<choices.Length && (i%2=1 || numeric choices[i]<>0I) do
+                if i%2=1 then xs.Add(numeric choices[i])
+                i <- i+1
+            if i<choices.Length then attempt Reduce (xs.ToArray()) |> ignore
+            else
+                let prefix = Array.init i (fun j -> if j%2=0 then Bit true else Number xs[j/2])
+                let starts values =
+                    let full = tape values
+                    full.Length>=i && full[..i-1]=prefix
+                if not (Seq.exists starts seen.Keys) then evaluate prefix false true |> ignore
+        let chunks () =
+            let original = tape best
+            let n = original.Length
+            for k in 4 .. -1 .. 1 do
+                for i in 0..n-k do raw (cut i k original)
+            for k in n-1 .. -1 .. 1 do
+                for i in n-k-1 .. -1 .. 0 do
+                    let shorter = cut i k original
+                    raw shorter
+                    if i>0 && numeric original[i-1]<>0I then
+                        shorter[i-1] <- match original[i-1] with Bit _ -> Bit false | Number x -> Number (x-1I)
+                        raw shorter
+            let current = tape best
+            let mutable k = current.Length
+            while k>0 do
+                let mutable i = 0
+                while i+k<=current.Length do
+                    if numeric current[i]=0I then i <- i+1
+                    else
+                        let zeroed = Array.copy current
+                        for j in i..i+k-1 do zeroed[j] <- if j%2=0 then Bit false else Number 0I
+                        raw zeroed
+                        i <- i+k
+                k <- k/2
+        let redistribute () =
+            repeat (fun () ->
+                for i in best.Length-2 .. -1 .. 0 do
+                    let total = best[i]+best[i+1]
+                    if total<=high then
+                        let xs = Array.copy best
+                        xs[i] <- 0I
+                        xs[i+1] <- total
+                        attempt Reduce xs |> ignore)
+            if best.Length>1 && best.Length<limit then attempt Reduce best[..best.Length-2] |> ignore
+            let mutable j = 1
+            while j<best.Length do
+                attempt Reduce best[..j-1] |> ignore
+                j <- j+1
+            for target in List.distinct [0I; Array.last best - 1I] do
+                if target>=0I then
+                    let lowered = Array.copy best
+                    lowered[lowered.Length-1] <- target
+                    attempt Reduce lowered |> ignore
+                    if best.Length<limit then
+                        let prefix = tape lowered
+                        prefix[prefix.Length-1] <- Bit true
+                        for _ in 1..3 do raw prefix
+        let probe () =
+            for i in 0..best.Length-1 do
+                replace Probe i (best[i]+1I) |> ignore
+                replace Probe i high |> ignore
+            if best.Length>0 && best.Length<limit then
+                let r = stream.Spawn()
+                let xs = ResizeArray<bigint>(best)
+                let p = 1. - 1./(2. + min 5. (float limit/2.))
+                let cutoff = uint64 (System.Math.Clamp(int (256.*(1.-p)),1,255))
+                xs.Add(r.Integer(0I,high))
+                while xs.Count<limit && r.Word() &&& 255UL >= cutoff do xs.Add(r.Integer(0I,high))
+                attempt Continuation (xs.ToArray()) |> ignore
+            for i in 0..best.Length-1 do
+                for delta in 1I..5I do
+                    replace Inspect i (best[i]+delta) |> ignore
+                    replace Inspect i (best[i]-delta) |> ignore
+        for i in 0..best.Length-1 do
+            if best[i]<=10I then replace Inspect i 0I |> ignore
+        let mutable early = false
+        repeat (fun () ->
+            let start = best
+            if early then binary()
+            deleteAndGroup()
+            for i in 0..best.Length-1 do replace Reduce i 0I |> ignore
+            if best.Length>1 then
+                attempt Reduce (Array.sort best) |> ignore
+                chunks()
+            let before = best
+            if not early then binary()
+            early <- start.Length=best.Length && best.Length>1 && not (obj.ReferenceEquals(before,best))
+            repeat (fun () ->
+                for i in 0..best.Length-1 do
+                    let mutable a,b = 0I,best[i]
+                    while b-a>1I do
+                        let mid = (a+b)/2I
+                        if replace Reduce i mid then b <- mid else a <- mid)
+            offset()
+            if best.Length>0 then redistribute()
+            probe())
+        tape best

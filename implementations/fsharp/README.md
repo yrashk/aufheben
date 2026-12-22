@@ -1,7 +1,7 @@
-# Native F# scalar engine
+# Native F# engine
 
 The .NET 8 library in Hegel implements its own stream, choice sampling,
-property loop, scalar reducer and raw replay. The separate Check project
+property loop, scalar and list reducers, and raw replay. The separate Check project
 hosts tests, the fixture verifier and the JSON-lines worker. Neither project
 references C# Hegel or a native engine. Tested on Linux x64 with SDK 9.0.321
 and runtime 8.0.34.
@@ -40,7 +40,7 @@ From properties in the pinned Python oracle environment, after building the libr
 worker=../implementations/fsharp/Check/bin/Release/net8.0/Check.dll
 python recheck.py reports/fsharp-scalar-before.json reports/fsharp-holdout.json --worker "dotnet $worker" --worker 'racket ../implementations/racket/worker.rkt'
 python repeatability.py --worker dotnet "$worker"
-python audit.py --family boolean --family integer --family wide --family threshold --family even --out /tmp/fsharp-audit.json --worker dotnet "$worker"
+python audit.py --out /tmp/fsharp-audit.json --worker dotnet "$worker"
 python differential.py --family probability-neighbors --family sparse-threshold --vary-budget --cases 32 --out /tmp/fresh.json --worker dotnet "$worker"
 python differential.py --control --family integer --seed 4628297716282153373 --vary-budget --cases 12 --out /tmp/control.json --worker dotnet "$worker"
 ```
@@ -50,23 +50,27 @@ with nine differences. The native tests also reject truncated, incompatible,
 unused and nonfailing tapes. The [first campaign](../../properties/reports/fsharp-scalar-before.json)
 records a warm-up bug. See [F21](../../FINDINGS.md#f21-native-f-shifted-the-stream-after-warm-up)
 for the reduced input and fix. The [holdout](../../properties/reports/fsharp-holdout.json)
-adds 456 inputs from 19 families. The [historical audit](../../properties/reports/fsharp-audit.json)
-is limited to the five selected families.
+adds 456 inputs from 19 families. The [original audit](../../properties/reports/fsharp-audit.json)
+covered five families. The command above now exercises all eight historical families.
 
 ## Limits
 
-The verifier compares Boolean, weighted Boolean, integer, affine, dependent, filter and flatmap runs.
+The verifier compares Boolean, weighted Boolean, integer, affine, dependent,
+filter, flatmap and collection programs.
 It checks every choice and callback, including rejection, filter health
 checks, exhaustion, shrink attempts, final results and actual tape replay.
-It matched 469 runs, 16,200 callbacks and 134 replays. It skips 270 programs.
+It matched 637 runs, 22,058 callbacks and 198 replays. It skips 102 programs
+covering text, binary data, floats, recursive trees, IP addresses and UUIDs.
 
 Gen supports bool, weightedBool, int, int64, bigint, constant, item, oneOf,
-map, filter, bind, tuple2, tuple3 and gen expressions. Integer bounds must fit signed 128 bits.
-Shrinking specializes in scalar threshold predicates. More complex failures
+map, filter, bind, tuple2, tuple3, list, array, set, mapOf and gen expressions.
+Integer bounds must fit signed 128 bits.
+Shrinking specializes in scalar thresholds and nonnegative list sums.
+More complex failures
 can replay without minimization. Repeated draw names, arbitrary composite mutation,
 compressed tapes, broad exception classification, multiple failures,
 databases, printed examples, profiles, target search, stateful tests,
-collections, recursion, temporal generators, auto derivation and other
+recursion, temporal generators, auto derivation and other
 upstream APIs remain outside this initial scope.
 
 ## Related draws
@@ -79,3 +83,24 @@ while replay requires every choice to match. The worker matched
 and [six historical families](../../properties/reports/fsharp-six-audit.json).
 The adapter marks the final bounded integer in the dependent program
 explicitly. Arbitrary user-defined dependencies need further testing.
+
+## Collections and reduction
+
+The typed API supports size bounds and list or array uniqueness by value
+or key. The worker also compiles nested sequences, tuples, branches, sets,
+dictionaries, permutations and subsequences. The portable dictionary
+generator selects from a shrinking pool of keys. The public map generator
+draws pairs and rejects duplicate keys.
+
+The list reducer operates on both element values and the interleaved
+continuation flags. Its tests include a 94-callback run that ends at
+`[9]`, interrupted partial tapes, exact blob replay and a wrong-type control.
+General collection shrinking, custom predicates and negative sums need
+further work.
+
+```sh
+# From properties after building Check
+worker=../implementations/fsharp/Check/bin/Release/net8.0/Check.dll
+python recheck.py reports/fsharp-collections.json reports/fsharp-sums.json --worker "dotnet $worker"
+python recheck.py reports/sum-triplets.json reports/sum-triplets-fresh.json reports/sum-triplets-repeat.json --worker "dotnet $worker"
+```
