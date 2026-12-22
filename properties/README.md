@@ -744,3 +744,26 @@ All eight additional workers matched the 96 wide cases after [F87](../FINDINGS.m
 All 19 paths matched 192 bounded and shifted cases. See the
 [Odin verification commands](../implementations/odin/README.md#verification)
 for the fresh campaign, historical recheck and negative control.
+
+### Mapped tuple mutation
+
+`affine-copies` generates two to five maps over the same integer range.
+The scales include zero and negative values. The semantic test checks
+every mapped result against the original integer choice, with a separate
+seeded regression for callback 11. The initial Odin campaign found
+[F88](../FINDINGS.md#f88-odin-applied-the-outer-tuple-parameters-to-each-field).
+Repeating it after fixing the map exposed [F89](../FINDINGS.md#f89-equal-mapped-values-concealed-different-integer-choices).
+
+From properties/ after building [Swift](../implementations/swift/README.md)
+and [Odin](../implementations/odin/README.md)
+
+```bash
+w=../implementations/odin/build/check
+python differential.py --family affine-copies --cases 128 --vary-budget --seed 567465391181617193 --out /tmp/odin-affine.json --worker "$w"
+python recheck.py reports/{odin-affine,odin-affine-before,odin-affine-mapped,swift-scalars,swift-nassersala,swift-semantical}.json --family affine-copies --worker 'racket ../implementations/racket/worker.rkt' --worker 'python -S ../implementations/python/worker.py' --worker 'python -S ../implementations/python/frontend_worker.py' --worker ../implementations/odin/build/check --worker ../implementations/swift/.build/debug/Check --worker ../implementations/swift/nassersala/.build/debug/Check --worker ../implementations/swift/semantical/.build/debug/Check
+```
+
+The corrected Odin engine matched 128 fresh cases. The combined recheck
+matched 544 generated cases and two reductions on seven paths. The
+two initial reports deliberately repeat the same 64 inputs at different
+stages of the fix. Three Swift paths share the same native engine.

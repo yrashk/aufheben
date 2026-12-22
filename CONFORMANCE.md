@@ -1422,3 +1422,30 @@ Odin and eight peers. The bounded and divisibility subset matched on
 all 19 worker paths. Counts include both Python paths. Wide coverage
 here concerns generation. General shrinking, arbitrary precision,
 collections, stateful tests, settings and API parity remain open.
+
+### Swift generators and mapped integer mutation
+
+[Swift 6.4.2](implementations/swift/README.md) runs two separately
+importable Hegel packages over a native Swift engine. The standalone
+verifiers run all supported fixture programs and explicitly replay the
+134 failures in each subset.
+
+| Path | Fixture runs | Callbacks | Skips | Fresh programs | Tests |
+|---|---:|---:|---:|---:|---:|
+| Native engine | 399 | 13,619 | 340 | 1,632 | 7 |
+| Nassersala Gen | 394 | 13,572 | 345 | 1,440 | 6 |
+| Semantical Generator | 399 | 13,619 | 340 | 1,632 | 9 |
+
+The frontend workers select each library's generator API. Public runner
+checks include five original Nassersala and six original Semantical tests.
+The two paths matched 4,320 historical programs and two reductions.
+All three Swift paths detected nine deliberately corrupted cases each.
+Nassersala is limited to signed 64-bit public draws. Semantical supports
+integer endpoints within Int128. Async and macro support, rich issue
+reporting, full original tests and APIs, general shrinking, arbitrary
+precision, floats, text, collections and stateful behavior remain open.
+
+[Mapped tuples](properties/README.md#mapped-tuple-mutation) extend the
+Odin verifier to 399 runs, 13,619 callbacks and 134 replays. All 34 Odin
+tests passed. [F88 and F89](FINDINGS.md#f88-odin-applied-the-outer-tuple-parameters-to-each-field)
+separate a worker mapping error from engine mutation behavior.

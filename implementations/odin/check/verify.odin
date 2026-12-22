@@ -44,7 +44,7 @@ verify :: proc(paths: []string) {
         for entry,i in doc["runs"].(j.Array) {
             row := entry.(j.Object)
             p := row["program"].(j.Object)
-            if !supported(p) || p["kind"].(string)=="tuple" {skipped+=1; continue}
+            if !supported(p) {skipped+=1; continue}
             expected := row["trace"].(j.Array)
             result := row["result"].(j.Object)
             actual := run(row,budget)

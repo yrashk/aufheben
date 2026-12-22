@@ -71,9 +71,11 @@ draw_scalar :: proc(tc: ^h.Test_Case,p: j.Object) -> (string,i128) {
     x: i128
     if kind=="affine" {
         transform :: proc(value: i128) -> i128 {
-            params := (^Data)(context.user_ptr)
-            return value*num(params.p["scale"])+num(params.p["offset"])
+            params := (^j.Object)(context.user_ptr)
+            return value*num(params^["scale"])+num(params^["offset"])
         }
+        local := p
+        context.user_ptr = &local
         x = h.draw(tc,h.mapped(gen,transform))
     } else {
         x = h.draw(tc,gen)
@@ -82,7 +84,6 @@ draw_scalar :: proc(tc: ^h.Test_Case,p: j.Object) -> (string,i128) {
 }
 
 property :: proc(tc: ^h.Test_Case,d: ^Data) {
-    context.user_ptr = d
     p := d.p
     d.draws = "[]"
     x: i128

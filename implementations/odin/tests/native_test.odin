@@ -97,3 +97,18 @@ scalar_probes :: proc(t: ^testing.T) {
     for x,i in ([3]i128{-35,-34,-3}) {testing.expect_value(t,hist.values[i+41],x)}
     testing.expect_value(t,hist.values[hist.count-1],i128(-30))
 }
+
+@(test)
+mapped_pair :: proc(t: ^testing.T) {
+    Pair :: struct {a,b: int}
+    pair: Pair
+    r := h.run_with_data(&pair,proc(tc: ^h.Test_Case,p: ^Pair) {
+        gen := h.integers(int,-9,9)
+        p.a = h.draw(tc,h.mapped(gen,proc(x: int) -> int {return 4*x+2}))
+        p.b = h.draw(tc,h.mapped(gen,proc(x: int) -> int {return 3*x+7}))
+    },{seed=6672676797920625857,test_cases=11})
+    defer h.destroy_run_result(&r)
+    testing.expect_value(t,r.status,h.Run_Status.Passed)
+    testing.expect_value(t,pair.a,-22)
+    testing.expect_value(t,pair.b,-11)
+}

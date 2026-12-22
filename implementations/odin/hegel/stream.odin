@@ -122,12 +122,16 @@ width :: proc(x: u128) -> (n: uint) {
 }
 
 pick :: proc(r: ^Root, xs: []i128) -> i128 {
-    n := u64(len(xs))
+    return xs[pick_index(r,len(xs))]
+}
+
+pick_index :: proc(r: ^Root,count: int) -> int {
+    n := u64(count)
     x := n*(word(r) >> 32)
     if x & 0xffffffff > 0x100000000-n {
         x += (n*(word(r) >> 32)) >> 32
     }
-    return xs[x >> 32]
+    return int(x >> 32)
 }
 
 // High and low halves of a 128 by 128 bit product.

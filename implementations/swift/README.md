@@ -1,0 +1,135 @@
+# Native Swift scalar engine and two Hegel packages
+
+Both projects publish a module called `Hegel`. Choose one local package
+in SwiftPM, keeping the parent directory in place. Each uses the same
+[Swift engine](Sources/Aufheben) directly. The dependencies are Swift,
+Foundation, Swift Testing for the Semantical trait and system zlib.
+The conformance harness is a separate build target. Neither library
+uses a Rust binary, worker process or stored fixtures.
+
+## Nassersala
+
+Use `.package(path: "implementations/swift/nassersala")` and
+`.product(name: "Hegel", package: "nassersala")`.
+
+```swift
+import Hegel
+
+func example() throws {
+    let gen = Gen<Int>.int(in: 0...100).filter { $0.isMultiple(of: 2) }
+    try forAll(gen, seed: 6) { n in
+        if n >= 17 { throw HegelError.internalError("threshold") }
+    }
+}
+```
+
+Catch `PropertyFailure` and pass the first failure's `reproduceBlob` to
+`try replay(gen, blob: blob)`. The package exposes synchronous `forAll`,
+`Gen.run`, `map`, `flatMap`, `filter`, `zip`, integer and boolean draws.
+Generators use Int and Int64. Selected original tests include a failure
+that must shrink to 10 and replay as 10. Async properties, the
+HegelTesting extension, output callbacks, labels, state machines and
+the full library of generators and laws remain open.
+
+## Semantical
+
+Use `.package(path: "implementations/swift/semantical")` and
+`.product(name: "Hegel", package: "semantical")`.
+
+```swift
+import Hegel
+import Testing
+
+@Test(.hegel.seed(7).testCases(100))
+func example() throws {
+    try property { tc in
+        let x = try tc.draw(.integers(in: 0...100))
+        try tc.assume(x.isMultiple(of: 2))
+        #expect(x < 17)
+    }
+}
+```
+
+The trait captures failing expectations in a task-local attempt. A
+failed property throws `PropertyFailure` with the final error and raw
+blob. Replay through `.hegel.reproducing(blob)` or the local extension
+`property(settings:reproducing:_:)`. The public `Generator` protocol,
+`Gen`, type erasure, maps, constants, choices, bounded and one-sided
+integer ranges, booleans and basic health checks are covered by selected
+tests. Integer endpoints must fit Int128. Only the discarding printer
+is implemented. Full Swift Testing issue annotation, async properties,
+state-machine macros and rich generators remain open.
+
+## Verification
+
+Tested on Linux x86-64 with Swift 6.4.2 and zlib. Run from this directory
+
+```bash
+root=$PWD/../../fixtures
+for dir in . nassersala semantical; do
+  (cd "$dir" && swift test && .build/debug/Check "$root"/*.json "$root"/oracle/*.json)
+done
+```
+
+| Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
+|---|---:|---:|---:|---:|---:|
+| Shared engine | 7 | 399 | 13,619 | 134 | 340 |
+| Nassersala | 5 original + 1 local | 394 | 13,572 | 134 | 345 |
+| Semantical | 6 original + 3 local | 399 | 13,619 | 134 | 340 |
+
+With no arguments each checker accepts JSON lines. The frontend checkers
+exercise the public generators on the common runner. The runner supplies
+events and settings directly. API tests separately exercise `forAll`,
+`property` and the Swift Testing trait. These are three paths through
+one engine. The original bindings remain separate
+[0.43.1](../../baselines/reports/nassersala.json) and
+[0.53.3](../../baselines/reports/semantical.json) baselines.
+
+With the pinned oracle environment active, run in Bash
+
+```bash
+cd ../../properties
+base=../implementations/swift
+w=$base/.build/debug/Check
+n=$base/nassersala/.build/debug/Check
+s=$base/semantical/.build/debug/Check
+small=(--family affine-copies --family bounded-integral --family integer-byte-window --family integer-tag-window --family boolean --family probability-mantissa --family probability-neighbors --family probability-half --family integer --family integer-tails --family integer-landmarks --family shifted-divisible --family mapped-window --family exhausted --family sparse)
+wide=(--family signed-wide-tail --family unsigned64 "${small[@]}")
+python differential.py "${wide[@]}" --cases 96 --vary-budget --seed 5749931624241650182 --out /tmp/swift-scalars.json --worker "$w"
+python differential.py "${small[@]}" --cases 96 --vary-budget --seed 4769954120007122862 --out /tmp/swift-nassersala.json --worker "$n"
+python differential.py "${wide[@]}" --cases 96 --vary-budget --seed 3256911822711393439 --out /tmp/swift-semantical.json --worker "$s"
+python recheck.py reports/{swift-scalars,odin-scalars-before,bounded-integral-before,haskell-scalars-third}.json "${small[@]}" --worker "$n" --worker "$s"
+python recheck.py reports/{odin-scalars,odin-scalars-before,haskell-scalars-third,bounded-integral-before}.json "${wide[@]}" --worker "$w"
+python -S mixed_campaign.py --offline reports/prefix-integers.json --worker "$w"
+# Each deliberate corruption should exit 1
+for path in "$w" "$n" "$s"; do
+  python differential.py --control --family integer --cases 16 --seed 372099174 --out /tmp/swift-control.json --worker "$path"
+done
+```
+
+The fresh [engine](../../properties/reports/swift-scalars.json),
+[Nassersala](../../properties/reports/swift-nassersala.json) and
+[Semantical](../../properties/reports/swift-semantical.json) campaigns
+matched 1,632, 1,440 and 1,632 programs respectively. The two frontend
+paths matched 4,320 historical cases and two reductions. The engine
+matched 4,608 historical cases and three reductions, plus 64 mixed
+tapes with prefix and malformed controls. See [F89](../../FINDINGS.md#f89-equal-mapped-values-concealed-different-integer-choices)
+for the initial mutation discrepancy.
+
+## Limits and attribution
+
+The target is the pinned 0.53.8 observable behavior. Generation includes
+homogeneous primitive copy attempts. Search reduces single integer choices
+and identifies failures by error type. Multi-choice shrinking, heterogeneous
+span groups, recursive and stateful generation, floats, text, collections,
+arbitrary precision, databases, target search and multiple failures remain
+open. Some settings are declarations only. Derandomization defaults to
+seed zero. The codec caps decoded data at 16 MiB and 2²⁰ choices.
+
+The [Nassersala sources](https://github.com/nassersala/hegel-swift/tree/4aa279f81b67a4905a75ab9f6ebad1b86577b302)
+are copyright 2026 Nasser Ali Alzahrani, [MIT](nassersala/LICENSE).
+The [Semantical sources](https://github.com/Semantical/hegel-swift/tree/5ae3a97bbaa1829662be08beed6f4b5761a20b3f)
+are copyright 2026 Semantical, [MIT](semantical/LICENSE). Both packages
+retain selected API declarations, generator code and original test bodies.
+The native engine uses the [Hegel](LICENSE.hegel) and
+[SunPro](LICENSE.expm1) algorithm notices.

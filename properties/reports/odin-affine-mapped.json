@@ -1,0 +1,2315 @@
+{
+  "seed": 791516392423496321,
+  "cases": 64,
+  "control": false,
+  "batches": [
+    {
+      "family": "affine-copies",
+      "cases": 64,
+      "failures": 22,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "affine",
+                  "lo": -31,
+                  "hi": -28,
+                  "scale": -3,
+                  "offset": -2
+                },
+                {
+                  "kind": "affine",
+                  "lo": -31,
+                  "hi": -28,
+                  "scale": 2,
+                  "offset": -5
+                },
+                {
+                  "kind": "affine",
+                  "lo": -31,
+                  "hi": -28,
+                  "scale": 0,
+                  "offset": 9
+                },
+                {
+                  "kind": "affine",
+                  "lo": -31,
+                  "hi": -28,
+                  "scale": -1,
+                  "offset": -3
+                },
+                {
+                  "kind": "affine",
+                  "lo": -31,
+                  "hi": -28,
+                  "scale": 4,
+                  "offset": 1
+                }
+              ]
+            },
+            "seed": 491548348089866844,
+            "budget": 64
+          },
+          "reduced": {
+            "program": {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "kind": "affine",
+                  "lo": 0,
+                  "hi": 1,
+                  "scale": 0,
+                  "offset": 0
+                },
+                {
+                  "kind": "affine",
+                  "lo": 0,
+                  "hi": 1,
+                  "scale": 0,
+                  "offset": 0
+                }
+              ]
+            },
+            "seed": 491549505725819783,
+            "budget": 11
+          },
+          "attempts": 392,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 10,
+            "field": ".choice_nodes[0].value",
+            "rust": 1,
+            "candidate": 0,
+            "rust_draws": [
+              [
+                0,
+                0
+              ]
+            ],
+            "candidate_draws": [
+              [
+                0,
+                0
+              ]
+            ]
+          },
+          "occurrences": 22
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": 0,
+                "hi": 1,
+                "scale": 0,
+                "offset": 0
+              },
+              {
+                "kind": "affine",
+                "lo": 0,
+                "hi": 1,
+                "scale": 0,
+                "offset": 0
+              }
+            ]
+          },
+          "seed": 491549505725819783,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": -28,
+                "scale": -3,
+                "offset": -2
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": -28,
+                "scale": 2,
+                "offset": -5
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": -28,
+                "scale": 0,
+                "offset": 9
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": -28,
+                "scale": -1,
+                "offset": -3
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": -28,
+                "scale": 4,
+                "offset": 1
+              }
+            ]
+          },
+          "seed": 491548348089866844,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -32,
+                "hi": -29,
+                "scale": 0,
+                "offset": 1
+              },
+              {
+                "kind": "affine",
+                "lo": -32,
+                "hi": -29,
+                "scale": 0,
+                "offset": 8
+              },
+              {
+                "kind": "affine",
+                "lo": -32,
+                "hi": -29,
+                "scale": -4,
+                "offset": -5
+              },
+              {
+                "kind": "affine",
+                "lo": -32,
+                "hi": -29,
+                "scale": 3,
+                "offset": -8
+              }
+            ]
+          },
+          "seed": 491549505725819778,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -24,
+                "hi": -16,
+                "scale": 5,
+                "offset": -6
+              },
+              {
+                "kind": "affine",
+                "lo": -24,
+                "hi": -16,
+                "scale": 2,
+                "offset": -5
+              },
+              {
+                "kind": "affine",
+                "lo": -24,
+                "hi": -16,
+                "scale": 2,
+                "offset": 5
+              }
+            ]
+          },
+          "seed": 491549505725819847,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -18,
+                "hi": -15,
+                "scale": 3,
+                "offset": -1
+              },
+              {
+                "kind": "affine",
+                "lo": -18,
+                "hi": -15,
+                "scale": 3,
+                "offset": -1
+              },
+              {
+                "kind": "affine",
+                "lo": -18,
+                "hi": -15,
+                "scale": -3,
+                "offset": -5
+              }
+            ]
+          },
+          "seed": 491548725389208054,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": 0,
+                "hi": 3,
+                "scale": 1,
+                "offset": 7
+              },
+              {
+                "kind": "affine",
+                "lo": 0,
+                "hi": 3,
+                "scale": -5,
+                "offset": -1
+              },
+              {
+                "kind": "affine",
+                "lo": 0,
+                "hi": 3,
+                "scale": -2,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": 0,
+                "hi": 3,
+                "scale": -3,
+                "offset": -6
+              }
+            ]
+          },
+          "seed": 491549505727265715,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -17,
+                "hi": -9,
+                "scale": -5,
+                "offset": -4
+              },
+              {
+                "kind": "affine",
+                "lo": -17,
+                "hi": -9,
+                "scale": 2,
+                "offset": -8
+              },
+              {
+                "kind": "affine",
+                "lo": -17,
+                "hi": -9,
+                "scale": 1,
+                "offset": -9
+              }
+            ]
+          },
+          "seed": 491549505725820669,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -3,
+                "hi": 252,
+                "scale": -4,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -3,
+                "hi": 252,
+                "scale": 4,
+                "offset": 1
+              },
+              {
+                "kind": "affine",
+                "lo": -3,
+                "hi": 252,
+                "scale": 2,
+                "offset": 6
+              },
+              {
+                "kind": "affine",
+                "lo": -3,
+                "hi": 252,
+                "scale": 3,
+                "offset": -2
+              },
+              {
+                "kind": "affine",
+                "lo": -3,
+                "hi": 252,
+                "scale": 5,
+                "offset": 10
+              }
+            ]
+          },
+          "seed": 491549505721021831,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": -30,
+                "scale": 1,
+                "offset": 8
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": -30,
+                "scale": 2,
+                "offset": 2
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": -30,
+                "scale": -1,
+                "offset": 6
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": -30,
+                "scale": 1,
+                "offset": -2
+              }
+            ]
+          },
+          "seed": 491549505725819791,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -8,
+                "scale": -5,
+                "offset": 3
+              },
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -8,
+                "scale": 0,
+                "offset": -5
+              },
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -8,
+                "scale": 2,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -8,
+                "scale": -4,
+                "offset": 5
+              },
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -8,
+                "scale": 5,
+                "offset": 3
+              }
+            ]
+          },
+          "seed": 491549505725809319,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -8,
+                "hi": -5,
+                "scale": 2,
+                "offset": -9
+              },
+              {
+                "kind": "affine",
+                "lo": -8,
+                "hi": -5,
+                "scale": -5,
+                "offset": -9
+              },
+              {
+                "kind": "affine",
+                "lo": -8,
+                "hi": -5,
+                "scale": 0,
+                "offset": -2
+              }
+            ]
+          },
+          "seed": 491549505725824423,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -7,
+                "hi": 1,
+                "scale": 2,
+                "offset": 10
+              },
+              {
+                "kind": "affine",
+                "lo": -7,
+                "hi": 1,
+                "scale": 1,
+                "offset": 0
+              },
+              {
+                "kind": "affine",
+                "lo": -7,
+                "hi": 1,
+                "scale": -4,
+                "offset": 1
+              }
+            ]
+          },
+          "seed": 491549505725845694,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -23,
+                "hi": -22,
+                "scale": 3,
+                "offset": -1
+              },
+              {
+                "kind": "affine",
+                "lo": -23,
+                "hi": -22,
+                "scale": -1,
+                "offset": -5
+              },
+              {
+                "kind": "affine",
+                "lo": -23,
+                "hi": -22,
+                "scale": 4,
+                "offset": -7
+              },
+              {
+                "kind": "affine",
+                "lo": -23,
+                "hi": -22,
+                "scale": -3,
+                "offset": -8
+              }
+            ]
+          },
+          "seed": 491549690045426346,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -23,
+                "hi": -22,
+                "scale": 3,
+                "offset": -1
+              },
+              {
+                "kind": "affine",
+                "lo": -23,
+                "hi": -22,
+                "scale": -1,
+                "offset": -5
+              },
+              {
+                "kind": "affine",
+                "lo": -23,
+                "hi": -22,
+                "scale": 4,
+                "offset": -7
+              },
+              {
+                "kind": "affine",
+                "lo": -23,
+                "hi": -22,
+                "scale": -3,
+                "offset": -1
+              }
+            ]
+          },
+          "seed": 491549690045426346,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -6,
+                "hi": 2,
+                "scale": -3,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -6,
+                "hi": 2,
+                "scale": -1,
+                "offset": 9
+              }
+            ]
+          },
+          "seed": 491549505725819777,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -20,
+                "hi": -12,
+                "scale": -5,
+                "offset": -5
+              },
+              {
+                "kind": "affine",
+                "lo": -20,
+                "hi": -12,
+                "scale": 0,
+                "offset": 8
+              },
+              {
+                "kind": "affine",
+                "lo": -20,
+                "hi": -12,
+                "scale": -2,
+                "offset": 5
+              },
+              {
+                "kind": "affine",
+                "lo": -20,
+                "hi": -12,
+                "scale": 2,
+                "offset": 3
+              }
+            ]
+          },
+          "seed": 491549505725800598,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -20,
+                "hi": -12,
+                "scale": -5,
+                "offset": -5
+              },
+              {
+                "kind": "affine",
+                "lo": -20,
+                "hi": -12,
+                "scale": 0,
+                "offset": 8
+              },
+              {
+                "kind": "affine",
+                "lo": -20,
+                "hi": -12,
+                "scale": -2,
+                "offset": 5
+              },
+              {
+                "kind": "affine",
+                "lo": -20,
+                "hi": -12,
+                "scale": 2,
+                "offset": 8
+              }
+            ]
+          },
+          "seed": 491549505725800598,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -1,
+                "hi": 255,
+                "scale": 5,
+                "offset": -2
+              },
+              {
+                "kind": "affine",
+                "lo": -1,
+                "hi": 255,
+                "scale": -5,
+                "offset": 5
+              }
+            ]
+          },
+          "seed": 491549505726059701,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -1,
+                "hi": 255,
+                "scale": 5,
+                "offset": -2
+              },
+              {
+                "kind": "affine",
+                "lo": -1,
+                "hi": 255,
+                "scale": -5,
+                "offset": -2
+              }
+            ]
+          },
+          "seed": 491549505726059701,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -29,
+                "hi": 226,
+                "scale": 2,
+                "offset": 3
+              },
+              {
+                "kind": "affine",
+                "lo": -29,
+                "hi": 226,
+                "scale": 0,
+                "offset": -2
+              }
+            ]
+          },
+          "seed": 8731822531128956024,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": 225,
+                "scale": -4,
+                "offset": -7
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": 225,
+                "scale": -5,
+                "offset": 7
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": 225,
+                "scale": -5,
+                "offset": 8
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": 225,
+                "scale": 4,
+                "offset": 3
+              }
+            ]
+          },
+          "seed": 491549505725819656,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -32,
+                "hi": -31,
+                "scale": 0,
+                "offset": 8
+              },
+              {
+                "kind": "affine",
+                "lo": -32,
+                "hi": -31,
+                "scale": 5,
+                "offset": -8
+              }
+            ]
+          },
+          "seed": 491549505725819776,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -12,
+                "hi": -10,
+                "scale": 5,
+                "offset": -1
+              },
+              {
+                "kind": "affine",
+                "lo": -12,
+                "hi": -10,
+                "scale": 2,
+                "offset": -7
+              }
+            ]
+          },
+          "seed": 491549505725819510,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -12,
+                "hi": -10,
+                "scale": 5,
+                "offset": -1
+              },
+              {
+                "kind": "affine",
+                "lo": -12,
+                "hi": -10,
+                "scale": 2,
+                "offset": -1
+              }
+            ]
+          },
+          "seed": 491549505725819510,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -32,
+                "hi": -29,
+                "scale": -3,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -32,
+                "hi": -29,
+                "scale": 3,
+                "offset": 2
+              },
+              {
+                "kind": "affine",
+                "lo": -32,
+                "hi": -29,
+                "scale": 1,
+                "offset": 10
+              },
+              {
+                "kind": "affine",
+                "lo": -32,
+                "hi": -29,
+                "scale": -1,
+                "offset": -7
+              }
+            ]
+          },
+          "seed": 491549505725809180,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -5,
+                "hi": 251,
+                "scale": 2,
+                "offset": -3
+              },
+              {
+                "kind": "affine",
+                "lo": -5,
+                "hi": 251,
+                "scale": 3,
+                "offset": 0
+              }
+            ]
+          },
+          "seed": 491549505725819527,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": -1,
+                "scale": -2,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": -1,
+                "scale": 0,
+                "offset": 7
+              },
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": -1,
+                "scale": 3,
+                "offset": -7
+              },
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": -1,
+                "scale": -1,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": -1,
+                "scale": -2,
+                "offset": 4
+              }
+            ]
+          },
+          "seed": 491549505572039317,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": -1,
+                "scale": -2,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": -1,
+                "scale": 0,
+                "offset": 7
+              },
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": -1,
+                "scale": 3,
+                "offset": -7
+              },
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": -1,
+                "scale": -1,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": -1,
+                "scale": -2,
+                "offset": 4
+              }
+            ]
+          },
+          "seed": 491549505572039317,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -8,
+                "scale": -3,
+                "offset": -7
+              },
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -8,
+                "scale": -5,
+                "offset": -4
+              },
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -8,
+                "scale": -4,
+                "offset": 3
+              }
+            ]
+          },
+          "seed": 491549505725819800,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -8,
+                "scale": -3,
+                "offset": -7
+              },
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -8,
+                "scale": -5,
+                "offset": -4
+              },
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -8,
+                "scale": -4,
+                "offset": -4
+              }
+            ]
+          },
+          "seed": 491549505725819800,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -29,
+                "hi": -21,
+                "scale": 3,
+                "offset": 9
+              },
+              {
+                "kind": "affine",
+                "lo": -29,
+                "hi": -21,
+                "scale": 3,
+                "offset": 0
+              },
+              {
+                "kind": "affine",
+                "lo": -29,
+                "hi": -21,
+                "scale": -2,
+                "offset": 0
+              },
+              {
+                "kind": "affine",
+                "lo": -29,
+                "hi": -21,
+                "scale": 3,
+                "offset": 2
+              }
+            ]
+          },
+          "seed": 491549505725819666,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -29,
+                "hi": -21,
+                "scale": 3,
+                "offset": 9
+              },
+              {
+                "kind": "affine",
+                "lo": -29,
+                "hi": -21,
+                "scale": 3,
+                "offset": 9
+              },
+              {
+                "kind": "affine",
+                "lo": -29,
+                "hi": -21,
+                "scale": -2,
+                "offset": 0
+              },
+              {
+                "kind": "affine",
+                "lo": -29,
+                "hi": -21,
+                "scale": 3,
+                "offset": 2
+              }
+            ]
+          },
+          "seed": 491549505725819666,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": 0,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": 3,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": 5,
+                "offset": -3
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": -4,
+                "offset": -2
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": 1,
+                "offset": 3
+              }
+            ]
+          },
+          "seed": 491549473033524344,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": 0,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": 3,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": 5,
+                "offset": -3
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": -4,
+                "offset": -2
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": 1,
+                "offset": 3
+              }
+            ]
+          },
+          "seed": 491549473033524344,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": 0,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": 3,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": -4,
+                "offset": -3
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": -4,
+                "offset": -2
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -26,
+                "scale": 1,
+                "offset": 3
+              }
+            ]
+          },
+          "seed": 491549473033524344,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -1,
+                "hi": 256,
+                "scale": -5,
+                "offset": 1
+              },
+              {
+                "kind": "affine",
+                "lo": -1,
+                "hi": 256,
+                "scale": -5,
+                "offset": -8
+              },
+              {
+                "kind": "affine",
+                "lo": -1,
+                "hi": 256,
+                "scale": 2,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -1,
+                "hi": 256,
+                "scale": -2,
+                "offset": -10
+              }
+            ]
+          },
+          "seed": 491549505725823737,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -1,
+                "hi": 256,
+                "scale": -5,
+                "offset": 1
+              },
+              {
+                "kind": "affine",
+                "lo": -1,
+                "hi": 256,
+                "scale": -5,
+                "offset": -8
+              },
+              {
+                "kind": "affine",
+                "lo": -1,
+                "hi": 256,
+                "scale": 2,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -1,
+                "hi": 256,
+                "scale": -2,
+                "offset": -8
+              }
+            ]
+          },
+          "seed": 491549505725823737,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -25,
+                "scale": -5,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -25,
+                "scale": 4,
+                "offset": -7
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -25,
+                "scale": 4,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -25,
+                "scale": -5,
+                "offset": 1
+              }
+            ]
+          },
+          "seed": 491549505725649658,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -25,
+                "scale": -5,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -25,
+                "scale": -5,
+                "offset": -7
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -25,
+                "scale": 4,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -27,
+                "hi": -25,
+                "scale": -5,
+                "offset": 1
+              }
+            ]
+          },
+          "seed": 491549505725649658,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -2,
+                "offset": -2
+              },
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -4,
+                "offset": 7
+              },
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -1,
+                "offset": -6
+              },
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -3,
+                "offset": -9
+              },
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -5,
+                "offset": -4
+              }
+            ]
+          },
+          "seed": 491549505728707357,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -2,
+                "offset": -2
+              },
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -4,
+                "offset": 7
+              },
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -1,
+                "offset": 7
+              },
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -3,
+                "offset": -9
+              },
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -5,
+                "offset": -4
+              }
+            ]
+          },
+          "seed": 491549505728707357,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -2,
+                "offset": -2
+              },
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -4,
+                "offset": 7
+              },
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -1,
+                "offset": -6
+              },
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -3,
+                "offset": -9
+              },
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": -12,
+                "scale": -5,
+                "offset": -6
+              }
+            ]
+          },
+          "seed": 491549505728707357,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": 255,
+                "scale": 0,
+                "offset": -6
+              },
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": 255,
+                "scale": 3,
+                "offset": -4
+              },
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": 255,
+                "scale": 3,
+                "offset": -4
+              },
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": 255,
+                "scale": 0,
+                "offset": 8
+              }
+            ]
+          },
+          "seed": 491549505723045940,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -29,
+                "hi": 228,
+                "scale": -4,
+                "offset": 0
+              },
+              {
+                "kind": "affine",
+                "lo": -29,
+                "hi": 228,
+                "scale": 5,
+                "offset": -8
+              },
+              {
+                "kind": "affine",
+                "lo": -29,
+                "hi": 228,
+                "scale": -1,
+                "offset": -1
+              }
+            ]
+          },
+          "seed": 491549505725819556,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": -30,
+                "scale": 0,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": -30,
+                "scale": 2,
+                "offset": 10
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": -30,
+                "scale": 1,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": -30,
+                "scale": 3,
+                "offset": -9
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": -30,
+                "scale": 3,
+                "offset": 2
+              }
+            ]
+          },
+          "seed": 491549505725819470,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": 226,
+                "scale": 4,
+                "offset": 9
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": 226,
+                "scale": 0,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": 226,
+                "scale": 0,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -31,
+                "hi": 226,
+                "scale": -1,
+                "offset": 10
+              }
+            ]
+          },
+          "seed": 491549505725819299,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -25,
+                "hi": 230,
+                "scale": 2,
+                "offset": 7
+              },
+              {
+                "kind": "affine",
+                "lo": -25,
+                "hi": 230,
+                "scale": -4,
+                "offset": 2
+              },
+              {
+                "kind": "affine",
+                "lo": -25,
+                "hi": 230,
+                "scale": 2,
+                "offset": -7
+              },
+              {
+                "kind": "affine",
+                "lo": -25,
+                "hi": 230,
+                "scale": 3,
+                "offset": -2
+              }
+            ]
+          },
+          "seed": 491549505725811591,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -25,
+                "hi": 230,
+                "scale": 2,
+                "offset": 7
+              },
+              {
+                "kind": "affine",
+                "lo": -25,
+                "hi": 230,
+                "scale": 2,
+                "offset": 2
+              },
+              {
+                "kind": "affine",
+                "lo": -25,
+                "hi": 230,
+                "scale": 2,
+                "offset": -7
+              },
+              {
+                "kind": "affine",
+                "lo": -25,
+                "hi": 230,
+                "scale": 3,
+                "offset": -2
+              }
+            ]
+          },
+          "seed": 491549505725811591,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -25,
+                "hi": 230,
+                "scale": 2,
+                "offset": -7
+              },
+              {
+                "kind": "affine",
+                "lo": -25,
+                "hi": 230,
+                "scale": -4,
+                "offset": 2
+              },
+              {
+                "kind": "affine",
+                "lo": -25,
+                "hi": 230,
+                "scale": 2,
+                "offset": -7
+              },
+              {
+                "kind": "affine",
+                "lo": -25,
+                "hi": 230,
+                "scale": 3,
+                "offset": -2
+              }
+            ]
+          },
+          "seed": 491549505725811591,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": 230,
+                "scale": 5,
+                "offset": -3
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": 230,
+                "scale": 5,
+                "offset": -8
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": 230,
+                "scale": -3,
+                "offset": -2
+              }
+            ]
+          },
+          "seed": 491549511773778764,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -6,
+                "hi": -5,
+                "scale": -2,
+                "offset": 7
+              },
+              {
+                "kind": "affine",
+                "lo": -6,
+                "hi": -5,
+                "scale": 0,
+                "offset": -2
+              },
+              {
+                "kind": "affine",
+                "lo": -6,
+                "hi": -5,
+                "scale": 5,
+                "offset": 7
+              }
+            ]
+          },
+          "seed": 491549505725819781,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": -1,
+                "scale": 2,
+                "offset": -1
+              },
+              {
+                "kind": "affine",
+                "lo": -2,
+                "hi": -1,
+                "scale": 0,
+                "offset": -7
+              }
+            ]
+          },
+          "seed": 491549505727862909,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -5,
+                "hi": 251,
+                "scale": 4,
+                "offset": 9
+              },
+              {
+                "kind": "affine",
+                "lo": -5,
+                "hi": 251,
+                "scale": -3,
+                "offset": 9
+              }
+            ]
+          },
+          "seed": 491549505725819426,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -5,
+                "hi": 251,
+                "scale": -3,
+                "offset": 9
+              },
+              {
+                "kind": "affine",
+                "lo": -5,
+                "hi": 251,
+                "scale": -3,
+                "offset": 9
+              }
+            ]
+          },
+          "seed": 491549505725819426,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -23,
+                "scale": 5,
+                "offset": 2
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -23,
+                "scale": -1,
+                "offset": 7
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -23,
+                "scale": -5,
+                "offset": 4
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -23,
+                "scale": -1,
+                "offset": 3
+              }
+            ]
+          },
+          "seed": 491549505725820923,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -10,
+                "hi": -2,
+                "scale": 3,
+                "offset": -4
+              },
+              {
+                "kind": "affine",
+                "lo": -10,
+                "hi": -2,
+                "scale": -3,
+                "offset": 2
+              }
+            ]
+          },
+          "seed": 491549505725817976,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -13,
+                "hi": 242,
+                "scale": -2,
+                "offset": -6
+              },
+              {
+                "kind": "affine",
+                "lo": -13,
+                "hi": 242,
+                "scale": 1,
+                "offset": 6
+              }
+            ]
+          },
+          "seed": 491549505725818885,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -5,
+                "hi": -2,
+                "scale": 4,
+                "offset": 7
+              },
+              {
+                "kind": "affine",
+                "lo": -5,
+                "hi": -2,
+                "scale": 0,
+                "offset": 0
+              },
+              {
+                "kind": "affine",
+                "lo": -5,
+                "hi": -2,
+                "scale": -2,
+                "offset": -9
+              },
+              {
+                "kind": "affine",
+                "lo": -5,
+                "hi": -2,
+                "scale": -3,
+                "offset": 6
+              }
+            ]
+          },
+          "seed": 491549505725819778,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": 4,
+                "offset": 5
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -5,
+                "offset": -8
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -2,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -5,
+                "offset": 2
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -1,
+                "offset": 2
+              }
+            ]
+          },
+          "seed": 491549505725678006,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": 4,
+                "offset": 5
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": 4,
+                "offset": -8
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -2,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -5,
+                "offset": 2
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -1,
+                "offset": 2
+              }
+            ]
+          },
+          "seed": 491549505725678006,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": 4,
+                "offset": 5
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -5,
+                "offset": -8
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -2,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -5,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -1,
+                "offset": 2
+              }
+            ]
+          },
+          "seed": 491549505725678006,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": 4,
+                "offset": 5
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -5,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -2,
+                "offset": -10
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -5,
+                "offset": 2
+              },
+              {
+                "kind": "affine",
+                "lo": -26,
+                "hi": -8,
+                "scale": -1,
+                "offset": 2
+              }
+            ]
+          },
+          "seed": 491549505725678006,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": 241,
+                "scale": 0,
+                "offset": 6
+              },
+              {
+                "kind": "affine",
+                "lo": -15,
+                "hi": 241,
+                "scale": 2,
+                "offset": 6
+              }
+            ]
+          },
+          "seed": 491549505725839209,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -10,
+                "scale": -2,
+                "offset": -8
+              },
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -10,
+                "scale": -4,
+                "offset": -2
+              },
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -10,
+                "scale": -4,
+                "offset": -3
+              },
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -10,
+                "scale": -4,
+                "offset": 10
+              },
+              {
+                "kind": "affine",
+                "lo": -11,
+                "hi": -10,
+                "scale": 5,
+                "offset": 5
+              }
+            ]
+          },
+          "seed": 491549505725528336,
+          "budget": 8
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

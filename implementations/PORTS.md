@@ -41,8 +41,8 @@ for APIs where source reuse would impose incompatible terms.
 | [Odin][deepankarsharma] | deepankarsharma/hegel-odin, Apache-2.0 | hegel.test, Test_Case | static libhegel 0.43.7 | [Native scalar subset](odin/README.md), dev-2026-08, upstream tests/ and integration_test/ |
 | [Ruby, meganemura][meganemura] | meganemura, MIT and NOTICE-libhegel.txt | Hegel.test, tc.draw, RSpec, Minitest, stateful | packaged native engine | [Native subset](ruby/README.md), Ruby 3.4+, Bundler, Rake test/, sig/ |
 | [Ruby, hiasinho][hiasinho] | Hegel Ruby contributors, MIT | Hegel.test, arrays, assumptions, Minitest | ffi, libhegel 0.44.0 | [Native subset](ruby/README.md), CRuby, Bundler, Rake test/ |
-| [Swift, nassersala][nassersala] | Nasser Ali Alzahrani, MIT | forAll, tc.draw, .propertyTesting | CHegel.xcframework 0.43.1 | SwiftPM 6.0, Tests/ and Conformance/ |
-| [Swift, Semantical][Semantical] | Semantical, MIT | @Test(.hegel), draw, state-machine macros | CHegel 0.53.3 artifact bundle | SwiftPM 6.4, Tests/ |
+| [Swift, nassersala][nassersala] | Nasser Ali Alzahrani, MIT | forAll, tc.draw, .propertyTesting | CHegel.xcframework 0.43.1 | [Native Gen subset](swift/README.md), SwiftPM 6.0, Tests/ and Conformance/ |
+| [Swift, Semantical][Semantical] | Semantical, MIT | @Test(.hegel), draw, state-machine macros | CHegel 0.53.3 artifact bundle | [Native Generator subset](swift/README.md), SwiftPM 6.4, Tests/ |
 
 The [retirement notice](https://github.com/hiasinho/hegel-ruby/tree/bce8097b26631d4f063ab22f6c45d5f8d3c1577d)
 replaces the hiasinho sources at HEAD. The table links the last implementation

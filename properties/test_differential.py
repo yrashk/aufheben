@@ -111,6 +111,33 @@ class HarnessTests(unittest.TestCase):
                                          "binary_search_integer_towards_zero"])
         self.assertEqual(r["result"]["draws"], [-30])
 
+    def test_affine_copies(self):
+        import oracle
+        inputs = []
+        h.run(lambda tc: inputs.append(draw(tc, "affine-copies", 33, True)),
+              seed=39, database=None, test_cases=64)
+        arities = set()
+        for c in inputs:
+            p = c["program"]
+            arities.add(len(p["parts"]))
+            r = oracle.record(p, c["seed"], c["budget"])
+            self.assertEqual(len(r["trace"]), c["budget"])
+            for event in r["trace"]:
+                nodes = event["choice_nodes"]
+                self.assertEqual(len(nodes), len(p["parts"]))
+                expected = []
+                for node, part in zip(nodes, p["parts"]):
+                    x = node["value"]
+                    self.assertTrue(part["lo"] <= x <= part["hi"])
+                    expected.append(x * part["scale"] + part["offset"])
+                self.assertEqual(list(event["draws"][0]), expected)
+        self.assertEqual(arities, {2, 3, 4, 5})
+        p = dict(kind="tuple", parts=[dict(kind="affine", lo=-9, hi=9, scale=a, offset=b)
+                                      for a, b in [(4, 2), (3, 7)]])
+        event = oracle.record(p, 6672676797920625857, 11)["trace"][10]
+        self.assertEqual([n["value"] for n in event["choice_nodes"]], [-6, -6])
+        self.assertEqual(list(event["draws"][0]), [-22, -11])
+
     def test_signed_wide_tail(self):
         import oracle
         import reference

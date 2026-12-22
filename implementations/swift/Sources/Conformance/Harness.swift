@@ -1,0 +1,196 @@
+import Foundation
+import Aufheben
+
+private enum Problem: Error { case unsupported, malformed, mismatch(String,Int), noCases, counterexample }
+
+// Keep integers exact and preserve Double tokens at the probability endpoints.
+private enum JSON: Decodable, Equatable {
+    case null, bool(Bool), int(Int64), float(Double), string(String), array([JSON]), object([String:JSON])
+
+    init(from decoder: Decoder) throws {
+        let box = try decoder.singleValueContainer()
+        if box.decodeNil() { self = .null }
+        else if let b = try? box.decode(Bool.self) { self = .bool(b) }
+        else if let i = try? box.decode(Int64.self) { self = .int(i) }
+        else if let f = try? box.decode(Double.self) { self = .float(f) }
+        else if let s = try? box.decode(String.self) { self = .string(s) }
+        else if let a = try? box.decode([JSON].self) { self = .array(a) }
+        else { self = .object(try box.decode([String:JSON].self)) }
+    }
+
+    subscript(_ key: String) -> JSON {
+        if case .object(let fields) = self { return fields[key] ?? .null }
+        return .null
+    }
+    var list: [JSON]? { if case .array(let a) = self { return a }; return nil }
+    var text: String? { if case .string(let s) = self { return s }; return nil }
+    var number: Int128? {
+        if case .int(let n) = self { return Int128(n) }
+        if let a = list, a.count == 2, a[0].text == "integer", let s = a[1].text { return Int128(s) }
+        return nil
+    }
+    var double: Double? {
+        if case .float(let x) = self { return x }
+        return number.map(Double.init)
+    }
+    static func wire(_ n: Int128) -> JSON {
+        n.magnitude >= 1<<63 ? .array([.string("integer"),.string(String(n))]) : .int(Int64(n))
+    }
+    var encoded: String {
+        switch self {
+        case .null: "null"
+        case .bool(let b): String(b)
+        case .int(let i): String(i)
+        case .float(let f): String(f)
+        case .string(let s): String(decoding: try! JSONEncoder().encode(s),as: UTF8.self)
+        case .array(let a): "[" + a.map(\.encoded).joined(separator: ",") + "]"
+        case .object(let o):
+            "{" + o.map { "\"\($0.key)\":" + $0.value.encoded }.joined(separator: ",") + "}"
+        }
+    }
+
+    static func choice(_ node: Node) -> JSON {
+        switch node {
+        case .integer(let n,let r):
+            .object(["type":.string("integer"),"value":.wire(n),"was_forced":.bool(false),
+                     "constraints":.object(["min_value":.wire(r.lowerBound),"max_value":.wire(r.upperBound),
+                                            "shrink_towards":.int(0),"weights":.null])])
+        case .boolean(let b,let p):
+            .object(["type":.string("boolean"),"value":.bool(b),"was_forced":.bool(p == 0 || p == 1),
+                     "constraints":.object(["p":.float(p)])])
+        }
+    }
+}
+
+public struct Harness {
+    let integer: (Draws, ClosedRange<Int128>) throws -> Int128
+    let boolean: (Draws, Double) throws -> Bool
+    let bounds: ClosedRange<Int128>
+
+    public init(bounds: ClosedRange<Int128> = Int128.min...Int128.max,
+                integer: @escaping (Draws, ClosedRange<Int128>) throws -> Int128 = { try $0.integer($1) },
+                boolean: @escaping (Draws, Double) throws -> Bool = { try $0.boolean($1) }) {
+        self.bounds = bounds
+        self.integer = integer
+        self.boolean = boolean
+    }
+
+    private func validate(_ p: JSON) throws {
+        switch p["kind"].text {
+        case "integer","affine":
+            guard let lo = p["lo"].number, let hi = p["hi"].number,
+                  bounds.contains(lo), bounds.contains(hi), lo <= hi else { throw Problem.unsupported }
+            for k in ["fail_at","fail_through","multiple_of","scale","offset"]
+                where p[k] != .null && p[k].number == nil { throw Problem.unsupported }
+            if p["kind"].text == "affine" {
+                guard let a = p["scale"].number, let b = p["offset"].number else { throw Problem.malformed }
+                for x in [lo,hi] {
+                    let (n,over) = x.multipliedReportingOverflow(by:a)
+                    if over || n.addingReportingOverflow(b).overflow { throw Problem.unsupported }
+                }
+            }
+        case "boolean": break
+        case "weighted":
+            guard let prob = p["p"].double, (0...1).contains(prob) else { throw Problem.malformed }
+        case "tuple":
+            guard let parts = p["parts"].list else { throw Problem.malformed }
+            for part in parts { try validate(part) }
+        default: throw Problem.unsupported
+        }
+    }
+
+    private func draw(_ p: JSON, _ tc: Draws) throws -> JSON {
+        switch p["kind"].text {
+        case "tuple": return .array(try p["parts"].list!.map { try draw($0,tc) })
+        case "boolean","weighted": return .bool(try boolean(tc,p["p"].double ?? 0.5))
+        default:
+            let x = try integer(tc,p["lo"].number!...p["hi"].number!)
+            if p["kind"].text == "affine" { return .wire(x * p["scale"].number! + p["offset"].number!) }
+            return .wire(x)
+        }
+    }
+
+    private func run(_ request: JSON, budget: Int = 32) throws -> JSON {
+        let p = request["program"], replay = request["op"].text == "replay"
+        try validate(p)
+        guard replay || (request["op"].text ?? "run") == "run",
+              let seed = UInt64(exactly: request["seed"].number ?? 0),
+              let count = Int(exactly: request["budget"].number ?? Int128(budget)),
+              !replay || request["blob"].text != nil else { throw Problem.malformed }
+        let opts = Options(seed: seed,budget: count,suppressFilter: p["suppress_filter"] == .bool(true),
+                           reproduce: replay ? request["blob"].text : nil)
+        var events = [JSON](), draws = JSON.null
+        func observe(_ event: Event) {
+            var item: [String:JSON] = [
+                "phase":.string(event.phase.rawValue),"verdict":.string(event.verdict.rawValue),"draws":draws,
+                "choice_nodes":event.phase == .unreported ? .null : .array(event.nodes.map(JSON.choice))]
+            if event.phase == .shrink { item["accepted"] = .bool(event.accepted) }
+            events.append(.object(item))
+        }
+        var result = JSON.object(["status":.string("pass")])
+        do {
+            let failure = try check(opts,observe: observe) { tc in
+                draws = .array([])
+                let value = try draw(p,tc)
+                draws = .array([value])
+                if let x = value.number {
+                    if p["even_only"] == .bool(true) { try tc.assume(x%2 == 0) }
+                    if let k = p["multiple_of"].number, k != 0 && k != -1 { try tc.assume(x%k == 0) }
+                    if let first = p["fail_at"].number {
+                        if first <= x && x <= (p["fail_through"].number ?? x) { throw Problem.counterexample }
+                        return
+                    }
+                }
+                if replay { throw Problem.counterexample }
+            }
+            if let failure {
+                guard case Problem.counterexample = failure.error else { throw failure.error }
+                if replay { return .object(["event":events.last!,"blob":.string(failure.blob)]) }
+                result = .object(["status":.string("fail"),"draws":draws,"blob":.string(failure.blob)])
+            }
+        } catch EngineError.filterTooMuch {
+            result = .object(["status":.string("health_check"),"check":.string("filter_too_much")])
+        } catch EngineError.unsatisfiable {
+            result = .object(["status":.string("unsatisfiable")])
+        }
+        if replay { throw EngineError.invalidTape }
+        return .object(["trace":.array(events),"result":result])
+    }
+
+    public func main() throws {
+        let paths = CommandLine.arguments.dropFirst()
+        let decoder = JSONDecoder()
+        if paths.isEmpty {
+            while let line = readLine() {
+                do { print(try run(decoder.decode(JSON.self,from: Data(line.utf8))).encoded) }
+                catch { print(JSON.object(["error":.string(String(describing:error))]).encoded) }
+                fflush(nil)
+            }
+            return
+        }
+        var runs = 0, calls = 0, replays = 0, skipped = 0
+        for path in paths {
+            let doc = try decoder.decode(JSON.self,from: Data(contentsOf: URL(fileURLWithPath:path)))
+            guard let rows = doc["runs"].list else { throw Problem.malformed }
+            let count = Int(doc["settings"]["test_cases"].number ?? 32)
+            for (i,row) in rows.enumerated() {
+                let out: JSON
+                do { out = try run(row,budget:count) }
+                catch Problem.unsupported { skipped += 1; continue }
+                let actual = try decoder.decode(JSON.self,from: Data(out.encoded.utf8))
+                guard actual["trace"] == row["trace"], actual["result"] == row["result"],
+                      let trace = row["trace"].list else { throw Problem.mismatch(path,i) }
+                runs += 1
+                calls += trace.count
+                if let blob = row["result"]["blob"].text {
+                    let replay = try run(.object(["program":row["program"],"op":.string("replay"),"blob":.string(blob)]))
+                    let r = try decoder.decode(JSON.self,from: Data(replay.encoded.utf8))
+                    guard r["event"] == trace.last, r["blob"].text == blob else { throw Problem.mismatch(path,i) }
+                    replays += 1
+                }
+            }
+        }
+        guard runs > 0 else { throw Problem.noCases }
+        print(runs,"runs",calls,"callbacks",replays,"replays",skipped,"unsupported")
+    }
+}

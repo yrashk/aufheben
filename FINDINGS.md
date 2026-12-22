@@ -1786,6 +1786,44 @@ checks three exact values. All 96 histories then matched across the
 [eight peers](properties/README.md#wide-integer-tails) and Odin.
 General unbounded generation still requires a separate sampling path.
 
+## F88 Odin applied the outer tuple parameters to each field
+
+**Fixed in the Aufheben worker.** Use seed 491549505725819783 and
+budget 1. Draw two integers from 0…1, mapping the first to `0*x` and
+the second to `0*x+1`. Rust 0.53.8, Racket and the Swift workers
+return `[0,1]`. The Odin worker returned `[0,0]`. The [first campaign](properties/reports/odin-affine-before.json)
+found 63 wrong histories in 64 programs. This reduced example removes
+all dependence on which integers were sampled.
+
+The mapping callback looked up scale and offset on the containing tuple.
+Both keys were absent and the numeric accessor supplied zero. The
+[adapter](implementations/odin/check/main.odin) now binds the current
+field for the duration of its draw. Repeating the same inputs removed
+the mapping errors and exposed a distinct difference in generation.
+
+## F89 Equal mapped values concealed different integer choices
+
+**Fixed for homogeneous scalar spans in Swift and Odin.** Keep F88's
+seed, map both integers to `0*x`, and raise the budget to 11. On callback
+11 all implementations returned `[0,0]`. The [second campaign](properties/reports/odin-affine-mapped.json)
+found that Rust's first choice was 1 while Odin's was 0. This was one
+of 22 different histories in 64 after fixing F88.
+
+A [fixture](fixtures/composition.json) also caught this in the first Swift
+engine. At seed 6672676797920625857, draw two integers in −9…9 and
+map them to `4*x+2` and `3*x+7`. On callback 11 Rust draws −6 twice
+and returns `[-22,-11]`. Swift initially drew 6 and 7 and returned
+`[26,28]`. As in [F58](#f58-pair-mutation-changes-which-failures-generation-discovers),
+mutation copies compatible spans after ten valid cases. Candidate
+selection advances the parent stream even if a cached tape suppresses
+the callback. Each map still runs on its own field.
+
+The [Swift](implementations/swift/Tests/EngineTests/Engine.swift) and
+[Odin](implementations/odin/tests/native_test.odin) tests preserve the
+visible example. The [seven-worker check](properties/README.md#mapped-tuple-mutation)
+also covers both minimized examples. Heterogeneous groups, nested spans
+and general structure-changing mutations remain open.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

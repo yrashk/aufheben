@@ -71,7 +71,7 @@ Trial :: struct {
 execute :: proc(e: ^Engine,phase: string,stream: ^Stream=nil,tape: []Value=nil,eligible:=false) -> (trial: Trial) {
     if e.result.status==.Error {return Trial{kind=.Error}}
     rs := e.rs
-    state := Case_State{capturing=phase=="final",stream=stream,tape=tape,replay=phase!="generate"}
+    state := Case_State{capturing=phase=="final",stream=stream,tape=tape,replay=phase!="generate" || len(tape)>0}
     tc := Test_Case{user_data=rs.user_data,_case=&state}
     outcome: Outcome
     {
@@ -84,10 +84,10 @@ execute :: proc(e: ^Engine,phase: string,stream: ^Stream=nil,tape: []Value=nil,e
     defer virtual.arena_free_all(&rs.arena)
     trial.kind = outcome.kind
     trial.empty = len(state.nodes)==0
-    if phase=="generate" && outcome.kind==.Failed {
+    if phase=="generate" && (outcome.kind==.Failed || len(state.nodes)>1) {
         trial.nodes = make([]Node,len(state.nodes))
         copy(trial.nodes,state.nodes[:])
-        e.origin = outcome.location
+        if outcome.kind==.Failed {e.origin = outcome.location}
     }
     if e.opts.observe!=nil {
         e.opts.observe(e.opts.observer_data,phase,state.nodes[:],outcome.kind,
@@ -157,14 +157,29 @@ run_state :: proc(rs: ^Run_State,settings: Settings,allocator: runtime.Allocator
     root := seeded(seed)
     valid, invalid := 0,0
     suppressed := .Filter_Too_Much in (settings.suppress_health_checks.? or_else Health_Checks{})
+    copies: Copies
     for valid<budget {
+        prefix := proposal(&copies,&root)
         random: Stream
         stream: ^Stream
         if valid+invalid!=0 || budget==1 {
             random = child(&root)
             stream = &random
         }
-        trial := execute(&e,"generate",stream)
+        trial := execute(&e,"generate",stream,prefix)
+        if len(trial.nodes)>1 {
+            append(&copies.seen,trial.nodes)
+            if trial.kind==.Passed && valid>=9 && prefix==nil {
+                homogeneous := true
+                for node in trial.nodes {
+                    if node.value.flag!=trial.nodes[0].value.flag {homogeneous=false; break}
+                }
+                if homogeneous {
+                    copies.source=trial.nodes
+                    copies.remaining=5
+                }
+            }
+        }
         #partial switch trial.kind {
         case .Passed: if trial.empty {return}; valid += 1
         case .Failed: finish(&e,trial.nodes); return
@@ -179,4 +194,41 @@ run_state :: proc(rs: ^Run_State,settings: Settings,allocator: runtime.Allocator
         }
     }
     return
+}
+
+// One homogeneous primitive group. Each proposal consumes randomness
+// before the child stream is seeded, even when the tape is cached.
+Copies :: struct {
+    seen: [dynamic][]Node,
+    source: []Node,
+    remaining: int,
+}
+
+proposal :: proc(c: ^Copies,r: ^Root) -> []Value {
+    for c.remaining>0 {
+        c.remaining-=1
+        word(r)
+        n := len(c.source)
+        i := pick_index(r,n)
+        j := pick_index(r,n-1)
+        if j>=i {j+=1}
+        if j<i {i,j=j,i}
+        a,b := c.source[i],c.source[j]
+        if a.lo!=b.lo || a.hi!=b.hi || a.p!=b.p || a.unsigned!=b.unsigned {continue}
+        xs := make([]Value,n)
+        for node,k in c.source {xs[k]=node.value}
+        v := word(r)>>63==1 ? xs[i] : xs[j]
+        xs[i],xs[j]=v,v
+        cached := false
+        for prior in c.seen {
+            if len(prior)!=n {continue}
+            matches := true
+            for x,k in xs {
+                if prior[k].value!=x {matches=false; break}
+            }
+            if matches {cached=true; break}
+        }
+        if !cached {return xs}
+    }
+    return nil
 }
