@@ -27,3 +27,10 @@ interrupted tapes follow the [native Python runner](../python/hegel/engine.py).
 The [adapter](portable.lisp) maps sets to sorted integer vectors with
 a type tag and emits dictionaries as JSON objects. These conversions
 preserve the chronological choices in the observer.
+
+The [fixed pair reducer](shrink.lisp) uses the same integer magnitude
+passes as scalar reduction. The search order and joint changes follow
+the [Clojure](../clojure/src/aufheben/shrink.clj) and [Zig](../zig/src/shrink.zig)
+algorithms. All proposals run in SBCL. A cached failing inspection can
+be adopted later without another callback. The improvement limit counts
+those adoptions as well.

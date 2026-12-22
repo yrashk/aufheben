@@ -140,12 +140,43 @@ uniqueness programs. SBCL, Zig and Racket matched another 864 fresh
 programs, 452 historical programs and five reductions. The comparator
 caught all 16 hidden duplicates and 16 missing filter retries.
 
+## Fixed integer pairs
+
+Use a fixed vector of two integers with lower bound zero. The property
+below shrinks to `#(3 9)`. The observer records incomplete deletions as
+interrupted callbacks without draws. Independent replay still rejects
+a tape that ends before the second integer.
+
+```lisp
+(let ((g (vectors (integers 0 9) 2 2)))
+  (flet ((property () (when (>= (reduce #'+ (draw g)) 12) (fail))))
+    (let ((result (check #'property :seed 7 :test-cases 128)))
+      (assert (equalp '(#(3 9)) (failure-values result)))
+      (replay #'property (failure-blob result)))))
+```
+
+Run from `properties/` in Bash with the pinned oracle.
+
+```bash
+w=../implementations/sbcl/worker.sh
+python differential.py --family fixed-pair-sum --family fixed-pair-bytes --family fixed-pair-wide --cases 32 --vary-budget --seed 1451879 --out /tmp/sb187f.json --worker "$w"
+python recheck.py /tmp/sb187f.json --worker "$w" --check-fixed --replay-only
+python recheck.py reports/{pair-cache,pair-limit,zig-pair-limit-before,fixed-pair-before,erlang-pair-before,fixed-pair-fresh,fixed-pair-bytes,fixed-pair-wide}.json --replay --check-fixed --worker "$w"
+```
+
+All 96 fresh cases matched. The 35 failing inputs passed independent
+replay and returned the expected passing callback and consumed tape
+after raising the threshold. The historical check matched 1,016 generated
+cases, five reductions and 19 witnesses, including 601 independent replays
+and 601 changed thresholds. The native tests also check the limit of
+500 improvements, reached after 1,092 probes in one wide pair example.
+
 ## Limits
 
 The worker handles scalar integers, dependent integer intervals, booleans,
 weighted booleans, affine transformations, constants, sampling, tuples, branches, filters,
 unique integer collections, positional samples, Boolean dictionaries,
-dependent Boolean lists and bounded vectors. Only single integer choices support failure reduction. General
+dependent Boolean lists and bounded vectors. Failure reduction covers single integer choices and fixed integer pairs. General
 collection shrinking, multiple failures, arbitrary exceptions, text generation, floats, state machines, database and target search remain
 open. The encoder follows short single-block compression through 128 raw
 bytes. Longer payloads or exceptional code lengths fall back to system

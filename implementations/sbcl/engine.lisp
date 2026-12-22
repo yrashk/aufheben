@@ -1,7 +1,7 @@
 (in-package #:aufheben)
 
 (defstruct failure blob values)
-(defstruct trial source tape mode nodes draws spans)
+(defstruct trial source tape mode nodes draws spans vector-bounds)
 (defvar *trial*)
 (defvar *exit*)
 
@@ -35,8 +35,10 @@
     (cond (tape
            (let ((x (pop (trial-tape *trial*))))
              (cond ((funcall valid x) x)
+                   ((eq :shrink (trial-mode *trial*)) (throw *exit* :interrupted))
                    ((eq :replay (trial-mode *trial*)) (error "Incompatible choice"))
                    (t (funcall repair)))))
+          ((eq :shrink (trial-mode *trial*)) (throw *exit* :interrupted))
           ((eq :replay (trial-mode *trial*)) (error "Tape ended early"))
           (t (funcall sample (trial-source *trial*))))))
 
@@ -117,6 +119,8 @@
   (let ((more (continuation minimum maximum)))
     (grouped label
              (lambda ()
+               (when (and (not unique) (null (trial-nodes *trial*)))
+                 (setf (trial-vector-bounds *trial*) (cons minimum maximum)))
                (loop with seen = (when unique (make-hash-table :test 'equal))
                      with n = 0 with retries = 0
                      while (funcall more n (> retries (max 3 (* 2 n))))
@@ -179,7 +183,7 @@
 (defun invoke (property source prefix phase observe &optional eligible prefix-ok)
   (let* ((*exit* (gensym))
          (*trial* (make-trial :source source :tape prefix
-                              :mode (if (eq phase :generate) :generate :replay)))
+                              :mode (case phase ((:generate :shrink) phase) (otherwise :replay))))
          (verdict (catch *exit* (funcall property) :pass)))
     (when (and (not prefix-ok) (not (eq phase :generate)) (trial-tape *trial*)) (error "Unused tape"))
     (setf (trial-draws *trial*) (nreverse (trial-draws *trial*))
@@ -199,27 +203,40 @@
     (unless (eq verdict :fail) (error "Failure did not reproduce"))
     trial))
 
-(defun replay (property blob &key observe)
+(defun replay-trial (property blob observe)
   ;; A shorter program consumes just its prefix, including the empty prefix.
   (multiple-value-bind (verdict final)
       (invoke property nil (decode-tape blob) :final observe nil t)
-    (unless (eq verdict :fail) (error "Failure did not reproduce"))
     (let ((used (loop for node in (trial-nodes final) collect (getf node :value))))
-      (make-failure :blob (encode-tape used) :values (trial-draws final)))))
+      (values (encode-tape used) verdict final))))
 
-(defun shrink-failure (property nodes observe)
-  (let* ((tape (loop for node in nodes collect (getf node :value))) (x (car tape)))
+(defun replay (property blob &key observe)
+  (multiple-value-bind (used verdict final) (replay-trial property blob observe)
+    (unless (eq verdict :fail) (error "Failure did not reproduce"))
+    (make-failure :blob used :values (trial-draws final))))
+
+(defun shrink-failure (property trial observe)
+  (let* ((nodes (trial-nodes trial))
+         (tape (loop for node in nodes collect (getf node :value)))
+         (x (car tape)) (bounds (getf (first nodes) :constraints))
+         (lo (getf bounds :min-value)) (hi (getf bounds :max-value)))
     (dotimes (i 5) (confirm property tape :unreported observe))
-    (unless (and (= (length tape) 1) (integerp x))
-      (error "Unsupported shrink shape"))
-    (let* ((bounds (getf (first nodes) :constraints)) (lo (getf bounds :min-value))
-           (best (shrink-integer
-                  lo (getf bounds :max-value) x
-                  (lambda (n lower)
-                    (let ((eligible (and lower (not (and (= lo 0) (<= x 10) (zerop n))))))
-                      (eq :fail (invoke property nil (list n) :shrink observe eligible))))))
-           (final (confirm property (list best) :final observe)))
-      (make-failure :blob (encode-tape (list best)) :values (trial-draws final)))))
+    (flet ((evaluate (xs eligible)
+             (eq :fail (invoke property nil xs :shrink observe eligible))))
+      (let* ((best
+               (cond
+                 ((and (equal (trial-vector-bounds trial) '(2 . 2))
+                       (= (length tape) 2) (every #'integerp tape) (eql lo 0)
+                       (equal bounds (getf (second nodes) :constraints)))
+                  (shrink-pair hi tape #'evaluate))
+                 ((and (= (length tape) 1) (integerp x))
+                  (list (shrink-integer
+                         lo hi x
+                         (lambda (n lower)
+                           (evaluate (list n) (and lower (not (and (= lo 0) (<= x 10) (zerop n)))))))))
+                 (t (error "Unsupported shrink shape"))))
+             (final (confirm property best :final observe)))
+        (make-failure :blob (encode-tape best) :values (trial-draws final))))))
 
 (defun check (property &key (seed 0) (test-cases 100) observe suppress-filter)
   "Run a nullary property. Use DRAW, ASSUME and FAIL in the callback."
@@ -242,7 +259,7 @@
                       (setf groups (loop for entry in (reverse (trial-spans trial))
                                          when (cddr entry) collect (sort (copy-list (cdr entry)) #'< :key #'car))
                             previous nodes tries (if groups 5 0))))
-                   (:fail (return (shrink-failure property nodes observe)))
+                   (:fail (return (shrink-failure property trial observe)))
                    ((:reject :interrupted)
                     (incf invalid)
                     (when (and (not suppress-filter) (< valid 10) (>= invalid 50))
