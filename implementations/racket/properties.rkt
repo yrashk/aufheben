@@ -137,3 +137,12 @@
             (and (<= (- huge) n huge)
                  (equal? (decode (encode n)) n)
                  (equal? (blob-choices (failure-blob (list n))) (list n)))))
+(property 'wide-threshold-replay seeds
+          (lambda (seed)
+            (define threshold (+ 256 (modulo seed 3841)))
+            (define p (hash-set (integers 0 65535) 'fail_at threshold))
+            (define-values (calls result) (run p seed 64))
+            (if (equal? (hash-ref result 'status) "fail")
+                (and (equal? (hash-ref result 'draws) (list threshold))
+                     (equal? (last calls) (replay p (hash-ref result 'blob))))
+                (for/and ([e calls]) (< (car (hash-ref e 'draws)) threshold)))))

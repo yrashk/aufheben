@@ -35,6 +35,10 @@ def minimize(current, attempt):
     initial = current()
     size = initial.bit_length()
     search(lambda k: k < size and attempt(initial % (1 << (size-k))))
+    base = current()
+    if base > 255:
+        attempt(base >> (base.bit_length() - 8))
+        attempt(base & 255)
     while current() > 0:
         before = current()
         search(lambda k: attempt(before >> k))
@@ -55,6 +59,15 @@ def minimize(current, attempt):
             search(lambda k: base >= k*step and attempt(base - k*step))
         if before == current():
             break
+    distance = current()
+    bits = distance.bit_length()
+    keep, step = 2, 1
+    while bits > 8 and keep < bits:
+        if attempt(distance >> (bits - keep)):
+            break
+        if keep >= 8 and keep & (keep - 1) == 0:
+            step = keep // 2
+        keep += step
 
 
 def rank(x):

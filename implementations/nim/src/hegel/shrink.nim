@@ -27,6 +27,10 @@ proc minimize(current: proc():int, attempt: proc(v:int):bool) =
   let initial = current()
   let size = fastLog2(initial)+1
   search(proc(k:int):bool = k < size and attempt(initial mod (1 shl (size-k))))
+  let initialByteSource = current()
+  if initialByteSource > 255:
+    discard attempt(initialByteSource shr (fastLog2(initialByteSource)-7))
+    discard attempt(initialByteSource and 255)
   while current() > 0:
     let before = current()
     search(proc(k:int):bool = attempt(before shr k))
@@ -45,6 +49,14 @@ proc minimize(current: proc():int, attempt: proc(v:int):bool) =
       let base = current()
       search(proc(k:int):bool = base >= k*step and attempt(base-k*step))
     if before == current(): break
+  let distance = current()
+  let bits = fastLog2(distance)+1
+  var keep = 2
+  var stride = 1
+  while bits > 8 and keep < bits:
+    if attempt(distance shr (bits-keep)): break
+    if keep >= 8 and (keep and (keep-1)) == 0: stride = keep div 2
+    keep += stride
 
 proc rank(x:int):int = 2*abs(x)-ord(x>0)
 proc better(xs,ys:seq[int]):bool =

@@ -59,6 +59,10 @@ func minimize(current func() int64, try func(int64) bool) {
 	initial := current()
 	size := int64(bits.Len64(uint64(initial)))
 	search(func(k int64) bool { return k < size && try(initial%(1<<(size-k))) })
+	if base := current(); base > 255 {
+		try(base >> (bits.Len64(uint64(base)) - 8))
+		try(base & 255)
+	}
 	for current() > 0 {
 		before := current()
 		search(func(k int64) bool { return try(before >> k) })
@@ -94,6 +98,16 @@ func minimize(current func() int64, try func(int64) bool) {
 		}
 		if before == current() {
 			break
+		}
+	}
+	distance := current()
+	width := bits.Len64(uint64(distance))
+	for keep, step := 2, 1; distance > 255 && keep < width; keep += step {
+		if try(distance >> (width - keep)) {
+			break
+		}
+		if keep >= 8 && keep&(keep-1) == 0 {
+			step = keep / 2
 		}
 	}
 }

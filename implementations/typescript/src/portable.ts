@@ -1,14 +1,27 @@
-import { test, type TestCase } from "./index.js";
+import { execute, replay, type TestCase } from "./index.js";
 import * as gs from "./generators.js";
 type Program =
   | { kind: "boolean" }
-  | { kind: "integer"; lo: bigint; hi: bigint }
+  | {
+      kind: "integer" | "affine";
+      lo: bigint;
+      hi: bigint;
+      scale?: bigint;
+      offset?: bigint;
+      fail_at?: bigint;
+      fail_through?: bigint;
+      multiple_of?: bigint;
+      even_only?: boolean;
+      suppress_filter?: boolean;
+    }
   | { kind: "weighted"; p: number }
   | { kind: "uuid"; version: 0 | 1 | 2 | 3 | 4 | 5; allow_nil: boolean };
 type Request = { seed: bigint; budget?: number; program: Program };
 
 function draw(tc: TestCase, p: Program) {
   switch (p.kind) {
+    case "affine":
+      return p.scale! * tc.draw(gs.bigIntegers({ minValue: p.lo, maxValue: p.hi })) + p.offset!;
     case "integer":
       return tc.draw(gs.bigIntegers({ minValue: p.lo, maxValue: p.hi }));
     case "weighted":
@@ -21,6 +34,20 @@ function draw(tc: TestCase, p: Program) {
   }
 }
 export function supported(p: Program) {
+  if (p.kind === "integer" || p.kind === "affine") {
+    const allowed = [
+      "kind",
+      "lo",
+      "hi",
+      "even_only",
+      "multiple_of",
+      "fail_at",
+      "fail_through",
+      "suppress_filter",
+    ];
+    if (p.kind === "affine") allowed.push("scale", "offset");
+    return Object.keys(p).every((k) => allowed.includes(k));
+  }
   const keys: Record<string, string> = {
     integer: "hi,kind,lo",
     boolean: "kind",
@@ -29,17 +56,50 @@ export function supported(p: Program) {
   };
   return Object.keys(p).sort().join(",") === keys[p.kind];
 }
+const failure = Symbol("property failure");
+function property(p: Program, record: (value: unknown) => void) {
+  return (tc: TestCase) => {
+    const x = draw(tc, p);
+    record(x);
+    if ((p.kind === "integer" || p.kind === "affine") && typeof x === "bigint") {
+      if (p.even_only) tc.assume(x % 2n === 0n);
+      if (p.multiple_of) tc.assume(x % p.multiple_of === 0n);
+      if (p.fail_at !== undefined && x >= p.fail_at && x <= (p.fail_through ?? x)) throw failure;
+    }
+  };
+}
+export function replayEvent(program: Program, blob: string) {
+  let draws: unknown[] = [];
+  const out = replay(
+    property(program, (x) => (draws = [x])),
+    blob,
+  );
+  if (out.error !== failure) throw out.error;
+  return { phase: "final", draws, verdict: "fail", choice_nodes: out.tc.nodes };
+}
 export function run({ seed, budget = 32, program }: Request) {
   if (!supported(program)) throw new Error("unsupported program");
   const trace: unknown[] = [];
-  test(
-    (tc) => {
-      const value = draw(tc, program);
-      trace.push({ phase: "generate", draws: [value], verdict: "pass", choice_nodes: tc.nodes });
-    },
+  let draws: unknown[] = [];
+  const result = execute(
+    property(program, (x) => (draws = [x])),
     { seed, testCases: budget },
+    (out, phase, accepted) => {
+      if (out.verdict === "fail" && out.error !== failure) throw out.error;
+      trace.push({
+        phase,
+        draws,
+        verdict: out.verdict,
+        choice_nodes: phase === "unreported" ? null : out.tc.nodes,
+        accepted,
+      });
+    },
+    "suppress_filter" in program && program.suppress_filter,
   );
-  return { trace, result: { status: "pass" } };
+  return {
+    trace,
+    result: result.status === "fail" ? { status: "fail", draws, blob: result.blob } : result,
+  };
 }
 // Recover the original decimal token before Number rounding can leak into a seed.
 export function parse(line: string, decode = true) {
@@ -58,7 +118,10 @@ export function parse(line: string, decode = true) {
       typeof x === "number" &&
       context?.source &&
       /^-?\d+$/.test(context.source) &&
-      (["seed", "lo", "hi"].includes(key) || !Number.isSafeInteger(x))
+      (["seed", "lo", "hi", "scale", "offset", "fail_at", "fail_through", "multiple_of"].includes(
+        key,
+      ) ||
+        !Number.isSafeInteger(x))
     )
       return BigInt(context.source);
     return x;

@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 44 families. Sparse and exhausted use a
+The default campaign covers 45 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -283,3 +283,26 @@ The reduced witness draws once from [2^128 − 255, 2^128] with seed
 The original TypeScript implementation returned 84. For random bytes,
 use bits 32–39 of each stream word. The direction bit for a magnitude
 that fits both sides is bit 63. The case stream restarts for each example.
+
+## Wide threshold shrink traces
+
+The unsigned-threshold family draws thresholds in [1, upper] with upper
+bounds from 1 to 65,535. In particular 255, 256 and 257 exercise the
+transition to the extra byte probes. Keep the original failure categories
+separate. A mismatch in the accepted flag can indicate that two engines
+tried different values even when they eventually report the same minimum.
+
+```sh
+python -m unittest test_reference.Properties.test_threshold_shrinking
+python differential.py --replay reports/unsigned-threshold-before.json --export /tmp/unsigned-threshold.json
+cmp /tmp/unsigned-threshold.json ../fixtures/oracle/unsigned-threshold.json
+python differential.py --replay-all reports/unsigned-threshold-before.json
+python differential.py --replay-all reports/unsigned-threshold.json
+python differential.py --family unsigned-threshold --cases 300 --vary-budget --out fresh.json
+```
+
+The two reduced inputs exercise the first prefix probe at a stalled
+minimum of 256 and the first high-byte probe for a failure above 511.
+The original report records 24 choice differences and 14 acceptance
+differences. The witness export records all observed attempts, the final
+choice and the raw failure blob for independent replay.

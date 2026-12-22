@@ -27,6 +27,10 @@
   (search (lambda (k)
             (define bits (- (integer-length initial) k))
             (and (> bits 0) (attempt (modulo initial (expt 2 bits))))))
+  (define base (current))
+  (when (> base 255)
+    (attempt (arithmetic-shift base (- 8 (integer-length base))))
+    (attempt (bitwise-and base 255)))
   (let loop ()
     (define before (current))
     (when (> before 0)
@@ -43,7 +47,15 @@
       (for ([step '(2 1)])
         (define base (current))
         (search (lambda (k) (and (>= base (* k step)) (attempt (- base (* k step)))))))
-      (unless (= before (current)) (loop)))))
+      (unless (= before (current)) (loop))))
+  (define distance (current))
+  (define bits (integer-length distance))
+  (let prefixes ([keep 2] [step 1])
+    (when (and (> bits 8) (< keep bits)
+               (not (attempt (arithmetic-shift distance (- keep bits)))))
+      (define stride (if (and (>= keep 8) (zero? (bitwise-and keep (sub1 keep))))
+                         (quotient keep 2) step))
+      (prefixes (+ keep stride) stride))))
 
 ;; The list programs use nonnegative elements, the scalar programs use
 ;; the alternating integer ordering 0,1,-1,2,-2,... around zero.

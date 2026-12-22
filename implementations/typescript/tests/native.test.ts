@@ -37,7 +37,58 @@ test("propagates falsification and refuses unsupported predicates", () => {
       { seed: 0n },
     ),
   ).toThrow("false");
-  expect(() => run({ program: { kind: "integer", lo: 0n, hi: 4n, fail_at: 1 }, seed: 0n })).toThrow(
-    "unsupported",
-  );
+  expect(() =>
+    run({ program: { kind: "integer", lo: 0n, hi: 4n, unsupported_predicate: 1 }, seed: 0n }),
+  ).toThrow("unsupported");
+});
+
+test("shrinks through the byte boundary before replaying the final example", () => {
+  const calls: number[] = [];
+  expect(() =>
+    hegel.test(
+      (tc) => {
+        const value = tc.draw(gs.integers({ minValue: 0, maxValue: 1023 }));
+        calls.push(value);
+        if (value >= 132) throw Error("failed at " + value);
+      },
+      { seed: 2416530330386447361n, testCases: 1 },
+    ),
+  ).toThrow("failed at 132");
+  expect(calls[9]).toBe(131);
+  expect(calls.at(-1)).toBe(132);
+});
+test("replays reference blobs and detects a fixed property", () => {
+  const blob = "AAEAAAAACgIAAACEAA==";
+  const seen: number[] = [];
+  const runner = new hegel.Hegel((tc) => {
+    const x = tc.draw(gs.integers({ minValue: 0, maxValue: 1023 }));
+    seen.push(x);
+    if (x >= 132) throw Error("replayed " + x);
+  });
+  expect(() => runner.reproduceFailure(blob).runSync()).toThrow("replayed 132");
+  expect(seen).toEqual([132]);
+  expect(() =>
+    new hegel.Hegel((tc) => {
+      tc.draw(gs.integers());
+    })
+      .reproduceFailure(blob)
+      .runSync(),
+  ).toThrow("did not reproduce");
+});
+test("rejects malformed, mistyped, out-of-range and unconsumed choices", () => {
+  const blob = "AAEAAAAACgIAAACEAA==";
+  const check = (fn: (tc: hegel.TestCase) => void, b = blob) =>
+    new hegel.Hegel(fn).reproduceFailure(b).runSync();
+  expect(() => check(() => {}, blob.slice(0, -4))).toThrow("truncated");
+  expect(() =>
+    check((tc) => {
+      tc.draw(gs.booleans());
+    }),
+  ).toThrow("invalid boolean");
+  expect(() =>
+    check((tc) => {
+      tc.draw(gs.integers({ maxValue: 131 }));
+    }),
+  ).toThrow("invalid integer");
+  expect(() => check(() => {})).toThrow("unused");
 });

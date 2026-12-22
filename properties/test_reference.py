@@ -42,9 +42,10 @@ class Properties(unittest.TestCase):
 
     def test_threshold_shrinking(self):
         def prop(tc):
-            threshold = tc.draw(g.integers(1, 32))
+            high = tc.draw(g.sampled_from([1, 64, 255, 256, 257, 1023, 4096, 65535]))
+            threshold = tc.draw(g.integers(1, high))
             seed = tc.draw(g.integers(0, 2**64 - 1))
-            p = dict(kind="integer", lo=0, hi=64, fail_at=threshold)
+            p = dict(kind="integer", lo=0, hi=high, fail_at=threshold)
             run = ref.record(p, seed)
             if run["result"]["status"] == "fail":
                 self.assertEqual(run["result"]["draws"], [threshold])

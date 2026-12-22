@@ -191,9 +191,8 @@ Go 1.27 public UUID API remain open.
 ## TypeScript and large integer bounds
 
 All seven worker paths matched [800 generated inputs](properties/reports/typescript-primitives.json)
-across eight families. The [TypeScript subset](implementations/typescript/README.md)
-matches 282 frozen runs and explicitly skips 455. Its verifier has no
-failure coverage yet.
+across eight families. The initial [TypeScript subset](implementations/typescript/README.md)
+matched 282 passing runs. See the scalar replay results below for current coverage.
 
 The opt-in bigint campaign found [185 differences in 250 TypeScript inputs](properties/reports/bigint-before.json).
 After correcting random byte extraction and sign selection, TypeScript,
@@ -203,3 +202,31 @@ include the one-draw witness. The oracle checks bounds and choice values
 independently. Racket exercises the blob codec on large signed integers.
 Go, Julia and Nim lack this general large-integer path. Weighted integer
 choices and shrinking over large intervals remain open.
+
+## Scalar shrinking through 16-bit thresholds
+
+The 45th shared family found [38 discrepancies in 200 cases](properties/reports/unsigned-threshold-before.json).
+The [two frozen regressions](fixtures/oracle/unsigned-threshold.json)
+exercise probe order and acceptance. The native reducers now try the
+leading and trailing bytes of a distance wider than eight bits and
+progressively longer leading bit strings when other passes stall.
+The [semantic test](properties/test_reference.py) checks the minimum and
+replays the blob independently.
+
+| Scope | Frozen runs | Calls | Failure blob replays |
+| --- | ---: | ---: | ---: |
+| Racket, Python, Julia, Nim, Go | 739 | 25,261 | 198 |
+| TypeScript | 419 | 14,259 | 134 |
+
+TypeScript skips 320 runs. It now supports raw replay, scalar integer
+and mapped thresholds, rejection, failure windows, filter health checks
+and exhaustion. Remaining failures in the corpus involve list sums.
+General multi-choice shrinking, signed negative thresholds and preservation
+of distinct exception origins remain open.
+
+All seven worker paths matched the original 200 cases, [300 fresh wide
+threshold cases](properties/reports/unsigned-threshold.json) and
+[640 cases across eight scalar families](properties/reports/typescript-shrink.json).
+These 1,140 comparisons per path include failed shrink attempts and
+acceptance flags. The TypeScript verifier additionally executes each
+supported frozen failure from the oracle's raw blob.

@@ -23,12 +23,18 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
 
 # Some ports still have fixed-width integer bounds.
 EXPERIMENTAL = ("bigint",)
+# Salt indices must remain stable when a family graduates to the default suite.
+SALT_ORDER = FAMILIES + EXPERIMENTAL + ("unsigned-threshold",)
+FAMILIES += ("unsigned-threshold",)
 
 
 def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
+    if family == "unsigned-threshold":
+        width = tc.draw(g.sampled_from([1, 2, 7, 255, 256, 257, 1023, 4096, 65535]))
+        return dict(kind="integer", lo=0, hi=width, fail_at=num(1, width))
     if family == "bigint":
         bits = tc.draw(g.sampled_from([128, 129, 160, 200, 256, 512, 1024]))
         anchor = (1 << bits) + num(-1, 1)
@@ -335,7 +341,7 @@ def main():
                 args.export.write_text(json.dumps(ref.encode(corpus), sort_keys=True, indent=2) + "\n")
             return int(bool(mismatches))
         for family in args.family or (EXTENDED if args.extended else FAMILIES):
-            salt = (args.seed + (FAMILIES + EXPERIMENTAL).index(family) * 0x9e3779b97f4a7c15) % 2**64
+            salt = (args.seed + SALT_ORDER.index(family) * 0x9e3779b97f4a7c15) % 2**64
             batch = exercise(campaign, family, salt, args.cases, args.vary_budget)
             report["batches"].append(batch)
             args.out.write_text(json.dumps(report, indent=2) + "\n")

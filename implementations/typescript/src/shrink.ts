@@ -1,0 +1,122 @@
+// Ordered integer passes. The order of unsuccessful attempts is observable.
+function search(tryStep: (step: bigint) => boolean) {
+  let k = 1n;
+  while (tryStep(k)) k = k < 5n ? k + 1n : 2n * k;
+  if (k <= 5n) return;
+  let a = k / 2n,
+    b = k;
+  while (b - a > 1n) {
+    const mid = (a + b) / 2n;
+    if (tryStep(mid)) a = mid;
+    else b = mid;
+  }
+}
+function* factors(x: bigint) {
+  for (let d = 2n; d <= 1000n && d * d <= x; d++) {
+    if (x % d === 0n) {
+      yield d;
+      while (x % d === 0n) x /= d;
+    }
+  }
+  if (x > 1n) yield x;
+}
+function minimize(current: () => bigint, attempt: (x: bigint) => boolean) {
+  attempt(0n);
+  attempt(1n);
+  const initial = current(),
+    size = BigInt(initial.toString(2).length);
+  search((k) => k < size && attempt(initial % (1n << (size - k))));
+  const base = current();
+  const width = base.toString(2).length;
+  if (base > 255n) {
+    attempt(base >> BigInt(width - 8));
+    attempt(base & 255n);
+  }
+  while (current() > 0n) {
+    const before = current();
+    search((k) => attempt(before >> k));
+    for (const d of [3n, 5n, 7n, 10n]) attempt(current() / d);
+    for (const d of factors(current())) if (d > 7n) attempt(current() / d);
+    for (const radix of [10n, 2n]) {
+      const n = current();
+      for (let power = radix; power < n && n % power === 0n; power *= radix) {
+        if (n % (power * radix) !== 0n) {
+          attempt(power);
+          break;
+        }
+      }
+    }
+    for (const step of [2n, 1n]) {
+      const base = current();
+      search((k) => base >= k * step && attempt(base - k * step));
+    }
+    if (before === current()) break;
+  }
+  const distance = current();
+  const bits = distance.toString(2).length;
+  if (distance <= 255n) return;
+  for (let keep = 2, step = 1; keep < bits; keep += step) {
+    if (attempt(distance >> BigInt(bits - keep))) break;
+    if (keep >= 8 && (keep & (keep - 1)) === 0) step = keep / 2;
+  }
+}
+function rank(x: bigint) {
+  return x > 0n ? 2n * x - 1n : -2n * x;
+}
+export function shrink(
+  initial: bigint,
+  lo: bigint,
+  hi: bigint,
+  evaluate: (x: bigint, eligible: boolean) => boolean,
+) {
+  const outcomes = new Map([[initial, true]]);
+  let best = initial;
+  function replace(x: bigint, mode: "reduce" | "probe" | "inspect" = "reduce") {
+    if (x === best) return true;
+    if (x < lo || x > hi) return false;
+    const better = rank(x) < rank(best);
+    if (!better && mode === "reduce") return false;
+    const eligible = better && mode !== "inspect";
+    if (!outcomes.has(x)) outcomes.set(x, evaluate(x, eligible));
+    if (eligible && outcomes.get(x)) {
+      best = x;
+      return true;
+    }
+    return false;
+  }
+  function neighbor(delta: bigint, probe = false) {
+    const j = (lo === 0n ? best : rank(best)) + delta;
+    if (j >= 0n)
+      replace(lo === 0n ? j : j % 2n ? (j + 1n) / 2n : -(j / 2n), probe ? "probe" : "inspect");
+  }
+  for (;;) {
+    const start = best;
+    replace(0n);
+    for (;;) {
+      const old = best;
+      minimize(
+        () => best,
+        (v) => replace(v) || (v > 0n && replace(-v)),
+      );
+      if (best === old) break;
+    }
+    for (;;) {
+      const old = best;
+      let a = 0n,
+        b = best;
+      while (b - a > 1n) {
+        const mid = (a + b) / 2n;
+        if (replace(mid)) b = mid;
+        else a = mid;
+      }
+      if (old === best) break;
+    }
+    neighbor(1n, true);
+    replace(lo || hi, "probe");
+    for (let i = 1n; i <= 5n; i++) {
+      neighbor(i);
+      neighbor(-i);
+    }
+    if (best === start) return best;
+  }
+}

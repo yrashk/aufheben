@@ -38,6 +38,11 @@ function minimize!(current,attempt)
     initial = current()
     size = ndigits(initial,base=2,pad=0)
     search!(k->k < size && attempt(initial % (1 << (size-k))))
+    base = current()
+    if base > 255
+        attempt(base >> (ndigits(base, base=2)-8))
+        attempt(base % 256)
+    end
     while current() > 0
         before = current()
         search!(k->attempt(before >> k))
@@ -62,6 +67,14 @@ function minimize!(current,attempt)
             search!(k->base >= k*step && attempt(base-k*step))
         end
         before == current() && break
+    end
+    distance = current()
+    bits = ndigits(distance, base=2)
+    keep, step = 2, 1
+    while bits > 8 && keep < bits
+        attempt(distance >> (bits-keep)) && break
+        keep >= 8 && ispow2(keep) && (step = keep ÷ 2)
+        keep += step
     end
 end
 

@@ -1,7 +1,8 @@
 import { globSync, readFileSync } from "node:fs";
 import { deepStrictEqual, ok } from "node:assert/strict";
-import { parse, run, stringify, supported } from "./portable.js";
+import { parse, replayEvent, run, stringify, supported } from "./portable.js";
 
+let replays = 0;
 let count = 0,
   skipped = 0,
   calls = 0;
@@ -22,9 +23,16 @@ for (const path of globSync("../../fixtures/**/*.json")) {
       { trace: expected.trace, result: expected.result },
       path + " seed " + example.seed,
     );
+    if (example.result.status === "fail") {
+      deepStrictEqual(
+        parse(stringify(replayEvent(example.program, example.result.blob)), false),
+        expected.trace.at(-1),
+      );
+      replays++;
+    }
     count++;
     calls += actual.trace.length;
   }
 }
 ok(count);
-console.log({ count, calls, skipped });
+console.log({ count, calls, replays, skipped });

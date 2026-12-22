@@ -1,0 +1,2081 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "runs": [
+    {
+      "budget": 31,
+      "program": {
+        "fail_at": 256,
+        "hi": 256,
+        "kind": "integer",
+        "lo": 0
+      },
+      "result": {
+        "blob": "AAEAAAAACgIAAAAAAQ==",
+        "draws": [
+          256
+        ],
+        "status": "fail"
+      },
+      "seed": 2416530330386448247,
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 137,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            137
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 238,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            238
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 64,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            64
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 187,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            187
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            2
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 31,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            31
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 50,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            50
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 31,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            31
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 4,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            4
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 48,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            48
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 56,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            56
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 241,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            241
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 21,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            21
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 15,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            15
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 4,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            4
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 5,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            5
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 15,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            15
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 141,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            141
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 156,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            156
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 8,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            8
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 78,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            78
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 100,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            100
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 16,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            16
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 114,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            114
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 135,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            135
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 246,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            246
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 256,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            256
+          ],
+          "phase": "generate",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            256
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            256
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            256
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            256
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            256
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 128,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            128
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 85,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            85
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 51,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            51
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 36,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            36
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 25,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            25
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 254,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            254
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 255,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            255
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            2
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 4,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            4
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 8,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            8
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 16,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            16
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 32,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            32
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 64,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            64
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 192,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            192
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 224,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            224
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 240,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            240
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 248,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            248
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 252,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            252
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 253,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            253
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 251,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            251
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 256,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 256,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            256
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      ]
+    },
+    {
+      "budget": 1,
+      "program": {
+        "fail_at": 132,
+        "hi": 1023,
+        "kind": "integer",
+        "lo": 0
+      },
+      "result": {
+        "blob": "AAEAAAAACgIAAACEAA==",
+        "draws": [
+          132
+        ],
+        "status": "fail"
+      },
+      "seed": 2416530330386447361,
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 525,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            525
+          ],
+          "phase": "generate",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            525
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            525
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            525
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            525
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            525
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 13,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            13
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 131,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            131
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 262,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            262
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 87,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            87
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 52,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            52
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 37,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            37
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 26,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            26
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            2
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 260,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            260
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 258,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            258
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 256,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            256
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 254,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            254
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 252,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            252
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 242,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            242
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 222,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            222
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 182,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            182
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 102,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            102
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 142,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            142
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 122,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            122
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": true,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 132,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            132
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 128,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            128
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 130,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            130
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 66,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            66
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 44,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            44
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 18,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            18
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 12,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            12
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 4,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            4
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 99,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            99
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 115,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            115
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 123,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            123
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 127,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            127
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 129,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            129
+          ],
+          "phase": "shrink",
+          "verdict": "pass"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 133,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            133
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1023,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1023
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 134,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            134
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 135,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            135
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 136,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            136
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "accepted": false,
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 137,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            137
+          ],
+          "phase": "shrink",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": 1023,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 132,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            132
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      ]
+    }
+  ],
+  "schema": "oracle-values-1",
+  "settings": {
+    "backend": "default",
+    "database": null,
+    "derandomize": false,
+    "observability": false,
+    "phases": [
+      "generate",
+      "shrink"
+    ],
+    "report_multiple_failures": false,
+    "stop_on_first_failure": true,
+    "test_cases": 32,
+    "unbounded_choices": false
+  }
+}

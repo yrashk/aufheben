@@ -1,0 +1,48 @@
+export type Choice = bigint | boolean;
+
+function count(n: number) {
+  const bytes = Buffer.alloc(4);
+  bytes.writeUInt32LE(n);
+  return bytes;
+}
+export function encode(choices: Choice[]) {
+  const parts = [Buffer.of(0), count(choices.length)];
+  for (const x of choices) {
+    if (typeof x === "boolean") {
+      parts.push(Buffer.of(1, Number(x)));
+      continue;
+    }
+    const magnitude = x < 0n ? ~x : x;
+    const size = Math.floor(magnitude.toString(2).length / 8) + 1;
+    const bytes = Buffer.alloc(size);
+    for (let i = 0; i < size; i++) bytes[i] = Number((x >> BigInt(8 * i)) & 255n);
+    parts.push(Buffer.of(0, 10), count(size), bytes);
+  }
+  return Buffer.concat(parts).toString("base64");
+}
+export function decode(blob: string): Choice[] {
+  const data = Buffer.from(blob, "base64");
+  if (data.toString("base64") !== blob || data.length < 5 || data[0] !== 0)
+    throw Error("expected raw failure blob");
+  let pos = 5;
+  const out: Choice[] = [];
+  for (let i = 0; i < data.readUInt32LE(1); i++) {
+    const tag = data[pos++],
+      sub = data[pos++];
+    if (tag === 1 && (sub === 0 || sub === 1)) {
+      out.push(!!sub);
+      continue;
+    }
+    if (tag !== 0 || sub !== 10 || pos + 4 > data.length) throw Error("invalid choice");
+    const n = data.readUInt32LE(pos);
+    pos += 4;
+    if (!n || n > data.length - pos) throw Error("truncated integer");
+    let x = data[pos + n - 1] >= 128 ? -1n : 0n;
+    for (let j = n - 1; j >= 0; j--) x = (x << 8n) | BigInt(data[pos + j]);
+    out.push(x);
+    pos += n;
+  }
+  if (pos !== data.length) throw Error("trailing bytes");
+  if (encode(out) !== blob) throw Error("noncanonical blob");
+  return out;
+}
