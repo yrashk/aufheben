@@ -55,11 +55,27 @@ the property. The runner then reports that the failure did not reproduce.
 After building, run `implementations/cpp/build/adapted-worker fixtures`
 from the repository root for standalone verification. It compares full
 traces and independently replays the failures. The selection omits text,
-binary, network and UUID programs, trees, dictionaries, branches and
-sequences, including tuples containing excluded generators.
+binary, network and UUID programs, trees and dictionaries, including
+composites containing excluded generators.
 
 The [collection campaign](../../../properties/README.md#precision-in-unique-collections)
 uses signed 64-bit integer elements and a wider sum. The portable worker
 exercises vector and set generation, uniqueness, sum failures, filtering,
 flat maps, permutations and subsequences. Local tests cover additional
 public APIs including maps and arrays. The two C++ paths share their engine.
+
+## Nested generators
+
+The [nested alias property](../../../properties/README.md#nested-alias-paths)
+checks that equal outputs preserve distinct choice paths. For example,
+each element below is seven, but each alternative consumes different choices.
+
+```cpp
+namespace gs = hegel::generators;
+auto alias = gs::one_of<int>({gs::just(7), gs::integers<int>({7, 7}),
+                              gs::sampled_from(std::vector<int>{7, 7})});
+auto rows = gs::vectors(gs::tuples(alias, alias), {1, 4});
+```
+
+This covers finite nesting. Recursive generators and arbitrary user-defined
+failure predicates over nested values remain outside the worker protocol.

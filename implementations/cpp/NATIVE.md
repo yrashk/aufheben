@@ -66,3 +66,13 @@ Six additional cases adapted from upstream
 invalid sizes and uniqueness by key. They use the local assertion harness
 and seeded settings. The upstream source and the Rust-backed baseline
 remain unchanged.
+
+## Nested generator programs
+
+The [adapted worker](adapted/worker.cpp) compiles nested sequences and
+branches into `vectors` and `one_of` over `AnyGenerator` handles.
+It projects typed values into JSON while preserving generator labels.
+A conversion through an extra `map` would add a span to the trace.
+Wire tuples have runtime arity, so the worker combines their labels in
+member order and draws each member through its handle. The public
+[test](adapted/test.cpp) also exercises statically typed tuples.

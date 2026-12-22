@@ -18879,6 +18879,567 @@
   },
   {
    "budget": 1,
+   "family": "nested-alias-paths",
+   "program": {
+    "element": {
+     "kind": "branch",
+     "parts": [
+      {
+       "kind": "tuple",
+       "parts": [
+        {
+         "kind": "branch",
+         "parts": [
+          {
+           "kind": "constant",
+           "value": 0
+          },
+          {
+           "hi": 0,
+           "kind": "integer",
+           "lo": 0
+          },
+          {
+           "kind": "sample",
+           "values": [
+            0
+           ]
+          }
+         ]
+        },
+        {
+         "kind": "branch",
+         "parts": [
+          {
+           "kind": "constant",
+           "value": 0
+          },
+          {
+           "hi": 0,
+           "kind": "integer",
+           "lo": 0
+          },
+          {
+           "kind": "sample",
+           "values": [
+            0
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "element": {
+        "kind": "branch",
+        "parts": [
+         {
+          "kind": "constant",
+          "value": 0
+         },
+         {
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+         },
+         {
+          "kind": "sample",
+          "values": [
+           0
+          ]
+         }
+        ]
+       },
+       "kind": "sequence",
+       "maximum": 2,
+       "minimum": 2
+      }
+     ]
+    },
+    "kind": "sequence",
+    "maximum": 2,
+    "minimum": 1
+   },
+   "seed": [
+    "integer",
+    "13642108186745531027"
+   ]
+  },
+  {
+   "budget": 31,
+   "family": "nested-alias-paths",
+   "program": {
+    "element": {
+     "kind": "branch",
+     "parts": [
+      {
+       "kind": "tuple",
+       "parts": [
+        {
+         "kind": "branch",
+         "parts": [
+          {
+           "kind": "constant",
+           "value": -3
+          },
+          {
+           "hi": -3,
+           "kind": "integer",
+           "lo": -3
+          },
+          {
+           "kind": "sample",
+           "values": [
+            -3,
+            -3,
+            -3,
+            -3
+           ]
+          }
+         ]
+        },
+        {
+         "kind": "branch",
+         "parts": [
+          {
+           "kind": "constant",
+           "value": -3
+          },
+          {
+           "hi": -3,
+           "kind": "integer",
+           "lo": -3
+          },
+          {
+           "kind": "sample",
+           "values": [
+            -3,
+            -3,
+            -3,
+            -3
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "element": {
+        "kind": "branch",
+        "parts": [
+         {
+          "kind": "constant",
+          "value": -3
+         },
+         {
+          "hi": -3,
+          "kind": "integer",
+          "lo": -3
+         },
+         {
+          "kind": "sample",
+          "values": [
+           -3,
+           -3,
+           -3,
+           -3
+          ]
+         }
+        ]
+       },
+       "kind": "sequence",
+       "maximum": 2,
+       "minimum": 2
+      }
+     ]
+    },
+    "kind": "sequence",
+    "maximum": 4,
+    "minimum": 1
+   },
+   "seed": [
+    "integer",
+    "13642108186745522909"
+   ]
+  },
+  {
+   "budget": 8,
+   "family": "nested-alias-paths",
+   "program": {
+    "element": {
+     "kind": "branch",
+     "parts": [
+      {
+       "kind": "tuple",
+       "parts": [
+        {
+         "kind": "branch",
+         "parts": [
+          {
+           "kind": "constant",
+           "value": 3
+          },
+          {
+           "hi": 3,
+           "kind": "integer",
+           "lo": 3
+          },
+          {
+           "kind": "sample",
+           "values": [
+            3
+           ]
+          }
+         ]
+        },
+        {
+         "kind": "branch",
+         "parts": [
+          {
+           "kind": "constant",
+           "value": 3
+          },
+          {
+           "hi": 3,
+           "kind": "integer",
+           "lo": 3
+          },
+          {
+           "kind": "sample",
+           "values": [
+            3
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "element": {
+        "kind": "branch",
+        "parts": [
+         {
+          "kind": "constant",
+          "value": 3
+         },
+         {
+          "hi": 3,
+          "kind": "integer",
+          "lo": 3
+         },
+         {
+          "kind": "sample",
+          "values": [
+           3
+          ]
+         }
+        ]
+       },
+       "kind": "sequence",
+       "maximum": 2,
+       "minimum": 2
+      }
+     ]
+    },
+    "kind": "sequence",
+    "maximum": 2,
+    "minimum": 1
+   },
+   "seed": [
+    "integer",
+    "13642108186745557590"
+   ]
+  },
+  {
+   "budget": 9,
+   "family": "nested-alias-paths",
+   "program": {
+    "element": {
+     "kind": "branch",
+     "parts": [
+      {
+       "kind": "tuple",
+       "parts": [
+        {
+         "kind": "branch",
+         "parts": [
+          {
+           "kind": "constant",
+           "value": 3
+          },
+          {
+           "hi": 3,
+           "kind": "integer",
+           "lo": 3
+          },
+          {
+           "kind": "sample",
+           "values": [
+            3,
+            3,
+            3,
+            3
+           ]
+          }
+         ]
+        },
+        {
+         "kind": "branch",
+         "parts": [
+          {
+           "kind": "constant",
+           "value": 3
+          },
+          {
+           "hi": 3,
+           "kind": "integer",
+           "lo": 3
+          },
+          {
+           "kind": "sample",
+           "values": [
+            3,
+            3,
+            3,
+            3
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "element": {
+        "kind": "branch",
+        "parts": [
+         {
+          "kind": "constant",
+          "value": 3
+         },
+         {
+          "hi": 3,
+          "kind": "integer",
+          "lo": 3
+         },
+         {
+          "kind": "sample",
+          "values": [
+           3,
+           3,
+           3,
+           3
+          ]
+         }
+        ]
+       },
+       "kind": "sequence",
+       "maximum": 2,
+       "minimum": 2
+      }
+     ]
+    },
+    "kind": "sequence",
+    "maximum": 4,
+    "minimum": 1
+   },
+   "seed": [
+    "integer",
+    "13642108186744955111"
+   ]
+  },
+  {
+   "budget": 31,
+   "family": "nested-alias-paths",
+   "program": {
+    "element": {
+     "kind": "branch",
+     "parts": [
+      {
+       "kind": "tuple",
+       "parts": [
+        {
+         "kind": "branch",
+         "parts": [
+          {
+           "kind": "constant",
+           "value": 1
+          },
+          {
+           "hi": 1,
+           "kind": "integer",
+           "lo": 1
+          },
+          {
+           "kind": "sample",
+           "values": [
+            1,
+            1,
+            1
+           ]
+          }
+         ]
+        },
+        {
+         "kind": "branch",
+         "parts": [
+          {
+           "kind": "constant",
+           "value": 1
+          },
+          {
+           "hi": 1,
+           "kind": "integer",
+           "lo": 1
+          },
+          {
+           "kind": "sample",
+           "values": [
+            1,
+            1,
+            1
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "element": {
+        "kind": "branch",
+        "parts": [
+         {
+          "kind": "constant",
+          "value": 1
+         },
+         {
+          "hi": 1,
+          "kind": "integer",
+          "lo": 1
+         },
+         {
+          "kind": "sample",
+          "values": [
+           1,
+           1,
+           1
+          ]
+         }
+        ]
+       },
+       "kind": "sequence",
+       "maximum": 2,
+       "minimum": 2
+      }
+     ]
+    },
+    "kind": "sequence",
+    "maximum": 4,
+    "minimum": 1
+   },
+   "seed": [
+    "integer",
+    "13642108186745632110"
+   ]
+  },
+  {
+   "budget": 8,
+   "family": "nested-alias-paths",
+   "program": {
+    "element": {
+     "kind": "branch",
+     "parts": [
+      {
+       "kind": "tuple",
+       "parts": [
+        {
+         "kind": "branch",
+         "parts": [
+          {
+           "kind": "constant",
+           "value": 2
+          },
+          {
+           "hi": 2,
+           "kind": "integer",
+           "lo": 2
+          },
+          {
+           "kind": "sample",
+           "values": [
+            2,
+            2,
+            2,
+            2
+           ]
+          }
+         ]
+        },
+        {
+         "kind": "branch",
+         "parts": [
+          {
+           "kind": "constant",
+           "value": 2
+          },
+          {
+           "hi": 2,
+           "kind": "integer",
+           "lo": 2
+          },
+          {
+           "kind": "sample",
+           "values": [
+            2,
+            2,
+            2,
+            2
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "element": {
+        "kind": "branch",
+        "parts": [
+         {
+          "kind": "constant",
+          "value": 2
+         },
+         {
+          "hi": 2,
+          "kind": "integer",
+          "lo": 2
+         },
+         {
+          "kind": "sample",
+          "values": [
+           2,
+           2,
+           2,
+           2
+          ]
+         }
+        ]
+       },
+       "kind": "sequence",
+       "maximum": 2,
+       "minimum": 2
+      }
+     ]
+    },
+    "kind": "sequence",
+    "maximum": 4,
+    "minimum": 1
+   },
+   "seed": [
+    "integer",
+    "13642108186745522835"
+   ]
+  },
+  {
+   "budget": 1,
    "family": "bigint",
    "program": {
     "hi": [
@@ -19053,7 +19614,7 @@
   }
  ],
  "libhegel": "0.53.8",
- "revision": "8466e92917046516dd154e174466bff2c75d88c1",
+ "revision": "b3b47b683a4582e65d52307d62481f54a5b42075",
  "seed": 8019339572,
  "workers": {
   "clojure": {
@@ -19922,6 +20483,15 @@
     "differences": 0,
     "error": {
      "index": 78,
+     "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "nested-alias-paths": {
+    "differences": 0,
+    "error": {
+     "index": 966,
      "message": "java.lang.IllegalArgumentException: No matching clause: sequence"
     },
     "errors": 6,
@@ -21044,6 +21614,11 @@
     "errors": 0,
     "matched": 6
    },
+   "nested-alias-paths": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "nested-limits": {
     "differences": 0,
     "errors": 0,
@@ -21322,12 +21897,8 @@
    },
    "alias-branches": {
     "differences": 0,
-    "error": {
-     "index": 276,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet": {
     "differences": 0,
@@ -21373,12 +21944,8 @@
    },
    "branch": {
     "differences": 0,
-    "error": {
-     "index": 66,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-lengths": {
     "differences": 0,
@@ -21899,12 +22466,8 @@
    },
    "flags": {
     "differences": 0,
-    "error": {
-     "index": 48,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "flatmap": {
     "differences": 0,
@@ -22080,12 +22643,8 @@
    },
    "mixed-records": {
     "differences": 0,
-    "error": {
-     "index": 456,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "negative-window": {
     "differences": 0,
@@ -22094,21 +22653,18 @@
    },
    "nested": {
     "differences": 0,
-    "error": {
-     "index": 78,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "nested-alias-paths": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "nested-limits": {
     "differences": 0,
-    "error": {
-     "index": 504,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "offset-threshold": {
     "differences": 0,
@@ -22117,12 +22673,8 @@
    },
    "palette": {
     "differences": 0,
-    "error": {
-     "index": 54,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "permutation": {
     "differences": 0,
@@ -22156,12 +22708,8 @@
    },
    "records": {
     "differences": 0,
-    "error": {
-     "index": 72,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "repeated-populations": {
     "differences": 0,
@@ -23138,6 +23686,11 @@
     "matched": 6
    },
    "nested": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "nested-alias-paths": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -24294,6 +24847,15 @@
     "differences": 0,
     "error": {
      "index": 78,
+     "message": "no function clause matching in Portable.generator/1"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "nested-alias-paths": {
+    "differences": 0,
+    "error": {
+     "index": 966,
      "message": "no function clause matching in Portable.generator/1"
     },
     "errors": 6,
@@ -25580,6 +26142,15 @@
     "errors": 6,
     "matched": 0
    },
+   "nested-alias-paths": {
+    "differences": 0,
+    "error": {
+     "index": 966,
+     "message": "function_clause"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "nested-limits": {
     "differences": 0,
     "error": {
@@ -26697,6 +27268,11 @@
     "errors": 0,
     "matched": 6
    },
+   "nested-alias-paths": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "nested-limits": {
     "differences": 0,
     "errors": 0,
@@ -27514,6 +28090,11 @@
     "matched": 6
    },
    "nested": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "nested-alias-paths": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -28671,6 +29252,15 @@
     "errors": 6,
     "matched": 0
    },
+   "nested-alias-paths": {
+    "differences": 0,
+    "error": {
+     "index": 966,
+     "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "nested-limits": {
     "differences": 0,
     "error": {
@@ -29788,6 +30378,11 @@
     "errors": 0,
     "matched": 6
    },
+   "nested-alias-paths": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "nested-limits": {
     "differences": 0,
     "errors": 0,
@@ -30605,6 +31200,11 @@
     "matched": 6
    },
    "nested": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "nested-alias-paths": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -31694,6 +32294,15 @@
     "errors": 6,
     "matched": 0
    },
+   "nested-alias-paths": {
+    "differences": 0,
+    "error": {
+     "index": 966,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "nested-limits": {
     "differences": 0,
     "error": {
@@ -32120,7 +32729,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 966,
+     "index": 972,
      "message": "unsupported"
     },
     "errors": 6,
@@ -32797,7 +33406,7 @@
    "integer-seam": {
     "differences": 0,
     "error": {
-     "index": 972,
+     "index": 978,
      "message": "unsupported"
     },
     "errors": 6,
@@ -32918,6 +33527,15 @@
     "differences": 0,
     "error": {
      "index": 78,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "nested-alias-paths": {
+    "differences": 0,
+    "error": {
+     "index": 966,
      "message": "unsupported"
     },
     "errors": 6,
@@ -33884,6 +34502,11 @@
     "matched": 6
    },
    "nested": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "nested-alias-paths": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -35009,6 +35632,15 @@
     "errors": 6,
     "matched": 0
    },
+   "nested-alias-paths": {
+    "differences": 0,
+    "error": {
+     "index": 966,
+     "message": "Invalid_argument(\"unsupported generator\")"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "nested-limits": {
     "differences": 0,
     "error": {
@@ -35395,7 +36027,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 966,
+     "index": 972,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -36181,6 +36813,15 @@
     "differences": 0,
     "error": {
      "index": 78,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "nested-alias-paths": {
+    "differences": 0,
+    "error": {
+     "index": 966,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -37143,6 +37784,11 @@
     "errors": 0,
     "matched": 6
    },
+   "nested-alias-paths": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "nested-limits": {
     "differences": 0,
     "errors": 0,
@@ -37956,6 +38602,11 @@
     "matched": 6
    },
    "nested": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "nested-alias-paths": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -38777,6 +39428,11 @@
     "errors": 0,
     "matched": 6
    },
+   "nested-alias-paths": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "nested-limits": {
     "differences": 0,
     "errors": 0,
@@ -39590,6 +40246,11 @@
     "matched": 6
    },
    "nested": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "nested-alias-paths": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -40715,6 +41376,15 @@
     "errors": 6,
     "matched": 0
    },
+   "nested-alias-paths": {
+    "differences": 0,
+    "error": {
+     "index": 966,
+     "message": "unsupported generator"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "nested-limits": {
     "differences": 0,
     "error": {
@@ -41101,7 +41771,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 966,
+     "index": 972,
      "message": "unsupported"
     },
     "errors": 6,
@@ -41891,6 +42561,15 @@
     "differences": 0,
     "error": {
      "index": 78,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "nested-alias-paths": {
+    "differences": 0,
+    "error": {
+     "index": 966,
      "message": "unsupported"
     },
     "errors": 6,
@@ -43021,6 +43700,11 @@
     "matched": 6
    },
    "nested": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "nested-alias-paths": {
     "differences": 0,
     "errors": 0,
     "matched": 6

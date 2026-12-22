@@ -2260,3 +2260,19 @@ both Python paths. Each path matched 136 independent failure replays and
 136 changed predicates. The adapted worker matched 546 of 978 matrix
 cases. Its public API includes more collection generators than this worker
 currently exercises. See the [tested scope](implementations/cpp/adapted/README.md#collections-and-failure-replay).
+
+### Adapted C++ nested generators
+
+GCC 14.2.0 with C++20 passed the 18 selected upstream cases, native
+generator checks, replay and a negative control. The adapted verifier
+matched 666 frozen runs, 22,986 callbacks and 198 replays. The remaining
+73 runs include text, binary, network addresses, UUIDs, dictionaries or trees.
+
+The [nested campaign](properties/README.md#nested-alias-paths) matched
+528 fresh inputs in 11 existing families and 128 new alias programs on
+both C++ workers, Go, Racket, Ruby, Nim, Julia and both Python paths.
+The adapted worker matched 600 of 984 sampled inputs across 164 families.
+Across 23 paths, 14,477 inputs matched, 8,155 were unsupported or errored
+and no completed comparison differed. All prior matrix inputs were retained.
+This campaign covers generation with varied budgets. Nested failure
+reduction needs separate evidence.

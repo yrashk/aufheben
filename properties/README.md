@@ -1894,3 +1894,29 @@ python differential.py --family unique-precision --cases 128 --seed 1873288945 \
 python recheck.py /tmp/cpp146.json --replay --check-fixed "${workers[@]}"
 python recheck.py /tmp/edge146.json "${workers[@]}"
 ```
+
+### Nested alias paths
+
+For `nested-alias-paths`, a draw such as `[[2, 2]]` can come from a tuple
+or a two-element list. Each 2 can be constant, drawn from [2, 2] or
+sampled from repeated copies. The [semantic test](test_differential.py)
+walks the oracle's choices in order. It checks the list continuation bits,
+the pair shape before JSON conversion, each scalar selector and the extra
+integer or index when required. The final stop bit must end the stream.
+Worker comparison also checks constraints and forced flags.
+
+Use the nine workers and `worker` from [Precision in unique collections](#precision-in-unique-collections)
+in Bash from this directory.
+
+```bash
+families=()
+for f in flags palette product branch records nested alias-branches mixed-records \
+  nested-limits tuple-copies affine-copies; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --cases 48 --seed 918650201 \
+  --vary-budget --out /tmp/cpp147.json --worker "$worker"
+python differential.py --family nested-alias-paths --cases 128 --seed 784363408 \
+  --vary-budget --out /tmp/alias147.json --worker "$worker"
+python recheck.py /tmp/cpp147.json /tmp/alias147.json "${workers[@]}"
+```
