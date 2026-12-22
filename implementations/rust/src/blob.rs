@@ -7,7 +7,7 @@ use miniz_oxide::{
 };
 use std::io::{Cursor, Read};
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Value {
     Flag(bool),
     Number(IBig),

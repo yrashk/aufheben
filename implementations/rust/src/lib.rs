@@ -1,5 +1,7 @@
 //! Independent implementations of a subset of the Rust Hegel API.
 mod blob;
+mod collections;
+use collections::{Copies, Groups, Interrupted};
 pub mod generators;
 mod shrink;
 mod stream;
@@ -38,14 +40,8 @@ pub enum Phase {
     Final,
 }
 
-struct CopyAttempts {
-    values: Vec<i128>,
-    bounds: Vec<(i128, i128)>,
-    variable: bool,
-    remaining: usize,
-}
-
 struct State {
+    groups: Groups,
     phase: Phase,
     eligible: bool,
     rng: Option<Stream>,
@@ -82,6 +78,7 @@ struct Rejected;
 impl TestCase {
     fn new(rng: Option<Stream>, replay: Option<Vec<Value>>) -> Self {
         Self(Rc::new(RefCell::new(State {
+            groups: Groups::default(),
             phase: if replay.is_some() {
                 Phase::Final
             } else {
@@ -130,6 +127,7 @@ impl TestCase {
         let forced = n < min || n >= max;
         let value = match s.next() {
             Some(Value::Flag(b)) if !forced || b == (n < max) => b,
+            Some(_) if s.phase == Phase::Generate => n < max,
             Some(_) => panic!("incompatible continuation"),
             None if forced => n < max,
             None => s.rng.as_mut().is_some_and(|r| r.coin(p)),
@@ -138,10 +136,14 @@ impl TestCase {
         value
     }
     fn flag(&self, p: f64) -> bool {
+        self.span("raw.bool", || self.raw_flag(p))
+    }
+    fn raw_flag(&self, p: f64) -> bool {
         assert!((0.0..=1.0).contains(&p), "invalid probability");
         let mut s = self.0.borrow_mut();
         let value = match s.next() {
             Some(Value::Flag(b)) if (p > 0. && p < 1.) || b == (p == 1.) => b,
+            Some(_) if s.phase == Phase::Generate => p != 0.,
             Some(_) => panic!("incompatible boolean"),
             None if p == 0. || p == 1. => p == 1.,
             None => s
@@ -169,10 +171,24 @@ impl TestCase {
 
     /// Draw or consume one choice without narrowing either endpoint.
     pub fn big_integer(&self, lo: IBig, hi: IBig) -> IBig {
+        self.span("raw.int", || self.raw_big_integer(lo, hi))
+    }
+    fn raw_big_integer(&self, lo: IBig, hi: IBig) -> IBig {
         assert!(lo <= hi, "invalid integer interval");
         let mut s = self.0.borrow_mut();
         let value = match s.next() {
             Some(Value::Number(n)) if lo <= n && n <= hi => n,
+            Some(_) if s.phase == Phase::Generate => {
+                let zero = IBig::ZERO;
+                let x = (&zero).clamp(&lo, &hi);
+                if x < &hi {
+                    x + IBig::ONE
+                } else if x > &lo {
+                    x - IBig::ONE
+                } else {
+                    x.clone()
+                }
+            }
             Some(_) => panic!("incompatible integer"),
             None => match &mut s.rng {
                 Some(r) => r.big_integer(&lo, &hi),
@@ -187,6 +203,13 @@ impl TestCase {
         value
     }
     pub fn integer(&self, lo: i128, hi: i128) -> i128 {
+        self.span("raw.int", || self.raw_integer(lo, hi, false))
+    }
+    /// Repair copied choices against a later interval derived from earlier draws.
+    pub fn dependent_integer(&self, lo: i128, hi: i128) -> i128 {
+        self.span("raw.int", || self.raw_integer(lo, hi, true))
+    }
+    fn raw_integer(&self, lo: i128, hi: i128, dependent: bool) -> i128 {
         assert!(
             lo <= hi
                 && lo >= i64::MIN as i128
@@ -196,14 +219,19 @@ impl TestCase {
         );
         let mut s = self.0.borrow_mut();
         let value = match s.next() {
-            Some(Value::Number(n)) => i128::try_from(n)
-                .ok()
-                .filter(|v| (lo..=hi).contains(v))
-                .unwrap_or_else(|| {
-                    // A generated copy can collapse a later dependent interval.
-                    assert!(s.phase == Phase::Generate, "incompatible integer");
-                    0i128.clamp(lo, hi)
-                }),
+            Some(Value::Number(n)) if n >= IBig::from(lo) && n <= IBig::from(hi) => {
+                i128::try_from(n).unwrap()
+            }
+            Some(_) if s.phase == Phase::Generate => {
+                let center = 0i128.clamp(lo, hi);
+                if dependent {
+                    center
+                } else if center < hi {
+                    center + 1
+                } else {
+                    (center - 1).max(lo)
+                }
+            }
             Some(_) => panic!("incompatible integer"),
             None => s
                 .rng
@@ -281,7 +309,7 @@ impl<F: FnMut(TestCase)> Hegel<F> {
             // An interesting outcome can consume a strict prefix of a v1 tape.
             let result = catch_unwind(AssertUnwindSafe(|| (self.body)(case)));
             match result {
-                Err(e) if !e.is::<Rejected>() => resume_unwind(e),
+                Err(e) if !e.is::<Rejected>() && !e.is::<Interrupted>() => resume_unwind(e),
                 _ => panic!("failure did not reproduce"),
             }
         }
@@ -293,42 +321,9 @@ impl<F: FnMut(TestCase)> Hegel<F> {
         });
         let mut root = Stream::new(seed);
         let (mut valid, mut rejected) = (0, 0);
-        let mut seen = std::collections::HashSet::new();
-        let mut pending: Option<CopyAttempts> = None;
+        let mut copies = Copies::default();
         while valid < self.settings.cases {
-            let mut prefix = None;
-            while let Some(attempt) = pending.as_mut() {
-                let CopyAttempts {
-                    values: xs,
-                    bounds,
-                    variable,
-                    remaining,
-                } = attempt;
-                if *remaining == 0 {
-                    break;
-                }
-                *remaining -= 1;
-                root.word(); // select the single span group
-                let i = root.index(xs.len());
-                let j = root.index(xs.len() - 1);
-                let j = j + usize::from(j >= i);
-                // Incompatible pairs spend an attempt but no direction word.
-                if bounds[i] != bounds[j] {
-                    continue;
-                }
-                let mut candidate = xs.clone();
-                let v = xs[if root.word() >> 63 != 0 {
-                    i.min(j)
-                } else {
-                    i.max(j)
-                }];
-                candidate[i] = v;
-                candidate[j] = v;
-                if !seen.contains(&candidate) {
-                    prefix = Some(shrink::tape(&candidate, *variable));
-                    break;
-                }
-            }
+            let prefix = copies.propose(&mut root);
             let mutated = prefix.is_some();
             let rng = (valid + rejected > 0 || self.settings.cases == 1).then(|| root.spawn());
             let case = TestCase::new(rng, prefix);
@@ -361,20 +356,14 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                     })
             };
             let homogeneous = integer_group && bounds.windows(2).all(|pair| pair[0] == pair[1]);
-            if integer_group && integers.len() >= 2 {
-                seen.insert(integers.clone());
-                if !mutated && result.is_ok() && valid >= 9 {
-                    pending = Some(CopyAttempts {
-                        values: integers.clone(),
-                        bounds,
-                        variable,
-                        remaining: 5,
-                    });
-                }
-            }
+            copies.record(
+                &mut state.borrow_mut(),
+                !mutated && result.is_ok() && valid >= 9,
+            );
             match result {
+                Ok(()) if state.borrow().nodes.is_empty() => break,
                 Ok(()) => valid += 1,
-                Err(e) if e.is::<Rejected>() => {
+                Err(e) if e.is::<Rejected>() || e.is::<Interrupted>() => {
                     rejected += 1;
                     assert!(
                         self.settings.suppress_filter || valid >= 10 || rejected < 50,
@@ -452,6 +441,7 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                         match result {
                             Err(payload)
                                 if !payload.is::<Rejected>()
+                                    && !payload.is::<Interrupted>()
                                     && state.borrow().nodes.len() == xs.len() =>
                             {
                                 Some(payload)

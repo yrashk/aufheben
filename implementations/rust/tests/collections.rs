@@ -1,0 +1,100 @@
+use hegel::{Hegel, Settings, TestCase, generators as gs};
+use std::panic::{catch_unwind, resume_unwind};
+
+#[test]
+fn distinct_attempts_and_replay() {
+    let mut starts = 0;
+    let mut complete = 0;
+    let mut saved = None;
+    fn values(tc: &TestCase) -> Vec<i128> {
+        tc.unique(2, 5, || tc.integer(0, 3))
+    }
+    Hegel::new(|tc| {
+        starts += 1;
+        let xs = values(&tc);
+        assert!((2..=4).contains(&xs.len()));
+        for (i, x) in xs.iter().enumerate() {
+            assert!(!xs[..i].contains(x))
+        }
+        if tc.choices().len() > 2 * xs.len() + 1 {
+            saved = Some((tc.failure_blob(), xs))
+        }
+        complete += 1;
+    })
+    .settings(Settings::new().seed(Some(17)).test_cases(64))
+    .run();
+    assert!(starts > 64);
+    assert_eq!(complete, 64);
+    let (blob, xs) = saved.unwrap();
+    let failure = catch_unwind(|| {
+        Hegel::new(|tc| {
+            let actual = values(&tc);
+            resume_unwind(Box::new((tc.failure_blob(), actual)));
+        })
+        .reproduce_failure(&blob)
+        .run()
+    })
+    .unwrap_err();
+    assert_eq!(
+        *failure.downcast::<(String, Vec<i128>)>().unwrap(),
+        (blob, xs)
+    );
+}
+
+#[test]
+fn filtered_attempts_interrupt_before_property() {
+    let mut count = 0;
+    Hegel::new(|tc| {
+        let n = tc.filtered(|| tc.integer(0, 5), |x| x % 2 != 0);
+        assert_eq!(n % 2, 1);
+        assert!((1..=3).contains(&tc.choices().len()));
+        count += 1;
+    })
+    .settings(Settings::new().seed(Some(23)).test_cases(64))
+    .run();
+    assert_eq!(count, 64);
+    for (suppress, expected) in [(false, "filter_too_much"), (true, "unsatisfiable")] {
+        let e = catch_unwind(|| {
+            Hegel::new(|tc| {
+                tc.filtered(|| tc.integer(0, 0), |x| *x != 0);
+            })
+            .settings(Settings::new().seed(Some(1)).suppress_filter(suppress))
+            .run()
+        })
+        .unwrap_err();
+        assert_eq!(*e.downcast::<&str>().unwrap(), expected);
+    }
+}
+
+#[test]
+fn selection_removes_positions_and_interleaves_values() {
+    Hegel::new(|tc| {
+        let picks = tc.select_map(3, 3, 3, |i| (i, tc.draw(gs::booleans())));
+        let mut positions: Vec<_> = picks.iter().map(|p| p.0).collect();
+        positions.sort_unstable();
+        assert_eq!(positions, [0, 1, 2]);
+        assert_eq!(tc.choices().len(), 6);
+    })
+    .settings(Settings::new().seed(Some(101)).test_cases(32))
+    .run();
+}
+
+#[test]
+fn empty_spans_on_either_side_of_pair() {
+    let mut pairs = vec![];
+    Hegel::new(|tc| {
+        tc.span("empty", || ());
+        let pair = tc.span("pair", || {
+            (tc.draw(gs::booleans()), tc.draw(gs::booleans()))
+        });
+        tc.span("empty", || ());
+        pairs.push(pair);
+    })
+    .settings(
+        Settings::new()
+            .seed(Some(635340061526619149))
+            .test_cases(11),
+    )
+    .run();
+    assert_eq!(pairs[10], (false, false));
+}

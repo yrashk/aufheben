@@ -56,8 +56,123 @@ fn node(n: Choice) -> J {
     }
 }
 
-fn scalar(tc: &TestCase, p: &J) -> J {
+fn shape(p: &J) -> String {
+    let kind = p["kind"].as_str().unwrap();
+    match kind {
+        "tuple" | "branch" => format!(
+            "{}({})",
+            kind,
+            p["parts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(shape)
+                .collect::<Vec<_>>()
+                .join(",")
+        ),
+        "sequence" => format!("sequence({})", shape(&p["element"])),
+        _ => kind.into(),
+    }
+}
+
+fn sizes(p: &J) -> (usize, usize) {
+    let lo = p["minimum"].as_u64().unwrap();
+    let hi = p["maximum"].as_u64().unwrap();
+    assert!(lo <= hi && hi <= 1024, "unsupported size");
+    (lo as usize, hi as usize)
+}
+
+fn supported(p: &J) -> bool {
+    match p["kind"].as_str() {
+        Some("tuple" | "branch") => p["parts"]
+            .as_array()
+            .is_some_and(|xs| xs.iter().all(supported)),
+        Some("sequence") => p["fail_at"].is_null() && supported(&p["element"]),
+        Some(
+            "integer" | "boolean" | "weighted" | "list" | "dependent" | "affine" | "constant"
+            | "sample" | "filter" | "unique" | "set" | "flatmap" | "subsequence" | "permutation"
+            | "dict",
+        ) => true,
+        _ => false,
+    }
+}
+
+fn draw(tc: &TestCase, p: &J) -> J {
+    tc.span(&shape(p), || draw_inner(tc, p))
+}
+fn draw_inner(tc: &TestCase, p: &J) -> J {
     match p["kind"].as_str().unwrap() {
+        "constant" => p["value"].clone(),
+        "sample" | "branch" => {
+            let sample = p["kind"] == "sample";
+            let parts = p[if sample { "values" } else { "parts" }]
+                .as_array()
+                .unwrap();
+            let x = &parts[tc.integer(0, parts.len() as i128 - 1) as usize];
+            if sample { x.clone() } else { draw(tc, x) }
+        }
+        "sequence" => {
+            struct Element<'a>(&'a J);
+            impl gs::Generator<J> for Element<'_> {
+                fn do_draw(&self, tc: &TestCase) -> J {
+                    draw(tc, self.0)
+                }
+            }
+            let (lo, hi) = sizes(p);
+            J::Array(tc.draw(gs::vecs(Element(&p["element"])).min_size(lo).max_size(hi)))
+        }
+        "set" | "unique" | "flatmap" | "filter" => {
+            let (lo, hi) = (int(&p["lo"]), int(&p["hi"]));
+            let element = || tc.span("integer", || tc.integer(lo, hi));
+            if p["kind"] == "filter" {
+                let d = int(&p["divisor"]);
+                assert!(d > 0);
+                return encode(tc.filtered(element, |x| x % d != 0));
+            }
+            if p["kind"] == "flatmap" {
+                assert!(0 <= lo && hi <= 1024);
+                let n = element();
+                let flags: Vec<_> = (0..n).map(|_| tc.draw(gs::booleans())).collect();
+                return json!([n, flags]);
+            }
+            let (min, max) = sizes(p);
+            assert!(min as i128 <= hi - lo + 1);
+            let mut xs = tc.unique(min, max, element);
+            if p["kind"] == "set" {
+                xs.sort_unstable();
+                json!(["set", xs.into_iter().map(encode).collect::<Vec<_>>()])
+            } else {
+                J::Array(xs.into_iter().map(encode).collect())
+            }
+        }
+        "permutation" | "subsequence" | "dict" => {
+            let xs = p["values"].as_array().unwrap();
+            let n = xs.len();
+            let (lo, hi) = if p["kind"] == "permutation" {
+                (n, n)
+            } else {
+                sizes(p)
+            };
+            if p["kind"] == "dict" {
+                let keys = xs
+                    .iter()
+                    .map(|x| x.as_str().unwrap())
+                    .collect::<std::collections::HashSet<_>>();
+                assert_eq!(keys.len(), n, "duplicate keys");
+                let pairs = tc.select_map(n, lo, hi, |i| {
+                    (
+                        xs[i].as_str().unwrap().to_owned(),
+                        J::Bool(tc.draw(gs::booleans())),
+                    )
+                });
+                return J::Object(pairs.into_iter().collect());
+            }
+            let mut indices = tc.select_map(n, lo, hi, |i| i);
+            if p["kind"] == "subsequence" {
+                indices.sort_unstable()
+            }
+            J::Array(indices.into_iter().map(|i| xs[i].clone()).collect())
+        }
         "boolean" => json!(tc.draw(gs::booleans())),
         "weighted" => json!(tc.draw(gs::weighted_booleans(p["p"].as_f64().unwrap()))),
         "integer" if tc.phase() == Phase::Final => {
@@ -76,7 +191,12 @@ fn scalar(tc: &TestCase, p: &J) -> J {
             encode_big(&tc.draw(gs::big_integers(lo, hi)))
         }
         "integer" | "affine" => {
-            let mut x = tc.integer(int(&p["lo"]), int(&p["hi"]));
+            let sample = || tc.integer(int(&p["lo"]), int(&p["hi"]));
+            let mut x = if p["kind"] == "affine" {
+                tc.span("integer", sample)
+            } else {
+                sample()
+            };
             if p["kind"] == "affine" {
                 x = x * int(&p["scale"]) + int(&p["offset"])
             }
@@ -101,7 +221,7 @@ fn scalar(tc: &TestCase, p: &J) -> J {
             let (lo, hi) = (int(&p["lo"]), int(&p["hi"]));
             let a = tc.integer(lo, hi);
             let b = tc.integer(lo, hi);
-            let c = tc.integer(a.min(b), a.max(b));
+            let c = tc.dependent_integer(a.min(b), a.max(b));
             J::Array(vec![encode(a), encode(b), encode(c)])
         }
         "tuple" => J::Array(
@@ -109,7 +229,7 @@ fn scalar(tc: &TestCase, p: &J) -> J {
                 .as_array()
                 .unwrap()
                 .iter()
-                .map(|part| scalar(tc, part))
+                .map(|part| draw(tc, part))
                 .collect(),
         ),
         _ => panic!("unsupported generator"),
@@ -119,6 +239,7 @@ fn scalar(tc: &TestCase, p: &J) -> J {
 struct Failure(J);
 fn run(req: &J) -> J {
     let p = &req["program"];
+    assert!(supported(p), "unsupported generator");
     let replay = match req.get("op").and_then(J::as_str).unwrap_or("run") {
         "run" => false,
         "replay" => true,
@@ -126,9 +247,13 @@ fn run(req: &J) -> J {
     };
     let mut trace = vec![];
     let body = |tc: TestCase| {
-        let value = match catch_unwind(AssertUnwindSafe(|| scalar(&tc, p))) {
+        let value = match catch_unwind(AssertUnwindSafe(|| draw(&tc, p))) {
             Ok(v) => v,
             Err(e) => {
+                if tc.phase() == Phase::Generate && tc.interrupted(&*e) {
+                    let nodes = tc.choices().into_iter().map(node).collect::<Vec<_>>();
+                    trace.push(json!({"draws":[],"choice_nodes":nodes,"phase":"generate","verdict":"interrupted"}));
+                }
                 if tc.phase() == Phase::Shrink {
                     let nodes = tc.choices().into_iter().map(node).collect::<Vec<_>>();
                     trace.push(json!({"draws":[],"choice_nodes":nodes,"phase":"shrink","verdict":"interrupted","accepted":false}));
@@ -239,11 +364,7 @@ fn verify(dir: &Path, counts: &mut Counts) {
         let corpus: J = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
         for item in corpus["runs"].as_array().expect("expected corpus") {
             let p = &item["program"];
-            let simple = p["kind"] == "list"
-                || matches!(
-                    p["kind"].as_str(),
-                    Some("integer" | "affine" | "boolean" | "weighted" | "dependent")
-                );
+            let simple = supported(p);
             if simple && item["result"]["status"] == "fail" {
                 let blob = &item["result"]["blob"];
                 let out = run(&json!({"op":"replay","program":p,"blob":blob}));

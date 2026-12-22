@@ -36,7 +36,7 @@ pub fn weighted_booleans(p: f64) -> BoolGenerator {
 }
 impl Generator<bool> for BoolGenerator {
     fn do_draw(&self, tc: &TestCase) -> bool {
-        tc.flag(self.0)
+        tc.span("boolean", || tc.flag(self.0))
     }
 }
 
@@ -107,8 +107,7 @@ impl<G, T> VecGenerator<G, T> {
 impl<T, G: Generator<T>> Generator<Vec<T>> for VecGenerator<G, T> {
     fn do_draw(&self, tc: &TestCase) -> Vec<T> {
         let max = self.max.expect("requires an explicit maximum");
-        assert!(self.min <= max, "inverted size bounds");
-        let p = 1. - 1. / (2. + (self.min.max(5) as f64).min((max - self.min) as f64 / 2.));
+        let p = crate::collections::probability(self.min, max);
         let mut xs = Vec::new();
         let outer = tc.0.borrow().nodes.is_empty();
         while if max == self.min {
