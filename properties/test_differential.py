@@ -77,6 +77,34 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(run["trace"][7]["verdict"], "fail")
         self.assertFalse(run["trace"][7]["accepted"])
 
+    def test_signed_byte_windows(self):
+        import base64
+        import oracle
+        inputs = []
+        h.run(lambda tc: inputs.append(draw(tc, "integer-byte-window", 37, True)),
+              seed=37, database=None, test_cases=96)
+        sides = set()
+        for case in inputs:
+            p = case["program"]
+            trace = oracle.record(p, case["seed"], case["budget"])["trace"]
+            for event in trace:
+                x, = event["draws"]
+                self.assertTrue(p["lo"] <= x <= p["hi"])
+                fails = p["fail_at"] <= x <= p["fail_through"]
+                self.assertEqual(event["verdict"], "fail" if fails else "pass")
+                if fails:
+                    sides.add(x < 0)
+        self.assertEqual(sides, {False, True})
+        # Isolate serialization from the sampler and the shrink schedule.
+        for n in range(1, 8):
+            edge = 1 << (8*n - 1)
+            for value, width in [(edge-1, n), (edge, n+1), (-edge, n), (-edge-1, n+1)]:
+                p = dict(kind="integer", lo=value, hi=value, fail_at=value)
+                blob = oracle.record(p, 1, 2)["result"]["blob"]
+                raw = base64.b64decode(blob)
+                self.assertEqual(raw, bytes([0, 1, 0, 0, 0, 0, 10, width, 0, 0, 0])
+                                 + value.to_bytes(width, "little", signed=True))
+
     def test_int32_windows(self):
         self.assert_integer_windows("int32-window", 31)
         self.assert_integer_windows("integer-tag-window", 59)

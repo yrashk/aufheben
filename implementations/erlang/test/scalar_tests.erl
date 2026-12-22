@@ -1,0 +1,52 @@
+-module(scalar_tests).
+-include_lib("eunit/include/eunit.hrl").
+-include("hegel.hrl").
+opts() -> #{test_cases => 32,seed => 7,print_blob => false}.
+
+nested_threshold_test() ->
+    ?HEGEL_CHECK(fun(Outer) ->
+        ?DRAW(Start,hegel_gen:integer(1,50)),
+        P = fun(_) ->
+            ?DRAW(X,hegel_gen:integer(0,255)),
+            hegel:assume(X rem 2 == 0),
+            X >= Start andalso error({found,X})
+        end,
+        Min = Start + Start rem 2,
+        #{status := failed,failures := [#{reason := {found,Min},blob := Blob}]} =
+            hegel:run(P,(opts())#{seed := Start,test_cases := 128}),
+        ?assertError({found,Min},hegel:reproduce(P,Blob)),
+        ?assertEqual(Outer,hegel:current_test_case())
+    end,opts()),
+    ?assertError(hegel_not_in_property,hegel:current_test_case()).
+
+serialization_test() ->
+    ?HEGEL_CHECK(fun(_) ->
+        ?DRAW(N,hegel_gen:integer(1,128)),
+        ?DRAW_SILENT(B,hegel_gen:boolean()),
+        Edge = 1 bsl (8*N-1),
+        Values = [Edge-1,Edge,B,-Edge,-Edge-1],
+        ?assertEqual(Values,hegel_tape:decode(hegel_tape:encode(Values))),
+        ?DRAW(X,hegel_gen:integer(-Edge,Edge)),
+        ?assert(X >= -Edge andalso X =< Edge)
+    end,opts()).
+
+invalid_replay_test() ->
+    P = fun(_) -> ?DRAW(X,hegel_gen:integer(-1,1)), error({found,X}) end,
+    [?assertError({hegel_stale_reproduction,Blob},hegel:reproduce(P,Blob))
+        || Values <- [[],[true],[2]], Blob <- [hegel_tape:encode(Values)]],
+    ?assertException(error,_,hegel:reproduce(P,<<"!">>)),
+    ?assertError({found,-1},hegel:reproduce(P,hegel_tape:encode([-1,false]))).
+
+health_test() ->
+    P = fun(TC) -> hegel:draw(TC,hegel_gen:boolean()), hegel:reject() end,
+    ?assertMatch(#{error := filter_too_much},hegel:run(P,opts())),
+    ?assertMatch(#{error := unsatisfiable},hegel:run(P,(opts())#{suppress_filter => true})).
+
+cleanup_test() ->
+    R = make_ref(),
+    P = fun(_) ->
+        hegel:on_cleanup(fun() -> self() ! {R,first} end),
+        hegel:on_cleanup(fun() -> self() ! {R,second} end)
+    end,
+    ok = hegel:check(P,opts()),
+    ?assertEqual([second,first],[receive {R,X} -> X after 0 -> missing end || _ <- [1,2]]).

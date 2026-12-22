@@ -1371,3 +1371,16 @@ adds 1,344 inputs covering 14 families. All 16 worker paths agreed on
 compares the four original binding paths. Elixir public replay preserves
 the additional reporting callback. General shrinking, collection mutation,
 non-scalar generation, settings and full API compatibility remain open.
+
+### Erlang scalar engine and signed byte windows
+
+[Native Erlang](implementations/erlang/README.md) on OTP 28 matched
+398 scalar runs, 13,587 callbacks and 134 separate replays. It skipped
+341 runs. Six unchanged upstream tests and five local tests passed.
+Historical comparison matched 6,992 generated programs and one reduction.
+The [fresh campaign](properties/reports/erlang-scalars.json) matched 1,440
+programs across 15 families. All 17 worker paths matched the same 192
+[signed byte windows](properties/reports/byte-window.json).
+[F80](FINDINGS.md#f80-nine-empty-callbacks-on-a-two-value-integer-range)
+records the original binding comparison. Multi-choice shrinking, mutation,
+non-scalar parity, broader settings and Antithesis integration remain open.

@@ -1610,6 +1610,34 @@ Run `python tagged.py` from `baselines/` with the four bindings prepared.
 [Recheck the same windows](properties/README.md#beam-integer-windows)
 against the native engines.
 
+## F80 Nine empty callbacks on a two-value integer range
+
+**Cross-version observation.** With seed 0 and budget 2, draw an integer
+in `-129…-128` and fail only on `-128`. The first value needs two signed
+bytes and the second needs one. The [reduced example](baselines/reports/byte-window.json)
+shows the completed draws in callback order. An empty callback means the
+property was entered but no draw returned to the adapter.
+
+| Original binding and core | Seeded run | Explicit replay of `AAEAAAAACgEAAACA` |
+| --- | --- | --- |
+| Rust 0.53.8 | Six × −128, −129, −128 | −128 once |
+| Erlang and Odin 0.43.7 | Two × −128, nine empty callbacks, −129, −128 | −128 once |
+| Elixir 0.44.1 | Six × −128, nine empty callbacks, −129, two × −128 | −128 twice |
+
+Across [192 programs](properties/reports/byte-window.json), Rust matched
+all runs. The other three originals matched the 82 passing runs. Erlang
+and Odin agreed on all 192 histories and matched Rust on all 110 explicit
+replays. Elixir repeated the exact final event twice in each replay.
+The nine empty callbacks survive reduction to adjacent values. The
+shared behavior across runtimes and successful replay suggest a difference
+in search or callback exposure. Identifying the cause requires tracing
+the older cores at the interrupted draw. This comparison alone does not
+establish a serialization defect.
+
+Run `python tagged.py --byte-window` from baselines/ with the four original
+bindings prepared. The [native recheck](properties/README.md#signed-byte-windows)
+targets the pinned 0.53.8 search.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

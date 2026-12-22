@@ -661,3 +661,22 @@ python recheck.py reports/elixir-scalars.json --family integer-tag-window "${pai
 
 All 16 paths matched 96 cases. The [Elixir README](../implementations/elixir/README.md)
 gives the generation command for the entire 14-family report.
+
+### Signed byte windows
+
+`integer-byte-window` crosses both signed limits for widths of one through
+seven bytes. The negative transition uses the complement of the positive
+one. A narrow failure window and variable budgets exercise passing runs
+and reduction. The semantic test checks all 28 neighboring encodings
+directly against signed little-endian bytes.
+
+```bash
+# Use the pairs array from Fixed pair worker rechecks.
+python differential.py --family integer-byte-window --cases 192 --seed 4075927103411327695 --vary-budget --out /tmp/byte-window.json --worker ../implementations/elixir/worker.sh
+python recheck.py reports/byte-window.json "${pairs[@]}" --worker ../implementations/elixir/worker.sh --worker ../implementations/erlang/worker.sh
+```
+
+All 17 worker paths matched the [192 programs](reports/byte-window.json).
+The [Erlang instructions](../implementations/erlang/README.md) include a
+second seed. [F80](../FINDINGS.md#f80-nine-empty-callbacks-on-a-two-value-integer-range)
+compares the original bindings.

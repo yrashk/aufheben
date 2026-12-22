@@ -1,0 +1,68 @@
+# Native Erlang scalar subset
+
+This is an OTP implementation of the [ghuntley/hegel-erlang API](https://github.com/ghuntley/hegel-erlang/tree/44b4c8e109313f14733b06f2025e64f3c65a0bc9).
+The header and test/hegel_tests.erl are unchanged. The public facade and
+generator combinators adapt the original [MIT sources](LICENSE.hegel-erlang).
+The stream, search, and tape code follow the algorithms used by Aufheben's
+Elixir port. See [Hegel](LICENSE.hegel) and [SunPro](LICENSE.expm1) for
+attribution. The engine needs only OTP. The separate [original binding
+report](../../baselines/reports/erlang.json) uses the upstream NIF.
+
+```erlang
+Property = fun(TC) ->
+    X = hegel:draw(TC, "x", hegel_gen:integer(0,255)),
+    hegel:assume(X rem 2 == 0),
+    X >= 17 andalso error({found,X})
+end,
+#{failures := [#{reason := {found,18},blob := Blob}]} =
+    hegel:run(Property, #{test_cases => 128, seed => 17, print_blob => false}),
+hegel:reproduce(Property, Blob).  % raises {found,18}
+```
+
+The API includes check, run, reproduce, named and silent draws, notes,
+assumptions, rejection, cleanup and the header macros. Property callbacks
+receive a process-local case reference. Nested runs restore the outer case.
+Reproduction executes once and rethrows the property exception. Passing
+or incompatible choices raise a stale reproduction error. The local
+observe option records callback events. Use suppress_filter to exercise
+exhaustion. Explicit seeds take precedence over HEGEL_SEED.
+
+## Verification
+
+Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
+as errors, run EUnit and check the corpus without Python or Rust.
+All six upstream hegel_tests and five local tests passed. The local suite
+includes self-hosted threshold searches, nested checks, signed byte
+boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
+The verifier matched 398 runs with 13,587 callbacks and 134 independent
+replays. It skipped 341 unsupported runs.
+
+From properties/ with Bash and the pinned oracle environment
+
+```bash
+w=../implementations/erlang/worker.sh
+python recheck.py reports/{byte-window,elixir-scalars,clojure-scalars,clojure-int32,ocaml-scalars,ocaml-scalars-before,ocaml-shrink,ocaml-shifted-divisible,ocaml-shifted-divisible-second}.json --worker "$w"
+python recheck.py reports/erlang-scalars.json --worker "$w"
+python -S mixed_campaign.py --offline reports/prefix-integers.json --worker "$w"
+python differential.py --family integer-byte-window --family integer-tag-window --family boolean --family probability-mantissa --family probability-neighbors --family probability-half --family integer --family integer-tails --family integer-landmarks --family unsigned64 --family bigint --family shifted-divisible --family mapped-window --family exhausted --family sparse --cases 96 --vary-budget --seed 13013512911302019937 --out /tmp/erlang-scalars.json --worker ../implementations/erlang/worker.sh
+# Deliberate corruption, expect nonzero exit
+python differential.py --control --family integer --cases 16 --seed 372099174 --out /tmp/erlneg.json --worker "$w"
+```
+
+All 6,992 historical programs and one reduction matched. The independent
+15-family campaign matched 1,440 fresh programs. Mixed replay checked 21
+raw and 43 compressed tapes with prefix and malformed controls. The
+forced-flag control detected nine mismatches and reduced the first to 0…5.
+
+## Scope
+
+The portable run adapter covers boolean, weighted boolean, integer and
+affine generators. Tuples have separate replay coverage. Exact shrinking
+is limited to one integer. Multi-choice failures receive confirmation and
+final replay. List, map, tuple, bind, frequency and filter combinators can
+generate values but lack general reduction and portable mutation coverage.
+This engine follows the pinned oracle search, including the behavior in
+[F80](../../FINDINGS.md#f80-nine-empty-callbacks-on-a-two-value-integer-range).
+Upstream float, binary, text, event, target, database, multiple failures,
+Antithesis reporting and full settings and printer compatibility remain
+open. Location is accepted for macro compatibility and has no effect.

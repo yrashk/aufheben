@@ -1,0 +1,6 @@
+{application, hegel, [
+    {description, "Aufheben native Erlang scalar property testing"},
+    {vsn, "0.1.0"},
+    {modules, []},
+    {applications, [kernel, stdlib]}
+]}.

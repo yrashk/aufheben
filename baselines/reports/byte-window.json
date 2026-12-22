@@ -1,0 +1,323 @@
+{
+  "elixir": {
+    "counts": {
+      "duplicate_final_replay": 110,
+      "replay": 110,
+      "replay.trace.length": 110,
+      "run": 192,
+      "run.trace[].draws.length": 110,
+      "run_match": 82
+    },
+    "identity": {
+      "core": "0.44.1",
+      "runtime": "1.19.7"
+    },
+    "revision": "82706da487e508097b87bebd283b0daf02149ecb",
+    "witnesses": {
+      "replay.trace.length": {
+        "actual": 2,
+        "field": ".trace.length",
+        "oracle": 1,
+        "request": {
+          "blob": "AAEAAAAACgIAAAAAgA==",
+          "budget": 32,
+          "program": {
+            "fail_at": -32769,
+            "fail_through": -32768,
+            "hi": -32768,
+            "kind": "integer",
+            "lo": -32771
+          },
+          "seed": 6467303906163158287
+        }
+      },
+      "run.trace[].draws.length": {
+        "actual": 0,
+        "field": ".trace[6].draws.length",
+        "oracle": 1,
+        "request": {
+          "budget": 32,
+          "program": {
+            "fail_at": -32769,
+            "fail_through": -32768,
+            "hi": -32768,
+            "kind": "integer",
+            "lo": -32771
+          },
+          "seed": 6467303906163158287
+        }
+      }
+    }
+  },
+  "erlang": {
+    "counts": {
+      "replay": 110,
+      "replay_match": 110,
+      "run": 192,
+      "run.trace[].draws.length": 20,
+      "run.trace[].draws[]": 90,
+      "run_match": 82
+    },
+    "identity": {
+      "core": "0.43.7",
+      "runtime": "28"
+    },
+    "revision": "44b4c8e109313f14733b06f2025e64f3c65a0bc9",
+    "witnesses": {
+      "run.trace[].draws.length": {
+        "actual": 0,
+        "field": ".trace[2].draws.length",
+        "oracle": 1,
+        "request": {
+          "budget": 32,
+          "program": {
+            "fail_at": -32769,
+            "fail_through": -32768,
+            "hi": -32768,
+            "kind": "integer",
+            "lo": -32771
+          },
+          "seed": 6467303906163158287
+        }
+      },
+      "run.trace[].draws[]": {
+        "actual": -128,
+        "field": ".trace[3].draws[0]",
+        "oracle": -129,
+        "request": {
+          "budget": 9,
+          "program": {
+            "fail_at": -130,
+            "fail_through": -129,
+            "hi": -128,
+            "kind": "integer",
+            "lo": -130
+          },
+          "seed": 6467305220333548528
+        }
+      }
+    }
+  },
+  "erlang_vs_odin": {
+    "replay": 110,
+    "run": 192
+  },
+  "odin": {
+    "counts": {
+      "replay": 110,
+      "replay_match": 110,
+      "run": 192,
+      "run.trace[].draws.length": 20,
+      "run.trace[].draws[]": 90,
+      "run_match": 82
+    },
+    "identity": {
+      "compiler": "dev-2026-08",
+      "core": "0.43.7"
+    },
+    "revision": "19fa871022c614961d6f68794f0a13675f6a5086",
+    "witnesses": {
+      "run.trace[].draws.length": {
+        "actual": 0,
+        "field": ".trace[2].draws.length",
+        "oracle": 1,
+        "request": {
+          "budget": 32,
+          "program": {
+            "fail_at": -32769,
+            "fail_through": -32768,
+            "hi": -32768,
+            "kind": "integer",
+            "lo": -32771
+          },
+          "seed": 6467303906163158287
+        }
+      },
+      "run.trace[].draws[]": {
+        "actual": -128,
+        "field": ".trace[3].draws[0]",
+        "oracle": -129,
+        "request": {
+          "budget": 9,
+          "program": {
+            "fail_at": -130,
+            "fail_through": -129,
+            "hi": -128,
+            "kind": "integer",
+            "lo": -130
+          },
+          "seed": 6467305220333548528
+        }
+      }
+    }
+  },
+  "reduced": {
+    "blob": "AAEAAAAACgEAAACA",
+    "elixir": {
+      "replay": [
+        [
+          -128
+        ],
+        [
+          -128
+        ]
+      ],
+      "run": [
+        [
+          -128
+        ],
+        [
+          -128
+        ],
+        [
+          -128
+        ],
+        [
+          -128
+        ],
+        [
+          -128
+        ],
+        [
+          -128
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          -129
+        ],
+        [
+          -128
+        ],
+        [
+          -128
+        ]
+      ]
+    },
+    "erlang": {
+      "replay": [
+        [
+          -128
+        ]
+      ],
+      "run": [
+        [
+          -128
+        ],
+        [
+          -128
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          -129
+        ],
+        [
+          -128
+        ]
+      ]
+    },
+    "odin": {
+      "replay": [
+        [
+          -128
+        ]
+      ],
+      "run": [
+        [
+          -128
+        ],
+        [
+          -128
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          -129
+        ],
+        [
+          -128
+        ]
+      ]
+    },
+    "request": {
+      "budget": 2,
+      "program": {
+        "fail_at": -128,
+        "fail_through": -128,
+        "hi": -128,
+        "kind": "integer",
+        "lo": -129
+      },
+      "seed": 0
+    },
+    "rust": {
+      "replay": [
+        [
+          -128
+        ]
+      ],
+      "run": [
+        [
+          -128
+        ],
+        [
+          -128
+        ],
+        [
+          -128
+        ],
+        [
+          -128
+        ],
+        [
+          -128
+        ],
+        [
+          -128
+        ],
+        [
+          -129
+        ],
+        [
+          -128
+        ]
+      ]
+    }
+  },
+  "rust": {
+    "counts": {
+      "replay": 110,
+      "replay_match": 110,
+      "run": 192,
+      "run_match": 192
+    },
+    "identity": {
+      "binding": "0.54.8",
+      "core": "0.53.8"
+    },
+    "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f",
+    "witnesses": {}
+  }
+}
