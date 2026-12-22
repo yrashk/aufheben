@@ -1,0 +1,204 @@
+package hegel
+
+import (
+	"errors"
+	"fmt"
+	"math"
+	"slices"
+)
+
+type label uint64
+type span struct{ start, end int }
+type frame struct{ group, index int }
+type object = map[string]any
+type node struct {
+	Kind        string `json:"type"`
+	Value       any    `json:"value"`
+	Forced      bool   `json:"was_forced"`
+	Constraints object `json:"constraints"`
+}
+type testCase struct {
+	rng         *stream
+	nodes       []node
+	prefix      []any
+	groups      [][]span
+	labels      map[label]int
+	stack       []frame
+	wantsOutput bool
+	notes       []string
+	events      map[string][]float64
+	targets     map[string]float64
+}
+
+func newCase(r *stream, prefix []any) *testCase {
+	return &testCase{rng: r, prefix: prefix, nodes: []node{}, labels: make(map[label]int)}
+}
+func (tc *testCase) native() *testCase { return tc }
+func (tc *testCase) startSpan(l label) error {
+	i, ok := tc.labels[l]
+	if !ok {
+		i = len(tc.groups)
+		tc.labels[l] = i
+		tc.groups = append(tc.groups, nil)
+	}
+	tc.stack = append(tc.stack, frame{i, len(tc.groups[i])})
+	tc.groups[i] = append(tc.groups[i], span{len(tc.nodes), 0})
+	return nil
+}
+func (tc *testCase) stopSpan(discard bool) error {
+	f := tc.stack[len(tc.stack)-1]
+	tc.stack = tc.stack[:len(tc.stack)-1]
+	tc.groups[f.group][f.index].end = len(tc.nodes)
+	return nil
+}
+func (tc *testCase) inSpan() bool { return len(tc.stack) > 0 }
+func (tc *testCase) reportDraw(_ int, v any) {
+	if tc.wantsOutput {
+		tc.Note(fmt.Sprintf("draw = %v", v))
+	}
+}
+func (tc *testCase) Note(s string)     { tc.notes = append(tc.notes, s) }
+func (tc *testCase) Log(xs ...any)     { tc.Note(fmt.Sprint(xs...)) }
+func (tc *testCase) Event(name string) { tc.EventValue(name, 1) }
+func (tc *testCase) EventValue(name string, value float64) {
+	if math.IsNaN(value) || math.IsInf(value, 0) {
+		tc.abort(errors.New("nonfinite event value"))
+	}
+	if tc.events == nil {
+		tc.events = make(map[string][]float64)
+	}
+	tc.events[name] = append(tc.events[name], value)
+}
+func (tc *testCase) Target(value float64, name string) {
+	if math.IsNaN(value) || math.IsInf(value, 0) {
+		tc.abort(errors.New("nonfinite target"))
+	}
+	if tc.targets == nil {
+		tc.targets = make(map[string]float64)
+	}
+	tc.targets[name] = value
+}
+
+var errAssume = errors.New("rejected")
+
+type failureInvocationError string
+
+func (f failureInvocationError) Error() string { return string(f) }
+
+type signal struct{ err error }
+
+func (tc *testCase) abort(err error) { panic(signal{err}) }
+func (tc *testCase) Assume(ok bool) {
+	if !ok {
+		tc.abort(errAssume)
+	}
+}
+func (tc *testCase) Fail()    { tc.FailNow() }
+func (tc *testCase) FailNow() { tc.abort(failureInvocationError("property failed")) }
+func (t *T) Fail()            { t.testCase.Fail() }
+func (t *T) FailNow()         { t.testCase.FailNow() }
+func (tc *testCase) Errorf(format string, args ...any) {
+	tc.abort(failureInvocationError(fmt.Sprintf(format, args...)))
+}
+func (tc *testCase) invoke(fn func(TestCase)) (err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			if s, ok := p.(signal); ok {
+				err = s.err
+			} else {
+				panic(p)
+			}
+		}
+	}()
+	fn(tc)
+	return nil
+}
+func intNode(lo, hi, v int64) node {
+	return node{"integer", v, false, object{"min_value": lo, "max_value": hi, "weights": nil, "shrink_towards": int64(0)}}
+}
+func boolNode(q float64, v, forced bool) node { return node{"boolean", v, forced, object{"p": q}} }
+func (tc *testCase) integer(lo, hi int64, dep bool) int64 {
+	tc.startSpan(labelFromName("int"))
+	defer tc.stopSpan(false)
+	var v int64
+	if i := len(tc.nodes); i < len(tc.prefix) {
+		x, ok := tc.prefix[i].(int64)
+		if ok && lo <= x && x <= hi {
+			v = x
+		} else {
+			v = min(hi, max(lo, 0))
+			if !dep && lo != hi {
+				if v < hi {
+					v++
+				} else {
+					v--
+				}
+			}
+		}
+	} else {
+		v = tc.rng.integer(lo, hi)
+	}
+	tc.nodes = append(tc.nodes, intNode(lo, hi, v))
+	return v
+}
+func (tc *testCase) boolean(q float64, forced, v, coll bool) bool {
+	if !forced {
+		if i := len(tc.nodes); i < len(tc.prefix) {
+			v = tc.prefix[i] != false
+		} else if tc.rng != nil {
+			if coll {
+				v = tc.rng.coin(q)
+			} else {
+				v = tc.rng.word() < uint64(q*0x1p64)
+			}
+		}
+	}
+	tc.nodes = append(tc.nodes, boolNode(q, v, forced))
+	return v
+}
+func probability(a, b int) float64 {
+	if a == b {
+		return .99
+	}
+	return 1 - 1/(2+min(float64(max(a, 5)), float64(b-a)/2))
+}
+
+type collection struct {
+	tc                *testCase
+	a, b, n, rejected int
+	err               error
+}
+
+func (tc *testCase) newCollection(a int, limit *int) (*collection, error) {
+	b := math.MaxInt
+	if limit != nil {
+		b = *limit
+	}
+	return &collection{tc: tc, a: a, b: b}, nil
+}
+func (c *collection) More() bool {
+	stop := c.rejected > max(3, 2*c.n)
+	if stop && c.n < c.a {
+		c.err = errAssume
+		return false
+	}
+	if c.a == c.b {
+		if c.n >= c.b {
+			return false
+		}
+	} else if !c.tc.boolean(probability(c.a, c.b), stop || c.n >= c.b || c.n < c.a, c.n < c.a, true) {
+		return false
+	}
+	c.n++
+	return true
+}
+func (c *collection) Reject(_ string) { c.n--; c.rejected++ }
+func (c *collection) Err() error      { return c.err }
+func (tc *testCase) tape() []any {
+	vs := make([]any, len(tc.nodes))
+	for i, n := range tc.nodes {
+		vs[i] = n.Value
+	}
+	return vs
+}
+func (tc *testCase) matches(prefix []any) bool { return slices.Equal(tc.tape(), prefix) }
