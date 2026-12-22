@@ -1105,6 +1105,17 @@ def corrupt_selection(p, trace):
             remaining.pop(i)
 
 
+def shorten_counted_continuation(trace):
+    """Simulate a 15-draw continuation limit, preserving the final failure."""
+    for event in trace:
+        if (event["verdict"] == "interrupted" and len(event["draws"]) == 17
+                and event["draws"][0] > 16):
+            event["draws"].pop()
+            event["choice_nodes"].pop()
+            return True
+    return False
+
+
 class Campaign:
     def __init__(self, worker, control=False):
         self.worker = worker
@@ -1119,6 +1130,8 @@ class Campaign:
             run = oracle.record(p, seed, budget)
             expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
             actual = request(self.worker, ref.encode(dict(case, budget=budget)))
+            if self.control and p["kind"] == "counted":
+                shorten_counted_continuation(actual.get("trace", []))
             if self.control and p["kind"] in ("permutation", "subsequence", "dict"):
                 corrupt_selection(p, actual.get("trace", []))
             if self.control and p["kind"] == "sequence" and p["element"]["kind"] == "branch":

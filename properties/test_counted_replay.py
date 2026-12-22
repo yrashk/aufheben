@@ -6,6 +6,19 @@ from counted_replay import check, expected, oracle_check, raw, validate_history,
 
 
 class CountedReplay(unittest.TestCase):
+    def test_counted_continuation_control(self):
+        from copy import deepcopy
+        from differential import oracle, compare, shorten_counted_continuation
+
+        for hi in (15, 16, 17, 65):
+            p = dict(kind="counted", lo=0, hi=hi, fail_at=0, sized=True)
+            run = oracle.record(p, 1, 2)
+            expected = dict(trace=run["trace"], result=run["result"])
+            actual = deepcopy(expected)
+            self.assertEqual(shorten_counted_continuation(actual["trace"]), hi > 16)
+            self.assertEqual(actual["result"], expected["result"])
+            self.assertEqual(bool(compare(expected, actual)), hi > 16)
+
     def test_count_search_order(self):
         import reference as ref
         # After the minimum has all-zero elements, keep complete, shorter

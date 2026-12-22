@@ -5,7 +5,7 @@ test {
 // Scalar property runner. All mutable state belongs to a single check.
 const std = @import("std");
 const Stream = @import("stream.zig");
-pub const Kind = enum { boolean, weighted, integer, dependent, affine, tuple, sample, constant, list, permutation, subsequence, dict, flatmap, filter };
+pub const Kind = enum { boolean, weighted, integer, counted, dependent, affine, tuple, sample, constant, list, permutation, subsequence, dict, flatmap, filter };
 pub const Verdict = enum { pass, reject, fail, interrupted };
 pub const Phase = enum { generate, unreported, shrink, final };
 pub const Range = struct {
@@ -34,6 +34,7 @@ pub const Program = struct {
     multiple_of: i128 = 1,
     even_only: bool = false,
     suppress_filter: bool = false,
+    sized: bool = false,
     fail_at: ?i128 = null,
     fail_through: ?i128 = null,
 
@@ -51,6 +52,7 @@ pub const Program = struct {
         return switch (self.kind) {
             .tuple => self.parts[i],
             .permutation, .subsequence, .dict => if (i % self.width() != 0) .{ .kind = .boolean } else .{ .kind = .integer, .bounds = .{ .lo = 0, .hi = @intCast(self.population - i / self.width() - 1) } },
+            .counted => .{ .kind = .integer, .bounds = self.bounds },
             .flatmap => if (i == 0) .{ .kind = .integer, .bounds = self.bounds } else .{ .kind = .boolean },
             .list => if (self.parts.len == 0) .{ .kind = .integer, .bounds = self.bounds } else self.parts[0],
             else => self,
@@ -62,7 +64,7 @@ pub const Program = struct {
             .list, .subsequence => self.maximum,
             .permutation => self.population,
             .dict => self.maximum * 2,
-            .flatmap => 1 + @as(usize, @intCast(self.bounds.hi)),
+            .counted, .flatmap => 1 + @as(usize, @intCast(self.bounds.hi)),
             .dependent, .filter => 3,
             else => 1,
         };
@@ -72,6 +74,9 @@ pub const Program = struct {
         const gap: f64 = @floatFromInt(self.maximum - self.minimum);
         const target: f64 = @floatFromInt(@max(self.minimum, 5));
         return .{ .minimum = self.minimum, .maximum = self.maximum, .p = 1.0 - 1.0 / (2.0 + @min(target, gap / 2.0)) };
+    }
+    pub fn elementBound(self: Program, count: i128) i128 {
+        return if (self.sized) @divTrunc(self.bounds.hi, @max(count, 1)) else self.bounds.hi;
     }
     fn hasChoices(self: Program) bool {
         for (0..self.length()) |i| {
@@ -86,6 +91,7 @@ pub const Program = struct {
         if (self.positional() and self.population > capacity) return error.Unsupported;
         if (self.kind == .dict and self.maximum > capacity / 2) return error.Unsupported;
         if ((self.kind == .subsequence or self.kind == .dict) and (self.minimum > self.maximum or self.maximum > self.population)) return error.InvalidProgram;
+        if (self.kind == .counted and (self.bounds.lo != 0 or self.bounds.hi >= capacity)) return error.Unsupported;
         if (self.kind == .flatmap and (self.bounds.lo < 0 or self.bounds.hi >= capacity)) return error.Unsupported;
         if (self.kind == .list) {
             if (self.minimum > self.maximum) return error.InvalidProgram;
@@ -100,7 +106,7 @@ pub const Program = struct {
         if (self.kind == .tuple) {
             if (self.parts.len > capacity) return error.Unsupported;
             for (self.parts) |leaf| {
-                if (leaf.positional() or leaf.kind == .filter or leaf.kind == .flatmap or leaf.kind == .tuple or leaf.kind == .dependent or leaf.kind == .list) return error.Unsupported;
+                if (leaf.positional() or leaf.kind == .counted or leaf.kind == .filter or leaf.kind == .flatmap or leaf.kind == .tuple or leaf.kind == .dependent or leaf.kind == .list) return error.Unsupported;
                 try leaf.validate();
             }
         }
@@ -129,7 +135,7 @@ pub const Program = struct {
         return .pass;
     }
 };
-pub const capacity = 64;
+pub const capacity = 66; // one count followed by up to 65 draws
 pub const Continuation = struct {
     minimum: usize,
     maximum: usize,
@@ -236,7 +242,7 @@ pub const Runner = struct {
         var e = Event{ .phase = phase, .verdict = .pass, .values = zeros, .draws = zeros, .bounds = @splat(p.bounds), .count = p.length() };
         e.continuation = p.continuation();
         if (prefix) |t| {
-            if (p.kind != .filter) e.count = t.count;
+            if (p.kind != .filter and p.kind != .counted) e.count = t.count;
         }
         var remaining: [capacity]i128 = undefined;
         if (p.positional()) for (0..p.population) |i| {
@@ -257,11 +263,20 @@ pub const Runner = struct {
             }
             e.bounds[i] = leaf.bounds;
             if (p.kind == .dependent and i == 2) e.bounds[i] = .{ .lo = @min(e.values[0], e.values[1]), .hi = @max(e.values[0], e.values[1]) };
+            if (p.kind == .counted and i > 0) {
+                if (phase != .generate and i >= prefix.?.count) {
+                    if (phase != .shrink) return error.InvalidReplay;
+                    e.count = i;
+                    break;
+                }
+                e.bounds[i].hi = p.elementBound(e.values[0]);
+            }
             const b = e.bounds[i];
             var x = if (prefix != null and i < prefix.?.count) prefix.?.values[i] else if (leaf.isBool()) @as(i128, @intFromBool(if (child) |s| s.boolean(leaf.p) else leaf.p == 1)) else if (child) |s| s.integer(b.lo, b.hi) else b.center();
             if (!b.valid(x)) {
-                if (phase != .generate or p.kind != .dependent or i != 2) return error.InvalidReplay;
-                x = b.center();
+                const repairable = (p.kind == .dependent and i == 2) or (p.kind == .counted and i > 0);
+                if (phase != .generate or !repairable) return error.InvalidReplay;
+                x = if (p.kind == .counted) @min(1, b.hi) else b.center();
             }
             e.values[i] = x;
             if (p.positional() and !leaf.isBool()) {
@@ -270,15 +285,18 @@ pub const Runner = struct {
                 std.mem.copyForwards(i128, remaining[j..], remaining[j + 1 .. p.population - i / p.width()]);
             } else e.draws[i] = try leaf.transform(x);
             if (p.kind == .filter and @rem(x, p.divisor) != 0) e.count = i + 1;
-            if (p.kind == .flatmap and i == 0) e.count = 1 + @as(usize, @intCast(x));
+            if ((p.kind == .flatmap or p.kind == .counted) and i == 0) e.count = 1 + @as(usize, @intCast(x));
         }
         if (p.kind == .subsequence) std.mem.sort(i128, e.draws[0..e.count], {}, std.sort.asc(i128));
         const draws = e.draws[if (p.kind == .filter) e.count - 1 else 0..e.count];
         const exhausted_filter = p.kind == .filter and @rem(draws[0], p.divisor) == 0;
-        e.verdict = if (exhausted_filter or (phase == .shrink and p.fixedPair() and e.count < 2)) .interrupted else if (self.settings.property) |f| f(draws) else p.verdict(draws);
+        e.verdict = if ((p.kind == .counted and e.count != e.values[0] + 1) or exhausted_filter or (phase == .shrink and p.fixedPair() and e.count < 2)) .interrupted else if (self.settings.property) |f| f(draws) else p.verdict(draws);
         e.accepted = eligible and e.verdict == .fail;
         if (self.settings.observe) |observe| try observe(self.settings.context, e);
         return e;
+    }
+    pub fn countProbe(self: Runner, xs: Prefix, eligible: bool) !bool {
+        return (try self.invoke(.shrink, null, xs, eligible)).verdict == .fail;
     }
     pub fn listProbe(self: Runner, xs: Prefix, eligible: bool) !bool {
         return (try self.invoke(.shrink, null, xs, eligible)).verdict == .fail;
@@ -364,8 +382,14 @@ pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Resu
             },
 
             .fail => {
-                if (p.kind != .integer and p.kind != .affine and !p.fixedPair() and !p.variableIntegers()) return error.Unsupported;
+                if (p.kind != .counted and p.kind != .integer and p.kind != .affine and !p.fixedPair() and !p.variableIntegers()) return error.Unsupported;
                 for (0..5) |_| if ((try r.invoke(.unreported, null, .{ .values = e.values, .count = e.count }, false)).verdict != .fail) return error.UnstableFailure;
+                if (p.kind == .counted) {
+                    const xs = try @import("counted.zig").minimize(allocator, r, &root, e);
+                    const final = try r.invoke(.final, null, xs, false);
+                    if (final.verdict != .fail) return error.DidNotReproduce;
+                    return .{ .status = .fail, .final = final };
+                }
                 if (p.variableIntegers()) {
                     const xs = try @import("list_shrink.zig").minimize(allocator, r, &root, .{ .values = e.values, .count = e.count });
                     const final = try r.invoke(.final, null, xs, false);
@@ -382,7 +406,7 @@ pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Resu
                 return .{ .status = .fail, .final = try replay(p, settings, scalar(best)) };
             },
         }
-        if (e.verdict != .reject) {
+        if (e.verdict != .reject or p.kind == .counted) {
             if (e.count >= 2) {
                 try seen.put(.{ .values = e.values, .count = e.count }, {});
                 if (e.verdict == .pass and valid >= 10 and prefix == null) {
@@ -410,7 +434,7 @@ pub fn replayEvent(p: Program, settings: Settings, blob: []const u8) !Event {
         const i = prefix.count;
         if (p.exhausted(i)) break;
         if (p.kind == .filter and i > 0 and @rem(prefix.values[i - 1], p.divisor) != 0) break;
-        if (p.kind == .flatmap and i > 0 and i > prefix.values[0]) break;
+        if ((p.kind == .flatmap or p.kind == .counted) and i > 0 and i > prefix.values[0]) break;
         if (if (i % p.width() == 0) p.continuation() else null) |c| {
             const marker = try records.at(pos);
             pos += 1;
@@ -426,7 +450,7 @@ pub fn replayEvent(p: Program, settings: Settings, blob: []const u8) !Event {
                 prefix.values[i] = @intFromBool(item.boolean);
             } else {
                 if (item != .integer) return error.InvalidReplay;
-                if (p.kind == .flatmap and i == 0 and !p.bounds.valid(item.integer)) return error.InvalidReplay;
+                if ((p.kind == .flatmap or p.kind == .counted) and i == 0 and !p.bounds.valid(item.integer)) return error.InvalidReplay;
                 prefix.values[i] = item.integer;
             }
         }
@@ -755,8 +779,8 @@ test "dictionary replay stops at exhaustion and checks shrinking position bounds
     try testing.expectError(error.InvalidReplay, replayEvent(p, opts, records.encode(&buf)));
     records.append(.{ .boolean = false });
     _ = try replayEvent(p, opts, records.encode(&buf));
-    p.population = 33;
-    p.maximum = 33;
+    p.population = capacity / 2 + 1;
+    p.maximum = capacity / 2 + 1;
     try testing.expectError(error.Unsupported, p.validate());
 }
 
@@ -897,4 +921,63 @@ test "minimum five dynamic failure block matches and replays" {
     try testing.expectEqualSlices(i128, &.{ 0, 0, 0, 0, 1 }, played.draws[0..played.count]);
     p.fail_at = 2;
     try testing.expectError(error.DidNotReproduce, replayBlob(p, opts, blob));
+}
+
+test "sized count properties minimize the length, replay, and respond to a changed predicate" {
+    const Callback = struct {
+        fn property(xs: []const i128) Verdict {
+            std.debug.assert(xs.len == xs[0] + 1);
+            for (xs[1..]) |v| std.debug.assert(v >= 0 and v * xs[0] <= 10);
+            return if (xs[0] >= 3) .fail else .pass;
+        }
+    };
+    var p = Program{ .kind = .counted, .bounds = .{ .lo = 0, .hi = 10 }, .sized = true };
+    for (0..16) |seed| {
+        const opts = Settings{ .seed = seed, .property = Callback.property };
+        const e = (try check(testing.allocator, p, opts)).final.?;
+        try testing.expectEqualSlices(i128, &.{ 3, 0, 0, 0 }, e.values[0..e.count]);
+        var buf: tape.Buffer = undefined;
+        const blob = encodeEvent(p, e, &buf);
+        _ = try replayBlob(p, opts, blob);
+        p.fail_at = 4;
+        try testing.expectError(error.DidNotReproduce, replayBlob(p, .{ .seed = seed }, blob));
+    }
+}
+test "long count probes stop after sixteen extra draws and require a complete replay" {
+    const Watch = struct {
+        partial: usize = 0,
+        fn record(ctx: ?*anyopaque, e: Event) !void {
+            const w: *@This() = @ptrCast(@alignCast(ctx.?));
+            if (e.verdict == .interrupted and e.values[0] == 65) {
+                try testing.expectEqual(17, e.count);
+                try testing.expect(!e.accepted);
+                w.partial += 1;
+            }
+        }
+    };
+    var watch = Watch{};
+    var p = Program{ .kind = .counted, .bounds = .{ .lo = 0, .hi = 65 }, .fail_at = 0, .sized = true };
+    const opts = Settings{ .seed = 2, .context = &watch, .observe = Watch.record };
+    _ = try check(testing.allocator, p, opts);
+    try testing.expectEqual(1, watch.partial);
+    var buf: tape.Buffer = undefined;
+    var records = tape.Records{};
+    records.append(.{ .integer = 65 });
+    try testing.expectError(error.InvalidReplay, replayEvent(p, opts, records.encode(&buf)));
+    for (0..65) |_| records.append(.{ .integer = 1 });
+    try testing.expectEqual(66, (try replayBlob(p, opts, records.encode(&buf))).count);
+    records.items[65] = .{ .integer = 2 };
+    try testing.expectError(error.InvalidReplay, replayEvent(p, opts, records.encode(&buf)));
+    p.bounds.hi = 66;
+    try testing.expectError(error.Unsupported, p.validate());
+}
+
+test "increasing a generated count repairs stale elements only during generation" {
+    const r = Runner{ .p = .{ .kind = .counted, .bounds = .{ .lo = 0, .hi = 2 }, .sized = true }, .settings = .{ .seed = 1 } };
+    var prefix = Prefix{ .values = zeros, .count = 3 };
+    prefix.values[0] = 2;
+    prefix.values[1] = 2;
+    const e = try r.invoke(.generate, null, prefix, false);
+    try testing.expectEqualSlices(i128, &.{ 2, 1, 0 }, e.values[0..e.count]);
+    try testing.expectError(error.InvalidReplay, r.invoke(.final, null, prefix, false));
 }

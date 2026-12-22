@@ -48,3 +48,9 @@ same types and values. Marker positions must also agree on forced
 status. A fixed bit set deduplicates candidate endpoints before the
 reducer tries them in descending order. Different cuts may still produce
 identical interrupted callbacks.
+
+The [counted reducer](src/counted.zig) ports the search order of
+[Aufheben Go](../go/counted.go) to Zig. It keeps complete and partial
+tapes distinct, deduplicates probes by length and contents, and uses a
+child stream for each continuation. Generated suffix repair follows
+[Aufheben Racket](../racket/engine.rkt). Neither port is invoked at runtime.

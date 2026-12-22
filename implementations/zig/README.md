@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 29 native tests passed. The verifier matched 637 runs, 22,058 callbacks and 198 independent replays, skipping 102 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 32 native tests passed. The verifier matched 637 runs, 22,058 callbacks and 198 independent replays, skipping 102 unsupported runs.
 
 ## Native properties
 
@@ -66,7 +66,7 @@ The original three campaigns plus the compact dependent regression yielded 1,656
 
 ## Flat tuples
 
-A program with `.kind = .tuple` accepts up to 64 scalar programs in
+A program with `.kind = .tuple` accepts up to 66 scalar programs in
 `.parts`. The native callback receives a sample index for `.sample` and the
 configured `.offset` for `.constant`. The JSON worker resolves the sample
 index against the supplied values. Constants occupy draw slots without
@@ -75,12 +75,12 @@ Singleton integer ranges and samples still record a choice.
 
 The [mixed tuple campaign](../../properties/README.md#zig-mixed-tuples-and-empty-tapes)
 checks repeated integers, affine copies, booleans and mixed samples.
-The fixed-size `Values` array now has 64 slots. Use `event.count` for the
+The fixed-size `Values` array now has 66 slots. Use `event.count` for the
 active length and `h.scalar(x)` to prepare a single replay value.
 
 ## Bounded lists
 
-Use `.kind = .list`, `.minimum` and `.maximum` for lists up to 64
+Use `.kind = .list`, `.minimum` and `.maximum` for lists up to 66
 elements. Set `.bounds` for an integer list or provide one scalar
 element program in `.parts`. The callback receives exactly the elements
 drawn. The observer also receives continuation metadata for variable
@@ -130,8 +130,8 @@ python recheck.py reports/list-minima-before.json /tmp/minfresh187.json --replay
 `replayBlob` requires a failing verdict. Use `replayEvent` to inspect a
 passing callback after changing the predicate. Replay checks the types
 and bounds of consumed choices and re-encodes only that prefix. A tape
-holds up to 129 integer or Boolean records, enough for 64 elements and
-65 continuation choices. The reader accepts raw and zlib bodies. The
+holds up to 133 integer or Boolean records, enough for 66 elements and
+67 continuation choices. The reader accepts raw and zlib bodies. The
 writer tries fixed Huffman codes below 48 bytes and dynamic codes for
 48 through 128 bytes. It keeps the raw body if compression saves no space,
 the code lengths exceed DEFLATE limits or the body exceeds 128 bytes.
@@ -159,14 +159,14 @@ predicates including passing callbacks and consumed bytes. It skipped
 
 ## Positions, dependent lists and filters
 
-Use `.permutation` or `.subsequence` with `.population` up to 64. The
+Use `.permutation` or `.subsequence` with `.population` up to 66. The
 callback sees original positions, so equal elements can be sampled
 separately. Subsequences preserve source order. A `.dict` uses alternating
-key positions and Boolean values, up to 32 entries. The worker accepts
+key positions and Boolean values, up to 33 entries. The worker accepts
 distinct string keys. Exhausting the available positions ends a draw
 without a final continuation marker.
 
-For `.flatmap`, choose bounds within 0 through 63. The first choice
+For `.flatmap`, choose bounds within 0 through 65. The first choice
 determines how many Boolean values follow. For `.filter`, specify
 integer bounds and a positive `.divisor`. The property receives the first
 nonmultiple. Observers see up to three attempts, including interruptions
@@ -252,6 +252,37 @@ and one reduction. Zig also passed 906 independent replays and 906
 changed predicates, plus 64 saved and 128 fresh integer tapes.
 The nested control detected 16/16 alterations. Removing a duplicate
 attempt changed 86 of 96 programs and the comparator detected all 86.
+
+## Count-prefixed draws
+
+Use `.kind = .counted` with bounds from zero to a maximum of 65.
+The property receives the count followed by that many integers.
+Set `.sized = true` to divide the element maximum by the count,
+rounding down. A failed count predicate can shrink to zero across the
+whole range. Positive minima support maxima through ten. Search order
+for arbitrary predicates on the suffix remains unverified.
+
+A mutation that increases the count may invalidate an existing element.
+Generation repairs that choice before drawing the missing suffix. Replay
+requires a legal prefix and emits only the records it consumed.
+Interrupted shrink callbacks expose the count and all completed draws.
+The property runs only on complete inputs.
+
+From `properties/`, after building the worker with Zig 0.14.1:
+
+```bash
+w=../implementations/zig/zig-out/bin/worker
+python recheck.py reports/{zig-counted-before,counted-three-wide,counted-two-fresh,go-counted-before,counted-continuation-before}.json --worker "$w" --replay --check-fixed
+python counted_replay.py reports/counted-replay.json --worker "$w"
+python counted_replay.py reports/counted-replay-shrunk.json --all-histories --worker "$w"
+python differential.py --family counted-continuation --control --cases 24 --budget 2 --seed 1451902 --out /tmp/zig-control.json --worker "$w"
+```
+
+The last command deliberately drops one completed element from long
+interrupted probes. It should report differences while preserving the
+final failure. The replay checks include 128 original tapes, 64 minimized
+tapes and their full histories, plus edited bounds, counts, types and
+predicates.
 
 ## Limits
 

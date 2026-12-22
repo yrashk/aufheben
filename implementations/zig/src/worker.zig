@@ -88,6 +88,7 @@ fn parseProgram(a: Allocator, v: J) anyerror!h.Program {
         p.scale = try int(get(v, "scale"));
         p.offset = try int(get(v, "offset"));
     }
+    p.sized = flag(get(v, "sized"));
     p.even_only = flag(get(v, "even_only"));
     p.suppress_filter = flag(get(v, "suppress_filter"));
     if (get(v, "multiple_of") != .null) p.multiple_of = try int(get(v, "multiple_of"));
@@ -162,7 +163,7 @@ const Trace = struct {
         if (self.count != 0) try w.writeByte(',');
         self.count += 1;
         try w.print("{{\"phase\":\"{s}\",\"verdict\":\"{s}\",\"draws\":", .{ @tagName(e.phase), @tagName(e.verdict) });
-        if (e.verdict == .interrupted) try w.writeAll("[]") else try self.draws(e);
+        if (e.verdict == .interrupted and self.p.kind != .counted) try w.writeAll("[]") else try self.draws(e);
         if (e.phase == .shrink) try w.print(",\"accepted\":{}", .{e.accepted});
         try w.writeAll(",\"choice_nodes\":");
         if (e.phase == .unreported) return w.writeAll("null}");
@@ -333,8 +334,10 @@ fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
         if (!eq(try str(get(req, "op")), "replay")) return error.Unsupported;
         const blob = try str(get(req, "blob"));
         try w.writeAll("{\"event\":");
+        const threshold = p.kind == .counted or p.kind == .integer or p.kind == .affine;
+        if (threshold and p.fail_at == null) return error.DidNotReproduce;
         if (p.fail_at == null) settings.property = alwaysFail;
-        const event = try h.replayEvent(p, settings, blob);
+        const event = if (p.kind == .counted) try h.replayBlob(p, settings, blob) else try h.replayEvent(p, settings, blob);
         var buf: tape.Buffer = undefined;
         try w.print(",\"blob\":\"{s}\"}}", .{h.encodeEvent(p, event, &buf)});
         return trace.out.items;
