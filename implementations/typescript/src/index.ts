@@ -347,7 +347,8 @@ export function execute(
         } else if (first.type === "integer") {
           const { min_value, max_value } = first.constraints;
           tape = [
-            shrink(first.value, min_value, max_value, (x, eligible) => evaluate([x], eligible)),
+            shrink(first.value, min_value, max_value, (x, eligible) =>
+              evaluate([x], eligible && !(min_value === 0n && first.value <= 10n && x === 0n))),
           ];
         }
       }

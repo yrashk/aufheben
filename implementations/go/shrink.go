@@ -11,17 +11,17 @@ import (
 // The portable shrinker records every observed pass over integer and
 // nonnegative list-sum predicates. Candidates are immutable once submitted.
 type reducer struct {
-	p                           object
-	trace                       []object
-	r                           *stream
-	lists, reflected, fixedPair bool
-	lo, hi, origin              int64
-	minimum, limit              int
-	partials                    [][]any
-	q                           float64
-	best, checkpoint            []int64
-	changed                     map[int]bool
-	seen                        map[string][]int64
+	p                                   object
+	trace                               []object
+	r                                   *stream
+	lists, reflected, fixedPair, coarse bool
+	lo, hi, origin                      int64
+	minimum, limit                      int
+	partials                            [][]any
+	q                                   float64
+	best, checkpoint                    []int64
+	changed                             map[int]bool
+	seen                                map[string][]int64
 }
 type mode int
 
@@ -194,7 +194,7 @@ func (s *reducer) attempt(xs []int64, m mode) bool {
 			s.r.spawn()
 		}
 		s.seen[key] = xs
-		e["accepted"] = ok
+		e["accepted"] = ok && !(s.coarse && xs[0] == 0)
 		s.trace = append(s.trace, e)
 	}
 	if ok {
@@ -638,6 +638,7 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 			s.best = append(s.best, n.Value.(int64))
 		}
 	}
+	s.coarse = !s.lists && s.lo == 0 && s.best[0] <= 10
 	if !s.lists && s.hi < 0 {
 		s.reflected = true
 		s.origin = s.hi

@@ -1,0 +1,148 @@
+{
+  "haskell": {
+    "counts": {
+      "replay": 139,
+      "replay_match": 139,
+      "run": 193,
+      "run.trace[].draws.length": 139,
+      "run_match": 54
+    },
+    "identity": {
+      "core": "0.48.0"
+    },
+    "probe_draws": {
+      "replay": [
+        [
+          0
+        ]
+      ],
+      "run": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          2
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          0
+        ]
+      ]
+    },
+    "revision": "603eec1c70f4f6e1e445cdf0847c6723fd63997e",
+    "witnesses": {
+      "run.trace[].draws.length": {
+        "actual": 0,
+        "field": ".trace[7].draws.length",
+        "oracle": 1,
+        "request": {
+          "budget": 1,
+          "program": {
+            "fail_at": 0,
+            "fail_through": 1,
+            "hi": 2,
+            "kind": "integer",
+            "lo": 0
+          },
+          "seed": 16905915972090268521
+        }
+      }
+    }
+  },
+  "probe": {
+    "budget": 1,
+    "program": {
+      "fail_at": 0,
+      "fail_through": 1,
+      "hi": 2,
+      "kind": "integer",
+      "lo": 0
+    },
+    "seed": 1
+  },
+  "rust": {
+    "counts": {
+      "replay": 139,
+      "replay_match": 139,
+      "run": 193,
+      "run_match": 193
+    },
+    "identity": {
+      "binding": "0.54.8",
+      "core": "0.53.8"
+    },
+    "probe_draws": {
+      "replay": [
+        [
+          0
+        ]
+      ],
+      "run": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ],
+        [
+          2
+        ],
+        [
+          0
+        ]
+      ]
+    },
+    "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f",
+    "witnesses": {}
+  }
+}

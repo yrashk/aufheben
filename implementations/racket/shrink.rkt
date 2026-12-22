@@ -118,6 +118,8 @@
   (define hi (if reflected? (- origin (hash-ref p 'lo)) (- (hash-ref p 'hi) origin)))
   ;; Track changed positions against a stable checkpoint, as Hegel
   ;; does for the common-offset pass. Deletion invalidates the positions.
+  ;; The coarse branch probe observes zero before adoption from cache.
+  (define coarse? (and (not list-mode?) (zero? (hash-ref p 'lo)) (<= (car initial) 10)))
   (define checkpoint best)
   (define changed (make-hash))
   (define seen (make-hash))
@@ -136,7 +138,7 @@
            (when (or (not known) (eq? mode 'continuation))
              (when (eq? mode 'probe) (spawn rng))
              (hash-set! seen vs #t)
-             (emit e ok))
+             (emit e (and ok (not (and coarse? (zero? (car vs)))))))
            (when ok
              (set! best vs)
              (if (= (length checkpoint) (length best))

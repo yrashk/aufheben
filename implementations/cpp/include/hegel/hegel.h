@@ -991,7 +991,8 @@ void run(Body& body, Settings settings, Observer observe) {
             for (int i = 0; i < 5; ++i)
                 if (!retry(choice.value,"unreported")) throw std::runtime_error("unstable failure");
             Wide best = shrink(choice.lo,choice.hi,choice.value,[&](Wide x, bool eligible) {
-                return retry(x,"shrink",eligible);
+                const bool coarse = choice.lo == 0 && choice.value <= 10 && x == 0;
+                return retry(x,"shrink",eligible && !coarse);
             });
             if (!retry(best,"final")) throw std::runtime_error("failure did not reproduce");
             std::rethrow_exception(failure);

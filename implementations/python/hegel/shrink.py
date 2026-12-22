@@ -85,6 +85,8 @@ def shrink(p, trace, rng, evaluate=None, report=None):
     fixed_pair = lists and p["minimum"] == p["maximum"] == 2
     lo, hi = p["lo"], p["hi"]
     best = tuple(n["value"] for n in trace[-1]["choice_nodes"] if n["type"] == "integer")
+    # A branch-shape probe caches zero before the ordinary pass adopts it.
+    coarse = not lists and lo == 0 and best[0] <= 10
     # Reduce distances from the closest allowed value to zero.
     reflected = not lists and hi < 0
     origin = hi if reflected else max(lo, 0) if not lists else 0
@@ -136,9 +138,10 @@ def shrink(p, trace, rng, evaluate=None, report=None):
             if mode == "probe":
                 rng.spawn()
             seen.add(xs)
-            trace.append(dict(e, accepted=ok))
+            accepted = ok and not (coarse and xs[0] == 0)
+            trace.append(dict(e, accepted=accepted))
             if report:
-                report(ok)
+                report(accepted)
         if ok:
             best = xs
             if len(best) == len(checkpoint):

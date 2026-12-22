@@ -80,7 +80,8 @@ final class IntegerShrink {
         boolean better = rank(x).compareTo(rank(best))<0;
         if (!better && mode==Mode.REDUCE || !seen.add(x)) return false;
         boolean eligible = better && mode!=Mode.INSPECT;
-        var trial = evaluate(x,"shrink",eligible);
+        boolean coarse = initial.lo().signum()==0 && initial.value().compareTo(BigInteger.TEN)<=0 && x.signum()==0;
+        var trial = evaluate(x,"shrink",eligible && !coarse);
         if (!eligible || trial.failure()==null) return false;
         best = x;
         return true;

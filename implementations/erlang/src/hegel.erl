@@ -187,7 +187,8 @@ finish({_,Opts}=Config,#{nodes := Nodes,values := Xs},#{origin := Origin}=First)
         Best = case Nodes of
             [#{type := integer,value := X,constraints := #{min_value := L,max_value := H}}] ->
                 [hegel_shrink:integer(L,H,X,fun(N,Eligible) ->
-                    case invoke(Config,shrink,[N],Eligible) of
+                    Coarse = L == 0 andalso X =< 10 andalso N == 0,
+                    case invoke(Config,shrink,[N],Eligible andalso not Coarse) of
                         #{result := {failed,#{origin := Origin}}} -> true;
                         _ -> false
                     end

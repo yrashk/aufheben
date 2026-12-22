@@ -362,7 +362,9 @@ module internal Engine =
                 match nodes with
                 | [|{Value=Number x; Constraint=Bounds(lo,hi)}|] ->
                     confirm()
-                    let attempt n eligible = evaluate [|Number n|] eligible false && eligible
+                    let attempt n eligible =
+                        let coarse = lo=0I && x<=10I && n=0I
+                        evaluate [|Number n|] (eligible && not coarse) false && eligible
                     [|Number (Scalar.reduce lo hi x attempt)|]
                 | _ when isList || pair ->
                     confirm()

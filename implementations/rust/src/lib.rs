@@ -400,7 +400,8 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                         })
                     } else if initial.len() == 1 {
                         vec![shrink::integer(lo, hi, initial[0], |n, eligible| {
-                            replay(&shrink::tape(&[n], false), Phase::Shrink, eligible).is_some()
+                            let coarse = lo == 0 && initial[0] <= 10 && n == 0;
+                            replay(&shrink::tape(&[n], false), Phase::Shrink, eligible && !coarse).is_some()
                         })]
                     } else {
                         shrink::pair(hi, [initial[0], initial[1]], |xs, eligible| {

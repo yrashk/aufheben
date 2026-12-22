@@ -1638,6 +1638,35 @@ Run `python tagged.py --byte-window` from baselines/ with the four original
 bindings prepared. The [native recheck](properties/README.md#signed-byte-windows)
 targets the pinned 0.53.8 search.
 
+## F81 A zero probe can become the minimum without an accepted callback
+
+**Fixed across 17 existing native worker paths.** Draw an integer in
+`0…2` with seed 1 and budget 1. Fail on 0 or 1. The pinned Rust core
+0.53.8 draws 1, confirms it five times, tries 0 and 2, and reports 0.
+Both shrink observations have `accepted=false`. All 17 native paths
+initially marked 0 accepted. The [initial Erlang campaign](properties/reports/bounded-integral-before.json)
+found three examples and reduced one. The [regression](properties/test_differential.py)
+also checks the boundary on `0…12`. With seed 0 the initial 10 triggers
+the preliminary pass. With seed 4 the initial 11 skips it, so the same
+failing zero is marked accepted.
+
+Rust's [coarse pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/coarse.rs#L40)
+treats an unforced integer with minimum 0 and value at most 10 as a
+possible branch selector. It tests the shape after setting the choice to
+zero. The [observer](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/observability/shrinking.rs#L95)
+attributes acceptance to a specific invocation and candidate. A later
+pass can adopt the cached result without emitting another callback.
+The scalar engines now separate that observation from the decision to
+keep zero. Multi-choice shape changes require additional testing.
+
+The [unmodified Rust and Haskell comparison](baselines/reports/bounded.json)
+measures completed draws, verdicts and status. Rust matched 193 histories.
+Haskell with core 0.48.0 matched the 54 passing histories. On the seed 1
+example it inserts nine empty callbacks after 0 and nine after 2, similar
+to [F80](#f80-nine-empty-callbacks-on-a-two-value-integer-range). Both
+replayed all 139 blobs exactly. Those adapters cannot establish acceptance
+metadata. Run `python bounded.py` from baselines/ with both originals prepared.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

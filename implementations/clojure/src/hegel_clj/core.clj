@@ -72,7 +72,9 @@
                      (fn [xs eligible] (= :fail (:verdict (run :shrink nil xs eligible)))))
         (and (= 1 (count values)) (= type "integer"))
         [(shrink/integer (:min_value constraints) (:max_value constraints) value
-                         (fn [x eligible] (= :fail (:verdict (run :shrink nil [x] eligible)))))]
+                         (fn [x eligible]
+                           (let [coarse (and (zero? (:min_value constraints)) (<= value 10) (zero? x))]
+                             (= :fail (:verdict (run :shrink nil [x] (and eligible (not coarse))))))))]
         :else values))))
 
 (defn- failure [r]

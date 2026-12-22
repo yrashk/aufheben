@@ -80,6 +80,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
   var best: seq[int]
   for node in trace[^1]["choice_nodes"]:
     if node["type"].str == "integer": best.add(if reflected: origin-node["value"].asInt else: node["value"].asInt-origin)
+  let coarse = not lists and p["lo"].asInt == 0 and best[0] <= 10
   var checkpoint = best
   var changed = initHashSet[int]()
   var seen = toHashSet([best])
@@ -108,7 +109,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
     if xs notin seen or mode == "continuation":
       if mode == "probe": discard rng.spawn
       seen.incl(xs)
-      e["accepted"] = %result
+      e["accepted"] = %(result and not (coarse and xs[0] == 0))
       trace.add(e)
     if result:
       best = xs

@@ -162,7 +162,8 @@ defmodule Hegel do
         [%{type: "integer", constraints: c, value: x}] ->
           [
             Shrink.integer(c.min_value, c.max_value, x, fn n, eligible ->
-              invoke(config, "shrink", nil, [n], eligible).verdict == "fail"
+              coarse = c.min_value == 0 and x <= 10 and n == 0
+              invoke(config, "shrink", nil, [n], eligible and not coarse).verdict == "fail"
             end)
           ]
 

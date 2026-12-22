@@ -89,6 +89,7 @@ function shrink!(p,trace,r)
     fixed = lists && required == limit
     q = probability(required,limit)
     best = Int[n["value"] for n in last(trace)["choice_nodes"] if n["type"] == "integer"]
+    coarse = !lists && lo == 0 && first(best) <= 10
     reflected = !lists && hi < 0
     origin = lists ? 0 : clamp(0,lo,hi)
     restore(x) = reflected ? origin-x : origin+x
@@ -124,7 +125,7 @@ function shrink!(p,trace,r)
         if xs ∉ seen || mode == :continuation
             mode == :probe && spawn!(r)
             push!(seen,xs)
-            e["accepted"] = ok
+            e["accepted"] = ok && !(coarse && first(xs) == 0)
             push!(trace,e)
         end
         if ok

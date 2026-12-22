@@ -680,3 +680,17 @@ All 17 worker paths matched the [192 programs](reports/byte-window.json).
 The [Erlang instructions](../implementations/erlang/README.md) include a
 second seed. [F80](../FINDINGS.md#f80-nine-empty-callbacks-on-a-two-value-integer-range)
 compares the original bindings.
+
+### Bounded integral builders
+
+`bounded-integral` samples signed and unsigned 8-, 16- and 32-bit endpoints,
+places the failure interval within four values of a limit, and varies the
+span across the small sampler cutoff. [F81](../FINDINGS.md#f81-a-zero-probe-can-become-the-minimum-without-an-accepted-callback)
+explains why the first shrink observation can report a failing zero as
+unaccepted. The stored pre-fix Erlang report includes the reduction.
+
+```bash
+# Use pairs from Fixed pair worker rechecks.
+python differential.py --family bounded-integral --cases 192 --seed 3113824350015238801 --vary-budget --out /tmp/bounded.json --worker ../implementations/erlang/worker.sh
+python recheck.py reports/bounded-integral-before.json "${pairs[@]}" --worker ../implementations/elixir/worker.sh --worker ../implementations/erlang/worker.sh
+```

@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -55,6 +55,22 @@ def program(tc, family):
         if tc.draw(g.booleans()):
             lo, hi = -hi, -lo
         return dict(kind="integer", lo=lo, hi=hi)
+    if family == "bounded-integral":
+        # Keep the failure interval inside a bounded builder's domain.
+        # Flipping the interval exercises unsigned and signed lower limits.
+        bits = tc.draw(g.sampled_from([8, 16, 32]))
+        unsigned = tc.draw(g.booleans())
+        top = (1 << (bits if unsigned else bits-1)) - 1
+        bottom = 0 if unsigned else -top-1
+        span = min(top-bottom, tc.draw(g.sampled_from([2, 3, 7, 127, 254, 255, 256, 257])))
+        offset = num(0, min(span-1, 3))
+        if tc.draw(g.booleans()):
+            lo, hi = bottom, bottom + span
+            first, last = lo, lo + offset
+        else:
+            lo, hi = top - span, top
+            first, last = hi - offset, hi
+        return dict(kind="integer", lo=lo, hi=hi, fail_at=first, fail_through=last)
     if family == "integer-byte-window":
         # The first value needing another signed little-endian byte is
         # +2^(8n-1) on the positive side and -2^(8n-1)-1 on the negative.

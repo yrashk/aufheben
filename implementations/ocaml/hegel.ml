@@ -197,7 +197,9 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
           match tc.nodes, pair_values tc with
           | [Integer (lo,hi,x)], _ ->
             minimize numbers [x] (fun evaluate ->
-              [Shrink.integer lo hi x (fun n eligible -> evaluate [n] eligible)])
+              [Shrink.integer lo hi x (fun n eligible ->
+                let coarse = Z.equal lo Z.zero && Z.leq x (Z.of_int 10) && Z.equal n Z.zero in
+                evaluate [n] (eligible && not coarse))])
           | _, Some (hi,a,b) ->
             minimize numbers [a;b] (fun evaluate ->
               let x,y = Shrink.pair hi (a,b) evaluate in [x;y])

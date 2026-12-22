@@ -79,7 +79,8 @@ module Hegel
         bounds = tc.nodes[list ? 1 : 0][:constraints]
         shrinker = Shrink.new(tape.grep(Integer), bounds[:min_value], bounds[:max_value],
                               (pair || list) ? tc.root.last : nil, @rng, (pair || list) ? tc.root[2] : 0) do |choices, eligible, partial|
-          invoke(nil, choices, "shrink", eligible, partial).verdict == "fail"
+          coarse = !pair && !list && bounds[:min_value].zero? && tape.first <= 10 && choices == [0]
+          invoke(nil, choices, "shrink", eligible && !coarse, partial).verdict == "fail"
         end
         tape = shrinker.run
       end

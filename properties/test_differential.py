@@ -77,6 +77,43 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(run["trace"][7]["verdict"], "fail")
         self.assertFalse(run["trace"][7]["accepted"])
 
+    def test_coarse_integer_probe(self):
+        import oracle
+        for lo, hi, seed, start, accepted in [
+            (0, 2, 1, 1, False), (0, 12, 0, 10, False),
+            (0, 12, 4, 11, True), (1, 3, 1, 2, True),
+        ]:
+            passes = []
+            def observe(o):
+                if isinstance(o, h.TestCaseObservation) and o.metadata.shrink:
+                    passes.append(o.metadata.shrink["pass"])
+            with h.observe(observe):
+                r = oracle.record(dict(kind="integer", lo=lo, hi=hi, fail_at=lo), seed, 1)
+            self.assertEqual(r["trace"][0]["draws"], [start])
+            e = r["trace"][6]
+            self.assertEqual((e["draws"], e["verdict"], e["accepted"]), ([lo], "fail", accepted))
+            self.assertEqual(passes[0], "try_trivial_spans" if accepted else "reduce_each_alternative")
+            self.assertEqual(r["result"]["draws"], [lo])
+
+    def test_bounded_integral(self):
+        import oracle
+        inputs = []
+        h.run(lambda tc: inputs.append(draw(tc, "bounded-integral", 33, True)),
+              seed=36, database=None, test_cases=64)
+        endpoints = set()
+        for c in inputs:
+            p = c["program"]
+            lo, hi = p["lo"], p["hi"]
+            self.assertTrue(lo <= p["fail_at"] <= p["fail_through"] <= hi)
+            self.assertLessEqual(p["fail_through"] - p["fail_at"], 3)
+            endpoints.add(lo if p["fail_at"] == lo and lo <= 0 else hi)
+            r = oracle.record(p, c["seed"], c["budget"])
+            for e in r["trace"]:
+                x, = e["draws"]
+                self.assertTrue(lo <= x <= hi)
+                self.assertEqual(e["verdict"] == "fail", p["fail_at"] <= x <= p["fail_through"])
+        self.assertTrue({0, -128, 255, 32767}.issubset(endpoints))
+
     def test_signed_byte_windows(self):
         import base64
         import oracle
