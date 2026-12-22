@@ -41,7 +41,7 @@ def uniform_target(tc, maximum):
             if low > (1 << 64) - size:
                 high += (low + ((tc.r.word() * size) >> 64)) >> 64
             x = 2 + high
-        tc.nodes.append(int_node(2, maximum, x))
+        tc.record_node(int_node(2, maximum, x))
         return x
 
 
@@ -126,7 +126,7 @@ class Recursion:
                 retry = False
             elif len(tc.nodes) < len(tc.prefix):
                 retry = tc.prefix[len(tc.nodes)] is not False
-            tc.nodes.append(bool_node(retry, 0.5, forced))
+            tc.record_node(bool_node(retry, 0.5, forced))
         if retry:
             self.reprices += 1
             raise RetrySignal

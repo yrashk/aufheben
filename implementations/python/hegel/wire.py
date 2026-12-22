@@ -33,6 +33,17 @@ def decode(x):
     return x
 
 
+def node_values(nodes):
+    """Recover typed tape values from the lossless observation representation."""
+    result = []
+    for node in nodes:
+        value = node["value"]
+        if node["type"] == "float" and isinstance(value, list):
+            value, = struct.unpack("<d", struct.pack("<Q", value[1]))
+        result.append(value)
+    return result
+
+
 def blob(choices):
     data = bytearray(struct.pack("<BI", 0, len(choices)))
     for v in choices:
@@ -42,8 +53,18 @@ def blob(choices):
             size = (v if v >= 0 else ~v).bit_length() // 8 + 1
             data.extend(struct.pack("<BBI", 0, 10, size))
             data.extend(v.to_bytes(size, "little", signed=True))
+        elif type(v) is float:
+            data.extend(struct.pack("<Bd", 2, v))
+        elif type(v) is bytes:
+            data.extend(struct.pack("<BI", 3, len(v)))
+            data.extend(v)
+        elif type(v) is str:
+            data.extend(struct.pack("<BI", 4, len(v)))
+            data.extend(v.encode("utf-32-le"))
         else:
             raise ValueError("unsupported replay type")
+    if len(data)-1 > MAX_BODY:
+        raise ValueError("choice body too large")
     packed = zlib.compress(data[1:])
     if len(packed) < len(data)-1 <= MAX_BODY:
         data = b"\1" + packed
@@ -61,10 +82,29 @@ def choices(encoded):
         if len(body) > MAX_BODY or not stream.eof or stream.unused_data:
             raise ValueError("invalid compressed payload")
         data = b"\0" + body
-    if len(data) < 5 or data[0]:
+    if not 5 <= len(data) <= MAX_BODY+1 or data[0]:
         raise ValueError("expected raw blob")
     result, pos = [], 5
     for _ in range(int.from_bytes(data[1:5], "little")):
+        tag = data[pos:pos+1]
+        if tag == b"\x02":
+            if len(data)-pos < 9:
+                raise ValueError("truncated float")
+            result.append(struct.unpack_from("<d", data, pos+1)[0])
+            pos += 9
+            continue
+        if tag in (b"\x03", b"\x04"):
+            if len(data)-pos < 5:
+                raise ValueError("missing sequence length")
+            n, = struct.unpack_from("<I", data, pos+1)
+            pos += 5
+            end = pos + (n if tag == b"\x03" else 4*n)
+            if end > len(data):
+                raise ValueError("truncated sequence")
+            raw = data[pos:end]
+            result.append(raw if tag == b"\x03" else raw.decode("utf-32-le"))
+            pos = end
+            continue
         pair = data[pos:pos+2]
         pos += 2
         if pair in (b"\1\0", b"\1\1"):

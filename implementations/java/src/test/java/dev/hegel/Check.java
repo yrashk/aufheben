@@ -86,22 +86,33 @@ public final class Check {
             List.of("float",wire(new BigInteger(Long.toUnsignedString(bits))));
     }
 
-    private static Object floatDraw(Object value, TestCase tc) {
-        double x = ((Number)value).doubleValue();
-        // The portable callback keeps binary64 NaNs even for width 32 (F50).
-        long bits = Double.isNaN(x) ? ((TestCase.FloatChoice)tc.choices.getFirst()).bits() :
-            Double.doubleToRawLongBits(x);
-        return List.of("f64",HexFormat.of().toHexDigits(bits));
+    private static Object portableDraw(Object value, TestCase tc) {
+        // F50/F53: the portable callback keeps the raw NaN payload at both
+        // widths, even when the Java API returns a nested Float.
+        var floats = tc.choices.stream().filter(TestCase.FloatChoice.class::isInstance)
+            .map(TestCase.FloatChoice.class::cast).iterator();
+        return encoded(value,floats);
     }
 
     private static Object encoded(Object draw) {
-        if (draw instanceof Float || draw instanceof Double)
-            return List.of("f64",HexFormat.of().toHexDigits(Double.doubleToRawLongBits(((Number)draw).doubleValue())));
+        return encoded(draw,Collections.emptyIterator());
+    }
+
+    private static Object encoded(Object draw, Iterator<TestCase.FloatChoice> floats) {
+        if (draw instanceof Float || draw instanceof Double) {
+            double x = ((Number)draw).doubleValue();
+            long bits = Double.doubleToRawLongBits(x);
+            if (floats.hasNext()) {
+                var choice = floats.next();
+                if (Double.isNaN(x)) bits = choice.bits();
+            }
+            return List.of("f64",HexFormat.of().toHexDigits(bits));
+        }
         if (draw instanceof byte[] bytes) return List.of("bytes",Base64.getEncoder().encodeToString(bytes));
         if (draw instanceof BigInteger x) return wire(x);
         if (draw instanceof Set<?> xs)
             return List.of("set",xs.stream().map(BigInteger.class::cast).sorted().map(Check::wire).toList());
-        if (draw instanceof List<?> xs) return xs.stream().map(Check::encoded).toList();
+        if (draw instanceof List<?> xs) return xs.stream().map(x -> encoded(x,floats)).toList();
         return draw;
     }
 
@@ -288,7 +299,7 @@ public final class Check {
         var failure = new AssertionError("tuple replay");
         var report = Hegel.run(tc -> {
             var draw = tc.draw(generator);
-            output.add("event",JSON.toJsonTree(Map.of("draws",List.of(encoded(draw)),
+            output.add("event",JSON.toJsonTree(Map.of("draws",List.of(portableDraw(draw,tc)),
                 "choice_nodes",choiceNodes(tc),"verdict","fail","phase","final")));
             output.addProperty("blob",Tape.encode(tc.choices));
             throw failure;
@@ -326,9 +337,11 @@ public final class Check {
                 case INTERESTING -> "fail";
                 case OVERRUN -> "interrupted";
             };
-            boolean special = List.of("uuid","ipv6").contains(p.get("kind").getAsString());
+            String kind = p.get("kind").getAsString();
+            boolean special = List.of("uuid","ipv6").contains(kind);
+            boolean portable = kind.equals("float") || kind.equals("tuple");
             var event = JSON.toJsonTree(Map.of("draws",tc.draws.values().stream()
-                .map(x -> p.get("kind").getAsString().equals("float") ? floatDraw(x,tc) :
+                .map(x -> portable ? portableDraw(x,tc) :
                     special ? specialValue(x) : encoded(x)).toList(),
                 "choice_nodes",phase.equals("unreported") ? JsonNull.INSTANCE : nodes,
                 "verdict",verdict,"phase",phase)).getAsJsonObject();

@@ -116,3 +116,44 @@ class NativeProperties(unittest.TestCase):
             self.assertLessEqual(leaves(tc.draw(tree), 0), 7)
 
         hegel.run(prop, seed=42, test_cases=100, database=None)
+
+    def test_reproduce_mixed_minimized_tuples(self):
+        for n, tape in [(1, "AAMAAAACAAAAAAAA8D8DAQAAAAAEAQAAAEL2AQA="),
+                        (32, "AXicxcoxDQAwCADBb6mQOiHBvxgmZgIGGLnktxfg0lzlM3s1WZzVEvEfKJw=")]:
+            def prop(tc):
+                raise ValueError(tc.draw(g.tuples(g.floats(0.5, 1.5, width=32),
+                                                  g.binary(min_size=n, max_size=n),
+                                                  g.text("🙂", min_size=n, max_size=n))))
+            with self.assertRaises(ValueError) as failure:
+                hegel.run(prop, database=None, reproduce_blob=tape)
+            self.assertEqual(failure.exception.args, ((1., bytes(n), "🙂"*n),))
+
+    def test_mixed_replay_does_not_substitute_a_value(self):
+        visited = []
+        def prop(tc):
+            visited.append(tc.draw(g.tuples(g.binary(min_size=1, max_size=3),
+                                            g.text("β", min_size=1, max_size=2),
+                                            g.floats(0., 1.))))
+            raise ValueError("observed")
+        for tape in ([b"", "β", .5], [b"x", "🙂", .5], [b"x", "β", -0.],
+                     [b"x", "β", 2.], [b"x", "β"], [b"x", "β", 1]):
+            with self.assertRaises(hegel.DidNotReproduce):
+                hegel.run(prop, database=None, reproduce_blob=blob(tape))
+        self.assertEqual(visited, [])
+
+    def test_mixed_failure_observation_and_reverse_replay(self):
+        events = []
+        def prop(tc):
+            value = tc.draw(g.tuples(g.floats(-1., 1., width=32), g.text("🙂β", min_size=3),
+                                     g.binary(min_size=2), g.integers(-(2**129), 2**129)))
+            raise ValueError(value)
+
+        with hegel.observe(events.append), self.assertRaises(ValueError) as original:
+            hegel.run(prop, database=None, seed=84, test_cases=1, phases=[hegel.Phase.generate],
+                      observability_phases=[hegel.Phase.generate])
+        observed = [e for e in events if e.type == "test_case"]
+        encoded = observed[-1].metadata.reproduction_blob
+        self.assertTrue(encoded)
+        with self.assertRaises(ValueError) as replayed:
+            hegel.run(prop, database=None, reproduce_blob=encoded)
+        self.assertEqual(original.exception.args, replayed.exception.args)

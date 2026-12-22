@@ -48,7 +48,7 @@ and negative controls. Never include a reference library in the port.
 
 ## Mixed primitive replay
 
-The optional replay operation currently runs on Racket and Java. Send
+The optional replay operation currently runs on Racket, Java and both Python workers. Send
 `{"op":"replay","program":...,"blob":...}` with a tuple program. The
 worker draws once from the blob, applies an always-failing predicate
 and returns `event` (final draws, verdict, phase and choice nodes) plus
@@ -79,3 +79,20 @@ to request fields and observations. Different valid DEFLATE streams may
 encode identical payloads. The two shrunk examples in
 [mixed-replay.json](reports/mixed-replay.json) exercise raw and compressed
 envelopes separately.
+
+The [unbounded campaign](reports/mixed-unbounded.json) adds 256 generated
+programs and four directed width-32 tuple controls. Seeds 25, 77, 84 and
+203 cover positive infinity, negative zero, a noncanonical NaN and
+negative infinity respectively. Run from this directory with
+
+```sh
+python mixed_campaign.py --unbounded --seed 17993070681365786234 --cases 256 \
+  --worker 'python -S ../implementations/python/worker.py' \
+  --worker 'python -S ../implementations/python/frontend_worker.py' \
+  --worker 'racket ../implementations/racket/worker.rkt' \
+  --worker ../implementations/java/worker.sh --out /tmp/unbounded.json
+```
+
+To replay without the reference wheel, replace the first line up to the
+backslash with `python -S mixed_campaign.py --offline reports/mixed-unbounded.json`
+and omit `--out /tmp/unbounded.json`.

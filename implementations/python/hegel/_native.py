@@ -7,6 +7,7 @@ import time
 
 from ._protocol import *
 from .engine import Case
+from .wire import node_values
 from .characters import intervals
 from .render import Printer
 from .floats import bits, real, draw_float, MAX32
@@ -143,7 +144,18 @@ class TestCase(Case):
         self.phase = "generate"
         self.collections = []
         self.strict_prefix = False
+        self.replaying = False
         self.recursive = False
+
+    def record_node(self, node):
+        if self.replaying:
+            from .engine import key
+            i = len(self.nodes)
+            if i >= len(self.prefix) or key(self.prefix[i:i+1]) != key(node_values([node])):
+                # A mutation can use a repaired prefix. A replay must never
+                # expose a substituted value to the property.
+                raise StopTest
+        super().record_node(node)
 
     def start_span(self, label):
         active = self.span(label)
@@ -186,9 +198,7 @@ class TestCase(Case):
         timing = metadata.pop("timing")
         status = {STATUS_VALID: "passed", STATUS_INTERESTING: "failed"}.get(self.status, "gave_up")
         nodes = self.nodes if os.getenv("HEGEL_EXPERIMENTAL_OBSERVABILITY_CHOICES") == "1" else None
-        tape = [n["value"] for n in self.nodes]
-        encoded = (blob(tape) if status == "failed" and all(type(v) in (bool,int) for v in tape)
-                   else None)
+        encoded = blob(node_values(self.nodes)) if status == "failed" else None
         if accepted is not None:
             metadata["shrink"] = {"accepted": accepted}
         metadata.update({"os.getpid()": os.getpid()}, notes=self.notes, backend={},
@@ -367,8 +377,10 @@ class Run:
         if self.encoded is not None:
             prefix = choices(self.encoded)
             case = TestCase(None, prefix)
+            case.strict_prefix = True
+            case.replaying = True
             outcome = callback(case)
-            if key(prefix) != key(n["value"] for n in case.nodes):
+            if key(prefix) != key(node_values(case.nodes)):
                 return None
             return outcome.exception, self.encoded
         if not options["phases"] & PHASE_GENERATE:
@@ -414,7 +426,7 @@ class Run:
                             return self.reduce_magnitude(callback, case, outcome, value)
                 if supported and options["phases"] & PHASE_SHRINK and len(tape) > 1:
                     return self.reduce_tape(callback, case, outcome)
-                return outcome.exception, blob(tape) if supported else None
+                return outcome.exception, blob(node_values(case.nodes))
             if outcome.status == STATUS_VALID:
                 valid += 1
                 if supported and prefix is None and valid >= 10:
@@ -510,7 +522,7 @@ class Run:
             final = probe(abs(value))
         else:
             value = type(value)(sign * right)
-        return (best if final is None else final), blob([value]) if type(value) is int else None
+        return (best if final is None else final), blob([value])
 
     def simplify_recursive(self, callback, case, outcome):
         """Explore small discrete subtrees before shrinking individual values.

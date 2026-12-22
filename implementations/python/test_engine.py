@@ -62,3 +62,20 @@ class Conformance(unittest.TestCase):
                         self.assertEqual(encode(replay(program, result["blob"])), run["trace"][-1])
                     count += 1
         self.assertGreaterEqual(count, 690)
+
+
+class MixedChoices(unittest.TestCase):
+    def test_raw_and_compressed_primitives(self):
+        from hegel.engine import key
+        from hegel.floats import real
+        for length in (0, 1, 64):
+            tape = [False, -(2**129), -0., float("inf"), real(0x7ffdb2498bc19a4f),
+                    b"\0\xff"*length, "🙂β\0"*length, 2**129]
+            self.assertEqual(key(choices(blob(tape))), key(tape))
+        self.assertNotEqual(key([-0.]), key([0.]))
+        self.assertNotEqual(key([real(0x7ffdb2498bc19a4f)]), key([float("nan")]))
+
+    def test_bad_primitive_tapes(self):
+        for tape in ("AAEAAAAE/////w==", "AAEAAAAD/////w==", "AAEAAAAEAQAAAADYAAA=", "AAEAAAACAA=="):
+            with self.assertRaises(ValueError):
+                choices(tape)

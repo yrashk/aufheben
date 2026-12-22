@@ -207,7 +207,7 @@ def draw_float(case, p):
         raw = sample() if r else simplest
     constraints = dict(min_value=wire(low), max_value=wire(high), allow_nan=allow_nan,
                        allow_infinity=allow_infinity, smallest_nonzero_magnitude=snm)
-    case.nodes.append(dict(type="float", value=wire(raw), constraints=constraints, was_forced=False))
+    case.record_node(dict(type="float", value=wire(raw), constraints=constraints, was_forced=False))
     if narrow and isfinite(raw):
         x = real(bits(raw, True), True)
         if not isfinite(x):

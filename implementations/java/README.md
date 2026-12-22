@@ -205,5 +205,6 @@ nondefault flags still need broader differential coverage.
 The [mixed campaign](../../properties/README.md#mixed-primitive-replay)
 checks generation, public failure replay and re-encoding of all five
 primitive types together. The JUnit suite also replays two minimized Rust
-tuple failures through the typed API. Nested width-32 NaNs and arbitrary
-tuple shrinking remain outside this campaign.
+tuple failures through the typed API. The [unbounded campaign](../../properties/reports/mixed-unbounded.json)
+includes a width-32 NaN payload control for [F53](../../FINDINGS.md#f53-javas-tuple-adapter-lost-the-raw-nan-payload).
+Arbitrary tuple shrinking remains open.

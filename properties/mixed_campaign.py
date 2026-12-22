@@ -20,18 +20,21 @@ def generator(program):
                       else ref.compile_generator(part) for part in program["parts"]))
 
 
-def programs(seed, cases):
+def programs(seed, cases, unbounded=False):
     from reference import g, h
     items = []
 
     def body(tc):
         n = tc.draw(g.sampled_from([0, 1, 2, 7, 32, 64]))
         width = tc.draw(g.sampled_from([32, 64]))
-        lo, hi = tc.draw(g.sampled_from([(-1., 1.), (0.5, 1.5), (-0., -0.), (-8., -1.)]))
+        floating = dict(kind="float", width=width)
+        if not unbounded:
+            lo, hi = tc.draw(g.sampled_from([(-1., 1.), (0.5, 1.5), (-0., -0.), (-8., -1.)]))
+            floating.update(lo=lo, hi=hi)
         alphabet = tc.draw(g.sampled_from(["🙂", "β🙂", "A\0Z", "𝄞\U0010ffff", "0\u0301"]))
         limit = 1 << tc.draw(g.sampled_from([7, 31, 63, 64, 129]))
         parts = [dict(kind="boolean"), dict(kind="integer", lo=-limit, hi=limit),
-                 dict(kind="float", width=width, lo=lo, hi=hi),
+                 floating,
                  dict(kind="binary", minimum=n, maximum=n+tc.draw(g.integers(0, 8))),
                  dict(kind="text", alphabet=alphabet, minimum=n, maximum=n+tc.draw(g.integers(0, 8)))]
         order = tc.draw(g.permutations(list(range(len(parts)))))
@@ -41,6 +44,11 @@ def programs(seed, cases):
     h.run(body, seed=seed, database=None, test_cases=cases)
     if len(items)!=cases:
         raise RuntimeError("incomplete campaign")
+    if unbounded:
+        # Canonical NaNs alone do not expose precision loss in a typed tuple.
+        for seed in (25, 77, 84, 203):
+            parts = [dict(kind="float", width=32), dict(kind="boolean")]
+            items.append(dict(program=dict(kind="tuple", parts=parts), seed=seed))
     return items
 
 
@@ -102,17 +110,20 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--seed", type=int)
     mode.add_argument("--offline", type=Path)
+    parser.add_argument("--unbounded", action="store_true", help="allow all IEEE float patterns")
     parser.add_argument("--cases", type=int, default=64)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.offline:
+        if args.unbounded:
+            parser.error("--offline uses stored bounds")
         if args.out:
             parser.error("--offline cannot write an oracle")
         items = json.loads(args.offline.read_text())["cases"]
     else:
         import reference as ref
         versions = ref.corpus(seeds=())
-        items = programs(args.seed, args.cases)
+        items = programs(args.seed, args.cases, args.unbounded)
     if not items:
         parser.error("no inputs")
     counts = Counter()

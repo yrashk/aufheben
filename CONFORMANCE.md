@@ -907,3 +907,15 @@ suite and the self-hosted mixed checks. Java passed 62 JUnit cases and
 all 739 frozen runs. See the [reproduction commands](properties/README.md#mixed-primitive-replay).
 These single-case mixed comparisons leave mutation across repeated
 float fields and general tuple minimization open.
+
+### Mixed replay in native Python and unbounded floats
+
+Both native Python workers passed the 128 bounded mixed programs and
+739 frozen runs with site packages disabled. Both Python workers,
+Racket and Java also passed [256 generated programs and four controls](properties/reports/mixed-unbounded.json),
+including 82 raw and 178 compressed tapes. The live check verified
+reverse replay using the original Python binding with libhegel 0.53.8.
+[The seed-84 control](FINDINGS.md#f53-javas-tuple-adapter-lost-the-raw-nan-payload)
+caught a Java tuple serialization error missed by the two canonical NaNs
+in the fresh sample. These comparisons cover single generated cases,
+with shrinking disabled. They do not establish general failure reduction.

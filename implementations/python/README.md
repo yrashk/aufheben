@@ -35,8 +35,8 @@ python3 -S -m unittest -q test_engine test_frontend
     tests/test_generators_combinators.py tests/test_generators_composite.py
 ```
 
-Tested on CPython 3.12.14. The worker and native verifier matched 684
-frozen runs. The verifier replays 196 failure blobs. The local tests
+Tested on CPython 3.12.14. The worker and native verifier matched 739
+frozen runs. The verifier replays 198 failure blobs. The local tests
 include a false property that shrinks to 10, replay against a changed
 predicate, and seed sweeps for scalar float and unique set shrinking.
 The five upstream files passed 96 tests on the latest run. They use random
@@ -60,7 +60,7 @@ case stream, primitive samplers, mutation and replay code. The worker
 interprets the portable program directly. Its trace results do not imply
 full public API compatibility. The frontend has a separate callback
 scheduler. It supports basic properties, generation observations, integer
-shrinking and discrete replay. Its fallback shrinkers for compound and
+shrinking and mixed primitive replay. Its fallback shrinkers for compound and
 floating-point values have no exact trace guarantee. Unsupported settings
 may currently be ignored. Full reporting, profile and database semantics,
 targeting, multiple failures, arbitrary-size distributions, advanced Unicode
@@ -108,3 +108,15 @@ The native frontend supports `g.characters` and `g.text` with ASCII,
 Latin-1 or UTF-8, code point bounds, inclusions and exclusions. Intervals
 exclude surrogate code points. Named category selection remains open.
 See [F35](../../FINDINGS.md#f35-a-character-filter-can-select-just-nul).
+
+## Mixed primitive failure replay
+
+Both Python workers accept the [tuple replay operation](../../properties/README.md#mixed-primitive-replay).
+The public adapter calls `hegel.run(..., reproduce_blob=...)` and reads the
+local handle's recorded choices to expose a final event. The direct adapter
+uses the portable interpreter. Both use the standard-library codec for
+raw and compressed integer, Boolean, binary64, byte and Unicode scalar
+choices. Raw float bits distinguish NaN payloads and the two zeros.
+The 19 native tests include changed predicates, incompatible primitive
+tapes, minimized Rust tuples and replay from a local failure observation.
+Exact mixed shrinking and stochastic replay remain open.

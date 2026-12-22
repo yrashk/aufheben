@@ -7,7 +7,7 @@ from .constants import STRINGS
 from .characters import intervals, ScalarOrder
 from .floats import draw_float
 from .randomness import Stream
-from .wire import choices
+from .wire import choices, node_values
 
 
 class Interrupted(Exception):
@@ -84,6 +84,9 @@ class Case:
             lo = 1
         return hi.to_bytes(8) + lo.to_bytes(8)
 
+    def record_node(self, node):
+        self.nodes.append(node)
+
     def raw_integer(self, lo, hi, dependent=False):
         """Internal choices have nodes but no standalone mutation span."""
         center = max(lo, min(hi, 0))
@@ -93,7 +96,7 @@ class Case:
                 v = center if dependent else center + (center < hi) - (center == hi > lo)
         else:
             v = self.r.integer(lo, hi) if self.r else center
-        self.nodes.append(int_node(lo, hi, v))
+        self.record_node(int_node(lo, hi, v))
         return v
 
     def boolean(self, q, forced=None, collection=False):
@@ -105,7 +108,7 @@ class Case:
             v = False
         else:
             v = self.r.coin(q) if collection else self.r.word() < int(q * (1 << 64))
-        self.nodes.append(bool_node(v, q, forced is not None))
+        self.record_node(bool_node(v, q, forced is not None))
         return v
 
     def more(self, p, i, stop=False):
@@ -177,13 +180,22 @@ class Case:
                     return 256 + r.index(n-256) if r.unit() < 0.2 else r.index(256)
                 subset = [order[position()] for _ in range(1 + r.index(min(10, n)))]
                 return "".join(r.pick(subset) for _ in range(length()))
-        if not r:
+        if len(self.nodes) < len(self.prefix):
+            v = self.prefix[len(self.nodes)]
+            if kind == "bytes":
+                compatible = type(v) is bytes and a <= len(v) <= b
+            else:
+                compatible = (type(v) is str and a <= len(v) <= b
+                              and all(c in order for c in v))
+            if not compatible:
+                v = pool[0]
+        elif not r:
             v = pool[0]
         elif r.unit() < min(0.5, len(pool)*0.01):
             v = r.pick(pool)
         else:
             v = sample()
-        self.nodes.append(dict(type=kind, value=v, was_forced=False, constraints=constraints))
+        self.record_node(dict(type=kind, value=v, was_forced=False, constraints=constraints))
         return v
 
     def draw(self, p):
@@ -281,16 +293,23 @@ class Case:
             else:
                 draws = [self.draw(p)]
             status = verdict(p, draws)
-            if p["kind"] == "float":
-                draws = [["f64", struct.pack(">d", draws[0]).hex()]]
+            draws = portable_draws(draws)
         except Interrupted:
             draws, status = [], "interrupted"
         return dict(phase=phase, draws=draws, verdict=status, choice_nodes=self.nodes)
 
 
+def portable_draws(x):
+    if type(x) is float:
+        return ["f64", struct.pack(">d", x).hex()]
+    if isinstance(x, (tuple, list)):
+        return [portable_draws(v) for v in x]
+    return x
+
+
 def key(values):
     # bool and int must stay distinct in the prefix cache.
-    return tuple((type(x), x) for x in values)
+    return tuple((type(x), struct.pack(">d", x) if type(x) is float else x) for x in values)
 
 
 def mutate(case, rng, seen):
@@ -298,7 +317,7 @@ def mutate(case, rng, seen):
     groups = [g for g in groups if len(g) > 1]
     if not groups:
         return
-    values = [n["value"] for n in case.nodes]
+    values = node_values(case.nodes)
     for _ in range(5):
         group = rng.pick(groups)
         i, j = rng.index(len(group)), rng.index(len(group)-1)
@@ -319,7 +338,7 @@ def replay(p, encoded):
     tape = choices(encoded)
     case = Case(None, tape)
     event = case.event(p, "final")
-    if key(tape) != key(n["value"] for n in case.nodes):
+    if key(tape) != key(node_values(case.nodes)):
         raise ValueError("invalid choice shape or value")
     return event
 

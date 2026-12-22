@@ -10,16 +10,52 @@ import sys
 ROOT = Path(__file__).resolve().parent
 sys.path.append(str(ROOT.parents[1] / "properties"))
 import oracle
-from hegel.wire import decode, encode
+from hegel.wire import blob, decode, encode, node_values
 
 if Path(oracle.h.__file__).resolve().parent != ROOT / "hegel":
     raise RuntimeError("expected the local frontend")
 
+
+def replay_tuple(p, encoded):
+    from mixed_campaign import generator
+    if p["kind"] != "tuple":
+        raise ValueError("expected tuple")
+    gen = generator(p)
+
+    def prop(tc):
+        value = tc.draw(gen)
+        raise oracle.ref.Counterexample(value, tc._handle.nodes)
+
+    try:
+        oracle.h.run(prop, database=None, reproduce_blob=encoded)
+    except oracle.ref.Counterexample as failure:
+        value, nodes = failure.args
+        event = dict(phase="final", verdict="fail", draws=[oracle.portable(value)], choice_nodes=nodes)
+        return dict(event=event, blob=blob(node_values(nodes)))
+    raise ValueError("expected failure")
+
+
+def generate(p, seed, budget):
+    if p["kind"] == "tuple" and any(part["kind"] in oracle.VALUE_KINDS for part in p["parts"]):
+        from mixed_campaign import generator
+        run = oracle.ref.record(p, seed, budget=budget, generator=generator(p))
+        for event in run["trace"]:
+            event["draws"] = oracle.portable(event["draws"])
+    else:
+        run = oracle.record(p, seed, budget)
+    return dict(trace=run["trace"], result=run["result"])
+
+
 for line in sys.stdin:
     try:
         case = decode(json.loads(line))
-        run = oracle.record(case["program"], case["seed"], case["budget"])
-        response = encode(dict(trace=run["trace"], result=run["result"]))
+        op = case.get("op", "run")
+        if op == "replay":
+            response = encode(replay_tuple(case["program"], case["blob"]))
+        elif op == "run":
+            response = encode(generate(case["program"], case["seed"], case["budget"]))
+        else:
+            raise ValueError("unknown operation")
     except Exception as exc:
         response = dict(error=str(exc))
     print(json.dumps(response, allow_nan=False), flush=True)

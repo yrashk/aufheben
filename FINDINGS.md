@@ -993,6 +993,31 @@ The [mixed campaign](properties/reports/mixed-campaign.json) also checks
 the generated values against original observations and tests replay
 in both directions.
 
+## F53 Java's tuple adapter lost the raw NaN payload
+
+**Corrected Aufheben worker error.** Generate a tuple of one unbounded
+width-32 float followed by a Boolean, seed 84, budget 1. Replaying
+`AAIAAAACT5rBi0my/X8BAQ==` exercises the same pair.
+
+| Path | Callback bits | Boolean |
+| --- | --- | --- |
+| Rust-backed Python, both native Python paths and Racket | `7ffdb2498bc19a4f` | true |
+| Java portable tuple before the fix | `7ffdb24980000000` | true |
+| Java portable tuple after the fix | `7ffdb2498bc19a4f` | true |
+
+[F50](#f50-java-narrows-a-nan-payload-in-the-typed-float-generator)
+explains the public Java conversion. The worker already retained raw
+NaN bits for a top-level float. Its tuple serializer used the narrowed
+value for each child. The fix walks float choices in draw order when
+serializing the tuple, leaving the public typed API unchanged.
+
+Both NaNs in 256 fresh mixed programs were canonical and survived
+narrowing. The added seed-84 control exercises a payload that loses
+bits. Replay [the saved campaign](properties/reports/mixed-unbounded.json)
+with `python -S mixed_campaign.py --offline reports/mixed-unbounded.json --worker ../implementations/java/worker.sh`
+from `properties/`. The covered tuples expose every float in draw order.
+Generators that discard or reorder float draws need separate checks.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete
