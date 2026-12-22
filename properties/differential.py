@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures", "clone-shrink", "clone-window", "clone-siblings", "clone-sibling-window", "clone-pair", "clone-pair-nested", "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits", "clone-sibling-bounds", "clone-pair-primitive", "counted-filter", "counted-zero", "counted-one", "counted-two", "counted-filter-window", "counted-three", "counted-three-wide", "counted-four", "counted-five", "counted-six", "counted-seven", "counted-eight", "counted-nine", "counted-ten", "tuple-copies", "clone-cancellation", "wide-offset-failure", "replay-block-width", "replay-block-pattern", "wide-residue", "clone-interleaved", "clone-offset-window", "clone-sibling-offsets", "clone-pair-limit-window", "counted-continuation", "counted-exact-length", "clone-idle-chain", "clone-unsigned-seam", "clone-sibling-seams", "clone-pair-transfer")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures", "clone-shrink", "clone-window", "clone-siblings", "clone-sibling-window", "clone-pair", "clone-pair-nested", "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits", "clone-sibling-bounds", "clone-pair-primitive", "counted-filter", "counted-zero", "counted-one", "counted-two", "counted-filter-window", "counted-three", "counted-three-wide", "counted-four", "counted-five", "counted-six", "counted-seven", "counted-eight", "counted-nine", "counted-ten", "tuple-copies", "clone-cancellation", "wide-offset-failure", "replay-block-width", "replay-block-pattern", "wide-residue", "clone-interleaved", "clone-offset-window", "clone-sibling-offsets", "clone-pair-limit-window", "counted-continuation", "counted-exact-length", "clone-idle-chain", "clone-unsigned-seam", "clone-sibling-seams", "clone-pair-transfer", "unique-precision")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -859,6 +859,16 @@ def program(tc, family):
             a = num(0, n)
             p.update(minimum=a, maximum=num(a, n))
         return p
+    if family == "unique-precision":
+        # The pool is exactly large enough. Adjacent values around a
+        # binary64 boundary must remain distinct when checking duplicates.
+        edge = 1 << tc.draw(g.sampled_from([53, 54, 60]))
+        if tc.draw(g.booleans()):
+            edge = -edge
+        count = num(2, 5)
+        lo = edge - num(0, count-1)
+        return dict(kind=tc.draw(g.sampled_from(["unique", "set"])),
+                    lo=lo, hi=lo+count-1, minimum=count, maximum=count)
     if family == "unique-pressure":
         # The minimum is attainable, but may require several duplicate retries.
         count = num(1, 6)

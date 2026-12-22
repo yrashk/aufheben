@@ -118,8 +118,105 @@ TEST(Validation, IntegersMinEqualMaxDoesNotThrow) {
     EXPECT_NO_THROW(gs::integers<int>({.min_value = 5, .max_value = 5}));
 }
 
+// Adapted from tests/test_generators_collections.cpp at d3a78cb7.
+// Local settings provide the seed and the engine has no database.
+#define EXPECT_GE(a,b) assert((a)>=(b))
+#define EXPECT_LE(a,b) assert((a)<=(b))
+TEST(Arrays, DrawsExactlyNInRange) {
+    hegel::test(
+        [](hegel::TestCase& tc) {
+            std::array<int, 4> a = tc.draw(gs::arrays<int, 4>(
+                gs::integers<int>({.min_value = 0, .max_value = 9})));
+            static_assert(std::tuple_size_v<decltype(a)> == 4);
+            for (int x : a) {
+                EXPECT_GE(x, 0);
+                EXPECT_LE(x, 9);
+            }
+        },
+        hegel::Settings{.test_cases = 100,
+                        .seed = 42});
+}
+
+TEST(Arrays, NestsInsideOtherGenerators) {
+    hegel::test(
+        [](hegel::TestCase& tc) {
+            auto rows = tc.draw(gs::vectors(
+                gs::arrays<int, 2>(gs::integers<int>()), {.max_size = 3}));
+            EXPECT_LE(rows.size(), 3u);
+            for (const std::array<int, 2>& row : rows) {
+                EXPECT_EQ(row.size(), 2u);
+            }
+        },
+        hegel::Settings{.test_cases = 100,
+                        .seed = 42});
+}
+
+TEST(Validation, VectorsMaxSizeLessThanMinSize) {
+    EXPECT_THROW(
+        gs::vectors(gs::integers<int>(), {.min_size = 10, .max_size = 5}),
+        std::invalid_argument);
+}
+
+TEST(Validation, SetsMaxSizeLessThanMinSize) {
+    EXPECT_THROW(gs::sets(gs::integers<int>(), {.min_size = 10, .max_size = 5}),
+                 std::invalid_argument);
+}
+
+TEST(UniqueBy, KeysAreDistinct) {
+    hegel::test(
+        [](hegel::TestCase& tc) {
+            auto xs = tc.draw(gs::vectors(
+                gs::integers<int>({.min_value = 0, .max_value = 100}), {},
+                [](const int& x) { return x % 10; }));
+            std::set<int> keys;
+            for (int x : xs) {
+                EXPECT_TRUE(keys.insert(x % 10).second);
+            }
+            EXPECT_LE(xs.size(), 10u);
+        },
+        hegel::Settings{.test_cases = 100,
+                        .seed = 42});
+}
+
+TEST(Validation, VectorsUniqueAndUniqueByTogether) {
+    EXPECT_THROW(gs::vectors(gs::integers<int>(), {.max_size = {}, .unique = true},
+                             [](const int& x) { return x; }),
+                 std::invalid_argument);
+}
+
 struct Found { int value; };
 int main() {
+    Arrays_DrawsExactlyNInRange();
+    Arrays_NestsInsideOtherGenerators();
+    Validation_VectorsMaxSizeLessThanMinSize();
+    Validation_SetsMaxSizeLessThanMinSize();
+    UniqueBy_KeysAreDistinct();
+    Validation_VectorsUniqueAndUniqueByTogether();
+    hegel::test([](hegel::TestCase& tc) {
+        auto g = gs::integers<int>({0,20});
+        auto xs = tc.draw(gs::maps(g,gs::booleans(),{1,4}));
+        assert(!xs.empty() && xs.size()<=4);
+        auto pair = tc.draw(gs::tuples(g,gs::booleans()));
+        assert(std::get<0>(pair)>=0);
+        auto repeated = tc.draw(gs::samples({1,2},{4,4}));
+        assert(repeated.size()==4);
+    }, {.test_cases=32,.seed=8});
+    size_t calls = 0;
+    int threshold = 7;
+    std::vector<int> last;
+    auto sum = [&](hegel::TestCase& tc) {
+        ++calls;
+        last = tc.draw(gs::vectors(gs::integers<int>({0,9}),{0,6}));
+        if (std::accumulate(last.begin(),last.end(),0)>=threshold) throw Found{last.back()};
+    };
+    EXPECT_THROW(hegel::test(sum,{.test_cases=32,.seed=42}), Found);
+    assert(calls==69 && last==std::vector<int>{7});
+    const std::vector<std::string> replay{"AAMAAAABAQAKAQAAAAcBAA=="};
+    EXPECT_THROW(hegel::test(sum,{},replay), Found);
+    assert(calls==70 && last==std::vector<int>{7});
+    ++threshold;
+    EXPECT_THROW(hegel::test(sum,{},replay), std::runtime_error);
+    assert(calls==71 && last==std::vector<int>{7});
     mpz_class edge = mpz_class(1)<<511;
     auto large = gs::big_integers(edge+1,edge+3);
     const std::string blob = "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==";
@@ -177,5 +274,5 @@ int main() {
                               {"AAEAAAAACgEAAAAK"}),std::runtime_error);
     EXPECT_THROW(hegel::test([](hegel::TestCase& tc) { (void)tc.draw(gs::floats<float>()); },{},
                               {"AAEAAAAACgEAAAAK"}),std::invalid_argument);
-    std::cout << "12 upstream cases, native combinators, shrinking and replay passed\n";
+    std::cout << "18 upstream cases, native combinators, shrinking and replay passed\n";
 }

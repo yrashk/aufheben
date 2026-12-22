@@ -2,6 +2,7 @@
 #define HEGEL_HAS_REFLECTION 0
 #include "core.h"
 #include "generators/numeric.h"
+#include "generators/collections.h"
 #include "generators/primitives.h"
 #include "generators/combinators.h"
 

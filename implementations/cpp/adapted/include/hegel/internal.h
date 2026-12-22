@@ -83,3 +83,32 @@ inline void draw_integer_bytes(const TestCase&, const uint8_t*, const uint8_t*, 
     throw std::invalid_argument("integer widths above 64 bits are unsupported");
 }
 }
+
+namespace hegel::internal {
+inline constexpr uint64_t no_max_size = std::numeric_limits<uint64_t>::max();
+
+// A successful more() reserves one element. A duplicate releases the
+// reservation while keeping the draw and the rejection in the history.
+class CollectionHandle {
+    size_t low_, high_, count_ = 0, rejected_ = 0;
+    bool first_;
+public:
+    CollectionHandle(const TestCase& tc, size_t low, size_t high)
+        : low_(low), high_(high), first_(tc.state().choices().empty()) {
+        if (low > high) throw std::invalid_argument("empty collection size range");
+    }
+    bool more(const TestCase& tc) {
+        if (!tc.state().collection_more(low_,high_,count_,rejected_)) return false;
+        ++count_;
+        return true;
+    }
+    void reject(const TestCase&, std::string_view) {
+        if (!count_) throw std::logic_error("no collection element to reject");
+        --count_;
+        ++rejected_;
+    }
+    void finish_vector(const TestCase& tc) const {
+        if (first_) tc.state().finish_vector(low_,high_,count_);
+    }
+};
+}

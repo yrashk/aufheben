@@ -48,10 +48,16 @@ def replay_difference(expected, response):
 def changed_predicate(case, result):
     program = case["program"]
     draws = result["draws"]
-    value = sum(draws) if program["kind"] == "streams" else draws[0]
-    target = value-1 if value > 0 else value+1
-    edited = dict(program, fail_at=target, fail_through=target)
-    if program["kind"] in ("counted", "streams"):
+    if program["kind"] == "list":
+        # Lists fail at a lower threshold. Keep the same tape and raise
+        # that threshold beyond the actual sum, including for fixed pairs.
+        edited = dict(program, fail_at=sum(draws[0])+1)
+        edited.pop("fail_through", None)
+    else:
+        value = sum(draws) if program["kind"] == "streams" else draws[0]
+        target = value-1 if value > 0 else value+1
+        edited = dict(program, fail_at=target, fail_through=target)
+    if program["kind"] in ("counted", "streams", "list"):
         oracle_check(edited, case["seed"], result["blob"], None)
     return dict(op="replay", blob=result["blob"], program=ref.encode(edited))
 
@@ -64,7 +70,7 @@ def main():
     parser.add_argument("--replay", action="store_true",
                         help="also replay every oracle failure and compare the consumed tape")
     parser.add_argument("--check-fixed", action="store_true",
-                        help="replay scalar, counted and cloned failures with a changed predicate that passes")
+                        help="replay scalar, list, counted and cloned failures with a changed predicate that passes")
     args = parser.parse_args()
     if args.check_fixed and not args.replay:
         parser.error("--check-fixed requires --replay")
@@ -97,7 +103,7 @@ def main():
             if replay:
                 replays += 1
             fixed = None
-            if replay and args.check_fixed and case["program"]["kind"] in ("integer", "affine", "counted", "streams"):
+            if replay and args.check_fixed and case["program"]["kind"] in ("integer", "affine", "counted", "streams", "list"):
                 fixed = changed_predicate(case, run["result"])
                 controls += 1
             for command, worker in workers:

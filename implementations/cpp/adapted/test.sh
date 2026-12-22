@@ -19,3 +19,13 @@ printf '%s\n' '{"program":{"kind":"unknown"}}' | build/adapted-worker | grep -Fx
 bit='{"kind":"integer","lo":0,"hi":1}'
 printf '{"program":{"kind":"tuple","parts":[%s,%s,%s]},"seed":0,"budget":11}\n' "$bit" "$bit" "$bit" |
     build/adapted-worker | grep -Fq '"draws":[[1,1,1]],"phase":"generate","verdict":"pass"}]}'
+
+build/adapted-worker ../../fixtures
+negative=$(mktemp -d)
+trap 'rm -f "$negative/case.json" "$negative/error"; rmdir "$negative"' EXIT
+printf '%s\n' '{"runs":[{"program":{"kind":"list","lo":0,"hi":1,"minimum":2,"maximum":2},"budget":1,"seed":0,"trace":[],"result":{"status":"pass"}}]}' >"$negative/case.json"
+if build/adapted-worker "$negative" 2>"$negative/error"; then
+    echo 'adapted verifier accepted a missing trace' >&2
+    exit 1
+fi
+grep -q mismatch "$negative/error"

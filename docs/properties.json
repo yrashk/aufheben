@@ -970,5 +970,11 @@
     "group": "Cloned streams",
     "description": "Draw two nonnegative integers in one nested child. Set the failure threshold above the second integer’s maximum. Check how the shrinker transfers value to the second position while retaining enough in the first to fail, including when the second range is a singleton.",
     "reviewed": "8315e2e2304a070265ef5558f7ba8b0d6c35cc00503f222701ba9aece902029f"
+  },
+  {
+    "id": "unique-precision",
+    "group": "Collections",
+    "description": "Fill a unique vector or set with every integer in a small range near ±2⁵³, ±2⁵⁴ or ±2⁶⁰. Adjacent integers can round to the same floating-point value. Check that duplicates are retried and every completed collection retains all distinct integers.",
+    "reviewed": "82074dc37840aaec81dac26e09f81b519d3fdb75e05f0040b56bb0b3b41f2875"
   }
 ]

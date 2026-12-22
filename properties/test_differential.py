@@ -5,6 +5,42 @@ from differential import compare, difference, draw, h
 
 
 class HarnessTests(unittest.TestCase):
+    def test_unique_precision_and_retries(self):
+        import oracle
+        cases = []
+        h.run(lambda tc: cases.append(draw(tc, "unique-precision", 18645, budget=4)),
+              seed=18645, test_cases=40, database=None)
+        completed, retried = set(), set()
+        for case in cases:
+            p = case["program"]
+            run = oracle.record(p, case["seed"], case["budget"])
+            expected = list(range(p["lo"], p["hi"] + 1))
+            for event in run["trace"]:
+                choices = [node["value"] for node in event["choice_nodes"]]
+                distinct = list(dict.fromkeys(choices))
+                if len(distinct) < len(choices):
+                    retried.add(p["kind"])
+                if event["verdict"] == "interrupted":
+                    self.assertEqual(event["draws"], [])
+                    continue
+                completed.add(p["kind"])
+                self.assertEqual(sorted(distinct), expected)
+                value = ["set", expected] if p["kind"] == "set" else distinct
+                self.assertEqual(event["draws"], [value])
+        self.assertEqual(completed, {"unique", "set"})
+        self.assertEqual(retried, completed)
+
+    def test_list_replay_control_exceeds_the_recorded_sum(self):
+        import oracle
+        from recheck import changed_predicate
+        p = dict(kind="list", lo=0, hi=9, minimum=0, maximum=6, fail_at=7)
+        run = oracle.record(p, 42, 32)
+        self.assertEqual(run["result"]["draws"], [[7]])
+        edited = changed_predicate(dict(program=p, seed=42), run["result"])
+        self.assertEqual(edited["program"]["fail_at"], 8)
+        self.assertEqual(edited["blob"], run["result"]["blob"])
+        self.assertEqual(p["fail_at"], 7)
+
     def test_recheck_detects_worker_ignoring_changed_predicate(self):
         import json
         import oracle

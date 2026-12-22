@@ -648,6 +648,26 @@ public:
         return result;
     }
 
+    // Shared by the native facade and the adapted collection handle.
+    bool collection_more(size_t low, size_t high, size_t count, size_t rejected) {
+        bool stop = rejected > std::max(size_t(3),2*count);
+        if (stop && count < low) throw detail::Rejected{};
+        if (low == high) return count < high;
+        std::optional<bool> forced;
+        if (count >= high || stop) forced = false;
+        else if (count < low) forced = true;
+        return boolean(detail::continuation(low,high),forced,true);
+    }
+
+    void finish_vector(size_t low, size_t high, size_t count) {
+        bool pair = low == 2 && high == 2 && nodes.size() == 2;
+        if (low <= 2 && (pair || (high > low && nodes.size() == 2*count+1))) {
+            vector_low = low;
+            vector_limit = high;
+            vector_choices = nodes.size();
+        }
+    }
+
     template<class G>
     auto draw(const generators::Vectors<G>& generator) {
         using T = decltype(draw(generator.elements));
@@ -656,19 +676,8 @@ public:
         const auto& params = generator.params;
         const size_t low = params.min_size;
         const size_t high = params.max_size.value_or(std::numeric_limits<size_t>::max());
-        const double p = detail::continuation(low,high);
         size_t rejected = 0;
-        for (;;) {
-            bool stop = rejected > std::max(size_t(3),2*values.size());
-            if (stop && values.size() < low) throw detail::Rejected{};
-            if (low == high) {
-                if (values.size() == high) break;
-            } else {
-                std::optional<bool> forced;
-                if (values.size() == high || stop) forced = false;
-                else if (values.size() < low) forced = true;
-                if (!boolean(p,forced,true)) break;
-            }
+        while (collection_more(low,high,values.size(),rejected)) {
             auto x = draw(generator.elements);
             if (params.unique) {
                 if constexpr (requires { x == x; }) {
@@ -680,13 +689,7 @@ public:
             }
             values.push_back(std::move(x));
         }
-        bool pair = low == 2 && high == 2 && nodes.size() == 2;
-        if (first && !params.unique && low <= 2 &&
-            (pair || (high > low && nodes.size() == 2*values.size()+1))) {
-            vector_low = low;
-            vector_limit = high;
-            vector_choices = nodes.size();
-        }
+        if (first && !params.unique) finish_vector(low,high,values.size());
         return values;
     }
 
