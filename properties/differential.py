@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures", "clone-shrink", "clone-window", "clone-siblings", "clone-sibling-window", "clone-pair", "clone-pair-nested", "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits", "clone-sibling-bounds", "clone-pair-primitive", "counted-filter", "counted-zero", "counted-one", "counted-two", "counted-filter-window", "counted-three", "counted-three-wide", "counted-four", "counted-five", "counted-six", "counted-seven", "counted-eight", "counted-nine", "counted-ten", "tuple-copies", "clone-cancellation", "wide-offset-failure", "replay-block-width", "replay-block-pattern", "wide-residue", "clone-interleaved", "clone-offset-window", "clone-sibling-offsets", "clone-pair-limit-window", "counted-continuation", "counted-exact-length", "clone-idle-chain")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures", "clone-shrink", "clone-window", "clone-siblings", "clone-sibling-window", "clone-pair", "clone-pair-nested", "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits", "clone-sibling-bounds", "clone-pair-primitive", "counted-filter", "counted-zero", "counted-one", "counted-two", "counted-filter-window", "counted-three", "counted-three-wide", "counted-four", "counted-five", "counted-six", "counted-seven", "counted-eight", "counted-nine", "counted-ten", "tuple-copies", "clone-cancellation", "wide-offset-failure", "replay-block-width", "replay-block-pattern", "wide-residue", "clone-interleaved", "clone-offset-window", "clone-sibling-offsets", "clone-pair-limit-window", "counted-continuation", "counted-exact-length", "clone-idle-chain", "clone-unsigned-seam")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -167,6 +167,16 @@ def program(tc, family):
                         fail_through=num(start, 2*hi), shrink=True)
         hi = num(0, 128)
         return dict(kind="streams", steps=steps, lo=0, hi=hi, fail_at=num(0, 2*hi), shrink=True)
+    if family == "clone-unsigned-seam":
+        # A single draw can cross from signed to unsigned or arbitrary
+        # precision. Force every failure onto the high side of the seam.
+        edge = 1 << tc.draw(g.sampled_from([63, 64]))
+        depth = num(1, 4)
+        steps = [["clone", i] for i in range(depth)] + [["int", depth]]
+        lo, hi = edge - num(1, 129), edge + num(1, 129)
+        start = num(edge, hi)
+        return dict(kind="streams", steps=steps, lo=lo, hi=hi, shrink=True,
+                    fail_at=start, fail_through=num(start, hi))
     if family == "clone-offset-window":
         # The closest eligible value is displaced from a wide endpoint.
         depth = num(1, 3)

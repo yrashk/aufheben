@@ -39,6 +39,35 @@ class CloneStreams(unittest.TestCase):
             self.assertTrue(all(list(stream) == [] for stream in streams))
         self.assertTrue(changed)
 
+    def test_unsigned_clone_minimum_and_wire_type(self):
+        path = Path(__file__).parent / "reports/go-clone-offset-before.json"
+        batch = json.loads(path.read_text())["batches"][-1]
+        case = batch["findings"][0]["reduced"]
+        cases = [case]
+        h.run(lambda tc: cases.append(draw(tc, "clone-unsigned-seam", 91312, True)),
+              seed=91312, database=None, test_cases=32)
+        widths = set()
+        for case in cases:
+            p = case["program"]
+            run = oracle.record(p, case["seed"], case["budget"])
+            if run["result"]["status"] != "fail":
+                continue
+            x, = run["result"]["draws"]
+            self.assertEqual(x, p["fail_at"])
+            widths.add(x.bit_length())
+            event = run["trace"][-1]
+            nodes = event["choice_nodes"]
+            for _ in p["steps"][:-1]:
+                child, = nodes
+                self.assertEqual(child["type"], "clone")
+                nodes = child["value"]
+            leaf, = nodes
+            self.assertEqual(leaf["value"], ["integer", str(x)])
+            changes = {label: steps for label, steps, _ in edits(p, event)}
+            self.assertEqual(changes["wider"][-1][2:], [p["lo"], p["hi"] + 1])
+            self.assertEqual(changes["excluded"][-1][2:], [p["lo"], x - 1])
+        self.assertEqual(widths, {64, 65})
+
     def test_nested_offset_windows(self):
         from mixed_campaign import payload
         cases = []

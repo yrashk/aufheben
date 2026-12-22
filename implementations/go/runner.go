@@ -119,6 +119,17 @@ func runNative(fn testBody, o runOptions) error {
 				return fmt.Errorf("%w: %s", errPropTestFailed, err)
 			}
 			if len(tc.children) > 0 {
+				if s := tc.cloneReducer(r); s != nil {
+					s.clone.evaluate = func(trial *testCase, phase string) object {
+						err := trial.invoke(fn)
+						if failed(err) && trial.matches(trial.prefix) {
+							return object{"verdict": "fail"}
+						}
+						return object{"verdict": "pass"}
+					}
+					best := s.reduceClone()
+					return report(fn, best, o, true)
+				}
 				tape := tc.tape()
 				for range 4 {
 					trial := newCase(nil, tape)

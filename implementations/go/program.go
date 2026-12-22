@@ -376,9 +376,10 @@ func program(p object, seed uint64, budget int) object {
 			trace, result = shrinkCounted(p, trace, r)
 		} else if p["kind"] == "streams" {
 			if p["shrink"] == true {
-				panic("unsupported clone reduction")
+				trace, result = shrinkStream(p, trace, failing, r)
+			} else {
+				trace, result = confirmStreams(p, trace, failing.tape())
 			}
-			trace, result = confirmStreams(p, trace, failing.tape())
 		} else {
 			trace, result = shrink(p, trace, r)
 		}

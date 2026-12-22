@@ -19,21 +19,22 @@ type node struct {
 	Constraints object `json:"constraints"`
 }
 type testCase struct {
-	children    map[int]*testCase
-	depth       int
-	childSpans  []any
-	rng         *stream
-	counted     *countSpec
-	drawLimit   int
-	nodes       []node
-	prefix      []any
-	groups      [][]span
-	labels      map[label]int
-	stack       []frame
-	wantsOutput bool
-	notes       []string
-	events      map[string][]float64
-	targets     map[string]float64
+	children     map[int]*testCase
+	depth        int
+	partialClone bool
+	childSpans   []any
+	rng          *stream
+	counted      *countSpec
+	drawLimit    int
+	nodes        []node
+	prefix       []any
+	groups       [][]span
+	labels       map[label]int
+	stack        []frame
+	wantsOutput  bool
+	notes        []string
+	events       map[string][]float64
+	targets      map[string]float64
 }
 
 func newCase(r *stream, prefix []any) *testCase {
@@ -41,6 +42,9 @@ func newCase(r *stream, prefix []any) *testCase {
 }
 func (tc *testCase) native() *testCase { return tc }
 func (tc *testCase) startSpan(l label) error {
+	if tc.partialClone && len(tc.nodes) >= len(tc.prefix) {
+		tc.abort(errAssume)
+	}
 	i, ok := tc.labels[l]
 	if !ok {
 		i = len(tc.groups)
@@ -254,6 +258,12 @@ func (tc *testCase) unsigned(lo, hi uint64) uint64 {
 	var x uint64
 	if i := len(tc.nodes); i < len(tc.prefix) {
 		switch v := tc.prefix[i].(type) {
+		case *big.Int:
+			// Scalar shrink candidates can be wider than int64 even when
+			// the generator bounds and the recorded value fit uint64.
+			if v.IsUint64() {
+				x = v.Uint64()
+			}
 		case uint64:
 			x = v
 		case int64:

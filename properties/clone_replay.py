@@ -31,8 +31,10 @@ def edits(p, event):
     yield "wrong-type", steps[:-1] + [["boolean", stream]], None
     if steps[-2][:2] == steps[-1][:2]:
         yield "wrong-first", steps[:-2] + [["boolean", stream], steps[-1]], None
-    if len(steps[-1]) == 4:
-        lo, hi = steps[-1][2:]
+    # Scalar chains use the program bounds instead of a step override.
+    scalar = all(step[0] == "clone" for step in steps[:-1])
+    if len(steps[-1]) == 4 or scalar:
+        lo, hi = steps[-1][2:] or (p["lo"], p["hi"])
         yield "wider", steps[:-1] + [["int", stream, lo, hi+1]], event["draws"]
         # Exclude the recorded value while keeping the new range nonempty.
         x = event["draws"][-1]
@@ -121,8 +123,8 @@ def main():
             worker.stdin.close()
             if worker.wait():
                 raise RuntimeError(worker.args)
-    if not (counts["rescheduled"] or counts["wrong-first"]):
-        parser.error("no rescheduled or wrong-first replay checks")
+    if not (counts["rescheduled"] or counts["wrong-first"] or counts["wider"]):
+        parser.error("no rescheduled, wrong-first or widened replay checks")
     print(f"{dict(counts)} per worker, {len(workers)} workers")
 
 

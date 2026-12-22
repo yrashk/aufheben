@@ -56,3 +56,57 @@ func TestCloneEntropyIsolation(t *testing.T) {
 		}
 	}
 }
+
+func TestNestedIntegerReduction(t *testing.T) {
+	const encoded = "AXicY2RgYGBlhBEMXCCSEQABGAAa"
+	var calls, completed, last int
+	body := func(tc TestCase) {
+		calls++
+		leaf := Clone(Clone(tc))
+		last = Draw(leaf, Integers(0, 10))
+		completed++
+		if last >= 1 {
+			tc.Fail()
+		}
+	}
+	err := Run(body, WithSeed(100), WithTestCases(10))
+	if !errors.Is(err, errPropTestFailed) || calls != 111 || calls-completed != 96 || last != 1 {
+		t.Fatalf("got %v, %d calls, %d complete, last %d", err, calls, completed, last)
+	}
+	if err := Run(body, WithReplay(encoded)); !errors.Is(err, errPropTestFailed) || last != 1 || calls != 112 {
+		t.Fatalf("replay %v", err)
+	}
+	if err := Run(func(tc TestCase) {
+		x := Draw(Clone(Clone(tc)), Integers(0, 10))
+		if x > 1 {
+			tc.Fail()
+		}
+	}, WithReplay(encoded)); !errors.Is(err, errDidNotReproduce) {
+		t.Fatalf("changed predicate %v", err)
+	}
+}
+
+// The candidate distance fits int64 but adding the origin does not.
+// Confirming this failure used to silently redraw the low endpoint.
+func TestCloneUnsignedSeam(t *testing.T) {
+	const lo uint64 = 1 << 63
+	const seed uint64 = 10315424430853489748
+	const encoded = "AAEAAAAFAQAAAAAKCQAAAAEAAAAAAACAAA=="
+	var calls int
+	var last uint64
+	body := func(tc TestCase) {
+		calls++
+		last = Draw(Clone(tc), Integers(lo, lo+2))
+		if last == lo+1 {
+			tc.Fail()
+		}
+	}
+	options := applyOpts([]Option{WithTestCases(3)})
+	options.seed = seed
+	if err := runNative(body, options); !errors.Is(err, errPropTestFailed) || calls != 21 || last != lo+1 {
+		t.Fatalf("got %v, calls=%d last=%d", err, calls, last)
+	}
+	if err := Run(body, WithReplay(encoded)); !errors.Is(err, errPropTestFailed) || calls != 22 || last != lo+1 {
+		t.Fatalf("replay: %v", err)
+	}
+}

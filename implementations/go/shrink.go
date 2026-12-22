@@ -12,6 +12,7 @@ import (
 // The portable shrinker records every observed pass over integer and
 // nonnegative list-sum predicates. Candidates are immutable once submitted.
 type reducer struct {
+	clone                               *cloneScalar
 	p                                   object
 	trace                               []object
 	r                                   *stream
@@ -209,7 +210,12 @@ func (s *reducer) attempt(xs []int64, m mode) bool {
 	if !lower && m == reduce {
 		return false
 	}
-	e := s.event(xs, "shrink")
+	var e object
+	if s.clone != nil {
+		e = s.clone.trial(s.restore(xs[0]))
+	} else {
+		e = s.event(xs, "shrink")
+	}
 	ok := lower && m != inspect && e["verdict"] == "fail"
 	key := fmt.Sprint(xs)
 	if _, known := s.seen[key]; !known || m == continuation {
@@ -861,6 +867,12 @@ func (s *reducer) scalar() {
 			}
 		},
 	}
+	if s.clone != nil {
+		passes = slices.Insert(passes, 1, func() { s.deleteClone(s.clone.depth) })
+	}
+	s.schedule(passes)
+}
+func (s *reducer) schedule(passes []func()) {
 	for {
 		var improved, idle []func()
 		for _, pass := range passes {

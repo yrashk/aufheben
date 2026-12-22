@@ -9,6 +9,9 @@ func Clone(parent TestCase) TestCase {
 	}
 	pos := len(tc.nodes)
 	var prefix []any
+	if tc.partialClone && pos >= len(tc.prefix) {
+		tc.abort(errAssume)
+	}
 	if pos < len(tc.prefix) {
 		record, ok := tc.prefix[pos].(cloneRecord)
 		if !ok {
@@ -23,6 +26,7 @@ func Clone(parent TestCase) TestCase {
 	}
 	child := newCase(rng, prefix)
 	child.depth = tc.depth + 1
+	child.partialClone = tc.partialClone
 	child.childSpans = []any{}
 	if tc.children == nil {
 		tc.children = make(map[int]*testCase)
@@ -72,12 +76,21 @@ func (tc *testCase) streamSteps(p object, draws *[]any) {
 		default:
 			panic("unsupported stream operation")
 		}
+		if owner.partialClone && start >= len(owner.prefix) {
+			// An interrupted primitive still closes both zero-length spans.
+			owner.recordStreamSpans(op, start)
+			owner.abort(errAssume)
+		}
 		*draws = append(*draws, owner.draw(primitive))
 		if owner.depth > 0 {
-			for _, label := range streamLabels[op] {
-				owner.childSpans = append(owner.childSpans, []any{label, start, len(owner.nodes), false})
-			}
+			owner.recordStreamSpans(op, start)
 		}
+	}
+}
+
+func (tc *testCase) recordStreamSpans(op string, start int) {
+	for _, label := range streamLabels[op] {
+		tc.childSpans = append(tc.childSpans, []any{label, start, len(tc.nodes), false})
 	}
 }
 

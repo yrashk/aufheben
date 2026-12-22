@@ -1,0 +1,130 @@
+package hegel
+
+import (
+	"fmt"
+	"math/big"
+)
+
+// A scalar branch has exactly one child at each level and one terminal
+// integer. Reuse the scalar ordering and cache, but execute each new
+// candidate against the full nested tape.
+type cloneScalar struct {
+	depth    int
+	evaluate func(*testCase, string) object
+	cache    map[string]object
+}
+
+func (tc *testCase) cloneReducer(r *stream) *reducer {
+	leaf := tc
+	for len(leaf.nodes) == 1 && leaf.children[0] != nil {
+		leaf = leaf.children[0]
+	}
+	if leaf.depth == 0 || len(leaf.nodes) != 1 || leaf.nodes[0].Kind != "integer" {
+		return nil
+	}
+	n := leaf.nodes[0]
+	lo, hi := asBig(n.Constraints["min_value"]), asBig(n.Constraints["max_value"])
+	origin := clampBig(new(big.Int), lo, hi)
+	if !new(big.Int).Sub(hi, origin).IsInt64() || !new(big.Int).Sub(origin, lo).IsInt64() {
+		return nil
+	}
+	s := &reducer{origin: origin, reflected: hi.Sign() < 0, r: r, changed: map[int]bool{},
+		clone: &cloneScalar{depth: leaf.depth, cache: map[string]object{}}}
+	s.lo, s.hi = s.distance(lo), s.distance(hi)
+	if s.reflected {
+		s.lo, s.hi = s.hi, s.lo
+	}
+	s.best = []int64{s.distance(asBig(n.Value))}
+	s.checkpoint = s.best
+	s.seen = map[string][]int64{fmt.Sprint(s.best): s.best}
+	return s
+}
+
+func nestedTape(depth int, items []any) []any {
+	for range depth {
+		items = []any{cloneRecord{items}}
+	}
+	return items
+}
+
+func (c *cloneScalar) trial(v any) object {
+	key := asBig(v).String()
+	if event, ok := c.cache[key]; ok {
+		return event
+	}
+	tape := nestedTape(c.depth, []any{v})
+	e := c.evaluate(newCase(nil, tape), "shrink")
+	c.cache[key] = e
+	return e
+}
+
+// Interrupted deletions are observable even when the same prefix was
+// already tried. A singleton has one direct deletion and eight chunk sizes.
+func (s *reducer) interruptClone(level int) {
+	tc := newCase(nil, nestedTape(level, nil))
+	tc.partialClone = true
+	e := s.clone.evaluate(tc, "shrink")
+	e["accepted"] = false
+	s.trace = append(s.trace, e)
+}
+func (s *reducer) deleteClone(level int) {
+	if level > 0 {
+		for range 9 {
+			s.interruptClone(level)
+		}
+	}
+}
+func (s *reducer) descendClone(level int) {
+	if level == s.clone.depth {
+		s.scalar()
+		return
+	}
+	s.schedule([]func(){
+		func() { s.deleteClone(level) },
+		func() { s.interruptClone(level + 1) },
+		func() {
+			for {
+				before := s.best[0]
+				s.descendClone(level + 1)
+				if before == s.best[0] {
+					break
+				}
+			}
+		},
+	})
+}
+
+func (s *reducer) reduceClone() []any {
+	initial := s.restore(s.best[0])
+	tape := nestedTape(s.clone.depth, []any{initial})
+	for range 5 {
+		e := s.clone.evaluate(newCase(nil, tape), "unreported")
+		if e["verdict"] != "fail" {
+			return tape
+		}
+		e["choice_nodes"] = nil
+		s.trace = append(s.trace, e)
+	}
+	s.clone.cache[asBig(initial).String()] = object{"verdict": "fail"}
+	s.descendClone(0)
+	return nestedTape(s.clone.depth, []any{s.restore(s.best[0])})
+}
+
+func shrinkStream(p object, trace []object, tc *testCase, r *stream) ([]object, object) {
+	s := tc.cloneReducer(r)
+	if s == nil {
+		panic("unsupported clone reduction")
+	}
+	s.trace = trace
+	s.clone.evaluate = func(trial *testCase, phase string) object { return trial.event(p, phase) }
+	best := s.reduceClone()
+	encoded, err := blob(best)
+	if err != nil {
+		panic(err)
+	}
+	final := newCase(nil, best).event(p, "final")
+	if final["verdict"] != "fail" {
+		panic(errDidNotReproduce)
+	}
+	return append(s.trace, final), object{"status": "fail", "blob": encoded, "draws": final["draws"]}
+}
