@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 62 families. Sparse and exhausted use a
+The default campaign covers 63 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -548,3 +548,15 @@ The divisible-window family rejects nonmultiples and fails only inside a
 bounded interval. A window can contain no admissible values. The oracle
 checks the verdict for every callback and that accepted shrink attempts fail.
 See the [C++ shrinking campaign](reports/cpp-shrink.json).
+
+### Positive lower bounds
+
+The offset-threshold family puts both the integer range and failure
+threshold above zero. Widths include 255, 256 and 257. The [original
+campaign](reports/offset-threshold-before.json) reduced two discrepancy
+categories independently. See [F26](../FINDINGS.md#f26-scalar-reduction-started-from-zero-outside-the-interval)
+and [192 fresh inputs](reports/offset-threshold.json). Reproduce from properties with
+
+```sh
+python recheck.py reports/offset-threshold-before.json reports/offset-threshold.json --worker 'racket ../implementations/racket/worker.rkt' --worker ../implementations/cpp/build/check
+```

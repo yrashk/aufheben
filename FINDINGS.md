@@ -383,6 +383,24 @@ this constraint error on those five paths. Comparing just the returned
 value can miss it. The [oracle tests](properties/test_oracle.py) check
 both signs, both widths and the raw constraints.
 
+## F26 Scalar reduction started from zero outside the interval
+
+**Fixed in Aufheben.** Draw an integer from [1, 8] at seed
+7785142659680437999 with budget 1 and fail at 1 or above. The oracle
+starts at 3, retries it five times and tries 1, 2, 8, 4, 5 and 6 before
+reporting 1. C++ stopped probing after 2. Racket and the Python frontend
+returned immediately after the first failure. All eleven workers differed
+on both [reduced cases](properties/reports/offset-threshold-before.json).
+The second seed, 7785142659680437997, starts at 6. C++ tried 3 where the
+oracle tried 8. Comparing only final failures hides this ordering bug.
+
+The [Rust choice implementation](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/choices.rs#L94-L151)
+clamps the target to the range and measures distance from it. The native
+reducers now work in distances from the positive lower bound, then
+restore the value for the predicate, trace and tape. Racket and the
+Python frontend now enter the reducer when zero is out of range.
+The wire constraint shrink_towards stays zero.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

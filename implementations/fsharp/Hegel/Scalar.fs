@@ -61,6 +61,9 @@ module internal Scalar =
     let unrank (x:bigint) = if x.IsEven then -(x/2I) else (x+1I)/2I
 
     let reduce lo hi initial evaluate =
+        let origin = max 0I lo
+        let lo,hi,initial = lo-origin,hi-origin,initial-origin
+        let evaluate x eligible = evaluate (x+origin) eligible
         let mutable best = initial
         let seen = HashSet<bigint>([initial])
         let replace probe x =
@@ -95,4 +98,4 @@ module internal Scalar =
             for d in 1I..5I do
                 neighbor d false
                 neighbor -d false)
-        best
+        best + origin

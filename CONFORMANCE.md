@@ -480,3 +480,11 @@ in nine families, including divisible-window. The default suite has
 62 families. The comparisons cover scalar positive thresholds with a
 zero in range, rejection, health checks, exhaustion and failure windows.
 One-sided ranges excluding zero still need separate checks.
+
+### Positive offsets
+
+All eleven workers disagreed on the two reduced [F26](FINDINGS.md#f26-scalar-reduction-started-from-zero-outside-the-interval)
+examples. Before the fix there were 512 differences across 64 generated
+and two reduced programs. After the fix all eleven matched those traces
+and [192 fresh ones](properties/reports/offset-threshold.json). The 63rd
+family covers bounded positive intervals and threshold failures.

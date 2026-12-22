@@ -34,6 +34,19 @@ class OracleProperties(unittest.TestCase):
             self.assertIsInstance(tc.draw(oracle.generator(p)), bool)
         self.check(prop)
 
+    def test_offset_threshold(self):
+        p = dict(kind="integer", lo=1, hi=8, fail_at=1)
+        run = oracle.record(p, 7785142659680437999, 1)
+        self.assertEqual([e["draws"][0] for e in run["trace"]],
+                         [3]*6 + [1, 2, 8, 4, 5, 6, 1])
+        self.assertEqual(run["result"]["draws"], [1])
+        def prop(tc):
+            p = program(tc, "offset-threshold")
+            self.assertTrue(0 < p["lo"] <= p["fail_at"] <= p["hi"])
+            x = tc.draw(g.integers(p["lo"], p["hi"]))
+            self.assertTrue(0 <= x - p["lo"] <= p["hi"] - p["lo"])
+        self.check(prop)
+
     def test_divisible_window(self):
         cases = []
         def prop(tc):

@@ -67,13 +67,14 @@ proc better(xs,ys:seq[int]):bool =
 
 proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
   let lists = p["kind"].str == "list"
-  let lo = p["lo"].asInt
-  let hi = p["hi"].asInt
+  let origin = if lists: 0 else: max(0,p["lo"].asInt)
+  let lo = p["lo"].asInt - origin
+  let hi = p["hi"].asInt - origin
   let maximum = p{"maximum"}.getInt
   let q = probability(p{"minimum"}.getInt,maximum)
   var best: seq[int]
   for node in trace[^1]["choice_nodes"]:
-    if node["type"].str == "integer": best.add(node["value"].asInt)
+    if node["type"].str == "integer": best.add(node["value"].asInt - origin)
   var checkpoint = best
   var changed = initHashSet[int]()
   var seen = toHashSet([best])
@@ -81,13 +82,13 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
   proc nodes(xs:seq[int]):seq[JsonNode] =
     for x in xs:
       if lists: result.add(boolNode(q,true,false))
-      result.add(intNode(lo,hi,x))
+      result.add(intNode(lo+origin,hi+origin,x+origin))
     if lists: result.add(boolNode(q,false,xs.len == maximum))
 
   proc sample(xs:seq[int], phase:string):JsonNode =
     let draws = if lists: %*[xs]
-                elif p["kind"].str == "affine": %*[p["offset"].asInt+p["scale"].asInt*xs[0]]
-                else: %xs
+                elif p["kind"].str == "affine": %*[p["offset"].asInt+p["scale"].asInt*(xs[0]+origin)]
+                else: %*[xs[0]+origin]
     result = %*{"phase":phase,"draws":draws,"verdict":verdict(p,draws),"choice_nodes":nil}
     if phase != "unreported": result["choice_nodes"] = %nodes(xs)
 

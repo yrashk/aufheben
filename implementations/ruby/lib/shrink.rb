@@ -4,6 +4,10 @@ module Hegel
   # are evaluated by running the original property with a replacement tape.
   class Shrink
     def initialize(values, low, high, maximum, stream, &evaluate)
+      @origin = maximum ? 0 : [0,low].max
+      low -= @origin
+      high -= @origin
+      values = values.map { |x| x - @origin }
       @best = @checkpoint = values
       @lo, @hi, @maximum = low, high, maximum
       @stream, @evaluate = stream, evaluate
@@ -76,7 +80,7 @@ module Hegel
 
     def rank(x) = 2*x.abs - (x > 0 ? 1 : 0)
     def order(xs) = [xs.size, xs.map { |x| rank(x) }]
-    def tape(xs) = @maximum ? xs.flat_map { |x| [true,x] } + [false] : xs
+    def tape(xs) = @maximum ? xs.flat_map { |x| [true,x] } + [false] : [xs.first + @origin]
 
     def attempt(xs, mode = :reduce)
       better = (order(xs) <=> order(@best)).negative?

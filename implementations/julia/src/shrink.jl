@@ -87,6 +87,9 @@ function shrink!(p,trace,r)
     limit = get(p,"maximum",0)
     q = probability(get(p,"minimum",0),limit)
     best = Int[n["value"] for n in last(trace)["choice_nodes"] if n["type"] == "integer"]
+    origin = lists ? 0 : max(0, lo)
+    lo,hi = lo-origin,hi-origin
+    best .-= origin
     checkpoint = best
     changed,seen = Set{Int}(),Set([best])
 
@@ -94,14 +97,14 @@ function shrink!(p,trace,r)
         ns = Object[]
         for x in xs
             lists && push!(ns,boolnode(q,true,false))
-            push!(ns,intnode(lo,hi,x))
+            push!(ns,intnode(lo+origin,hi+origin,x+origin))
         end
         lists && push!(ns,boolnode(q,false,length(xs)==limit))
         ns
     end
     valuesof(xs) = Any[n["value"] for n in nodes(xs)]
     function event(xs,phase)
-        draws = lists ? [xs] : p["kind"] == "affine" ? [p["offset"]+p["scale"]*xs[1]] : xs
+        draws = lists ? [xs] : p["kind"] == "affine" ? [p["offset"]+p["scale"]*(xs[1]+origin)] : [xs[1]+origin]
         Object("phase"=>phase,"draws"=>draws,"verdict"=>verdict(p,draws),
                "choice_nodes"=>(phase == "unreported" ? nothing : nodes(xs)))
     end

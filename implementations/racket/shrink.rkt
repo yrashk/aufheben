@@ -92,7 +92,7 @@
     (count (lambda (e) (member (hash-ref e 'verdict) '("reject" "interrupted"))) generated))
   (cond [(equal? (hash-ref end 'verdict) "fail")
          (if (or (and (equal? (hash-ref p 'kind) "integer")
-                      (<= (hash-ref p 'lo) 0) (positive? (car xs)))
+                      (positive? (car xs)))
                  (and (equal? (hash-ref p 'kind) "list")
                       (zero? (hash-ref p 'minimum)) (zero? (hash-ref p 'lo))
                       (hash-has-key? p 'fail_at) (positive? (hash-ref p 'fail_at))))
@@ -104,10 +104,11 @@
 
 (define (shrink p rng generated initial)
   (define list-mode? (list? (car initial)))
-  (define (draws vs) (if list-mode? (list vs) vs))
-  (define best (if list-mode? (car initial) initial))
-  (define lo (hash-ref p 'lo))
-  (define hi (hash-ref p 'hi))
+  (define origin (if list-mode? 0 (max 0 (hash-ref p 'lo))))
+  (define (draws vs) (if list-mode? (list vs) (list (+ origin (car vs)))))
+  (define best (if list-mode? (car initial) (list (- (car initial) origin))))
+  (define lo (- (hash-ref p 'lo) origin))
+  (define hi (- (hash-ref p 'hi) origin))
   ;; Track changed positions against a stable checkpoint, as Hegel
   ;; does for the common-offset pass. Deletion invalidates the positions.
   (define checkpoint best)

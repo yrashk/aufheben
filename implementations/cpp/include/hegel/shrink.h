@@ -70,6 +70,10 @@ void minimize(Wide& best, Attempt attempt) {
 enum class Mode { reduce, probe, inspect };
 template<class Evaluate>
 Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
+    const Wide origin = std::max(Wide(0),lo);
+    lo -= origin;
+    hi -= origin;
+    best -= origin;
     std::map<Wide,bool> failures{{best,true}};
     auto attempt = [&](Wide x, Mode mode = Mode::reduce) {
         if (x == best) return true;
@@ -77,7 +81,7 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
         if (x < lo || x > hi || (!better && mode == Mode::reduce)) return false;
         bool eligible = better && mode != Mode::inspect;
         auto [it, fresh] = failures.try_emplace(x, false);
-        if (fresh) it->second = evaluate(x,eligible);
+        if (fresh) it->second = evaluate(x+origin,eligible);
         if (!eligible || !it->second) return false;
         best = x;
         return true;
@@ -107,7 +111,7 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
         attempt(lo ? lo : hi, Mode::probe);
         for (int i = 1; i <= 5; ++i) { index(i); index(-i); }
     } while (best != original);
-    return best;
+    return best+origin;
 }
 
 inline std::string integer_blob(Wide x) {

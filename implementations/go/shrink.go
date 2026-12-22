@@ -15,7 +15,7 @@ type reducer struct {
 	trace            []object
 	r                *stream
 	lists            bool
-	lo, hi           int64
+	lo, hi, origin   int64
 	limit            int
 	q                float64
 	best, checkpoint []int64
@@ -127,7 +127,7 @@ func better(xs, ys []int64) bool {
 }
 func (s *reducer) nodes(xs []int64) []node {
 	if !s.lists {
-		return []node{intNode(s.lo, s.hi, xs[0])}
+		return []node{intNode(s.lo+s.origin, s.hi+s.origin, xs[0]+s.origin)}
 	}
 	ns := make([]node, 0, 2*len(xs)+1)
 	for _, x := range xs {
@@ -141,7 +141,7 @@ func (s *reducer) tape(xs []int64) []any {
 		if s.lists {
 			ts = append(ts, true)
 		}
-		ts = append(ts, x)
+		ts = append(ts, x+s.origin)
 	}
 	if s.lists {
 		ts = append(ts, false)
@@ -151,12 +151,12 @@ func (s *reducer) tape(xs []int64) []any {
 func (s *reducer) event(xs []int64, phase string) object {
 	draws := make([]any, len(xs))
 	for i, x := range xs {
-		draws[i] = x
+		draws[i] = x + s.origin
 	}
 	if s.lists {
 		draws = []any{draws}
 	} else if s.p["kind"] == "affine" {
-		draws[0] = s.p["offset"].(int64) + s.p["scale"].(int64)*xs[0]
+		draws[0] = s.p["offset"].(int64) + s.p["scale"].(int64)*(xs[0]+s.origin)
 	}
 	var ns []node
 	if phase != "unreported" {
@@ -460,6 +460,11 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 		if n.Kind == "integer" {
 			s.best = append(s.best, n.Value.(int64))
 		}
+	}
+	if !s.lists && s.lo > 0 {
+		s.origin = s.lo
+		s.best[0] -= s.origin
+		s.lo, s.hi = 0, s.hi-s.origin
 	}
 	s.checkpoint = s.best
 	s.seen = map[string][]int64{fmt.Sprint(s.best): s.best}
