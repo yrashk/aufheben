@@ -153,10 +153,12 @@ internal static class Program
     {
         var p = request["program"]!;
         string kind = (string)p["kind"]!;
+        bool mixedReplay = kind == "tuple" && blob != null;
         var gen = Compile(p);
         void Body(TestCase tc)
         {
             object draw = tc.Draw(gen);
+            if (mixedReplay) throw new Counterexample();
             if (kind == "dependent")
             {
                 I a = (I)draw, b = (I)tc.Draw(gen);
@@ -172,12 +174,13 @@ internal static class Program
         }
         var settings = new Settings
         {
-            Seed = (ulong)Number(request["seed"]),
+            Seed = mixedReplay ? 0UL : (ulong)Number(request["seed"]),
             TestCases = budget,
             SuppressHealthCheck = (bool?)p["suppress_filter"] == true ? HealthCheck.FilterTooMuch : HealthCheck.None,
             ReproduceFailure = blob == null ? [] : [blob]
         };
         List<Dictionary<string, object?>> trace = [];
+        string? encoded = null;
         void Observe(Outcome o, string phase, bool? accepted)
         {
             if (o.Error is not null and not Counterexample) throw o.Error;
@@ -189,9 +192,11 @@ internal static class Program
                 ["choice_nodes"] = phase == "unreported" ? null : o.Case.Nodes
             };
             if (accepted != null) entry["accepted"] = accepted;
+            if (mixedReplay) encoded = Blob.Encode(o.Case.Values);
             trace.Add(entry);
         }
         var report = new Engine(Body, settings, Observe).Run();
+        if (mixedReplay) return JsonSerializer.SerializeToNode(new { @event = trace.Single(), blob = encoded }, Options)!;
         object result = report.Status switch
         {
             RunStatus.Passed => new { status = "pass" },
@@ -265,7 +270,14 @@ internal static class Program
             try
             {
                 var x = J.Parse(line)!;
-                Console.WriteLine(Run(x, (int?)x["budget"] ?? 32).ToJsonString());
+                string? blob = (string?)x["op"] switch
+                {
+                    null or "run" => null,
+                    "replay" when (string?)x["program"]?["kind"] == "tuple" =>
+                        (string?)x["blob"] ?? throw new ArgumentException("Missing blob"),
+                    _ => throw new ArgumentException("Unsupported operation")
+                };
+                Console.WriteLine(Run(x, (int?)x["budget"] ?? 32, blob).ToJsonString());
             }
             catch (Exception e) { Console.WriteLine(JsonSerializer.Serialize(new { error = e.Message })); }
         }

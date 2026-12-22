@@ -45,12 +45,14 @@ let private node (choice:Node) =
     | _ -> failwith "Invalid node"
 
 let draws (pairs:(string*obj)[]) =
-    pairs |> Array.map (fun (_,x) ->
+    let rec encode (x:obj) =
         match x with
         | :? (byte[]) as data -> box [|"bytes";Convert.ToBase64String data|]
         | :? bigint as n -> wire n
         | :? (bigint list) as xs -> box (List.map wire xs)
-        | _ -> x)
+        | :? (obj[]) as xs when x.GetType() = typeof<obj[]> -> box (Array.map encode xs)
+        | _ -> x
+    pairs |> Array.map (snd >> encode)
 
 let private boxed (g:Generator<'T>) = Generator<obj>(g.Label,fun tc -> box (g.Generate tc))
 
@@ -141,7 +143,9 @@ let run (request:JsonNode) (budget:int) replay =
     let kind = p["kind"].GetValue<string>()
     let flag (key:string) = not (isNull p[key]) && p[key].GetValue<bool>()
     let num (key:string) = number p[key]
-    let settings = Settings(Seed=Nullable(uint64 (number request["seed"])),TestCases=int64 budget,
+    let mixedReplay = kind="tuple" && Option.isSome replay
+    let seed = if mixedReplay then 0UL else uint64 (number request["seed"])
+    let settings = Settings(Seed=Nullable(seed),TestCases=int64 budget,
                             SuppressFilter=flag "suppress_filter",ReproduceFailure=Option.toArray replay)
     let body : TestCase -> unit =
         match kind with
@@ -182,10 +186,14 @@ let run (request:JsonNode) (budget:int) replay =
                 if List.sum xs >= num "fail_at" then raise Counterexample
         | _ ->
             let g = compile p
-            fun tc -> tc.Draw g |> ignore
+            fun tc ->
+                tc.Draw g |> ignore
+                if mixedReplay then raise Counterexample
+    let mutable encoded = ""
     let trace = ResizeArray<obj>()
     let observe (o:Outcome) (phase:string) (accepted:bool option) =
         match o.Failure with Some Counterexample | None -> () | Some e -> raise e
+        if mixedReplay then encoded <- o.Case.Nodes |> Array.map _.Value |> Blob.encode
         let nodes = if phase="unreported" then null else Array.map node o.Case.Nodes
         trace.Add(box (dict [
             "phase",box phase
@@ -203,7 +211,8 @@ let run (request:JsonNode) (budget:int) replay =
             box {| status="fail"; blob=f.ReproduceBlob; draws=draws (Map.toArray f.Draws) |}
         | Error when report.Error=Some "filter_too_much" -> box {|status="health_check"; check="filter_too_much"|}
         | _ -> box {|status="unsatisfiable"|}
-    JsonNode.Parse(JsonSerializer.Serialize {|trace=trace; result=result|})
+    if mixedReplay then JsonNode.Parse(JsonSerializer.Serialize(dict ["event",trace[0]; "blob",box encoded]))
+    else JsonNode.Parse(JsonSerializer.Serialize {|trace=trace; result=result|})
 
 let rec same (a:JsonNode) (b:JsonNode) =
     match a,b with
@@ -297,6 +306,9 @@ let tests () =
     with :? ArgumentException -> ()
     holds (Gen.weightedBool 0.) not
     holds (Gen.weightedBool 1.) id
+    let edge = 1I <<< 129
+    holds (Gen.bigint.Min(-edge).Max(edge)) (fun n -> abs n <= edge)
+    holds (Gen.bigint.Max(edge+3I).Min(edge)) (fun n -> edge<=n && n<=edge+3I)
     holds (Gen.bigint.Min(1I <<< 72)) (fun n -> n >= (1I <<< 72))
     try Gen.weightedBool nan |> ignore; failwith "Invalid probability accepted"
     with :? ArgumentException -> ()
@@ -372,7 +384,12 @@ let main args =
             try
                 let req = JsonNode.Parse line
                 let budget = if isNull req["budget"] then 32 else req["budget"].GetValue<int>()
-                Console.WriteLine((run req budget None).ToJsonString())
+                let replay =
+                    match Option.ofObj req["op"] |> Option.map string with
+                    | None | Some "run" -> None
+                    | Some "replay" when string (req["program"]["kind"]) = "tuple" -> Some (req["blob"].GetValue<string>())
+                    | _ -> invalidArg "op" "Unsupported operation"
+                Console.WriteLine((run req budget replay).ToJsonString())
             with e -> Console.WriteLine(JsonSerializer.Serialize {|error=e.Message|})
             line <- Console.ReadLine()
         0

@@ -20,7 +20,7 @@ def generator(program):
                       else ref.compile_generator(part) for part in program["parts"]))
 
 
-def programs(seed, cases, unbounded=False):
+def programs(seed, cases, unbounded=False, repeated=False):
     from reference import g, h
     items = []
 
@@ -37,6 +37,11 @@ def programs(seed, cases, unbounded=False):
                  floating,
                  dict(kind="binary", minimum=n, maximum=n+tc.draw(g.integers(0, 8))),
                  dict(kind="text", alphabet=alphabet, minimum=n, maximum=n+tc.draw(g.integers(0, 8)))]
+        if repeated:
+            size = tc.draw(g.integers(0, 4))
+            parts.extend([dict(kind="float", width=96-width),
+                          dict(kind="binary", minimum=size, maximum=size),
+                          dict(kind="text", alphabet="🙂a", minimum=size, maximum=size)])
         order = tc.draw(g.permutations(list(range(len(parts)))))
         items.append(dict(program=dict(kind="tuple", parts=[parts[i] for i in order]),
                           seed=tc.draw(g.integers(0, 2**64-1))))
@@ -44,6 +49,9 @@ def programs(seed, cases, unbounded=False):
     h.run(body, seed=seed, database=None, test_cases=cases)
     if len(items)!=cases:
         raise RuntimeError("incomplete campaign")
+    if repeated:
+        parts = [dict(kind="binary", minimum=1, maximum=1), dict(kind="boolean")]
+        items.append(dict(program=dict(kind="tuple", parts=parts), seed=0))
     if unbounded:
         # Canonical NaNs alone do not expose precision loss in a typed tuple.
         for seed in (25, 77, 84, 203):
@@ -96,7 +104,7 @@ def check(worker, case, expected, blob, original=None):
 
 def reject_bad_tapes(worker, case):
     parts = case["program"]["parts"]
-    # The first and last choices have different primitive types.
+    # The single Boolean and integer cannot both stay in place on reversal.
     for wrong in (parts[:-1], parts + parts[:1], list(reversed(parts))):
         response = request(worker, dict(op="replay", program=dict(kind="tuple", parts=wrong),
                                         blob=case["blob"]))
@@ -111,19 +119,20 @@ def main():
     mode.add_argument("--seed", type=int)
     mode.add_argument("--offline", type=Path)
     parser.add_argument("--unbounded", action="store_true", help="allow all IEEE float patterns")
+    parser.add_argument("--repeated", action="store_true", help="mix two float widths and repeated bytes and text")
     parser.add_argument("--cases", type=int, default=64)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.offline:
-        if args.unbounded:
-            parser.error("--offline uses stored bounds")
+        if args.unbounded or args.repeated:
+            parser.error("--offline uses stored programs")
         if args.out:
             parser.error("--offline cannot write an oracle")
         items = json.loads(args.offline.read_text())["cases"]
     else:
         import reference as ref
         versions = ref.corpus(seeds=())
-        items = programs(args.seed, args.cases, args.unbounded)
+        items = programs(args.seed, args.cases, args.unbounded, args.repeated)
     if not items:
         parser.error("no inputs")
     counts = Counter()

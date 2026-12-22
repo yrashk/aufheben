@@ -1018,6 +1018,40 @@ with `python -S mixed_campaign.py --offline reports/mixed-unbounded.json --worke
 from `properties/`. The covered tuples expose every float in draw order.
 Generators that discard or reorder float draws need separate checks.
 
+## F54. F# omitted the bytes tag inside a tuple
+
+Native worker at `1ace596`, checked against hegeltest 0.6.1 with
+libhegel 0.53.8. At seed 0 and budget 1, draw a tuple of exactly one
+byte and a Boolean. The Rust failure tape is `AAIAAAADAQAAAM0BAA==`.
+
+| Path | Tuple in the callback |
+| --- | --- |
+| Rust via Python and native C# | `[["bytes","zQ=="],false]` |
+| Native F# before the fix | `["zQ==",false]` |
+| Native F# after the fix | `[["bytes","zQ=="],false]` |
+
+The choice nodes already agreed on byte 0xcd. The F# adapter handled
+top-level byte arrays, but the JSON serializer converted a nested array
+to bare base64. The adapter now traverses tuple fields and leaves typed
+string arrays intact. The last case in the [repeated-field campaign](properties/reports/mixed-repeated.json)
+checks generation, replay and the exact decompressed choices.
+
+## F55. Native F# rejected integer bounds beyond signed 128 bits
+
+Using the same versions as F54, draw an integer in `[0, 2^127]` and a
+Boolean as one tuple at seed 0, budget 1. Rust via Python and native C#
+returned `[759977847,false]`. Native F# at `1ace596` raised
+`Expected ordered i128 bounds` during generator construction.
+
+Removing the check alone would have left the narrow sampler in use.
+For wider bounds the core uses a different set of powers of two and
+samples a magnitude by bit length, with rejection and a sign choice.
+All of these can affect the next draw. F# now matches both fields.
+[The wide integer campaign](properties/reports/fsharp-wide.json) covers
+64 arbitrary-size intervals and 64 boundary programs with varied budgets.
+Racket, C# and F# matched the reference on these inputs. Arbitrary-size
+failure minimization remains a separate question.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

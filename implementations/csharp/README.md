@@ -119,3 +119,11 @@ Recheck the 256 targeted and 648 general inputs from properties.
 worker=../implementations/csharp/Check/bin/Release/net8.0/Check.dll
 python recheck.py reports/csharp-floats.json reports/csharp-all.json --worker "dotnet $worker"
 ```
+
+The Check worker supports mixed tuple generation and replay. After
+`./test.sh`, run from this directory with no reference wheel required.
+
+```sh
+cd ../../properties
+python -S mixed_campaign.py --offline reports/mixed-repeated.json --worker 'dotnet ../implementations/csharp/Check/bin/Release/net8.0/Check.dll'
+```

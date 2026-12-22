@@ -96,3 +96,19 @@ python mixed_campaign.py --unbounded --seed 17993070681365786234 --cases 256 \
 To replay without the reference wheel, replace the first line up to the
 backslash with `python -S mixed_campaign.py --offline reports/mixed-unbounded.json`
 and omit `--out /tmp/unbounded.json`.
+
+The [repeated-field campaign](reports/mixed-repeated.json) permutes
+two float widths, two binary fields, two Unicode fields, an integer and a
+Boolean. One float is bounded and the other is unrestricted. A two-field
+control isolates [F54](../FINDINGS.md#f54-f-omitted-the-bytes-tag-inside-a-tuple).
+Build the native workers first. Run the six paths together with
+
+```sh
+python mixed_campaign.py --repeated --seed 15481357421707484504 --cases 128 \
+  --worker 'dotnet ../implementations/csharp/Check/bin/Release/net8.0/Check.dll' \
+  --worker 'dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll' \
+  --worker 'python -S ../implementations/python/worker.py' \
+  --worker 'python -S ../implementations/python/frontend_worker.py' \
+  --worker 'racket ../implementations/racket/worker.rkt' \
+  --worker ../implementations/java/worker.sh --out /tmp/repeated.json
+```

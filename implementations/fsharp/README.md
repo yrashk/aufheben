@@ -63,7 +63,8 @@ It matched 739 runs, 25,261 callbacks and 198 replays including floats.
 
 Gen supports bool, weightedBool, int, int64, bigint, constant, item, oneOf,
 map, filter, bind, tuple2, tuple3, list, array, set, mapOf and gen expressions.
-Integer bounds must fit signed 128 bits.
+Gen.bigint defaults to signed 128-bit bounds. Explicit bounds can exceed
+that range. See the [wide integer campaign](../../properties/reports/fsharp-wide.json).
 Shrinking specializes in scalar thresholds and nonnegative list sums.
 More complex failures
 can replay without minimization. Repeated draw names, arbitrary composite mutation,
@@ -144,3 +145,11 @@ tapes when shorter and accepts raw and zlib input up to 16 MiB decoded. Native c
 exercise both Rust encodings from [mixed replay](../../properties/reports/mixed-replay.json).
 See [the float campaign](../../properties/reports/fsharp-floats.json) and
 [the 57-family campaign](../../properties/reports/fsharp-all.json).
+
+The Check worker supports mixed tuple generation and replay. After
+`./test.sh`, run from this directory with no reference wheel required.
+
+```sh
+cd ../../properties
+python -S mixed_campaign.py --offline reports/mixed-repeated.json --worker 'dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll'
+```

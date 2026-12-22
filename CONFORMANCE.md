@@ -919,3 +919,24 @@ reverse replay using the original Python binding with libhegel 0.53.8.
 caught a Java tuple serialization error missed by the two canonical NaNs
 in the fresh sample. These comparisons cover single generated cases,
 with shrinking disabled. They do not establish general failure reduction.
+
+### Repeated mixed fields and .NET replay
+
+Native C# and F# each passed the 128 bounded and 260 unbounded mixed
+programs offline and live. Both also matched 739 frozen runs, 25,261
+callbacks and 198 failure replays each. The two .NET workers, both
+native Python workers, Racket and Java passed [129 repeated-field and
+control cases](properties/reports/mixed-repeated.json), 53 raw and 76
+compressed. Each worker regenerated the draws, replayed the Rust tape,
+re-encoded consumed choices for Rust replay and rejected three altered
+programs. These runs exercise single cases without shrinking.
+[F54 and F55](FINDINGS.md#f54-f-omitted-the-bytes-tag-inside-a-tuple)
+document two native F# fixes. Recheck the additional integer evidence
+from properties with
+
+```sh
+python recheck.py reports/fsharp-wide.json \
+  --worker 'dotnet ../implementations/csharp/Check/bin/Release/net8.0/Check.dll' \
+  --worker 'dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll' \
+  --worker 'racket ../implementations/racket/worker.rkt'
+```

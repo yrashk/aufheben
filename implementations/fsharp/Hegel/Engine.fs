@@ -257,7 +257,7 @@ and Generator<'T> internal (label:string, generate:TestCase -> 'T) =
 type IntegerGenerator<'T> internal (convert:'T -> bigint, project:bigint -> 'T,lo,hi) =
     inherit Generator<'T>("integer",fun tc -> project (tc.Integer(lo,hi)))
     do
-        if lo>hi || lo < -(1I <<< 127) || hi >= (1I <<< 127) then invalidArg "bounds" "Expected ordered i128 bounds"
+        if lo>hi then invalidArg "bounds" "Expected ordered integer bounds"
     member _.Min(value:'T) = IntegerGenerator(convert,project,convert value,hi)
     member _.Max(value:'T) = IntegerGenerator(convert,project,lo,convert value)
 

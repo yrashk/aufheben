@@ -134,6 +134,32 @@ type internal Stream(a:uint64,b:uint64,c:uint64,d:uint64) =
         child.Init()
         child
 
+    member private r.LargeInteger(lo:bigint,hi:bigint) =
+        let center = BigInteger.Clamp(0I,lo,hi)
+        let below,above = center-lo,hi-center
+        let span = max below above
+        let left = Integer.cdf -0.5
+        let right = Integer.cdf (min Double.MaxValue (float span) + 0.5)
+        let sample = Integer.inverse (left+r.Unit()*(right-left))
+        let width = int (min (span.GetBitLength()) (sample.GetBitLength()))
+        let magnitude =
+            if width=0 then 0I
+            else
+                let floor = 1I <<< (width-1)
+                let room = min (floor-1I) (span-floor)
+                let bits = int (room.GetBitLength())
+                let mask = (1I <<< bits)-1I
+                let rec offset () =
+                    // Each sampled byte consumes a fresh next_u32.
+                    let mutable n = 0I
+                    for i in 0..8..bits-1 do
+                        n <- n ||| (bigint ((r.Word() >>> 32) &&& 255UL) <<< i)
+                    n <- n &&& mask
+                    if n>room then offset() else n
+                floor + offset()
+        if magnitude<=below && (magnitude>above || r.Word() >>> 63 <> 0UL)
+        then center-magnitude else center+magnitude
+
     member r.Integer(lo:bigint,hi:bigint) =
         if lo = hi then lo
         else
@@ -150,12 +176,24 @@ type internal Stream(a:uint64,b:uint64,c:uint64,d:uint64) =
                     let p = product()
                     let carry = if p % size > size-n then product() >>> 128 else 0I
                     lo + ((p+carry) >>> 128)
-            if hi-lo < 256I then
+            let wide = lo < -(1I <<< 127) || hi >= (1I <<< 127)
+            if not wide && hi-lo < 256I then
                 if u >= 0.5 then interval()
                 else
                     let xs = Array.concat [Integer.special;Integer.diffuse;[|lo;hi|]] |> pool |> Array.distinct |> Array.sort
                     if u < float xs.Length * 0.01 then pick xs else interval()
             elif u < weights[0] then pick (Array.distinct [|lo;hi;lo+1I;hi-1I|])
             elif u < weights[0]+weights[1] && (pool Integer.special).Length > 0 then pick (pool Integer.special)
-            elif u < weights[0]+weights[1]+weights[2] && (pool Integer.diffuse).Length > 0 then pick (pool Integer.diffuse)
-            else interval()
+            else
+                let fallback () = if wide then r.LargeInteger(lo,hi) else interval()
+                if u >= weights[0]+weights[1]+weights[2] then fallback()
+                else
+                    let candidates =
+                        if wide then
+                            [| for i in 1..min 128 (int ((hi-lo).GetBitLength())) do
+                                   yield -(1I <<< i)
+                                   yield 1I <<< i |] |> Array.sort
+                        else Integer.diffuse
+                    match pool candidates with
+                    | [||] -> fallback()
+                    | xs -> pick xs
