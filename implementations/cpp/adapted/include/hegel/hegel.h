@@ -18,6 +18,43 @@ inline void test(const std::function<void(TestCase&)>& body, const Settings& set
 }
 
 namespace generators {
+    // Finite keys are drawn by position, without replacement. The
+    // existing maps(Generator, Generator) overload retains retry semantics.
+    template<class K, class V>
+    class FiniteMapsGenerator : public detail::ValuePrinted<std::map<K,V>> {
+        std::vector<K> keys_;
+        Generator<V> values_;
+        size_t low_, high_;
+    public:
+        FiniteMapsGenerator(std::vector<K> keys, Generator<V> values, MapsParams sizes)
+            : keys_(std::move(keys)), values_(std::move(values)), low_(sizes.min_size),
+              high_(std::min(keys_.size(), sizes.max_size.value_or(keys_.size()))) {
+            if (low_ > high_) throw std::invalid_argument("impossible map size");
+            if (std::set<K>(keys_.begin(), keys_.end()).size() != keys_.size())
+                throw std::invalid_argument("duplicate finite key");
+        }
+        std::map<K,V> do_draw(const TestCase& tc) const override {
+            internal::CollectionHandle count(tc, low_, high_);
+            auto remaining = keys_;
+            std::map<K,V> result;
+            while (!remaining.empty() && count.more(tc)) {
+                const auto index = internal::draw_integer(tc, 0, static_cast<int64_t>(remaining.size()-1));
+                result.emplace(remaining[index], tc.draw_silent(values_));
+                remaining.erase(remaining.begin()+index);
+            }
+            return result;
+        }
+        uint64_t label() const override {
+            return internal::combine_labels({internal::label(internal::LabelName::Dicts), values_.label()});
+        }
+    };
+
+    template<class K, class V>
+    Generator<std::map<K,V>> maps(std::vector<K> keys, Generator<V> values, MapsParams sizes = {}) {
+        return Generator<std::map<K,V>>(new FiniteMapsGenerator<K,V>(
+            std::move(keys), std::move(values), sizes));
+    }
+
     // Aufheben extension. The original integers<T> requires a built-in integral type.
     class BigIntegersGenerator : public detail::ValuePrinted<mpz_class> {
         mpz_class lo_, hi_;

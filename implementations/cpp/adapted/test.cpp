@@ -201,6 +201,14 @@ int main() {
         auto repeated = tc.draw(gs::samples({1,2},{4,4}));
         assert(repeated.size()==4);
     }, {.test_cases=32,.seed=8});
+    EXPECT_THROW(gs::maps(std::vector<int>{1,1}, gs::booleans()), std::invalid_argument);
+    EXPECT_THROW(gs::maps(std::vector<int>{1}, gs::booleans(), {2,3}), std::invalid_argument);
+    hegel::test([](hegel::TestCase& tc) {
+        auto keys = std::vector<std::string>{"a/b","b"};
+        auto xs = tc.draw(gs::maps(keys, gs::booleans(), {2,3}));
+        assert(xs.size()==2 && xs.contains("a/b") && xs.contains("b"));
+        assert(tc.state().choices().size()==4);
+    }, {.test_cases=32,.seed=8});
     size_t calls = 0;
     int threshold = 7;
     std::vector<int> last;

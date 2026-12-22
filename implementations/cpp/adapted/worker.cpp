@@ -70,11 +70,16 @@ bool unsigned_bounds(const json& p) {
 
 bool collection_program(const json& k) {
     return k=="list" || k=="unique" || k=="set" || k=="permutation" ||
-           k=="subsequence" || k=="filter" || k=="flatmap";
+           k=="subsequence" || k=="dict" || k=="filter" || k=="flatmap";
 }
 
 void draw_collection(const hegel::TestCase& tc,const json& p,json& draws) {
     const auto& k = p.at("kind");
+    if (k=="dict") {
+        draws.push_back(tc.draw_silent(gs::maps(p.at("values").get<std::vector<std::string>>(),
+            gs::booleans(), {number(p.at("minimum")),number(p.at("maximum"))})));
+        return;
+    }
     if (k=="permutation" || k=="subsequence") {
         auto items=p.at("values").get<std::vector<json>>();
         if (k=="permutation") draws.push_back(tc.draw_silent(gs::permutations(std::move(items))));
@@ -282,7 +287,7 @@ json execute(const json& request) {
 // Reject unknown kinds even when the test directory contains valid cases.
 bool in_scope(const json& p) {
     static const std::set<std::string> excluded={"uuid","text","binary",
-        "ipv4","tree","ipv6","dict"};
+        "ipv4","tree","ipv6"};
     if (excluded.contains(p.at("kind").get<std::string>())) return false;
     if (p.at("kind")=="sequence") return in_scope(p.at("element"));
     if (p.at("kind")=="tuple" || p.at("kind")=="branch") {
