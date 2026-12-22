@@ -952,6 +952,13 @@
       "title": "A replay control passed wire tags to the Python oracle",
       "case": "Draw 2²⁵⁶ on a child and 2 on its parent. Fail when their sum is nonnegative. Then replay with a predicate that fails only at 2²⁵⁶ + 1.",
       "body": "The sum is **2²⁵⁶ + 2**. The original failure must disappear when the predicate changes. The [regression](properties/test_clone_streams.py) also checks that the original bounds stay intact.\n\n| Consumer | Expected bound |\n| --- | --- |\n| Python generator | An exact Python integer |\n| JSON worker | A two-element array containing `integer` and the decimal digits |\n\nThe first version of the [changed-predicate check](properties/recheck.py) serialized the edited program before asking the Python binding to replay it. The binding raised `InvalidArgument` while validating the generator. The new check gives the Python binding native bounds, then serializes the same program for workers.\n\n**Classification.** This was a test harness error. The [wide cancellation campaign](properties/README.md#interleaved-clone-schedules) matched all 128 generated Ruby traces before the check was repaired. All 109 failing cases then passed both replay checks."
+    },
+    {
+      "id": "F137",
+      "category": "Settings",
+      "title": "A new Ruby option changed the public method signature",
+      "case": "Inspect Hegel.method(:test).parameters on the hiasinho API before running a property.",
+      "body": "The [public API test](implementations/ruby/hiasinho/test/public_api_test.rb) checks the order and names of the accepted keywords. An extra optional keyword changes what Ruby reports even when every old call still runs.\n\n| Version | Keywords |\n| --- | --- |\n| Original hiasinho contract | `test_cases`, `seed`, `reproduce_failure`, `on_failure` |\n| First branch reducer | The same four plus `shrink_branches` |\n| Corrected native runner | The original four |\n\nThe [shared engine](implementations/ruby/lib/engine.rb) now detects a single nested integer from the choice tree. The worker can still request generation alone. Both Ruby frontends pass the [same two-level reduction and replay example](implementations/ruby/test/branch_api_test.rb) without changing their public runner signatures. This was a local compatibility regression."
     }
   ]
 }

@@ -1584,3 +1584,27 @@ python differential.py --family clone-cancellation --seed 806325673 --cases 128 
   --out /tmp/cancel136.json --worker ruby --disable-gems "$b/ruby/worker.rb"
 python recheck.py /tmp/{ruby136,inter136,cancel136}.json --replay --check-fixed "${workers[@]}"
 ```
+
+### Nested scalar shrinking
+
+`clone-offset-window` chooses a strict interior threshold on a short interval
+beyond 2⁶³, 2⁶⁴, 2¹²⁷, 2¹²⁸, 2²⁵⁵ or 2⁵¹¹, then optionally mirrors the
+interval. The [semantic check](test_clone_streams.py) reconstructs the
+signed little-endian leaf and each enclosing clone tag. It checks deletions
+at every level and verifies that accepted values stay inside the window.
+
+Use the six-worker array and three campaign outputs from
+[interleaved clone schedules](#interleaved-clone-schedules).
+
+```bash
+python differential.py --family clone-shrink --family clone-window --vary-budget \
+  --seed 7365448338 --cases 96 --out /tmp/ruby137.json \
+  --worker ruby --disable-gems "$b/ruby/worker.rb"
+python differential.py --family clone-offset-window --vary-budget \
+  --seed 930183565 --cases 96 --out /tmp/wide137.json \
+  --worker ruby --disable-gems "$b/ruby/worker.rb"
+python recheck.py /tmp/{ruby137,wide137}.json --replay --check-fixed "${workers[@]}"
+python recheck.py reports/clone-{shrink,window}.json \
+  /tmp/{wide137,ruby137,ruby136,inter136,cancel136}.json --replay --check-fixed \
+  --worker "ruby --disable-gems $b/ruby/worker.rb"
+```

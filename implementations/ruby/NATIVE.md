@@ -49,3 +49,11 @@ The [stream](lib/stream.rb) spawns child state without resampling weights.
 The [runner](lib/engine.rb) confirms generation-only clone failures before
 replay. The two span labels per direct primitive draw identify the pinned
 oracle's public draw and underlying primitive. They are observation metadata.
+
+## Nested scalar shrinking
+
+The [shared reducer](lib/shrink.rb) runs child deletion passes at each
+level and retries the remaining passes after an improvement. Incomplete
+tapes re-enter the callback, including attempts that delete the same
+child repeatedly. [Both Ruby APIs](test/branch_api_test.rb) infer this
+behavior from the choices. Their public keyword lists are unchanged.

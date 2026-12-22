@@ -2076,3 +2076,18 @@ in both orders, including explicit replay. Regenerate the baseline with
 `cd baselines && python -I python_clones.py` using the pinned Python wheel.
 The Ruby check is sequential. General clone reduction, concurrent callbacks
 and counted failure reduction remain unverified on Ruby.
+
+### Nested scalar shrinking in Ruby
+
+Ruby 3.4.6, Racket, Julia, Nim and both Python worker paths matched
+[288 fresh nested programs](properties/README.md#nested-scalar-shrinking)
+and 230 replays and predicate changes per path. Ruby also passed a combined
+1,024-case run including those programs, previous campaigns and archived
+inputs. All 713 failures reproduced and stopped reproducing under changed
+predicates. This covers single integers in chains of up to four clones,
+with wide offset windows up to depth three.
+
+The public test suite caught and [resolved a keyword change](https://yrashk.com/aufheben/findings.html#F137).
+Both APIs exercised the 118-call reduction and one-call replay. The frozen
+corpus remained at 739 runs, 25,261 callbacks and 198 replays. Sibling
+shrinking and reduction of multiple choices within one clone remain open.

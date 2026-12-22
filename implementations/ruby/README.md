@@ -155,8 +155,17 @@ The [API test](test/branch_api_test.rb) checks both schedules against
 Ruby runs these callbacks sequentially. Concurrent access is untested.
 
 The shared worker handles integer and Boolean child draws, nested clone
-records and explicit replay. Failures on branched cases use generation-only
-confirmation and replay. The worker declines programs requesting clone
-shrinking. Count-dependent integer generation supports fixed and scaled
+records and explicit replay. Both APIs automatically shrink a chain of
+branches ending in one integer. For example, a failure at four or above
+on a draw from `tc.branch.branch` in 0…100 with seed one and 20 cases
+takes 118 calls to reach and confirm four. Replaying the resulting blob
+takes one callback. The hiasinho API retains its signed 64-bit bounds.
+The shared engine can use wider bounds in the portable worker.
+
+The worker honors generation-only schedules. It declines shrinking for
+sibling branches and multiple choices inside a branch. Public callbacks
+with those shapes use generation-only confirmation and replay. See the
+[nested shrink checks](../../properties/README.md#nested-scalar-shrinking).
+Count-dependent integer generation supports fixed and scaled
 element bounds. Filtered counted failures and counted reduction remain open.
 See the [interleaving campaign](../../properties/README.md#interleaved-clone-schedules).
