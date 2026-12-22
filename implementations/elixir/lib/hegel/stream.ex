@@ -75,19 +75,25 @@ defmodule Hegel.Stream do
 
   def coin({r, _}, p), do: word(r) < trunc(p * (1 <<< 64))
 
-  def copy_pair(root, xs) do
+  def copy_pair(root, nodes) do
     ref = make_ref()
     Process.put({__MODULE__, ref}, root)
 
     try do
       # select the single span group
       word(ref)
-      indices = Enum.to_list(0..(length(xs) - 1))
+      indices = Enum.to_list(0..(length(nodes) - 1))
       i = pick(ref, indices)
       j = pick(ref, List.delete(indices, i))
-      from = if word(ref) >= 1 <<< 63, do: min(i, j), else: max(i, j)
-      v = Enum.at(xs, from)
-      {xs |> List.replace_at(i, v) |> List.replace_at(j, v), Process.get({__MODULE__, ref})}
+      # Incompatible spans cost an attempt, but no direction word.
+      if Enum.at(nodes, i).constraints == Enum.at(nodes, j).constraints do
+        xs = Enum.map(nodes, & &1.value)
+        from = if word(ref) >= 1 <<< 63, do: min(i, j), else: max(i, j)
+        v = Enum.at(xs, from)
+        {xs |> List.replace_at(i, v) |> List.replace_at(j, v), Process.get({__MODULE__, ref})}
+      else
+        {nil, Process.get({__MODULE__, ref})}
+      end
     after
       close(ref)
     end

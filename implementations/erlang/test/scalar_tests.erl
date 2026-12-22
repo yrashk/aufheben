@@ -3,6 +3,23 @@
 -include("hegel.hrl").
 opts() -> #{test_cases => 32,seed => 7,print_blob => false}.
 
+dependent_prefix_test() ->
+    Bit = hegel_gen:integer(0,1),
+    Body = fun(TC) ->
+        A = hegel:draw(TC,Bit),
+        B = hegel:draw(TC,Bit),
+        C = hegel:draw(TC,hegel_gen:integer(min(A,B),max(A,B))),
+        ?assert(min(A,B) =< C andalso C =< max(A,B))
+    end,
+    Ref = make_ref(),
+    Observe = fun(#{draws := Xs}) -> self() ! {Ref,Xs} end,
+    hegel:check(Body,#{seed => 15755400384264957320,test_cases => 11,observe => Observe}),
+    Rows = [receive {Ref,Xs} -> Xs after 100 -> error(no_draw) end || _ <- lists:seq(1,11)],
+    ?assertEqual([[1,0,0],[1,1,1]],lists:nthtail(9,Rows)),
+    Blob = hegel_tape:encode([0,0,1]),
+    ?assertError({hegel_stale_reproduction,Blob},
+                 hegel:reproduce(fun(TC) -> Body(TC),error(unexpected) end,Blob)).
+
 nested_threshold_test() ->
     ?HEGEL_CHECK(fun(Outer) ->
         ?DRAW(Start,hegel_gen:integer(1,50)),

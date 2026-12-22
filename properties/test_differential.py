@@ -1,10 +1,29 @@
 import unittest
 
 from recheck import cases
-from differential import compare, difference, draw, h
+from differential import compare, difference, draw, h, ref
 
 
 class HarnessTests(unittest.TestCase):
+    def test_dependent_compact_intervals(self):
+        import oracle
+        examples = []
+        h.run(lambda tc: examples.append(draw(tc, "dependent-compact", 922713589, budget=33)),
+              seed=922713589, test_cases=24, database=None)
+        shapes = set()
+        for case in examples:
+            p = case["program"]
+            for event in oracle.record(p, case["seed"], case["budget"])["trace"]:
+                a, b, c = event["draws"]
+                lo, hi = sorted((a, b))
+                self.assertTrue(p["lo"] <= lo <= c <= hi <= p["hi"])
+                nodes = event["choice_nodes"]
+                self.assertEqual([node["value"] for node in nodes], ref.encode([a, b, c]))
+                bounds = nodes[2]["constraints"]
+                self.assertEqual([bounds["min_value"], bounds["max_value"]], ref.encode([lo, hi]))
+                shapes.add("point" if lo == hi else "full" if (lo, hi) == (p["lo"], p["hi"]) else "partial")
+        self.assertEqual(shapes, {"point", "partial", "full"})
+
     def test_signed_endpoints(self):
         import oracle
         examples = []

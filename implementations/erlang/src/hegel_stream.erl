@@ -48,18 +48,25 @@ gamma(R,K) ->
     end.
 coin({R,_},P) -> word(R) < trunc(P*(1 bsl 64)).
 
-copy_pair(Root, Xs) ->
+copy_pair(Root, Nodes) ->
     R = make_ref(),
     put({?MODULE,R},Root),
     try
         word(R), % select the single span group
-        Indices = lists:seq(1,length(Xs)),
+        Indices = lists:seq(1,length(Nodes)),
         I = pick(R,Indices),
         J = pick(R,lists:delete(I,Indices)),
-        From = case word(R) bsr 63 of 1 -> min(I,J); 0 -> max(I,J) end,
-        V = lists:nth(From,Xs),
-        {[if K == I; K == J -> V; true -> X end || {K,X} <- lists:enumerate(Xs)],
-         get({?MODULE,R})}
+        %% Select spans before checking constraints. Only a compatible pair
+        %% consumes the next direction word.
+        #{constraints := C} = lists:nth(I,Nodes),
+        case lists:nth(J,Nodes) of
+            #{constraints := C} ->
+                From = case word(R) bsr 63 of 1 -> min(I,J); 0 -> max(I,J) end,
+                #{value := V} = lists:nth(From,Nodes),
+                {[if K == I; K == J -> V; true -> X end ||
+                  {K,#{value := X}} <- lists:enumerate(Nodes)],get({?MODULE,R})};
+            _ -> {none,get({?MODULE,R})}
+        end
     after close(R) end.
 
 pick(R,Pool) ->

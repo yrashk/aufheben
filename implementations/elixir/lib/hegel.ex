@@ -51,21 +51,19 @@ defmodule Hegel do
     end
   end
 
-  defp propose(root, seen, {xs, n}) when n > 0 do
-    {candidate, root} = Stream.copy_pair(root, xs)
-    more = {xs, n - 1}
+  defp propose(root, seen, {nodes, n}) when n > 0 do
+    {candidate, root} = Stream.copy_pair(root, nodes)
+    more = {nodes, n - 1}
 
-    if MapSet.member?(seen, candidate),
+    if is_nil(candidate) or MapSet.member?(seen, candidate),
       do: propose(root, seen, more),
       else: {candidate, root, more}
   end
 
   defp propose(root, _, _), do: {nil, root, nil}
 
-  defp compatible?([%{type: "integer", constraints: c} | [_ | _] = rest]),
-    do: Enum.all?(rest, &(&1.constraints == c))
-
-  defp compatible?(_), do: false
+  defp integer_group?([_, _ | _] = nodes), do: Enum.all?(nodes, &(&1.type == "integer"))
+  defp integer_group?(_), do: false
 
   defp generate(%{budget: n}, _, n, _, _, _), do: :ok
 
@@ -81,8 +79,8 @@ defmodule Hegel do
         :ok
 
       "pass" ->
-        if compatible?(r.nodes) do
-          more = if valid >= 9 and is_nil(prefix), do: {r.values, 5}, else: more
+        if integer_group?(r.nodes) do
+          more = if valid >= 9 and is_nil(prefix), do: {r.nodes, 5}, else: more
           generate(config, root, valid + 1, invalid, MapSet.put(seen, r.values), more)
         else
           generate(config, root, valid + 1, invalid, seen, more)

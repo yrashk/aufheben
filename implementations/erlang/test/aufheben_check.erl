@@ -12,7 +12,8 @@ encode(X) -> X.
 
 generator(#{<<"kind">> := <<"boolean">>}) -> hegel_gen:boolean();
 generator(#{<<"kind">> := <<"weighted">>,<<"p">> := P}) -> hegel_gen:boolean(float(P));
-generator(#{<<"kind">> := <<"integer">>,<<"lo">> := L,<<"hi">> := H}) -> hegel_gen:integer(L,H);
+generator(#{<<"kind">> := Kind,<<"lo">> := L,<<"hi">> := H})
+    when Kind == <<"integer">>; Kind == <<"dependent">> -> hegel_gen:integer(L,H);
 generator(#{<<"kind">> := <<"affine">>,<<"scale">> := A,<<"offset">> := B}=P) ->
     hegel_gen:map(fun(X) -> X*A+B end,generator(P#{<<"kind">> := <<"integer">>}));
 generator(#{<<"kind">> := <<"tuple">>,<<"parts">> := Parts}) ->
@@ -24,6 +25,12 @@ run(#{<<"program">> := Input}=Req) ->
     G = generator(P),
     Property = fun(TC) ->
         X = hegel:draw(TC,G),
+        case P of
+            #{<<"kind">> := <<"dependent">>} ->
+                Y = hegel:draw(TC,G),
+                hegel:draw(TC,hegel_gen:integer(min(X,Y),max(X,Y)));
+            _ -> ok
+        end,
         maps:get(<<"even_only">>,P,false) andalso hegel:assume(X rem 2 == 0),
         case P of #{<<"multiple_of">> := K} -> hegel:assume(X rem K == 0); _ -> ok end,
         Fail = case P of
@@ -79,7 +86,7 @@ verify(Path) ->
     io:format("~p runs, ~p callbacks, ~p replays, ~p skipped~n",[N,C,B,S]).
 
 verify_run(File,Doc,#{<<"program">> := P,<<"trace">> := Trace,<<"result">> := Result}=Row,{N,C,B,S}) ->
-    case lists:member(maps:get(<<"kind">>,P),[<<"boolean">>,<<"weighted">>,<<"integer">>,<<"affine">>]) of
+    case lists:member(maps:get(<<"kind">>,P),[<<"boolean">>,<<"weighted">>,<<"integer">>,<<"dependent">>,<<"affine">>]) of
         false -> {N,C,B,S+1};
         true ->
             Budget = maps:get(<<"budget">>,Row,maps:get(<<"test_cases">>,maps:get(<<"settings">>,Doc,#{}),32)),

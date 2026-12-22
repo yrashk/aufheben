@@ -3,6 +3,27 @@ defmodule Hegel.NativeTest do
   import Bitwise
   alias Hegel.{Generators, TestCase, Tape, Failure, EngineError}
   @opts [seed: 459_291_287_244, test_cases: 128, print_blob: false]
+  test "dependent bounds change during generation but replay stays strict" do
+    body = fn tc ->
+      bit = Generators.integer(min_value: 0, max_value: 1)
+      a = TestCase.draw!(tc, bit)
+      b = TestCase.draw!(tc, bit)
+      c = TestCase.draw!(tc, Generators.integer(min_value: min(a, b), max_value: max(a, b)))
+      assert c in min(a, b)..max(a, b)
+    end
+
+    observe = fn e -> send(self(), {:draws, e.draws}) end
+    assert :ok = Hegel.test!(body, seed: 15_755_400_384_264_957_320, test_cases: 11, observe: observe)
+    rows = for _ <- 1..11 do
+      assert_receive {:draws, xs}
+      xs
+    end
+    assert Enum.drop(rows, 9) == [[1, 0, 0], [1, 1, 1]]
+    assert_raise EngineError, "incompatible failure blob", fn ->
+      Hegel.replay_blob!(body, Tape.encode([0, 0, 1]))
+    end
+  end
+
   test "short compressed replay bodies" do
     assert Tape.encode([(1 <<< 511)+2]) == "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw=="
     for n <- 0..128, period <- [1,3,7,19,37,71] do

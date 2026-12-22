@@ -108,6 +108,19 @@
   (is (thrown? IllegalArgumentException (g/vector {:size -1} (g/boolean))))
   (is (thrown? IllegalArgumentException (g/vector {:size 2 :unique? true} (g/boolean)))))
 
+(deftest dependent-prefix
+  (let [events (atom [])
+        body (fn [_]
+               (h/let [a (g/long 0 1) b (g/long 0 1)
+                       c (g/long (min a b) (max a b))]
+                 (assert (<= (min a b) c (max a b)))))
+        result (h/test-fn! {:seed 15755400384264957320N :test-cases 11
+                            :observe #(swap! events conj (:draws %))} body)]
+    (is (:passed? result))
+    (is (= [[1 0 0] [1 1 1]] (subvec @events 9)))
+    (is (= :error (:status (h/test-fn! {:reproduce-failure (tape/encode [0 0 1])}
+                                       (fn [tc] (body tc) (assert false))))))))
+
 (deftest signed-endpoints
   (doseq [x [Byte/MIN_VALUE Byte/MAX_VALUE Short/MIN_VALUE Short/MAX_VALUE
              Integer/MIN_VALUE Integer/MAX_VALUE Long/MIN_VALUE Long/MAX_VALUE]]

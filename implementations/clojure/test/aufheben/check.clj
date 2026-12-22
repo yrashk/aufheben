@@ -18,7 +18,7 @@
     "list" (g/vector {:min-size minimum :max-size maximum} (g/wide-integer lo hi))
     "boolean" (g/boolean)
     "weighted" (g/boolean p)
-    "integer" (if (<= Long/MIN_VALUE lo hi Long/MAX_VALUE)
+    ("integer" "dependent") (if (<= Long/MIN_VALUE lo hi Long/MAX_VALUE)
                 (g/long lo hi) (g/wide-integer lo hi))
     "affine" (g/fmap #(+' offset (*' % scale)) (g/wide-integer lo hi))
     "tuple" (let [gs (mapv generator parts)]
@@ -35,11 +35,14 @@
                replay (assoc :reproduce-failure blob)
                suppress_filter (assoc :suppress-health-checks [:filter-too-much]))
         report (h/test! opts
-                 (h/let [v gen x (if (= "list" (:kind program)) (reduce +' 0 v) v)]
-                   (when even_only (h/assume! (even? x)))
-                   (when multiple_of (h/assume! (zero? (rem x multiple_of))))
-                   (when (if fail_at (<= fail_at x (or fail_through x)) replay)
-                     (throw (ex-info "counterexample" {})))))
+                 (if (= "dependent" (:kind program))
+                   (h/let [a gen b gen c (g/wide-integer (min a b) (max a b))]
+                     (assert (<= (min a b) c (max a b))))
+                   (h/let [v gen x (if (= "list" (:kind program)) (reduce +' 0 v) v)]
+                     (when even_only (h/assume! (even? x)))
+                     (when multiple_of (h/assume! (zero? (rem x multiple_of))))
+                     (when (if fail_at (<= fail_at x (or fail_through x)) replay)
+                       (throw (ex-info "counterexample" {}))))))
         failure (first (:failures report))
         result (case (:status report)
                  :passed {:status "pass"}
@@ -57,7 +60,7 @@
     (doseq [file (file-seq (io/file path)) :when (.endsWith (.getName file) ".json")
             :let [doc (json/read-str (slurp file) :key-fn keyword)]
             {:keys [program seed budget trace result]} (:runs doc)]
-      (if (or (#{"integer" "affine" "weighted" "boolean"} (:kind program))
+      (if (or (#{"integer" "dependent" "affine" "weighted" "boolean"} (:kind program))
               (and (= "list" (:kind program)) (= (:minimum program) (:maximum program))
                    (or (nil? (:fail_at program))
                        (and (= 2 (:minimum program)) (= 0 (:lo program))))))

@@ -54,10 +54,10 @@
 
 (defn- mutation [root pending seen]
   (loop []
-    (when-let [[xs n] @pending]
-      (vswap! pending (fn [_] (when (> n 1) [xs (dec n)])))
-      (c/let [candidate (stream/copy-element root xs)]
-        (if (contains? @seen candidate) (recur) candidate)))))
+    (when-let [[xs bounds n] @pending]
+      (vswap! pending (fn [_] (when (> n 1) [xs bounds (dec n)])))
+      (c/let [candidate (stream/copy-element root xs bounds)]
+        (if (or (nil? candidate) (contains? @seen candidate)) (recur) candidate)))))
 
 (defn test-fn! [{:keys [test-cases seed reproduce-failure suppress-health-checks observe]
                  :or {test-cases 100}} body]
@@ -77,12 +77,10 @@
                   r (run :generate rng prefix false)]
             (case (:verdict r)
               :pass (c/let [xs (mapv :value (:nodes r))]
-                      (when (and (> (count xs) 1) (every? integer? xs)
-                                 (or (= (count xs) (:vector-size r))
-                                     (apply = (map :constraints (:nodes r)))))
+                      (when (and (> (count xs) 1) (every? integer? xs))
                         (vswap! seen conj xs)
                         (when (and (nil? prefix) (>= valid 9))
-                          (vreset! pending [xs 5])))
+                          (vreset! pending [xs (mapv :constraints (:nodes r)) 5])))
                       (if (empty? xs) pass (recur (inc valid) rejected)))
               :reject (cond
                         (and (not suppress) (< valid 10) (>= (inc rejected) 50))

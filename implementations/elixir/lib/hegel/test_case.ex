@@ -65,6 +65,9 @@ defmodule Hegel.TestCase do
         [] -> throw({:hegel, :stop_test})
       end
 
+    # A generated prefix may change the interval of a later draw. Replay stays strict.
+    x = if s.tape != nil and s.rng != nil and kind == "integer" and not valid.(x),
+      do: generate.(nil), else: x
     if not valid.(x), do: throw({:hegel, :stop_test})
     node = %{type: kind, value: x, constraints: constraints, was_forced: forced}
     Process.put(tc.ref, %{s | nodes: [node | s.nodes], tape: tape})

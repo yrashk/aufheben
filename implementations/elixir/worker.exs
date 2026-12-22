@@ -15,7 +15,7 @@ defmodule Portable do
   defp generator(%{"kind" => "boolean"}), do: Generators.boolean()
   defp generator(%{"kind" => "weighted", "p" => p}), do: Generators.boolean(p)
 
-  defp generator(%{"kind" => "integer", "lo" => lo, "hi" => hi}),
+  defp generator(%{"kind" => k, "lo" => lo, "hi" => hi}) when k in ["integer", "dependent"],
     do: Generators.integer(min_value: lo, max_value: hi)
 
   defp generator(%{"kind" => "affine"} = p),
@@ -40,6 +40,10 @@ defmodule Portable do
 
     body = fn tc ->
       x = TestCase.draw!(tc, g)
+      if p["kind"] == "dependent" do
+        y = TestCase.draw!(tc, g)
+        TestCase.draw!(tc, Generators.integer(min_value: min(x, y), max_value: max(x, y)))
+      end
       if p["even_only"], do: TestCase.assume(tc, rem(x, 2) == 0)
       if k = p["multiple_of"], do: TestCase.assume(tc, rem(x, k) == 0)
 
@@ -119,7 +123,7 @@ defmodule Portable do
         {n, c, b, s} ->
           p = row["program"]
 
-          if p["kind"] in ["integer", "affine", "boolean", "weighted"] do
+          if p["kind"] in ["integer", "dependent", "affine", "boolean", "weighted"] do
             ctx = {file, p, row["seed"]}
             req = Map.put_new(row, "budget", doc["settings"]["test_cases"])
             check(Map.take(row, ["trace", "result"]), run(req), ctx)

@@ -10,8 +10,11 @@
 (defn fmap [f g] (->Generator (comp f (:sample g))))
 (defn bind [f g] (->Generator (fn [tc] ((:sample (f ((:sample g) tc))) tc))))
 
-(defn- choice [{:keys [nodes tape rng]} kind constraints forced valid generate]
-  (let [v (if tape (get tape (count @nodes)) (generate rng))]
+(defn- choice [{:keys [nodes tape rng phase]} kind constraints forced valid generate]
+  (let [v (if tape (get tape (count @nodes)) (generate rng))
+        ;; A copied bound can invalidate a later dependent choice.
+        v (if (and tape (= phase :generate) (= kind "integer") (not (valid v)))
+            (generate nil) v)]
     (when-not (valid v) (throw (ex-info "choice did not reproduce" {::invalid true})))
     (vswap! nodes conj {:type kind :value v :constraints constraints :was_forced forced})
     v))

@@ -125,7 +125,11 @@ choose(TC,Kind,C,Forced,Draw,Valid) ->
     #{source := Source,nodes := Nodes} = State = get(TC),
     {X,Next} = case Source of
         [] -> throw(hegel_overrun);
-        [Y|Ys] -> {Y,Ys};
+        [Y|Ys] ->
+            case Kind == integer andalso maps:get(phase,State) == generate andalso not Valid(Y) of
+                true -> {Draw(simple),Ys};
+                false -> {Y,Ys}
+            end;
         S -> {Draw(S),S}
     end,
     Valid(X) orelse throw(hegel_overrun),
@@ -134,7 +138,7 @@ choose(TC,Kind,C,Forced,Draw,Valid) ->
 
 invoke({Property,Opts},Phase,Source,Eligible) ->
     TC = make_ref(),
-    put(TC,#{source => Source,nodes => [],draws => [],notes => []}),
+    put(TC,#{source => Source,phase => Phase,nodes => [],draws => [],notes => []}),
     Previous = {get(?TC_KEY),get(?CLEANUP_KEY)},
     {Result,State} = try {execute(Property,TC),get(TC)}
              after
@@ -158,15 +162,15 @@ invoke({Property,Opts},Phase,Source,Eligible) ->
 propose(Root,Seen,{Xs,N}) when N > 0 ->
     {Ys,Next} = hegel_stream:copy_pair(Root,Xs),
     More = {Xs,N-1},
-    case maps:is_key(Ys,Seen) of
+    case Ys == none orelse maps:is_key(Ys,Seen) of
         true -> propose(Next,Seen,More);
         false -> {Ys,Next,More}
     end;
 propose(Root,_,_) -> {none,Root,none}.
 
-compatible([#{type := integer, constraints := C}|[_|_]=Rest]) ->
-    lists:all(fun(#{constraints := Other}) -> C =:= Other end,Rest);
-compatible(_) -> false.
+integer_group([_,_|_]=Nodes) ->
+    lists:all(fun(#{type := Type}) -> Type == integer end,Nodes);
+integer_group(_) -> false.
 
 generate(_,_,0,_,_,_,_) -> passed();
 generate({_,Opts}=Config,Parent,Left,V,I,Seen,Pending) ->
@@ -180,9 +184,9 @@ generate({_,Opts}=Config,Parent,Left,V,I,Seen,Pending) ->
     case Row of
         #{result := valid,nodes := []} -> passed();
         #{result := valid,nodes := Nodes,values := Xs} ->
-            case compatible(Nodes) of
+            case integer_group(Nodes) of
                 true ->
-                    P = if Prefix == none, V >= 9 -> {Xs,5}; true -> More end,
+                    P = if Prefix == none, V >= 9 -> {Nodes,5}; true -> More end,
                     generate(Config,Next,Left-1,V+1,I,Seen#{Xs => true},P);
                 false -> generate(Config,Next,Left-1,V+1,I,Seen,More)
             end;

@@ -988,5 +988,11 @@
     "group": "Scalar shrinking",
     "description": "Draw from a narrow range at the minimum or maximum signed 8-, 16-, 32- or 64-bit integer. Only the endpoint fails. Check the exact search, reduction and recorded failure at each representation boundary.",
     "reviewed": "e8dab89034163369952df0b1da9f7123b6d795616f163304bb107a7f18fb6a99"
+  },
+  {
+    "id": "dependent-compact",
+    "group": "Integers",
+    "description": "Draw two integers from a range of two to five values, then draw between them. Equal endpoints force the last value. Copying an earlier choice can change the last interval, so check its bounds and the next generated case as well as the values.",
+    "reviewed": "b7ef24d5969a31a1390e21cd5f8ad0bc87ebac14ea81a00e208fdfc5a3cc6e54"
   }
 ]

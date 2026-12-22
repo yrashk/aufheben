@@ -151,11 +151,13 @@
                   (+ lo (uniform s (inc span)))
                   (min hi (max lo (sample s lower upper)))))))))
 
-(defn copy-element [root xs]
+(defn copy-element [root xs constraints]
   ;; Span group selection also consumes a word for a singleton group.
   (pick root [nil])
   (let [indices (vec (range (count xs)))
         i (pick root indices)
-        j (pick root (remove #{i} indices))
-        v (xs (if (neg? (word root)) (min i j) (max i j)))]
-    (assoc xs i v j v)))
+        j (pick root (remove #{i} indices))]
+    ;; Reject unlike intervals before consuming a direction word.
+    (when (= (constraints i) (constraints j))
+      (let [v (xs (if (neg? (word root)) (min i j) (max i j)))]
+        (assoc xs i v j v)))))
