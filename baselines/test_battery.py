@@ -139,6 +139,29 @@ class Battery(unittest.TestCase):
         self.assertEqual({e["index"] for e in errors if not e["replay"]}, skipped)
         self.assertEqual({e["index"] for e in errors}, skipped)
 
+    def test_original_rust_counted_corpus(self):
+        result = json.loads((HERE / "reports/rust-counted.json").read_bytes())["rust"]
+        self.assertEqual(result["revision"], PINS["rust"])
+        self.assertEqual(result["identity"]["core"], version("rust"))
+        digest = hashlib.sha256()
+        total = failures = 0
+        for stem in result["reports"]:
+            data = (ROOT / "properties/reports" / (stem + ".json")).read_bytes()
+            digest.update(data)
+            source = json.loads(data)
+            if "runs" in source:
+                failures += len(source["runs"])
+                total += len(source["runs"])
+            else:
+                total += sum(len(b["inputs"]) + len(b["findings"]) for b in source["batches"])
+        self.assertEqual(result["corpus_sha256"], digest.hexdigest())
+        counts = result["counts"]
+        self.assertEqual(counts["runs"], total)
+        self.assertEqual(counts["replays"], failures)
+        for key in ("runs", "replays"):
+            self.assertEqual(counts[key], counts["matching_" + key])
+        self.assertEqual(result["differences"], [])
+
     def test_original_rust_clone_corpus(self):
         result = json.loads((HERE / "reports/rust-clones.json").read_bytes())["rust"]
         self.assertEqual(result["revision"], PINS["rust"])

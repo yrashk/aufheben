@@ -12,7 +12,7 @@ for line in sys.stdin:
             p = case["program"]
             if p["kind"] == "tuple":
                 p = dict(p, fail_at=())
-            elif p["kind"] not in ("integer", "affine", "list", "streams"):
+            elif p["kind"] not in ("integer", "affine", "list", "streams", "counted"):
                 raise ValueError("unsupported replay program")
             event = replay(p, case["blob"])
             if event["verdict"] != "fail":

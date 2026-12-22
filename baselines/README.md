@@ -395,3 +395,19 @@ generators. It transports tagged integers and uses num-bigint 0.4.8
 for sums and thresholds. The 101 exclusions require an integer draw
 outside those generator ranges. See [F107](../FINDINGS.md#f107-the-rust-clone-adapter-must-check-both-draws-and-their-sum)
 for the original mismatches and the width regression.
+
+### Counted callbacks in Rust and Python
+
+After building the Rust adapter above, use the pinned Python environment.
+
+```sh
+python pairs.py --counted --cache /tmp/battery --out /tmp/counted.json
+cmp /tmp/counted.json reports/rust-counted.json
+```
+
+The [report](reports/rust-counted.json) compares original Rust 0.54.8
+and Python 0.6.1 with libhegel 0.53.8. All 579 programs, 29,982 callbacks
+and 192 explicit replays matched on draws, verdicts and status. The
+adapter records partial draws on interruption. The comparison includes
+387 filtered runs, 128 generation-only failures and 64 runs with
+shrinking. It does not compare shrink acceptance flags or choice trees.

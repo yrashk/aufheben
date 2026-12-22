@@ -1,4 +1,4 @@
-"""Compare original OCaml and Rust integer list and Rust clone callbacks with pinned Python."""
+"""Compare original Rust and OCaml callbacks with pinned Python."""
 import argparse
 from collections import Counter
 from contextlib import ExitStack
@@ -10,10 +10,13 @@ import subprocess
 from run import DEFAULT, PINS, ROOT, command, decode, difference, expected, fits_stream, request, version
 from recheck import cases
 import oracle
+import reference as ref
 from reference import encode
 
 
 SUITES = {
+    "counted": ("counted-replay", "counted-replay-shrunk", "counted-filter", "count-filter-fresh",
+                "lean-count-filter-before", "odin-count-filter-before", "swift-count-filter-before"),
     "streams": (
         "clone-before", "clone-streams", "clone-shrink", "clone-window",
         "clone-siblings", "clone-sibling-window", "clone-sibling-bounds-before",
@@ -30,16 +33,26 @@ SUITES = {
 }
 
 
+def inputs(source):
+    if "batches" in source:
+        for _, case in cases(source, None):
+            yield case
+    else:
+        for run in source["runs"]:
+            yield dict(program=run["program"], seed=run["seed"], budget=source["budget"])
+
+
 def run(cache, suite="fixed"):
     if (oracle.h.__version__, oracle.h._native.version()) != ("0.6.1", "0.53.8"):
         raise RuntimeError("use the pinned oracle environment")
     reports = SUITES[suite]
-    grouped = suite not in ("fixed", "streams")
+    rust_only = suite in ("streams", "counted")
+    grouped = suite != "fixed" and not rust_only
     summary = {}
     with ExitStack() as stack:
         workers = {}
         for name, binding in (("ocaml", "0.28.3"), ("rust", "0.54.8")):
-            if suite == "streams" and name == "ocaml":
+            if rust_only and name == "ocaml":
                 continue
             worker = stack.enter_context(subprocess.Popen(
                 command(name, cache), cwd=cache, stdin=subprocess.PIPE,
@@ -49,22 +62,30 @@ def run(cache, suite="fixed"):
                 raise RuntimeError(identity)
             workers[name] = worker
             summary[name] = dict(identity=identity, core=version(name), counts=Counter(), differences=[])
-        if suite == "streams":
+        if rust_only:
             summary["rust"].update(reports=reports, revision=PINS["rust"], oracle="hegeltest 0.6.1")
             digest = hashlib.sha256()
         if grouped:
             summary["ocaml"]["element_generator"] = "grouped composite"
         for report in reports:
             data = (ROOT / "properties/reports" / (report + ".json")).read_bytes()
-            if suite == "streams":
+            if rust_only:
                 digest.update(data)
             source = json.loads(data)
-            for index, (_, case) in enumerate(cases(source, None)):
+            for index, case in enumerate(inputs(source)):
                 p = case["program"]
                 if suite == "streams" and not fits_stream(p):
                     summary["rust"]["counts"]["outside_generator_range"] += 1
                     continue
-                result = oracle.record(p, case["seed"], case["budget"])
+                if suite == "counted" and "runs" in source:
+                    phases = ref.PHASES if source["shrink"] else (ref.h.Phase.generate,)
+                    result = ref.record(p, case["seed"], budget=case["budget"], phases=phases)
+                    frozen = source["runs"][index]
+                    if any(result["result"][k] != frozen[k] for k in ("blob", "draws")):
+                        raise ValueError(("oracle drift", report, index))
+                    case = dict(case, program=dict(p, shrink=source["shrink"]))
+                else:
+                    result = oracle.record(p, case["seed"], case["budget"])
                 for name, worker in workers.items():
                     counts = summary[name]["counts"]
                     seed = case["seed"]
@@ -85,7 +106,7 @@ def run(cache, suite="fixed"):
                             continue
                         else:
                             counts["runs"] += 1
-                        if suite == "streams" and not replay:
+                        if rust_only and not replay:
                             counts["callbacks"] += len(result["trace"])
                         if suite == "streams":
                             payload["program"] = encode(p)
@@ -98,7 +119,7 @@ def run(cache, suite="fixed"):
                                 report=report, index=index, replay=replay, difference=diff))
                         else:
                             counts["matching_replays" if replay else "matching_runs"] += 1
-        if suite == "streams":
+        if rust_only:
             summary["rust"]["corpus_sha256"] = digest.hexdigest()
         for worker in workers.values():
             worker.stdin.close()
@@ -112,6 +133,8 @@ if __name__ == "__main__":
     parser.add_argument("--cache", type=Path, default=DEFAULT)
     parser.add_argument("--out", type=Path, required=True)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--counted", dest="suite", action="store_const", const="counted",
+                       help="compare counted filters, generation, shrinking and replay in Rust")
     group.add_argument("--streams", dest="suite", action="store_const", const="streams",
                        help="compare Rust TestCase clones with Python including replay")
     group.add_argument("--vectors", dest="suite", action="store_const", const="vectors",

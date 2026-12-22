@@ -116,7 +116,7 @@ property :: proc(tc: ^h.Test_Case,d: ^Data) {
     }
     if p["even_only"].(bool) or_else false {h.assume(tc,x%2==0)}
     if k:=num(p["multiple_of"]); k!=0 {h.assume(tc,x%k==0)}
-    fails := d.replay
+    fails := d.replay && p["kind"].(string) == "tuple"
     if "fail_at" in p {
         fails = x>=num(p["fail_at"]) && ("fail_through" not_in p || x<=num(p["fail_through"]))
     }

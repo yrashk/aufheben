@@ -1,0 +1,415 @@
+{
+  "revision": "932ea00",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "cases": [
+    {
+      "request": {
+        "op": "replay",
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 0
+        },
+        "blob": "AAEAAAAACgEAAAAA"
+      },
+      "oracle": "DidNotReproduce",
+      "responses": {
+        "odin/build/check": {
+          "event": {
+            "phase": "final",
+            "verdict": "fail",
+            "draws": [
+              0
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                }
+              }
+            ]
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        "lean/.lake/build/bin/checker": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "choice_nodes": [
+              {
+                "constraints": {
+                  "max_value": 0,
+                  "min_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                },
+                "type": "integer",
+                "value": 0,
+                "was_forced": false
+              }
+            ],
+            "draws": [
+              0
+            ],
+            "phase": "final",
+            "verdict": "fail"
+          }
+        },
+        "swift/.build/debug/Check": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "phase": "final",
+            "draws": [
+              0
+            ],
+            "verdict": "fail",
+            "choice_nodes": [
+              {
+                "value": 0,
+                "type": "integer",
+                "was_forced": false,
+                "constraints": {
+                  "max_value": 0,
+                  "shrink_towards": 0,
+                  "min_value": 0,
+                  "weights": null
+                }
+              }
+            ]
+          }
+        },
+        "swift/nassersala/.build/debug/Check": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "verdict": "fail",
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "max_value": 0,
+                  "weights": null,
+                  "min_value": 0,
+                  "shrink_towards": 0
+                }
+              }
+            ],
+            "draws": [
+              0
+            ],
+            "phase": "final"
+          }
+        },
+        "swift/semantical/.build/debug/Check": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "verdict": "fail",
+            "choice_nodes": [
+              {
+                "constraints": {
+                  "weights": null,
+                  "min_value": 0,
+                  "shrink_towards": 0,
+                  "max_value": 0
+                },
+                "was_forced": false,
+                "type": "integer",
+                "value": 0
+              }
+            ],
+            "phase": "final",
+            "draws": [
+              0
+            ]
+          }
+        },
+        "python/worker.py": {
+          "error": "failure did not reproduce"
+        },
+        "racket/worker.rkt": {
+          "error": "replay: failure did not reproduce"
+        }
+      }
+    },
+    {
+      "request": {
+        "op": "replay",
+        "program": {
+          "kind": "integer",
+          "lo": 0,
+          "hi": 0
+        },
+        "blob": "AAEAAAAACgEAAAAA"
+      },
+      "oracle": "DidNotReproduce",
+      "responses": {
+        "odin/build/check": {
+          "event": {
+            "phase": "final",
+            "verdict": "fail",
+            "draws": [
+              0
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                }
+              }
+            ]
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        "lean/.lake/build/bin/checker": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "choice_nodes": [
+              {
+                "constraints": {
+                  "max_value": 0,
+                  "min_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                },
+                "type": "integer",
+                "value": 0,
+                "was_forced": false
+              }
+            ],
+            "draws": [
+              0
+            ],
+            "phase": "final",
+            "verdict": "fail"
+          }
+        },
+        "swift/.build/debug/Check": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "verdict": "fail",
+            "draws": [
+              0
+            ],
+            "phase": "final",
+            "choice_nodes": [
+              {
+                "was_forced": false,
+                "constraints": {
+                  "weights": null,
+                  "max_value": 0,
+                  "min_value": 0,
+                  "shrink_towards": 0
+                },
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "swift/nassersala/.build/debug/Check": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "draws": [
+              0
+            ],
+            "phase": "final",
+            "verdict": "fail",
+            "choice_nodes": [
+              {
+                "constraints": {
+                  "weights": null,
+                  "min_value": 0,
+                  "max_value": 0,
+                  "shrink_towards": 0
+                },
+                "was_forced": false,
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "swift/semantical/.build/debug/Check": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "constraints": {
+                  "shrink_towards": 0,
+                  "min_value": 0,
+                  "max_value": 0,
+                  "weights": null
+                },
+                "was_forced": false,
+                "value": 0
+              }
+            ],
+            "verdict": "fail",
+            "draws": [
+              0
+            ],
+            "phase": "final"
+          }
+        },
+        "python/worker.py": {
+          "error": "failure did not reproduce"
+        },
+        "racket/worker.rkt": {
+          "error": "replay: failure did not reproduce"
+        }
+      }
+    },
+    {
+      "request": {
+        "op": "replay",
+        "program": {
+          "kind": "affine",
+          "lo": 0,
+          "hi": 0,
+          "scale": 2,
+          "offset": 1
+        },
+        "blob": "AAEAAAAACgEAAAAA"
+      },
+      "oracle": "DidNotReproduce",
+      "responses": {
+        "odin/build/check": {
+          "event": {
+            "phase": "final",
+            "verdict": "fail",
+            "draws": [
+              1
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                }
+              }
+            ]
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        "lean/.lake/build/bin/checker": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "choice_nodes": [
+              {
+                "constraints": {
+                  "max_value": 0,
+                  "min_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                },
+                "type": "integer",
+                "value": 0,
+                "was_forced": false
+              }
+            ],
+            "draws": [
+              1
+            ],
+            "phase": "final",
+            "verdict": "fail"
+          }
+        },
+        "swift/.build/debug/Check": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "choice_nodes": [
+              {
+                "value": 0,
+                "type": "integer",
+                "was_forced": false,
+                "constraints": {
+                  "max_value": 0,
+                  "min_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                }
+              }
+            ],
+            "phase": "final",
+            "verdict": "fail",
+            "draws": [
+              1
+            ]
+          }
+        },
+        "swift/nassersala/.build/debug/Check": {
+          "event": {
+            "choice_nodes": [
+              {
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "weights": null,
+                  "shrink_towards": 0
+                },
+                "value": 0,
+                "type": "integer",
+                "was_forced": false
+              }
+            ],
+            "phase": "final",
+            "verdict": "fail",
+            "draws": [
+              1
+            ]
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        "swift/semantical/.build/debug/Check": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "verdict": "fail",
+            "phase": "final",
+            "draws": [
+              1
+            ],
+            "choice_nodes": [
+              {
+                "was_forced": false,
+                "type": "integer",
+                "value": 0,
+                "constraints": {
+                  "weights": null,
+                  "max_value": 0,
+                  "shrink_towards": 0,
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "python/worker.py": {
+          "error": "failure did not reproduce"
+        },
+        "racket/worker.rkt": {
+          "error": "replay: failure did not reproduce"
+        }
+      }
+    }
+  ],
+  "revision_scope": "Lean, Odin and Swift before the predicate fix. Racket and Python include counted replay support added in this change."
+}

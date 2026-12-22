@@ -8,6 +8,17 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_counted_replay_consumes_only_valid_prefix(self):
+        for hi in range(2, 33):
+            p = dict(kind="counted", lo=0, hi=hi, sized=True, fail_at=1)
+            event = replay(p, blob([1, hi, 0]))
+            self.assertEqual(event["draws"], [1, hi])
+            self.assertEqual(event["verdict"], "fail")
+            self.assertEqual(len(event["choice_nodes"]), 2)
+            for tape in ([2, hi, 0], [2, 0], [True, 1], [1, True]):
+                with self.assertRaises(ValueError):
+                    replay(p, blob(tape))
+
     def test_replay_changed_child_limit(self):
         def plan(limit):
             return dict(kind="streams", steps=[["clone", 0], ["int", 1], ["int", 1, 0, limit]],

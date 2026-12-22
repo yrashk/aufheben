@@ -18,6 +18,7 @@ if Path(oracle.h.__file__).resolve().parent != ROOT / "hegel":
 
 def replay_failure(p, encoded):
     from mixed_campaign import generator
+    multi = p["kind"] in ("streams", "counted")
     if p["kind"] == "list":
         gen = oracle.g.lists(oracle.g.integers(p["lo"], p["hi"]),
                              min_size=p["minimum"], max_size=p["maximum"])
@@ -25,13 +26,15 @@ def replay_failure(p, encoded):
         gen = generator(p)
     elif p["kind"] in ("integer", "affine"):
         gen = oracle.ref.compile_generator(p)
-    elif p["kind"] != "streams":
+    elif not multi:
         raise ValueError("unsupported replay program")
 
     def prop(tc):
-        if p["kind"] == "streams":
+        if multi:
             draws = []
             total = oracle.ref.draw(tc, p, draws)
+            if (p.get("even_only") and total % 2) or total % p.get("multiple_of", 1):
+                return
             if "fail_at" in p and p["fail_at"] <= total <= p.get("fail_through", total):
                 raise oracle.ref.Counterexample(draws, tc._handle.nodes)
             return
@@ -48,7 +51,7 @@ def replay_failure(p, encoded):
         oracle.h.run(prop, database=None, reproduce_blob=encoded)
     except oracle.ref.Counterexample as failure:
         value, nodes = failure.args
-        draws = value if p["kind"] == "streams" else [oracle.portable(value)]
+        draws = value if multi else [oracle.portable(value)]
         event = dict(phase="final", verdict="fail", draws=draws, choice_nodes=nodes)
         return dict(event=event, blob=blob(node_values(nodes)))
     raise ValueError("expected failure")

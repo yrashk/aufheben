@@ -2314,6 +2314,57 @@ These were native worker errors. Racket, Julia, Nim and both Python
 paths agree with the oracle. See the [new inputs](properties/reports/count-filter-fresh.json)
 and [reproduction commands](properties/README.md#filtered-counted-draws).
 
+## F110 Changing the count changes which elements a replay may consume
+
+With Python 0.6.1 and libhegel 0.53.8, draw n in 0..6 and n elements
+in 0..floor(6/max(1,n)). Fail for any count. Replay these raw tapes.
+
+| Tape | Blob | Result |
+|---|---|---|
+| `[1,6,0]` | `AAMAAAAACgEAAAABAAoBAAAABgAKAQAAAAA=` | Failure on `[1,6]` |
+| `[2,6,0]` | `AAMAAAAACgEAAAACAAoBAAAABgAKAQAAAAA=` | `DidNotReproduce` |
+
+Both tapes have enough elements. The first callback consumes just one
+element and discards the suffix. In the second, 6 exceeds the new maximum
+of 3. The repair used for generated mutations in [F93](#f93-a-copied-count-can-invalidate-an-existing-element)
+would change a recorded choice. Explicit replay must reject that tape.
+All [ten native paths](properties/README.md#counted-failure-replay)
+now agree on the verdict and the exact consumed prefix.
+
+## F111 A removed predicate still produced a failure
+
+Replay `AAEAAAAACgEAAAAA` (one integer zero) against
+`{"kind":"counted","lo":0,"hi":0}`. With `fail_at=0` the example
+fails. Remove that field and the original Python 0.6.1 binding with
+libhegel 0.53.8 raises `DidNotReproduce`. Racket and native Python
+reject the request too. Lean, Odin and the three Swift paths still
+returned a failing event. The [original responses](properties/reports/removed-predicate-before.json)
+also cover integer and affine programs.
+
+The workers had applied the tuple replay convention to every program
+without a threshold. They now use an unconditional failure only for
+tuples. All ten paths reject the three predicate-free examples and
+still reproduce a one-element tuple on the same tape. This checks a
+different path from merely moving an existing threshold.
+
+## F112 Counted minima can change without an accepted observation
+
+At seed 510982787, budget 32, draw n in 0..2 followed by n integers
+in 0..floor(2/max(1,n)). Fail at n ≥ 1. In the [shrunk report](properties/reports/counted-replay-shrunk.json)
+the first failure is `[1,2]`. Zero-based callback 8 fails with
+`[1,0]` and `accepted=false`. Callback 72 returns that same smaller
+failure as the final result. No callback is marked accepted.
+
+This extends [F81](#f81-a-zero-probe-can-become-the-minimum-without-an-accepted-callback)
+to a multi-draw property. A cached result can supply the minimum.
+The acceptance flag describes the observed attempt. Counting those
+flags cannot determine whether the final choices changed. Eleven of
+64 cases changed with zero accepted observations. The
+[original Rust frontend](baselines/reports/rust-counted.json) matched
+Python on draws, verdicts and status. Only the Python oracle measured
+the acceptance flags. The [regression](properties/test_counted_replay.py)
+checks the flag and final minimum separately.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

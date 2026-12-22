@@ -106,7 +106,7 @@ private def body (p : Json) (g : Gen Json) (reproducing : Bool)
       let hi := (number (getVal p "fail_through")).getD x
       if lo <= x && x <= hi then Hegel.Property.failure "counterexample"
       return
-  if reproducing then Hegel.Property.failure "counterexample"
+  if reproducing && text p "kind" == "tuple" then Hegel.Property.failure "counterexample"
 
 private def err (message : String) := Json.mkObj [("error",.str message)]
 

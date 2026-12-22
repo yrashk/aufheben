@@ -166,7 +166,7 @@ function event!(tc,p,phase="generate")
     local draws,status
     try
         if p["kind"] == "counted"
-            haskey(p,"fail_at") && throw(ArgumentError("counted shrinking unsupported"))
+            phase != "final" && haskey(p,"fail_at") && throw(ArgumentError("counted shrinking unsupported"))
             lo,hi = p["lo"],p["hi"]
             n = integerdraw!(tc,lo,hi)
             limit = get(p,"sized",false) ? hi ÷ max(n,1) : hi

@@ -49,7 +49,8 @@ fn check(request: Value) -> Value {
         .print_blob(false)
         .verbosity(Verbosity::Quiet)
         .phases([Phase::Generate, Phase::Shrink]);
-    if p["kind"] == "streams" && p["shrink"] != true {
+    if (p["kind"] == "streams" && p["shrink"] != true)
+        || (p["kind"] == "counted" && p["shrink"] == false) {
         settings = settings.phases([Phase::Generate]);
     }
     if p["suppress_filter"] == true {
@@ -138,6 +139,16 @@ fn check(request: Value) -> Value {
             }
             "list" => json!([tc.draw(gs::vecs(gen_int())
                 .min_size(i("minimum") as usize).max_size(i("maximum") as usize))]),
+            "counted" => {
+                let n = tc.draw(gen_int());
+                let hi = if p["sized"] == true { i("hi") / n.max(1) } else { i("hi") };
+                let draws = event["draws"].as_array_mut().unwrap();
+                draws.push(json!(n));
+                for _ in 0..n {
+                    draws.push(json!(tc.draw(ints(i("lo"), hi))));
+                }
+                event["draws"].take()
+            }
             "dependent" => {
                 let a = tc.draw(gen_int());
                 let b = tc.draw(gen_int());

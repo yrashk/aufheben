@@ -206,7 +206,7 @@ proc event*(tc: TestCase, p: JsonNode, phase = "generate"): JsonNode =
   var status: string
   try:
     if p["kind"].str == "counted":
-      if p.hasKey("fail_at"): raise newException(ValueError, "counted shrinking unsupported")
+      if phase != "final" and p.hasKey("fail_at"): raise newException(ValueError, "counted shrinking unsupported")
       let lo = p["lo"].asInt
       let hi = p["hi"].asInt
       let n = tc.intDraw(lo, hi)

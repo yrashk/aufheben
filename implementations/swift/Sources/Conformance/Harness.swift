@@ -151,7 +151,7 @@ public struct Harness {
                         return
                     }
                 }
-                if replay { throw Problem.counterexample }
+                if replay && p["kind"].text == "tuple" { throw Problem.counterexample }
             }
             if let failure {
                 guard case Problem.counterexample = failure.error else { throw failure.error }

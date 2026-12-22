@@ -1677,3 +1677,15 @@ and one reduction across 9,366 callbacks. Each native verifier passed
 739 fixture runs, 25,261 callbacks and 198 independent failure replays.
 The counted programs use zero-based ranges with maxima through 32.
 General counted shrinking and replay of counted failures remain open.
+
+### Counted failure replay
+
+The [replay campaign](properties/README.md#counted-failure-replay) adds
+[128 initial failures](properties/reports/counted-replay.json) and
+[64 failures after shrinking](properties/reports/counted-replay-shrunk.json).
+All ten paths passed 657 positive replays and 1,577 negative variants
+per worker, plus three removed-predicate controls per report, both live
+and offline. The original Rust and Python bindings also matched on
+[579 runs](baselines/reports/rust-counted.json). See F110–F112 in the
+[findings register](FINDINGS.md). The native checks establish replay
+of the resulting failures. Exact native counted shrink histories remain open.

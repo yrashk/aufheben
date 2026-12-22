@@ -1022,3 +1022,26 @@ python recheck.py reports/{counted-filter,*-count-filter-before,count-filter-fre
 
 These programs exercise generation, mutation, rejection and health
 checks. They do not raise property failures or produce failure blobs.
+
+### Counted failure replay
+
+Use the ten-worker Bash array in [filtered counted draws](#filtered-counted-draws).
+The first report records initial failures with generation only. The
+second records positive thresholds with shrinking enabled and budget 32.
+
+```bash
+python counted_replay.py /tmp/counted.json --seed 853730289 --cases 128 "${workers[@]}"
+python counted_replay.py /tmp/shrunk.json --seed 511024801 --cases 64 --shrink "${workers[@]}"
+for f in reports/counted-replay{,-shrunk}.json; do
+  python -S counted_replay.py "$f" --offline "${workers[@]}"
+done
+```
+
+Live checks ask the pinned core to replay every variant and each distinct
+returned blob. Explicit Python replay omits choice observations. The
+checker reconstructs the expected constraints from the count and compares
+the consumed integer records byte for byte after decompression. It tests
+changed counts, bounds, filters, cleared and changed predicates, truncated
+tapes, wrong types and unused suffixes. The offline check uses the stored
+programs and blobs without importing Hegel. Each invocation includes
+three [removed predicate controls](reports/removed-predicate-before.json).

@@ -1,0 +1,176 @@
+"""Replay counted failures against edited counts, bounds and predicates."""
+import argparse
+import base64
+from collections import Counter
+from contextlib import ExitStack, redirect_stderr
+from io import StringIO
+import json
+from pathlib import Path
+import shlex
+import subprocess
+
+from conformance import difference, request
+from mixed_campaign import payload
+from pair_replay import body
+
+
+def generate(seed, count, shrink=False):
+    import reference as ref
+    h, g = ref.h, ref.g
+    corpus = ref.corpus(seeds=())
+    runs = []
+
+    def prop(tc):
+        hi = tc.draw(g.integers(2, 10 if shrink else 32))
+        p = dict(kind="counted", lo=0, hi=hi, sized=tc.draw(g.booleans()), fail_at=0)
+        inner = tc.draw(g.integers(0, 2**64-1)) ^ seed
+        if shrink:
+            p["fail_at"] = tc.draw(g.integers(1, hi//2))
+            run = ref.record(p, inner, budget=32)
+            tc.assume(run["result"]["status"] == "fail")
+        else:
+            # Keep the initial random count and its non-minimized suffix.
+            run = ref.record(p, inner, budget=1, phases=(h.Phase.generate,))
+        event = run["trace"][-1]
+        xs = event["draws"]
+        blob = run["result"]["blob"]
+        if difference(expected(p, xs), event) or payload(blob) != body(xs):
+            raise ValueError(("generated trace", p, inner, event))
+        item = dict(program=p, seed=inner, draws=xs, blob=blob)
+        if shrink:
+            item.update(first=next(e["draws"] for e in run["trace"] if e["verdict"] == "fail"),
+                        callbacks=len(run["trace"]), accepted=sum(bool(e.get("accepted")) for e in run["trace"]))
+        runs.append(item)
+
+    h.run(prop, seed=seed, database=None, test_cases=count, phases=[h.Phase.generate])
+    return dict(hegeltest=corpus["hegeltest"], libhegel=corpus["libhegel"],
+                seed=seed, budget=32 if shrink else 1, shrink=shrink, runs=runs)
+
+
+def expected(p, xs):
+    n = xs[0]
+    limit = p["hi"] // max(1, n) if p["sized"] else p["hi"]
+    if len(xs) != n+1 or not 0 <= n <= p["hi"] or any(not 0 <= x <= limit for x in xs[1:]):
+        raise ValueError(("invalid counted sequence", p, xs))
+    nodes = [dict(type="integer", value=x, was_forced=False,
+                  constraints=dict(min_value=0, max_value=limit if i else p["hi"],
+                                   weights=None, shrink_towards=0)) for i, x in enumerate(xs)]
+    return dict(phase="final", verdict="fail", draws=xs, choice_nodes=nodes)
+
+
+def raw(xs):
+    return base64.b64encode(b"\0" + body(xs)).decode()
+
+
+def variants(run):
+    p, xs, blob = run["program"], run["draws"], run["blob"]
+    n = xs[0]
+    yield "original", p, blob, xs
+    yield "wider", dict(p, hi=p["hi"]+1), blob, xs
+    yield "fixed", dict(p, fail_at=n+1), blob, None
+    yield "removed", {k: v for k, v in p.items() if k != "fail_at"}, blob, None
+    yield "truncated", p, raw(xs[:-1]), None
+    wrong = len(xs).to_bytes(4, "little") + b"\x01\x00" + body(xs[1:])[4:]
+    yield "wrong-count-type", p, base64.b64encode(b"\0"+wrong).decode(), None
+    if n:
+        wrong = body(xs[:-1])
+        wrong = len(xs).to_bytes(4, "little") + wrong[4:] + b"\x01\x00"
+        yield "wrong-element-type", p, base64.b64encode(b"\0"+wrong).decode(), None
+        yield "filtered", dict(p, multiple_of=n+1), blob, None
+        yield "shorter", dict(p, fail_at=0), raw([n-1]+xs[1:]), [n-1]+xs[1:n]
+        yield "count-outside", dict(p, hi=n-1), blob, None
+    if n < p["hi"]:
+        yield "longer", p, raw([n+1]+xs[1:]), None
+    # Keep the suffix long enough for either count. Changing only the
+    # first choice now invalidates a previously legal element.
+    if p["sized"]:
+        hi = p["hi"]
+        yield "one", dict(p, fail_at=0), raw([1, hi, 0]), [1, hi]
+        yield "narrowed", dict(p, fail_at=0), raw([2, hi, 0]), None
+
+
+def oracle_check(p, seed, blob, xs):
+    import reference as ref
+    with redirect_stderr(StringIO()):
+        try:
+            run = ref.record(p, seed, blob)
+        except ref.h.DidNotReproduce:
+            if xs is not None:
+                raise
+        else:
+            if xs is None or len(run["trace"]) != 1 or run["result"].get("draws") != xs:
+                raise ValueError(("oracle", p, blob, xs, run))
+
+
+def check(response, p, xs):
+    if xs is None:
+        if not isinstance(response.get("error"), str) or not response["error"]:
+            raise ValueError(("accepted incompatible tape", response))
+        return
+    diff = difference(expected(p, xs), response.get("event"))
+    if diff or payload(response["blob"]) != body(xs):
+        raise ValueError(("incorrect event or consumed tape", diff, response))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("report", type=Path)
+    parser.add_argument("--seed", type=int, help="generate a new report")
+    parser.add_argument("--cases", type=int, default=96)
+    parser.add_argument("--shrink", action="store_true", help="generate with positive thresholds and shrinking")
+    parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--worker", action="append", required=True)
+    args = parser.parse_args()
+    if args.shrink and args.seed is None:
+        parser.error("--shrink needs --seed")
+    if args.seed is not None:
+        if args.offline:
+            parser.error("generation needs the oracle")
+        data = generate(args.seed, args.cases, args.shrink)
+        args.report.write_text(json.dumps(data, indent=2)+"\n")
+    else:
+        data = json.loads(args.report.read_text())
+    if (data["hegeltest"], data["libhegel"]) != ("0.6.1", "0.53.8"):
+        parser.error("wrong oracle version")
+    if not args.offline:
+        import reference as ref
+        ref.corpus(seeds=())
+    counts = Counter()
+    with ExitStack() as stack:
+        workers = [stack.enter_context(subprocess.Popen(shlex.split(cmd), text=True,
+                     stdin=subprocess.PIPE, stdout=subprocess.PIPE)) for cmd in args.worker]
+        # F111: the tuple-only replay rule once masked removed predicates.
+        regression = Path(__file__).with_name("reports") / "removed-predicate-before.json"
+        for item in json.loads(regression.read_text())["cases"]:
+            req = item["request"]
+            if not args.offline:
+                oracle_check(req["program"], 0, req["blob"], None)
+            for worker in workers:
+                check(request(worker, req), req["program"], None)
+            counts["removed-regression"] += 1
+        for i, run in enumerate(data["runs"]):
+            for label, p, blob, xs in variants(run):
+                if not args.offline:
+                    oracle_check(p, run["seed"], blob, xs)
+                checked = {blob}
+                for worker in workers:
+                    response = request(worker, dict(op="replay", program=p, blob=blob))
+                    try:
+                        check(response, p, xs)
+                        if not args.offline and xs is not None and response["blob"] not in checked:
+                            oracle_check(p, run["seed"], response["blob"], xs)
+                            checked.add(response["blob"])
+                    except ValueError as e:
+                        raise ValueError((worker.args, i, label, p, blob, xs)) from e
+                counts[label] += 1
+        for worker in workers:
+            worker.stdin.close()
+            if worker.wait():
+                raise RuntimeError(worker.args)
+    if not all(counts[k] for k in ("original", "shorter", "longer", "narrowed")):
+        parser.error("insufficient count coverage")
+    print(f"{dict(counts)} per worker, {len(workers)} workers")
+
+
+if __name__ == "__main__":
+    main()

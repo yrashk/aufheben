@@ -410,3 +410,12 @@
             (define-values (trace result) (run spec 1 1))
             (and (equal? (hash-ref result 'draws) (list (max 0 (- 7 limit)) (min 7 limit)))
                  (equal? (last trace) (replay spec (hash-ref result 'blob))))))
+
+(property 'counted-replay (integers 2 32)
+          (lambda (hi)
+            (define p (hash 'kind "counted" 'lo 0 'hi hi 'sized #t 'fail_at 1))
+            (define e (replay p (failure-blob (list 1 hi 0))))
+            (must-reject (lambda () (replay p (failure-blob (list 2 hi 0)))))
+            (and (equal? (hash-ref e 'draws) (list 1 hi))
+                 (equal? (hash-ref e 'verdict) "fail")
+                 (equal? (nodes->choices (hash-ref e 'choice_nodes)) (list 1 hi)))))

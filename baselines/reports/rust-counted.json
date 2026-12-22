@@ -1,0 +1,29 @@
+{
+  "rust": {
+    "identity": {
+      "binding": "0.54.8",
+      "core": "0.53.8"
+    },
+    "core": "0.53.8",
+    "counts": {
+      "runs": 579,
+      "callbacks": 29982,
+      "matching_runs": 579,
+      "replays": 192,
+      "matching_replays": 192
+    },
+    "differences": [],
+    "reports": [
+      "counted-replay",
+      "counted-replay-shrunk",
+      "counted-filter",
+      "count-filter-fresh",
+      "lean-count-filter-before",
+      "odin-count-filter-before",
+      "swift-count-filter-before"
+    ],
+    "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f",
+    "oracle": "hegeltest 0.6.1",
+    "corpus_sha256": "6b9328cd2856ee3c9d74deba5fc2715f5a9e16669ea4951764819f7c6f7c7d46"
+  }
+}

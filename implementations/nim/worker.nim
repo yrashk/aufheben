@@ -9,7 +9,7 @@ for line in stdin.lines:
     of "replay":
       let tc = initCase(nil,choices(req["blob"].getStr))
       case p["kind"].str
-      of "list", "integer", "affine":
+      of "list", "integer", "affine", "counted":
         let e = tc.event(p,"final")
         if e["verdict"].str != "fail": raise newException(ValueError,"did not reproduce")
         echo %*{"event":e,"blob":tc.checkedTape}
