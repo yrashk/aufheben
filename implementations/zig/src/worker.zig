@@ -38,6 +38,7 @@ fn parseProgram(a: Allocator, v: J) anyerror!h.Program {
     const name = try str(get(v, "kind"));
     const kind: h.Kind = if (eq(name, "sequence")) .list else std.meta.stringToEnum(h.Kind, name) orelse return error.Unsupported;
     var p = h.Program{ .kind = kind };
+    if (kind == .filter) p.divisor = try int(get(v, "divisor"));
     if (kind == .weighted) p.p = try number(get(v, "p"));
     if (p.positional()) {
         const values = get(v, "values");
@@ -113,6 +114,7 @@ const Trace = struct {
     count: usize = 0,
     fn draws(self: *Trace, e: h.Event) !void {
         const w = self.out.writer();
+        if (self.p.kind == .filter) return std.json.stringify(.{num(e.draws[e.count - 1])}, .{}, w);
         if (self.p.kind == .dict) {
             const keys = get(self.raw, "values").array.items;
             try w.writeAll("[{");
