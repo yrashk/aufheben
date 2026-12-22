@@ -58,3 +58,7 @@ block dependentUnsigned:
     let trace = generate(p,seeded(8783901038519388651'u64),budget)["trace"]
     let first = if budget == 1: a+1 else: a
     doAssert trace[^1]["draws"] == %*[unsigned(first),unsigned(a+1),unsigned(a+1)]
+
+let pairTape = @[%true,%2,%true,%2,%false]
+let pairBlob = "AXicY2VgYGBkZOBiBNJMCAYDAAH9ACU="
+doAssert blob(pairTape) == pairBlob and choices(pairBlob) == pairTape

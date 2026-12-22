@@ -236,7 +236,48 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
           i += k
       k = k div 2
 
+  proc pairPasses() =
+    while true:
+      let start = best
+      var left = 0
+      var right = start[0]
+      while right-left > 1:
+        let mid = left+(right-left) div 2
+        let delta = start[0]-mid
+        if delta <= hi-start[1] and attempt(@[mid,start[1]+delta]):
+          right = mid
+        else: left = mid
+      if start == best: break
+    let x = best[0]
+    let y = best[1]
+    search(proc(k:int):bool = k <= min(x,y) and attempt(@[x-k,y-k]))
+    let a = best[0]
+    let b = best[1]
+    let lower = @[0,a-1].deduplicate
+    for v in lower:
+      attempt(@[v,b])
+      attempt(@[v])
+    attempt(@[a])
+    attempt(@[a,0])
+    attempt(@[a,b-1])
+    for v in lower:
+      var improved = false
+      for k in [1,2,4]:
+        if k <= hi-b and attempt(@[v,b+k]):
+          improved = true
+          break
+      if improved: continue
+      var n = 1
+      while n <= min(128,hi):
+        attempt(@[v,n-1])
+        attempt(@[v,n])
+        n *= 2
+      attempt(@[v,hi])
+
   proc redistribute() =
+    if maximum == 2 and best.len == 2 and best[0] > hi-best[1]:
+      pairPasses()
+      return
     if best.len > 1:
       while true:
         let old = best[0..^1]

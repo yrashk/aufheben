@@ -276,7 +276,47 @@ function shrink!(p,trace,r)
             k ÷= 2
         end
     end
+    function pair_passes!()
+        while true
+            local start = best
+            left, right = 0, start[1]
+            while right-left > 1
+                mid = left + (right-left) ÷ 2
+                delta = start[1]-mid
+                if delta <= hi-start[2] && attempt([mid,start[2]+delta])
+                    right = mid
+                else
+                    left = mid
+                end
+            end
+            start == best && break
+        end
+        x,y = best
+        search!(k -> k <= min(x,y) && attempt([x-k,y-k]))
+        a,b = best
+        lower = unique([0,a-1])
+        for v in lower
+            attempt([v,b])
+            attempt([v])
+        end
+        attempt([a])
+        attempt([a,0])
+        attempt([a,b-1])
+        for v in lower
+            any(k -> k <= hi-b && attempt([v,b+k]), (1,2,4)) && continue
+            n = 1
+            while n <= min(128,hi)
+                attempt([v,n-1])
+                attempt([v,n])
+                n *= 2
+            end
+            attempt([v,hi])
+        end
+    end
     function redistribute!()
+        if length(best) == limit == 2 && best[1] > hi-best[2]
+            return pair_passes!()
+        end
         if length(best)>1
             while true
                 local old = best

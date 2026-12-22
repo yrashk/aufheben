@@ -24,6 +24,26 @@ function decode(x)
     x
 end
 
+const MAX_BODY = 64 << 20
+
+function unpack(data)
+    length(data) > 1 || throw(ArgumentError("missing zlib stream"))
+    capacity = 256
+    while true
+        out = Vector{UInt8}(undef,capacity)
+        size = Ref{Culong}(capacity)
+        source = Ref{Culong}(length(data)-1)
+        status = ccall((:uncompress2, "libz"), Cint,
+                       (Ptr{UInt8},Ref{Culong},Ptr{UInt8},Ref{Culong}),
+                       out,size,view(data,2:length(data)),source)
+        if status == 0 && source[] == length(data)-1
+            return resize!(out,size[])
+        end
+        status == -5 && capacity < MAX_BODY || throw(ArgumentError("invalid compressed replay"))
+        capacity *= 2
+    end
+end
+
 function blob(xs)
     io = IOBuffer()
     write(io,0x00,htol(UInt32(length(xs))))
@@ -40,12 +60,26 @@ function blob(xs)
             throw(ArgumentError("unsupported blob choice"))
         end
     end
-    base64encode(take!(io))
+    data = take!(io)
+    if length(data)-1 <= MAX_BODY
+        packed = similar(data)
+        packed[1] = 0x01
+        size = Ref{Culong}(length(data)-1)
+        body = 2:length(data)
+        status = ccall((:compress2, "libz"), Cint,
+                       (Ptr{UInt8},Ref{Culong},Ptr{UInt8},Culong,Cint),
+                       view(packed,body),size,view(data,body),length(body),6)
+        if status == 0 && size[] < length(body)
+            return base64encode(resize!(packed,1+size[]))
+        end
+    end
+    base64encode(data)
 end
 
 function choices(encoded)
-    io = IOBuffer(base64decode(encoded))
-    read(io,UInt8) == 0 || throw(ArgumentError("expected raw blob"))
+    data = base64decode(encoded)
+    !isempty(data) && first(data) <= 1 || throw(ArgumentError("unknown envelope"))
+    io = first(data) == 1 ? IOBuffer(unpack(data)) : seek(IOBuffer(data),1)
     xs = Any[]
     for _ in 1:Int(ltoh(read(io,UInt32)))
         tag = ltoh(read(io,UInt16))

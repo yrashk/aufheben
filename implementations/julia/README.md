@@ -1,6 +1,6 @@
 # Aufheben for Julia
 
-Native Julia 1.11 package. The worker and tests use JSON.jl for the portable protocol. The runtime has no Rust library, subprocess or fixture dependency.
+Native Julia 1.11 package. The worker and tests use JSON.jl for the portable protocol. Replay uses libz shipped with Julia on Linux. The runtime has no Rust library, subprocess or fixture dependency.
 
 ```julia
 using Aufheben

@@ -84,3 +84,10 @@ end
         @test exact(trace[end]["draws"],[budget == 1 ? a+1 : a, a+1, a+1])
     end
 end
+
+@testset "compressed pair" begin
+    tape = Any[true,2,true,2,false]
+    encoded = "AXicY2VgYGBkZOBiBNJMCAYDAAH9ACU="
+    @test A.blob(tape) == encoded
+    @test A.choices(encoded) == tape
+end

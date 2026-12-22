@@ -1,6 +1,6 @@
 # Aufheben for Nim
 
-Tested with 64-bit Nim 2.2.4 on Linux. Uses the standard library and system math functions. The package needs no Hegel installation. The verifier reads the shared corpus from this checkout.
+Tested with 64-bit Nim 2.2.4 on Linux. Uses the standard library and system math functions plus zlib 1.2.9 or later (headers and `-lz`) for replay. The package needs no Hegel installation. The verifier reads the shared corpus from this checkout.
 
 ```nim
 import aufheben
