@@ -72,3 +72,16 @@ private enum Witness: Error { case threshold }
         #expect(throws: (any Error).self) { try replay(array(of:item,count:4...5),blob:blob) }
     }
 }
+
+@Test func shrinkArrayAndReplay() throws {
+    let recipe = array(of:Gen<Int>.int(in:0...2),count:3...4)
+    do {
+        try forAll(recipe,testCases:1,seed:1451875) { xs in
+            if xs.reduce(0,+) >= 2 { throw Witness.threshold }
+        }
+        Issue.record("Missing array failure")
+    } catch let failure as PropertyFailure {
+        let blob = try #require(failure.failures.first?.reproduceBlob)
+        #expect(try replay(recipe,blob:blob) == [0,0,2])
+    }
+}

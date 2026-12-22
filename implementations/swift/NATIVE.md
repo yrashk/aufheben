@@ -59,6 +59,16 @@ constructs the portable programs and calls each package's primitive
 generators. Its dictionary and nested branch support does not establish
 that every upstream factory is implemented in either package.
 
+[IntegerList.swift](Sources/Aufheben/IntegerList.swift) adds a Swift
+reducer shared by both packages. It follows the search order explored
+in the [TypeScript list reducer](../typescript/src/list-shrink.ts) and
+[Go shrinker](../go/shrink.go). Neither is a build or runtime dependency.
+The runner recognizes one array of uniformly bounded nonnegative integers
+from the actual draws. It runs the property again on candidate tapes,
+including partial prefixes that interrupt required elements, and preserves
+the five confirmation calls. Fixed pairs use two integer choices without
+continuation markers. Arbitrary nested array reductions remain open.
+
 ## Inspect the implementation
 
 See [the local guide](README.md) for build commands, tests and current limits.

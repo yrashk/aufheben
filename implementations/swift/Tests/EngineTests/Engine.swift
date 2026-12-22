@@ -168,3 +168,55 @@ private enum Bug: Error { case threshold }
         }
     }
 }
+
+@Test func requiredListPrefixes() throws {
+    for threshold: Int128 in [1,2] {
+        var events = [Event](), last = [Int128]()
+        func property(_ tc: Draws) throws {
+            last = try tc.list(3...4) { try tc.integer(0...2) }
+            if last.reduce(0,+) >= threshold { throw Bug.threshold }
+        }
+        let failure = try #require(try check(.init(seed:1451875,budget:1),
+            observe:{ events.append($0) },property))
+        #expect(last == [0,0,threshold])
+        #expect(events.count == (threshold == 1 ? 58 : 63))
+        // Distinct cuts exhaust the same prefix and must each be observable.
+        for e in events.dropFirst(36).prefix(3) {
+            #expect(e.phase == .shrink && e.verdict == .interrupted && !e.accepted)
+            #expect(e.nodes.map(\.value) == [.boolean(true),.integer(0),.boolean(true),.integer(2),.boolean(true)])
+        }
+        let replay = Options(seed:0,reproduce:failure.blob)
+        #expect(try check(replay,property)?.blob == failure.blob)
+        #expect(try check(replay) { tc in
+            let xs = try tc.list(3...4) { try tc.integer(0...2) }
+            if xs.reduce(0,+) > threshold { throw Bug.threshold }
+        } == nil)
+    }
+}
+
+@Test func listRedistribution() throws {
+    var events = [Event](), last = [Int128]()
+    let failure = try check(.init(seed:4347296510,budget:9),observe:{ events.append($0) }) { tc in
+        last = try tc.list(5...7) { try tc.integer(0...2) }
+        if last.reduce(0,+) >= 4 { throw Bug.threshold }
+    }
+    #expect(last == [0,0,0,2,2])
+    #expect(events.count == 164)
+    #expect(events.dropFirst(92).first?.accepted == true)
+    #expect(failure?.blob == "AXicfcahAQAABATAe5H99xU17QaJjhd1sAkyAFI=")
+}
+
+@Test func selfHostedPairThresholds() throws {
+    let outer = try check(.init(seed:15,budget:24)) { source in
+        let limit = try source.integer(1...12)
+        var last = [Int128]()
+        func property(_ tc: Draws) throws {
+            last = try tc.list(2...2) { try tc.integer(0...9) }
+            if last.reduce(0,+) >= limit { throw Bug.threshold }
+        }
+        let failure = try #require(try check(.init(seed:1,budget:128),property))
+        #expect(last == [max(0,limit-9),min(9,limit)])
+        #expect(try check(.init(seed:0,reproduce:failure.blob),property)?.blob == failure.blob)
+    }
+    #expect(outer == nil)
+}

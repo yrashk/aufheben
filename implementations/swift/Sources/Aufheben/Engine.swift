@@ -118,11 +118,18 @@ public final class Draws {
     public func list<T>(_ size: ClosedRange<Int>, accepting keep: (T) -> Bool = { _ in true },
                         drawing draw: () throws -> T) throws -> [T] {
         guard size.lowerBound >= 0 else { throw EngineError.invalidSettings }
+        listCalls += 1
+        let start = nodes.count
         var result = [T](), rejected = 0
         while true {
             let stop = rejected > max(3,2*result.count)
             if stop && result.count < size.lowerBound { throw ExhaustedFilter() }
-            guard try more(result.count,size,stop:stop) else { return result }
+            guard try more(result.count,size,stop:stop) else {
+                if start == 0 && listCalls == 1 && rejected == 0 {
+                    listSpan = (size,nodes.count)
+                }
+                return result
+            }
             let value = try draw()
             if keep(value) { result.append(value) } else { rejected += 1 }
         }
@@ -148,6 +155,11 @@ public final class Draws {
     private let stream: Stream?
     fileprivate var nodes = [Node]()
     fileprivate var counted: Counted?
+    private var listCalls = 0
+    private var listSpan: (size: ClosedRange<Int>, end: Int)?
+    fileprivate var listSize: ClosedRange<Int>? {
+        listCalls == 1 && listSpan?.end == nodes.count ? listSpan?.size : nil
+    }
 
     /// Draw the length followed by the elements. The returned array includes the length.
     public func countedIntegers(upTo high: Int, sized: Bool = false,
@@ -216,6 +228,7 @@ public final class Draws {
 private struct Trial {
     var spans: Spans
     var counted: Counted?
+    var list: IntegerList?
     var nodes: [Node]
     var verdict: Verdict
     var error: (any Error)?
@@ -241,7 +254,9 @@ public func check(_ options: Options, observe: (Event) -> Void = { _ in },
         catch EngineError.invalidTape where phase == .shrink { verdict = .interrupted }
         catch let e as EngineError { throw e }
         catch { verdict = .fail; failure = error }
-        let trial = Trial(spans: tc.spans,counted: tc.counted,nodes: tc.nodes,verdict: verdict,error: failure)
+        let trial = Trial(spans: tc.spans,counted: tc.counted,
+                          list: phase == .generate && verdict == .fail ? IntegerList(tc.listSize,tc.nodes) : nil,
+                          nodes: tc.nodes,verdict: verdict,error: failure)
         let accepted = eligible && verdict == .fail && trial.origin == origin
         observe(Event(phase: phase,verdict: verdict,nodes: tc.nodes,accepted: accepted))
         return trial
@@ -287,6 +302,10 @@ public func check(_ options: Options, observe: (Event) -> Void = { _ in },
                     try execute(.shrink,tape:xs.map { .integer(Int128($0)) },eligible:eligible).origin == origin
                 }
                 tape = reduced.map { .integer(Int128($0)) }
+            } else if options.shrink, let list = trial.list {
+                tape = try list.shrink(parent: &parent) { choices,eligible in
+                    try execute(.shrink,tape:choices,eligible:eligible).origin == origin
+                }
             } else if options.shrink, trial.nodes.count == 1, case let .integer(x,range) = trial.nodes[0] {
                 tape[0] = .integer(try withoutActuallyEscaping(execute) { run in
                     var reducer = Reducer(x,range) { value,eligible in

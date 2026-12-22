@@ -78,9 +78,9 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 13 | 573 | 19,447 | 134 | 166 |
-| Nassersala | 5 original + 4 local | 573 | 19,447 | 134 | 166 |
-| Semantical | 6 original + 5 local | 573 | 19,447 | 134 | 166 |
+| Shared engine | 16 | 637 | 22,058 | 198 | 102 |
+| Nassersala | 5 original + 5 local | 637 | 22,058 | 198 | 102 |
+| Semantical | 6 original + 6 local | 637 | 22,058 | 198 | 102 |
 
 With no arguments each checker accepts JSON lines. The frontend checkers
 exercise the public generators on the common runner. The runner supplies
@@ -162,8 +162,10 @@ The JSON workers use each package's primitive generators. The common
 runner composes lists, dictionaries, branches, nested tuples and integer
 filters. A filter retains all three attempts when it cannot produce a
 value. Dictionary generation supports distinct string keys and Boolean
-values. List sum failures support strict blob replay and changed
-predicates. Native generation for failing sum programs is still open.
+values. For list sums, the workers generate and shrink one variable-length
+array or a fixed pair with an element range starting at zero and a positive
+threshold. The total must fit Int128. Failure blobs can be replayed with
+a changed predicate.
 
 To reproduce the comparisons, run in Bash from `properties/` with the
 pinned oracle environment. The negative cases in the saved
@@ -186,8 +188,10 @@ python mixed_campaign.py --integer-tapes --cases 128 --seed 1451774 --worker "$w
 ## Limits and attribution
 
 The target is the pinned 0.53.8 observable behavior. Generation includes
-copy attempts across repeated primitive and composite spans. Search reduces single integers and counted integer sequences
-and identifies failures by error type. General multi-choice shrinking, recursive and
+copy attempts across repeated primitive and composite spans. Search reduces
+single integers, counted integer sequences and the integer arrays
+described above. It identifies failures by error type. General
+multi-choice shrinking, recursive and
 stateful generation, floats, text, arbitrary dictionary generators,
 arbitrary precision, databases, target search and multiple failures remain
 open. Some settings are declarations only. Derandomization defaults to
@@ -218,3 +222,40 @@ Each checker matched 2,052 generated cases, six reductions, 906 list blob
 replays and 906 changed predicates. The replay-only run skipped 414
 nonfailures. The mixed-tape checks covered 64 saved programs (21 raw,
 43 compressed) and 128 fresh programs (51 raw, 77 compressed).
+
+### Shrinking integer arrays
+
+For the required-prefix regression, try a list of three to four integers
+in `0...2` at seed 1451875 with budget one. Failing when the sum reaches
+two yields `[0, 0, 2]`. Three different cuts interrupt generation after
+the same five choices. The [engine tests](Tests/EngineTests/Engine.swift)
+check those callbacks, the transfer of values between elements, and
+self-hosted pair thresholds. Both frontends exercise shrinking and replay
+through their own public array generators.
+
+With hegeltest 0.6.1 and libhegel 0.53.8, each of the three workers
+matched the following checks. Each replay was also checked with a
+changed predicate. Counts are per command and may overlap.
+
+| Inputs | Generated | Reductions or witnesses | Replays |
+|---|---:|---:|---:|
+| Required elements and 11 varied-budget sum families | 636 | 3 | 465 |
+| Pair limits, cache and numeric boundaries | 480 | 19 | 303 |
+| Redistribution regression | 36 | 1 | 35 |
+| Fresh required elements | 20 | 0 | 20 |
+
+Run in Bash from `properties/` after building the three checkers. The
+[required elements campaign](../../properties/README.md#required-list-elements-and-repeated-choices)
+describes the independent inputs.
+
+```bash
+base=../implementations/swift
+w=$base/.build/debug/Check
+paths=(--worker "$w" --worker "$base/nassersala/.build/debug/Check" --worker "$base/semantical/.build/debug/Check")
+python differential.py --family sum --family sum-span --family sum-nonempty --family sum-min-two --family sum-triplets --family sum-pairs --family sum-wide-pairs --family sum-byte-boundaries --family sum-continuation --family sum-required-triples --family sum-required-four --cases 48 --seed 1451871 --vary-budget --out /tmp/sf187.json --worker "$w"
+python recheck.py reports/{list-minima-before,ruby-list-minima-before,list-minima-multiple}.json /tmp/sf187.json --replay --check-fixed "${paths[@]}"
+python recheck.py reports/{pair-limit,pair-cache,fixed-pair-wide,fixed-pair-fresh,fixed-pair-bytes}.json --replay --check-fixed "${paths[@]}"
+python recheck.py reports/nim-redistribution-before.json --replay --check-fixed "${paths[@]}"
+python list_minima.py --worker "$w" --seed 2451900 --cases 20 --out /tmp/sw190fresh.json
+python recheck.py /tmp/sw190fresh.json --replay --check-fixed "${paths[@]}"
+```

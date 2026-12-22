@@ -209,7 +209,9 @@ public struct Harness {
         let p = request["program"], replay = request["op"].text == "replay"
         try validate(p)
         if p["kind"].text == "list", p["fail_at"] != .null {
-            guard replay, p["fail_at"].number != nil else { throw Problem.unsupported }
+            guard let target = p["fail_at"].number, let lo = p["minimum"].number,
+                  let hi = p["maximum"].number, replay || (p["lo"].number == 0 && target > 0 &&
+                  (lo < hi || lo == 2 && hi == 2)) else { throw Problem.unsupported }
         }
         guard replay || (request["op"].text ?? "run") == "run",
               let seed = UInt64(exactly: request["seed"].number ?? 0),

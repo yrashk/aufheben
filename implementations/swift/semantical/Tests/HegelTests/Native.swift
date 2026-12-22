@@ -96,3 +96,23 @@ func capturesExpectations() throws {
         #expect(order.sorted() == [1,1,2,3])
     }
 }
+
+@Test func shrinkArrayAndReplay() throws {
+    let settings = Settings(testCases:1,seed:.fixed(1451875))
+    var last = [Int]()
+    func test(_ tc: borrowing TestCase) throws {
+        last = try tc.draw(.arrays(of:.integers(in:0...2),size:3...4))
+        if last.reduce(0,+) >= 2 { throw Witness.threshold }
+    }
+    do {
+        try property(settings:settings,test)
+        Issue.record("Missing array failure")
+    } catch let failure as PropertyFailure {
+        #expect(last == [0,0,2])
+        last = []
+        #expect(throws: PropertyFailure.self) {
+            try property(settings:settings,reproducing:[failure.blob],test)
+        }
+        #expect(last == [0,0,2])
+    }
+}
