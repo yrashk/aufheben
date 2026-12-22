@@ -175,9 +175,9 @@ type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option) =
     member val internal ListLimit = 0 with get,set
     member internal _.Nodes = nodes.ToArray()
     member internal _.Draws = draws.ToArray()
-    member internal _.Close() =
+    member internal _.Close(replay) =
         closed <- true
-        if strict && tape |> Option.exists (fun xs -> nodes.Count <> xs.Length) then
+        if not replay && strict && tape |> Option.exists (fun xs -> nodes.Count <> xs.Length) then
             raise (DidNotReproduceException "Unused choices")
     member _.Reject() = check(); raise Rejected
     member tc.Assume(ok) = check(); if not ok then tc.Reject()
@@ -310,7 +310,7 @@ module internal Engine =
         if settings.TestCases<=0L then invalidArg "TestCases" "Positive budget required"
         let seed = if settings.Seed.HasValue then settings.Seed.Value else BitConverter.ToUInt64(Security.Cryptography.RandomNumberGenerator.GetBytes 8)
         let stream = Stream.Seed seed
-        let invoke partial rng tape =
+        let invoke replay partial rng tape =
             let tc = TestCase(rng,tape)
             let result verdict failure = { Case=tc; Verdict=verdict; Failure=failure }
             try
@@ -321,9 +321,9 @@ module internal Engine =
                 | DidNotReproduceException _ when partial -> result "interrupted" None
                 | DidNotReproduceException _ -> reraise()
                 | e -> result "fail" (Some e)
-            finally tc.Close()
+            finally tc.Close(replay)
         let replay blob =
-            let outcome = invoke false None (Some (Blob.decode blob))
+            let outcome = invoke true false None (Some (Blob.decode blob))
             observe outcome "final" None
             match outcome.Failure with
             | None -> raise (DidNotReproduceException "Failure disappeared")
@@ -335,11 +335,11 @@ module internal Engine =
             let tape = nodes |> Array.map _.Value
             let confirm () =
                 for _ in 1..5 do
-                    let check = invoke false None (Some tape)
+                    let check = invoke false false None (Some tape)
                     observe check "unreported" None
                     if check.Failure.IsNone then raise (DidNotReproduceException "Unstable property")
             let evaluate xs eligible partial =
-                let trial = invoke partial None (Some xs)
+                let trial = invoke false partial None (Some xs)
                 let fails = trial.Failure |> Option.exists (fun e -> e.GetType()=outcome.Failure.Value.GetType())
                 observe trial "shrink" (Some (eligible && fails))
                 fails
@@ -370,7 +370,7 @@ module internal Engine =
         let rec loop valid invalid =
             let prefix = if pending.MoveNext() then Some pending.Current else None
             let rng = if valid+invalid=0 && settings.TestCases>1L then None else Some(stream.Spawn())
-            let outcome = invoke false rng prefix
+            let outcome = invoke false false rng prefix
             let tc = outcome.Case
             tc.Nodes |> Array.map _.Value |> Blob.encode |> seen.Add |> ignore
             observe outcome "generate" None

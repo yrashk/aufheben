@@ -274,7 +274,9 @@ class NativeTest {
         assertThrows(IllegalArgumentException.class, () -> integers().min(2).max(1));
         String blob = "AAEAAAAACgEAAAAN";
         var tape = new Tape(blob);
-        assertThrows(DidNotReproduceException.class, tape::finish);
+        new Tape(blob).finish();
+        assertThrows(DidNotReproduceException.class, () -> new Tape("AAEAAAABAg==").finish());
+        assertThrows(DidNotReproduceException.class, () -> new Tape("AAEAAAAACgIAAAANAA==").finish());
         assertThrows(DidNotReproduceException.class, () -> new Tape(blob).next(.5));
         assertThrows(DidNotReproduceException.class, () -> tape.integer(BigInteger.ZERO, BigInteger.TEN));
         assertThrows(DidNotReproduceException.class, () ->

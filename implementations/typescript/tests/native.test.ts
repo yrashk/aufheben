@@ -75,7 +75,7 @@ test("replays reference blobs and detects a fixed property", () => {
       .runSync(),
   ).toThrow("did not reproduce");
 });
-test("rejects malformed, mistyped, out-of-range and unconsumed choices", () => {
+test("rejects malformed, mistyped and out-of-range choices but allows an early failure", () => {
   const blob = "AAEAAAAACgIAAACEAA==";
   const check = (fn: (tc: hegel.TestCase) => void, b = blob) =>
     new hegel.Hegel(fn).reproduceFailure(b).runSync();
@@ -90,7 +90,8 @@ test("rejects malformed, mistyped, out-of-range and unconsumed choices", () => {
       tc.draw(gs.integers({ maxValue: 131 }));
     }),
   ).toThrow("invalid integer");
-  expect(() => check(() => {})).toThrow("unused");
+  expect(() => check(() => {})).toThrow("did not reproduce");
+  expect(() => check(() => { throw new Error("early failure"); })).toThrow("early failure");
 });
 
 test("reduces a sum to a singleton and replays the reference tape", () => {

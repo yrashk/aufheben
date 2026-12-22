@@ -71,7 +71,7 @@ bool composable(const json& p) {
     if (k=="sequence") return p.size()==4 && composable(p.at("element"));
     if (k=="branch" || k=="tuple") {
         auto& parts = p.at("parts");
-        return p.size()==2 && parts.is_array() && !parts.empty() &&
+        return p.size()==2 && parts.is_array() && (k=="tuple" || !parts.empty()) &&
                std::all_of(parts.begin(),parts.end(),composable);
     }
     return (k=="integer" && p.size()==3) || (k=="affine" && p.size()==5) ||

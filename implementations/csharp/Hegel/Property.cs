@@ -41,7 +41,7 @@ internal record Outcome(TestCase Case, string Verdict, Exception? Error);
 internal sealed class Engine(Action<TestCase> body, Settings settings, Action<Outcome, string, bool?>? observe = null)
 {
     readonly Stream64 stream = Stream64.Seed(settings.Seed ?? BitConverter.ToUInt64(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8)));
-    Outcome Invoke(Stream64? rng, object[]? tape, bool partial = false)
+    Outcome Invoke(Stream64? rng, object[]? tape, bool partial = false, bool replay = false)
     {
         var tc = new TestCase(rng, tape);
         try { body(tc); return new(tc, "pass", null); }
@@ -53,14 +53,14 @@ internal sealed class Engine(Action<TestCase> body, Settings settings, Action<Ou
         finally
         {
             tc.Closed = true;
-            if (rng == null && tape != null && tc.Nodes.Count != tape.Length)
+            if (!replay && rng == null && tape != null && tc.Nodes.Count != tape.Length)
                 throw new DidNotReproduceException("Unused choices");
         }
     }
 
     RunReport Replay(string blob)
     {
-        var result = Invoke(null, Blob.Decode(blob));
+        var result = Invoke(null, Blob.Decode(blob), replay: true);
         observe?.Invoke(result, "final", null);
         if (result.Error == null) throw new DidNotReproduceException("Failure did not reproduce");
         return new(RunStatus.Failed, [new Failure(result.Error, blob, result.Case.Draws)]);

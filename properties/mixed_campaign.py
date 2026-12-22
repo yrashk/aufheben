@@ -157,6 +157,54 @@ def check_envelopes(worker, case):
             raise ValueError(("alternate envelope", raw[0], response.get("error"), diff))
 
 
+def prefix_payload(raw, count):
+    """Read the first count v1 records without rounding or re-encoding values."""
+    if len(raw) < 4 or not 0 <= count <= int.from_bytes(raw[:4], "little"):
+        raise ValueError("invalid prefix length")
+    pos = 4
+    for _ in range(count):
+        kind = raw[pos]
+        pos += 1
+        if kind == 1:
+            pos += 1
+        elif kind == 2:
+            pos += 8
+        elif kind in (0, 3, 4):
+            if kind == 0:
+                if raw[pos] != 10:
+                    raise ValueError("unknown integer format")
+                pos += 1
+            size = int.from_bytes(raw[pos:pos+4], "little")
+            pos += 4 + size * (4 if kind == 4 else 1)
+        else:
+            raise ValueError("unknown choice kind")
+        if pos > len(raw):
+            raise ValueError("truncated choice")
+    return count.to_bytes(4, "little") + raw[4:pos]
+
+
+def check_prefixes(workers, case, original=None):
+    """Each primitive tuple element consumes exactly one recorded choice."""
+    event = case["event"]
+    raw = payload(case["blob"])
+    parts = case["program"]["parts"]
+    if len(parts) != len(event["choice_nodes"]) or prefix_payload(raw, len(parts)) != raw:
+        raise ValueError("expected one primitive choice per tuple element")
+    for n in range(len(parts)):
+        p = dict(kind="tuple", parts=parts[:n])
+        expected = dict(event, choice_nodes=event["choice_nodes"][:n], draws=[event["draws"][0][:n]])
+        if original is not None:
+            spec = dict(original, program=dict(kind="tuple", parts=original["program"]["parts"][:n]))
+            replayed, _ = reference(spec, case["blob"])
+            if difference(expected["draws"], replayed["draws"]):
+                raise ValueError(("oracle prefix", n, spec, replayed))
+        for worker in workers:
+            response = request(worker, dict(op="replay", program=p, blob=case["blob"]))
+            diff = difference(expected, response.get("event"))
+            if diff or payload(response["blob"]) != prefix_payload(raw, n):
+                raise ValueError(("prefix replay", worker.args, n, case["seed"], response.get("error"), diff))
+
+
 def reject_bad_tapes(worker, case):
     parts = case["program"]["parts"]
     # The unique Boolean is off-center, so reversal changes the type sequence.
@@ -216,6 +264,7 @@ def main():
             for worker in workers:
                 check(worker, case, event, blob, None if args.offline else item)
             items[i] = dict(case, blob=blob, event=event)
+            check_prefixes(workers, items[i], None if args.offline else item)
         for worker in workers:
             check_envelopes(worker, items[0])
             reject_bad_tapes(worker, items[0])

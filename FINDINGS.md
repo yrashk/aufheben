@@ -1183,6 +1183,44 @@ Racket, Go, Rust and both Python adapters now pass. The first tuple audit
 also found overstrict suffix checks in C++, C#, F#, Java, Julia, Nim, Ruby
 and TypeScript. See the [regression test](properties/test_pair_replay.py).
 
+**Verified fix.** All 13 workers now accept valid failing prefixes on
+[64 fresh integer tapes](properties/reports/prefix-integers.json). The
+12 supporting richer tuples also passed [53 mixed tapes](properties/reports/prefix-mixed.json).
+The [procedure](properties/README.md#replay-every-tuple-prefix)
+tests each possible stopping position. Java validates the remaining
+records even though it decodes lazily.
+
+## F62. The v1 Boolean decoder accepts nonzero bytes other than one
+
+**Open decoder discrepancy.** Replay `AAEAAAABAg==` on a tuple containing
+one Boolean with an unconditional failure. Original Python 0.6.1 over
+libhegel 0.53.8 reports true, as it does for `AAEAAAAB/w==`. The value
+bytes are 2 and 255. All 13 Aufheben workers rejected both. All accepted
+the canonical `AAEAAAABAQ==` and returned true.
+
+The [wire format](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/database.rs#L217-L226)
+specifies 0 or 1. The [decoder](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/database.rs#L419-L425)
+tests whether the byte is nonzero. This affects externally supplied blobs.
+Keep encoding canonical Booleans and test the complete byte range on
+input. See [oracle controls](properties/test_pair_replay.py).
+
+## F63. Raw replay stops decoding at the declared choice count
+
+**Open decoder discrepancy.** `AAEAAAABAQEA` declares one Boolean true,
+followed by bytes for a Boolean false outside the declared list. Original
+Python 0.6.1 over libhegel 0.53.8 reproduces a failure on true. All 13
+workers rejected this input. Conversely, `AAIAAAABAf8B` declares two
+choices with an unknown second tag. All workers and the core reject it,
+even if the callback would have failed after the first choice.
+
+[V1 blob decoding](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/blob.rs#L193-L203)
+uses [deserialize_choices](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/database.rs#L382-L392),
+which discards the end position. The adjacent exact decoder requires
+full consumption. This differs from F61, where every record is declared
+and decoded. [Regression inputs](properties/test_pair_replay.py) cover raw
+payloads. Test extra bytes inside a compressed body separately from
+bytes following a completed zlib stream.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

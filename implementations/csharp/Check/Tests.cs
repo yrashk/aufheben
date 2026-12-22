@@ -53,6 +53,7 @@ internal static class Tests
         Require((int)failure.Draws["n"]! == 10 && failure.ReproduceBlob == "AAEAAAAACgEAAAAK");
         var replay = settings with { ReproduceFailure = [failure.ReproduceBlob] };
         Throws<Counterexample>(() => Property.Test(Threshold, replay));
+        Throws<Counterexample>(() => Property.Test(_ => throw new Counterexample(), replay));
         Throws<DidNotReproduceException>(() => Property.Test(tc => tc.Draw(Generators.Integers()), replay));
         Throws<DidNotReproduceException>(() => Property.Test(tc => tc.Draw(Generators.Booleans()), replay));
         Require(Property.Run(tc => { tc.Draw(Generators.Booleans()); tc.Reject(); }, settings).HealthCheckFailed);

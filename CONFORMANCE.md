@@ -1112,3 +1112,15 @@ overlap), then 128 fresh byte-boundary cases. The [replay checks](properties/REA
 covered 47 failures with 141 positive and 141 negative cases per worker.
 [F61](FINDINGS.md#f61-a-shorter-failing-callback-can-reproduce-a-longer-choice-tape)
 corrects the earlier assumption that a replay must use every valid choice.
+
+### Replaying failures before the last choice
+
+[F61](FINDINGS.md#f61-a-shorter-failing-callback-can-reproduce-a-longer-choice-tape)
+is fixed for all 13 tuple workers. Each matched generation, full replay
+and 320 shorter callbacks on 64 new integer tapes (21 raw, 43 compressed).
+Each of the 12 mixed-type workers also matched 490 shorter callbacks
+across 53 programs (10 raw, 43 compressed). The latter include five
+controls. [Commands and reports](properties/README.md#replay-every-tuple-prefix).
+All 13 still rejected the noncanonical raw examples in F62 and F63
+accepted by libhegel 0.53.8. These are outside the tested canonical
+encoder output.

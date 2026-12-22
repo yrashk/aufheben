@@ -4,12 +4,32 @@ from unittest.mock import patch
 
 import pair_replay
 import reference as ref
-from mixed_campaign import payload
+from mixed_campaign import payload, prefix_payload, reference
 
 
 class PairReplay(unittest.TestCase):
     tape = "AXicY2IAAi5GICEPpQACHABX"
     program = dict(kind="list", minimum=2, maximum=2, lo=0, hi=31, fail_at=62)
+
+    def test_original_boolean_bytes_and_declared_count(self):
+        case = dict(seed=0, program=dict(kind="tuple", parts=[dict(kind="boolean")]))
+        for blob, value in [("AAEAAAABAA==", False), ("AAEAAAABAQ==", True),
+                            ("AAEAAAABAg==", True), ("AAEAAAAB/w==", True),
+                            ("AAEAAAABAQEA", True)]:
+            with self.subTest(blob=blob):
+                event, _ = reference(case, blob)
+                self.assertIs(event["draws"][0][0], value)
+        # Unknown tag in a declared but unused second record fails decoding.
+        with self.assertRaises(ref.h.InvalidArgument):
+            reference(case, "AAIAAAABAf8B")
+
+    def test_prefix_preserves_signed_integer_choice_bytes(self):
+        raw = payload(self.tape)
+        self.assertEqual(prefix_payload(raw, 0), bytes(4))
+        self.assertEqual(prefix_payload(raw, 1), pair_replay.body([31]))
+        self.assertEqual(prefix_payload(raw, 2), raw)
+        with self.assertRaises(ValueError):
+            prefix_payload(raw[:-1], 2)
 
     def test_original_accepts_a_failing_prefix(self):
         self.assertEqual(payload(self.tape), pair_replay.body([31, 31]))

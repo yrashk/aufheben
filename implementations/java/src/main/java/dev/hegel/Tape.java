@@ -69,7 +69,7 @@ final class Tape {
             value.appendCodePoint(scalar);
         }
         String result = value.toString();
-        if (!domain.contains(result)) throw new DidNotReproduceException("Outside alphabet");
+        if (domain != null && !domain.contains(result)) throw new DidNotReproduceException("Outside alphabet");
         return result;
     }
 
@@ -101,13 +101,25 @@ final class Tape {
         byte[] bytes = new byte[size];
         for (int i=size-1; i>=0; i--) bytes[i] = data.get();
         BigInteger value = new BigInteger(bytes);
-        if (size!=value.toByteArray().length || value.compareTo(lo)<0 || value.compareTo(hi)>0)
+        if (size!=value.toByteArray().length || (lo!=null && value.compareTo(lo)<0) || (hi!=null && value.compareTo(hi)>0))
             throw new DidNotReproduceException("Incompatible integer");
         return value;
     }
 
     void finish() {
-        if (count!=0 || data.hasRemaining()) throw new DidNotReproduceException("Unused choices");
+        // Decoding is lazy. Validate the unused suffix without imposing
+        // generator constraints on choices the callback never requested.
+        while (count>0 && data.hasRemaining()) {
+            switch (data.get(data.position())) {
+                case 0 -> integer(null, null);
+                case 1 -> next(0.5);
+                case 2 -> floating();
+                case 3 -> bytes(0, Integer.MAX_VALUE);
+                case 4 -> text(0, Integer.MAX_VALUE, null);
+                default -> throw new DidNotReproduceException("Unknown choice type");
+            }
+        }
+        if (count!=0 || data.hasRemaining()) throw new DidNotReproduceException("Invalid choice count");
     }
 
     private static void writeInt(ByteArrayOutputStream out, int n) {

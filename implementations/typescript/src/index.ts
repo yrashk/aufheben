@@ -256,7 +256,7 @@ type Observer = (
   phase: "generate" | "unreported" | "shrink" | "final",
   accepted?: boolean,
 ) => void;
-function invoke(fn: Property, rng: Stream | null, tape?: Choice[], partial = false): Outcome {
+function invoke(fn: Property, rng: Stream | null, tape?: Choice[], partial = false, replaying = false): Outcome {
   const tc = new TestCase(rng, tape);
   let result: Outcome;
   try {
@@ -269,12 +269,12 @@ function invoke(fn: Property, rng: Stream | null, tape?: Choice[], partial = fal
     if (error instanceof InvalidReplay) throw error;
     result = error instanceof Rejected ? { tc, verdict: "reject" } : { tc, verdict: "fail", error };
   }
-  if (!rng && tape && tc.nodes.length !== tape.length)
+  if (!replaying && !rng && tape && tc.nodes.length !== tape.length)
     throw new InvalidReplay("unused replay choices");
   return result;
 }
 export function replay(fn: Property, blob: string) {
-  const outcome = invoke(fn, null, decode(blob));
+  const outcome = invoke(fn, null, decode(blob), false, true);
   if (outcome.verdict !== "fail")
     throw new InvalidReplay(
       "reproduceFailure: the supplied failure blob did not reproduce a failure",
@@ -390,7 +390,7 @@ export class Hegel {
     if (!this.blobs.length) return test(this.fn, this.options);
     const errors: unknown[] = [];
     for (const blob of this.blobs) {
-      const result = invoke(this.fn, null, decode(blob));
+      const result = invoke(this.fn, null, decode(blob), false, true);
       if (result.verdict === "fail") errors.push(result.error);
     }
     if (!errors.length)

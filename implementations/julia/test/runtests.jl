@@ -49,7 +49,7 @@ end
     @test_throws PropertyFailure check(!iszero,integers())
     @test !exact([false],[0])
     p = A.Object("kind"=>"integer","lo"=>0,"hi"=>10,"fail_at"=>5)
-    for xs in ([false],[11],[1,2])
+    for xs in ([false],[11])
         @test_throws ArgumentError A.replay(p,A.blob(xs))
     end
 end
@@ -119,7 +119,7 @@ end
         @test A.choices(err.blob) == A.choices(tape)
         @test_throws ArgumentError check(_->true,g,reproduce=tape)
         @test_throws ArgumentError failure(tuples(g,booleans()),reproduce=tape)
-        @test_throws ArgumentError failure(floats(),reproduce=tape)
+        @test failure(floats(),reproduce=tape).value == 1.0
         @test_throws ArgumentError failure(tuples(floats(),binary(n+1,n+1),text()),reproduce=tape)
     end
     for bits in (0x8000000000000000,0xfff8123456789abc,0x7ff0000000000000)

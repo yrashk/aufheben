@@ -48,12 +48,12 @@ and negative controls. Never include a reference library in the port.
 
 ## Mixed primitive replay
 
-The optional replay operation currently runs on Racket, Java and both Python workers. Send
+The replay operation runs on 13 worker paths with different generator coverage. Send
 `{"op":"replay","program":...,"blob":...}` with a tuple program. The
 worker draws once from the blob, applies an always-failing predicate
 and returns `event` (final draws, verdict, phase and choice nodes) plus
-`blob` re-encoded from consumed choices. Missing, trailing or incompatible
-choices must produce an error. The event includes the reconstructed
+`blob` re-encoded from consumed choices. Missing or incompatible requested choices
+must produce an error. A failure may leave a valid suffix unused. The event includes the reconstructed
 nodes for comparison with the original final observation. The Python
 replay callback itself may omit observations.
 
@@ -355,3 +355,30 @@ on an extra draw, a passing threshold and a reduced upper bound. The original
 core checks each positive variant and the first set of negative controls.
 Divergence diagnostics for those controls are expected. Workers must return
 the exact consumed choice bytes even when the input tape contains more.
+
+### Replay every tuple prefix
+
+Both modes of `mixed_campaign.py` now replay every strict prefix of each
+tuple, including the empty tuple. The live run checks the original core
+at each stopping point. Workers return their consumed choices. The checker
+slices the original payload at record boundaries and updates only the
+count, preserving the original float bits and signed integer widths.
+
+From this directory in Bash after building all workers, run
+
+```bash
+workers=(--worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl'
+  --worker /tmp/auf-go --worker 'node ../implementations/typescript/dist/worker.js'
+  --worker 'ruby --disable-gems ../implementations/ruby/worker.rb'
+  --worker 'dotnet ../implementations/csharp/Check/bin/Release/net8.0/Check.dll'
+  --worker 'dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll'
+  --worker 'python -S ../implementations/python/worker.py'
+  --worker 'python -S ../implementations/python/frontend_worker.py'
+  --worker 'racket ../implementations/racket/worker.rkt'
+  --worker ../implementations/java/worker.sh --worker ../implementations/cpp/build/check
+  --worker ../implementations/nim/build/worker)
+python mixed_campaign.py --repeated --seams --unbounded --seed 1162635135058609146 --cases 48 --out /tmp/prefix-mixed.json "${workers[@]}"
+workers+=(--worker ../implementations/rust/target/debug/check)
+python mixed_campaign.py --integer-tapes --seed 3805626539963124969 --cases 64 --out /tmp/prefix-integers.json "${workers[@]}"
+python -S mixed_campaign.py --offline reports/prefix-integers.json "${workers[@]}"
+```

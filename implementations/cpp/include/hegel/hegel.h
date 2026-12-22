@@ -1015,12 +1015,8 @@ void test(Body body, Settings settings = {}, const std::vector<std::string>& blo
         if (blobs.size() != 1) throw std::invalid_argument("expected one failure");
         auto tape = detail::decode(blobs.front());
         TestCase tc(std::nullopt, &tape);
-        try {
-            body(tc);
-        } catch (...) {
-            if (tc.choices().size() != tape.size()) throw std::invalid_argument("unused choices");
-            throw;
-        }
+        // A failure can consume a strict prefix of a decoded tape.
+        body(tc);
         throw std::runtime_error("failure did not reproduce");
     }
     detail::run(body,settings,[](const TestCase&,const char*,detail::Status,bool) {});

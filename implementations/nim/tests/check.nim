@@ -34,7 +34,8 @@ try: integers().check(proc(x:int):bool = x != 0)
 except PropertyFailure: caught = true
 doAssert caught
 let p = %*{"kind":"integer","lo":0,"hi":10,"fail_at":5}
-for bad in ["",blob(@[%11]),blob(@[%true]),blob(@[%1,%2])]:
+doAssert replay(p,blob(@[%5,%2]))["draws"] == %*[5]
+for bad in ["",blob(@[%11]),blob(@[%true])]:
   caught = false
   try: discard replay(p,bad)
   except ValueError: caught = true
@@ -96,10 +97,10 @@ block mixedReplay:
     try: bad.reproduce(proc(v:Mixed):bool = false, tape)
     except ValueError: rejected = true
     doAssert rejected
-    var unused = false
+    var early = false
     try: floats().reproduce(proc(v:float):bool = false, tape)
-    except ValueError: unused = true
-    doAssert unused
+    except PropertyFailure: early = true
+    doAssert early
 
 block wideReplay:
   type WidePair = (BigInt, bool)

@@ -334,7 +334,7 @@ int main() {
     expect<std::invalid_argument>([&] {
         hegel::test([](hegel::TestCase& tc) { tc.draw(gs::weighted_booleans(0)); }, {}, {blob});
     });
-    expect<std::invalid_argument>([&] {
+    expect<Failure>([&] {
         hegel::test([](hegel::TestCase&) { throw Failure{}; }, {}, {blob});
     });
     hegel::test([](hegel::TestCase& tc) {

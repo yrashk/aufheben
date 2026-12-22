@@ -208,8 +208,10 @@ end
 replaycase(encoded) = Case(nothing,choices(encoded))
 
 function finishreplay(tc)
-    key(tape(tc)) == key(tc.prefix) || throw(ArgumentError("invalid choice shape or value"))
-    blob(tape(tc))
+    used = tape(tc)
+    length(used) <= length(tc.prefix) && key(used) == key(tc.prefix[1:length(used)]) ||
+        throw(ArgumentError("invalid choice shape or value"))
+    blob(used)
 end
 
 function replay(p,encoded)

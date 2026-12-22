@@ -285,12 +285,17 @@ proc generate*(p: JsonNode, rng: Stream, budget: int): JsonNode =
   if outcome["status"].str == "fail": outcome = shrink(p,trace,rng)
   %*{"trace": trace, "result": outcome}
 
+proc validatePrefix(tc: TestCase) =
+  let used = tc.tape
+  if used.len > tc.prefix.len or used != tc.prefix[0..<used.len]:
+    raise newException(ValueError,"invalid choice shape or value")
+
 proc replay*(p:JsonNode, encoded:string): JsonNode =
   let prefix = choices(encoded)
   let tc = initCase(nil,prefix)
   result = tc.event(p,"final")
-  if tc.tape != prefix: raise newException(ValueError,"invalid choice shape or value")
+  tc.validatePrefix()
 
 proc checkedTape*(tc: TestCase): string =
-  if tc.tape != tc.prefix: raise newException(ValueError,"invalid choice shape or value")
+  tc.validatePrefix()
   blob(tc.tape)

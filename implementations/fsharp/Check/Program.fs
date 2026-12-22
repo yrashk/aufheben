@@ -324,7 +324,8 @@ let tests () =
         with DidNotReproduceException _ -> ()
     invalid "AAAA" threshold
     invalid failure.ReproduceBlob (fun tc -> tc.Draw Gen.bool |> ignore)
-    invalid failure.ReproduceBlob (fun _ -> raise Counterexample)
+    try replay failure.ReproduceBlob (fun _ -> raise Counterexample); failwith "Missed early failure"
+    with Counterexample -> ()
     invalid failure.ReproduceBlob (fun tc -> tc.Draw Gen.int |> ignore)
     // Pinned Rust mixed tapes from properties/mixed_replay.py.
     for n,blob in [1,"AAMAAAACAAAAAAAA8D8DAQAAAAAEAQAAAEL2AQA="

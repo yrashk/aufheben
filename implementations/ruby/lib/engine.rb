@@ -39,7 +39,8 @@ module Hegel
       ensure
         tc.close
       end
-      if !stream && tape && Blob.encode(tc.values) != Blob.encode(tape)
+      expected = phase == "final" && tape ? tape.first(tc.values.size) : tape
+      if !stream && tape && Blob.encode(tc.values) != Blob.encode(expected)
         raise ReproductionMismatch, "unused or invalid replay choices"
       end
       if @observer
