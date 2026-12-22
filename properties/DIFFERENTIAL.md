@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 59 families. Sparse and exhausted use a
+The default campaign covers 60 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -525,3 +525,11 @@ See [F24 and F25](../FINDINGS.md#f24-native-engines-chose-the-wrong-first-bounde
 for the two distinct causes. The [original F# run](reports/float-rank-before.json)
 contains 128 inputs and two reduced cases. The [Racket holdout](reports/float-rank.json)
 adds 192 fresh inputs.
+
+### Probability precision
+
+The probability-mantissa family generates odd numerators over powers
+of two with 2 to 53 fractional bits. This includes values between the
+thousandths used in weighted and exercises serialization without decimal
+rounding. The [C++ campaign](reports/cpp-booleans.json) checks 64 such
+programs alongside four earlier families.

@@ -13,6 +13,27 @@ from oracle import g, h
 
 
 class OracleProperties(unittest.TestCase):
+    def test_boolean_boundaries_and_replay(self):
+        import reference
+        p = dict(kind="boolean", fail_at=1)
+        failure = reference.record(p, 42, budget=12)["result"]
+        self.assertEqual(failure["blob"], "AAEAAAABAQ==")
+        for probability in (2.0**-53, 0.5 - 2.0**-53, 1 - 2.0**-53):
+            weighted = dict(kind="weighted", p=probability)
+            for event in oracle.record(weighted, 2**64 - 1, 11)["trace"]:
+                node, = event["choice_nodes"]
+                self.assertEqual(node["constraints"]["p"], probability)
+                self.assertIs(node["was_forced"], False)
+
+    def test_probability_mantissa(self):
+        def prop(tc):
+            p = program(tc, "probability-mantissa")
+            numerator, denominator = p["p"].as_integer_ratio()
+            self.assertTrue(0 < numerator < denominator <= 2**53)
+            self.assertEqual(numerator % 2, 1)
+            self.assertIsInstance(tc.draw(oracle.generator(p)), bool)
+        self.check(prop)
+
     def test_probability_neighbors(self):
         for pivot in (0.0, 2.0**-1022, 2.0**-64, 0.5, 1.0):
             for direction in (0.0, pivot, 1.0):

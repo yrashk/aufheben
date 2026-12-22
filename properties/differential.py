@@ -27,7 +27,7 @@ EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
-              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction")
+              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -161,6 +161,11 @@ def program(tc, family):
         alphabet = tc.draw(g.text("00AZa!β\x00🙂\u0301\U0010ffff", min_size=0, max_size=14))
         minimum = num(0, 3) if alphabet else 0
         return dict(kind="text", alphabet=alphabet, minimum=minimum, maximum=num(minimum, 16))
+    if family == "probability-mantissa":
+        # Force a nonzero low bit at each precision, including the last
+        # representable step in [0.5, 1). Avoid decimal-grid probabilities.
+        precision = num(2, 53)
+        return dict(kind="weighted", p=(2*num(0, 2**(precision-1)-1)+1) * 2.0**-precision)
     if family == "probability-neighbors":
         # Distinguish an unreachable random branch from a forced choice.
         pivot = tc.draw(g.sampled_from([0.0, 2.0**-1022, 2.0**-64, 0.5, 1.0]))

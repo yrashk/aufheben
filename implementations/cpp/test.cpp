@@ -1,0 +1,53 @@
+#include <hegel/hegel.h>
+#include <cassert>
+#include <limits>
+
+namespace gs = hegel::generators;
+struct Failure {};
+
+template<class Exception, class Body>
+void expect(Body body) {
+    try { body(); }
+    catch (const Exception&) { return; }
+    throw std::logic_error("expected exception");
+}
+
+int main() {
+    // Generate Boolean programs with the engine, then check monotonicity
+    // under a shared seed and the distinction between forced and fresh draws.
+    uint64_t seed = 0;
+    hegel::test([&](hegel::TestCase& outer) {
+        unsigned n = 0;
+        for (int i = 0; i < 8; ++i) n = 2*n + outer.draw(gs::booleans());
+        hegel::Settings settings{.test_cases = 12, .seed = seed++};
+        auto sample = [&](double p) {
+            std::vector<bool> values;
+            hegel::test([&](hegel::TestCase& tc) {
+                bool x = tc.draw(gs::weighted_booleans(p));
+                assert(tc.choices().front().forced == (p == 0 || p == 1));
+                if (p == 0 || p == 1) assert(x == (p == 1));
+                values.push_back(x);
+            }, settings);
+            return values;
+        };
+        auto a = sample(n / 256.0), b = sample((n+1) / 256.0);
+        assert(a.size() == 12 && b.size() == 12);
+        for (size_t i = 0; i < a.size(); ++i) assert(!a[i] || b[i]);
+    }, {.test_cases = 100, .seed = 42});
+    assert(seed == 100);
+    expect<std::invalid_argument>([] { gs::weighted_booleans(std::numeric_limits<double>::quiet_NaN()); });
+    expect<std::invalid_argument>([] { gs::weighted_booleans(1.01); });
+    auto fail = [](hegel::TestCase& tc) { if (tc.draw(gs::booleans())) throw Failure{}; };
+    expect<Failure>([&] { hegel::test(fail, {.test_cases = 12, .seed = 42}); });
+    // hegeltest 0.6.1 over libhegel 0.53.8, fail when true, seed 42.
+    const std::string blob = "AAEAAAABAQ==";
+    expect<Failure>([&] { hegel::test(fail, {}, {blob}); });
+    expect<std::runtime_error>([&] { hegel::test(fail, {}, {"AAEAAAABAA=="}); });
+    expect<std::invalid_argument>([&] { hegel::test(fail, {}, {blob.substr(0,8)}); });
+    expect<std::invalid_argument>([&] {
+        hegel::test([](hegel::TestCase& tc) { tc.draw(gs::weighted_booleans(0)); }, {}, {blob});
+    });
+    expect<std::invalid_argument>([&] {
+        hegel::test([](hegel::TestCase&) { throw Failure{}; }, {}, {blob});
+    });
+}

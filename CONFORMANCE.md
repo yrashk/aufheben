@@ -452,3 +452,12 @@ After both fixes, all ten workers matched those traces and
 [192 fresh ones](properties/reports/float-rank.json). This covers
 finite dyadic bounds and narrow subnormal intervals at both widths.
 It does not establish general float shrinking or NaN payload equivalence.
+
+### C++20 Boolean subset
+
+GCC 14.2.0 matched 77 frozen Boolean runs and 2,433 callbacks, with 662
+other runs skipped. Native tests replay the raw Boolean failure from
+test_boolean_boundaries_and_replay. All eleven worker paths matched
+[320 generated inputs](properties/reports/cpp-booleans.json) across
+five families, including probability-mantissa. The default suite now
+has 60 families. See [C++ limits](implementations/cpp/README.md).
