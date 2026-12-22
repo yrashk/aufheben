@@ -227,3 +227,18 @@ The native verifier matched 693 frozen runs and 198 failure replays.
 Native tests additionally replay a Rust float failure, check generation
 over generated exclusive bounds and reject incompatible tapes. General
 float shrinking and the upstream long double overload are open.
+
+### Sampling from finite populations
+
+`gs::sampled_from({1,2,3})` draws one value. `gs::permutations`,
+`gs::subsequences` and `gs::samples` accept vectors or initializer lists.
+Sampling without replacement removes the selected position. For example,
+`gs::subsequences({1,2,1},{.min_size=2})` can return both ones.
+Integer generators support `.filter(predicate)` and `.flat_map(transform)`.
+The portable dictionary adapter draws a Boolean immediately after each
+finite key selection. The upstream general-purpose `maps` API remains open.
+
+The verifier matched 715 frozen runs, 24,491 callbacks and 198 failure
+replays. See [F39](../../FINDINGS.md#f39-a-boolean-draw-contributes-two-mutation-labels)
+for the dictionary mutation regression. Arbitrary mixed-type shrinking
+and replay still need separate coverage.

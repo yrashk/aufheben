@@ -1,0 +1,428 @@
+{
+  "seed": 4242666,
+  "cases": 24,
+  "control": false,
+  "batches": [
+    {
+      "family": "dict",
+      "cases": 24,
+      "failures": 19,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "dict",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4"
+              ],
+              "minimum": 5,
+              "maximum": 5
+            },
+            "seed": 18054082321276791401
+          },
+          "reduced": {
+            "program": {
+              "kind": "dict",
+              "values": [
+                "v0",
+                "v1"
+              ],
+              "minimum": 0,
+              "maximum": 2
+            },
+            "seed": 18054082321276791459
+          },
+          "attempts": 3663,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 24,
+            "field": ".choice_nodes[2].value",
+            "rust": false,
+            "candidate": true,
+            "rust_draws": [
+              {
+                "v1": false,
+                "v0": true
+              }
+            ],
+            "candidate_draws": [
+              {
+                "v1": true
+              }
+            ]
+          },
+          "occurrences": 19
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 18054082321276791459
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 5,
+            "maximum": 5
+          },
+          "seed": 18054082321276791401
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 0,
+            "maximum": 3
+          },
+          "seed": 18054082321276775995
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 18054082321276245454
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7"
+            ],
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 18054082308883027292
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 18052956421369948834
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6"
+            ],
+            "minimum": 5,
+            "maximum": 5
+          },
+          "seed": 18054082321276769005
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ],
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 18054082321276791132
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1"
+            ],
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 18054082320650803682
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6"
+            ],
+            "minimum": 6,
+            "maximum": 6
+          },
+          "seed": 18054082321276783413
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ],
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 18057819167401175715
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1"
+            ],
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 18054082320488535044
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6"
+            ],
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 18054082301667498955
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 18054082321276795555
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6"
+            ],
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 18054082321276788914
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5"
+            ],
+            "minimum": 5,
+            "maximum": 6
+          },
+          "seed": 18054082321276792274
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7"
+            ],
+            "minimum": 1,
+            "maximum": 8
+          },
+          "seed": 18054082321276791786
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7"
+            ],
+            "minimum": 2,
+            "maximum": 6
+          },
+          "seed": 18054082321396267306
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 18054082319620445532
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 18054082321276790947
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5"
+            ],
+            "minimum": 4,
+            "maximum": 5
+          },
+          "seed": 18054082321276791456
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 18054082321276796269
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ],
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 18054082321276791427
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ],
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 392661752432760157
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

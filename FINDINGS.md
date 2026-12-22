@@ -643,6 +643,27 @@ sampled at the same random index. The ports now distinguish the two
 widths here. The [exclusive-bound adjustment](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/draws/mod.rs#L124-L138)
 uses ordinary floating-point steps at both widths.
 
+## F39 A Boolean draw contributes two mutation labels
+
+**Aufheben C++ mutation error.** Generate a dictionary with keys
+`["v0","v1"]`, Boolean values, sizes 0 through 2, seed
+18054082321276791459 and budget 32. On call 25 the pinned oracle returned
+`{"v1":false,"v0":true}`. The first C++ implementation returned
+`{"v1":true}`. The [reduced witness](properties/reports/cpp-dict-before.json)
+records the first disagreement at the third choice node.
+
+In this program each key index has a primitive integer span. Each
+Boolean value has both a generator span and a primitive Boolean span.
+The two Boolean labels cover the same choices. Treating them as one
+changes the odds of copying values between repeated spans. That also
+changes how much randomness the engine consumes before the next fresh
+case. A collection containing only Boolean values can hide this error.
+
+C++ now keeps both Boolean groups. All eleven worker paths matched the
+original 24 dictionary inputs and the reduced case. See the
+[reproduction commands](properties/DIFFERENTIAL.md#repeated-populations).
+General nested span mutation needs additional coverage.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

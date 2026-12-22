@@ -643,3 +643,13 @@ reduced witnesses and 576 float controls. Racket also passed native
 negative-zero singleton properties at both widths. This campaign covers
 inclusive bounds. Exclusive endpoints and arbitrary float shrinking still
 need portable campaigns.
+
+The [76th family](properties/DIFFERENTIAL.md#repeated-populations)
+covers equal values at distinct positions. All eleven workers passed
+128 population programs, 24 dictionary programs and one reduced witness.
+The C++ verifier now matches 715 frozen runs, 24,491 calls and 198
+failure replays. Across 21 reports, C++ matched 4,351 generated programs
+and one reduced case in the eight finite collection and filtering
+families. The native tests passed undefined behavior sanitization.
+The remaining 24 frozen cases involve composition and recursive trees.
+General dictionary generators and arbitrary composed failures remain open.

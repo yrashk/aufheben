@@ -47,7 +47,12 @@ bool supported(const json& p) {
     if (k == "list" && p.contains("fail_at"))
         return p.size() == 6 && p.at("lo") == 0 && p.at("minimum") == 0 && bound(p.at("fail_at")) > 0;
     if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
-    if (k == "sequence") return p.at("element").at("kind") == "boolean";
+    if (k == "sequence") return p.at("element").at("kind") == "boolean" || p.at("element").at("kind") == "sample";
+    if (k == "permutation" || k == "dict" || k == "subsequence")
+        return p.at("values").is_array() && p.size() == (k == "permutation" ? 2u : 4u);
+    if (k == "filter") return (p.size()==4 || (p.size()==5 && p.contains("suppress_filter"))) &&
+        number(p.at("divisor")) > 0 && bound(p.at("hi")) <= INT64_MAX;
+    if (k == "flatmap") return p.size()==3 && bound(p.at("lo")) >= 0 && bound(p.at("hi")) <= INT64_MAX;
     if (k == "float") return (p.at("width")==32 || p.at("width")==64) &&
         p.size() == 2u+p.contains("lo")+p.contains("hi");
     if (k == "characters")
@@ -224,8 +229,33 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     hegel::detail::Values raw;
     json output;
     auto body = [&](hegel::TestCase& tc) {
-        if (p.at("kind") == "sequence") {
-            output = tc.draw(gs::vectors(gs::booleans(),sizes(p)));
+        auto& k = p.at("kind");
+        if (k == "sequence") {
+            auto& element = p.at("element");
+            if (element.at("kind") == "sample")
+                output = tc.draw(gs::vectors(gs::sampled_from(element.at("values").get<std::vector<json>>()),sizes(p)));
+            else output = tc.draw(gs::vectors(gs::booleans(),sizes(p)));
+        } else if (k == "filter" || k == "flatmap") {
+            auto ints = gs::integers<int64_t>({int64_t(bound(p.at("lo"))),int64_t(bound(p.at("hi")))});
+            if (k == "filter") {
+                auto divisor = Wide(number(p.at("divisor")));
+                output = encode(tc.draw(ints.filter([=](int64_t x){return x%divisor != 0;})));
+            } else {
+                output = tc.draw(ints.flat_map([](size_t n) {
+                    return gs::vectors(gs::booleans(),{n,n}).map([=](auto flags) {
+                        return json::array({n,flags});
+                    });
+                }));
+            }
+        } else if (k == "permutation" || k == "subsequence") {
+            auto xs = p.at("values").get<std::vector<json>>();
+            output = k == "permutation" ? tc.draw(gs::permutations(std::move(xs))) :
+                     tc.draw(gs::subsequences(std::move(xs),{number(p.at("minimum")),number(p.at("maximum"))}));
+        } else if (k == "dict") {
+            auto keys = p.at("values").get<std::vector<std::string>>();
+            output = json::object();
+            tc.sample_indices(keys.size(),number(p.at("minimum")),number(p.at("maximum")),false,
+                              [&](size_t i){ output[keys[i]]=tc.draw(gs::booleans()); });
         } else {
             auto vector = integer_vector(p);
             output = json::array();
@@ -257,7 +287,10 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     };
     json result = {{"status","pass"}};
     try {
-        hegel::detail::run(body,{.test_cases=budget,.seed=seed},observe);
+        hegel::Settings settings{.test_cases=budget,.seed=seed};
+        if (p.value("suppress_filter",false))
+            settings.suppress_health_check.push_back(hegel::HealthCheck::FilterTooMuch);
+        hegel::detail::run(body,settings,observe);
     } catch (const Failure&) {
         result = {{"status","fail"}, {"draws",json::array({output})},
                   {"blob",hegel::detail::blob(hegel::detail::vector_tape(raw))}};
@@ -287,7 +320,8 @@ void replay_vector(const json& p, const json& result) {
 json run(const json& program, uint64_t seed, uint64_t budget) {
     const auto& kind = program.at("kind");
     if (!supported(program)) throw std::invalid_argument("unsupported program");
-    if (kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
+    if (kind == "permutation" || kind == "subsequence" || kind == "dict" || kind == "filter" || kind == "flatmap" ||
+        kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
         return vector_run(program,seed,budget);
     if (kind == "float") return program.at("width")==32 ?
         float_run<float>(program,seed,budget) : float_run<double>(program,seed,budget);

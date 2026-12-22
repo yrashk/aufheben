@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstdint>
 #include <numbers>
+#include <numeric>
 #include <optional>
 #include <random>
 #include <stdexcept>
@@ -270,10 +271,15 @@ template<class Source, class Transform> struct Mapped {
     }
 };
 
+template<class G,class F> struct Filtered { G source; F predicate; };
+template<class G,class F> struct FlatMapped { G source; F transform; };
+
 template<class T> class Generator {
     static_assert(std::is_integral_v<T> && sizeof(T) <= 8);
 public:
     const T lo, hi;
+    template<class F> auto filter(F f) const { return Filtered<Generator,F>{*this,std::move(f)}; }
+    template<class F> auto flat_map(F f) const { return FlatMapped<Generator,F>{*this,std::move(f)}; }
     template<class F> auto map(F f) const {
         return Mapped<Generator,F>{*this,std::move(f)};
     }
@@ -384,6 +390,8 @@ Generator<T> integers(IntegersParams<T> params = {}) {
 inline Generator<bool> weighted_booleans(double p) { return Generator<bool>(p); }
 inline Generator<bool> booleans() { return weighted_booleans(0.5); }
 }
+
+#include "finite.h"
 
 struct BooleanChoice { double p; bool value, forced, collection = false; };
 struct IntegerChoice { detail::Wide lo, hi, value; bool standalone = true; };
@@ -500,6 +508,49 @@ public:
         std::optional<bool> forced;
         if (p == 0 || p == 1) forced = p == 1;
         return boolean(p,forced,false);
+    }
+
+    template<class G,class F> auto draw(const Filtered<G,F>& generator) {
+        for (int i=0;i<3;++i) {
+            auto x = draw(generator.source);
+            if (std::invoke(generator.predicate,x)) return x;
+        }
+        throw detail::Rejected{};
+    }
+    template<class G,class F> auto draw(const FlatMapped<G,F>& generator) {
+        return draw(std::invoke(generator.transform,draw(generator.source)));
+    }
+    // Keys and values alternate on the tape. Consume all remaining
+    // positions without a final forced stop when the pool is exhausted.
+    template<class F>
+    void sample_indices(size_t n,size_t low,size_t high,bool replacement,F visit) {
+        if (low>high || (!replacement && low>n) || (!n && low))
+            throw std::invalid_argument("invalid population bounds");
+        std::vector<size_t> remaining(n);
+        std::iota(remaining.begin(),remaining.end(),0);
+        auto p = detail::continuation(low,high);
+        for (size_t count=0;!remaining.empty();++count) {
+            if (low==high) {
+                if (count==high) break;
+            } else {
+                std::optional<bool> forced;
+                if (count<low) forced=true;
+                else if (count>=high) forced=false;
+                if (!boolean(p,forced,true)) break;
+            }
+            auto i = draw(generators::integers<size_t>({0,remaining.size()-1}));
+            visit(remaining[i]);
+            if (!replacement) remaining.erase(remaining.begin()+i);
+        }
+    }
+    template<class T> auto draw(const generators::Population<T>& g) {
+        std::vector<size_t> positions;
+        sample_indices(g.values.size(),g.low,g.high,g.replacement,
+                       [&](size_t i){ positions.push_back(i); });
+        if (g.ordered) std::sort(positions.begin(),positions.end());
+        std::vector<T> result;
+        for (auto i : positions) result.push_back(g.values.at(i));
+        return result;
     }
 
     template<class G>
@@ -729,7 +780,12 @@ public:
         if (!fresh_success) return;
         groups.clear();
         if (ints.size() >= 2) groups.push_back(std::move(ints));
-        if (flags.size() >= 2) groups.push_back(std::move(flags));
+        if (flags.size() >= 2) {
+            // A standalone Boolean has two labels, one for the generator
+            // and one for its primitive. Both contribute to span selection.
+            groups.push_back(flags);
+            groups.push_back(std::move(flags));
+        }
         if (!groups.empty()) {
             source = tc.choices();
             original_values = std::move(values);

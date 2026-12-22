@@ -28,7 +28,7 @@ EXPERIMENTAL = ("bigint",)
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
-              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero")
+              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -306,6 +306,15 @@ def program(tc, family):
             ]))
         return p
 
+    if family == "repeated-populations":
+        # Without replacement refers to positions, even for equal values.
+        n = tc.draw(g.sampled_from([0, 1, 2, 3, 7, 8, 12, 17]))
+        period = num(1, 3)
+        values = [f"v{i % period}" for i in range(n)]
+        if tc.draw(g.booleans()):
+            return dict(kind="permutation", values=values)
+        low = num(0, n)
+        return dict(kind="subsequence", values=values, minimum=low, maximum=num(low, n))
     if family in ("permutation", "subsequence", "dict"):
         n = num(1, 10)
         p = dict(kind=family, values=[f"v{i}" for i in range(n)])

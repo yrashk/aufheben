@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 75 families. Sparse and exhausted use a
+The default campaign covers 76 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -773,3 +773,24 @@ python recheck.py reports/float-zero*.json reports/cpp-floats.json reports/float
 After both repairs, all eleven paths matched the 976 generated programs
 and both reduced witnesses in the final command, repeated with each
 worker. The default campaign now includes `float-zero`.
+
+### Repeated populations
+
+`repeated-populations` cycles through one to three values in populations
+of zero to 17 positions. It requests permutations and subsequences with
+varying bounds. Semantic checks compare multiplicities and consume a
+single forward iterator to verify subsequence order. The oracle also
+checks the sequence of shrinking index bounds when every value is equal.
+
+All eleven workers matched the [128 programs](reports/repeated-populations.json)
+and [24 dictionary programs plus one reduced witness](reports/cpp-dict-before.json).
+The original C++ attempt disagreed on 19 dictionary programs. The
+[336 fresh C++ cases](reports/cpp-finite.json) cover the seven earlier
+families below.
+
+```sh
+worker=../implementations/cpp/build/check
+python differential.py --family repeated-populations --cases 128 --vary-budget --seed 6079471637068625155 --out /tmp/population.json --worker "$worker"
+python differential.py --family permutation --family subsequence --family dict --family flatmap --family palette --family filter --family discard --cases 48 --vary-budget --seed 7911174773692154649 --out /tmp/finite.json --worker "$worker"
+python recheck.py reports/repeated-populations.json reports/cpp-dict-before.json reports/cpp-finite.json --worker "$worker"
+```

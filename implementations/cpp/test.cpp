@@ -107,6 +107,41 @@ int main() {
         assert(std::isnan(y) || y==0 || std::isnormal(y));
     }, {.test_cases=256,.seed=78});
 
+    expect<std::invalid_argument>([] { gs::sampled_from(std::vector<int>{}); });
+    expect<std::invalid_argument>([] { gs::subsequences({1,2},{.min_size=3}); });
+    expect<std::invalid_argument>([] { gs::samples({1},{2,2,false}); });
+    hegel::test([](hegel::TestCase& tc) {
+        auto n = tc.draw(gs::integers<size_t>({0,17}));
+        std::vector<int> xs;
+        for (size_t i=0;i<n;++i) xs.push_back(int(i%3));
+        auto perm = tc.draw(gs::permutations(xs));
+        assert(std::is_permutation(xs.begin(),xs.end(),perm.begin(),perm.end()));
+        auto sub = tc.draw(gs::subsequences(xs,{n/2,n}));
+        assert(sub.size()>=n/2 && sub.size()<=n);
+        auto next = xs.begin();
+        for (auto value : sub) {
+            next = std::find(next,xs.end(),value);
+            assert(next != xs.end());
+            ++next;
+        }
+        auto sample = tc.draw(gs::samples({7},{.min_size=4,.max_size=4}));
+        assert(sample == std::vector<int>(4,7));
+        assert(tc.draw(gs::sampled_from({"only"})) == "only");
+    }, {.test_cases=128,.seed=612});
+    hegel::test([](hegel::TestCase& tc) {
+        auto x = tc.draw(gs::integers<int>({-30,30}).filter([](int v){ return v%2; }));
+        assert(x%2);
+        auto flags = tc.draw(gs::integers<size_t>({2,7}).flat_map([](size_t n) {
+            return gs::vectors(gs::booleans(),{n,n});
+        }));
+        assert(flags.size() >= 2 && flags.size() <= 7);
+    }, {.test_cases=128,.seed=1024});
+    expect<hegel::FailedHealthCheck>([] {
+        hegel::test([](hegel::TestCase& tc) {
+            tc.draw(gs::integers<int>({0,0}).filter([](int){return false;}));
+        }, {.test_cases=2,.seed=42});
+    });
+
     // Exercise byte boundaries and independence of captured observations.
     expect<std::invalid_argument>([] { gs::binary({.min_size=10,.max_size=5}); });
     hegel::test([](hegel::TestCase& tc) {

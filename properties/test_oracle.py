@@ -630,6 +630,23 @@ class OracleProperties(unittest.TestCase):
                 self.assertTrue(all(p["lo"] <= x <= p["hi"] for x in xs))
         self.assertTrue(interrupted)
 
+    def test_repeated_populations(self):
+        def prop(tc):
+            p = program(tc, "repeated-populations")
+            values = p["values"]
+            xs = tc.draw(oracle.generator(p))
+            if p["kind"] == "permutation":
+                self.assertCountEqual(xs, values)
+            else:
+                self.assertTrue(p["minimum"] <= len(xs) <= p["maximum"])
+                remaining = iter(values)
+                self.assertTrue(all(x in remaining for x in xs))
+        self.check(prop)
+
+        p = dict(kind="permutation", values=["x", "x", "x"])
+        event = oracle.record(p, 42, 2)["trace"][0]
+        self.assertEqual([n["constraints"]["max_value"] for n in event["choice_nodes"]], [2, 1, 0])
+
     def test_order_and_uniqueness(self):
         def prop(tc):
             n = tc.draw(g.integers(1, 20))
