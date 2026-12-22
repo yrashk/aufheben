@@ -29,7 +29,7 @@ def factors(n):
         yield n
 
 
-def minimize(current, attempt):
+def minimize(current, attempt, prefix):
     attempt(0)
     attempt(1)
     initial = current()
@@ -64,7 +64,7 @@ def minimize(current, attempt):
     bits = distance.bit_length()
     keep, step = 2, 1
     while bits > 8 and keep < bits:
-        if attempt(distance >> (bits - keep)):
+        if prefix(distance >> (bits - keep)):
             break
         if keep >= 8 and keep & (keep - 1) == 0:
             step = keep // 2
@@ -162,7 +162,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                         lower_offset()
                         return True
                     return False
-                minimize(lambda: best[i], lower)
+                minimize(lambda: best[i], lower, lambda v: replace(i, v))
             if old == best:
                 break
 

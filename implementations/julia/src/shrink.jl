@@ -32,7 +32,7 @@ function divisors(n)
     ds
 end
 
-function minimize!(current,attempt)
+function minimize!(current,attempt,prefix)
     attempt(0)
     attempt(1)
     initial = current()
@@ -72,7 +72,7 @@ function minimize!(current,attempt)
     bits = ndigits(distance, base=2)
     keep, step = 2, 1
     while bits > 8 && keep < bits
-        attempt(distance >> (bits-keep)) && break
+        prefix(distance >> (bits-keep)) && break
         keep >= 8 && ispow2(keep) && (step = keep ÷ 2)
         keep += step
     end
@@ -164,7 +164,7 @@ function shrink!(p,trace,r)
                     end
                     false
                 end
-                minimize!(() -> best[i],lower)
+                minimize!(() -> best[i],lower,v -> replaceat(i,v))
             end
             old == best && break
         end

@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 52 families. Sparse and exhausted use a
+The default campaign covers 53 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -432,4 +432,23 @@ worker paths. Compare against a new campaign with the following command.
 
 ```sh
 python differential.py --family tree-budgets --vary-budget --cases 64 --out fresh.json
+```
+
+## Sparse integer thresholds
+
+The sparse-threshold family uses a divisor from 10 through 32, symmetric
+bounds at multiples of that divisor and a positive failure threshold.
+It suppresses FilterTooMuch to reach the shrinker even with many rejections.
+The earlier divisible family stopped at width 120. These examples can
+cross 255, where the shrinker begins trying leading bits of the current
+distance. In this pass Rust keeps the sign of the current value. Trying
+the opposite sign as well adds spurious callbacks. For seed
+8129528345297630327, budget 64, bounds ±260, divisor 26 and threshold
+202 the reference tries 2, 8, 16, 32 and 65 at calls 64–68 (zero-based).
+
+All nine worker paths including C# matched the [48-case repeat](reports/sparse-threshold.json).
+The campaign seed is fixed here so the initial 24 cases are included.
+
+```sh
+python differential.py --family sparse-threshold --seed 12707539444896944814 --vary-budget --cases 48 --out fresh.json
 ```

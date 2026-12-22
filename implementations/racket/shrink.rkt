@@ -20,7 +20,7 @@
                            (if (zero? (remainder x d)) (divide (quotient x d)) x))
                          (add1 d)))]
           [else (loop n (add1 d))])))
-(define (minimize current attempt)
+(define (minimize current attempt prefix)
   (attempt 0)
   (attempt 1)
   (define initial (current))
@@ -52,7 +52,7 @@
   (define bits (integer-length distance))
   (let prefixes ([keep 2] [step 1])
     (when (and (> bits 8) (< keep bits)
-               (not (attempt (arithmetic-shift distance (- keep bits)))))
+               (not (prefix (arithmetic-shift distance (- keep bits)))))
       (define stride (if (and (>= keep 8) (zero? (bitwise-and keep (sub1 keep))))
                          (quotient keep 2) step))
       (prefixes (+ keep stride) stride))))
@@ -210,7 +210,8 @@
                   (define ok (or (replace i v) (and (> v 0) (replace i (- v)))))
                   ;; Equal candidates also trigger this pass.
                   (when ok (lower-common-offset))
-                  ok)))
+                  ok)
+                (lambda (v) (replace i v))))
     ;; Improving passes run to a fixed point before the next pass.
     (unless (equal? best before) (binary-pass)))
   (let sweep ([early-search? #f])

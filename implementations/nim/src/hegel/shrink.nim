@@ -21,7 +21,7 @@ iterator factors(value:int): int =
     inc d
   if n > 1: yield n
 
-proc minimize(current: proc():int, attempt: proc(v:int):bool) =
+proc minimize(current: proc():int, attempt, prefix: proc(v:int):bool) =
   discard attempt(0)
   discard attempt(1)
   let initial = current()
@@ -55,7 +55,7 @@ proc minimize(current: proc():int, attempt: proc(v:int):bool) =
   var keep = 2
   var stride = 1
   while bits > 8 and keep < bits:
-    if attempt(distance shr (bits-keep)): break
+    if prefix(distance shr (bits-keep)): break
     if keep >= 8 and (keep and (keep-1)) == 0: stride = keep div 2
     keep += stride
 
@@ -143,7 +143,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
           if replace(i,v) or (v > 0 and replace(i,-v)):
             lowerOffset()
             return true
-        minimize(proc():int = best[i],lower)
+        minimize(proc():int = best[i],lower,proc(v:int):bool = replace(i,v))
       if old == best: break
 
   proc reduceGroup(places:seq[int]) =

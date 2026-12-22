@@ -53,7 +53,7 @@ func search(try func(int64) bool) {
 		}
 	}
 }
-func minimize(current func() int64, try func(int64) bool) {
+func minimize(current func() int64, try, prefix func(int64) bool) {
 	try(0)
 	try(1)
 	initial := current()
@@ -105,7 +105,7 @@ func minimize(current func() int64, try func(int64) bool) {
 	distance := current()
 	width := bits.Len64(uint64(distance))
 	for keep, step := 2, 1; distance > 255 && keep < width; keep += step {
-		if try(distance >> (width - keep)) {
+		if prefix(distance >> (width - keep)) {
 			break
 		}
 		if keep >= 8 && keep&(keep-1) == 0 {
@@ -258,7 +258,7 @@ func (s *reducer) binary() {
 					return true
 				}
 				return false
-			})
+			}, func(x int64) bool { return s.replace(i, x, reduce) })
 		}
 		if slices.Equal(old, s.best) {
 			return

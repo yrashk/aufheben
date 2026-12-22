@@ -68,7 +68,7 @@ module Hegel
       n = @best[i]
       keep, step = 2, 1
       while n.bit_length > 8 && keep < n.bit_length
-        break if yield(n >> (n.bit_length - keep))
+        break if replace(i, n >> (n.bit_length - keep))
         step = keep/2 if keep >= 8 && (keep & (keep-1)).zero?
         keep += step
       end

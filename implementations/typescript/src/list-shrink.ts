@@ -72,6 +72,7 @@ export function shrinkList(
             lowerOffset();
             return true;
           },
+          (v) => replace(i, v),
         );
       }
     } while (old !== best);

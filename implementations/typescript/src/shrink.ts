@@ -20,7 +20,7 @@ function* factors(x: bigint) {
   }
   if (x > 1n) yield x;
 }
-export function minimize(current: () => bigint, attempt: (x: bigint) => boolean) {
+export function minimize(current: () => bigint, attempt: (x: bigint) => boolean, prefix = attempt) {
   attempt(0n);
   attempt(1n);
   const initial = current(),
@@ -56,7 +56,7 @@ export function minimize(current: () => bigint, attempt: (x: bigint) => boolean)
   const bits = distance.toString(2).length;
   if (distance <= 255n) return;
   for (let keep = 2, step = 1; keep < bits; keep += step) {
-    if (attempt(distance >> BigInt(bits - keep))) break;
+    if (prefix(distance >> BigInt(bits - keep))) break;
     if (keep >= 8 && (keep & (keep - 1)) === 0) step = keep / 2;
   }
 }
@@ -97,6 +97,7 @@ export function shrink(
       minimize(
         () => best,
         (v) => replace(v) || (v > 0n && replace(-v)),
+        (v) => replace(v),
       );
       if (best === old) break;
     }

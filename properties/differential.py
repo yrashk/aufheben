@@ -25,7 +25,7 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
 EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
-              "integer-tails", "sum-triplets", "tree-budgets")
+              "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -139,6 +139,12 @@ def program(tc, family):
         else:
             p["multiple_of"] = num(2, 9)
         return p
+    if family == "sparse-threshold":
+        # Larger divisors leave holes throughout bisection and neighbor probes.
+        divisor = num(10, 32)
+        width = divisor * num(2, 20)
+        return dict(kind="integer", lo=-width, hi=width, multiple_of=divisor,
+                    fail_at=num(1, width), suppress_filter=True)
     if family == "sparse":
         return dict(kind="integer", lo=num(-100, -5), hi=num(5, 100), multiple_of=num(2, 40))
     if family == "exhausted":

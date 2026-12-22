@@ -16,6 +16,12 @@ class OracleProperties(unittest.TestCase):
     def check(self, prop):
         h.run(prop, seed=91342, test_cases=100, database=None)
 
+    def test_large_integer_prefixes_stay_on_the_current_side(self):
+        p = dict(kind="integer", lo=-260, hi=260, multiple_of=26, fail_at=202, suppress_filter=True)
+        run = oracle.record(p, 8129528345297630327, 64)
+        self.assertEqual(run["result"]["draws"], [260])
+        self.assertEqual([e["draws"] for e in run["trace"][64:69]], [[2], [8], [16], [32], [65]])
+
     def test_coarse_probe_cutoff(self):
         p = dict(kind="list", lo=0, hi=11, minimum=0, maximum=3, fail_at=10)
         for seed, initial, probe in [(7, [10], [0]), (19, [11, 1, 7], [11, 0, 7])]:
