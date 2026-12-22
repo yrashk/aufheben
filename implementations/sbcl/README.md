@@ -47,8 +47,8 @@ echo '{"seed":7,"budget":1,"program":{"kind":"integer","lo":0,"hi":9}}' | ./work
 The native tests exercise 100 generated intervals with nested deterministic
 checks, big integer tapes, mutation, reduction, failure replay, a changed
 predicate, malformed input and rejection cutoffs. The standalone verifier
-matched 573 complete runs, 19,447 callbacks and 134 replays. It skipped
-166 unsupported runs. New tests cover 128 generated vectors of alternatives,
+matched 637 complete runs, 22,058 callbacks and 198 replays. It skipped
+102 unsupported runs. New tests cover 128 generated vectors of alternatives,
 a reduced pair-copy regression and strict continuation replay.
 
 From the properties directory, use the pinned oracle environment to repeat
@@ -176,9 +176,17 @@ and 601 changed thresholds. The native tests also check the limit of
 The worker handles scalar integers, dependent integer intervals, booleans,
 weighted booleans, affine transformations, constants, sampling, tuples, branches, filters,
 unique integer collections, positional samples, Boolean dictionaries,
-dependent Boolean lists and bounded vectors. Failure reduction covers single integer choices and fixed integer pairs. General
+dependent Boolean lists and bounded vectors. Failure reduction covers single integer choices, fixed integer pairs and variable integer vectors with sum predicates. General
 collection shrinking, multiple failures, arbitrary exceptions, text generation, floats, state machines, database and target search remain
 open. The encoder follows short single-block compression through 128 raw
 bytes. Longer payloads or exceptional code lengths fall back to system
 zlib and may differ in compressed bytes. The binary logarithm primitive
 and system library loading are SBCL-specific.
+
+### Repeated choices in required lists
+
+The [larger minimum campaign](../../properties/README.md#required-list-elements-and-repeated-choices)
+checks 88 generated programs and two reductions with three to five
+required integers. All 90 traces, independent failure replays and
+changed thresholds matched. The smallest examples include three
+identical interruptions before the engine finishes shrinking.

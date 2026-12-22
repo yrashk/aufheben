@@ -2850,3 +2850,62 @@ with open("/tmp/keys186.json","w") as f:
 PY
 python recheck.py /tmp/keys186.json --worker "$w" --worker "$ad" --worker "$b/cpp/build/adapted-worker" --worker "$b/cpp/build/check" --worker "racket $b/racket/worker.rkt"
 ```
+
+## Required list elements and repeated choices
+
+[The supplementary generator](list_minima.py) asks Hegel for three to five
+required integers, one to three optional slots, a sum threshold, a seed and
+a budget. A single nonzero value can reach the threshold. The remaining
+required zeros give the shrinker repeated choices to try deleting.
+
+The [initial SBCL report](reports/list-minima-before.json) retained all
+24 inputs and reduced ten differences independently by first differing
+field (seven choice histories and three acceptance flags). Both reductions
+use seed 1451875 and budget 1. Draw three or four integers in 0–2 and
+fail at sum 1 or 2. At callbacks 37–39 the oracle runs out of tape after
+`[true, 0, true, 2, true]` each time. No list returns. The checks in
+[test_list_minima.py](test_list_minima.py) regenerate the inputs, verify
+the arithmetic and reject a trace with a missing callback.
+
+From this directory with hegeltest 0.6.1, libhegel 0.53.8 and built workers,
+use the two worker arrays from the [fixed pair check](#fixed-pair-improvement-limit).
+Use the current Go build and include SBCL on PATH.
+
+```bash
+b=../implementations
+hs=$(cd "$b/haskell" && cabal list-bin exe:check)
+s=$b/sbcl/worker.sh
+r="racket $b/racket/worker.rkt"
+(cd "$b/go" && go build -o /tmp/go187 ./cmd/worker)
+first=("${first[@]/go174/go187}")
+python -m unittest test_list_minima
+python list_minima.py --worker "$s" --out /tmp/repeat.json
+python list_minima.py --worker "$s" --out /tmp/minfresh187.json --seed 1451873 --cases 64
+python differential.py --family sum --family sum-span --family sum-nonempty --family sum-min-two --family sum-triplets --family sum-pairs --family sum-wide-pairs --family sum-byte-boundaries --family sum-continuation --family sum-required-triples --family sum-required-four --cases 48 --seed 1451871 --vary-budget --out /tmp/sf187.json --worker "$s"
+python recheck.py reports/list-minima-before.json \
+  "${first[@]}" "${workers[@]}" --worker "$hs" --worker "$b/lean/.lake/build/bin/checker" \
+  --worker "$s" --worker "$b/swift/nassersala/.build/debug/Check" \
+  --worker "$b/swift/semantical/.build/debug/Check"
+python recheck.py reports/list-minima-before.json /tmp/minfresh187.json /tmp/sf187.json --worker "$s" --worker "$hs" --worker "$r" --replay --check-fixed
+python recheck.py reports/list-minima-before.json /tmp/minfresh187.json /tmp/sf187.json --worker /tmp/go187 --worker "$b/zig/zig-out/bin/worker" --worker "python -S $b/python/worker.py" --worker "python -S $b/python/frontend_worker.py" --replay --check-fixed
+python recheck.py reports/list-minima-before.json /tmp/minfresh187.json --replay --check-fixed --worker "$b/clojure/worker.sh" --worker "$b/clojure/adapted/worker.sh"
+python recheck.py reports/{clojure-bisection-before,zig-deletion-before,erlang-sum-before,elixir-list-before,elixir-deletion-before,sum-continuation-before,sum-required-triples-before,sum-pairs-before,sum-triplets-fresh,java-sums-fixed,java-sum-bytes,fixed-pair-wide}.json --replay --check-fixed --worker "$s" --worker "$hs" --worker "$r"
+python matrix.py --out /tmp/m187.json --worker haskell "$hs" --worker sbcl "$s"
+python matrix.py --out /tmp/m2_187.json --worker racket "$r" --worker go /tmp/go187 --worker clojure "$b/clojure/worker.sh" --worker clojure-adapted "$b/clojure/adapted/worker.sh" --worker python "python -S $b/python/worker.py" --worker python-frontend "python -S $b/python/frontend_worker.py" --worker zig "$b/zig/zig-out/bin/worker"
+```
+
+The 24 original programs, two reductions and 64 fresh cases matched
+on Haskell, SBCL, Racket, Go, Zig, both Python paths and both Clojure
+paths. Each passed 90 independent replays and 90 changed thresholds.
+The first seven paths also matched 528 additional varied-budget sum
+programs (356 failures). Haskell, SBCL and Racket matched 2,060 historical
+programs and 15 reductions with 1,452 replays and changed thresholds each.
+
+On the 26 retained inputs across 30 paths, discrepancies fell from 608
+to 518 as the two Python, two Clojure, Go and Zig fixes landed. The latter
+count includes 390 worker errors or unsupported inputs on 15 paths
+(Odin, Erlang, both Elixirs, both OCaml, both Rust, both C++, Java,
+TypeScript, Lean and both Swift). Both Ruby paths, C# and F# supplied
+choice nodes for an unreported callback on all 26 inputs apiece. Nim
+and Julia each differed on eight choice histories and four acceptance
+flags. These are supplemental results outside the scored 167 families.

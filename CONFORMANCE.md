@@ -2721,3 +2721,27 @@ The [fresh and historical campaigns](properties/README.md#clojure-vectors-and-fi
 use hegeltest 0.6.1 and libhegel 0.53.8. The dictionary comparison
 covers finite distinct string keys and Boolean values. General key
 generators, nested shrinking and the skipped corpus remain open.
+
+## Required integer lists and repeated deletions
+
+Haskell (GHC 9.12.2) and SBCL 2.5.2 now cover fixed pairs and variable
+lists with sum predicates. Each moved from 82 to 96 complete families,
+matching 576 of 1,002 scored inputs. Each frozen verifier matched 637
+runs, 22,058 callbacks and 198 replays, skipping 102 runs. Haskell passed
+30 tests. SBCL passed its native assertions. The refreshed 30-path matrix
+has 21,578 matches and 8,482 errors or unavailable results, with no
+returned differences. All paths match six inputs each in 75 families.
+
+[Supplementary checks](properties/README.md#required-list-elements-and-repeated-choices)
+expose differences beyond this score. After the fixes through 25a844f,
+nine paths matched all 90 required-list histories, replays and changed
+thresholds. The checks include Racket 8.16, Go 1.26.12, Zig 0.14.1,
+both Clojure 1.12.6 paths and both Python paths. Zig passed 29 native
+tests, Python passed 42 and each Clojure path passed 396 assertions.
+Zig can still encode large failure blobs differently.
+
+On 26 of these inputs across all 30 paths, 128 returned traces still
+differed and 390 attempts produced worker errors or unsupported responses.
+See [F159](docs/findings.json) for the minimized examples. The new
+campaign covers integer sums with a single sufficient nonzero value.
+Larger minima, other predicates and nested reductions need further checks.

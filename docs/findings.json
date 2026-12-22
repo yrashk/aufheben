@@ -1106,6 +1106,13 @@
       "title": "Extra sampling spans changed Lean's later mutations",
       "case": "Draw a list of zero to three pairs. Each pair contains a Boolean and a sample from [v0]. Use seed 7681369315912972329 and budget 31.",
       "body": "**Fixed in Lean.** On callback 15 the reference drew three pairs with flags `true, true, false`. The first Lean worker drew `false, false, false`. All three strings were `v0` in both runs.\n\nThe singleton still consumes an integer choice. The adapter wrapped the sample twice, once for the portable generator and once for Lean's element helper. Both wrappers registered ranges eligible for copying. The extra group changed which ranges the same random words selected. Branch selection had the same problem.\n\nThe adapter now records a single structural group around the primitive index draw. The [initial campaign](properties/reports/lean-spans-before.json) found 127 mismatches in 864 programs and retained seven reductions. The [native regression](implementations/lean/Tests.lean) checks the flags at the first differing callback."
+    },
+    {
+      "id": "F159",
+      "category": "Collections",
+      "title": "Three interrupted attempts can look identical",
+      "case": "Draw three or four integers from 0 through 2. Fail when the sum reaches 1. Use seed 1451875 and a budget of one valid case.",
+      "body": "**The final list alone misses the bug.** Rust reduces the failure to `[0, 0, 1]`. During shrinking it calls the property three times in succession with the same incomplete choices.\n\n| Callbacks | Choices consumed each time | Returned list | Accepted |\n| --- | --- | --- | --- |\n| 37–39 | `true, 0, true, 2, true` | None | No |\n\nThe final `true` requests another integer. The tape ends before that integer arrives. Distinct deletions between repeated choices can leave the same partial input. Dropping a repeated interruption changes the trace even when replay of the final list succeeds.\n\nThe [first SBCL run](properties/reports/list-minima-before.json) differed on 10 of 24 programs. Hegel reduced the two kinds of mismatch to this case and the same case with a threshold of 2. The [regression test](properties/test_list_minima.py) deletes one interruption and checks that comparison fails.\n\n**Nine native paths matched both examples and 88 generated programs.** These were Haskell, SBCL, Racket, Go, Zig and both paths in Python and Clojure. Across the 26 retained inputs, Julia and Nim still differ while shrinking. Both Ruby paths, C# and F# return extra choice nodes. Fifteen paths reject inputs or report errors. The [campaign instructions](properties/README.md#required-list-elements-and-repeated-choices) cover this additional check separately from the ranked properties."
     }
   ]
 }

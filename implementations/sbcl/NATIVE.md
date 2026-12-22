@@ -34,3 +34,10 @@ the [Clojure](../clojure/src/aufheben/shrink.clj) and [Zig](../zig/src/shrink.zi
 algorithms. All proposals run in SBCL. A cached failing inspection can
 be adopted later without another callback. The improvement limit counts
 those adoptions as well.
+
+The [vector reducer](list-shrink.lisp) runs in SBCL. Its repeated
+choice search follows `delete_between_repeats` in libhegel 0.53.8
+(`libhegel/src/native/shrinker/deletion.rs`). Compare the local
+[Clojure reducer](../clojure/src/aufheben/shrink.clj). A candidate
+cut is tried once per pass. Different cuts can still exhaust the
+tape at the same point and must each produce an interruption.

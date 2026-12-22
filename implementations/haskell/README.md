@@ -264,3 +264,11 @@ python recheck.py reports/{clojure-bisection-before,zig-deletion-before,elixir-l
 
 These checks cover sum predicates. Other predicates and reductions
 over nested generators require separate evidence.
+
+### Repeated choices in required lists
+
+The [larger minimum campaign](../../properties/README.md#required-list-elements-and-repeated-choices)
+checks 88 generated programs and two reductions with three to five
+required integers. All 90 traces, independent failure replays and
+changed thresholds matched. The smallest examples include three
+identical interruptions before the engine finishes shrinking.

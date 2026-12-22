@@ -19859,8 +19859,8 @@
  "libhegel": "0.53.8",
  "revision": "26c43dced3fb9a5480c271b4f58eec2d7388b69d",
  "revisions": {
-  "clojure": "0508b4d12332b5c2b40c76bd82d3c4644104b292",
-  "clojure-adapted": "0508b4d12332b5c2b40c76bd82d3c4644104b292",
+  "clojure": "25a844fc90c3bedda287d4a72f03c899987ae771",
+  "clojure-adapted": "25a844fc90c3bedda287d4a72f03c899987ae771",
   "cpp": "2745384dbdc5213501b5c2e873c5e9d92d124e67",
   "cpp-adapted": "0508b4d12332b5c2b40c76bd82d3c4644104b292",
   "csharp": "2745384dbdc5213501b5c2e873c5e9d92d124e67",
@@ -19868,8 +19868,8 @@
   "elixir-adapted": "e3cf6f6047250f0129e9c7b94935997e3d5bb72b",
   "erlang": "e3cf6f6047250f0129e9c7b94935997e3d5bb72b",
   "fsharp": "2745384dbdc5213501b5c2e873c5e9d92d124e67",
-  "go": "f85c4a96fd4049fbfeb35d2f619c65c9256d209c",
-  "haskell": "9abab0eb8b8a4a779a4aba4836da0e9912512fdd",
+  "go": "25a844fc90c3bedda287d4a72f03c899987ae771",
+  "haskell": "54151fcbdccd7cedbc7c675d20b250483c53feb1",
   "java": "2745384dbdc5213501b5c2e873c5e9d92d124e67",
   "julia": "f85c4a96fd4049fbfeb35d2f619c65c9256d209c",
   "lean": "9abab0eb8b8a4a779a4aba4836da0e9912512fdd",
@@ -19878,17 +19878,17 @@
   "ocaml": "e3cf6f6047250f0129e9c7b94935997e3d5bb72b",
   "ocaml-adapted": "e3cf6f6047250f0129e9c7b94935997e3d5bb72b",
   "odin": "c673f74fc0ea322ebca33036d2a28c3b7dc91bc1",
-  "python": "f85c4a96fd4049fbfeb35d2f619c65c9256d209c",
-  "python-frontend": "f85c4a96fd4049fbfeb35d2f619c65c9256d209c",
-  "racket": "f85c4a96fd4049fbfeb35d2f619c65c9256d209c",
+  "python": "2b32ccfd6b821aade9f12e5e32ba1eb666d3f643",
+  "python-frontend": "2b32ccfd6b821aade9f12e5e32ba1eb666d3f643",
+  "racket": "25a844fc90c3bedda287d4a72f03c899987ae771",
   "ruby": "f85c4a96fd4049fbfeb35d2f619c65c9256d209c",
   "ruby-meganemura-adapted": "f85c4a96fd4049fbfeb35d2f619c65c9256d209c",
   "rust": "838dcd26918642a204d3928bbbd5d8d1584eddd0",
   "rust-adapted": "838dcd26918642a204d3928bbbd5d8d1584eddd0",
-  "sbcl": "c26a19ed13663771c6e2207cde928bc42fa9aace",
+  "sbcl": "54151fcbdccd7cedbc7c675d20b250483c53feb1",
   "semantical": "581fa804456276eb42469bc570a28dbc81a13fab",
   "typescript": "2745384dbdc5213501b5c2e873c5e9d92d124e67",
-  "zig": "5d46ec18a84341eec1892b19cbb8786b157a6725"
+  "zig": "25a844fc90c3bedda287d4a72f03c899987ae771"
  },
  "seed": 8019339572,
  "workers": {
@@ -31017,30 +31017,18 @@
    },
    "fixed-pair-bytes": {
     "differences": 0,
-    "error": {
-     "index": 552,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-sum": {
     "differences": 0,
-    "error": {
-     "index": 546,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 570,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-vector-copies": {
     "differences": 0,
@@ -31405,102 +31393,58 @@
    },
    "sum": {
     "differences": 0,
-    "error": {
-     "index": 42,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-byte-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 492,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-continuation": {
     "differences": 0,
-    "error": {
-     "index": 606,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-min-two": {
     "differences": 0,
-    "error": {
-     "index": 600,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-nonempty": {
     "differences": 0,
-    "error": {
-     "index": 594,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-pairs": {
     "differences": 0,
-    "error": {
-     "index": 408,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-four": {
     "differences": 0,
-    "error": {
-     "index": 588,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-triples": {
     "differences": 0,
-    "error": {
-     "index": 420,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-span": {
     "differences": 0,
-    "error": {
-     "index": 576,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-triplets": {
     "differences": 0,
-    "error": {
-     "index": 300,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-wide-pairs": {
     "differences": 0,
-    "error": {
-     "index": 414,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "text": {
     "differences": 0,
@@ -46873,30 +46817,18 @@
    },
    "fixed-pair-bytes": {
     "differences": 0,
-    "error": {
-     "index": 552,
-     "message": "Unsupported list shrinking"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-sum": {
     "differences": 0,
-    "error": {
-     "index": 546,
-     "message": "Unsupported list shrinking"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 570,
-     "message": "Unsupported list shrinking"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-vector-copies": {
     "differences": 0,
@@ -47261,102 +47193,58 @@
    },
    "sum": {
     "differences": 0,
-    "error": {
-     "index": 42,
-     "message": "Unsupported list shrinking"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-byte-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 492,
-     "message": "Unsupported list shrinking"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-continuation": {
     "differences": 0,
-    "error": {
-     "index": 606,
-     "message": "Unsupported list shrinking"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-min-two": {
     "differences": 0,
-    "error": {
-     "index": 600,
-     "message": "Unsupported list shrinking"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-nonempty": {
     "differences": 0,
-    "error": {
-     "index": 594,
-     "message": "Unsupported list shrinking"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-pairs": {
     "differences": 0,
-    "error": {
-     "index": 408,
-     "message": "Unsupported list shrinking"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-four": {
     "differences": 0,
-    "error": {
-     "index": 588,
-     "message": "Unsupported list shrinking"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-triples": {
     "differences": 0,
-    "error": {
-     "index": 420,
-     "message": "Unsupported list shrinking"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-span": {
     "differences": 0,
-    "error": {
-     "index": 576,
-     "message": "Unsupported list shrinking"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-triplets": {
     "differences": 0,
-    "error": {
-     "index": 300,
-     "message": "Unsupported list shrinking"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-wide-pairs": {
     "differences": 0,
-    "error": {
-     "index": 414,
-     "message": "Unsupported list shrinking"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "text": {
     "differences": 0,
