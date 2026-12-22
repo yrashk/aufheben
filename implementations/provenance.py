@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'baselines'))
 from prepare import ARCHIVES, DEFAULT, PIN, PINS, fetch, verify
 
-SHARED = {'ruby': ('meganemura', 'hiasinho'), 'swift': ('nassersala', 'semantical')}
+SHARED = {'ruby': ('meganemura', 'meganemura-adapted', 'hiasinho'), 'swift': ('nassersala', 'semantical')}
 NEW = {'julia', 'nim', 'racket'}
 SUFFIXES = set('.py .pyi .go .ex .exs .erl .hrl .clj .hs .lean .odin .rb .swift .rs .ml .mli .ts .cs .fs .java .cpp .h .hpp'.split())
 
