@@ -44,3 +44,5 @@ binary(7,7).check(proc(s:seq[byte]):bool = s.len == 7)
 for width in [32,64]:
   floats(-1.0,1.0,width).check(proc(x:float):bool =
     x >= -1.0 and x <= 1.0 and (width == 64 or float(float32(x)) == x))
+unsignedIntegers(1'u64 shl 63).check(proc(x:uint64):bool =
+  x >= (1'u64 shl 63) and unsigned(x).asSeed == x)

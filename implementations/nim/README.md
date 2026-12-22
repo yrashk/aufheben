@@ -14,7 +14,7 @@ nim c -r --path:src -o:build/check tests/check.nim
 nim c --path:src -o:build/worker worker.nim
 ```
 
-The worker accepts the [portable JSON-lines protocol](../../properties/README.md). Its scope covers 696 runs, 23,958 calls and 196 actual failure replays. The verifier includes both floating-point widths, comparing every raw binary64 choice and returned bit string. Portable shrinking covers the tested scalar, affine and nonnegative list-sum predicates. Raw blobs support booleans and signed 64-bit integers. The typed API currently offers integer, boolean, float, text and byte generators, mapping, sampling and first-failure checks. General callback shrinking, compressed replay and the broader [conformance gaps](../../CONFORMANCE.md) remain open.
+The worker accepts the [portable JSON-lines protocol](../../properties/README.md). Its scope covers 701 runs, 24,005 calls and 196 actual failure replays. The verifier includes both floating-point widths, comparing every raw binary64 choice and returned bit string. Portable shrinking covers the tested scalar, affine and nonnegative list-sum predicates. Raw blobs support booleans and signed 64-bit integers. The typed API currently offers integer, boolean, float, text and byte generators, mapping, sampling and first-failure checks. General callback shrinking, compressed replay and the broader [conformance gaps](../../CONFORMANCE.md) remain open.
 
 Distribution algorithms and wire behavior derive from Hegel and the other Aufheben ports. See [the upstream license](LICENSE.hegel) and [source inventory](../PORTS.md).
 

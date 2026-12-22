@@ -145,15 +145,24 @@ proc uniform128(r:Stream, n:uint64):uint64 =
   if mid == high(uint64) and lo > 0'u64-n:
     result += uint64(lo + product().hi < lo)
 
-proc integer*(r: Stream, lo, hi: int): int =
+let unsignedSpecial = special.filterIt(it >= 0).mapIt(uint64(it))
+let unsignedDiffuse = diffuse.filterIt(it >= 0).mapIt(uint64(it)) &
+  @[1'u64 shl 63, (1'u64 shl 63)+1, 9999999999999999999'u64,
+    10000000000000000000'u64, 10000000000000000001'u64, high(uint64)]
+
+proc integer*[T: int | uint64](r: Stream, lo, hi: T): T =
+  when T is uint64:
+    template pools: untyped = [unsignedSpecial, unsignedDiffuse]
+  else:
+    template pools: untyped = [special, diffuse]
   if lo > hi: raise newException(ValueError, "empty integer range")
   if lo == hi: return lo
-  if r.isNil: return clamp(0, lo, hi)
+  if r.isNil: return clamp(T(0), lo, hi)
   let u = r.unit
   let width = cast[uint64](hi) - cast[uint64](lo)
   if width < 256:
     var pool = @[lo, hi]
-    for xs in [special, diffuse]:
+    for xs in pools:
       pool.add(xs[xs.lowerBound(lo)..<xs.upperBound(hi)])
     pool.sort()
     pool = pool.deduplicate(true)
@@ -162,7 +171,7 @@ proc integer*(r: Stream, lo, hi: int): int =
   else:
     var cutoff = r.ints[0]
     if u < cutoff: return [lo, hi, lo+1, hi-1][r.index(4)]
-    for i, xs in [special, diffuse]:
+    for i, xs in pools:
       cutoff += r.ints[i+1]
       let a = xs.lowerBound(lo)
       let b = xs.upperBound(hi)
@@ -171,12 +180,12 @@ proc integer*(r: Stream, lo, hi: int): int =
   let a = cdf(lo.float-0.5)
   let b = cdf(hi.float+0.5)
   if b-a < 1e-13:
-    return cast[int](cast[uint64](lo) + r.uniform128(width+1))
+    return cast[T](cast[uint64](lo) + r.uniform128(width+1))
   let t = r.unit
   let x = inverse(a + t*(b-a))
-  if x >= high(int).float: return hi
-  if x <= low(int).float: return lo
-  clamp(int(round(x)), lo, hi)
+  if x >= high(T).float: return hi
+  if x <= low(T).float: return lo
+  clamp(T(round(x)), lo, hi)
 
 proc between*(r:Stream, a,b:uint64):uint64 =
   let size = b-a+1

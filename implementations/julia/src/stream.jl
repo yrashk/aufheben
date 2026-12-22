@@ -51,7 +51,7 @@ function uniform!(r,lo,hi)
     if low > -n
         high += low + first(limbs()) < low
     end
-    Int(Int128(lo)+Int128(high))
+    typeof(lo)(Int128(lo)+Int128(high))
 end
 
 function gamma!(r,a)
@@ -125,18 +125,30 @@ function inverse(u)
     copysign(tail_expm1(abs(y)*log(2.0)),y)
 end
 
-function integer!(r,lo::Int,hi::Int)
+const unsigned_diffuse = sort!(unique!(vcat(Int128.(diffuse),
+    [base+d for base in (Int128(1)<<63,Int128(10)^19,Int128(1)<<64) for d in -1:1])))
+
+function integer!(r,lo::Integer,hi::Integer)
+    if hi > typemax(Int)
+        0 <= lo <= hi <= typemax(UInt64) || throw(ArgumentError("unsupported integer range"))
+        x = sampleinteger!(r, Int128(lo), Int128(hi), unsigned_diffuse)
+        return x <= typemax(Int) ? Int(x) : x
+    end
+    sampleinteger!(r,Int(lo),Int(hi),diffuse)
+end
+
+function sampleinteger!(r,lo::T,hi::T,constants) where {T<:Signed}
     lo > hi && throw(ArgumentError("empty range"))
     (r === nothing || lo == hi) && return clamp(0,lo,hi)
     u = unit!(r)
     within(xs) = @view xs[searchsortedfirst(xs,lo):searchsortedlast(xs,hi)]
     if Int128(hi)-lo < 256
-        pool = sort!(unique!(vcat([lo,hi],within(special),within(diffuse))))
+        pool = sort!(unique!(vcat([lo,hi],within(special),within(constants))))
         u < min(0.5,0.01*length(pool)) && return pick!(r,pool)
     else
         cutoff = r.ints[1]
         u < cutoff && return pick!(r,(lo,hi,lo+1,hi-1))
-        for (i,xs) in enumerate((special,diffuse))
+        for (i,xs) in enumerate((special,constants))
             cutoff += r.ints[i+1]
             if u < cutoff && !isempty(within(xs))
                 return pick!(r,within(xs))
@@ -146,9 +158,9 @@ function integer!(r,lo::Int,hi::Int)
     a,b = cdf(lo-0.5),cdf(hi+0.5)
     b-a < 1e-13 && return uniform!(r,lo,hi)
     x = inverse(a+unit!(r)*(b-a))
-    x >= Float64(typemax(Int)) && return hi
-    x <= Float64(typemin(Int)) && return lo
-    clamp(round(Int,x,RoundNearestTiesAway),lo,hi)
+    x >= Float64(typemax(T)) && return hi
+    x <= Float64(typemin(T)) && return lo
+    clamp(round(T,x,RoundNearestTiesAway),lo,hi)
 end
 
 # SunPro reduction for the positive inverse-CDF tail. See LICENSE.expm1.

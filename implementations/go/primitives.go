@@ -46,7 +46,7 @@ func Integers[T integer](minVal, maxVal T) Generator[T] {
 	}
 	return genFunc[T](func(tc TestCase) (T, error) {
 		if !fitsInt64(maxVal) {
-			return 0, fmt.Errorf("unsigned bounds above MaxInt64 are unsupported")
+			return T(tc.native().unsigned(uint64(minVal), uint64(maxVal))), nil
 		}
 		return T(tc.native().integer(int64(minVal), int64(maxVal), false)), nil
 	})

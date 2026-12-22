@@ -134,7 +134,20 @@ func integerPools() ([]int64, []int64) {
 	slices.Sort(b)
 	return a, slices.Compact(b)
 }
-func within(xs []int64, lo, hi int64) []int64 {
+func nonnegative(xs []int64) []uint64 {
+	var us []uint64
+	for _, x := range xs {
+		if x >= 0 {
+			us = append(us, uint64(x))
+		}
+	}
+	return us
+}
+
+var unsignedSpecial = nonnegative(special)
+var unsignedDiffuse = append(nonnegative(diffuse), 1<<63, 1<<63+1, 1e19-1, 1e19, 1e19+1, math.MaxUint64)
+
+func within[T int64 | uint64](xs []T, lo, hi T) []T {
 	a, _ := slices.BinarySearch(xs, lo)
 	b := sort.Search(len(xs), func(i int) bool { return xs[i] > hi })
 	return xs[a:b]
@@ -170,6 +183,9 @@ func inverse(u float64) float64 {
 	return math.Copysign(math.Expm1(math.Abs(y)*math.Log(2)), y)
 }
 func (r *stream) integer(lo, hi int64) int64 {
+	return sampleInteger(r, lo, hi, special, diffuse, -0x1p63, 0x1p63)
+}
+func sampleInteger[T int64 | uint64](r *stream, lo, hi T, special, diffuse []T, lower, upper float64) T {
 	if lo > hi {
 		panic("empty integer range")
 	}
@@ -179,7 +195,7 @@ func (r *stream) integer(lo, hi int64) int64 {
 	u := r.unit()
 	width := uint64(hi) - uint64(lo)
 	if width < 256 {
-		pool := append([]int64{lo, hi}, within(special, lo, hi)...)
+		pool := append([]T{lo, hi}, within(special, lo, hi)...)
 		pool = append(pool, within(diffuse, lo, hi)...)
 		slices.Sort(pool)
 		pool = slices.Compact(pool)
@@ -189,9 +205,9 @@ func (r *stream) integer(lo, hi int64) int64 {
 	} else {
 		cut := r.ints[0]
 		if u < cut {
-			return [4]int64{lo, hi, lo + 1, hi - 1}[r.index(4)]
+			return [4]T{lo, hi, lo + 1, hi - 1}[r.index(4)]
 		}
-		for i, xs := range [][]int64{special, diffuse} {
+		for i, xs := range [][]T{special, diffuse} {
 			cut += r.ints[i+1]
 			if u < cut {
 				pool := within(xs, lo, hi)
@@ -203,14 +219,14 @@ func (r *stream) integer(lo, hi int64) int64 {
 	}
 	a, b := cdf(float64(lo)-.5), cdf(float64(hi)+.5)
 	if b-a < 1e-13 {
-		return lo + int64(r.uniform(width+1))
+		return lo + T(r.uniform(width+1))
 	}
 	v := inverse(a + r.unit()*(b-a))
-	if v >= 0x1p63 {
+	if v >= upper {
 		return hi
 	}
-	if v <= -0x1p63 {
+	if v <= lower {
 		return lo
 	}
-	return min(hi, max(lo, int64(math.Round(v))))
+	return min(hi, max(lo, T(math.Round(v))))
 }

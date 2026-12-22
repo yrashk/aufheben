@@ -202,3 +202,26 @@ func (tc *testCase) tape() []any {
 	return vs
 }
 func (tc *testCase) matches(prefix []any) bool { return slices.Equal(tc.tape(), prefix) }
+
+func (tc *testCase) unsigned(lo, hi uint64) uint64 {
+	tc.startSpan(labelFromName("int"))
+	defer tc.stopSpan(false)
+	var x uint64
+	if i := len(tc.nodes); i < len(tc.prefix) {
+		switch v := tc.prefix[i].(type) {
+		case uint64:
+			x = v
+		case int64:
+			if v >= 0 {
+				x = uint64(v)
+			}
+		}
+		if x < lo || x > hi {
+			x = lo
+		}
+	} else {
+		x = sampleInteger(tc.rng, lo, hi, unsignedSpecial, unsignedDiffuse, 0, 0x1p64)
+	}
+	tc.nodes = append(tc.nodes, node{"integer", x, false, object{"min_value": lo, "max_value": hi, "weights": nil, "shrink_towards": int64(0)}})
+	return x
+}

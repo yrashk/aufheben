@@ -53,3 +53,8 @@ proc floats*(lo = -Inf, hi = Inf, width = 64):Generator[float] =
   if hi != Inf: spec["hi"] = %hi
   result = proc(tc:TestCase):float =
     cast[float](fromHex[uint64](tc.draw(spec)[1].str))
+
+proc unsignedIntegers*(lo = 0'u64, hi = high(uint64)):Generator[uint64] =
+  if lo > hi: raise newException(ValueError,"empty unsigned range")
+  let p = %*{"kind":"integer","lo":unsigned(lo),"hi":unsigned(hi)}
+  result = proc(tc:TestCase):uint64 = tc.draw(p).asSeed

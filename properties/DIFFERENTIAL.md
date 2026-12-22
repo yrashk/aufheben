@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 40 families. Sparse and exhausted use a
+The default campaign covers 41 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -198,4 +198,18 @@ the expected bounds. A negative control corrupts the final upper bound.
 python dependent_edges.py --check
 python differential.py --replay-all reports/dependent-edges.json
 python differential.py --family dependent-edges --cases 400 --vary-budget --out fresh.json
+```
+
+## Unsigned 64-bit draws
+
+The `unsigned64` family places windows around the sign bit, 10^19 and
+the unsigned maximum. It also draws across the full range. This exercises
+both compact and tagged bounds, the curated pool, the two-word uniform
+fallback and the returned integer. The standalone check compares
+each returned integer with its node before JSON serialization.
+
+```sh
+python unsigned64.py --check
+python differential.py --replay-all reports/unsigned64.json
+python differential.py --family unsigned64 --vary-budget --cases 250 --out fresh.json
 ```

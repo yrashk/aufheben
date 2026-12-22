@@ -22,7 +22,7 @@ The [worker](../../properties/README.md) reads one request per line. Integer gen
 
 Distribution algorithms follow Hegel and the other Aufheben ports. See [Hegel's license](LICENSE.hegel), [the SunPro notice for the inverse-CDF tail](LICENSE.expm1) and [source inventory](../PORTS.md).
 
-Tested on Julia 1.11.9 with JSON.jl 1.14.0. The native verifier matched all 696 runs, 23,958 calls and 196 failure replays. The worker also passed the [historical audit](../../properties/reports/julia-audit.json) of 3,224 inputs and 12 reduced witnesses, [250 value programs](../../properties/reports/julia-values.json), [400 dependent edge programs](../../properties/reports/dependent-edges.json) and [1,280 new inputs](../../properties/reports/julia-40.json) across all 40 families.
+Tested on Julia 1.11.9 with JSON.jl 1.14.0. The native verifier matched all 701 runs, 24,005 calls and 196 failure replays. The worker also passed the [historical audit](../../properties/reports/julia-audit.json) of 3,224 inputs and 12 reduced witnesses, [250 value programs](../../properties/reports/julia-values.json), [400 dependent edge programs](../../properties/reports/dependent-edges.json) and [1,280 new inputs](../../properties/reports/julia-40.json) across all 40 families.
 
 From `properties/` with the pinned oracle environment active, use
 

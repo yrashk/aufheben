@@ -1,0 +1,123 @@
+package hegel
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+)
+
+// Keep integer lexemes away from float64. The oracle reserves arrays for
+// magnitudes at or beyond 2^63, including the most negative signed value.
+func decode(v any) any {
+	switch x := v.(type) {
+	case json.Number:
+		if i, e := x.Int64(); e == nil {
+			return i
+		}
+		f, e := x.Float64()
+		if e != nil {
+			panic(e)
+		}
+		return f
+	case object:
+		for k, a := range x {
+			x[k] = decode(a)
+		}
+	case []any:
+		if len(x) == 2 && x[0] == "integer" {
+			s := x[1].(string)
+			if s == "-9223372036854775808" {
+				return int64(math.MinInt64)
+			}
+			n, e := strconv.ParseUint(s, 10, 64)
+			if e != nil || n <= math.MaxInt64 || strconv.FormatUint(n, 10) != s {
+				panic("invalid integer tag")
+			}
+			return n
+		}
+		for i, a := range x {
+			x[i] = decode(a)
+		}
+	}
+	return v
+}
+func wire(v any) any {
+	switch x := v.(type) {
+	case int64:
+		if x == math.MinInt64 {
+			return []string{"integer", strconv.FormatInt(x, 10)}
+		}
+	case uint64:
+		if x > math.MaxInt64 {
+			return []string{"integer", strconv.FormatUint(x, 10)}
+		}
+	case float64:
+		s := strconv.FormatFloat(x, 'g', -1, 64)
+		if !strings.ContainsAny(s, ".eE") {
+			s += ".0"
+		}
+		return json.Number(s)
+	case object:
+		out := object{}
+		for k, a := range x {
+			out[k] = wire(a)
+		}
+		return out
+	case []any:
+		out := make([]any, len(x))
+		for i, a := range x {
+			out[i] = wire(a)
+		}
+		return out
+	case []object:
+		out := make([]any, len(x))
+		for i, a := range x {
+			out[i] = wire(a)
+		}
+		return out
+	case []node:
+		if x == nil {
+			return nil
+		}
+		out := make([]object, len(x))
+		for i, a := range x {
+			out[i] = object{"type": a.Kind, "value": wire(a.Value), "constraints": wire(a.Constraints), "was_forced": a.Forced}
+		}
+		return out
+	}
+	return v
+}
+func parse(data []byte) object {
+	d := json.NewDecoder(bytes.NewReader(data))
+	d.UseNumber()
+	var req object
+	if err := d.Decode(&req); err != nil {
+		panic(err)
+	}
+	return decode(req).(object)
+}
+func unsigned(v any) uint64 {
+	if x, ok := v.(int64); ok && x >= 0 {
+		return uint64(x)
+	}
+	return v.(uint64)
+}
+
+// ExecuteProgram handles a single portable conformance request.
+func ExecuteProgram(line []byte) (out []byte) {
+	defer func() {
+		if err := recover(); err != nil {
+			out, _ = json.Marshal(object{"error": fmt.Sprint(err)})
+		}
+	}()
+	req := parse(line)
+	result := program(req["program"].(object), unsigned(req["seed"]), int(req["budget"].(int64)))
+	out, err := json.Marshal(wire(result))
+	if err != nil {
+		panic(err)
+	}
+	return out
+}

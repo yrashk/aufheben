@@ -68,3 +68,10 @@ end
     end
     @test_throws ArgumentError floats(1,-1)
 end
+
+@testset "Unsigned windows" begin
+    check(integers(UInt64(1)<<63,typemax(UInt64))) do x
+        (UInt64(1)<<63) <= x <= typemax(UInt64) && A.decode(A.encode(x)) == x
+    end
+    @test sample(integers(typemax(UInt64),typemax(UInt64))) == typemax(UInt64)
+end

@@ -135,3 +135,12 @@ includes a control that changes a bound independently of the drawn value.
 Racket, Nim, Julia, Python's direct interpreter and the public Python
 frontend all matched the [400 dependent cases](properties/reports/dependent-edges.json)
 and [1,280 inputs across 40 families](properties/reports/julia-40.json).
+
+## Unsigned ranges
+
+The [41st family](properties/reports/unsigned64.json) matched 250 inputs
+on Racket, Python (both paths), Julia, Nim and the initial Go worker.
+[Five boundary programs](fixtures/oracle/unsigned64.json) add 47 calls,
+bringing the suite to 701 runs, 24,005 calls and 196 failure replays.
+This covers unsigned generation. Shrinking failures on unsigned ranges
+and arbitrary-precision generation remain open.

@@ -1,0 +1,279 @@
+package hegel
+
+import (
+	"cmp"
+	"fmt"
+	"reflect"
+	"slices"
+	"strings"
+)
+
+func labelKey(p object) string {
+	k := p["kind"].(string)
+	switch k {
+	case "branch", "tuple":
+		var b strings.Builder
+		b.WriteString(k)
+		for _, part := range p["parts"].([]any) {
+			b.WriteString("(" + labelKey(part.(object)) + ")")
+		}
+		return b.String()
+	case "sequence":
+		return k + "(" + labelKey(p["element"].(object)) + ")"
+	}
+	return k
+}
+func (tc *testCase) intDraw(lo, hi int64, dep bool) int64 {
+	tc.startSpan(labelFromName("integer"))
+	defer tc.stopSpan(false)
+	return tc.integer(lo, hi, dep)
+}
+func (tc *testCase) draw(p object) any {
+	tc.startSpan(labelFromName(labelKey(p)))
+	defer tc.stopSpan(false)
+	k := p["kind"].(string)
+	ints := func() int64 { return tc.intDraw(p["lo"].(int64), p["hi"].(int64), false) }
+	makeCollection := func() *collection {
+		b := int(p["maximum"].(int64))
+		c, _ := tc.newCollection(int(p["minimum"].(int64)), &b)
+		return c
+	}
+	flag := func() any { return tc.draw(object{"kind": "boolean"}) }
+	switch k {
+	case "integer":
+		if hi, ok := p["hi"].(uint64); ok {
+			return tc.unsigned(unsigned(p["lo"]), hi)
+		}
+		return tc.integer(p["lo"].(int64), p["hi"].(int64), false)
+	case "constant":
+		return p["value"]
+	case "boolean", "weighted":
+		q := 0.5
+		if k == "weighted" {
+			q = p["p"].(float64)
+		}
+		tc.startSpan(labelFromName("bool"))
+		defer tc.stopSpan(false)
+		return tc.boolean(q, q == 0 || q == 1, q == 1, false)
+	case "affine":
+		return p["offset"].(int64) + p["scale"].(int64)*ints()
+	case "sample", "branch":
+		key := "values"
+		if k == "branch" {
+			key = "parts"
+		}
+		xs := p[key].([]any)
+		x := xs[tc.integer(0, int64(len(xs)-1), false)]
+		if k == "sample" {
+			return x
+		}
+		return tc.draw(x.(object))
+	case "tuple":
+		xs := []any{}
+		for _, part := range p["parts"].([]any) {
+			xs = append(xs, tc.draw(part.(object)))
+		}
+		return xs
+	case "list", "sequence", "unique", "set":
+		c := makeCollection()
+		xs := []any{}
+		for c.More() {
+			var v any
+			if k == "sequence" {
+				v = tc.draw(p["element"].(object))
+			} else {
+				v = ints()
+			}
+			if (k == "unique" || k == "set") && slices.Contains(xs, v) {
+				c.Reject("duplicate")
+				continue
+			}
+			xs = append(xs, v)
+		}
+		if c.Err() != nil {
+			tc.abort(c.Err())
+		}
+		if k == "set" {
+			slices.SortFunc(xs, func(a, b any) int { return cmp.Compare(a.(int64), b.(int64)) })
+			return []any{"set", xs}
+		}
+		return xs
+	case "flatmap":
+		n := ints()
+		xs := []any{}
+		for range n {
+			xs = append(xs, flag())
+		}
+		return []any{n, xs}
+	case "filter":
+		for range 3 {
+			tc.startSpan(labelFromName("attempt"))
+			v := ints()
+			tc.stopSpan(false)
+			if v%p["divisor"].(int64) != 0 {
+				return v
+			}
+		}
+		tc.abort(errAssume)
+	case "permutation", "subsequence", "dict":
+		values := p["values"].([]any)
+		left := make([]int, len(values))
+		for i := range left {
+			left[i] = i
+		}
+		var c *collection
+		if k != "permutation" {
+			c = makeCollection()
+		}
+		chosen := []int{}
+		m := object{}
+		for len(left) > 0 && (c == nil || c.More()) {
+			i := tc.integer(0, int64(len(left)-1), false)
+			j := left[i]
+			left = slices.Delete(left, int(i), int(i)+1)
+			chosen = append(chosen, j)
+			if k == "dict" {
+				m[values[j].(string)] = flag()
+			}
+		}
+		if k == "dict" {
+			return m
+		}
+		if k == "subsequence" {
+			slices.Sort(chosen)
+		}
+		xs := []any{}
+		for _, i := range chosen {
+			xs = append(xs, values[i])
+		}
+		return xs
+	}
+	panic("unsupported generator " + k)
+}
+
+func verdict(p object, draws []any) string {
+	if p["even_only"] != true && p["multiple_of"] == nil && p["fail_at"] == nil {
+		return "pass"
+	}
+	var x int64
+	if p["kind"] == "list" {
+		for _, v := range draws[0].([]any) {
+			x += v.(int64)
+		}
+	} else {
+		x = draws[0].(int64)
+	}
+	if p["even_only"] == true && x%2 != 0 {
+		return "reject"
+	}
+	if m, ok := p["multiple_of"].(int64); ok && x%m != 0 {
+		return "reject"
+	}
+	if a, ok := p["fail_at"].(int64); ok && x >= a && (p["fail_through"] == nil || x <= p["fail_through"].(int64)) {
+		return "fail"
+	}
+	return "pass"
+}
+func (tc *testCase) event(p object, phase string) object {
+	draws := []any{}
+	err := tc.invoke(func(TestCase) {
+		if p["kind"] == "dependent" {
+			lo, hi := p["lo"].(int64), p["hi"].(int64)
+			a, b := tc.intDraw(lo, hi, false), tc.intDraw(lo, hi, false)
+			draws = []any{a, b, tc.intDraw(min(a, b), max(a, b), true)}
+		} else {
+			draws = append(draws, tc.draw(p))
+		}
+	})
+	status := "interrupted"
+	if err == nil {
+		status = verdict(p, draws)
+	} else if err != errAssume {
+		panic(err)
+	}
+	return object{"draws": draws, "phase": phase, "verdict": status, "choice_nodes": tc.nodes}
+}
+func (tc *testCase) mutate(r *stream, seen map[string]bool, emit func(*testCase) bool) {
+	var groups [][]span
+	for _, xs := range tc.groups {
+		slices.SortFunc(xs, func(a, b span) int { return cmp.Or(cmp.Compare(a.start, b.start), cmp.Compare(a.end, b.end)) })
+		if g := slices.Compact(xs); len(g) > 1 {
+			groups = append(groups, g)
+		}
+	}
+	if len(groups) == 0 {
+		return
+	}
+	vs := tc.tape()
+	for range 5 {
+		group := groups[r.index(len(groups))]
+		i, j := r.index(len(group)), r.index(len(group)-1)
+		if j >= i {
+			j++
+		}
+		u, v := group[min(i, j)], group[max(i, j)]
+		a, b, c, d := u.start, u.end, v.start, v.end
+		if a == b || c == d || !reflect.DeepEqual(tc.nodes[a].Constraints, tc.nodes[c].Constraints) {
+			continue
+		}
+		var prefix []any
+		if d <= b {
+			prefix = slices.Concat(vs[:c], vs[a:])
+		} else {
+			src := vs[c:d]
+			if r.word()>>63 != 0 {
+				src = vs[a:b]
+			}
+			prefix = slices.Concat(vs[:a], src, vs[b:c], src, vs[d:])
+		}
+		if !seen[fmt.Sprintf("%#v", prefix)] && emit(newCase(r.spawn(), prefix)) {
+			return
+		}
+	}
+}
+func program(p object, seed uint64, budget int) object {
+	if budget < 1 {
+		panic("invalid budget")
+	}
+	r := seeded(seed)
+	valid, invalid := 0, 0
+	seen := map[string]bool{}
+	trace := []object{}
+	result := object{"status": "pass"}
+	done := false
+	emit := func(tc *testCase) bool {
+		e := tc.event(p, "generate")
+		trace = append(trace, e)
+		seen[fmt.Sprintf("%#v", tc.tape())] = true
+		switch e["verdict"] {
+		case "pass":
+			valid++
+		case "fail":
+			result = object{"status": "fail", "draws": e["draws"]}
+			done = true
+		default:
+			invalid++
+			if valid < 10 && invalid >= 50 && p["suppress_filter"] != true {
+				result = object{"status": "health_check", "check": "filter_too_much"}
+				done = true
+			} else if invalid > 458+100*valid {
+				if valid == 0 {
+					result = object{"status": "unsatisfiable"}
+				}
+				done = true
+			}
+		}
+		done = done || valid >= budget || len(tc.nodes) == 0
+		return done
+	}
+	if budget > 1 {
+		emit(newCase(nil, nil))
+	}
+	for !done {
+		tc := newCase(r.spawn(), nil)
+		if !emit(tc) && valid >= 10 && trace[len(trace)-1]["verdict"] == "pass" {
+			tc.mutate(r, seen, emit)
+		}
+	}
+	return object{"trace": trace, "result": result}
+}

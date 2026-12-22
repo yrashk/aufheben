@@ -89,7 +89,15 @@ proc draw*(tc: TestCase, p: JsonNode): JsonNode =
     of "tree": result = tc.tree(p)
     of "float": result = tc.drawFloat(p)
     of "constant": result = p["value"]
-    of "integer": result = number(tc.integer(lo,hi))
+    of "integer":
+      if p["hi"].kind == JArray and p["hi"] != number(low(int)):
+        tc.span("int"):
+          let a = p["lo"].asSeed
+          let b = p["hi"].asSeed
+          result = unsigned(tc.rng.integer(a,b))
+          tc.nodes.add(%*{"type":"integer","value":result,"was_forced":false,
+            "constraints":{"min_value":p["lo"],"max_value":p["hi"],"weights":nil,"shrink_towards":0}})
+      else: result = number(tc.integer(lo,hi))
     of "boolean","weighted":
       let q = if kind == "boolean": 0.5 else: p["p"].getFloat
       tc.span("bool"):

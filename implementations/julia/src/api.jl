@@ -4,7 +4,7 @@ struct Generator{F}
     draw::F
 end
 
-function integers(lo::Int=typemin(Int),hi::Int=typemax(Int))
+function integers(lo::Integer=typemin(Int),hi::Integer=typemax(Int))
     lo <= hi || throw(ArgumentError("empty integer range"))
     Generator(tc->integerdraw!(tc,lo,hi))
 end
