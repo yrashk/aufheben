@@ -80,14 +80,23 @@ results?.addEventListener('click', event => {
   worker.scrollIntoView({block: 'nearest'});
 });
 
-const sortRank = document.querySelector('#rank');
-sortRank?.addEventListener('click', () => {
-  const header = sortRank.closest('th');
-  const descending = header.getAttribute('aria-sort') !== 'descending';
-  header.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
-  sortRank.querySelector('span').textContent = descending ? '↓' : '↑';
-  const ordered = [...rows].sort((a, b) =>
-    (a.dataset.matches - b.dataset.matches) * (descending ? -1 : 1));
-  document.querySelector('#implementations tbody').append(...ordered);
-});
+const sortButtons = document.querySelectorAll('#implementations [data-sort]');
+const alphabetical = new Intl.Collator('en', {sensitivity: 'base'});
+for (const button of sortButtons) {
+  button.addEventListener('click', () => {
+    const key = button.dataset.sort;
+    const current = button.closest('th').getAttribute('aria-sort');
+    const descending = current ? current === 'ascending' : key === 'matches';
+    for (const other of sortButtons) {
+      other.closest('th').removeAttribute('aria-sort');
+      other.querySelector('span').textContent = '↕';
+    }
+    button.closest('th').setAttribute('aria-sort', descending ? 'descending' : 'ascending');
+    button.querySelector('span').textContent = descending ? '↓' : '↑';
+    const compare = key === 'matches' ? (a, b) => a - b : alphabetical.compare;
+    const ordered = [...rows].sort((a, b) =>
+      compare(a.dataset[key], b.dataset[key]) * (descending ? -1 : 1));
+    document.querySelector('#implementations tbody').append(...ordered);
+  });
+}
 reveal();

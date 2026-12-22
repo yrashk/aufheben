@@ -297,7 +297,7 @@ def home(data, items):
         rank, matched = scores.get(key, (None, 0))
         shared = '<small>Shared engine</small>' if key == 'ruby' else ''
         score = (f'<b>#{rank}</b> {matched} / {len(items)}' if rank else 'Untested')
-        rows.append(f'''<tr data-group="{origin}" data-matches="{matched if rank else -1}"><th scope="row"><a href="{url}">{esc(p["language"])}</a></th>
+        rows.append(f'''<tr data-language="{esc(p["language"])}" data-group="{origin}" data-matches="{matched if rank else -1}"><th scope="row"><a href="{url}">{esc(p["language"])}</a></th>
         <td><span class="tag {tag}">{origin}</span></td>
         <td class="ancestry">{source}</td>
         <td class="completion"><a href="properties.html#worker-{esc(key)}">{score} ↗</a>{shared}</td></tr>''')
@@ -318,7 +318,12 @@ def home(data, items):
     <p class="intro">Rank counts properties that matched all {report["count"]} sampled inputs.
     Ties share a rank. Select a score to inspect the results.</p>
     {toolbar('implementations',['Native adaptation','From scratch'],len(rows))}
-    <table><thead><tr><th>Language</th><th>Frontend origin</th><th>Upstream project</th><th aria-sort="none"><button id="rank" type="button" title="Sort by matched properties">Rank · Properties <span>↕</span></button></th></tr></thead>
+    <table><thead><tr>
+    <th scope="col"><button type="button" data-sort="language">Language <span aria-hidden="true">↕</span></button></th>
+    <th scope="col"><button type="button" data-sort="group">Implementation type <span aria-hidden="true">↕</span></button></th>
+    <th>Upstream project</th>
+    <th scope="col"><button id="rank" type="button" data-sort="matches" title="Sort by matched properties">Rank · Properties <span aria-hidden="true">↕</span></button></th>
+    </tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     </section>''')
 

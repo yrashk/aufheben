@@ -143,6 +143,9 @@ class CatalogTest(unittest.TestCase):
             build.baselines(data)
             build.findings()
 
+        for key in ('language', 'group', 'matches'):
+            self.assertEqual(pages['index.html'].count(f'data-sort="{key}"'), 1)
+        self.assertIn('Implementation type', pages['index.html'])
         for p in data:
             url = build.profile_url(p)
             self.assertIn(f'href="{url}"', pages['index.html'])
