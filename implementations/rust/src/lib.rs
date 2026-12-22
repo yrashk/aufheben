@@ -5,6 +5,7 @@ use collections::{Copies, Groups, Interrupted};
 pub mod generators;
 mod shrink;
 mod stream;
+mod tree;
 use blob::Value;
 pub use dashu_int::IBig;
 use generators::Generator;

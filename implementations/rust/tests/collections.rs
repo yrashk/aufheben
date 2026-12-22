@@ -98,3 +98,83 @@ fn empty_spans_on_either_side_of_pair() {
     .run();
     assert_eq!(pairs[10], (false, false));
 }
+
+#[test]
+fn recursive_limits_and_replay_after_leaf_overflow() {
+    fn tree(tc: &TestCase, depth: usize, limit: usize) -> (usize, usize) {
+        tc.binary_tree(
+            depth,
+            limit,
+            || {
+                let x = tc.integer(-3, 2);
+                assert!((-3..=2).contains(&x));
+                (1, 0)
+            },
+            |(n, a), (m, b)| (n + m, 1 + a.max(b)),
+        )
+    }
+    let mut saved = None;
+    for (depth, limit) in [(10, 1), (0, 65), (6, 32), (3, 9)] {
+        Hegel::new(|tc| {
+            let (leaves, height) = tree(&tc, depth, limit);
+            assert!(leaves <= limit && height <= depth);
+            if limit == 1 && tc.choices().len() > 3 {
+                saved = Some(tc.failure_blob());
+            }
+        })
+        .settings(Settings::new().seed(Some(3)).test_cases(64))
+        .run();
+    }
+    let blob = saved.expect("no abandoned branch");
+    let failure = catch_unwind(|| {
+        Hegel::new(|tc| {
+            let value = tree(&tc, 10, 1);
+            resume_unwind(Box::new((tc.failure_blob(), value)));
+        })
+        .reproduce_failure(&blob)
+        .run()
+    })
+    .unwrap_err();
+    assert_eq!(
+        *failure.downcast::<(String, (usize, usize))>().unwrap(),
+        (blob.clone(), (1, 0))
+    );
+    let changed = catch_unwind(|| {
+        Hegel::new(|tc| {
+            assert_eq!(tree(&tc, 10, 1), (1, 0));
+        })
+        .reproduce_failure(&blob)
+        .run()
+    })
+    .unwrap_err();
+    assert_eq!(
+        *changed.downcast::<&str>().unwrap(),
+        "failure did not reproduce"
+    );
+}
+
+#[test]
+fn depth_zero_forces_a_terminal() {
+    Hegel::new(|tc| {
+        let n = tc.binary_tree(0, 1, || tc.integer(0, 5), |_, _| panic!("unexpected pair"));
+        assert!((0..=5).contains(&n));
+        assert!(matches!(
+            tc.choices().as_slice(),
+            [
+                hegel::Choice::Boolean {
+                    value: false,
+                    forced: true,
+                    p: 0.0
+                },
+                hegel::Choice::Integer { .. },
+                hegel::Choice::Boolean {
+                    value: false,
+                    forced: false,
+                    p: 0.5
+                },
+            ]
+        ));
+    })
+    .settings(Settings::new().seed(Some(1)).test_cases(16))
+    .run();
+}

@@ -91,7 +91,7 @@ fn supported(p: &J) -> bool {
         Some(
             "integer" | "boolean" | "weighted" | "list" | "dependent" | "affine" | "constant"
             | "sample" | "filter" | "unique" | "set" | "flatmap" | "subsequence" | "permutation"
-            | "dict",
+            | "dict" | "tree",
         ) => true,
         _ => false,
     }
@@ -102,6 +102,18 @@ fn draw(tc: &TestCase, p: &J) -> J {
 }
 fn draw_inner(tc: &TestCase, p: &J) -> J {
     match p["kind"].as_str().unwrap() {
+        "tree" => {
+            let depth = p["depth"].as_u64().unwrap() as usize;
+            let leaves = p["leaves"].as_u64().unwrap() as usize;
+            assert!(leaves <= 4096);
+            let (lo, hi) = (int(&p["lo"]), int(&p["hi"]));
+            tc.binary_tree(
+                depth,
+                leaves,
+                || tc.span("integer", || encode(tc.integer(lo, hi))),
+                |a, b| J::Array(vec![a, b]),
+            )
+        }
         "constant" => p["value"].clone(),
         "sample" | "branch" => {
             let sample = p["kind"] == "sample";
