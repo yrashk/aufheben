@@ -258,12 +258,38 @@ final class ListShrink {
         return shorter;
     }
 
+    private boolean forced(int index) {
+        return index%2==0 && (index/2<minimum || index/2==maximum);
+    }
+
+    // Equality of a typed window finds the previous occurrence. Forced
+    // markers decide eligibility only after this lookup.
+    private void repeatCuts(List<Object> slots) {
+        record Cut(int start, int end) {}
+        var cuts = new TreeSet<>(Comparator.comparingInt(Cut::start)
+            .thenComparingInt(Cut::end).reversed());
+        for (int width=4; width>0; width--) {
+            var last = new HashMap<List<Object>,Integer>();
+            for (int i=0; i+width<=slots.size(); i++) {
+                var prev = last.put(slots.subList(i,i+width),i);
+                if (prev==null || i-prev<2) continue;
+                boolean same = true;
+                for (int k=0; k<width; k++) same &= forced(prev+k)==forced(i+k);
+                if (same) cuts.add(new Cut(prev,i));
+            }
+        }
+        for (var span : cuts) {
+            var current = tape(best);
+            if (span.end()<=current.size()) cut(current,span.start(),span.end()-span.start());
+        }
+    }
+
     private void chunks() {
         var slots = tape(best);
         int n = slots.size();
         for (int k=Math.min(5,n-1); k>0; k--)
             for (int i=0; i+k<=n; i++) cut(slots,i,k);
-        for (int k=n-1; k>0; k--) {
+        for (int k=Math.min(8,n-1); k>0; k--) {
             for (int i=n-k-1; i>=0; i--) {
                 var shorter = cut(slots,i,k);
                 if (i==0) continue;
@@ -273,7 +299,7 @@ final class ListShrink {
                 raw(shorter);
             }
         }
-        if (minimum==2 && best.size()==2) raw(slots.subList(2,slots.size()));
+        repeatCuts(slots);
         slots = tape(best);
         for (int k=slots.size(); k>0; k/=2) {
             for (int i=0; i+k<=slots.size();) {
@@ -488,7 +514,11 @@ final class ListShrink {
             }
             if (afterDelete) binary();
             if (minimum>0) attempt(Collections.nCopies(minimum,ZERO));
-            for (int i=0; i<best.size(); i++) replace(i,ZERO,Mode.REDUCE);
+            List<BigInteger> previous;
+            do {
+                previous = best;
+                for (int i=0; i<best.size(); i++) replace(i,ZERO,Mode.REDUCE);
+            } while (!fixed && previous!=best);
             if (fixed) {
                 if (attempt(best.stream().sorted().toList()))
                     for (int i=0;i<2;i++) replace(i,ZERO,Mode.REDUCE);

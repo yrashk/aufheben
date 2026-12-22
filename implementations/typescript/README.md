@@ -40,7 +40,7 @@ python differential.py --family bigint --cases 600 --vary-budget --out /tmp/fres
 python differential.py --family integer --cases 12 --vary-budget --seed 4628297716282153373 --control --out /tmp/control.json --worker node "$worker"
 ```
 
-All 127 tests pass, including the pinned upstream tests for text, binary
+All 132 tests pass, including the pinned upstream tests for text, binary
 and floats. The native verifier requires every frozen program to be
 supported. It matched 739 runs, 25,261 calls and 198 failure replays.
 The control command deliberately alters forced flags.
@@ -56,7 +56,7 @@ portable worker removes them and implements Python's optional nil branch.
 
 The synchronous runner supports tc.assume, tc.reject and scalar integer
 shrinking. Arrays support size bounds, mapped and filtered elements and uniqueness.
-The list reducer covers nonnegative integer lists with a zero minimum size.
+The list reducer covers nonnegative integer lists with tested minimum sizes from zero through five.
 The Hegel builder accepts deterministic raw and zlib-compressed tapes
 containing integers, booleans, bytes, strings and floats.
 
@@ -132,3 +132,16 @@ cover one fixed-size collection with two integers in 0…hi and a positive
 sum threshold. The reducer confirms failures, replays interrupted attempts
 and redistributes values. The worker can also replay a shorter failing
 prefix and return its consumed choices.
+
+### Shrinking required lists
+
+A variable list requiring three or more items now enters the reducer.
+The engine tries deletions between repeated windows of up to four choices.
+Matching windows must agree about which continuation flags were forced.
+Different deletions can interrupt at the same prefix. Each interruption
+appears in the trace, even when the final list is unchanged.
+
+The [saved list checks](../../properties/README.md#checking-the-saved-list-regressions)
+and 528 varied-budget sum programs matched 667 traces in total, with
+495 independent replays and 495 raised thresholds. General predicates
+and nested list reduction remain open.

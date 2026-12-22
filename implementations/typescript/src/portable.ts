@@ -219,7 +219,7 @@ export function supported(p: Program): boolean {
     ].includes(p.kind)
   )
     return true;
-  if (p.kind === "list") return p.fail_at === undefined || (p.minimum <= 2 && (p.minimum < p.maximum || p.minimum === 2 && p.maximum === 2) && p.lo === 0n);
+  if (p.kind === "list") return p.fail_at === undefined || ((p.minimum < p.maximum || p.minimum === 2 && p.maximum === 2) && p.lo === 0n);
   if (p.kind === "integer" || p.kind === "affine") {
     const allowed = [
       "kind",

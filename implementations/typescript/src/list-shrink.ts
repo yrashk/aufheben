@@ -162,12 +162,36 @@ export function shrinkList(
     partials.set(partial.join(), partial);
     evaluate(partial, false, true);
   }
+  // Boolean and bigint slots have disjoint string representations.
+  // Check forced markers only after locating the previous typed window.
+  function repeatCuts(ts: Choice[]) {
+    const forced = (i: number) =>
+      i % 2 === 0 && (i / 2 < minimum || i / 2 === maximum);
+    const cuts = new Map<string, [number, number]>();
+    for (let width = 4; width > 0; width--) {
+      const last = new Map<string, number>();
+      for (let i = 0; i + width <= ts.length; i++) {
+        const window = ts.slice(i, i + width);
+        const key = window.join();
+        const j = last.get(key);
+        last.set(key, i);
+        if (j === undefined || i - j < 2) continue;
+        if (window.every((_, k) => forced(i + k) === forced(j + k)))
+          cuts.set([j, i].join(), [j, i]);
+      }
+    }
+    const ordered = [...cuts.values()].sort(([a, b], [c, d]) => c - a || d - b);
+    for (const [start, end] of ordered) {
+      const current = tape(best);
+      if (end <= current.length) raw(current.toSpliced(start, end - start));
+    }
+  }
   function chunks() {
     let ts = tape(best);
     const n = ts.length;
     for (const k of [5, 4, 3, 2, 1])
       for (let i = 0; i + k <= n; i++) raw(ts.toSpliced(i, k));
-    for (let k = n - 1; k > 0; k--)
+    for (let k = Math.min(8, n - 1); k > 0; k--)
       for (let i = n - k - 1; i >= 0; i--) {
         const shorter = ts.toSpliced(i, k);
         raw(shorter);
@@ -177,7 +201,7 @@ export function shrinkList(
           raw(shorter);
         }
       }
-    if (minimum === 2 && best.length === 2) raw(ts.slice(2));
+    repeatCuts(ts);
     ts = tape(best);
     for (let k = ts.length; k > 0; k >>= 1)
       for (let i = 0; i + k <= ts.length;) {
@@ -307,7 +331,11 @@ export function shrinkList(
     }
     if (afterDelete) binary();
     if (minimum) attempt(Array<bigint>(minimum).fill(0n));
-    for (let i = 0; i < best.length; i++) replace(i, 0n);
+    let previous: bigint[];
+    do {
+      previous = best;
+      for (let i = 0; i < best.length; i++) replace(i, 0n);
+    } while (!pair && previous !== best);
     if (pair) {
       if (attempt(best.toSorted((a, b) => Number(a - b)))) {
         replace(0, 0n);

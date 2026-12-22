@@ -357,7 +357,7 @@ public final class TestCase {
     // cannot distinguish larger limits once it reaches its plateau.
     int variableListMinimum() { return Math.toIntExact(firstCollection.min); }
     long variableListLimit() {
-        return collectionId==1 && firstCollection.min<=2 &&
+        return collectionId==1 &&
             (firstCollection.min==2 || firstCollection.min<firstCollection.max) && firstCollection.rejected==0
             ? firstCollection.max : 0;
     }

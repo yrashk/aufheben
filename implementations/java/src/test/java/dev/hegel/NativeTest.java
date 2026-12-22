@@ -131,6 +131,29 @@ class NativeTest {
         },new Settings().seed(42).testCases(128));
     }
 
+    @Test void repeatedRequiredChoices() {
+        var gen = lists(integers().min(0).max(2)).minSize(3).maxSize(4);
+        for (int threshold : new int[]{1,2}) {
+            var events = new java.util.ArrayList<CaseOutcome>();
+            var result = Hegel.run(tc -> {
+                var xs = tc.draw(gen);
+                if (xs.stream().mapToInt(Integer::intValue).sum()>=threshold) throw new AssertionError(xs);
+            }, new Settings().seed(1451875).testCases(1), (tc,phase,outcome,accepted) -> {
+                if (events.size()>=36 && events.size()<39) {
+                    assertEquals("shrink",phase);
+                    assertEquals(CaseOutcome.OVERRUN,outcome);
+                    assertFalse(accepted);
+                    assertTrue(tc.draws.isEmpty());
+                    assertEquals(5,tc.choices.size());
+                    assertEquals(2,((TestCase.IntegerChoice)tc.choices.get(3)).value().intValueExact());
+                }
+                events.add(outcome);
+            });
+            assertEquals(threshold==1 ? 58 : 63,events.size());
+            assertEquals(java.util.List.of(0,0,threshold),result.failures().getFirst().draws().get("draw_1"));
+        }
+    }
+
     @Test void interruptedList() {
         var gen = lists(integers().min(0).max(5)).maxSize(2);
         var events = new java.util.ArrayList<CaseOutcome>();

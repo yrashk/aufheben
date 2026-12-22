@@ -158,3 +158,21 @@ test("fixed pairs shrink to a two-integer tape", () => {
   ).toThrow("pair sum");
   expect(seen).toEqual([[3, 9]]);
 });
+
+test("distinct cuts can exhaust the same required list prefix", () => {
+  for (const fail_at of [1n, 2n]) {
+    const { trace, result } = run({
+      seed: 1451875n,
+      budget: 1,
+      program: { kind: "list", lo: 0n, hi: 2n, minimum: 3, maximum: 4, fail_at },
+    });
+    expect(trace).toHaveLength(fail_at === 1n ? 58 : 63);
+    for (const event of trace.slice(36, 39)) {
+      expect(event).toMatchObject({
+        phase: "shrink", verdict: "interrupted", draws: [], accepted: false,
+        choice_nodes: [true, 0n, true, 2n, true].map((value) => ({ value })),
+      });
+    }
+    expect(result).toMatchObject({ status: "fail", draws: [[0n, 0n, fail_at]] });
+  }
+});

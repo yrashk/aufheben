@@ -44,7 +44,7 @@ python recheck.py reports/java-integers*.json reports/java-bigint.json --worker 
 ```
 
 OpenJDK 21.0.13 passed all 739 frozen runs and 25,261 callbacks. The
-verifier fails on any skipped input. All 62 JUnit cases passed, including
+verifier fails on any skipped input. All 64 JUnit cases passed, including
 adapted tests of UUIDs, recursive generators, floating point, binary and
 text bounds, and four original label tests. The native suite generates
 probability pairs with Java itself, replays two Rust Boolean failures,
@@ -73,7 +73,7 @@ codec and test adapter are implemented in Java here.
 The public API is partial. There is no JUnit extension yet. Pretty
 printing, generator spans and settings are limited. The shrinkers cover single integer
 choices (including mapped values) and variable lists with minimum
-length zero, one or two and nonnegative integer elements starting at zero. List
+lengths from zero through five and integer elements in 0…hi. List
 search is tested for positive sum thresholds. Other shapes stop at
 the first failure. Failure identity currently uses the exception class. Mutation has been
 compared for flat lists, dependent draws, sets, maps and nested records. Replay keeps
@@ -217,3 +217,16 @@ cover one fixed-size collection with two integers in 0…hi and a positive
 sum threshold. The reducer confirms failures, replays interrupted attempts
 and redistributes values. The worker can also replay a shorter failing
 prefix and return its consumed choices.
+
+### Shrinking required lists
+
+A variable list requiring three or more items now enters the reducer.
+The engine tries deletions between repeated windows of up to four choices.
+Matching windows must agree about which continuation flags were forced.
+Different deletions can interrupt at the same prefix. Each interruption
+appears in the trace, even when the final list is unchanged.
+
+The [saved list checks](../../properties/README.md#checking-the-saved-list-regressions)
+and 528 varied-budget sum programs matched 667 traces in total, with
+495 independent replays and 495 raised thresholds. General predicates
+and nested list reduction remain open.

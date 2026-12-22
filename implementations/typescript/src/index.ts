@@ -89,7 +89,6 @@ export class TestCase {
     if (
       kind === "list" &&
       !this.spans.size &&
-      Number(generator.schema?.min_size) <= 2 &&
       (Number(generator.schema?.min_size) === 2 || Number(generator.schema?.min_size) < Number(generator.schema?.max_size)) &&
       !generator.schema?.unique
     ) {
