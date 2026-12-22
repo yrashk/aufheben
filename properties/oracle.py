@@ -179,6 +179,49 @@ def scalar_fields(parts, nodes):
     return fields
 
 
+def validate_selection(p, event):
+    """Reconstruct picks from decreasing index ranges, preserving repeated positions."""
+    kind, population = p["kind"], p["values"]
+    remaining = list(range(len(population)))
+    low = p.get("minimum", len(population))
+    high = min(p.get("maximum", len(population)), len(population))
+    probability = 1 - 1 / (2 + min(max(low, 5), (high-low)/2))
+    nodes = iter(event["choice_nodes"])
+    picked, mapping = [], {}
+
+    def take():
+        node = next(nodes, None)
+        if node is None:
+            raise ValueError("missing position choice")
+        return node
+
+    while remaining:
+        if low != high:
+            marker = take()
+            required = len(picked) < low
+            forced = required or len(picked) == high
+            more = required if forced else marker["value"]
+            expected = dict(type="boolean", value=more, was_forced=forced,
+                            constraints=dict(p=probability))
+            if type(more) is not bool or difference(expected, marker):
+                raise ValueError("invalid position continuation")
+            if not more:
+                break
+        elif len(picked) == high:
+            break
+        index, = scalar_fields([dict(kind="integer", lo=0, hi=len(remaining)-1)], [take()])
+        position = remaining.pop(index)
+        picked.append(position)
+        if kind == "dict":
+            value, = scalar_fields([dict(kind="boolean")], [take()])
+            mapping[population[position]] = value
+    if kind == "subsequence":
+        picked.sort()
+    result = mapping if kind == "dict" else [population[i] for i in picked]
+    if list(nodes) or event["verdict"] != "pass" or difference([result], event["draws"]):
+        raise ValueError("position choices disagree with drawn values")
+
+
 def validate_filter(p, run, budget):
     """Each callback either returns its first nonmultiple or exhausts three attempts."""
     valid = invalid = 0
@@ -381,6 +424,8 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
         event["draws"] = portable(event["draws"])
         if p["kind"] in ("unique", "set"):
             validate_unique(p, event)
+        if p["kind"] in ("permutation", "subsequence", "dict"):
+            validate_selection(p, event)
         normalize_floats(event)
     return run
 

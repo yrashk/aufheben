@@ -2568,3 +2568,32 @@ for fresh cases, deliberate corruption and rechecks.
 With corruption disabled, SBCL, Racket and native Python matched 512
 generated programs and four reductions across the filter, filter-boundary,
 discard and high-precision uniqueness cases.
+
+## Position tapes
+
+`oracle.validate_selection` reconstructs permutations, subsequences and
+dictionaries independently of worker output. Every integer refers to
+the positions still available. Its upper bound must decrease by one
+after each pick. Two positions can contain the same value. Subsequences
+restore position order, and dictionaries draw a Boolean immediately
+after selecting each key. Exhausting the population ends generation
+without an extra continuation choice.
+
+Generate the reports and set `b`, `w` and `hs` from the
+[Lean campaign](../implementations/lean/README.md#structural-choices-and-replay).
+Use the `first` array from the [fixed pair check](#fixed-pair-improvement-limit).
+Run in Bash with SBCL and the pinned oracle on PATH.
+
+```bash
+python recheck.py /tmp/l182b.json reports/{cpp-dict-before,java-dict-capacity,repeated-populations}.json \
+  --family dict --family dict-capacity --family permutation --family subsequence --family repeated-populations \
+  "${first[@]}" --worker "$hs" --worker "$w" --worker "$b/sbcl/worker.sh" --worker "$b/cpp/build/check" \
+  --worker "$b/java/worker.sh" --worker "node $b/typescript/dist/worker.js" \
+  --worker "dotnet $b/csharp/Check/bin/Release/net8.0/Check.dll" \
+  --worker "dotnet $b/fsharp/Check/bin/Release/net8.0/Check.dll" \
+  --worker "$b/swift/nassersala/.build/debug/Check" --worker "$b/swift/semantical/.build/debug/Check"
+```
+
+Each of the 20 workers matched 320 fresh position programs, 248
+historical cases and one reduction. All 11,380 comparisons used the
+independent position validator.

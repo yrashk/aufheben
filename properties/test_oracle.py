@@ -1083,6 +1083,36 @@ class OracleProperties(unittest.TestCase):
                 self.assertTrue(all(p["lo"] <= x <= p["hi"] for x in xs))
         self.assertTrue(interrupted)
 
+    def test_position_tape_errors(self):
+        from copy import deepcopy
+        p = dict(kind="permutation", values=["x", "x", "x"])
+        e = oracle.record(p, 1, 2)["trace"][0]
+        e["choice_nodes"][1]["constraints"]["max_value"] = 2
+        with self.assertRaises(ValueError):
+            oracle.validate_selection(p, e)
+
+        p = dict(kind="subsequence", values=["a", "b", "c"], minimum=2, maximum=2)
+        e = oracle.record(p, 1, 2)["trace"][0]
+        e["draws"][0].reverse()
+        with self.assertRaises(ValueError):
+            oracle.validate_selection(p, e)
+
+        p = dict(kind="dict", values=["A", "a"], minimum=1, maximum=2)
+        e = next(e for e in oracle.record(p, 1, 32)["trace"] if len(e["draws"][0]) == 2)
+        for field in ("marker", "bool", "missing", "extra"):
+            altered = deepcopy(e)
+            nodes = altered["choice_nodes"]
+            if field == "marker":
+                nodes[0]["was_forced"] = False
+            elif field == "bool":
+                nodes[2]["value"] = int(nodes[2]["value"])
+            elif field == "missing":
+                nodes.pop()
+            else:
+                nodes.append(nodes[0])
+            with self.assertRaises(ValueError):
+                oracle.validate_selection(p, altered)
+
     def test_dict_capacity(self):
         def prop(tc):
             p = program(tc, "dict-capacity")

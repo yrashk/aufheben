@@ -38,8 +38,8 @@ python differential.py --control --family integer --cases 16 --seed 372099174 --
 ```
 
 The checker reads JSON lines without file arguments. Frozen verification
-matched 462 runs, 15,515 callbacks and 134 actual failure replays, skipping
-277 unsupported runs. The six Lean reports matched 2,560 generated cases,
+matched 573 runs, 19,447 callbacks and 134 actual failure replays, skipping
+166 unsupported runs. The six Lean reports matched 2,560 generated cases,
 one reduction and 464 independent replays. Historical reports matched on 4,928 generated and
 five reduced cases. The prefix campaign covers 64 raw, compressed and
 malformed inputs. The last command deliberately perturbs results and
@@ -51,21 +51,67 @@ threshold searches with changed predicates, 64 wide signed tape round trips,
 health checks, rejected inputs, reflection, zero probes, dynamic bounds
 and the difference between mutation and explicit replay.
 
+## Structural choices and replay
+
+`Gen.withSpan` registers the interval of primitive choices consumed by
+a generator. Repeated labels make whole intervals eligible for copying
+after ten passing cases. The portable worker derives labels from child
+types and order. A repeated sample consumes a primitive index even when
+it has just one possible value. See the [initial campaign](../../properties/reports/lean-spans-before.json)
+and the F158 regression in [Tests.lean](Tests.lean).
+
+```lean
+def distinct : Property Unit := do
+  let xs ← draw (Gen.uniqueArray (Gen.int 0 3) 2 5)
+  assertThat (xs.size >= 2 && xs.size <= 4 && xs.toList.eraseDups == xs.toList)
+    "distinct integers"
+```
+
+`Gen.uniqueArray` retains first occurrence order. Duplicate retries stay
+on the choice tape. `Gen.selectMap` samples positions without replacement
+and runs a generator on each selected element before the next selection.
+The optional ordered flag restores population order for subsequences.
+Exhausted generator filters interrupt the callback. A failed assumption
+in the property still counts as a rejection.
+
+Run in Bash from `properties/` with the pinned oracle, SBCL on PATH and
+the five workers built.
+
+```bash
+b=../implementations
+w=$b/lean/.lake/build/bin/checker
+hs=$(cd "$b/haskell" && cabal list-bin exe:check)
+python differential.py --family product --family records --family nested --family nested-limits --family nested-alias-paths --family branch --family alias-branches --family mixed-records --family set --family unique --family unique-pressure --family unique-precision --cases 72 --vary-budget --seed 1451821 --out /tmp/l182fixed.json --worker "$w"
+python differential.py --family permutation --family subsequence --family repeated-populations --family flatmap --family dict --family dict-capacity --family filter --family filter-boundaries --family discard --cases 64 --vary-budget --seed 1451822 --out /tmp/l182b.json --worker "$w"
+python differential.py --family list --family list-boundaries --family list-precision --family list-saturation --family palette --family fixed-vector-copies --family flags --cases 72 --vary-budget --seed 1451823 --out /tmp/l182c.json --worker "$w"
+python recheck.py reports/lean-spans-before.json --worker "$w"
+python recheck.py /tmp/l182fixed.json /tmp/l182b.json /tmp/l182c.json reports/{swift-nested-before,java-nested-limits,unique-pressure,clojure-flatmap-before,cpp-dict-before,java-dict-capacity,repeated-populations,zig-filter-before}.json --worker "$w" --worker "$hs" --worker "$b/sbcl/worker.sh" --worker "$b/zig/zig-out/bin/worker" --worker "racket $b/racket/worker.rkt"
+# Deliberate corruption. Expect a nonzero exit.
+python differential.py --family nested --family unique-precision --family filter --cases 16 --control --budget 12 --seed 1451824 --out /tmp/l182ctrl.json --worker "$w"
+python recheck.py /tmp/l182ctrl.json --worker "$w"
+```
+
+The first nested campaign found 127 discrepancies. All 864 programs and
+seven reductions matched after fixing the grouping. Lean detected all
+48 altered cases and matched their original inputs and three reductions
+with the controls disabled.
+
 ## Scope
 
 The target is the portable 0.53.8 behavior. The original frontend pins
 0.43.1. Supported paths include arbitrary-precision bounded integers,
 probability-weighted Booleans, affine maps, dependent integer draws,
-scalar tuples, counted sequences,
+nested tuples and lists, branches, unique collections, positional sampling,
+filters, dependent Boolean lists, counted sequences,
 assumptions, scalar reduction and counted integer reduction. Replay limits include 16 MiB of
 raw data, 2^20 choices and 65,536 bytes per integer.
 
-General multi-choice shrinking, arbitrary span labels, mixed-group
-mutations, rich recursive generators, float and text choices, databases,
+General multi-choice shrinking, recursive trees, float and text choices, databases,
 multiple failures and target search remain open. Variable-size collections
 and the settings and reporting surfaces are partial. Some settings are
 rejected and some fields are metadata only. Derandomization without a
-seed uses zero. The generator span wrapper currently runs its body directly.
+seed uses zero. The portable recipe parser accepts up to 33 levels and
+explicit size bounds through 1,024. The worker skips list sum failures.
 
 ## Attribution
 

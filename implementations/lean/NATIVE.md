@@ -22,3 +22,13 @@ From the repository root, compare tracked source files to the pinned
 archive with `python3 implementations/provenance.py lean --diff`.
 The [comparison guide](../PORTS.md#comparing-source-files) explains which
 paths are mapped and how to interpret the output.
+
+## Collection mutation
+
+The [native runner](Hegel/Runner.lean) tracks repeated generator ranges
+and copies compatible spans using the order of first registration.
+[Gen.lean](Hegel/Gen.lean) handles strict replay separately from stale
+choices in a generated mutation. [Arbitrary.lean](Hegel/Arbitrary.lean)
+implements retry limits and position selection. These algorithms follow
+the [native Python engine](../python/hegel/engine.py). The portable
+adapter constructs structural labels and normalizes sets and dictionaries.

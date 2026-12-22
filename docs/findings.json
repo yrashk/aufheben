@@ -1099,6 +1099,13 @@
       "title": "A fixed pair can shrink without a visible acceptance",
       "case": "Draw two integers from 0 through 5. Fail if their sum reaches 1. Use seed 0 and budget 32.",
       "body": "**Reference behavior, reproduced on all 25 pair-capable paths.** Rust reports a smaller final pair even though every observed shrink callback has `accepted: false`.\n\n| Callback | Draw | Observation |\n| --- | --- | --- |\n| 2 | `[4, 1]` | First failure |\n| 3–7 | `[4, 1]` | Five confirmations |\n| 8 | `[0, 1]` | Failing probe, acceptance flag false |\n| 21 | `[0, 1]` | Final failure |\n\nThe engine can reuse a cached probe without calling the property again. The acceptance flag describes that callback. It cannot tell you whether the pair becomes the best failure later.\n\nThe [oracle](properties/oracle.py) now checks that every visible acceptance strictly improves the pair and that the final pair is a previously observed failure at least as small as the best visible one. The [ten thresholds](properties/reports/pair-cache.json) include both visible and silent improvements. The [negative controls](properties/test_pair_limit.py) also reject incorrect confirmations, impossible verdicts and inconsistent final results. See [F112](#F112) for a related counted draw."
+    },
+    {
+      "id": "F158",
+      "category": "Collections",
+      "title": "Extra sampling spans changed Lean's later mutations",
+      "case": "Draw a list of zero to three pairs. Each pair contains a Boolean and a sample from [v0]. Use seed 7681369315912972329 and budget 31.",
+      "body": "**Fixed in Lean.** On callback 15 the reference drew three pairs with flags `true, true, false`. The first Lean worker drew `false, false, false`. All three strings were `v0` in both runs.\n\nThe singleton still consumes an integer choice. The adapter wrapped the sample twice, once for the portable generator and once for Lean's element helper. Both wrappers registered ranges eligible for copying. The extra group changed which ranges the same random words selected. Branch selection had the same problem.\n\nThe adapter now records a single structural group around the primitive index draw. The [initial campaign](properties/reports/lean-spans-before.json) found 127 mismatches in 864 programs and retained seven reductions. The [native regression](implementations/lean/Tests.lean) checks the flags at the first differing callback."
     }
   ]
 }

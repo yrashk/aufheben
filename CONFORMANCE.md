@@ -2635,3 +2635,23 @@ including the 512 checked on both ports. The
 [filter validator](properties/README.md#filter-trace-validation) checks
 the reference traces independently. General collection shrinking is
 still open in both ports.
+
+## Lean and Haskell collection coverage
+
+At 9abab0e the Lean 4.37.1 worker matched 600/1,002 cases and all six
+examples in 100/167 families. Haskell (GHC 9.12.2, source at 9e305cd)
+matched 492/1,002 and 82/167 families. Across all 30 paths the matrix
+records 20,238 matches, 9,822 unavailable or errored runs and zero
+differences among returned traces.
+
+The [initial Lean worker](properties/reports/lean-spans-before.json)
+registered extra sample and branch spans. The corrected implementation
+matched all 864 programs and seven reductions, including F158. See
+[Lean reproduction commands](implementations/lean/README.md#structural-choices-and-replay)
+and the [Haskell guide](implementations/haskell/README.md) for campaigns
+against hegeltest 0.6.1 and libhegel 0.53.8. General collection shrinking,
+recursive trees and broader public API coverage remain open.
+
+Lean, Haskell, SBCL, Zig and Racket each matched 1,944 fresh programs,
+724 historical inputs and six reductions. The negative controls caught
+all 48 changes on Lean. These checks supplement the matrix sample.
