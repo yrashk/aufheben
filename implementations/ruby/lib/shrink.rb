@@ -157,13 +157,12 @@ module Hegel
     def reduce_group(places)
       group = ->(v) { v >= 0 && attempt(@best.each_index.map { |i| places.include?(i) ? v : @best[i] }) }
       group.call(0)
-      repeat do
-        group.call(@best[places.first]/2)
-        [2,1].each { |step| search { |k| group.call(@best[places.first] - k*step) } }
-      end
+      base = @best[places.first]
+      search { |k| group.call(base >> k) }
+      [2,1].each { |step| search { |k| group.call(@best[places.first] - k*step) } }
     end
 
-    def delete_and_group
+    def delete_spans
       repeat do
         k = 0
         while k < 2 * @best.size
@@ -173,6 +172,9 @@ module Hegel
           k += 1
         end
       end
+    end
+
+    def duplicates
       return if @best.size < 2
       attempt([])
       repeat do
@@ -208,7 +210,7 @@ module Hegel
     def chunks
       ts = tape(@best)
       n = ts.size
-      [4,3,2,1].each { |k| (0..n-k).each { |i| raw(ts.take(i) + ts.drop(i+k)) } }
+      [5,4,3,2,1].each { |k| (0..n-k).each { |i| raw(ts.take(i) + ts.drop(i+k)) } }
       (n-1).downto(1) do |k|
         (n-k-1).downto(0) do |i|
           shorter = ts.take(i) + ts.drop(i+k)
@@ -235,43 +237,75 @@ module Hegel
       end
     end
 
-    def pair_passes
+    def two(i, x, j, y)
+      xs = @best.dup
+      xs[i], xs[j] = x, y
+      attempt(xs)
+    end
+
+    def coordinated
+      n = @best.size
       repeat do
-        total = @best.sum
-        left, right = 0, @best.first
-        while right-left > 1
-          mid = (left+right)/2
-          if total-mid <= @hi && attempt([mid,total-mid])
-            right = mid
-          else
-            left = mid
+        (1...[n,8].min).each do |gap|
+          (n-gap-1).downto(0) do |i|
+            j = i+gap
+            total = @best[i]+@best[j]
+            next if total <= @hi && two(i,0,j,total)
+            left, right = 0, @best[i]
+            while right-left > 1
+              mid = (left+right)/2
+              if total-mid <= @hi && two(i,mid,j,total-mid)
+                right = mid
+              else
+                left = mid
+              end
+            end
           end
         end
       end
-      x,y = @best
-      search { |k| k <= x && k <= y && attempt([x-k,y-k]) }
-      a,b = @best
-      [0,a-1].uniq.each do |v|
-        attempt([v,b])
-        attempt([v])
-      end
-      attempt([a])
-      attempt([a,0])
-      attempt([a,b-1])
-      [0,a-1].uniq.each do |v|
-        next if [1,2,4].any? { |k| b+k <= @hi && attempt([v,b+k]) }
-        n = 1
-        while n <= 128 && n <= @hi
-          attempt([v,n-1])
-          attempt([v,n])
-          n *= 2
+      n.times do |i|
+        (i+1...[i+4,n].min).each do |j|
+          x,y = @best[i],@best[j]
+          search { |k| k <= [x,y].min && two(i,x-k,j,y-k) }
         end
-        attempt([v,@hi])
+      end
+      return if n < @maximum && attempt(@best.take(n-1))
+
+      # A gap of two reaches the next integer. Odd gaps reach a flag.
+      (1..3).each do |gap|
+        n.times do |i|
+          return if gap == 1 && attempt(@best.take(i))
+          a = @best[i]
+          next if a.zero?
+          [0,a-1].uniq.each do |v|
+            if gap == 2
+              next if i+1 >= n
+              b = @best[i+1]
+              next if [1,2,4].any? { |k| b+k <= @hi && two(i,v,i+1,b+k) }
+              k = 1
+              while k <= [128,@hi].min
+                two(i,v,i+1,k-1)
+                two(i,v,i+1,k)
+                k *= 2
+              end
+              two(i,v,i+1,@hi)
+            else
+              xs = @best.dup
+              xs[i] = v
+              attempt(xs) if gap == 1
+              size = i+(gap+1)/2
+              return if size < n && attempt(xs.take(size))
+              if size == n && n < @maximum
+                3.times { raw(tape(xs)[0...-1]+[true]) }
+              end
+            end
+          end
+        end
       end
     end
 
     def redistribute
-      return pair_passes if @maximum == 2 && @best.size == 2 && @best.sum > @hi
+      return coordinated if @best.size >= 2 && @best.sum > @hi
       if @best.size > 1
         repeat do
           (@best.size-2).downto(0) do |i|
@@ -310,11 +344,22 @@ module Hegel
 
     def run
       @best.each_index { |i| replace(i, 0, :inspect) if @best[i] <= 10 } if @maximum
-      early = false
+      early = groups_first = false
       repeat do
         start = @best
         binary if early
-        delete_and_group if @maximum
+        if @maximum
+          if groups_first
+            duplicates
+            delete_spans
+            groups_first = false if @best.size < start.size
+          else
+            delete_spans
+            before_groups = @best
+            duplicates
+            groups_first = @best.size == start.size && @best != before_groups
+          end
+        end
         @best.each_index do |i|
           replace(i, 0)
           replace(i, -@best[i]) if @best[i].negative?

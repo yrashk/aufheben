@@ -298,18 +298,13 @@ func (s *reducer) group(places []int) {
 		return s.attempt(xs, reduce)
 	}
 	try(0)
-	for {
-		v := s.best[places[0]]
-		try(v / 2)
-		for _, step := range []int64{2, 1} {
-			search(func(k int64) bool { return try(s.best[places[0]] - k*step) })
-		}
-		if s.best[places[0]] == v {
-			return
-		}
+	base := s.best[places[0]]
+	search(func(k int64) bool { return try(base >> k) })
+	for _, step := range []int64{2, 1} {
+		search(func(k int64) bool { return try(s.best[places[0]] - k*step) })
 	}
 }
-func (s *reducer) deleteAndGroup() {
+func (s *reducer) deleteSpans() {
 	for {
 		old := s.best
 		for k := 0; k < 2*len(s.best); k++ {
@@ -320,6 +315,8 @@ func (s *reducer) deleteAndGroup() {
 			break
 		}
 	}
+}
+func (s *reducer) duplicates() {
 	if len(s.best) <= 1 {
 		return
 	}
@@ -392,7 +389,7 @@ func (s *reducer) raw(ts []any) {
 }
 func (s *reducer) chunks() {
 	ts := s.tape(s.best)
-	for k := 4; k > 0; k-- {
+	for k := 5; k > 0; k-- {
 		for i := 0; i+k <= len(ts); i++ {
 			s.raw(slices.Concat(ts[:i], ts[i+k:]))
 		}
@@ -431,53 +428,104 @@ func (s *reducer) chunks() {
 		}
 	}
 }
-func (s *reducer) pairPasses() {
-	try := func(xs ...int64) bool { return s.attempt(xs, reduce) }
+func (s *reducer) coordinated() {
+	n := len(s.best)
+	two := func(i int, x int64, j int, y int64) bool {
+		xs := slices.Clone(s.best)
+		xs[i], xs[j] = x, y
+		return s.attempt(xs, reduce)
+	}
 	for {
-		start := s.best
-		left, right := int64(0), start[0]
-		for right-left > 1 {
-			mid := left + (right-left)/2
-			delta := start[0] - mid
-			if delta <= s.hi-start[1] && try(mid, start[1]+delta) {
-				right = mid
-			} else {
-				left = mid
+		old := s.best
+		for gap := 1; gap < min(8, n); gap++ {
+			for i := n - gap - 1; i >= 0; i-- {
+				j := i + gap
+				a, b := s.best[i], s.best[j]
+				if a <= s.hi-b && two(i, 0, j, b+a) {
+					continue
+				}
+				left, right := int64(0), a
+				for right-left > 1 {
+					mid := left + (right-left)/2
+					delta := a - mid
+					if delta <= s.hi-b && two(i, mid, j, b+delta) {
+						right = mid
+					} else {
+						left = mid
+					}
+				}
 			}
 		}
-		if slices.Equal(start, s.best) {
+		if slices.Equal(old, s.best) {
 			break
 		}
 	}
-	x, y := s.best[0], s.best[1]
-	search(func(k int64) bool { return k <= min(x, y) && try(x-k, y-k) })
-	a, b := s.best[0], s.best[1]
-	lower := []int64{0, a - 1}
-	for _, v := range lower {
-		try(v, b)
-		try(v)
+	for i := range n {
+		for j := i + 1; j < min(i+4, n); j++ {
+			x, y := s.best[i], s.best[j]
+			search(func(k int64) bool { return k <= min(x, y) && two(i, x-k, j, y-k) })
+		}
 	}
-	try(a)
-	try(a, 0)
-	try(a, b-1)
-bumps:
-	for _, v := range lower {
-		for _, k := range []int64{1, 2, 4} {
-			if k <= s.hi-b && try(v, b+k) {
-				continue bumps
+	if n < s.limit && s.attempt(s.best[:n-1], reduce) {
+		return
+	}
+	// Even gaps reach integers, odd gaps reach continuation flags.
+	for gap := 1; gap <= 3; gap++ {
+		for i := range n {
+			if gap == 1 && s.attempt(s.best[:i], reduce) {
+				return
+			}
+			a := s.best[i]
+			if a == 0 {
+				continue
+			}
+		targets:
+			for _, v := range slices.Compact([]int64{0, a - 1}) {
+				if gap == 2 {
+					if i+1 >= n {
+						continue
+					}
+					b := s.best[i+1]
+					for _, k := range []int64{1, 2, 4} {
+						if k <= s.hi-b && two(i, v, i+1, b+k) {
+							continue targets
+						}
+					}
+					for k := int64(1); k <= min(128, s.hi); k *= 2 {
+						two(i, v, i+1, k-1)
+						two(i, v, i+1, k)
+					}
+					two(i, v, i+1, s.hi)
+					continue
+				}
+				xs := slices.Clone(s.best)
+				xs[i] = v
+				if gap == 1 {
+					s.attempt(xs, reduce)
+				}
+				size := i + (gap+1)/2
+				if size < n && s.attempt(xs[:size], reduce) {
+					return
+				}
+				if size == n && n < s.limit {
+					prefix := s.tape(xs)
+					prefix[len(prefix)-1] = true
+					for range 3 {
+						s.raw(prefix)
+					}
+				}
 			}
 		}
-		for n := int64(1); n <= 128 && n <= s.hi; n *= 2 {
-			try(v, n-1)
-			try(v, n)
-		}
-		try(v, s.hi)
 	}
 }
 func (s *reducer) redistribute() {
-	if s.limit == 2 && len(s.best) == 2 && s.best[0] > s.hi-s.best[1] {
-		s.pairPasses()
-		return
+	remaining := s.hi
+	for _, x := range s.best {
+		if x > remaining {
+			s.coordinated()
+			return
+		}
+		remaining -= x
 	}
 	if len(s.best) > 1 {
 		for {
@@ -551,14 +599,25 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 			}
 		}
 	}
-	early := false
+	early, groupsFirst := false, false
 	for {
 		original := s.best
 		if early {
 			s.binary()
 		}
 		if s.lists {
-			s.deleteAndGroup()
+			if groupsFirst {
+				s.duplicates()
+				s.deleteSpans()
+				if len(s.best) < len(original) {
+					groupsFirst = false
+				}
+			} else {
+				s.deleteSpans()
+				beforeGroups := s.best
+				s.duplicates()
+				groupsFirst = len(original) == len(s.best) && !slices.Equal(beforeGroups, s.best)
+			}
 		}
 		for i := range s.best {
 			s.replace(i, 0, reduce)

@@ -91,21 +91,21 @@ export function shrinkList(
     const group = (v: bigint) =>
       v >= 0n && attempt(best.map((x, i) => (places.includes(i) ? v : x)));
     group(0n);
-    for (;;) {
-      const v = best[places[0]];
-      group(v / 2n);
-      for (const step of [2n, 1n])
-        search((k) => group(best[places[0]] - k * step));
-      if (best[places[0]] === v) return;
-    }
+    const v = best[places[0]];
+    search((k) => group(v >> k));
+    for (const step of [2n, 1n])
+      search((k) => group(best[places[0]] - k * step));
   }
-  function deleteAndGroup() {
+  function deleteSpans() {
     let old;
     do {
       old = best;
       for (let k = 0; k < 2 * best.length; k++)
         attempt(best.toSpliced(k >> 1, 1));
     } while (old !== best);
+  }
+  function duplicates() {
+    let old;
     if (best.length < 2) return;
     attempt([]);
     do {
@@ -142,7 +142,7 @@ export function shrinkList(
   function chunks() {
     let ts = tape(best);
     const n = ts.length;
-    for (const k of [4, 3, 2, 1])
+    for (const k of [5, 4, 3, 2, 1])
       for (let i = 0; i + k <= n; i++) raw(ts.toSpliced(i, k));
     for (let k = n - 1; k > 0; k--)
       for (let i = n - k - 1; i >= 0; i--) {
@@ -169,43 +169,70 @@ export function shrinkList(
         i += k;
       }
   }
-  function pairPasses() {
+  function coordinated() {
+    const n = best.length;
+    function two(i: number, x: bigint, j: number, y: bigint) {
+      return attempt(best.with(i, x).with(j, y));
+    }
+    // Transfer to nearby integers, then lower both together.
     for (;;) {
       const start = best;
-      const total = best[0] + best[1];
-      let left = 0n,
-        right = best[0];
-      while (right - left > 1n) {
-        const mid = (left + right) / 2n;
-        if (total - mid <= hi && attempt([mid, total - mid])) right = mid;
-        else left = mid;
+      for (let gap = 1; gap < Math.min(n, 8); gap++) {
+        for (let i = n - gap - 1; i >= 0; i--) {
+          const j = i + gap,
+            total = best[i] + best[j];
+          if (total <= hi && two(i, 0n, j, total)) continue;
+          let left = 0n,
+            right = best[i];
+          while (right - left > 1n) {
+            const mid = (left + right) / 2n;
+            if (total - mid <= hi && two(i, mid, j, total - mid)) right = mid;
+            else left = mid;
+          }
+        }
       }
       if (best === start) break;
     }
-    const [x, y] = best;
-    search((k) => k <= x && k <= y && attempt([x - k, y - k]));
-    const [a, b] = best;
-    for (const v of [0n, a - 1n]) {
-      attempt([v, b]);
-      attempt([v]);
-    }
-    attempt([a]);
-    attempt([a, 0n]);
-    attempt([a, b - 1n]);
-    for (const v of [0n, a - 1n]) {
-      if ([1n, 2n, 4n].some((k) => b + k <= hi && attempt([v, b + k])))
-        continue;
-      for (let n = 1n; n <= 128n && n <= hi; n *= 2n) {
-        attempt([v, n - 1n]);
-        attempt([v, n]);
+    for (let i = 0; i < n; i++)
+      for (let j = i + 1; j < Math.min(n, i + 4); j++) {
+        const x = best[i],
+          y = best[j];
+        search((k) => k <= x && k <= y && two(i, x - k, j, y - k));
       }
-      attempt([v, hi]);
-    }
+    if (n < maximum && attempt(best.slice(0, -1))) return;
+    // In this pass gaps count continuation bits as well as integers.
+    for (const gap of [1, 2, 3])
+      for (let i = 0; i < n; i++) {
+        if (gap === 1 && attempt(best.slice(0, i))) return;
+        const a = best[i];
+        if (!a) continue;
+        for (const v of new Set([0n, a - 1n])) {
+          const xs = best.with(i, v);
+          if (gap === 2) {
+            if (i + 1 >= n) continue;
+            const b = best[i + 1];
+            if (
+              [1n, 2n, 4n].some((k) => b + k <= hi && two(i, v, i + 1, b + k))
+            )
+              continue;
+            for (let k = 1n; k <= 128n && k <= hi; k *= 2n) {
+              two(i, v, i + 1, k - 1n);
+              two(i, v, i + 1, k);
+            }
+            two(i, v, i + 1, hi);
+          } else {
+            if (gap === 1) attempt(xs);
+            const size = i + (gap === 1 ? 1 : 2);
+            if (size < n && attempt(xs.slice(0, size))) return;
+            if (size === n && n < maximum)
+              for (let k = 0; k < 3; k++) raw(tape(xs).with(-1, true));
+          }
+        }
+      }
   }
-
   function redistribute() {
-    if (maximum === 2 && best.length === 2 && best[0] + best[1] > hi)
-      return pairPasses();
+    if (best.length >= 2 && best.reduce((a, b) => a + b) > hi)
+      return coordinated();
     if (best.length > 1) {
       let old;
       do {
@@ -228,11 +255,23 @@ export function shrinkList(
   }
   for (let i = 0; i < best.length; i++)
     if (best[i] <= 10n) replace(i, 0n, "inspect");
-  let early = false;
+  let early = false,
+    groupsFirst = false;
   for (;;) {
     const original = best;
     if (early) binary();
-    deleteAndGroup();
+    if (groupsFirst) {
+      duplicates();
+      const size = best.length;
+      deleteSpans();
+      if (best.length < size) groupsFirst = false;
+    } else {
+      const size = best.length;
+      deleteSpans();
+      const beforeGroups = best;
+      duplicates();
+      groupsFirst = size === best.length && best !== beforeGroups;
+    }
     for (let i = 0; i < best.length; i++) replace(i, 0n);
     if (best.length > 1) {
       attempt(best.toSorted((a, b) => Number(a - b)));
