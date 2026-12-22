@@ -1,0 +1,1285 @@
+{
+  "families": {
+    "affine-copies": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tuple"
+    },
+    "alias-branches": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "sequence"
+    },
+    "alphabet": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "text"
+    },
+    "alphabet-order": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "text"
+    },
+    "bigint": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
+    "binary": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "binary"
+    },
+    "boolean": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "boolean"
+    },
+    "bounded-integral": {
+      "counts": {
+        "replay": 3,
+        "replay_matches": 3,
+        "run": 6,
+        "run_matches": 3
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[7].draws.length",
+        "index": 636,
+        "oracle": 1
+      }
+    },
+    "branch": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "branch"
+    },
+    "byte-lengths": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "binary"
+    },
+    "byte-plateau": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "binary"
+    },
+    "character-filters": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "characters"
+    },
+    "clone-cancellation": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-failures": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-idle-chain": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-interleaved": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-offset-window": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-above": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-below": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-limit-window": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-limits": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-negative": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-nested": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-positive": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-primitive": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-transfer": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-wide": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-window": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-shrink": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-sibling-bounds": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-sibling-offsets": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-sibling-seams": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-sibling-window": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-siblings": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-streams": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-unsigned-seam": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-window": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "counted-continuation": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-draws": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-eight": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-exact-length": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-filter": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-filter-window": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-five": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-four": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-nine": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-one": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-seven": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-six": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-ten": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-three": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-three-wide": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-two": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-zero": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "crossing-window": {
+      "counts": {
+        "replay": 5,
+        "replay_matches": 5,
+        "run": 6,
+        "run_matches": 1
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[7].draws.length",
+        "index": 384,
+        "oracle": 1
+      }
+    },
+    "dependent": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "dependent-compact": {
+      "counts": {
+        "run": 6,
+        "run_matches": 5
+      },
+      "run_difference": {
+        "actual": -3,
+        "field": ".trace[11].draws[0]",
+        "index": 981,
+        "oracle": -1
+      }
+    },
+    "dependent-edges": {
+      "counts": {
+        "run": 6,
+        "run_matches": 4
+      },
+      "run_difference": {
+        "actual": -4503599627370495,
+        "field": ".trace[11].draws[1]",
+        "index": 237,
+        "oracle": -4503599627370496
+      }
+    },
+    "dependent-pool": {
+      "counts": {
+        "run": 4,
+        "run_matches": 3,
+        "skipped": 2
+      },
+      "run_difference": {
+        "actual": 9007199254740991,
+        "field": ".trace[10].draws[0]",
+        "index": 986,
+        "oracle": 9007199254740992
+      },
+      "skip": "outside_i64"
+    },
+    "dependent-span": {
+      "counts": {
+        "run": 4,
+        "run_matches": 4,
+        "skipped": 2
+      },
+      "skip": "outside_i64"
+    },
+    "dependent-unsigned": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
+    "descending-map": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "affine"
+    },
+    "dict": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "dict"
+    },
+    "dict-capacity": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "dict"
+    },
+    "discard": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "filter"
+    },
+    "divisible": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[9].draws.length",
+        "index": 192,
+        "oracle": 1
+      }
+    },
+    "divisible-window": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "suppression"
+    },
+    "even": {
+      "counts": {
+        "replay": 5,
+        "replay_matches": 5,
+        "run": 6,
+        "run_matches": 1
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[11].draws.length",
+        "index": 37,
+        "oracle": 1
+      }
+    },
+    "exhausted": {
+      "counts": {
+        "run": 3,
+        "skipped": 3
+      },
+      "run_difference": {
+        "actual": 11,
+        "field": ".trace.length",
+        "index": 174,
+        "oracle": 50
+      },
+      "skip": "suppression"
+    },
+    "filter": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "filter"
+    },
+    "filter-boundaries": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "filter"
+    },
+    "fixed-pair-bytes": {
+      "counts": {
+        "replay": 4,
+        "replay_matches": 4,
+        "run": 6,
+        "run_matches": 2
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[10].draws.length",
+        "index": 552,
+        "oracle": 1
+      }
+    },
+    "fixed-pair-sum": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[8].draws.length",
+        "index": 546,
+        "oracle": 1
+      }
+    },
+    "fixed-pair-wide": {
+      "counts": {
+        "run": 6,
+        "run_matches": 5
+      },
+      "run_difference": {
+        "actual": 43078071,
+        "field": ".trace[11].draws[0][0]",
+        "index": 571,
+        "oracle": 592659
+      }
+    },
+    "fixed-vector-copies": {
+      "counts": {
+        "run": 6,
+        "run_matches": 5
+      },
+      "run_difference": {
+        "actual": 2147483651,
+        "field": ".trace[19].draws[0][3]",
+        "index": 620,
+        "oracle": 2147483647
+      }
+    },
+    "flags": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "sequence"
+    },
+    "flatmap": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "flatmap"
+    },
+    "float-adjacent": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float-bounds": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float-extremes": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float-fraction": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float-normal-seam": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float-subnormal": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float-zero": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float32": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float64": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "i128-failure": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
+    "int32-window": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[7].draws.length",
+        "index": 612,
+        "oracle": 1
+      }
+    },
+    "integer": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer-byte-window": {
+      "counts": {
+        "replay": 4,
+        "replay_matches": 4,
+        "run": 6,
+        "run_matches": 2
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[7].draws.length",
+        "index": 630,
+        "oracle": 1
+      }
+    },
+    "integer-edges": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer-i128-seam": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
+    "integer-int63": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer-landmarks": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer-seam": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
+    "integer-tag-window": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[7].draws.length",
+        "index": 624,
+        "oracle": 1
+      }
+    },
+    "integer-tails": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer-upper-seam": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
+    "ipv4": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "ipv4"
+    },
+    "ipv4-boundaries": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "ipv4"
+    },
+    "ipv6": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "ipv6"
+    },
+    "list": {
+      "counts": {
+        "run": 6,
+        "run_matches": 5
+      },
+      "run_difference": {
+        "actual": 38,
+        "field": ".trace[23].draws[0][1]",
+        "index": 25,
+        "oracle": 35
+      }
+    },
+    "list-boundaries": {
+      "counts": {
+        "run": 6,
+        "run_matches": 5
+      },
+      "run_difference": {
+        "actual": -739,
+        "field": ".trace[18].draws[0][0]",
+        "index": 274,
+        "oracle": -670838
+      }
+    },
+    "list-precision": {
+      "counts": {
+        "run": 6,
+        "run_matches": 3
+      },
+      "run_difference": {
+        "actual": 4611686018427387904,
+        "field": ".trace[10].draws[0][0]",
+        "index": 483,
+        "oracle": 4611686018427387905
+      }
+    },
+    "list-saturation": {
+      "counts": {
+        "run": 6,
+        "run_matches": 4
+      },
+      "run_difference": {
+        "actual": 5,
+        "field": ".trace[10].draws[0].length",
+        "index": 584,
+        "oracle": 4
+      }
+    },
+    "mapped": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "affine"
+    },
+    "mapped-even": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "affine"
+    },
+    "mapped-window": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "affine"
+    },
+    "mixed-records": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "sequence"
+    },
+    "negative-window": {
+      "counts": {
+        "replay": 5,
+        "replay_matches": 5,
+        "run": 6,
+        "run_matches": 1
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[27].draws.length",
+        "index": 379,
+        "oracle": 1
+      }
+    },
+    "nested": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tuple"
+    },
+    "nested-alias-paths": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "sequence"
+    },
+    "nested-limits": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "sequence"
+    },
+    "offset-threshold": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[7].draws.length",
+        "index": 372,
+        "oracle": 1
+      }
+    },
+    "palette": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "sequence"
+    },
+    "permutation": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "permutation"
+    },
+    "probability-edges": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "weighted"
+    },
+    "probability-half": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "weighted"
+    },
+    "probability-mantissa": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "weighted"
+    },
+    "probability-neighbors": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "weighted"
+    },
+    "product": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tuple"
+    },
+    "records": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "sequence"
+    },
+    "repeated-populations": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "subsequence"
+    },
+    "replay-block-pattern": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
+    "replay-block-width": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
+    "set": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "set"
+    },
+    "shifted-divisible": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "suppression"
+    },
+    "shifted-window": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[6].draws.length",
+        "index": 540,
+        "oracle": 1
+      }
+    },
+    "signed-endpoints": {
+      "counts": {
+        "replay": 4,
+        "replay_matches": 4,
+        "run": 6,
+        "run_matches": 2
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[12].draws.length",
+        "index": 973,
+        "oracle": 1
+      }
+    },
+    "signed-wide-tail": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
+    "sized-draws": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "sparse": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "sparse-threshold": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "suppression"
+    },
+    "string-boundaries": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "text"
+    },
+    "subsequence": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "subsequence"
+    },
+    "sum": {
+      "counts": {
+        "replay": 5,
+        "replay_matches": 5,
+        "run": 6,
+        "run_matches": 1
+      },
+      "run_difference": {
+        "actual": 1,
+        "field": ".trace[10].draws.length",
+        "index": 43,
+        "oracle": 0
+      }
+    },
+    "sum-byte-boundaries": {
+      "counts": {
+        "replay": 2,
+        "replay_matches": 2,
+        "run": 6,
+        "run_matches": 3
+      },
+      "run_difference": {
+        "actual": 70,
+        "field": ".trace[13].draws[0][0]",
+        "index": 494,
+        "oracle": 96
+      }
+    },
+    "sum-continuation": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[19].draws.length",
+        "index": 606,
+        "oracle": 1
+      }
+    },
+    "sum-min-two": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[7].draws.length",
+        "index": 600,
+        "oracle": 1
+      }
+    },
+    "sum-nonempty": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[9].draws.length",
+        "index": 594,
+        "oracle": 1
+      }
+    },
+    "sum-pairs": {
+      "counts": {
+        "replay": 4,
+        "replay_matches": 4,
+        "run": 6,
+        "run_matches": 2
+      },
+      "run_difference": {
+        "actual": 1,
+        "field": ".trace[22].draws.length",
+        "index": 409,
+        "oracle": 0
+      }
+    },
+    "sum-required-four": {
+      "counts": {
+        "replay": 1,
+        "replay_matches": 1,
+        "run": 6,
+        "run_matches": 3
+      },
+      "run_difference": {
+        "actual": 4,
+        "field": ".trace[14].draws[0][0]",
+        "index": 589,
+        "oracle": 2
+      }
+    },
+    "sum-required-triples": {
+      "counts": {
+        "replay": 2,
+        "replay_matches": 2,
+        "run": 6,
+        "run_matches": 3
+      },
+      "run_difference": {
+        "actual": 3,
+        "field": ".trace[13].draws[0][0]",
+        "index": 421,
+        "oracle": 0
+      }
+    },
+    "sum-span": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[11].draws[0].length",
+        "index": 576,
+        "oracle": 1
+      }
+    },
+    "sum-triplets": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[10].draws[0].length",
+        "index": 300,
+        "oracle": 1
+      }
+    },
+    "sum-wide-pairs": {
+      "counts": {
+        "replay": 3,
+        "replay_matches": 3,
+        "run": 6,
+        "run_matches": 3
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[11].draws[0].length",
+        "index": 414,
+        "oracle": 2
+      }
+    },
+    "text": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "text"
+    },
+    "threshold": {
+      "counts": {
+        "replay": 3,
+        "replay_matches": 3,
+        "run": 6,
+        "run_matches": 3
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[11].draws.length",
+        "index": 31,
+        "oracle": 1
+      }
+    },
+    "tree": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tree"
+    },
+    "tree-budgets": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tree"
+    },
+    "tree-capacity": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tree"
+    },
+    "tree-limits": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tree"
+    },
+    "tuple-copies": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tuple"
+    },
+    "unicode": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "text"
+    },
+    "unicode-seams": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "text"
+    },
+    "unique": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "unique"
+    },
+    "unique-precision": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "unique"
+    },
+    "unique-pressure": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "unique"
+    },
+    "unsigned-threshold": {
+      "counts": {
+        "replay": 4,
+        "replay_matches": 4,
+        "run": 6,
+        "run_matches": 2
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[9].draws.length",
+        "index": 265,
+        "oracle": 1
+      }
+    },
+    "unsigned64": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
+    "uuid": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "uuid"
+    },
+    "weighted": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "weighted"
+    },
+    "wide": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "wide-offset-failure": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
+    "wide-residue": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
+    "window": {
+      "counts": {
+        "replay": 2,
+        "replay_matches": 2,
+        "run": 6,
+        "run_matches": 4
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[29].draws.length",
+        "index": 188,
+        "oracle": 1
+      }
+    }
+  },
+  "identity": {
+    "binding": "0.1.0",
+    "core": "0.44.0",
+    "core_binary_sha256": "c2baf69815c3cb7ebbcc690f6d721e21056ce278651d26e9e8c5ba795e2ce48c",
+    "runtime": "3.4.6"
+  },
+  "inputs_sha256": "221cde0ace78af9b0b5ab47cebf092917011b92dca56e2f65d861feaaa243673",
+  "project": "hiasinho",
+  "revision": "35927a2f4bde5af2de485ad9b4495ba6da108e6d"
+}

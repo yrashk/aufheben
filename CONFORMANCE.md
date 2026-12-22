@@ -2316,3 +2316,18 @@ The 166-family matrix retained all earlier inputs. Across 24 paths,
 15,133 inputs matched, 8,771 were unsupported or errored and no completed
 comparison differed. [Separate original runs](baselines/README.md#original-elixir-and-erlang-on-generated-properties)
 use the same inputs and compare callback observations only.
+
+### Dependent draws across all 24 workers
+
+Rust, OCaml, Haskell, Lean, Odin and both Swift frontends now support the
+third integer draw bounded by the first two. All 24 workers matched
+[472 generated programs and one reduction](properties/README.md#dependent-sampling-cutoff).
+This covers generation and prefix mutation. General shrinking across
+dependent choices remains open.
+
+The 167-family [matrix](properties/reports/matrix.json) retained all 996
+prior inputs and added six. Of 24,048 native comparisons, 15,518 matched
+exactly and 8,530 were unsupported or errored. No completed trace differed.
+All workers matched all six cases in 47 families. Seven workers matched
+all 1,002 inputs. The [19 original bindings](baselines/README.md#generated-callback-comparisons)
+have separate callback results.

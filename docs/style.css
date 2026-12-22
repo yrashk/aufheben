@@ -210,3 +210,4 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
   #implementations .tag,.ancestry span,.ancestry a{font-size:13px}
   #implementations th small{overflow-wrap:anywhere}
 }
+@media(max-width:760px){.matrix .originals tr{grid-template-columns:1fr}.matrix .originals td{overflow-wrap:anywhere;min-width:0}}

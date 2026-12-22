@@ -50,20 +50,22 @@ class CatalogTest(unittest.TestCase):
         _, report = matrix_data(data, ids)
         report['inputs'][0]['budget'] += 1
         with self.assertRaisesRegex(ValueError, 'Refresh upstream sample'):
-            upstream_sample(next(p for p in data if p.get('sample')), report, ids)
+            upstream_sample(next(p for p in data if p.get('baseline')), report, ids)
 
     def test_matrix_for_every_property(self):
-        from build import matrix, matrix_data
+        from build import matrix, matrix_data, profile_url
         ids = {item['id'] for item in self.items}
-        labels, report = matrix_data(ports(json.loads((DOCS/'ports.json').read_text())), ids)
+        data = ports(json.loads((DOCS/'ports.json').read_text()))
+        labels, report = matrix_data(data, ids)
         self.assertTrue({'cpp', 'cpp-adapted'} <= labels.keys())
         for family in ids:
             html = matrix(family, labels, report)
             self.assertIn('<details class="matrix">', html)
-            self.assertEqual(html.count('<th scope="row">'), len(labels))
             native, upstream = html.split('<h4>Unmodified upstream bindings</h4>')
-            for language in ('clojure', 'elixir', 'erlang'):
-                self.assertIn(f'implementation-{language}.html#baseline', upstream)
+            self.assertEqual(native.count('<th scope="row">'), len(labels))
+            for p in data:
+                if p['baseline']:
+                    self.assertIn(f'{profile_url(p)}#baseline', upstream)
             self.assertEqual(native.count('class="evidence"'), sum(
                 bool(worker.get(family, {}).get(key))
                 for worker in report['workers'].values() for key in ('errors', 'differences')))

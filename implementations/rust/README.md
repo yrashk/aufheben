@@ -96,3 +96,12 @@ python differential.py --control --family integer --cases 16 --vary-budget --see
 ```
 
 For the tail regression see [F57](https://yrashk.com/aufheben/findings.html#F57).
+
+## Dependent integer draws
+
+The worker draws two endpoints, then draws within their inclusive range.
+The [sampling campaign](../../properties/README.md#dependent-sampling-cutoff)
+matched 472 generated cases and one reduction, including changes to the
+interval during mutation. General dependent shrinking remains open.
+The frozen verifier completed 586 runs, 19,992 callbacks and 198 replays,
+with 153 runs skipped.

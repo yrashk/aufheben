@@ -19590,6 +19590,99 @@
   },
   {
    "budget": 1,
+   "family": "dependent-pool",
+   "program": {
+    "hi": -9223372036854775552,
+    "kind": "dependent",
+    "lo": [
+     "integer",
+     "-9223372036854775808"
+    ]
+   },
+   "seed": [
+    "integer",
+    "10950764497296023250"
+   ]
+  },
+  {
+   "budget": 10,
+   "family": "dependent-pool",
+   "program": {
+    "hi": [
+     "integer",
+     "18446744073709551615"
+    ],
+    "kind": "dependent",
+    "lo": [
+     "integer",
+     "18446744073709551351"
+    ]
+   },
+   "seed": [
+    "integer",
+    "10950764497296023435"
+   ]
+  },
+  {
+   "budget": 12,
+   "family": "dependent-pool",
+   "program": {
+    "hi": 9007199254741165,
+    "kind": "dependent",
+    "lo": 9007199254740901
+   },
+   "seed": [
+    "integer",
+    "10950764497208165804"
+   ]
+  },
+  {
+   "budget": 9,
+   "family": "dependent-pool",
+   "program": {
+    "hi": -9223372036854775551,
+    "kind": "dependent",
+    "lo": [
+     "integer",
+     "-9223372036854775808"
+    ]
+   },
+   "seed": [
+    "integer",
+    "10950764496939472474"
+   ]
+  },
+  {
+   "budget": 3,
+   "family": "dependent-pool",
+   "program": {
+    "hi": [
+     "integer",
+     "9223372036854776060"
+    ],
+    "kind": "dependent",
+    "lo": 9223372036854775803
+   },
+   "seed": [
+    "integer",
+    "10950764497296023248"
+   ]
+  },
+  {
+   "budget": 10,
+   "family": "dependent-pool",
+   "program": {
+    "hi": 9007199254741198,
+    "kind": "dependent",
+    "lo": 9007199254740938
+   },
+   "seed": [
+    "integer",
+    "10950764497296023255"
+   ]
+  },
+  {
+   "budget": 1,
    "family": "bigint",
    "program": {
     "hi": [
@@ -19764,7 +19857,7 @@
   }
  ],
  "libhegel": "0.53.8",
- "revision": "bf5f26f3d9a9e728c074f192635163474ae14bdc",
+ "revision": "26c43dced3fb9a5480c271b4f58eec2d7388b69d",
  "seed": 8019339572,
  "workers": {
   "clojure": {
@@ -20263,6 +20356,11 @@
     "matched": 6
    },
    "dependent-edges": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -21535,6 +21633,11 @@
     "errors": 0,
     "matched": 6
    },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "dependent-span": {
     "differences": 0,
     "errors": 0,
@@ -22771,6 +22874,11 @@
     "errors": 0,
     "matched": 6
    },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "dependent-span": {
     "differences": 0,
     "errors": 0,
@@ -23799,6 +23907,11 @@
     "matched": 6
    },
    "dependent-edges": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -24867,6 +24980,11 @@
     "errors": 0,
     "matched": 6
    },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "dependent-span": {
     "differences": 0,
     "errors": 0,
@@ -25903,6 +26021,11 @@
     "matched": 6
    },
    "dependent-edges": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -27191,6 +27314,11 @@
     "errors": 0,
     "matched": 6
    },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "dependent-span": {
     "differences": 0,
     "errors": 0,
@@ -28443,6 +28571,11 @@
     "errors": 0,
     "matched": 6
    },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "dependent-span": {
     "differences": 0,
     "errors": 0,
@@ -29275,6 +29408,11 @@
     "matched": 6
    },
    "dependent-edges": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -30302,48 +30440,33 @@
    },
    "dependent": {
     "differences": 0,
-    "error": {
-     "index": 18,
-     "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-compact": {
     "differences": 0,
-    "error": {
-     "index": 978,
-     "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 234,
-     "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 396,
-     "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -31587,6 +31710,11 @@
     "errors": 0,
     "matched": 6
    },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "dependent-span": {
     "differences": 0,
     "errors": 0,
@@ -32419,6 +32547,11 @@
     "matched": 6
    },
    "dependent-edges": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -33378,48 +33511,33 @@
    },
    "dependent": {
     "differences": 0,
-    "error": {
-     "index": 18,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-compact": {
     "differences": 0,
-    "error": {
-     "index": 978,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 234,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 396,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -34227,7 +34345,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 984,
+     "index": 990,
      "message": "unsupported"
     },
     "errors": 6,
@@ -34614,48 +34732,33 @@
    },
    "dependent": {
     "differences": 0,
-    "error": {
-     "index": 18,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-compact": {
     "differences": 0,
-    "error": {
-     "index": 978,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 234,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 396,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -34897,8 +35000,8 @@
      "index": 654,
      "message": "unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "integer-int63": {
     "differences": 0,
@@ -34912,12 +35015,8 @@
    },
    "integer-seam": {
     "differences": 0,
-    "error": {
-     "index": 990,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-tag-window": {
     "differences": 0,
@@ -34931,12 +35030,8 @@
    },
    "integer-upper-seam": {
     "differences": 0,
-    "error": {
-     "index": 474,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4": {
     "differences": 0,
@@ -35171,12 +35266,8 @@
    },
    "signed-wide-tail": {
     "differences": 0,
-    "error": {
-     "index": 642,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sized-draws": {
     "differences": 0,
@@ -35417,12 +35508,8 @@
    },
    "unsigned64": {
     "differences": 0,
-    "error": {
-     "index": 240,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "uuid": {
     "differences": 0,
@@ -35446,20 +35533,20 @@
    "wide-offset-failure": {
     "differences": 0,
     "error": {
-     "index": 876,
+     "index": 877,
      "message": "unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "wide-residue": {
     "differences": 0,
     "error": {
-     "index": 894,
+     "index": 895,
      "message": "unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 3,
+    "matched": 3
    },
    "window": {
     "differences": 0,
@@ -35759,6 +35846,11 @@
     "matched": 6
    },
    "dependent-edges": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -36786,48 +36878,33 @@
    },
    "dependent": {
     "differences": 0,
-    "error": {
-     "index": 18,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-compact": {
     "differences": 0,
-    "error": {
-     "index": 978,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 234,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 396,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -37563,7 +37640,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 984,
+     "index": 990,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -37950,48 +38027,33 @@
    },
    "dependent": {
     "differences": 0,
-    "error": {
-     "index": 18,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-compact": {
     "differences": 0,
-    "error": {
-     "index": 978,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 234,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 396,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -39079,6 +39141,11 @@
     "errors": 0,
     "matched": 6
    },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "dependent-span": {
     "differences": 0,
     "errors": 0,
@@ -39907,6 +39974,11 @@
     "matched": 6
    },
    "dependent-edges": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -40743,6 +40815,11 @@
     "errors": 0,
     "matched": 6
    },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "dependent-span": {
     "differences": 0,
     "errors": 0,
@@ -41571,6 +41648,11 @@
     "matched": 6
    },
    "dependent-edges": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -42598,48 +42680,33 @@
    },
    "dependent": {
     "differences": 0,
-    "error": {
-     "index": 18,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-compact": {
     "differences": 0,
-    "error": {
-     "index": 978,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 234,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 396,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -43375,7 +43442,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 984,
+     "index": 990,
      "message": "unsupported"
     },
     "errors": 6,
@@ -43762,48 +43829,33 @@
    },
    "dependent": {
     "differences": 0,
-    "error": {
-     "index": 18,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-compact": {
     "differences": 0,
-    "error": {
-     "index": 978,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 234,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 396,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -45063,6 +45115,11 @@
     "matched": 6
    },
    "dependent-edges": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "dependent-pool": {
     "differences": 0,
     "errors": 0,
     "matched": 6

@@ -475,3 +475,38 @@ on replay. The report counts this as a trace difference and also records
 the exact extra-confirmation subset. [Erlang](samples/erlang.json) can
 reject oracle list blobs as stale. These comparisons use different core
 versions, so a mismatch alone cannot identify a frontend defect.
+
+### Generated callback comparisons
+
+The [samples](samples/) cover all 19 pinned bindings. They share the
+native matrix inputs and compare callback draws, verdicts and status.
+Python's full response is projected to those same fields. On failure
+the adapter also requests replay of the oracle blob. Extra confirmations
+count as differences. The frozen battery retains its own broader checks.
+
+The shared sample scope is integer, affine, boolean, weighted boolean,
+dependent and list programs. Skips include other program kinds, missing
+adapter features and unrepresentable values. In particular, some adapters
+sum lists in machine integers. We skip any list whose possible prefixes
+can overflow that sum. OCaml receives the same seed bits through a signed
+machine integer when representable. A skipped input tells us nothing
+about the original binding's behavior.
+
+With each original prepared as above, run from this directory in the
+oracle environment. Use JDK 21 for Java and set JDK25_HOME for Clojure.
+
+```bash
+for name in cpp csharp elixir erlang fsharp go haskell java lean ocaml odin \
+  python meganemura hiasinho rust nassersala semantical typescript clojure; do
+  (
+    if [ "$name" = clojure ]; then export PATH="$JDK25_HOME/bin:$PATH"; fi
+    python sample.py "$name" --out "/tmp/$name-sample.json" &&
+      diff -u "samples/$name.json" "/tmp/$name-sample.json"
+  ) || exit 1
+done
+```
+
+The 167-family sample produced 6,951 seeded runs and 2,940 replays.
+4,948 runs and 2,420 replays matched. Inspect the first difference or
+error for each family before attributing a discrepancy to a binding.
+The site checks each report against the pinned version and input digest.

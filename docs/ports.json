@@ -32,8 +32,7 @@
     "origin": "From scratch",
     "entry": "src/hegel_clj/core.clj",
     "baseline": "clojure",
-    "upstream_bridge": "Java binding",
-    "sample": "clojure"
+    "upstream_bridge": "Java binding"
   },
   {
     "language": "Clojure",
@@ -50,8 +49,7 @@
     "origin": "From scratch",
     "entry": "lib/hegel.ex",
     "baseline": "elixir",
-    "upstream_bridge": "Rustler NIF",
-    "sample": "elixir"
+    "upstream_bridge": "Rustler NIF"
   },
   {
     "language": "Erlang",
@@ -60,8 +58,7 @@
     "origin": "Native adaptation",
     "entry": "src/hegel.erl",
     "baseline": "erlang",
-    "upstream_bridge": "hegel_nif",
-    "sample": "erlang"
+    "upstream_bridge": "hegel_nif"
   },
   {
     "language": "F#",

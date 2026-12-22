@@ -99,3 +99,12 @@ is distributed under [Apache-2.0](LICENSE). The generator, numeric,
 runner and test case API files are adapted and marked. Tests retain
 the original helper and selected original test bodies. See also
 [Hegel](LICENSE.hegel) and [SunPro](LICENSE.expm1).
+
+## Dependent integer draws
+
+The worker draws two endpoints, then draws within their inclusive range.
+The [sampling campaign](../../properties/README.md#dependent-sampling-cutoff)
+matched 472 generated cases and one reduction, including changes to the
+interval during mutation. General dependent shrinking remains open.
+The frozen verifier completed 462 runs, 15,515 callbacks and 134 replays,
+with 277 runs skipped.

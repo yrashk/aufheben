@@ -204,8 +204,7 @@ def peer_case(name, case):
     return case
 
 
-def run_all(name, worker, peer=None):
-    full = name == "python"
+def read_identity(name, worker):
     identity = json.loads(worker.stdout.readline())
     if "core" not in identity and name not in {"go", "ocaml"}:
         raise ValueError("missing engine identity")
@@ -213,6 +212,12 @@ def run_all(name, worker, peer=None):
         raise ValueError(identity)
     if name in SHARED_CORE:
         identity.update(core_binary_sha256=CORES[version(name)][2], core=version(name))
+    return identity
+
+
+def run_all(name, worker, peer=None):
+    full = name == "python"
+    identity = read_identity(name, worker)
     if peer:
         peer_id = json.loads(peer.stdout.readline())
         if peer_id["core"] != identity["core"]:

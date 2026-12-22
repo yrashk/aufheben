@@ -7,33 +7,56 @@ from pathlib import Path
 import subprocess
 
 from run import (DEFAULT, PINS, ROOT, command, decode, difference, expected,
-                 request, unsupported, version, final_replay)
+                 request, unsupported, read_identity, final_replay, BASIC)
 import oracle
 
 
+def sample_skip(name, p):
+    if p["kind"] not in BASIC:
+        return p["kind"]
+    reason = unsupported(name, p)
+    if reason:
+        return reason
+    # The adapter computes the verdict using a fixed-width accumulator.
+    # Check every possible prefix before sending the case to the worker.
+    if p["kind"] == "list" and name in {
+        "rust", "cpp", "go", "ocaml", "haskell", "odin", "semantical", "nassersala", "clojure"
+    }:
+        limit = 1 << (62 if name == "ocaml" else 63)
+        if not -limit <= p["maximum"] * p["lo"] <= p["maximum"] * p["hi"] < limit:
+            return "outside_adapter_sum"
+    return None
+
+
 def compare(name, worker, inputs):
-    identity = json.loads(worker.stdout.readline())
-    if identity["core"] != version(name):
-        raise ValueError(identity)
+    identity = read_identity(name, worker)
     rows = {}
     for i, raw in enumerate(inputs):
         family = raw["family"]
         row = rows.setdefault(family, dict(counts=Counter()))
         counts = row["counts"]
         p = decode(raw["program"])
-        reason = unsupported(name, p)
+        reason = sample_skip(name, p)
+        seed = decode(raw["seed"])
+        if name == "ocaml":
+            if seed >= 1 << 63:
+                seed -= 1 << 64
+            if not -(1 << 62) <= seed < 1 << 62:
+                reason = reason or "outside_ocaml_seed"
         if reason:
             counts["skipped"] += 1
             row.setdefault("skip", reason)
             continue
-        case = dict(program=p, seed=decode(raw["seed"]), budget=raw["budget"])
-        run = oracle.record(p, case["seed"], case["budget"])
+        case = dict(program=p, seed=seed, budget=raw["budget"])
+        run = oracle.record(p, decode(raw["seed"]), case["budget"])
         for mode in ("run", "replay"):
             replay = mode == "replay"
             if replay and run["result"]["status"] != "fail":
                 continue
             payload = dict(case, blob=run["result"]["blob"]) if replay else case
             actual = request(worker, payload)
+            if name == "python" and "error" not in actual:
+                actual = expected(actual, False, False)
             counts[mode] += 1
             if not replay:
                 seeded = actual
@@ -58,7 +81,7 @@ def compare(name, worker, inputs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("project", choices=["clojure", "elixir", "erlang"])
+    parser.add_argument("project", choices=sorted(PINS))
     parser.add_argument("--cache", type=Path, default=DEFAULT)
     parser.add_argument("--matrix", type=Path, default=ROOT/"properties/reports/matrix.json")
     parser.add_argument("--campaign", type=Path, help="Use generated inputs from a differential report")

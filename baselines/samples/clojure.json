@@ -382,6 +382,14 @@
         "run_matches": 6
       }
     },
+    "dependent-pool": {
+      "counts": {
+        "run": 4,
+        "run_matches": 4,
+        "skipped": 2
+      },
+      "skip": "outside_i64"
+    },
     "dependent-span": {
       "counts": {
         "run": 4,
@@ -773,15 +781,11 @@
     },
     "list-precision": {
       "counts": {
-        "run": 6,
-        "run_matches": 3
+        "run": 3,
+        "run_matches": 3,
+        "skipped": 3
       },
-      "run_difference": {
-        "actual": "fail",
-        "field": ".status",
-        "index": 481,
-        "oracle": "pass"
-      }
+      "skip": "outside_adapter_sum"
     },
     "list-saturation": {
       "counts": {
@@ -1464,7 +1468,7 @@
     "java": "25.0.5.1",
     "runtime": "1.12.6"
   },
-  "inputs_sha256": "89d482e1bda471a82b9eff9300851a0a808635093d2ad5d31a66483101be4fcc",
+  "inputs_sha256": "221cde0ace78af9b0b5ab47cebf092917011b92dca56e2f65d861feaaa243673",
   "project": "clojure",
   "revision": "6da98b8c715140eab3d84114f5d5fed25f62abc5"
 }

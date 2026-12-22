@@ -1976,3 +1976,27 @@ python recheck.py reports/{clojure-int32,clojure-scalars,elixir-scalars,erlang-s
 The [pre-fix report](reports/dependent-compact-before.json) used seed
 4913487, 24 cases, varied budgets and the Clojure worker after wiring
 the dependent callback and before correcting the mutation logic.
+
+### Dependent sampling cutoff
+
+Draw two integers from an interval with width 256…264. The distance
+between them determines whether the third draw crosses back below the
+sampling cutoff. Compare the choices, recorded bounds and callbacks
+even when mutation makes the two endpoints equal.
+
+Continue with the 17 workers and reports from
+[Compact dependent intervals](#compact-dependent-intervals). Build
+the remaining workers using their implementation guides.
+
+```bash
+rust="$b/rust/target/debug/check"
+workers+=(--worker "$rust" --worker "$b/ocaml/_build/default/check.exe" \
+  --worker "$(cd "$b/haskell" && cabal list-bin exe:check)" \
+  --worker "$b/lean/.lake/build/bin/checker" --worker "$b/odin/build/check" \
+  --worker "$b/swift/nassersala/.build/debug/Check" \
+  --worker "$b/swift/semantical/.build/debug/Check")
+python differential.py --family dependent-pool --cases 128 --vary-budget \
+  --seed 785132088 --out /tmp/pool151.json --worker "$rust"
+python recheck.py reports/dependent-compact-before.json /tmp/dep150.json \
+  /tmp/pool151.json "${workers[@]}"
+```

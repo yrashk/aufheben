@@ -121,3 +121,12 @@ unverified. The native tests exercise both paths at callback 10 and
 check minima and blob replay for 32 seeds. The verifier covers 523 runs,
 18,096 callbacks and 198 replays. It skips 216 other programs.
 See the [differential runs](../../properties/README.md#list-element-spans).
+
+## Dependent integer draws
+
+The worker draws two endpoints, then draws within their inclusive range.
+The [sampling campaign](../../properties/README.md#dependent-sampling-cutoff)
+matched 472 generated cases and one reduction, including changes to the
+interval during mutation. General dependent shrinking remains open.
+The frozen verifier completed 586 runs, 19,992 callbacks and 198 replays,
+with 153 runs skipped.

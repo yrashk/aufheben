@@ -1,0 +1,1093 @@
+{
+  "families": {
+    "affine-copies": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tuple"
+    },
+    "alias-branches": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "sequence"
+    },
+    "alphabet": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "text"
+    },
+    "alphabet-order": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "text"
+    },
+    "bigint": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "binary": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "binary"
+    },
+    "boolean": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "bounded-integral": {
+      "counts": {
+        "replay": 3,
+        "replay_matches": 3,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "branch": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "branch"
+    },
+    "byte-lengths": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "binary"
+    },
+    "byte-plateau": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "binary"
+    },
+    "character-filters": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "characters"
+    },
+    "clone-cancellation": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-failures": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-idle-chain": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-interleaved": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-offset-window": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-above": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-below": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-limit-window": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-limits": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-negative": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-nested": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-positive": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-primitive": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-transfer": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-wide": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-pair-window": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-shrink": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-sibling-bounds": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-sibling-offsets": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-sibling-seams": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-sibling-window": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-siblings": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-streams": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-unsigned-seam": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "clone-window": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "streams"
+    },
+    "counted-continuation": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-draws": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-eight": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-exact-length": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-filter": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-filter-window": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-five": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-four": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-nine": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-one": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-seven": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-six": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-ten": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-three": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-three-wide": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-two": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "counted-zero": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "crossing-window": {
+      "counts": {
+        "replay": 5,
+        "replay_matches": 5,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "dependent": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "dependent-compact": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "dependent-edges": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "dependent-pool": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "dependent-span": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "dependent-unsigned": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "descending-map": {
+      "counts": {
+        "replay": 4,
+        "replay_matches": 4,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "dict": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "dict"
+    },
+    "dict-capacity": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "dict"
+    },
+    "discard": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "filter"
+    },
+    "divisible": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "divisible-window": {
+      "counts": {
+        "replay": 3,
+        "replay_matches": 3,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "even": {
+      "counts": {
+        "replay": 5,
+        "replay_matches": 5,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "exhausted": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "filter": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "filter"
+    },
+    "filter-boundaries": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "filter"
+    },
+    "fixed-pair-bytes": {
+      "counts": {
+        "replay": 4,
+        "replay_matches": 4,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "fixed-pair-sum": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "fixed-pair-wide": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "fixed-vector-copies": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "flags": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "sequence"
+    },
+    "flatmap": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "flatmap"
+    },
+    "float-adjacent": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float-bounds": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float-extremes": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float-fraction": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float-normal-seam": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float-subnormal": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float-zero": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float32": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "float64": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "float"
+    },
+    "i128-failure": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "int32-window": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer-byte-window": {
+      "counts": {
+        "replay": 4,
+        "replay_matches": 4,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer-edges": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer-i128-seam": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer-int63": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer-landmarks": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer-seam": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer-tag-window": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer-tails": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "integer-upper-seam": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "ipv4": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "ipv4"
+    },
+    "ipv4-boundaries": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "ipv4"
+    },
+    "ipv6": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "ipv6"
+    },
+    "list": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "list-boundaries": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "list-precision": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "list-saturation": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "mapped": {
+      "counts": {
+        "replay": 3,
+        "replay_matches": 3,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "mapped-even": {
+      "counts": {
+        "replay": 5,
+        "replay_matches": 5,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "mapped-window": {
+      "counts": {
+        "replay": 3,
+        "replay_matches": 3,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "mixed-records": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "sequence"
+    },
+    "negative-window": {
+      "counts": {
+        "replay": 5,
+        "replay_matches": 5,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "nested": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tuple"
+    },
+    "nested-alias-paths": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "sequence"
+    },
+    "nested-limits": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "sequence"
+    },
+    "offset-threshold": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "palette": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "sequence"
+    },
+    "permutation": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "permutation"
+    },
+    "probability-edges": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "probability-half": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "probability-mantissa": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "probability-neighbors": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "product": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tuple"
+    },
+    "records": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "sequence"
+    },
+    "repeated-populations": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "subsequence"
+    },
+    "replay-block-pattern": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "replay-block-width": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "set": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "set"
+    },
+    "shifted-divisible": {
+      "counts": {
+        "replay": 5,
+        "replay_matches": 5,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "shifted-window": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "signed-endpoints": {
+      "counts": {
+        "replay": 4,
+        "replay_matches": 4,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "signed-wide-tail": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "sized-draws": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "counted"
+    },
+    "sparse": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "sparse-threshold": {
+      "counts": {
+        "replay": 5,
+        "replay_matches": 5,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "string-boundaries": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "text"
+    },
+    "subsequence": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "subsequence"
+    },
+    "sum": {
+      "counts": {
+        "replay": 5,
+        "replay_matches": 5,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "sum-byte-boundaries": {
+      "counts": {
+        "replay": 2,
+        "replay_matches": 2,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "sum-continuation": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "sum-min-two": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "sum-nonempty": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "sum-pairs": {
+      "counts": {
+        "replay": 4,
+        "replay_matches": 4,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "sum-required-four": {
+      "counts": {
+        "replay": 1,
+        "replay_matches": 1,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "sum-required-triples": {
+      "counts": {
+        "replay": 2,
+        "replay_matches": 2,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "sum-span": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "sum-triplets": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "sum-wide-pairs": {
+      "counts": {
+        "replay": 3,
+        "replay_matches": 3,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "text": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "text"
+    },
+    "threshold": {
+      "counts": {
+        "replay": 3,
+        "replay_matches": 3,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "tree": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tree"
+    },
+    "tree-budgets": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tree"
+    },
+    "tree-capacity": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tree"
+    },
+    "tree-limits": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tree"
+    },
+    "tuple-copies": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "tuple"
+    },
+    "unicode": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "text"
+    },
+    "unicode-seams": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "text"
+    },
+    "unique": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "unique"
+    },
+    "unique-precision": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "unique"
+    },
+    "unique-pressure": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "unique"
+    },
+    "unsigned-threshold": {
+      "counts": {
+        "replay": 4,
+        "replay_matches": 4,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "unsigned64": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "uuid": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "uuid"
+    },
+    "weighted": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "wide": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "wide-offset-failure": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "wide-residue": {
+      "counts": {
+        "replay": 6,
+        "replay_matches": 6,
+        "run": 6,
+        "run_matches": 6
+      }
+    },
+    "window": {
+      "counts": {
+        "replay": 2,
+        "replay_matches": 2,
+        "run": 6,
+        "run_matches": 6
+      }
+    }
+  },
+  "identity": {
+    "backend": "JNA",
+    "core": "0.53.8",
+    "core_binary_sha256": "148139caa60916fc1106f206e385f06b6823b039167d5db3aef144ab8f7164c5",
+    "runtime": "21.0.13+9-1-deb13u2-Debian"
+  },
+  "inputs_sha256": "221cde0ace78af9b0b5ab47cebf092917011b92dca56e2f65d861feaaa243673",
+  "project": "java",
+  "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f"
+}

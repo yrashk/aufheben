@@ -4,6 +4,16 @@ from run import decode, difference, expected, final_replay, fits_i64_stream, fit
 
 
 class Comparator(unittest.TestCase):
+    def test_generated_list_accumulator(self):
+        from sample import sample_skip
+        for name, bits in (("rust", 63), ("semantical", 63), ("nassersala", 63), ("ocaml", 62)):
+            bound = 1 << (bits - 1)
+            p = dict(kind="list", lo=-bound, hi=bound-1, maximum=2)
+            self.assertIsNone(sample_skip(name, p))
+            for bad in (dict(p, lo=-bound-1), dict(p, hi=bound)):
+                self.assertEqual(sample_skip(name, bad), "outside_adapter_sum")
+                self.assertIsNone(sample_skip("python", bad))
+
     def test_clone_adapter_width(self):
         top = 2**63 - 1
         p = dict(lo=-2**63, hi=top, steps=[["clone", 0], ["int", 1]])

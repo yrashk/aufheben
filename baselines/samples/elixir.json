@@ -32,7 +32,7 @@
       "run_difference": {
         "actual": -566704701370922551705246567274409004530,
         "field": ".trace[1].draws[0]",
-        "index": 985,
+        "index": 991,
         "oracle": -510423550381407695195061911148964927860
       }
     },
@@ -398,6 +398,18 @@
         "field": ".trace[11].draws[1]",
         "index": 237,
         "oracle": -4503599627370496
+      }
+    },
+    "dependent-pool": {
+      "counts": {
+        "run": 6,
+        "run_matches": 5
+      },
+      "run_difference": {
+        "actual": 9007199254740991,
+        "field": ".trace[10].draws[0]",
+        "index": 986,
+        "oracle": 9007199254740992
       }
     },
     "dependent-span": {
@@ -1608,7 +1620,7 @@
     "core": "0.44.1",
     "runtime": "1.19.7"
   },
-  "inputs_sha256": "89d482e1bda471a82b9eff9300851a0a808635093d2ad5d31a66483101be4fcc",
+  "inputs_sha256": "221cde0ace78af9b0b5ab47cebf092917011b92dca56e2f65d861feaaa243673",
   "project": "elixir",
   "revision": "82706da487e508097b87bebd283b0daf02149ecb"
 }

@@ -299,14 +299,14 @@ def callback_counts(counts, mode, title):
 
 
 def sample_summary(p):
-    sample = json.loads((ROOT / 'baselines/samples' / (p['sample'] + '.json')).read_text())
+    sample = json.loads((ROOT / 'baselines/samples' / (p['baseline'] + '.json')).read_text())
     totals = sum((Counter(r['counts']) for r in sample['families'].values()), Counter())
     outcomes = []
     for mode, title in [('run', 'Runs'), ('replay', 'Replays')]:
         outcomes.append(callback_counts(totals, mode, title))
     return f"""<article><h3>{name(p)}</h3><p>{'<br>'.join(outcomes)}<br>
     {totals['skipped']} inputs outside the adapter’s scope</p>
-    <a href="{BLOB}/baselines/samples/{p['sample']}.json">Generated input report ↗</a></article>"""
+    <a href="{BLOB}/baselines/samples/{p['baseline']}.json">Generated input report ↗</a></article>"""
 
 
 def baselines(data):
@@ -332,10 +332,12 @@ def baselines(data):
     <table class="results"><thead><tr><th>Binding</th><th class="bridge">Upstream bridge</th><th>Core</th><th>Runs</th><th>Replays</th></tr></thead>
     <tbody>{''.join(rows)}</tbody></table></section>
     <section id="generated"><h2>Generated properties</h2>
-    <p class="intro">These original bindings ran on the <a href="properties.html">property sample</a>.
+    <p class="intro">We compare original bindings on the integer, affine, boolean, weighted boolean, dependent
+    and list programs in the <a href="properties.html">property sample</a>.
+    Other programs and inputs outside each adapter’s range are marked skipped.
     Open a property’s results for callback comparisons and the first discrepancy.
     The native workers also compare exact choice traces.</p>
-    {''.join(sample_summary(p) for p in data if p.get('sample'))}</section>''')
+    {''.join(sample_summary(p) for p in data if p.get('baseline'))}</section>''')
 
 
 def excerpt(lines, block, label):
@@ -348,14 +350,14 @@ def excerpt(lines, block, label):
 
 
 def upstream_sample(p, report, ids):
-    key = p['sample']
+    key = p['baseline']
     path = ROOT / 'baselines/samples' / (key + '.json')
     sample = json.loads(path.read_text())
     inputs = report['inputs']
     digest = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
     require(sample['inputs_sha256'] == digest and set(sample['families']) == ids,
             f'Refresh upstream sample for {key}')
-    require(key == p['baseline'] == sample['project'] and
+    require(key == sample['project'] and
             sample['revision'] == p['report']['revision'] and
             sample['identity'] == p['report']['identity'], f'Wrong upstream version for {key}')
     for family, row in sample['families'].items():
@@ -393,12 +395,15 @@ def upstream_results(family, report):
                     evidence.append(witness(report, detail, f'{title} · first {suffix}'))
         if c['skipped']:
             text.append(f'{c["skipped"]} skipped · {esc(row["skip"])}')
-        parts.append(f'<p><b>{label}</b><br>{"<br>".join(text)}</p>{"".join(evidence)}')
+        parts.append(f'<tr><th scope="row">{label}</th><td>{"<br>".join(text)}</td>'
+                     f'<td>{"".join(evidence)}</td></tr>')
     if not parts:
         return ''
     return ('<h4>Unmodified upstream bindings</h4><p class="note">Same inputs, separate check of '
             'callback draws, verdicts and status. Replay uses the oracle’s failure blob. '
-            'These counts are excluded from native trace totals.</p>' + ''.join(parts))
+            'These counts are excluded from native trace totals.</p>'
+            '<table class="originals"><thead><tr><th>Binding</th><th>Callbacks</th>'
+            '<th>First issue</th></tr></thead><tbody>' + ''.join(parts) + '</tbody></table>')
 
 
 def matrix_data(data, ids):
@@ -435,7 +440,7 @@ def matrix_data(data, ids):
                     idx = row[field]['index']
                     require(0 <= idx < len(inputs) and inputs[idx]['family']==family, f'Wrong witness for {key}/{family}')
     report['upstream'] = [(f'<a href="{profile_url(p)}#baseline">{name(p)}</a>', upstream_sample(p, report, ids))
-                          for p in data if p.get('sample')]
+                          for p in data if p.get('baseline')]
     return labels,report
 
 
