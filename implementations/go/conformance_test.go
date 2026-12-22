@@ -1,0 +1,119 @@
+package hegel
+
+import (
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"math"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+)
+
+// Compare the wire output after parsing numeric lexemes losslessly, so
+// integer, boolean and floating point representations stay distinct.
+func checkOutput(t *testing.T, where string, out object, want object) {
+	t.Helper()
+	data, err := json.Marshal(wire(out))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := parse(data)
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("%s: wire mismatch: %.900s", where, data)
+	}
+}
+func TestPortableCorpus(t *testing.T) {
+	var matched, calls, blobs, skipped int
+	err := filepath.WalkDir("../../fixtures", func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() || filepath.Ext(path) != ".json" {
+			return nil
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		corpus := parse(data)
+		runs := corpus["runs"].([]any)
+		if len(runs) == 0 || corpus["schema"] != int64(2) && corpus["schema"] != "oracle-values-1" {
+			t.Fatalf("bad corpus %s", path)
+		}
+		for i, raw := range runs {
+			run := raw.(object)
+			p := run["program"].(object)
+			switch p["kind"] {
+			case "float", "tree", "text", "binary":
+				skipped++
+				continue
+			}
+			budget, ok := run["budget"].(int64)
+			if !ok {
+				budget = corpus["settings"].(object)["test_cases"].(int64)
+			}
+			out := program(p, unsigned(run["seed"]), int(budget))
+			where := fmt.Sprintf("%s run %d", path, i)
+			expected := run["trace"].([]any)
+			events := out["trace"].([]object)
+			if len(events) != len(expected) {
+				t.Fatalf("%s: %d calls, expected %d", where, len(events), len(expected))
+			}
+			for j, e := range events {
+				checkOutput(t, fmt.Sprintf("%s call %d", where, j), e, expected[j].(object))
+			}
+			result := run["result"].(object)
+			checkOutput(t, where, out["result"].(object), result)
+			if result["status"] == "fail" {
+				encoded := result["blob"].(string)
+				tape, err := choices(encoded)
+				if err != nil {
+					t.Fatal(err)
+				}
+				tc := newCase(nil, tape)
+				final := tc.event(p, "final")
+				if !tc.matches(tape) || final["verdict"] != "fail" {
+					t.Fatal(where, "invalid replay")
+				}
+				checkOutput(t, where, final, expected[len(expected)-1].(object))
+				if s, e := blob(tc.tape()); e != nil || s != encoded {
+					t.Fatal(where, "blob drift")
+				}
+				blobs++
+			}
+			matched++
+			calls += len(events)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if matched == 0 || blobs == 0 {
+		t.Fatal("empty coverage")
+	}
+	t.Logf("%d runs, %d calls, %d actual failure replays, %d skipped", matched, calls, blobs, skipped)
+}
+
+func TestGeneratedReplayRoundTrip(t *testing.T) {
+	Test(t, func(tc *T) {
+		a := Draw(tc, Integers[int64](math.MinInt64, math.MaxInt64))
+		b := Draw(tc, Booleans())
+		tape := []any{a, b}
+		encoded, err := blob(tape)
+		if err != nil {
+			tc.Fatal(err)
+		}
+		xs, err := choices(encoded)
+		if err != nil || !reflect.DeepEqual(tape, xs) {
+			tc.Fatal("changed choice type or value")
+		}
+	}, WithTestCases(1000), WithSeed(88))
+	for _, bad := range []string{"", "AAIAAAA=", "AAAAAAAB", "not a blob"} {
+		if _, err := choices(bad); err == nil {
+			t.Fatalf("accepted %q", bad)
+		}
+	}
+}

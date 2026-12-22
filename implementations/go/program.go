@@ -275,5 +275,8 @@ func program(p object, seed uint64, budget int) object {
 			tc.mutate(r, seen, emit)
 		}
 	}
+	if result["status"] == "fail" {
+		trace, result = shrink(p, trace, r)
+	}
 	return object{"trace": trace, "result": result}
 }

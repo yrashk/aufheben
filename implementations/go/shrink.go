@@ -1,0 +1,529 @@
+package hegel
+
+import (
+	"cmp"
+	"fmt"
+	"math"
+	"math/bits"
+	"slices"
+)
+
+// The portable shrinker records every observed pass over integer and
+// nonnegative list-sum predicates. Candidates are immutable once submitted.
+type reducer struct {
+	p                object
+	trace            []object
+	r                *stream
+	lists            bool
+	lo, hi           int64
+	limit            int
+	q                float64
+	best, checkpoint []int64
+	changed          map[int]bool
+	seen             map[string][]int64
+}
+type mode int
+
+const (
+	reduce mode = iota
+	inspect
+	probe
+	continuation
+)
+
+func search(try func(int64) bool) {
+	k := int64(1)
+	for try(k) {
+		if k < 5 {
+			k++
+		} else if k <= math.MaxInt64/2 {
+			k *= 2
+		} else {
+			return
+		}
+	}
+	if k > 5 {
+		for a := k / 2; k-a > 1; {
+			m := a + (k-a)/2
+			if try(m) {
+				a = m
+			} else {
+				k = m
+			}
+		}
+	}
+}
+func minimize(current func() int64, try func(int64) bool) {
+	try(0)
+	try(1)
+	initial := current()
+	size := int64(bits.Len64(uint64(initial)))
+	search(func(k int64) bool { return k < size && try(initial%(1<<(size-k))) })
+	for current() > 0 {
+		before := current()
+		search(func(k int64) bool { return try(before >> k) })
+		for _, d := range []int64{3, 5, 7, 10} {
+			try(current() / d)
+		}
+		n := current()
+		for d := int64(2); d <= 1000 && d*d <= n; d++ {
+			if n%d == 0 {
+				if d > 7 {
+					try(current() / d)
+				}
+				for n%d == 0 {
+					n /= d
+				}
+			}
+		}
+		if n > 7 {
+			try(current() / n)
+		}
+		for _, radix := range []int64{10, 2} {
+			n := current()
+			for power := radix; power < n && n%power == 0; power *= radix {
+				if (n/power)%radix != 0 {
+					try(power)
+					break
+				}
+			}
+		}
+		for _, step := range []int64{2, 1} {
+			base := current()
+			search(func(k int64) bool { return k <= base/step && try(base-k*step) })
+		}
+		if before == current() {
+			break
+		}
+	}
+}
+func rank(x int64) uint64 {
+	if x > 0 {
+		return 2*uint64(x) - 1
+	}
+	return 2 * uint64(-x)
+}
+func better(xs, ys []int64) bool {
+	if len(xs) != len(ys) {
+		return len(xs) < len(ys)
+	}
+	return slices.CompareFunc(xs, ys, func(x, y int64) int { return cmp.Compare(rank(x), rank(y)) }) < 0
+}
+func (s *reducer) nodes(xs []int64) []node {
+	if !s.lists {
+		return []node{intNode(s.lo, s.hi, xs[0])}
+	}
+	ns := make([]node, 0, 2*len(xs)+1)
+	for _, x := range xs {
+		ns = append(ns, boolNode(s.q, true, false), intNode(s.lo, s.hi, x))
+	}
+	return append(ns, boolNode(s.q, false, len(xs) == s.limit))
+}
+func (s *reducer) tape(xs []int64) []any {
+	ts := []any{}
+	for _, x := range xs {
+		if s.lists {
+			ts = append(ts, true)
+		}
+		ts = append(ts, x)
+	}
+	if s.lists {
+		ts = append(ts, false)
+	}
+	return ts
+}
+func (s *reducer) event(xs []int64, phase string) object {
+	draws := make([]any, len(xs))
+	for i, x := range xs {
+		draws[i] = x
+	}
+	if s.lists {
+		draws = []any{draws}
+	} else if s.p["kind"] == "affine" {
+		draws[0] = s.p["offset"].(int64) + s.p["scale"].(int64)*xs[0]
+	}
+	var ns []node
+	if phase != "unreported" {
+		ns = s.nodes(xs)
+	}
+	return object{"phase": phase, "draws": draws, "verdict": verdict(s.p, draws), "choice_nodes": ns}
+}
+func (s *reducer) attempt(xs []int64, m mode) bool {
+	lower := better(xs, s.best)
+	if !lower && m == reduce {
+		return false
+	}
+	e := s.event(xs, "shrink")
+	ok := lower && m != inspect && e["verdict"] == "fail"
+	key := fmt.Sprint(xs)
+	if _, known := s.seen[key]; !known || m == continuation {
+		if m == probe {
+			s.r.spawn()
+		}
+		s.seen[key] = xs
+		e["accepted"] = ok
+		s.trace = append(s.trace, e)
+	}
+	if ok {
+		s.best = xs
+		if len(xs) != len(s.checkpoint) {
+			clear(s.changed)
+		} else {
+			for i, x := range xs {
+				if x != s.checkpoint[i] {
+					s.changed[i] = true
+				}
+			}
+		}
+	}
+	return ok
+}
+func (s *reducer) replace(i int, x int64, m mode) bool {
+	if s.best[i] == x {
+		return true
+	}
+	if x < s.lo || x > s.hi {
+		return false
+	}
+	xs := slices.Clone(s.best)
+	xs[i] = x
+	return s.attempt(xs, m)
+}
+func (s *reducer) byIndex(i int, d int64, m mode) {
+	j := s.best[i]
+	if s.lo != 0 {
+		j = int64(rank(j))
+	}
+	j += d
+	if j < 0 {
+		return
+	}
+	if s.lo != 0 {
+		if j%2 != 0 {
+			j = j/2 + 1
+		} else {
+			j = -j / 2
+		}
+	}
+	s.replace(i, j, m)
+}
+func (s *reducer) offset() {
+	active := []int{}
+	base := s.best
+	offset := int64(math.MaxInt64)
+	for i, x := range base {
+		if x > 0 && s.changed[i] {
+			active = append(active, i)
+			offset = min(offset, x)
+		}
+	}
+	if len(active) > 1 {
+		search(func(k int64) bool {
+			if k > offset {
+				return false
+			}
+			xs := slices.Clone(base)
+			for _, i := range active {
+				xs[i] -= k
+			}
+			return s.attempt(xs, reduce)
+		})
+		clear(s.changed)
+		s.checkpoint = s.best
+	}
+}
+func (s *reducer) binary() {
+	for {
+		old := s.best
+		for i := range s.best {
+			minimize(func() int64 { return s.best[i] }, func(x int64) bool {
+				if s.replace(i, x, reduce) || (x > 0 && s.replace(i, -x, reduce)) {
+					s.offset()
+					return true
+				}
+				return false
+			})
+		}
+		if slices.Equal(old, s.best) {
+			return
+		}
+	}
+}
+func (s *reducer) group(places []int) {
+	try := func(v int64) bool {
+		if v < 0 {
+			return false
+		}
+		xs := slices.Clone(s.best)
+		for _, i := range places {
+			xs[i] = v
+		}
+		return s.attempt(xs, reduce)
+	}
+	try(0)
+	for {
+		v := s.best[places[0]]
+		try(v / 2)
+		for _, step := range []int64{2, 1} {
+			search(func(k int64) bool { return try(s.best[places[0]] - k*step) })
+		}
+		if s.best[places[0]] == v {
+			return
+		}
+	}
+}
+func (s *reducer) deleteAndGroup() {
+	for {
+		old := s.best
+		for k := 0; k < 2*len(s.best); k++ {
+			i := k / 2
+			s.attempt(slices.Concat(s.best[:i], s.best[i+1:]), reduce)
+		}
+		if slices.Equal(old, s.best) {
+			break
+		}
+	}
+	if len(s.best) <= 1 {
+		return
+	}
+	s.attempt(nil, reduce)
+	seen := map[int64]bool{}
+	for _, value := range s.best {
+		if value == 0 || seen[value] {
+			continue
+		}
+		seen[value] = true
+		places := []int{}
+		for i, v := range s.best {
+			if v == value {
+				places = append(places, i)
+			}
+		}
+		if len(places) < 2 {
+			continue
+		}
+		s.group(places)
+		if len(places) >= 3 && len(places) <= 8 {
+			for j := range places {
+				if slices.ContainsFunc(places, func(i int) bool { return s.best[i] != value }) {
+					break
+				}
+				s.group(slices.Concat(places[:j], places[j+1:]))
+			}
+		}
+	}
+}
+func asNumber(x any) int64 {
+	switch x {
+	case true:
+		return 1
+	case false:
+		return 0
+	}
+	return x.(int64)
+}
+
+// Removing an odd-length chunk can move integer values into flag slots.
+// A prefix that ends before the stop flag can interrupt a draw.
+func (s *reducer) raw(ts []any) {
+	xs := []int64{}
+	for i, x := range ts {
+		if i%2 == 1 {
+			xs = append(xs, asNumber(x))
+		} else if asNumber(x) == 0 {
+			s.attempt(xs, reduce)
+			return
+		}
+	}
+	ns := s.nodes(xs)
+	partial := ns[:len(ns)-1]
+	if len(ts)%2 == 1 {
+		partial = append(partial, ns[0])
+	}
+	for _, v := range s.seen {
+		if len(v) >= len(xs) && slices.Equal(v[:len(xs)], xs) && (len(ts)%2 == 0 || len(v) > len(xs)) {
+			return
+		}
+	}
+	s.trace = append(s.trace, object{"phase": "shrink", "draws": []any{}, "verdict": "interrupted", "choice_nodes": partial, "accepted": false})
+}
+func (s *reducer) chunks() {
+	ts := s.tape(s.best)
+	for k := 4; k > 0; k-- {
+		for i := 0; i+k <= len(ts); i++ {
+			s.raw(slices.Concat(ts[:i], ts[i+k:]))
+		}
+	}
+	for k := len(ts) - 1; k > 0; k-- {
+		for i := len(ts) - k - 1; i >= 0; i-- {
+			shorter := slices.Concat(ts[:i], ts[i+k:])
+			s.raw(shorter)
+			if i > 0 && asNumber(ts[i-1]) != 0 {
+				if ts[i-1] == true {
+					shorter[i-1] = false
+				} else {
+					shorter[i-1] = asNumber(ts[i-1]) - 1
+				}
+				s.raw(shorter)
+			}
+		}
+	}
+	ts = s.tape(s.best)
+	for k := len(ts); k > 0; k /= 2 {
+		for i := 0; i+k <= len(ts); {
+			if asNumber(ts[i]) == 0 {
+				i++
+				continue
+			}
+			xs := slices.Clone(ts)
+			for j := i; j < i+k; j++ {
+				if j%2 == 0 {
+					xs[j] = false
+				} else {
+					xs[j] = int64(0)
+				}
+			}
+			s.raw(xs)
+			i += k
+		}
+	}
+}
+func (s *reducer) redistribute() {
+	if len(s.best) > 1 {
+		for {
+			old := s.best
+			for i := len(s.best) - 2; i >= 0; i-- {
+				total := s.best[i] + s.best[i+1]
+				if total <= s.hi {
+					xs := slices.Clone(s.best)
+					xs[i], xs[i+1] = 0, total
+					s.attempt(xs, reduce)
+				}
+			}
+			if slices.Equal(old, s.best) {
+				break
+			}
+		}
+		s.attempt(s.best[:len(s.best)-1], reduce)
+	}
+	n := len(s.best)
+	for k := 1; k < n-1; k++ {
+		s.attempt(s.best[:k], reduce)
+	}
+	for _, target := range slices.Compact([]int64{0, s.best[len(s.best)-1] - 1}) {
+		if target < 0 {
+			continue
+		}
+		lowered := slices.Clone(s.best)
+		lowered[len(lowered)-1] = target
+		s.attempt(lowered, reduce)
+		if len(s.best) < s.limit {
+			ts := s.tape(lowered)
+			ts[len(ts)-1] = true
+			for range 3 {
+				s.raw(ts)
+			}
+		}
+	}
+}
+func shrink(p object, trace []object, r *stream) ([]object, object) {
+	s := reducer{p: p, r: r, trace: trace, lo: p["lo"].(int64), hi: p["hi"].(int64), lists: p["kind"] == "list", changed: map[int]bool{}}
+	if s.lists {
+		s.limit = int(p["maximum"].(int64))
+		s.q = probability(int(p["minimum"].(int64)), s.limit)
+	}
+	for _, n := range trace[len(trace)-1]["choice_nodes"].([]node) {
+		if n.Kind == "integer" {
+			s.best = append(s.best, n.Value.(int64))
+		}
+	}
+	s.checkpoint = s.best
+	s.seen = map[string][]int64{fmt.Sprint(s.best): s.best}
+	for range 5 {
+		s.trace = append(s.trace, s.event(s.best, "unreported"))
+	}
+	if s.lists {
+		for i := range s.best {
+			s.replace(i, 0, inspect)
+		}
+	}
+	early := false
+	for {
+		original := s.best
+		if early {
+			s.binary()
+		}
+		if s.lists {
+			s.deleteAndGroup()
+		}
+		for i := range s.best {
+			s.replace(i, 0, reduce)
+		}
+		if s.lists && len(s.best) > 1 {
+			xs := slices.Clone(s.best)
+			slices.Sort(xs)
+			s.attempt(xs, reduce)
+			s.chunks()
+		}
+		before := s.best
+		if !early {
+			s.binary()
+		}
+		early = len(original) == len(s.best) && len(s.best) > 1 && !slices.Equal(before, s.best)
+		s.offset()
+		for {
+			old := s.best
+			for i := range s.best {
+				a, b := int64(0), s.best[i]
+				for b-a > 1 {
+					m := a + (b-a)/2
+					if s.replace(i, m, reduce) {
+						b = m
+					} else {
+						a = m
+					}
+				}
+			}
+			if slices.Equal(old, s.best) {
+				break
+			}
+		}
+		if s.lists && len(s.best) > 0 {
+			s.redistribute()
+		}
+		for i := range s.best {
+			s.byIndex(i, 1, probe)
+			x := s.lo
+			if x == 0 {
+				x = s.hi
+			}
+			s.replace(i, x, probe)
+		}
+		if s.lists && len(s.best) > 0 && len(s.best) < s.limit {
+			child := r.spawn()
+			xs := slices.Clone(s.best)
+			for {
+				xs = append(xs, child.integer(s.lo, s.hi))
+				if len(xs) == s.limit || !child.coin(s.q) {
+					s.attempt(xs, continuation)
+					break
+				}
+			}
+		}
+		for i := range s.best {
+			for d := int64(1); d <= 5; d++ {
+				s.byIndex(i, d, inspect)
+				s.byIndex(i, -d, inspect)
+			}
+		}
+		if slices.Equal(original, s.best) {
+			break
+		}
+	}
+	final := s.event(s.best, "final")
+	encoded, err := blob(s.tape(s.best))
+	if err != nil {
+		panic(err)
+	}
+	return append(s.trace, final), object{"status": "fail", "draws": final["draws"], "blob": encoded}
+}

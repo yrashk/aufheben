@@ -20,3 +20,17 @@ The initial 29 upstream tests comprise the composite and filter files, the label
 The public runner supports generation, assumptions, first failures, coordinate reduction, sum redistribution and raw integer/boolean replay. General shrink scheduling, observable reports, persistent databases, targeting, stateful tests, temporal generators and many settings remain open. Events and targets are recorded locally without guiding search. Derandomization currently chooses a fixed seed. Panic handling and logging differ from upstream. Track portable conformance separately in [the matrix](../../CONFORMANCE.md).
 
 The next 23 upstream tests in `generators_test.go` cover integer bounds including uint64, constants, sampling, maps and filters. The portable JSON-lines worker builds with `go build -o /tmp/go-worker ./cmd/worker`. It passed 250 unsigned windows including both sides of the sign bit. Unsigned failure replay is still open.
+
+The portable verifier initially matched 635 runs, 21,954 calls and all
+196 failure replays. It skips 66 text, bytes, tree and float runs.
+The [historical audit](../../properties/reports/go-audit.json) passed
+3,224 generated inputs and 12 reduced witnesses. Scalar thresholds,
+mapped failures and list sums have an exact trace schedule on those cases.
+The callback runner uses its own simpler coordinate reducer.
+
+```sh
+go test -v -run TestPortableCorpus
+go build -o /tmp/go-worker ./cmd/worker
+cd ../../properties
+python audit.py --out /tmp/go-audit.json --worker /tmp/go-worker
+```
