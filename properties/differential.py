@@ -1079,6 +1079,32 @@ def draw(tc, family, salt, vary_budget=False, budget=None):
     return case
 
 
+def corrupt_selection(p, trace):
+    """Change a position without changing the projected collection."""
+    for event in trace:
+        nodes = event["choice_nodes"]
+        if p["kind"] == "dict":
+            # Capacity ends the draw immediately. Add a plausible but
+            # spurious forced stop to a full variable-sized dictionary.
+            if (p["minimum"] < p["maximum"] and nodes
+                    and len(event["draws"][0]) == len(p["values"])):
+                nodes.append(dict(nodes[0], value=False, was_forced=True))
+                return
+            continue
+        remaining = list(p["values"])
+        for node in nodes:
+            if node["type"] != "integer":
+                continue
+            i = node["value"]
+            # Removing either adjacent equal item leaves the same suffix
+            # population, even when we sort the picked positions later.
+            for j in (i-1, i+1):
+                if 0 <= j < len(remaining) and remaining[i] == remaining[j]:
+                    node["value"] = j
+                    return
+            remaining.pop(i)
+
+
 class Campaign:
     def __init__(self, worker, control=False):
         self.worker = worker
@@ -1093,6 +1119,8 @@ class Campaign:
             run = oracle.record(p, seed, budget)
             expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
             actual = request(self.worker, ref.encode(dict(case, budget=budget)))
+            if self.control and p["kind"] in ("permutation", "subsequence", "dict"):
+                corrupt_selection(p, actual.get("trace", []))
             if self.control and p["kind"] == "sequence" and p["element"]["kind"] == "branch":
                 # Change the first path selector, leaving the returned values untouched.
                 arity = len(p["element"]["parts"])

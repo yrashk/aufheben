@@ -4,7 +4,7 @@
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 The Clojure engine runs on the JVM with Clojure alone. It owns the case
-streams, integer sampling, rejection loop, scalar and pair reducers and blob codec.
+streams, integer sampling, rejection loop, scalar and vector reducers and blob codec.
 Only the verifier and JSON-lines worker use data.json. The
 [original binding](https://github.com/aphyr/hegel-clj/tree/6da98b8c715140eab3d84114f5d5fed25f62abc5)
 by Kyle Kingsbury is EPL-2.0 or GPL-2.0-or-later with Classpath exception.
@@ -32,9 +32,9 @@ checksum-pinned jars to build/deps and works offline once cached.
 ./upstream.sh
 ```
 
-On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 317 assertions,
-564 complete fixture runs (19,159 callbacks) and 134 separate failure replays.
-175 unsupported runs were skipped. The optional upstream script downloads
+On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 376 assertions,
+637 complete fixture runs (22,058 callbacks) and 198 separate failure replays.
+102 unsupported runs were skipped. The optional upstream script downloads
 the pinned generator test source into build/, verifies its hash and runs
 the original filter, just, sampled-from, boolean and integer test forms with local imports.
 The clojure.test integration suppresses intermediate reports, so the summary
@@ -46,7 +46,9 @@ Supported settings are seed, test-cases, reproduce-failure and filter
 suppression. The local :observe hook exposes callback events.
 The worker uses g/wide-integer for bounds outside signed long. It supports
 booleans, weighted booleans, integer and affine draws, filtering, tuples,
-alternatives, bounded vectors, unique vectors, sets and dependent draws. Exact shrinking covers a single integer choice and the pair sums below. Other failures
+alternatives, bounded vectors, unique vectors, sets, positional collections
+and dependent draws. Shrinking checks cover scalar choices, fixed pairs
+and variable integer vectors with a sum threshold. Other failures
 receive confirmation and final replay without general shrinking. Unbounded collections, floating-point and text generators, state machines, statistics,
 database, targeting, multiple failures, unsupported settings and complete
 exception/report compatibility remain open.
@@ -165,3 +167,35 @@ events and consumed tapes for 1,478 changed predicates. The replay-only
 check skipped 2,627 nonfailures. The control detected 24 altered list flags
 and 13 altered tuple flags. All 48 unmodified inputs and two reductions
 matched on both paths.
+
+## Sampling positions
+
+Both Clojure frontends share these native generators. With the aliases
+from the first example, try
+
+```clojure
+(h/sample 8 (g/permutation [:b :a :b]))
+(h/sample 8 (g/subsequence {:size 2} [:b :a :b]))
+(h/sample 8 (g/dictionary {:min-size 1} ["a/b" "b"] (g/boolean)))
+```
+
+The subsequence can include both copies of `:b`. Sorting the selected
+positions restores source order. Dictionaries require distinct input
+keys. The generator draws a value immediately after choosing each key
+and stops when no keys remain.
+
+## Reducing vector failures
+
+```clojure
+(h/test! {:seed 12128749746589158075N :test-cases 1}
+  (h/let [xs (g/vector {:min-size 2 :max-size 10} (g/long 0 1))]
+    (assert (zero? (reduce + xs)))))
+```
+
+The final vector is `[0 1]`. Two consecutive interrupted attempts each
+consume `[true 1 true]` while trying to remove a required element.
+The [comparison](../../properties/README.md#clojure-vectors-and-finite-maps)
+checks every attempted change, independent replay and a changed threshold.
+Evidence covers variable vectors with integer bounds starting at zero,
+size minima through two and sum thresholds. Other predicates, larger
+minima and nested reductions need additional testing.

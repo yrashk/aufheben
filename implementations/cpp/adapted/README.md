@@ -58,13 +58,13 @@ the property. The runner then reports that the failure did not reproduce.
 After building, run `implementations/cpp/build/adapted-worker fixtures`
 from the repository root for standalone verification. It compares full
 traces and independently replays the failures. The selection omits text,
-binary, network and UUID programs, trees and dictionaries, including
+binary, network and UUID programs and trees, including
 composites containing excluded generators.
 
 The [collection campaign](../../../properties/README.md#precision-in-unique-collections)
 uses signed 64-bit integer elements and a wider sum. The portable worker
 exercises vector and set generation, uniqueness, sum failures, filtering,
-flat maps, permutations and subsequences. Local tests cover additional
+flat maps, permutations, subsequences and finite dictionaries. Local tests cover additional
 public APIs including maps and arrays. The two C++ paths share their engine.
 
 ## Nested generators
@@ -82,3 +82,18 @@ auto rows = gs::vectors(gs::tuples(alias, alias), {1, 4});
 
 This covers finite nesting. Recursive generators and arbitrary user-defined
 failure predicates over nested values remain outside the worker protocol.
+
+## Maps with finite keys
+
+```cpp
+namespace gs = hegel::generators;
+auto flags = gs::maps(std::vector<std::string>{"a/b", "b"}, gs::booleans(), {1, 2});
+```
+
+This native overload takes a vector of distinct keys. It draws from
+the remaining positions, stopping immediately when the keys run out.
+An upper size limit above the number of keys is capped. Duplicate keys
+and impossible lower bounds raise `std::invalid_argument`. Passing a
+generator for keys keeps the existing retry behavior. The
+[comparison](../../../properties/README.md#clojure-vectors-and-finite-maps)
+uses string keys and Boolean values.

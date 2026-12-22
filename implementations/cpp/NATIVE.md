@@ -76,3 +76,12 @@ A conversion through an extra `map` would add a span to the trace.
 Wire tuples have runtime arity, so the worker combines their labels in
 member order and draws each member through its handle. The public
 [test](adapted/test.cpp) also exercises statically typed tuples.
+
+## Finite key maps
+
+The adapted [facade](adapted/include/hegel/hegel.h) adds an overload
+of `maps` taking a vector of distinct keys and a value generator.
+It samples remaining positions and draws each value before the next key.
+The [upstream generator overload](adapted/include/hegel/generators/collections.h)
+still rejects duplicate draws. The finite overload uses the existing
+native collection handle, index draw and generator labels.

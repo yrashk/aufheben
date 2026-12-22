@@ -50,3 +50,12 @@ Agreement alone cannot independently validate their shared engine.
 Run `python3 implementations/provenance.py clojure-adapted --diff` for the
 source comparison. See the [separate upstream results](../../baselines/reports/clojure.json)
 and [generated input comparison](../../baselines/samples/clojure.json).
+
+## Positional collections and variable vectors
+
+The shared generator namespace implements local extensions for
+permutations, subsequences and finite dictionaries at 8ce11d6.
+Both public macro paths use the [Clojure reducer](src/aufheben/shrink.clj)
+at 3a056b8. Its search follows the [TypeScript list algorithm](../typescript/src/list-shrink.ts)
+and reuses the Clojure scalar simplifier. Each proposal runs the property
+with a candidate tape. Only the verifier reads fixtures.

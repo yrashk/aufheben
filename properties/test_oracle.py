@@ -1167,6 +1167,21 @@ class OracleProperties(unittest.TestCase):
                 self.assertTrue(all(p["lo"] <= x <= p["hi"] for x in xs))
         self.assertTrue(interrupted)
 
+    def test_selection_budget_and_phase(self):
+        for p, expected in [
+            (dict(kind="permutation", values=[]), 1),
+            (dict(kind="permutation", values=["x"]), 9),
+            (dict(kind="subsequence", values=["x"], minimum=0, maximum=0), 1),
+            (dict(kind="dict", values=["a", "b"], minimum=1, maximum=2), 9),
+        ]:
+            run = oracle.record(p, 1, 9)
+            self.assertEqual(len(run["trace"]), expected)
+            with self.assertRaisesRegex(ValueError, "budget"):
+                oracle.validate_selection_history(p, dict(run, trace=run["trace"][:-1]), 9)
+            run["trace"][0]["phase"] = "final"
+            with self.assertRaisesRegex(ValueError, "phase"):
+                oracle.validate_selection_history(p, run, 9)
+
     def test_position_tape_errors(self):
         from copy import deepcopy
         p = dict(kind="permutation", values=["x", "x", "x"])

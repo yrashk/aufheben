@@ -19859,10 +19859,10 @@
  "libhegel": "0.53.8",
  "revision": "26c43dced3fb9a5480c271b4f58eec2d7388b69d",
  "revisions": {
-  "clojure": "2745384dbdc5213501b5c2e873c5e9d92d124e67",
-  "clojure-adapted": "2745384dbdc5213501b5c2e873c5e9d92d124e67",
+  "clojure": "0508b4d12332b5c2b40c76bd82d3c4644104b292",
+  "clojure-adapted": "0508b4d12332b5c2b40c76bd82d3c4644104b292",
   "cpp": "2745384dbdc5213501b5c2e873c5e9d92d124e67",
-  "cpp-adapted": "2745384dbdc5213501b5c2e873c5e9d92d124e67",
+  "cpp-adapted": "0508b4d12332b5c2b40c76bd82d3c4644104b292",
   "csharp": "2745384dbdc5213501b5c2e873c5e9d92d124e67",
   "elixir": "e3cf6f6047250f0129e9c7b94935997e3d5bb72b",
   "elixir-adapted": "e3cf6f6047250f0129e9c7b94935997e3d5bb72b",
@@ -20406,21 +20406,13 @@
    },
    "dict": {
     "differences": 0,
-    "error": {
-     "index": 126,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"dict\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dict-capacity": {
     "differences": 0,
-    "error": {
-     "index": 510,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"dict\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "discard": {
     "differences": 0,
@@ -20727,12 +20719,8 @@
    },
    "permutation": {
     "differences": 0,
-    "error": {
-     "index": 114,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"permutation\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "probability-edges": {
     "differences": 0,
@@ -20766,12 +20754,8 @@
    },
    "repeated-populations": {
     "differences": 0,
-    "error": {
-     "index": 450,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"subsequence\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "replay-block-pattern": {
     "differences": 0,
@@ -20838,111 +20822,63 @@
    },
    "subsequence": {
     "differences": 0,
-    "error": {
-     "index": 120,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"subsequence\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum": {
     "differences": 0,
-    "error": {
-     "index": 42,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-byte-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 492,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-continuation": {
     "differences": 0,
-    "error": {
-     "index": 606,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-min-two": {
     "differences": 0,
-    "error": {
-     "index": 600,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-nonempty": {
     "differences": 0,
-    "error": {
-     "index": 594,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-pairs": {
     "differences": 0,
-    "error": {
-     "index": 408,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-four": {
     "differences": 0,
-    "error": {
-     "index": 588,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-triples": {
     "differences": 0,
-    "error": {
-     "index": 420,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-span": {
     "differences": 0,
-    "error": {
-     "index": 576,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-triplets": {
     "differences": 0,
-    "error": {
-     "index": 300,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-wide-pairs": {
     "differences": 0,
-    "error": {
-     "index": 414,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "text": {
     "differences": 0,
@@ -21591,21 +21527,13 @@
    },
    "dict": {
     "differences": 0,
-    "error": {
-     "index": 126,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"dict\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dict-capacity": {
     "differences": 0,
-    "error": {
-     "index": 510,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"dict\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "discard": {
     "differences": 0,
@@ -21912,12 +21840,8 @@
    },
    "permutation": {
     "differences": 0,
-    "error": {
-     "index": 114,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"permutation\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "probability-edges": {
     "differences": 0,
@@ -21951,12 +21875,8 @@
    },
    "repeated-populations": {
     "differences": 0,
-    "error": {
-     "index": 450,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"subsequence\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "replay-block-pattern": {
     "differences": 0,
@@ -22023,111 +21943,63 @@
    },
    "subsequence": {
     "differences": 0,
-    "error": {
-     "index": 120,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"subsequence\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum": {
     "differences": 0,
-    "error": {
-     "index": 42,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-byte-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 492,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-continuation": {
     "differences": 0,
-    "error": {
-     "index": 606,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-min-two": {
     "differences": 0,
-    "error": {
-     "index": 600,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-nonempty": {
     "differences": 0,
-    "error": {
-     "index": 594,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-pairs": {
     "differences": 0,
-    "error": {
-     "index": 408,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-four": {
     "differences": 0,
-    "error": {
-     "index": 588,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-triples": {
     "differences": 0,
-    "error": {
-     "index": 420,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-span": {
     "differences": 0,
-    "error": {
-     "index": 576,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-triplets": {
     "differences": 0,
-    "error": {
-     "index": 300,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-wide-pairs": {
     "differences": 0,
-    "error": {
-     "index": 414,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"list\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "text": {
     "differences": 0,
@@ -23789,21 +23661,13 @@
    },
    "dict": {
     "differences": 0,
-    "error": {
-     "index": 126,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dict-capacity": {
     "differences": 0,
-    "error": {
-     "index": 510,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "discard": {
     "differences": 0,

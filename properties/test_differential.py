@@ -5,6 +5,29 @@ from differential import compare, difference, draw, h, ref
 
 
 class HarnessTests(unittest.TestCase):
+    def test_position_controls_leave_collection_intact(self):
+        from unittest.mock import patch
+        from differential import Campaign, oracle
+        for p in [dict(kind="permutation", values=["a", "a", "b"]),
+                  dict(kind="subsequence", values=["a", "a", "b"], minimum=1, maximum=2),
+                  dict(kind="dict", values=["a/b", "b"], minimum=1, maximum=2),
+                  dict(kind="permutation", values=["a", "b"])]:
+            run = oracle.record(p, 3, 32)
+            actual = ref.encode(dict(trace=run["trace"], result=run["result"]))
+            with patch("differential.request", return_value=actual):
+                diff = Campaign(None, control=True).check(dict(program=p, seed=3, budget=32))
+            if p["values"] == ["a", "b"]:
+                self.assertIsNone(diff)
+                continue
+            self.assertIn("choice_nodes", diff["field"])
+            event = actual["trace"][diff["call"]]
+            self.assertEqual(event["draws"], run["trace"][diff["call"]]["draws"])
+            if p["kind"] == "dict":
+                with self.assertRaises(ValueError):
+                    oracle.validate_selection(p, event)
+            else:
+                oracle.validate_selection(p, event)
+
     def test_alias_control_changes_only_the_selected_path(self):
         from unittest.mock import patch
         from differential import Campaign, oracle

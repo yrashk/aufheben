@@ -274,6 +274,17 @@ def validate_tree(p, event):
         raise ValueError("tree choices disagree with result")
 
 
+def validate_selection_history(p, run, budget):
+    """A nonempty population with even one singleton index still spends the budget."""
+    empty = not p["values"] or p.get("maximum", len(p["values"])) == 0
+    if len(run["trace"]) != (1 if empty else budget) or run["result"]["status"] != "pass":
+        raise ValueError("incorrect selection budget or result")
+    for event in run["trace"]:
+        if event["phase"] != "generate":
+            raise ValueError("unexpected selection phase")
+        validate_selection(p, event)
+
+
 def validate_selection(p, event):
     """Reconstruct picks from decreasing index ranges, preserving repeated positions."""
     kind, population = p["kind"], p["values"]
@@ -522,11 +533,11 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
         event["draws"] = portable(event["draws"])
         if p["kind"] in ("unique", "set"):
             validate_unique(p, event)
-        if p["kind"] in ("permutation", "subsequence", "dict"):
-            validate_selection(p, event)
         if p["kind"] == "tree":
             validate_tree(p, event)
         normalize_floats(event)
+    if p["kind"] in ("permutation", "subsequence", "dict"):
+        validate_selection_history(p, run, budget)
     return run
 
 

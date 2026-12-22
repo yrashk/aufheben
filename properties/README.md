@@ -2749,3 +2749,104 @@ predicates.
 python differential.py --family sum-min-two --family sum-continuation --control --cases 16 --budget 12 --seed 1451853 --out /tmp/zc185.json --worker "$w"
 python recheck.py /tmp/zc185.json --worker "$w" --replay --check-fixed
 ```
+
+## Clojure vectors and finite maps
+
+Two populations can produce identical values from different positions.
+For example, drawing index 0 or 1 from `["a","a","b"]` leaves the
+same remaining values. Either path satisfies the structural validator.
+Only the exact choice comparison distinguishes them. The negative
+control changes one index to an adjacent equal item. The dictionary
+control appends a forced stop after the final key has been removed.
+The oracle also checks the number of callbacks. An empty population or
+a fixed zero length produces a single callback. A singleton population
+with a required index still consumes the case budget.
+
+Use Bash from properties/ with hegeltest 0.6.1 and libhegel 0.53.8.
+
+```bash
+b=../implementations
+w=$b/clojure/worker.sh
+ad=$b/clojure/adapted/worker.sh
+python differential.py --family permutation --family subsequence --family repeated-populations --family dict --family dict-capacity --vary-budget --seed 1451861 --cases 80 --out /tmp/cf186.json --worker "$w"
+python recheck.py /tmp/cf186.json reports/{cpp-dict-before,java-dict-capacity,repeated-populations}.json --worker "$w" --worker "$ad" --worker "racket $b/racket/worker.rkt" --worker "$b/zig/zig-out/bin/worker"
+# Intentional corruption. Expect a nonzero exit.
+python differential.py --family repeated-populations --family dict-capacity --control --cases 24 --budget 12 --seed 1451863 --out /tmp/cc186.json --worker "$ad"
+```
+
+Both Clojure frontends, Racket and Zig matched 648 generated inputs
+and one reduction. The controls detected all 16 eligible position
+changes and all 14 eligible extra stop markers. The remaining 18
+programs had no eligible callback.
+
+Repeat the comparison with corruption disabled using the Bash arrays
+from the [pair campaign](#fixed-pair-improvement-limit), SBCL on PATH
+and both Rust workers under /tmp/auf-native-rust/debug.
+
+```bash
+export MIX_ENV=dev
+hs=$(cd "$b/haskell" && cabal list-bin exe:check)
+python recheck.py /tmp/cf186.json /tmp/cc186.json \
+  "${first[@]}" "${workers[@]}" --worker "$hs" --worker "$b/lean/.lake/build/bin/checker" \
+  --worker "$b/sbcl/worker.sh" --worker "$b/swift/nassersala/.build/debug/Check" \
+  --worker "$b/swift/semantical/.build/debug/Check"
+```
+
+All 30 paths matched the 448 generated programs and two reductions
+with corruption disabled, for 13,500 trace comparisons.
+
+### Clojure bisection regression
+
+The first implementation of variable vector reduction used the wrong
+half of the interval after a successful probe. Four of 48 generated
+programs diverged in the [saved sum campaign](reports/clojure-bisection-before.json).
+Hegel reduced the first difference to a list of at most two integers
+between zero and five with a failure threshold of five. At callback
+index 43 the oracle tried `[5, 1]` and the candidate tried `[1]`.
+The same defect changed the first visible acceptance decision on
+other inputs. The native test `vector-bisection-acceptance` retains one
+such case with a threshold of six.
+
+```bash
+python differential.py --family sum --cases 48 --vary-budget --seed 1451862 --out /tmp/clsum186.json --worker "$ad"
+python differential.py --family sum --family sum-byte-boundaries --family sum-continuation --family sum-min-two --family sum-nonempty --family sum-pairs --family sum-required-four --family sum-required-triples --family sum-span --family sum-triplets --family sum-wide-pairs --cases 48 --vary-budget --seed 1451864 --out /tmp/csf186.json --worker "$ad"
+python recheck.py reports/{erlang-sum-before,elixir-list-before,elixir-deletion-before,sum-continuation-before,sum-required-triples-before,sum-pairs-before,sum-triplets-fresh,java-sums-fixed,java-sum-bytes,fixed-pair-wide}.json reports/zig-deletion-before.json --replay --check-fixed --worker "$w" --worker "$ad"
+python recheck.py reports/clojure-bisection-before.json /tmp/csf186.json --replay --check-fixed --worker "$w" --worker "$ad" --worker "racket $b/racket/worker.rkt" --worker "$b/zig/zig-out/bin/worker"
+python matrix.py --out /tmp/cm186.json --worker clojure "$w" --worker clojure-adapted "$ad" --worker cpp-adapted "$b/cpp/build/adapted-worker"
+```
+
+Before correction, the historical run differed on 319 inputs per
+Clojure frontend, 278 first differing in choices and 41 in acceptance.
+After correction both matched all 2,012 generated inputs and 14
+reductions. Each passed 1,405 independent replays and 1,405 changed
+thresholds. The separate fresh run and saved sum regression matched on
+both Clojure paths, Racket and Zig with 576 generated programs, one
+reduction, 427 independent replays and 427 changed thresholds per path.
+
+### Dictionary key preservation
+
+Both Clojure paths, both C++ paths and Racket matched 48 additional
+programs. They exercise empty keys, slashes, embedded NULs, non-BMP
+characters and two distinct representations of accented text.
+The worker must preserve the original strings during serialization.
+
+```bash
+python - <<'PY'
+import json
+import hegel as h
+from hegel import generators as g
+inputs=[]
+def prop(tc):
+    palette = ["", "/", "a/b", "b", ":", "Ω", "é", "e\u0301", "🙂", "a\x00b", "0", "false"]
+    keys = list(tc.draw(g.permutations(palette)))
+    hi = tc.draw(g.integers(1, len(keys)))
+    lo = tc.draw(g.integers(0, hi))
+    p = dict(kind="dict", values=keys, minimum=lo, maximum=hi)
+    inputs.append(dict(program=p, seed=tc.draw(g.integers(0, 2**64-1)),
+                       budget=tc.draw(g.sampled_from([1, 2, 11, 32]))))
+h.run(prop, seed=1451865, test_cases=48, database=None, phases=[h.Phase.generate])
+with open("/tmp/keys186.json","w") as f:
+    json.dump(dict(hegeltest=h.__version__,libhegel=h._native.version(),batches=[dict(family="dict", inputs=inputs, findings=[])]), f)
+PY
+python recheck.py /tmp/keys186.json --worker "$w" --worker "$ad" --worker "$b/cpp/build/adapted-worker" --worker "$b/cpp/build/check" --worker "racket $b/racket/worker.rkt"
+```

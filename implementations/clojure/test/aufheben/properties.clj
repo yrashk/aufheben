@@ -225,3 +225,14 @@
       (is (= {"xs" [1 6 6]} (:draws failure)))
       (is (= (:draws failure) (get-in (check replay 13) [:failures 0 :draws])))
       (is (= :error (:status (check replay 14)))))))
+
+(deftest vector-bisection-acceptance
+  ;; The wrong half of the interval produced a passing [0] here.
+  (let [events (atom [])
+        report (h/test! {:seed 11886071438284198520N :test-cases 3
+                         :observe #(swap! events conj %)}
+                 (h/let [xs (g/vector {:max-size 2} (g/integer 0 4))]
+                   (assert (< (reduce + xs) 6))))]
+    (is (= {"xs" [2 4]} (get-in report [:failures 0 :draws])))
+    (is (= [[2 4]] (:draws (@events 28))))
+    (is (true? (:accepted (@events 28))))))

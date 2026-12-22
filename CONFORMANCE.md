@@ -2700,3 +2700,24 @@ minimum size, duplicate attempts, redistribution, forced continuations
 and changed predicates. Differential evidence covers zero-based integer
 ranges and list minima through two. General nested shrinking, arbitrary
 precision beyond i128 and the skipped corpus remain open.
+
+## Clojure vectors and finite maps
+
+At 0508b4d both Clojure paths matched 576/1,002 matrix cases and six
+of six in 96/167 families, up from 80. The C++ adaptation matched
+630/1,002 cases and six of six in 105/167 families, up from 103.
+The 30 native paths now share 75 complete families in this sample.
+Across all paths there are 21,410 matches, 8,650 unavailable or errored
+inputs and zero differences in returned traces.
+
+On Clojure 1.12.6 and OpenJDK 21.0.13 both paths passed 376 assertions
+and five selected upstream tests each. Each matched 637 frozen runs,
+22,058 callbacks and 198 replays, skipping 102 runs. The adapted C++
+build with g++ 14.2.0 passed 18 selected upstream cases plus local tests
+and matched 669 runs, 23,082 callbacks and 198 replays, skipping 70 runs.
+Both frontend pairs share their respective language's engine.
+
+The [fresh and historical campaigns](properties/README.md#clojure-vectors-and-finite-maps)
+use hegeltest 0.6.1 and libhegel 0.53.8. The dictionary comparison
+covers finite distinct string keys and Boolean values. General key
+generators, nested shrinking and the skipped corpus remain open.
