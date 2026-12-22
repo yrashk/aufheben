@@ -126,3 +126,45 @@ private enum Bug: Error { case threshold }
         #expect(try Tape.decode(Tape.encode(tape)) == tape)
     }
 }
+
+@Test func emptySiblingSpansAndNestedTuple() throws {
+    var rows = [[Bool]]()
+    _ = try check(.init(seed:635340061526619149,budget:11)) { tc in
+        func empty() throws {
+            _ = try tc.grouped(.sequence(.boolean)) { try tc.list(0...0) { try tc.boolean() } }
+        }
+        try tc.grouped(.tuple([.sequence(.boolean),.tuple([.boolean,.boolean]),.sequence(.boolean)])) {
+            try empty()
+            rows.append(try tc.grouped(.tuple([.boolean,.boolean])) { [try tc.boolean(),try tc.boolean()] })
+            try empty()
+        }
+    }
+    #expect(rows.count == 11)
+    #expect(rows.last == [false,false])
+}
+
+@Test func filterRetryVisibility() throws {
+    var trace = [Event]()
+    _ = try check(.init(seed:8316709377438139648,budget:64),observe:{ trace.append($0) }) { tc in
+        let x = try tc.filtered({ try tc.integer(-5...5) },keeping:{ $0 % 2 != 0 })
+        #expect(x % 2 != 0)
+    }
+    #expect(trace[43].verdict == .interrupted)
+    #expect(trace[43].nodes.map(\.value) == [.integer(0),.integer(4),.integer(-4)])
+    #expect(trace[44].nodes.map(\.value) == [.integer(3)])
+}
+
+@Test func forcedMarkersAndReplayPrefix() throws {
+    let tape: [Value] = [.boolean(true),.integer(2),.boolean(false),.integer(0)]
+    var result: Event?
+    _ = try check(.init(seed:0,reproduce:Tape.encode(tape)),observe:{ result = $0 }) { tc in
+        let items = try tc.list(1...2) { try tc.integer(0...3) }
+        #expect(items == [2])
+    }
+    #expect(result?.blob == Tape.encode(Array(tape.prefix(3))))
+    #expect(throws:EngineError.self) {
+        _ = try check(.init(seed:0,reproduce:Tape.encode(tape))) { tc in
+            _ = try tc.list(2...3) { try tc.integer(0...3) }
+        }
+    }
+}

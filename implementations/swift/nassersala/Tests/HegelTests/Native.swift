@@ -51,3 +51,24 @@ private enum Witness: Error { case threshold }
     #expect(values.contains(range.lowerBound))
     #expect(values.contains(range.upperBound))
 }
+
+@Test func generatedArraysAndReplay() throws {
+    let item = oneOf([element(of:[0,1]),element(of:[2,3])])
+    let recipe = array(of:item,count:2...5)
+    var examples = [[Int]]()
+    try forAll(recipe,testCases:64,seed:123) { xs in
+        #expect((2...5).contains(xs.count))
+        #expect(xs.allSatisfy { (0...3).contains($0) })
+        examples.append(xs)
+    }
+    #expect(examples.first == [0,0])
+    #expect(Set(examples.map(\.count)).count > 1)
+    do {
+        try forAll(recipe,seed:123) { _ in throw Witness.threshold }
+        Issue.record("Missing failure")
+    } catch let failure as PropertyFailure {
+        let blob = try #require(failure.failures.first?.reproduceBlob)
+        #expect(try replay(recipe,blob:blob) == [0,0])
+        #expect(throws: (any Error).self) { try replay(array(of:item,count:4...5),blob:blob) }
+    }
+}

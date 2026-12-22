@@ -3,11 +3,12 @@ public enum EngineError: Error { case invalidTape, invalidSettings, rejected, fi
 public enum Node: Equatable, Sendable {
     case integer(Int128, ClosedRange<Int128>)
     case boolean(Bool, Double)
+    case continuation(Bool, Double, forced: Bool)
 
     public var value: Value {
         switch self {
         case .integer(let n,_): .integer(n)
-        case .boolean(let b,_): .boolean(b)
+        case .boolean(let b,_), .continuation(let b,_,_): .boolean(b)
         }
     }
 }
@@ -19,6 +20,7 @@ public struct Event: Sendable {
     public let verdict: Verdict
     public let nodes: [Node]
     public let accepted: Bool
+    public var blob: String { Tape.encode(nodes.map(\.value)) }
 }
 
 public struct Options: Sendable {
@@ -43,7 +45,105 @@ public struct Failure: Sendable {
     public let blob: String
 }
 
+private struct ExhaustedFilter: Error {}
+
 public final class Draws {
+    fileprivate var spans = Spans()
+    private var integerLabel: SpanLabel? = .integer
+
+    /// Associate the generator with the choices consumed by its body.
+    public func grouped<T>(_ label: SpanLabel, _ body: () throws -> T) rethrows -> T {
+        let start = nodes.count
+        spans.begin(label)
+        defer { spans.finish(label, start..<nodes.count) }
+        return try body()
+    }
+
+    public func filtered<T>(_ draw: () throws -> T, keeping predicate: (T) -> Bool) throws -> T {
+        for _ in 0..<3 {
+            let value = try grouped(.attempt, draw)
+            if predicate(value) { return value }
+        }
+        throw ExhaustedFilter()
+    }
+
+    public func sampled<T>(_ values: [T],
+        using draw: (Draws, ClosedRange<Int128>) throws -> Int128 = { try $0.integer($1) }
+    ) throws -> T {
+        let previous = integerLabel
+        defer { integerLabel = previous }
+        integerLabel = .sample
+        guard !values.isEmpty else { throw EngineError.invalidSettings }
+        let index = try draw(self,0...Int128(values.count-1))
+        guard let i = Int(exactly:index), values.indices.contains(i) else { throw EngineError.invalidSettings }
+        return values[i]
+    }
+
+    public func branchIndex(count: Int,
+        using draw: (Draws, ClosedRange<Int128>) throws -> Int128 = { try $0.integer($1) }
+    ) throws -> Int {
+        guard count > 0 else { throw EngineError.invalidSettings }
+        let previous = integerLabel
+        defer { integerLabel = previous }
+        integerLabel = nil
+        let index = try draw(self,0...Int128(count-1))
+        guard let i = Int(exactly:index), (0..<count).contains(i) else { throw EngineError.invalidSettings }
+        return i
+    }
+
+    private func more(_ index: Int, _ size: ClosedRange<Int>, stop: Bool = false) throws -> Bool {
+        let lo = size.lowerBound, hi = size.upperBound
+        if lo == hi { return index < hi }
+        let target = min(Double(max(lo,5)),Double(hi-lo)/2)
+        let p = 1 - 1/(2+target)
+        let forced = stop || index < lo || index >= hi
+        let value: Bool
+        if let tape, stream == nil || nodes.count < tape.count {
+            guard nodes.count < tape.count else { throw EngineError.invalidTape }
+            if stream != nil {
+                value = forced ? index < lo : tape[nodes.count] != .boolean(false)
+            } else {
+                guard case .boolean(let b) = tape[nodes.count], !forced || b == (index < lo)
+                    else { throw EngineError.invalidTape }
+                value = b
+            }
+        } else if !forced, let stream {
+            let cutoff = UInt64(min(255,max(1,256*(1-p))))
+            value = stream.root.word() & 255 >= cutoff
+        } else { value = index < lo }
+        nodes.append(.continuation(value,p,forced:forced))
+        return value
+    }
+
+    public func list<T>(_ size: ClosedRange<Int>, accepting keep: (T) -> Bool = { _ in true },
+                        drawing draw: () throws -> T) throws -> [T] {
+        guard size.lowerBound >= 0 else { throw EngineError.invalidSettings }
+        var result = [T](), rejected = 0
+        while true {
+            let stop = rejected > max(3,2*result.count)
+            if stop && result.count < size.lowerBound { throw ExhaustedFilter() }
+            guard try more(result.count,size,stop:stop) else { return result }
+            let value = try draw()
+            if keep(value) { result.append(value) } else { rejected += 1 }
+        }
+    }
+
+    /// Values are sampled by position. A dictionary can draw its payload
+    /// immediately after each key. Empty pools have no terminal marker.
+    public func withoutReplacement<T>(from count: Int, size: ClosedRange<Int>,
+        using draw: (Draws, ClosedRange<Int128>) throws -> Int128 = { try $0.integer($1) },
+        transform: (Int) throws -> T
+    ) throws -> [T] {
+        guard size.lowerBound >= 0, size.upperBound <= count else { throw EngineError.invalidSettings }
+        var pool = Array(0..<count), result = [T]()
+        while !pool.isEmpty {
+            guard try more(result.count,size) else { break }
+            let i = try branchIndex(count:pool.count,using:draw)
+            result.append(try transform(pool.remove(at:i)))
+        }
+        return result
+    }
+
     private let tape: [Value]?
     private let stream: Stream?
     fileprivate var nodes = [Node]()
@@ -70,18 +170,19 @@ public final class Draws {
     public func integer(_ range: ClosedRange<Int128>) throws -> Int128 {
         let x: Int128
         if let tape, stream == nil || nodes.count < tape.count {
-            guard nodes.count < tape.count, case let .integer(n) = tape[nodes.count] else {
-                throw EngineError.invalidTape
-            }
-            if range.contains(n) { x = n }
-            // A generated prefix can collapse a dependent interval. Only
-            // generation has a stream. Explicit replay must reject stale values.
-            else if stream != nil && range.lowerBound == range.upperBound { x = range.lowerBound }
-            else if stream != nil && range.lowerBound == 0 && range.upperBound >= 1 { x = 1 }
-            else { throw EngineError.invalidTape }
+            guard nodes.count < tape.count else { throw EngineError.invalidTape }
+            if case let .integer(n) = tape[nodes.count], range.contains(n) { x = n }
+            else if stream != nil {
+                // Mutation may move a choice into a different recipe. Repair
+                // it with the first noncentral value. Replay remains strict.
+                let center = max(range.lowerBound,min(0,range.upperBound))
+                x = center < range.upperBound ? center+1 : center > range.lowerBound ? center-1 : center
+            } else { throw EngineError.invalidTape }
         } else {
             x = stream?.integer(range) ?? max(range.lowerBound,min(0,range.upperBound))
         }
+        if let integerLabel { spans.single(integerLabel, nodes.count) }
+        spans.single(.rawInteger, nodes.count)
         nodes.append(.integer(x,range))
         return x
     }
@@ -90,12 +191,19 @@ public final class Draws {
         guard (0...1).contains(p) else { throw EngineError.invalidSettings }
         let x: Bool
         if let tape, stream == nil || nodes.count < tape.count {
-            guard nodes.count < tape.count, case let .boolean(b) = tape[nodes.count],
-                  (p != 0 || !b) && (p != 1 || b) else { throw EngineError.invalidTape }
-            x = b
+            guard nodes.count < tape.count else { throw EngineError.invalidTape }
+            if stream != nil {
+                x = p == 1 || (p != 0 && tape[nodes.count] != .boolean(false))
+            } else {
+                guard case let .boolean(b) = tape[nodes.count], (p != 0 || !b) && (p != 1 || b)
+                    else { throw EngineError.invalidTape }
+                x = b
+            }
         } else if let stream, p > 0 && p < 1 {
             x = stream.root.word() < UInt64(p * 18446744073709551616.0)
         } else { x = p == 1 }
+        spans.single(.boolean, nodes.count)
+        spans.single(.rawBoolean, nodes.count)
         nodes.append(.boolean(x,p))
         return x
     }
@@ -106,6 +214,7 @@ public final class Draws {
 }
 
 private struct Trial {
+    var spans: Spans
     var counted: Counted?
     var nodes: [Node]
     var verdict: Verdict
@@ -127,11 +236,12 @@ public func check(_ options: Options, observe: (Event) -> Void = { _ in },
         var verdict = Verdict.pass
         var failure: (any Error)?
         do { try property(tc) }
+        catch is ExhaustedFilter { verdict = .interrupted }
         catch EngineError.rejected { verdict = .reject }
         catch EngineError.invalidTape where phase == .shrink { verdict = .interrupted }
         catch let e as EngineError { throw e }
         catch { verdict = .fail; failure = error }
-        let trial = Trial(counted: tc.counted,nodes: tc.nodes,verdict: verdict,error: failure)
+        let trial = Trial(spans: tc.spans,counted: tc.counted,nodes: tc.nodes,verdict: verdict,error: failure)
         let accepted = eligible && verdict == .fail && trial.origin == origin
         observe(Event(phase: phase,verdict: verdict,nodes: tc.nodes,accepted: accepted))
         return trial
@@ -147,12 +257,12 @@ public func check(_ options: Options, observe: (Event) -> Void = { _ in },
         let initial = valid+rejected == 0 && options.budget > 1
         let prefix = copies.next(&parent)
         let trial = try execute(.generate,tape: prefix,stream: initial ? nil : Stream(&parent))
-        copies.record(trial.nodes,start: prefix == nil && valid >= 9 && trial.verdict == .pass)
+        copies.record(trial.nodes,trial.spans,start: prefix == nil && valid >= 9 && trial.verdict == .pass)
         switch trial.verdict {
         case .pass:
             if trial.nodes.isEmpty { return nil }
             valid += 1
-        case .reject:
+        case .reject, .interrupted:
             rejected += 1
             if !options.suppressFilter && valid < 10 && rejected >= 50 {
                 throw EngineError.filterTooMuch
@@ -161,7 +271,6 @@ public func check(_ options: Options, observe: (Event) -> Void = { _ in },
                 if valid == 0 { throw EngineError.unsatisfiable }
                 return nil
             }
-        case .interrupted: throw EngineError.invalidTape
         case .fail:
             origin = trial.origin
             var tape = trial.tape

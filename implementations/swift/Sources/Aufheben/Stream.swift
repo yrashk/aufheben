@@ -185,46 +185,76 @@ final class Stream {
     }
 }
 
-/// Primitive homogeneous groups only. Cached attempts still advance
-/// the parent stream, but do not spawn a test case.
+public enum SpanLabel: Hashable, Sendable {
+    case rawInteger, integer, rawBoolean, boolean, sample, mapped, constant, attempt
+    case tuple([SpanLabel]), branch([SpanLabel]), named(String)
+    indirect case sequence(SpanLabel)
+}
+
+// Equal spans under one label count once. Group order follows first use,
+// including when a containing generator finishes after its children.
+struct Spans {
+    private var order = [SpanLabel]()
+    private var slots = [SpanLabel: Set<Range<Int>>]()
+    mutating func begin(_ label: SpanLabel) {
+        if slots[label] == nil { order.append(label); slots[label] = [] }
+    }
+    mutating func finish(_ label: SpanLabel, _ range: Range<Int>) {
+        slots[label,default:[]].insert(range)
+    }
+    mutating func single(_ label: SpanLabel, _ i: Int) {
+        begin(label)
+        finish(label,i..<i+1)
+    }
+    var repeated: [[Range<Int>]] {
+        order.compactMap { label in
+            guard let ranges = slots[label], ranges.count > 1 else { return nil }
+            return ranges.sorted { ($0.lowerBound,$0.upperBound) < ($1.lowerBound,$1.upperBound) }
+        }
+    }
+}
+
 struct Copies {
     var seen = Set<[Value]>()
     var remaining = 0
     var source = [Node]()
+    var groups = [[Range<Int>]]()
 
     mutating func next(_ root: inout Root) -> [Value]? {
         while remaining > 0 {
             remaining -= 1
-            _ = root.word()
-            let n = source.count
-            let i = root.index(n)
-            let other = root.index(n-1)
+            let group = groups[root.index(groups.count)]
+            let i = root.index(group.count)
+            let other = root.index(group.count-1)
             let j = other >= i ? other+1 : other
-            let a = min(i,j), b = max(i,j)
-            switch (source[a],source[b]) {
+            let a = group[min(i,j)], b = group[max(i,j)]
+            guard !a.isEmpty, !b.isEmpty else { continue }
+            switch (source[a.lowerBound],source[b.lowerBound]) {
             case let (.integer(_,x),.integer(_,y)) where x == y: break
-            case let (.boolean(_,x),.boolean(_,y)) where x == y: break
+            case let (.boolean(_,x),.boolean(_,y)),
+                 let (.continuation(_,x,_),.continuation(_,y,_)),
+                 let (.boolean(_,x),.continuation(_,y,_)),
+                 let (.continuation(_,x,_),.boolean(_,y)):
+                guard x == y else { continue }
             default: continue
             }
             var tape = source.map(\.value)
-            let value = tape[root.word() >> 63 == 1 ? a : b]
-            tape[a] = value
-            tape[b] = value
+            if a.upperBound >= b.upperBound {
+                tape.insert(contentsOf: Array(tape[a.lowerBound..<b.lowerBound]),at:b.lowerBound)
+            } else {
+                let donor = Array(tape[root.word() >> 63 == 1 ? a : b])
+                tape.replaceSubrange(b,with:donor)
+                tape.replaceSubrange(a,with:donor)
+            }
             if !seen.contains(tape) { return tape }
         }
         return nil
     }
 
-    mutating func record(_ nodes: [Node], start: Bool) {
-        guard nodes.count > 1 else { return }
+    mutating func record(_ nodes: [Node], _ spans: Spans, start: Bool) {
         seen.insert(nodes.map(\.value))
         guard start else { return }
-        let homogeneous = nodes.allSatisfy { node in
-            switch (nodes[0],node) {
-            case (.integer,.integer), (.boolean,.boolean): true
-            default: false
-            }
-        }
-        if homogeneous { source = nodes; remaining = 5 }
+        groups = spans.repeated
+        if !groups.isEmpty { source = nodes; remaining = 5 }
     }
 }

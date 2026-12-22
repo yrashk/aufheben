@@ -6,7 +6,19 @@
 
 Selected generator code and API declarations use a shared Swift engine under `Sources/Aufheben/`. Each package supplies its own Hegel module.
 
+[Collections.swift](nassersala/Sources/Hegel/Collections.swift) adapts the pinned
+`Primitives.swift` and `TestCase.swift`. The array factory still draws through
+the element recipe. A native list records continuation flags and replaces
+the upstream collection handle. `element` and `oneOf` use native index draws.
+
 The [wide integer generator](nassersala/Sources/Hegel/Gen.swift) adds an Aufheben-specific Int128 entry point. Signed 64-bit intervals continue through `Gen<Int64>.int(in:)`.
+
+[Collections.swift](semantical/Sources/Hegel/Collections.swift) adapts the pinned
+`CollectionGenerators.swift` and `GeneratorFactories.swift`. The array,
+set and permutation recipes use Swift draws and a per-draw uniqueness
+predicate. Explicit sizes use this package's range endpoint helpers.
+Unbounded collections use `Int.max` as the representable upper limit.
+The upstream handle and its FFI lifecycle are absent.
 
 **Source evidence.** Selected original test bodies are in `Tests/HegelTests/Original.swift`. The runner and settings were adapted. See the [license](nassersala/LICENSE) and [engine notice](LICENSE.hegel).
 
@@ -22,6 +34,13 @@ The [wide integer generator](nassersala/Sources/Hegel/Gen.swift) adds an Aufhebe
 
 Selected generator code and API declarations use a shared Swift engine under `Sources/Aufheben/`. Each package supplies its own Hegel module.
 
+[Collections.swift](semantical/Sources/Hegel/Collections.swift) adapts the pinned
+`CollectionGenerators.swift` and `GeneratorFactories.swift`. The array,
+set and permutation recipes use Swift draws and a per-draw uniqueness
+predicate. Explicit sizes use this package's range endpoint helpers.
+Unbounded collections use `Int.max` as the representable upper limit.
+The upstream handle and its FFI lifecycle are absent.
+
 **Source evidence.** Selected original test bodies are in `Tests/HegelTests/Original.swift`. Gen, Generator and HegelError are byte-identical upstream files. See the [license](semantical/LICENSE) and [engine notice](LICENSE.hegel).
 
 **Native entry point.** [`semantical/Sources/Hegel/Property.swift`](semantical/Sources/Hegel/Property.swift) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/19c15d79732b38254d2871b254da139ed42c570f).
@@ -29,6 +48,16 @@ Selected generator code and API declarations use a shared Swift engine under `So
 **Upstream comparison.** We tested the unmodified binding separately. [Upstream test results](../../baselines/reports/semantical.json).
 
 **Scope.** The two packages have distinct API and test coverage. Select one module per client.
+
+## Shared collection behavior
+
+[Engine.swift](Sources/Aufheben/Engine.swift) implements the native draws,
+filter retries and prefix validation. [Stream.swift](Sources/Aufheben/Stream.swift)
+groups spans by generator structure, following the pinned reference's
+`try_span_mutation`. [Harness.swift](Sources/Conformance/Harness.swift)
+constructs the portable programs and calls each package's primitive
+generators. Its dictionary and nested branch support does not establish
+that every upstream factory is implemented in either package.
 
 ## Inspect the implementation
 

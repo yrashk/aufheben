@@ -45,7 +45,16 @@ private enum JSON: Decodable, Equatable {
         case .string(let s): String(decoding: try! JSONEncoder().encode(s),as: UTF8.self)
         case .array(let a): "[" + a.map(\.encoded).joined(separator: ",") + "]"
         case .object(let o):
-            "{" + o.map { "\"\($0.key)\":" + $0.value.encoded }.joined(separator: ",") + "}"
+            "{" + o.map { JSON.string($0.key).encoded + ":" + $0.value.encoded }.joined(separator: ",") + "}"
+        }
+    }
+
+    var shape: SpanLabel {
+        switch self["kind"].text {
+        case "tuple": .tuple(self["parts"].list!.map(\.shape))
+        case "branch": .branch(self["parts"].list!.map(\.shape))
+        case "sequence": .sequence(self["element"].shape)
+        default: .named(self["kind"].text!)
         }
     }
 
@@ -55,6 +64,9 @@ private enum JSON: Decodable, Equatable {
             .object(["type":.string("integer"),"value":.wire(n),"was_forced":.bool(false),
                      "constraints":.object(["min_value":.wire(r.lowerBound),"max_value":.wire(r.upperBound),
                                             "shrink_towards":.int(0),"weights":.null])])
+        case .continuation(let b,let p,let forced):
+            .object(["type":.string("boolean"),"value":.bool(b),"was_forced":.bool(forced),
+                     "constraints":.object(["p":.float(p)])])
         case .boolean(let b,let p):
             .object(["type":.string("boolean"),"value":.bool(b),"was_forced":.bool(p == 0 || p == 1),
                      "constraints":.object(["p":.float(p)])])
@@ -77,9 +89,31 @@ public struct Harness {
 
     private func validate(_ p: JSON) throws {
         switch p["kind"].text {
-        case "integer","affine","dependent":
+        case "constant":
+            guard p["value"] != .null else { throw Problem.malformed }
+        case "sample","permutation":
+            guard let values = p["values"].list, !values.isEmpty || p["kind"].text == "permutation" else {
+                throw Problem.malformed
+            }
+        case "list","sequence","dict","subsequence","unique","set":
+            guard let lo = p["minimum"].number, let hi = p["maximum"].number,
+                  0 <= lo, lo <= hi, hi <= 1024 else { throw Problem.unsupported }
+            if ["list","unique","set"].contains(p["kind"].text) {
+                guard let a = p["lo"].number, let b = p["hi"].number, a <= b,
+                      bounds.contains(a), bounds.contains(b) else { throw Problem.unsupported }
+            } else if p["kind"].text == "sequence" {
+                try validate(p["element"])
+            } else {
+                guard let values = p["values"].list, hi <= values.count else { throw Problem.malformed }
+                if p["kind"].text == "dict", Set(values.compactMap(\.text)).count != values.count {
+                    throw Problem.unsupported
+                }
+            }
+        case "integer","affine","dependent","filter","flatmap":
             guard let lo = p["lo"].number, let hi = p["hi"].number,
                   bounds.contains(lo), bounds.contains(hi), lo <= hi else { throw Problem.unsupported }
+            if p["kind"].text == "filter", (p["divisor"].number ?? 0) <= 0 { throw Problem.malformed }
+            if p["kind"].text == "flatmap", lo < 0 || hi > 1024 { throw Problem.unsupported }
             for k in ["fail_at","fail_through","multiple_of","scale","offset"]
                 where p[k] != .null && p[k].number == nil { throw Problem.unsupported }
             if p["kind"].text == "affine" {
@@ -96,8 +130,8 @@ public struct Harness {
             guard p["lo"].number == 0, let hi = p["hi"].number, (0...1024).contains(hi) else {
                 throw Problem.malformed
             }
-        case "tuple":
-            guard let parts = p["parts"].list else { throw Problem.malformed }
+        case "tuple","branch":
+            guard let parts = p["parts"].list, !parts.isEmpty || p["kind"].text == "tuple" else { throw Problem.malformed }
             for part in parts { try validate(part) }
         default: throw Problem.unsupported
         }
@@ -105,6 +139,49 @@ public struct Harness {
 
     private func draw(_ p: JSON, _ tc: Draws) throws -> JSON {
         switch p["kind"].text {
+        case "constant": return tc.grouped(.constant) { p["value"] }
+        case "sample": return try tc.sampled(p["values"].list!,using:integer)
+        case "filter":
+            let range = p["lo"].number!...p["hi"].number!
+            return .wire(try tc.filtered({ try integer(tc,range) },keeping: { $0 % p["divisor"].number! != 0 }))
+        case "flatmap":
+            let n = try integer(tc,p["lo"].number!...p["hi"].number!)
+            let flags = try tc.list(Int(n)...Int(n)) { JSON.bool(try boolean(tc,0.5)) }
+            return .array([.wire(n),.array(flags)])
+        case "unique","set":
+            let size = Int(p["minimum"].number!)...Int(p["maximum"].number!)
+            var seen = Set<Int128>()
+            let values = try tc.list(size,accepting:{ seen.insert($0).inserted }) {
+                try integer(tc,p["lo"].number!...p["hi"].number!)
+            }
+            if p["kind"].text == "set" { return .array([.string("set"),.array(values.sorted().map(JSON.wire))]) }
+            return .array(values.map(JSON.wire))
+        case "branch":
+            let parts = p["parts"].list!
+            return try tc.grouped(p.shape) {
+                try draw(parts[tc.branchIndex(count:parts.count,using:integer)],tc)
+            }
+        case "list","sequence":
+            let size = Int(p["minimum"].number!)...Int(p["maximum"].number!)
+            return try tc.grouped(p.shape) {
+                .array(try tc.list(size) {
+                    if p["kind"].text == "sequence" { return try draw(p["element"],tc) }
+                    return .wire(try integer(tc,p["lo"].number!...p["hi"].number!))
+                })
+            }
+        case "permutation","subsequence","dict":
+            let values = p["values"].list!
+            let size = p["kind"].text == "permutation" ? values.count...values.count :
+                Int(p["minimum"].number!)...Int(p["maximum"].number!)
+            if p["kind"].text == "dict" {
+                let pairs = try tc.withoutReplacement(from:values.count,size:size,using:integer) { i in
+                    (values[i].text!,JSON.bool(try boolean(tc,0.5)))
+                }
+                return .object(Dictionary(uniqueKeysWithValues:pairs))
+            }
+            var indices = try tc.withoutReplacement(from:values.count,size:size,using:integer) { $0 }
+            if p["kind"].text == "subsequence" { indices.sort() }
+            return .array(indices.map { values[$0] })
         case "dependent":
             let interval = p["lo"].number!...p["hi"].number!
             let a = try integer(tc, interval)
@@ -114,11 +191,16 @@ public struct Harness {
         case "counted":
             return .array(try tc.countedIntegers(upTo: Int(p["hi"].number!),
                 sized: p["sized"] == .bool(true), using: integer).map(JSON.wire))
-        case "tuple": return .array(try p["parts"].list!.map { try draw($0,tc) })
+        case "tuple":
+            return try tc.grouped(p.shape) { .array(try p["parts"].list!.map { try draw($0,tc) }) }
+        case "affine":
+            return try tc.grouped(.mapped) {
+                let x = try integer(tc,p["lo"].number!...p["hi"].number!)
+                return .wire(x * p["scale"].number! + p["offset"].number!)
+            }
         case "boolean","weighted": return .bool(try boolean(tc,p["p"].double ?? 0.5))
         default:
             let x = try integer(tc,p["lo"].number!...p["hi"].number!)
-            if p["kind"].text == "affine" { return .wire(x * p["scale"].number! + p["offset"].number!) }
             return .wire(x)
         }
     }
@@ -126,6 +208,9 @@ public struct Harness {
     private func run(_ request: JSON, budget: Int = 32) throws -> JSON {
         let p = request["program"], replay = request["op"].text == "replay"
         try validate(p)
+        if p["kind"].text == "list", p["fail_at"] != .null {
+            guard replay, p["fail_at"].number != nil else { throw Problem.unsupported }
+        }
         guard replay || (request["op"].text ?? "run") == "run",
               let seed = UInt64(exactly: request["seed"].number ?? 0),
               let count = Int(exactly: request["budget"].number ?? Int128(budget)),
@@ -133,7 +218,9 @@ public struct Harness {
         let opts = Options(seed: seed,budget: count,suppressFilter: p["suppress_filter"] == .bool(true),
                            reproduce: replay ? request["blob"].text : nil)
         var events = [JSON](), draws = JSON.null
+        var replayBlob: String?
         func observe(_ event: Event) {
+            if replay && event.verdict == .pass { replayBlob = event.blob }
             if event.verdict == .interrupted && p["kind"].text == "counted" {
                 draws = .array(event.nodes.compactMap { node in
                     if case let .integer(x,_) = node { return JSON.wire(x) }
@@ -152,6 +239,18 @@ public struct Harness {
                 draws = .array([])
                 let value = try draw(p,tc)
                 draws = p["kind"].text == "counted" || p["kind"].text == "dependent" ? value : .array([value])
+                if p["kind"].text == "list", let threshold = p["fail_at"].number {
+                    var sum: Int128 = 0
+                    for item in value.list! {
+                        let (next,overflow) = sum.addingReportingOverflow(item.number!)
+                        if overflow { throw Problem.unsupported }
+                        sum = next
+                    }
+                    if sum >= threshold && sum <= (p["fail_through"].number ?? sum) {
+                        throw Problem.counterexample
+                    }
+                    return
+                }
                 let subject = p["kind"].text == "counted" ? value.list?.first : value
                 if let x = subject?.number {
                     if p["even_only"] == .bool(true) { try tc.assume(x%2 == 0) }
@@ -161,7 +260,7 @@ public struct Harness {
                         return
                     }
                 }
-                if replay && p["kind"].text == "tuple" { throw Problem.counterexample }
+                if replay && p["fail_at"] == .null { throw Problem.counterexample }
             }
             if let failure {
                 guard case Problem.counterexample = failure.error else { throw failure.error }
@@ -173,6 +272,7 @@ public struct Harness {
         } catch EngineError.unsatisfiable {
             result = .object(["status":.string("unsatisfiable")])
         }
+        if replay, let replayBlob { return .object(["event":events.last!,"blob":.string(replayBlob)]) }
         if replay { throw EngineError.invalidTape }
         return .object(["trace":.array(events),"result":result])
     }

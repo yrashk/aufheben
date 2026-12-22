@@ -84,3 +84,15 @@ func capturesExpectations() throws {
     }
     #expect(rows.count == 1)
 }
+
+@Test func arrayBoundsUniquenessAndPermutations() throws {
+    try property(settings:Settings(testCases:64,seed:.fixed(123))) { tc in
+        let values = try tc.draw(.arrays(of:.integers(in:0...8),size:2..<5).uniqued())
+        #expect((2..<5).contains(values.count))
+        #expect(Set(values).count == values.count)
+        let keys = try tc.draw(.sets(of:.integers(in:0...10),size:1...3))
+        #expect((1...3).contains(keys.count))
+        let order = try tc.draw(.permutations(of:[1,1,2,3]))
+        #expect(order.sorted() == [1,1,2,3])
+    }
+}
