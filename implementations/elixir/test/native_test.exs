@@ -172,4 +172,34 @@ defmodule Hegel.NativeTest do
     assert Process.get(tc.ref) == nil
     assert Process.get({Hegel.Stream, tc.ref}) == nil
   end
+
+  test "bounded lists record forced limits and replay the original choices" do
+    g = Generators.list(Generators.integer(min_value: -1, max_value: 1), min_size: 1, max_size: 3)
+    observe = fn %{draws: [xs], choice_nodes: nodes} ->
+      assert length(xs) in 1..3
+      assert length(nodes) == 2 * length(xs) + 1
+      assert %{value: true, was_forced: true} = hd(nodes)
+      assert xs == for(%{type: "integer", value: x} <- nodes, do: x)
+      assert List.last(nodes).was_forced == (length(xs) == 3)
+      refute List.last(nodes).value
+    end
+
+    Hegel.test!(fn tc -> TestCase.draw!(tc, g) end, Keyword.put(@opts, :observe, observe))
+    body = fn tc -> TestCase.draw!(tc, g) end
+    assert :ok = Hegel.replay_blob!(body, Tape.encode([true, 1, false]))
+
+    for tape <- [[false], [true, 0, true, 0, true, 0, true], [true, 0]] do
+      assert_raise EngineError, "incompatible failure blob", fn ->
+        Hegel.replay_blob!(body, Tape.encode(tape))
+      end
+    end
+  end
+
+  test "a fixed empty list consumes no choices and ends generation" do
+    g = Generators.list(Generators.boolean(), min_size: 0, max_size: 0)
+    observe = fn e -> send(self(), {:empty, e}) end
+    Hegel.test!(fn tc -> TestCase.draw!(tc, g) end, Keyword.put(@opts, :observe, observe))
+    assert_received {:empty, %{draws: [[]], choice_nodes: []}}
+    refute_received {:empty, _}
+  end
 end

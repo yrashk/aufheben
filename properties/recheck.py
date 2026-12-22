@@ -67,13 +67,17 @@ def main():
     parser.add_argument("reports", nargs="+", type=Path)
     parser.add_argument("--family", action="append")
     parser.add_argument("--worker", action="append", required=True, help="quoted command, repeatable")
-    parser.add_argument("--replay", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--replay-only", action="store_true",
+                      help="skip native generation and require exact replay events, including changed predicates")
+    mode.add_argument("--replay", action="store_true",
                         help="also replay every oracle failure and compare the consumed tape")
     parser.add_argument("--check-fixed", action="store_true",
                         help="replay scalar, list, counted and cloned failures with a changed predicate that passes")
     args = parser.parse_args()
+    args.replay = args.replay or args.replay_only
     if args.check_fixed and not args.replay:
-        parser.error("--check-fixed requires --replay")
+        parser.error("--check-fixed requires --replay or --replay-only")
     versions = h.__version__, h._native.version()
     if versions != ("0.6.1", "0.53.8"):
         parser.error("wrong oracle versions")
@@ -107,7 +111,7 @@ def main():
                 fixed = changed_predicate(case, run["result"])
                 controls += 1
             for command, worker in workers:
-                diff = compare(expected, request(worker, payload))
+                diff = None if args.replay_only else compare(expected, request(worker, payload))
                 if diff:
                     print(json.dumps(dict(worker=command, origin=origin, case=case, difference=diff)),
                           flush=True)
@@ -121,7 +125,13 @@ def main():
                         failures += 1
                     if fixed:
                         response = request(worker, fixed)
-                        if "error" not in response and response.get("event", {}).get("verdict") != "pass":
+                        if args.replay_only:
+                            # A decoder error must not count as successful predicate repair.
+                            passing = dict(expected, trace=[dict(expected["trace"][-1], verdict="pass")])
+                            invalid = replay_difference(passing, response)
+                        else:
+                            invalid = "error" not in response and response.get("event", {}).get("verdict") != "pass"
+                        if invalid:
                             print(json.dumps(dict(worker=command, origin=origin, case=fixed,
                                                   difference=dict(category="replay:fixed", actual=response))),
                                   flush=True)
@@ -138,6 +148,10 @@ def main():
         if not controls:
             parser.error("no eligible failures for changed-predicate controls")
         print(f"{controls} changed predicates per worker")
+    if args.replay_only:
+        print(f"Replay only, {len(inputs)-replays} nonfailures skipped, {len(workers)} workers, "
+              f"{failures} differences")
+        return int(bool(failures))
     reduced = sum(origin == "reduced" for origin, _ in inputs)
     witnesses = sum(origin == "witness" for origin, _ in inputs)
     label = f"{witnesses} witnesses, " if witnesses else ""

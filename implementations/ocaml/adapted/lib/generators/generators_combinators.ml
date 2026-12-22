@@ -57,3 +57,7 @@ let one_of (generators : ('a, printable) generator list)
     in
     Printable { core; render }
 ;;
+
+(* A printable sample index for composing lists over opaque worker values. *)
+let sample_index n =
+  sampled_from (List.init n Fun.id) |> with_printer Sexplib0.Sexp_conv.sexp_of_int

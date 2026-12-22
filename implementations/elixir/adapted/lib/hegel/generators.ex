@@ -241,14 +241,15 @@ defmodule Hegel.Generators do
 
   defp parse_position!({value, basic}), do: basic.parse.(value)
 
-  # Fixed-length collections compose the original tuple and map constructors.
+  # Bounded lists draw each element through the adapted generator.
   def list(elements, opts) do
     opts = Keyword.validate!(opts, [:min_size, :max_size])
-    n = opts[:min_size]
+    low = Keyword.get(opts, :min_size, 0)
+    high = opts[:max_size]
 
-    unless is_integer(n) and n >= 0 and n == opts[:max_size],
-      do: raise(ArgumentError, "requires fixed size")
+    unless is_integer(low) and is_integer(high) and low >= 0 and low <= high,
+      do: raise(ArgumentError, "requires bounded nonnegative sizes")
 
-    List.duplicate(elements, n) |> tuple() |> Generator.map(&Tuple.to_list/1)
+    composite(fn tc -> Hegel.TestCase.draw_list(tc, elements, low, high) end)
   end
 end

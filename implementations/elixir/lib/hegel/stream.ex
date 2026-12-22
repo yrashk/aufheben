@@ -73,6 +73,11 @@ defmodule Hegel.Stream do
     end
   end
 
+  def continue_list({r, _}, p) do
+    cutoff = max(1, min(255, trunc(256 * (1 - p))))
+    (word(r) &&& 255) >= cutoff
+  end
+
   def coin({r, _}, p), do: word(r) < trunc(p * (1 <<< 64))
 
   def copy_pair(root, nodes, groups) do

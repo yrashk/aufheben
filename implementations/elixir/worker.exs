@@ -24,6 +24,14 @@ defmodule Portable do
   defp generator(%{"kind" => "sample", "values" => values}), do: Generators.sampled_from(values)
   defp generator(%{"kind" => "constant", "value" => value}), do: Generators.constant(value)
 
+  defp generator(%{"kind" => "list"} = p),
+    do:
+      generator(%{p | "kind" => "integer"})
+      |> Generators.list(min_size: p["minimum"], max_size: p["maximum"])
+
+  defp generator(%{"kind" => "sequence"} = p),
+    do: Generators.list(generator(p["element"]), min_size: p["minimum"], max_size: p["maximum"])
+
   defp generator(%{"kind" => "tuple", "parts" => parts}) do
     parts |> Enum.map(&generator/1) |> Generators.tuple() |> Generator.map(&Tuple.to_list/1)
   end
@@ -38,10 +46,14 @@ defmodule Portable do
         "replay" -> true
       end
 
+    unless supported?(p) or (replay and p["kind"] == "list"),
+      do: raise(ArgumentError, "unsupported program")
+
     g = generator(p)
 
     body = fn tc ->
-      x = TestCase.draw!(tc, g)
+      draw = TestCase.draw!(tc, g)
+      x = if p["kind"] == "list", do: Enum.sum(draw), else: draw
 
       if p["kind"] == "dependent" do
         y = TestCase.draw!(tc, g)
@@ -74,7 +86,8 @@ defmodule Portable do
         try do
           if replay do
             Hegel.replay_once!(body, req["blob"], opts)
-            raise "did not reproduce"
+            [%{verdict: "pass", choice_nodes: nodes}] = Process.get(ref)
+            %{blob: Hegel.Tape.encode(Enum.map(nodes, & &1.value))}
           else
             Hegel.test!(body, Keyword.put(opts, :seed, decode(req["seed"])))
             %{status: "pass"}
@@ -117,6 +130,11 @@ defmodule Portable do
       raise inspect({context, pair, expected["result"], actual["result"]}, limit: 50)
     end
   end
+
+  defp supported?(%{"kind" => "list"} = p), do: not Map.has_key?(p, "fail_at")
+
+  defp supported?(%{"kind" => "sequence", "element" => element}),
+    do: element["kind"] in ["integer", "boolean", "sample"]
 
   defp supported?(%{"kind" => "tuple", "parts" => parts}), do: Enum.all?(parts, &supported?/1)
 

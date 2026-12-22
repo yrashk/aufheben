@@ -152,6 +152,43 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(edited["blob"], run["result"]["blob"])
         self.assertEqual(p["fail_at"], 7)
 
+    def test_replay_only_requires_a_complete_changed_event(self):
+        import json
+        import oracle
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        root = Path(__file__).resolve().parent
+        p = dict(kind="list", lo=0, hi=9, minimum=0, maximum=6, fail_at=7)
+        case = dict(program=p, seed=42, budget=32)
+        run = ref.encode(oracle.record(p, 42, 32))
+        report = dict(hegeltest=h.__version__, libhegel=h._native.version(),
+                      batches=[dict(family="sum", inputs=[case], findings=[])])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            (path / "case.json").write_text(json.dumps(report))
+            worker = path / "worker.py"
+            worker.write_text(
+                "import sys,json\n"
+                f"event = {run['trace'][-1]!r}\n"
+                "for line in sys.stdin:\n"
+                "    req = json.loads(line)\n"
+                "    assert req['op'] == 'replay'\n"
+                "    response = dict(event=event, blob=req['blob'])\n"
+                "    if req['program']['fail_at'] == 8:\n"
+                "        event['verdict'] = 'pass'\n"
+                "        if sys.argv[1] == 'error': response = dict(error='unsupported')\n"
+                "        if sys.argv[1] == 'missing': event['choice_nodes'] = []\n"
+                "    print(json.dumps(response), flush=True)\n")
+            for mode in ("ok", "error", "missing"):
+                result = subprocess.run([sys.executable, root / "recheck.py", path / "case.json",
+                                         "--worker", f"{sys.executable} {worker} {mode}",
+                                         "--replay-only", "--check-fixed"], text=True, capture_output=True)
+                self.assertEqual(result.returncode, int(mode != "ok"), result.stderr)
+                if mode != "ok":
+                    self.assertIn("replay:fixed", result.stdout)
+
     def test_recheck_detects_worker_ignoring_changed_predicate(self):
         import json
         import oracle

@@ -120,6 +120,11 @@ span(TC,Label,Run) ->
     put(TC,After#{spans := [{Id,Label,{Start,End}}|Spans]}),
     Value.
 
+choice(TC,{continuation,P,Required,Stop}) ->
+    Forced = Required orelse Stop,
+    choose(TC,continuation,#{p => P},Forced,
+           fun(S) -> Required orelse (not Stop andalso S /= simple andalso hegel_stream:continue_list(S,P)) end,
+           fun(X) -> is_boolean(X) andalso (not Forced orelse X == Required) end);
 choice(TC,{integer,L,H}) ->
     choose(TC,integer,#{min_value => L,max_value => H,shrink_towards => 0,weights => null},
            false,fun(S) -> hegel_stream:integer(S,L,H) end,
@@ -142,9 +147,14 @@ choose(TC,Kind,C,Forced,Draw,Valid) ->
         S -> {Draw(S),S}
     end,
     Valid(X) orelse throw(hegel_overrun),
-    Node = #{type => Kind,constraints => C,value => X,was_forced => Forced},
+    %% A continuation occupies a choice position but is not an element.
+    {Type,Updated} = case Kind of
+        continuation -> {boolean,Spans};
+        _ -> {Kind,[{Id,Kind,{Pos,Pos+1}}|Spans]}
+    end,
+    Node = #{type => Type,constraints => C,value => X,was_forced => Forced},
     put(TC,State#{source := Next,nodes := [Node|Nodes],pos := Pos+1,serial := Id+1,
-                  spans := [{Id,Kind,{Pos,Pos+1}}|Spans]}), X.
+                  spans := Updated}), X.
 
 invoke({Property,Opts},Phase,Source,Eligible) ->
     TC = make_ref(),

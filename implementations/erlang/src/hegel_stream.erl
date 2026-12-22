@@ -1,5 +1,5 @@
 -module(hegel_stream).
--export([root/1,copy_pair/3,child/2,close/1,coin/2,integer/3,width/1]).
+-export([root/1,copy_pair/3,child/2,close/1,coin/2,continue_list/2,integer/3,width/1]).
 -define(M,16#ffffffffffffffff).
 -define(EDGE,0.4544300216602538).
 -define(BETA,0.09113995667949251).
@@ -47,6 +47,11 @@ gamma(R,K) ->
         end
     end.
 coin({R,_},P) -> word(R) < trunc(P*(1 bsl 64)).
+
+%% Collection continuation uses the low byte, not the boolean sampler.
+continue_list({R,_},P) ->
+    Cutoff = max(1,min(255,trunc(256*(1-P)))),
+    (word(R) band 255) >= Cutoff.
 
 copy_pair(Root, Nodes, Groups) ->
     R = make_ref(),

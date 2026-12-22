@@ -19,15 +19,21 @@ generator(#{<<"kind">> := Kind,<<"lo">> := L,<<"hi">> := H})
     when Kind == <<"integer">>; Kind == <<"dependent">> -> hegel_gen:integer(L,H);
 generator(#{<<"kind">> := <<"affine">>,<<"scale">> := A,<<"offset">> := B}=P) ->
     hegel_gen:map(fun(X) -> X*A+B end,generator(P#{<<"kind">> := <<"integer">>}));
+generator(#{<<"kind">> := <<"list">>}=P) ->
+    generator(P#{<<"kind">> := <<"sequence">>, <<"element">> => P#{<<"kind">> := <<"integer">>}});
+generator(#{<<"kind">> := <<"sequence">>,<<"minimum">> := A,<<"maximum">> := B,<<"element">> := Element}) ->
+    hegel_gen:list(generator(Element),A,B);
 generator(#{<<"kind">> := <<"tuple">>,<<"parts">> := Parts}) ->
     hegel_gen:tuple([generator(P) || P <- Parts]).
 
 run(#{<<"program">> := Input}=Req) ->
     P = decode(Input),
     Replay = case maps:get(<<"op">>,Req,<<"run">>) of <<"run">> -> false; <<"replay">> -> true end,
+    (supported(P) orelse (Replay andalso maps:get(<<"kind">>,P) == <<"list">>)) orelse error(unsupported),
     G = generator(P),
     Property = fun(TC) ->
-        X = hegel:draw(TC,G),
+        Draw = hegel:draw(TC,G),
+        X = case P of #{<<"kind">> := <<"list">>} -> lists:sum(Draw); _ -> Draw end,
         case P of
             #{<<"kind">> := <<"dependent">>} ->
                 Y = hegel:draw(TC,G),
@@ -49,12 +55,16 @@ run(#{<<"program">> := Input}=Req) ->
     try
         case Replay of
             true ->
-                try hegel:reproduce(Property,maps:get(<<"blob">>,Req),Opts)
-                catch error:counterexample ->
-                    [#{choice_nodes := Nodes}=Event] = get(R),
-                    Blob = hegel_tape:encode([V || #{value := V} <- Nodes]),
-                    encode(#{event => Event,blob => Blob})
-                end;
+                InputBlob = maps:get(<<"blob">>,Req),
+                try hegel:reproduce(Property,InputBlob,Opts)
+                catch
+                    error:counterexample -> ok;
+                    error:{hegel_stale_reproduction,InputBlob} ->
+                        [#{verdict := pass}] = get(R)
+                end,
+                [#{choice_nodes := Nodes}=Event] = get(R),
+                Blob = hegel_tape:encode([V || #{value := V} <- Nodes]),
+                encode(#{event => Event,blob => Blob});
             false ->
                 Run = hegel:run(Property,Opts#{seed => decode(maps:get(<<"seed">>,Req))}),
                 Result = case Run of
@@ -88,6 +98,9 @@ verify(Path) ->
     true = N > 0,
     io:format("~p runs, ~p callbacks, ~p replays, ~p skipped~n",[N,C,B,S]).
 
+supported(#{<<"kind">> := <<"list">>}=P) -> not maps:is_key(<<"fail_at">>,P);
+supported(#{<<"kind">> := <<"sequence">>,<<"element">> := #{<<"kind">> := Kind}}) ->
+    lists:member(Kind,[<<"integer">>,<<"boolean">>,<<"sample">>]);
 supported(#{<<"kind">> := <<"tuple">>,<<"parts">> := Parts}) ->
     lists:all(fun supported/1, Parts);
 supported(#{<<"kind">> := Kind}) ->

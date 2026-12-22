@@ -99,3 +99,30 @@ sample_index_test() ->
         after 100 -> error(no_sample)
         end
     end,lists:seq(1,12)).
+
+bounded_list_test() ->
+    G = hegel_gen:list(hegel_gen:integer(-1,1),1,3),
+    Observe = fun(#{draws := [Xs],choice_nodes := Nodes}) ->
+        N = length(Xs),
+        ?assert(N >= 1 andalso N =< 3),
+        ?assertEqual(2*N+1,length(Nodes)),
+        ?assertMatch(#{value := true,was_forced := true},hd(Nodes)),
+        ?assertEqual([X || #{type := integer,value := X} <- Nodes],Xs),
+        ?assertEqual(N == 3,maps:get(was_forced,lists:last(Nodes))),
+        ?assertEqual(false,maps:get(value,lists:last(Nodes)))
+    end,
+    hegel:check(fun(TC) -> hegel:draw(TC,G) end,(opts())#{observe => Observe}),
+    Body = fun(TC) -> error({found,hegel:draw(TC,G)}) end,
+    ?assertError({found,[1]},hegel:reproduce(Body,hegel_tape:encode([true,1,false]))),
+    lists:foreach(fun(Tape) ->
+        Blob = hegel_tape:encode(Tape),
+        ?assertError({hegel_stale_reproduction,Blob},hegel:reproduce(Body,Blob))
+    end,[[false],[true,0,true,0,true,0,true],[true,0]]).
+
+fixed_empty_list_test() ->
+    G = hegel_gen:list(hegel_gen:boolean(),0,0),
+    Ref = make_ref(),
+    Observe = fun(Event) -> self() ! {Ref,Event} end,
+    hegel:check(fun(TC) -> hegel:draw(TC,G) end,(opts())#{observe => Observe}),
+    receive {Ref,#{draws := [[]],choice_nodes := []}} -> ok after 100 -> error(no_draw) end,
+    receive {Ref,_} -> error(extra_draw) after 0 -> ok end.

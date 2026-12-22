@@ -91,6 +91,37 @@ defmodule Hegel.TestCase do
 
   def generate_raw!(tc, %{type: :boolean}), do: generate_raw!(tc, %{type: :boolean, p: 0.5})
 
+  @doc false
+  def draw_list(tc, g, min_size, max_size) do
+    gap = min(max(min_size, 5), (max_size - min_size) / 2)
+    collect(tc, g, min_size, max_size, 1 - 1 / (2 + gap), 0, [])
+  end
+
+  defp collect(tc, g, low, high, p, i, acc) do
+    more =
+      if low == high do
+        i < high
+      else
+        required = i < low
+        forced = required or i >= high
+        # Continuations have a choice position but no element mutation span.
+        choice(
+          tc,
+          "boolean",
+          %{p: p},
+          forced,
+          fn rng -> required or (not forced and rng != nil and Stream.continue_list(rng, p)) end,
+          fn x -> is_boolean(x) and (not forced or x == required) end
+        )
+      end
+
+    if more do
+      collect(tc, g, low, high, p, i + 1, [Hegel.Generator.draw!(g, tc) | acc])
+    else
+      Enum.reverse(acc)
+    end
+  end
+
   defp choice(tc, kind, constraints, forced, generate, valid) do
     s = state(tc)
 

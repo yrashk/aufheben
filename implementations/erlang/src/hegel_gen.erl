@@ -28,9 +28,21 @@ frequency(Weighted) when is_list(Weighted), Weighted =/= [] ->
     Total = lists:sum([Weight || {Weight, _} <- Weighted]),
     bind(integer(1, Total), fun(N) -> choose_weighted(N, Weighted) end).
 list(Generator) -> list(Generator, 0, 16).
-list(Generator, Min, Max) -> bind(integer(Min, Max), fun(Len) ->
-    custom(fun(TC) -> [run(Generator, TC) || _ <- lists:seq(1, Len)] end, fun fmt/2)
-end).
+list(Generator, Min, Max) when is_integer(Min), is_integer(Max), Min >= 0, Min =< Max ->
+    Gap = min(max(Min,5),(Max-Min)/2),
+    P = 1 - 1/(2+Gap),
+    custom(fun(TC) -> collect(TC,Generator,Min,Max,P,0,[]) end,fun fmt/2).
+
+collect(TC,G,Min,Max,P,I,Acc) ->
+    More = case Min == Max of
+        true -> I < Max;
+        false -> hegel:choice(TC,{continuation,P,I < Min,I >= Max})
+    end,
+    case More of
+        true -> collect(TC,G,Min,Max,P,I+1,[run(G,TC)|Acc]);
+        false -> lists:reverse(Acc)
+    end.
+
 tuple(Generators) when is_list(Generators) ->
     custom(fun(TC) -> list_to_tuple([run(G, TC) || G <- Generators]) end, fun fmt/2).
 map(Fields) when is_map(Fields) ->

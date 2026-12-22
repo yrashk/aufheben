@@ -34,6 +34,19 @@ let rec scalar tc p =
   | `String "sample" -> draw_silent tc (Generators.sampled_from (to_list (field "values")))
   | `String "constant" -> draw_silent tc (Generators.just (field "value"))
   | `String "tuple" -> `List (List.map (scalar tc) (to_list (field "parts")))
+  | `String "sequence" ->
+    let element = field "element" in
+    let collect gen encode =
+      let xs = draw tc (Generators.lists gen ~min_size:(to_int (field "minimum"))
+                         ~max_size:(to_int (field "maximum")) ()) in
+      `List (List.map encode xs)
+    in
+    (match get element "kind" with
+     | `String "boolean" -> collect (Generators.booleans ()) (fun b -> `Bool b)
+     | `String "sample" ->
+       let options = Array.of_list (to_list (get element "values")) in
+       collect (Generators.sample_index (Array.length options)) (Array.get options)
+     | _ -> invalid_arg "unsupported sequence element")
   | `String "list" ->
     let gen = Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi")) in
     let xs = draw tc (Generators.lists gen ~group_elements:(field "group_elements" <> `Bool false) ~min_size:(to_int (field "minimum"))
@@ -120,6 +133,9 @@ let verify path =
       let rec simple p = match get p "kind" with
         | `String ("boolean"|"weighted"|"integer"|"affine"|"dependent") -> true
         | `String ("list"|"constant"|"sample") -> true
+        | `String "sequence" ->
+          (match get (get p "element") "kind" with
+           | `String ("boolean"|"sample") -> true | _ -> false)
         | `String "tuple" -> List.for_all simple (to_list (get p "parts"))
         | _ -> false in
       let simple = simple p in
