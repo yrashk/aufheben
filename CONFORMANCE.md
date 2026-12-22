@@ -2552,3 +2552,26 @@ reductions after the Zig mutation fix. The [retry control](properties/README.md#
 detected all 16 deliberately shortened traces.
 All 17 also matched 384 fresh filter programs and 96 discard programs
 (8,160 worker comparisons). These extra campaigns are outside the ranking.
+
+## Swift collections and structural spans (F156)
+
+At 581fa80 both Swift frontends match 565/1,002 programs and 93/167
+complete families, up 167 cases and 28 families per path. The shared
+engine, Nassersala and Semantical passed 13, 9 and 11 tests respectively
+on Swift 6.4.2. Each verifier matched 573 runs, 19,447 callbacks and 134
+independent replays with 166 unsupported runs. Across all 30 paths the
+matrix records 19,664 matches and 10,396 unavailable or errored runs,
+with zero differences in completed comparisons.
+
+The [Swift campaigns](implementations/swift/README.md#collections-and-filter-retries)
+covered 2,052 generated programs (1,504 fresh and 548 saved) and six
+reductions per checker. Each also matched 906 independent list replays,
+906 changed predicates, 64 saved mixed tapes and 128 fresh ones. These
+exercise shared Swift logic through three entry points. They do not
+establish full upstream API coverage or general list shrinking.
+
+The [nested campaign](properties/reports/swift-nested-before.json) used
+seed 1451772, 96 varied-budget cases and the pinned hegeltest 0.6.1 and
+libhegel 0.53.8. Before the fix, 26 cases differed. Both Swift paths and
+the 18 other paths covering this family matched all 96 programs and the
+reduction. See [reproduction instructions](properties/README.md#nested-generator-spans).

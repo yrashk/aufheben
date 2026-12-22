@@ -1085,6 +1085,13 @@
       "title": "Zig reused an interrupted filter draw for mutation",
       "case": "Draw an integer from −5 to 5 and keep only odd values. Use seed 8316709377438139648 and budget 64.",
       "body": "**Fixed in Zig.** The [filter campaign](properties/reports/zig-filter-before.json) found 27 differences in 192 programs. Hegel reduced them to two examples. One changes the verdict. The other changes the choices while the returned value stays the same.\n\n| Callback | Rust choices | Earlier Zig choices |\n| --- | --- | --- |\n| 44 | `[0, 4, -4]` | `[0, 4, -4]` |\n| 45 | `[3]` | `[-4, 4, -4]` |\n\nAll three attempts at callback 44 are even. Rust records an interruption and starts a fresh draw. Zig copied the last choice into the first slot and exhausted another three attempts.\n\nZig now remembers interrupted choices for duplicate detection and selects only successful draws as mutation sources. All 17 paths supporting filters matched both reductions and all 192 original programs.\n\n**Why compare retries?** In the second example the engines both return `1`. Rust first rejects `0`. The [control test](properties/test_differential.py) deliberately hides a rejected choice while leaving the reported value and verdict intact."
+    },
+    {
+      "id": "F156",
+      "category": "Collections",
+      "title": "Swift grouped tuples with different component types for mutation",
+      "case": "Draw a tuple containing an empty Boolean list, a pair of Booleans and another empty Boolean list. Use seed 635340061526619149 and budget 11.",
+      "body": "**Fixed in both Swift adaptations.** Each empty list consumes zero choices, but its position still matters when the runner selects a repeated generator. The [nested campaign](properties/reports/swift-nested-before.json) found 26 mismatches in 96 programs. Hegel reduced them to a case with just two Boolean choices.\n\n| Callback 11 | Returned value |\n| --- | --- |\n| Rust reference | `[[], [false, false], []]` |\n| Earlier Swift collection code | `[[], [true, true], []]` |\n\nAt ten successful draws the runner can copy choices between repeated generators. Swift placed the outer tuple and the inner pair in one group. It also omitted the two empty list spans. That changed which mutation used the next random word.\n\nSwift now groups tuples, lists and branches by their component types. It keeps empty spans at distinct positions and counts identical spans under the same label once. The [native regression](implementations/swift/Tests/EngineTests/Engine.swift) checks the eleventh callback. This was a development bug in the shared Swift engine. The original upstream bindings were unchanged."
     }
   ]
 }

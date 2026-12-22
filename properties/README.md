@@ -2458,3 +2458,25 @@ workers=(
 python recheck.py reports/zig-filter-before.json "${workers[@]}"
 python recheck.py /tmp/fz176.json /tmp/discard176.json "${workers[@]}"
 ```
+
+## Nested generator spans
+
+The [F156 report](reports/swift-nested-before.json) reduces a structural
+mutation discrepancy to two empty Boolean lists surrounding a Boolean pair.
+The first ten draws agree. Callback eleven distinguishes the generator
+groups. The Swift guide includes the command to check both frontends.
+For the other 18 paths start with the Bash worker array from
+[filter retry visibility](#filter-retry-visibility). Use the Haskell
+package's Cabal environment and have SBCL on PATH.
+
+```bash
+hs=$(cd ../implementations/haskell && cabal list-bin exe:check)
+nested=()
+for ((i=1; i<${#workers[@]}; i+=2)); do
+  if [[ ${workers[i]} != "$b/zig/zig-out/bin/worker" ]]; then
+    nested+=(--worker "${workers[i]}")
+  fi
+done
+python recheck.py reports/swift-nested-before.json "${nested[@]}" \
+  --worker "$hs" --worker "$b/sbcl/worker.sh"
+```

@@ -1,4 +1,4 @@
-# Native Swift scalar engine and two Hegel packages
+# Native Swift engine and two Hegel packages
 
 Both the nassersala and Semantical frontends are **native adaptations** of their respective upstream packages.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
@@ -78,9 +78,9 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 10 | 462 | 15,515 | 134 | 277 |
-| Nassersala | 5 original + 3 local | 462 | 15,515 | 134 | 277 |
-| Semantical | 6 original + 4 local | 462 | 15,515 | 134 | 277 |
+| Shared engine | 13 | 573 | 19,447 | 134 | 166 |
+| Nassersala | 5 original + 4 local | 573 | 19,447 | 134 | 166 |
+| Semantical | 6 original + 5 local | 573 | 19,447 | 134 | 166 |
 
 With no arguments each checker accepts JSON lines. The frontend checkers
 exercise the public generators on the common runner. The runner supplies
@@ -136,12 +136,59 @@ python differential.py --family dependent --family dependent-edges --family depe
 python recheck.py /tmp/swift-dependent.json reports/dependent-compact-before.json --worker "$w" --worker "$n" --worker "$s"
 ```
 
+## Collections and filter retries
+
+The Nassersala package exposes `array(of:count:)`, `element(of:)`,
+`oneOf(_:)` and `TestCase.drawCollection(count:element:)`.
+
+```swift
+let recipe = array(of: element(of: [1, 2, 3]), count: 2...5)
+try forAll(recipe, seed: 123) { xs in
+    #expect((2...5).contains(xs.count))
+}
+```
+
+The Semantical package supports arrays, keyed uniqueness, sets and
+permutations. Run this inside a Swift Testing test with `Hegel` imported.
+
+```swift
+try property(settings: Settings(testCases: 64, seed: .fixed(123))) { tc in
+    let values = try tc.draw(.arrays(of: .integers(in: 0...8), size: 2..<5).uniqued())
+    #expect(Set(values).count == values.count)
+}
+```
+
+The JSON workers use each package's primitive generators. The common
+runner composes lists, dictionaries, branches, nested tuples and integer
+filters. A filter retains all three attempts when it cannot produce a
+value. Dictionary generation supports distinct string keys and Boolean
+values. List sum failures support strict blob replay and changed
+predicates. Native generation for failing sum programs is still open.
+
+To reproduce the comparisons, run in Bash from `properties/` with the
+pinned oracle environment. The negative cases in the saved
+[nested campaign](../../properties/reports/swift-nested-before.json)
+led to the structural span fix in F156.
+
+```bash
+base=../implementations/swift
+w=$base/.build/debug/Check
+n=$base/nassersala/.build/debug/Check
+s=$base/semantical/.build/debug/Check
+python differential.py --family list --family list-boundaries --family list-saturation --family list-precision --family fixed-vector-copies --family flags --family palette --family product --family records --family permutation --family subsequence --family repeated-populations --family dict --family dict-capacity --family flatmap --family filter --family filter-boundaries --family discard --cases 48 --vary-budget --seed 1451771 --out /tmp/sw177.json --worker "$w"
+python differential.py --family nested --family nested-limits --family nested-alias-paths --family branch --family alias-branches --family mixed-records --family set --family unique --family unique-pressure --family unique-precision --cases 64 --vary-budget --seed 1451773 --out /tmp/sw178.json --worker "$w"
+python recheck.py /tmp/sw177.json /tmp/sw178.json reports/swift-nested-before.json reports/zig-filter-before.json reports/{clojure-flatmap-before,cpp-dict-before,java-dict-capacity,repeated-populations}.json --worker "$w" --worker "$n" --worker "$s"
+python recheck.py reports/{erlang-sum-before,elixir-list-before,elixir-deletion-before,sum-continuation-before,sum-required-triples-before,sum-pairs-before,sum-triplets-fresh,java-sums-fixed,java-sum-bytes,fixed-pair-wide}.json --replay-only --check-fixed --worker "$w" --worker "$n" --worker "$s"
+python -S mixed_campaign.py --offline reports/prefix-integers.json --worker "$w" --worker "$n" --worker "$s"
+python mixed_campaign.py --integer-tapes --cases 128 --seed 1451774 --worker "$w" --worker "$n" --worker "$s"
+```
+
 ## Limits and attribution
 
 The target is the pinned 0.53.8 observable behavior. Generation includes
-homogeneous primitive copy attempts. Search reduces single integers and counted integer sequences
-and identifies failures by error type. General multi-choice shrinking, heterogeneous
-span groups, recursive and stateful generation, floats, text, collections,
+copy attempts across repeated primitive and composite spans. Search reduces single integers and counted integer sequences
+and identifies failures by error type. General multi-choice shrinking, recursive and
+stateful generation, floats, text, arbitrary dictionary generators,
 arbitrary precision, databases, target search and multiple failures remain
 open. Some settings are declarations only. Derandomization defaults to
 seed zero. The codec caps decoded data at 16 MiB and 2²⁰ choices.
@@ -164,3 +211,10 @@ ten and empty minima tested through upper bound 32. It does not infer
 counted structure from an arbitrary loop. The short-tape encoder follows
 [miniz_oxide 0.8.9](LICENSE.miniz) for bodies up to 128 bytes. Longer
 bodies use zlib and can differ in compressed bytes.
+
+### Collection campaign results
+
+Each checker matched 2,052 generated cases, six reductions, 906 list blob
+replays and 906 changed predicates. The replay-only run skipped 414
+nonfailures. The mixed-tape checks covered 64 saved programs (21 raw,
+43 compressed) and 128 fresh programs (51 raw, 77 compressed).
