@@ -690,3 +690,19 @@ programs across six Boolean families. Java also matched those families
 in the versioned history, 2,621 cases including the fresh campaign.
 See [F40](FINDINGS.md#f40-java-recompression-changes-a-boolean-blob) for
 the distinction between replay and byte-identical compression.
+
+### Java integer generation and replay
+
+The native Java 21 verifier passed 261 frozen traces (8,118 calls) and
+126 integer failure replays. It skips 478 traces. Across 32 versioned
+reports Java matched 5,676 generated and nine reduced integer programs
+including 128 [arbitrary-width cases](properties/reports/java-bigint.json).
+The [first campaign](properties/reports/java-integers-before.json)
+caught a [rounding error](FINDINGS.md#f41-java-logarithm-rounding-changes-wide-integers).
+The [second](properties/reports/java-integers.json) matched on all 672 cases.
+Across these two reports the twelve workers ran 1,120 programs and two
+reduced witnesses. Four workers rejected bounds below the signed minimum
+([F42](FINDINGS.md#f42-four-native-workers-reject-bounds-below-signed-64-bit-minimum)).
+The other eight matched every case.
+All twelve matched the [128 positive controls](properties/reports/upper-seam.json)
+in the new 80th default family.

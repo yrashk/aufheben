@@ -20,5 +20,5 @@ find src/main -name '*.java' > build/main.sources
 find src/test -name '*.java' > build/test.sources
 compile -d build/main @build/main.sources
 compile -cp "build/main:$gson:$junit" -d build/test @build/test.sources
-java -jar "$junit" execute --class-path build/main:build/test --scan-class-path --fail-if-no-tests --details summary
+java -jar "$junit" execute --class-path "build/main:build/test:$gson" --scan-class-path --fail-if-no-tests --details summary
 java -cp "build/main:build/test:$gson" dev.hegel.Check ../../fixtures

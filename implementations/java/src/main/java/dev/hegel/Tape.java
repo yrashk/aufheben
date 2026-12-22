@@ -2,6 +2,7 @@ package dev.hegel;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
+import java.math.BigInteger;
 import java.nio.ByteOrder;
 import java.util.Base64;
 import java.util.List;
@@ -12,6 +13,7 @@ import java.util.zip.Inflater;
 final class Tape {
     private static final int LIMIT = 64 << 20;
     private final ByteBuffer data;
+    private int count;
 
     Tape(String encoded) {
         byte[] bytes = Base64.getDecoder().decode(encoded);
@@ -21,9 +23,9 @@ final class Tape {
             .order(ByteOrder.LITTLE_ENDIAN);
         if (data.remaining() < 4 || data.remaining() > LIMIT)
             throw new IllegalArgumentException("Invalid tape size");
-        int count = data.getInt();
-        if (count < 0 || count * 2L != data.remaining())
-            throw new IllegalArgumentException("Expected Boolean choices");
+        count = data.getInt();
+        if (count < 0 || count * 2L > data.remaining())
+            throw new IllegalArgumentException("Invalid choice count");
     }
 
     private static ByteBuffer inflate(byte[] bytes) {
@@ -48,7 +50,7 @@ final class Tape {
     }
 
     boolean next(double p) {
-        if (data.remaining() < 2 || data.get() != 1)
+        if (count-- <= 0 || data.remaining() < 2 || data.get() != 1)
             throw new DidNotReproduceException("Expected Boolean");
         int bit = data.get();
         if ((bit != 0 && bit != 1) || (p == 1 && bit == 0) || (p == 0 && bit == 1))
@@ -56,24 +58,57 @@ final class Tape {
         return bit == 1;
     }
 
-    void finish() {
-        if (data.hasRemaining()) throw new DidNotReproduceException("Unused choices");
+    BigInteger integer(BigInteger lo, BigInteger hi) {
+        if (count-- <= 0 || data.remaining()<6 || data.get()!=0 || data.get()!=10)
+            throw new DidNotReproduceException("Expected integer");
+        int size = data.getInt();
+        if (size<=0 || size>data.remaining()) throw new DidNotReproduceException("Invalid size");
+        byte[] bytes = new byte[size];
+        for (int i=size-1; i>=0; i--) bytes[i] = data.get();
+        BigInteger value = new BigInteger(bytes);
+        if (size!=value.toByteArray().length || value.compareTo(lo)<0 || value.compareTo(hi)>0)
+            throw new DidNotReproduceException("Incompatible integer");
+        return value;
     }
 
-    static String encode(List<TestCase.Choice> choices) {
-        var raw = ByteBuffer.allocate(5 + choices.size()*2).order(ByteOrder.LITTLE_ENDIAN);
-        raw.put((byte)0).putInt(choices.size());
-        for (var c : choices) raw.put((byte)1).put((byte)(c.value() ? 1 : 0));
+    void finish() {
+        if (count!=0 || data.hasRemaining()) throw new DidNotReproduceException("Unused choices");
+    }
+
+    private static void writeInt(ByteArrayOutputStream out, int n) {
+        for (int i=0; i<32; i+=8) out.write(n >>> i);
+    }
+
+    static String encode(List<? extends TestCase.Node> choices) {
+        var out = new ByteArrayOutputStream();
+        out.write(0);
+        writeInt(out,choices.size());
+        for (var node : choices) {
+            switch (node) {
+                case TestCase.Choice c -> {
+                    out.write(1);
+                    out.write(c.value() ? 1 : 0);
+                }
+                case TestCase.IntegerChoice c -> {
+                    out.write(0);
+                    out.write(10);
+                    byte[] bytes = c.value().toByteArray();
+                    writeInt(out,bytes.length);
+                    for (int i=bytes.length-1; i>=0; i--) out.write(bytes[i]);
+                }
+            }
+        }
+        byte[] raw = out.toByteArray();
         Deflater z = new Deflater(6);
         try {
-            z.setInput(raw.array(), 1, raw.position()-1);
+            z.setInput(raw, 1, raw.length-1);
             z.finish();
-            byte[] packed = new byte[raw.position()];
+            byte[] packed = new byte[raw.length];
             packed[0] = 1;
             int size = 1 + z.deflate(packed, 1, packed.length-1);
-            if (z.finished() && size < raw.position())
+            if (z.finished() && size < raw.length)
                 return Base64.getEncoder().encodeToString(java.util.Arrays.copyOf(packed, size));
-            return Base64.getEncoder().encodeToString(raw.array());
+            return Base64.getEncoder().encodeToString(raw);
         } finally {
             z.end();
         }

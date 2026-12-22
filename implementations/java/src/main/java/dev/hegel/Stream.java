@@ -3,6 +3,7 @@ package dev.hegel;
 /** SplitMix64 seed expansion and xoshiro256++ case streams. */
 final class Stream {
     private long a, b, c, d;
+    final double[] weights = {.08, .8, .12, 2.2};
 
     Stream(long seed) {
         long step = 0x9e3779b97f4a7c15L;
@@ -55,7 +56,9 @@ final class Stream {
     Stream spawn() {
         Stream child = new Stream(this);
         // Every fresh case first consumes the integer and float parameters.
-        for (double shape : new double[]{.08, .8, .12, 2.2}) child.gamma(shape);
+        double total = 0;
+        for (int i=0; i<4; i++) total += (child.weights[i] = child.gamma(child.weights[i]));
+        for (int i=0; i<4; i++) child.weights[i] /= total;
         for (int i = 0; i < 16; i++) child.gamma(i >= 9 && i < 14 ? .125 : .25);
         child.gamma(4);
         return child;

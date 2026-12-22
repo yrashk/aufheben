@@ -688,6 +688,48 @@ Run `./test.sh` in `implementations/java/`. The
 [replay test](implementations/java/src/test/java/dev/hegel/NativeTest.java)
 checks the two Rust blobs and independently decodes newly encoded tapes.
 
+## F41 Java logarithm rounding changes wide integers
+
+**Fixed in the native Java port.** In the [initial campaign](properties/reports/java-integers-before.json)
+eight of 448 programs differed. The reduced wide witness draws from
+`[-8796093022208, 8796093022207]` with seed `2565493350502856648` and
+budget 8. On callback 6 the oracle drew `7933675567455` and Java 21
+drew `7933675567454`. The choice node differed too. The same error
+in the frozen regression with seed `17484139584407837075` changed
+`-63908062878971016` to `-63908062878973736` on callback 29.
+
+Java originally computed base-two logarithms as `Math.log(x)/Math.log(2)`.
+Even at a power of two, division can introduce rounding. This perturbs
+the cumulative probability at a bound and the inverse distribution
+amplifies the error in the tails. As in [Racket](implementations/racket/random.rkt),
+Java now extracts the exponent and only takes the logarithm of the
+normalized significand. Both reduced witnesses pass, as do
+[672 fresh cases](properties/reports/java-integers.json). Other inputs
+could still expose differences between math libraries.
+
+From `properties/` after the Java build, run
+`python differential.py --replay reports/java-integers-before.json --worker ../implementations/java/worker.sh`.
+
+## F42 Four native workers reject bounds below signed 64-bit minimum
+
+**Open coverage gap.** In the [first seam campaign](properties/reports/java-integers-before.json)
+use seed `14723579701761424712`, budget 8 and inclusive bounds
+`[-9223372036854775968, -9223372036854775714]`. The libhegel 0.53.8
+oracle starts with the upper bound, the value nearest zero. Java,
+Racket, both Python paths, Ruby, TypeScript, C# and F# matched the trace.
+
+C++ reported an unsupported program, Go an invalid integer tag, Nim
+expected a signed 64-bit value and Julia failed to convert the lower
+bound to Int64. Across the [two campaigns](properties/reports/java-integers.json)
+each rejected 68 inputs. An unsigned path can cover a positive bound
+above the signed maximum. It cannot represent the negative counterpart.
+The tag itself is valid. These workers need wider input handling and
+sampling before the mixed-sign family can join the common suite.
+
+From `properties/`, run `python recheck.py reports/java-integers*.json --family integer-seam --worker ../implementations/cpp/build/check`
+and repeat with a second worker to compare. The positive-only control
+is [upper-seam.json](properties/reports/upper-seam.json).
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

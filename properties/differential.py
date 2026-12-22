@@ -23,20 +23,27 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
 
 
 # Some ports still have fixed-width integer bounds.
-EXPERIMENTAL = ("bigint",)
+EXPERIMENTAL = ("bigint", "integer-seam")
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
-FAMILIES += ADDITIONAL
+SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam", "integer-upper-seam")
+FAMILIES += ADDITIONAL + ("integer-upper-seam",)
 
 
 def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
+    if family in ("integer-seam", "integer-upper-seam"):
+        width = tc.draw(g.sampled_from([1, 2, 127, 128, 254, 255, 256, 257, 512, 4096]))
+        lo = 2**63 - num(1, width)
+        hi = lo + width
+        if family == "integer-seam" and tc.draw(g.booleans()):
+            lo, hi = -hi, -lo
+        return dict(kind="integer", lo=lo, hi=hi)
     if family == "integer-landmarks":
         # Probe non-binary landmarks on both sides of the small-range cutoff.
         pivot = tc.draw(g.sampled_from([10**num(5, 18), math.factorial(num(9, 20)),

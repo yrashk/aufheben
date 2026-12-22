@@ -196,6 +196,23 @@ class OracleProperties(unittest.TestCase):
                 if event.get("accepted"):
                     self.assertEqual(verdict, "fail")
 
+    def test_integer_seam(self):
+        import reference
+        def prop(tc):
+            p = program(tc, "integer-seam")
+            lo, hi = p["lo"], p["hi"]
+            self.assertLess(min(abs(lo), abs(hi)), 2**63)
+            self.assertGreaterEqual(max(abs(lo), abs(hi)), 2**63)
+            x = tc.draw(g.integers(lo, hi))
+            for n in (lo, hi, x):
+                wire = reference.encode(n)
+                if abs(n) >= 2**63:
+                    self.assertEqual(wire, ["integer", str(n)])
+                else:
+                    self.assertIs(type(wire), int)
+                    self.assertEqual(wire, n)
+        self.check(prop)
+
     def test_integer_landmarks(self):
         landmarks = {10**k for k in range(5, 19)} | {math.factorial(k) for k in range(9, 21)}
         landmarks.update((510510, 6469693230, 304250263527210))

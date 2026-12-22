@@ -3,6 +3,8 @@ package dev.hegel;
 import static org.junit.jupiter.api.Assertions.*;
 import static dev.hegel.Generators.*;
 import org.junit.jupiter.api.Test;
+import java.math.BigInteger;
+import com.google.gson.JsonParser;
 
 class NativeTest {
     @Test void monotoneAndDeterministic() {
@@ -45,6 +47,40 @@ class NativeTest {
             decoded.finish();
             assertThrows(AssertionError.class,result::throwIfFailed);
         }
+    }
+
+    @Test void generatedIntegerTapes() {
+        Hegel.test(tc -> {
+            int bits = tc.draw(integers().min(1).max(1024));
+            long distance = tc.draw(longs().min(0));
+            BigInteger anchor = BigInteger.ONE.shiftLeft(bits);
+            if (tc.draw(booleans())) anchor = anchor.negate();
+            BigInteger lo = anchor.subtract(BigInteger.valueOf(distance));
+            var gen = bigIntegers().min(lo).max(anchor);
+            BigInteger value = tc.draw(gen);
+            assertTrue(value.compareTo(lo)>=0 && value.compareTo(anchor)<=0);
+            var tape = new Tape(Tape.encode(tc.choices));
+            assertEquals(BigInteger.valueOf(bits), tape.integer(BigInteger.ONE, BigInteger.valueOf(1024)));
+            assertEquals(BigInteger.valueOf(distance), tape.integer(BigInteger.ZERO,BigInteger.valueOf(Long.MAX_VALUE)));
+            assertEquals(anchor.signum()<0, tape.next(.5));
+            assertEquals(value, tape.integer(lo,anchor));
+            tape.finish();
+        },new Settings().seed(9).testCases(256));
+    }
+
+    @Test void integerControls() {
+        assertFalse(Check.same(JsonParser.parseString("[9007199254740992]"),
+                               JsonParser.parseString("[9007199254740993]")));
+        assertThrows(IllegalArgumentException.class, () -> integers().min(2).max(1));
+        String blob = "AAEAAAAACgEAAAAN";
+        var tape = new Tape(blob);
+        assertThrows(DidNotReproduceException.class, tape::finish);
+        assertThrows(DidNotReproduceException.class, () -> new Tape(blob).next(.5));
+        assertThrows(DidNotReproduceException.class, () -> tape.integer(BigInteger.ZERO, BigInteger.TEN));
+        assertThrows(DidNotReproduceException.class, () ->
+            new Tape("AAEAAAAACgIAAAANAA==").integer(BigInteger.ZERO,BigInteger.valueOf(15)));
+        assertEquals(blob,Tape.encode(java.util.List.of(new TestCase.IntegerChoice(
+            BigInteger.ZERO,BigInteger.valueOf(15),BigInteger.valueOf(13)))));
     }
 
     @Test void controls() {

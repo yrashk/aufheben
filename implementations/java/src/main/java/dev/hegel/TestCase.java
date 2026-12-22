@@ -1,14 +1,17 @@
 package dev.hegel;
 
 import java.util.*;
+import java.math.BigInteger;
 import java.util.function.Supplier;
 
 public final class TestCase {
-    record Choice(double p, boolean value, boolean forced) {}
+    sealed interface Node {}
+    record IntegerChoice(BigInteger lo, BigInteger hi, BigInteger value) implements Node {}
+    record Choice(double p, boolean value, boolean forced) implements Node {}
     record Span(long label, int start, int end, boolean discarded) {}
     private final Stream rng;
     private final Tape tape;
-    final List<Choice> choices = new ArrayList<>();
+    final List<Node> choices = new ArrayList<>();
     final Map<String,Object> draws = new LinkedHashMap<>();
     final List<String> output = new ArrayList<>();
     private final Deque<Span> active = new ArrayDeque<>();
@@ -17,6 +20,18 @@ public final class TestCase {
     TestCase(Stream rng, Tape tape) {
         this.rng = rng;
         this.tape = tape;
+    }
+
+    public long generateInteger(long min, long max) {
+        return generateIntegerBig(BigInteger.valueOf(min), BigInteger.valueOf(max)).longValueExact();
+    }
+
+    public BigInteger generateIntegerBig(BigInteger min, BigInteger max) {
+        if (min.compareTo(max)>0) throw new IllegalArgumentException("Invalid integer bounds");
+        BigInteger x = tape != null ? tape.integer(min,max) :
+            rng == null ? BigInteger.ZERO.max(min).min(max) : Integers.draw(rng,min,max);
+        choices.add(new IntegerChoice(min,max,x));
+        return x;
     }
 
     public boolean generateBoolean(double p) {

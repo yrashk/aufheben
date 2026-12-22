@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 79 families. Sparse and exhausted use a
+The default campaign covers 80 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -842,4 +842,23 @@ programs](reports/java-booleans.json) with varied budgets.
 worker=../implementations/java/worker.sh
 python differential.py --family boolean --family weighted --family probability-edges --family probability-neighbors --family probability-mantissa --family probability-half --cases 64 --vary-budget --seed 2213038044727489250 --out /tmp/java-booleans.json --worker "$worker"
 python recheck.py reports/java-booleans.json reports/cpp-booleans.json --worker "$worker"
+```
+
+### Integer encoding boundary
+
+Family 80, `integer-upper-seam`, straddles positive 2^63. The opt-in
+`integer-seam` also tests the negative boundary ([F42](../FINDINGS.md#f42-four-native-workers-reject-bounds-below-signed-64-bit-minimum)).
+Both use
+widths from 1 through 4096 including 255, 256 and 257. The semantic
+test checks both endpoints and a draw. Absolute values from 2^63
+onward need the decimal integer tag, including the signed minimum.
+The [original campaign](reports/java-integers-before.json) found
+[F41](../FINDINGS.md#f41-java-logarithm-rounding-changes-wide-integers)
+in two other families. Reproduce the follow-up from this directory.
+
+```sh
+worker=../implementations/java/worker.sh
+python differential.py --family integer-upper-seam --cases 128 --vary-budget --seed 11307905893024298196 --out /tmp/upper.json --worker "$worker"
+python differential.py --family integer --family wide --family integer-edges --family unsigned64 --family integer-tails --family integer-landmarks --family integer-seam --vary-budget --cases 96 --seed 6556853767673575207 --out /tmp/integers.json --worker "$worker"
+python differential.py --family bigint --vary-budget --cases 128 --seed 13333363667713955751 --out /tmp/bigint.json --worker "$worker"
 ```
