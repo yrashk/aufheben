@@ -1,7 +1,7 @@
 # Hegel bootstrap in pure Racket
 
-[Origin and native implementation](NATIVE.md)
-
+**From scratch.** This package introduces a new API.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 The engine reconstructs a run from a concrete program, a 64-bit seed and a
 case budget. It uses Racket's standard libraries. It has no FFI bindings to

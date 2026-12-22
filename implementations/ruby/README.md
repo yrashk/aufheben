@@ -1,7 +1,7 @@
 # Pure Ruby Hegel subsets
 
-[Origin and native implementation](NATIVE.md)
-
+The meganemura frontend is **from scratch**. The hiasinho frontend is a **native adaptation** of upstream code.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 Both entry points use the same Ruby engine, targeting the portable
 libhegel 0.53.8 observations. Select one load path per process because

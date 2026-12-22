@@ -1,7 +1,7 @@
 # Aufheben for Nim
 
-[Origin and native implementation](NATIVE.md)
-
+**From scratch.** This package introduces a new API.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 Tested with 64-bit Nim 2.2.4 on Linux. Uses the standard library, system math functions, the MIT-licensed pure Nim [bigints 1.1.0](https://github.com/nim-lang/bigints/tree/3b5a106b88ec1baa904a059a1430c8335d885075) package and zlib 1.2.9 or later (headers and `-lz`) for replay. The package needs no Hegel installation. The verifier reads the shared corpus from this checkout.
 

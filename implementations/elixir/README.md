@@ -1,7 +1,7 @@
 # Native Elixir scalar subset
 
-[Origin and native implementation](NATIVE.md)
-
+**From scratch.** This frontend independently implements part of an existing API.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 This implementation targets [Marko Vukovic’s Elixir API](https://github.com/mvkvc/hegel-elixir/tree/82706da487e508097b87bebd283b0daf02149ecb).
 It runs entirely on the BEAM. Mix has no package dependencies. OTP supplies

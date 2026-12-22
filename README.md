@@ -30,8 +30,11 @@ without calling the reference core. Its verifier reads the fixtures.
 Every engine runs in its own language. **Native adaptation** means the
 port retains or adapts code from the original frontend. **From scratch**
 means a new frontend, which can still follow an existing API, reuse tests
-or implement published algorithms. These labels describe ancestry, not
-coverage. The ports are separate packages. Upstream projects stay unchanged.
+or implement published algorithms. Both kinds run without Hegel’s Rust core.
+
+**Upstream comparisons** exercise the unmodified bindings with their own
+Rust dependencies in a separate test environment. Their results belong to
+those bindings. The native property tables measure Aufheben's workers.
 
 [Compare all implementations](https://yrashk.com/aufheben/#implementations)
 or [browse their source](implementations/). The [catalog](docs/ports.json)

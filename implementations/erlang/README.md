@@ -1,7 +1,7 @@
 # Native Erlang scalar subset
 
-[Origin and native implementation](NATIVE.md)
-
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 This is an OTP implementation of the [ghuntley/hegel-erlang API](https://github.com/ghuntley/hegel-erlang/tree/44b4c8e109313f14733b06f2025e64f3c65a0bc9).
 The header and test/hegel_tests.erl are unchanged. The public facade and

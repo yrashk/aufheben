@@ -7,7 +7,7 @@ This new Nim package exposes typed generators. Native stream, generation, reduct
 
 **Source evidence.** There is no earlier frontend tree to compare. The package uses bigints and zlib. Short compression follows miniz_oxide under LICENSE.miniz. See the [Hegel license](LICENSE.hegel).
 
-**Execution.** [`src/aufheben.nim`](src/aufheben.nim) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/e5bdce26479876b9c39b5291958d5553903bff7a).
+**Native entry point.** [`src/aufheben.nim`](src/aufheben.nim) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/e5bdce26479876b9c39b5291958d5553903bff7a).
 
 **Scope.** The verifier covers specific program shapes and budgets.
 

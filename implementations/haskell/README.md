@@ -1,7 +1,7 @@
 # Native Haskell scalar subset
 
-[Origin and native implementation](NATIVE.md)
-
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 The Cabal package exposes a subset of [Mercury's Zizek API](https://github.com/MercuryTechnologies/zizek/tree/603eec1c70f4f6e1e445cdf0847c6723fd63997e).
 The search, randomness, choice tape and property runner execute in Haskell.

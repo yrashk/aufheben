@@ -1,5 +1,8 @@
 # C++ frontend adaptation
 
+**Native adaptation.** This frontend retains upstream headers and shares
+the from-scratch frontend’s C++ engine. Neither links to Hegel’s Rust core.
+
 Run `sh implementations/cpp/adapted/test.sh` from the repository root.
 It builds 18 selected upstream tests with a standalone harness, checks
 native combinators, shrinking and replay, then builds and probes

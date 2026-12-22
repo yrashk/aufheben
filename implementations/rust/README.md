@@ -1,7 +1,7 @@
 # Native Rust scalar and bounded-vector subset
 
-[Origin and native implementation](NATIVE.md)
-
+**From scratch.** This frontend independently implements part of an existing API.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 The local `hegeltest` package exports `hegel`. It implements the random
 stream, generation, callback runner and failure tapes in Rust without

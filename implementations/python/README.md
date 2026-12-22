@@ -1,7 +1,7 @@
 # Native Python port
 
-[Origin and native implementation](NATIVE.md)
-
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 This experimental package provides the `hegel` import using Python 3.11+
 and the standard library. Install it in its own environment because the

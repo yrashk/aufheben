@@ -1,7 +1,7 @@
 # Native Swift scalar engine and two Hegel packages
 
-[Origin and native implementation](NATIVE.md)
-
+Both the nassersala and Semantical frontends are **native adaptations** of their respective upstream packages.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 Both projects publish a module called `Hegel`. Choose one local package
 in SwiftPM, keeping the parent directory in place. Each uses the same

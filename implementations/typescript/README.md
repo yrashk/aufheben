@@ -1,7 +1,7 @@
 # Native TypeScript subset
 
-[Origin and native implementation](NATIVE.md)
-
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 The private package preserves the import paths of
 [hegeldev/hegel TypeScript 0.6.8](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/typescript).

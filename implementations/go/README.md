@@ -1,7 +1,7 @@
 # Native Go frontend
 
-[Origin and native implementation](NATIVE.md)
-
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 The module path stays `hegel.dev/go/hegel` so callers can use a local Go module replacement. Tested on Linux amd64 with Go 1.26.12 and `CGO_ENABLED=0`. The module uses only the Go standard library.
 

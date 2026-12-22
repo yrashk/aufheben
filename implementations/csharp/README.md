@@ -1,7 +1,7 @@
 # Native C# subset
 
-[Origin and native implementation](NATIVE.md)
-
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 Hegel is a .NET 8 class library with no external package or native engine
 dependency. Check is a separate standalone verifier, test runner and

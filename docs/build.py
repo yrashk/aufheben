@@ -171,6 +171,12 @@ def profile(p, data, report, items):
     folder = ROOT/'implementations'/p['directory']
     siblings = [s for s in data if s['directory'] == p['directory']]
     title = esc(p['language'] + (' · ' + p['project'] if p['project'] else ''))
+    if p["origin"] == "Native adaptation":
+        ancestry = "This frontend adapts upstream code."
+    elif p["baseline"]:
+        ancestry = "This independently written frontend follows an existing API."
+    else:
+        ancestry = "This frontend introduces a new API."
     pages = [('native', 'Origin and changes', folder/'NATIVE.md')]
     if p['project'] and (folder/p['project']/'README.md').is_file():
         pages.append(('frontend', 'Frontend guide', folder/p['project']/'README.md'))
@@ -191,7 +197,7 @@ def profile(p, data, report, items):
         c = r['counts']
         menu.append('<a href="#baseline">Upstream comparison</a>')
         baseline = f'''<section id="baseline"><div class="kicker">Separate comparison</div>
-        <h2>Unmodified upstream binding</h2><p>These results apply only to the upstream binding at revision <code>{esc(r["revision"][:8])}</code>.
+        <h2>Unmodified upstream binding</h2><p>These results apply only to the upstream binding at version <code>{esc(r["revision"])}</code>.
         With Rust core <code>{esc(r["identity"]["core"])}</code>,
         the upstream binding matched {c["run_matches"]} of {c["runs"]} attempted runs
         and {c["replay_matches"]} of {c["replays"]} replay checks.
@@ -221,6 +227,7 @@ def profile(p, data, report, items):
     <span class="tag {"adapt" if p["origin"]=="Native adaptation" else "new"}">{esc(p["origin"])}</span>
     <a href="{TREE}/{source.relative_to(ROOT)}">Source on GitHub ↗</a>
     <a href="{BLOB}/{(folder/p["entry"]).relative_to(ROOT)}">Entry point ↗</a></div>
+    <p class="intro">{ancestry} Its {esc(p["language"])} engine runs without Hegel’s Rust core.</p>
     <div class="reading"><aside>{''.join(menu)}{related}</aside>
     <div class="prose"><section id="sample"><div class="kicker">Property results</div>
     <div class="workers">{''.join(samples)}</div>
@@ -236,9 +243,8 @@ def home(data, items):
         origin = p['origin']
         url = profile_url(p)
         tag = 'adapt' if origin=='Native adaptation' else 'new'
-        bridge = esc(p['bridge'] or '—')
         rows.append(f'''<tr data-group="{origin}"><th scope="row"><a href="{url}">{name(p)}</a></th>
-        <td><span class="tag {tag}">{origin}</span></td><td class="bridge">{bridge}</td>
+        <td><span class="tag {tag}">{origin}</span></td>
         <td><a href="{url}#native">Notes →</a></td></tr>''')
     n = len({p['directory'] for p in data})
     page('index.html','An executable specification',f'''
@@ -253,11 +259,11 @@ def home(data, items):
     <article><i>03</i><h3>Elevate</h3><p>Turn observed behavior into shared tests. Generate fresh programs and shrink any differences.</p></article></div>
     <section id="implementations"><div class="kicker">01 / Native engines</div><h2>Implementations</h2>
     <p class="intro">A native adaptation retains code from an upstream binding. A frontend written from scratch can still follow an existing API or reuse its tests.
-    The bridge column describes how the upstream binding calls Rust. Aufheben runs each engine locally.</p>
+    Both use engines written in their own language. Neither needs Hegel’s Rust core.</p>
     {toolbar('implementations',['Native adaptation','From scratch'],len(rows))}
-    <table><thead><tr><th>Language</th><th>Frontend origin</th><th class="bridge">Upstream bridge</th><th>Guide</th></tr></thead>
+    <table><thead><tr><th>Language</th><th>Frontend origin</th><th>Guide</th></tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
-    <p class="note">Ruby and Swift each have two APIs. A dash marks a new language without a corresponding original binding. See the <a href="{BLOB}/CONFORMANCE.md">coverage matrix</a> for tested behavior and remaining gaps.</p></section>''')
+    <p class="note">Ruby and Swift each have two APIs. Julia, Nim and Racket introduce new APIs. See the <a href="baselines.html">unmodified upstream bindings</a> for separate comparisons. See the <a href="{BLOB}/CONFORMANCE.md">coverage matrix</a> for tested behavior and remaining gaps.</p></section>''')
 
 
 def baselines(data):
@@ -269,17 +275,17 @@ def baselines(data):
         c = r['counts']
         url = profile_url(p) + '#baseline'
         rows.append(f'''<tr data-group=""><th scope="row"><a href="{url}">{name(p)} →</a></th>
-        <td>{esc(r['identity']['core'])}</td><td>{c['run_matches']} / {c['runs']}</td>
+        <td class="bridge">{esc(p['upstream_bridge'])}</td><td>{esc(r['identity']['core'])}</td><td>{c['run_matches']} / {c['runs']}</td>
         <td>{c['replay_matches']} / {c['replays']}</td></tr>''')
     page('baselines.html','Original bindings',f'''<section class="sub"><div class="kicker">03 / Comparison</div>
     <h1>Original bindings<span>.</span></h1>
-    <p class="intro">These runs use the unmodified bindings with their own Rust cores.
+    <p class="intro">These runs use the unmodified bindings with their own Rust cores. Only these upstream packages use the bridges listed here.
     Each fraction shows matches out of attempted cases. Select a language to inspect its report.</p>
     <p class="note">Python compares full traces. The other reports compare draws, verdicts and status.
     Skipped cases are excluded. Versions and API coverage differ, so the fractions cannot rank the native ports.
     <a href="{BLOB}/baselines/README.md">Read the method ↗</a></p>
     {toolbar("bindings",[],len(rows))}
-    <table class="results"><thead><tr><th>Binding</th><th>Core</th><th>Runs</th><th>Replays</th></tr></thead>
+    <table class="results"><thead><tr><th>Binding</th><th class="bridge">Upstream bridge</th><th>Core</th><th>Runs</th><th>Replays</th></tr></thead>
     <tbody>{''.join(rows)}</tbody></table></section>''')
 
 

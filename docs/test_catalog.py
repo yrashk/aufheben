@@ -37,6 +37,12 @@ class CatalogTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ports([p for p in data if missing not in (p['directory'], p['baseline'])])
 
+    def test_bridge_only_describes_upstream(self):
+        data = json.loads((DOCS/'ports.json').read_text())
+        next(p for p in data if not p['baseline'])['upstream_bridge'] = 'C ABI'
+        with self.assertRaisesRegex(ValueError, 'Bridge metadata'):
+            ports(data)
+
     def test_matrix_for_every_property(self):
         from build import matrix, matrix_data
         ids = {item['id'] for item in self.items}
@@ -105,6 +111,10 @@ class CatalogTest(unittest.TestCase):
             self.assertIn(f'href="{url}"', pages['properties.html'])
             body = pages[url]
             self.assertIn('Source on GitHub', body)
+            self.assertIn('engine runs without Hegel’s Rust core', body)
+            self.assertNotIn('bridge', pages['index.html'].lower())
+            if p.get('report'):
+                self.assertIn(build.esc(p['upstream_bridge']), pages['baselines.html'])
             self.assertIn('/' + p['entry'] + '"', body)
             self.assertIn('id="native"', body)
             if p["project"] == "adapted":

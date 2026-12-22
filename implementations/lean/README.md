@@ -1,7 +1,7 @@
 # Native Hegel subset for Lean
 
-[Origin and native implementation](NATIVE.md)
-
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 Lean 4.37.1 and Lake, tested on Linux x86-64 with zlib development headers.
 The generator, random streams, mutation, shrinking, replay, reporting and

@@ -1,7 +1,7 @@
 # Native Clojure scalar and fixed-vector subset
 
-[Origin and native implementation](NATIVE.md)
-
+**From scratch.** This frontend independently implements part of an existing API.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 The Clojure engine runs on the JVM with Clojure alone. It owns the case
 streams, integer sampling, rejection loop, scalar and pair reducers and blob codec.

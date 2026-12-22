@@ -1,7 +1,7 @@
 # Native F# engine
 
-[Origin and native implementation](NATIVE.md)
-
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 The .NET 8 library in Hegel implements its own stream, choice sampling,
 property loop, scalar and list reducers, and failure replay. The separate Check project

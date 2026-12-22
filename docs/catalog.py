@@ -12,7 +12,7 @@ SOURCE = ROOT / "properties/differential.py"
 sys.path.insert(0, str(SOURCE.parent))
 import differential
 sys.path.insert(0, str(ROOT / "baselines"))
-from prepare import PINS
+from prepare import ARCHIVES, PIN, PINS
 
 
 def require(condition, message):
@@ -93,7 +93,14 @@ def ports(items):
         require(p['origin'] in ('Native adaptation', 'From scratch')
                 and f"**{p['origin']}.**".lower() in notes.lower()
                 and p['entry'].lower() in notes.lower(), f"Check origin and entry for {key}")
+        require('bridge' not in p and bool(p.get('upstream_bridge')) == bool(p['baseline']),
+                f"Bridge metadata belongs only to upstream comparisons for {key}")
         if p['baseline']:
+            pin = PIN if p['baseline'] == 'python' else PINS[p['baseline']]
+            repo = ARCHIVES[pin][0]
+            require(f"github.com/{repo}/tree/{pin}".lower() in notes.lower()
+                    and f"baselines/reports/{p['baseline']}.json" in notes.lower(),
+                    f"Wrong upstream comparison for {key}")
             report = json.loads((ROOT/f"baselines/reports/{p['baseline']}.json").read_text())
             require(report['project'] == p['baseline'] and p['baseline'] == (p['project'] or name)
                     and report['revision'] == PINS[p['baseline']], f"Wrong baseline for {key}")
