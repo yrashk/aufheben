@@ -48,7 +48,7 @@ mix test
 ./upstream.sh
 ```
 
-Nineteen self-hosted tests include nested runs, wide integers, filter limits,
+Twenty self-hosted tests include nested runs, wide integers, filter limits,
 16 independent threshold failures, malformed blobs and closed cases.
 The verifier matched 637 complete runs, 22,058 callbacks and 198
 standalone failure replays. It skipped 102 other runs. The optional upstream

@@ -1,0 +1,475 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "73bc11834aa81163e2e258626437457e9d77d311",
+  "sources": {
+    "list-minima-before.json": {
+      "count": 26,
+      "sha256": "283bd0df395c16af7285773ffe236dbf155b59a795d937ccdff55776fca7837a",
+      "start": 0
+    },
+    "ruby-list-minima-before.json": {
+      "count": 49,
+      "sha256": "8dbd953b832760c13b31ba640d5b99f9370b19155421be157209aa3255b85d5a",
+      "start": 26
+    }
+  },
+  "workers": {
+    "clojure": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "clojure-adapted": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "cpp": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported program"
+        },
+        "errors": 26,
+        "matched": 0
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 26,
+          "message": "unsupported program"
+        },
+        "errors": 49,
+        "matched": 0
+      }
+    },
+    "cpp-adapted": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "missing final case"
+        },
+        "errors": 26,
+        "matched": 0
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 26,
+          "message": "missing final case"
+        },
+        "errors": 49,
+        "matched": 0
+      }
+    },
+    "csharp": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "elixir": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "elixir-adapted": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "erlang": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "fsharp": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "go": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "haskell": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "java": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "java.lang.IllegalArgumentException: Unsupported program"
+        },
+        "errors": 26,
+        "matched": 0
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 26,
+          "message": "java.lang.IllegalArgumentException: Unsupported program"
+        },
+        "errors": 49,
+        "matched": 0
+      }
+    },
+    "julia": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "lean": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported"
+        },
+        "errors": 26,
+        "matched": 0
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 26,
+          "message": "unsupported"
+        },
+        "errors": 49,
+        "matched": 0
+      }
+    },
+    "nassersala": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported"
+        },
+        "errors": 26,
+        "matched": 0
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 26,
+          "message": "unsupported"
+        },
+        "errors": 49,
+        "matched": 0
+      }
+    },
+    "nim": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "ocaml": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "Invalid_argument(\"unsupported shrink\")"
+        },
+        "errors": 26,
+        "matched": 0
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 26,
+          "message": "Invalid_argument(\"unsupported shrink\")"
+        },
+        "errors": 49,
+        "matched": 0
+      }
+    },
+    "ocaml-adapted": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "Invalid_argument(\"unsupported shrink\")"
+        },
+        "errors": 26,
+        "matched": 0
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 26,
+          "message": "Invalid_argument(\"unsupported shrink\")"
+        },
+        "errors": 49,
+        "matched": 0
+      }
+    },
+    "odin": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported program"
+        },
+        "errors": 26,
+        "matched": 0
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 26,
+          "message": "unsupported program"
+        },
+        "errors": 49,
+        "matched": 0
+      }
+    },
+    "python": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "python-frontend": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "racket": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "ruby": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "rust": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "assertion `left == right` failed: unsupported shrink\n  left: String(\"generate\")\n right: \"final\""
+        },
+        "errors": 26,
+        "matched": 0
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 26,
+          "message": "assertion `left == right` failed: unsupported shrink\n  left: String(\"generate\")\n right: \"final\""
+        },
+        "errors": 49,
+        "matched": 0
+      }
+    },
+    "rust-adapted": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "assertion `left == right` failed: unsupported shrink\n  left: String(\"generate\")\n right: \"final\""
+        },
+        "errors": 26,
+        "matched": 0
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 26,
+          "message": "assertion `left == right` failed: unsupported shrink\n  left: String(\"generate\")\n right: \"final\""
+        },
+        "errors": 49,
+        "matched": 0
+      }
+    },
+    "sbcl": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    },
+    "semantical": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported"
+        },
+        "errors": 26,
+        "matched": 0
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 26,
+          "message": "unsupported"
+        },
+        "errors": 49,
+        "matched": 0
+      }
+    },
+    "typescript": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "Error: unsupported program"
+        },
+        "errors": 26,
+        "matched": 0
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 26,
+          "message": "Error: unsupported program"
+        },
+        "errors": 49,
+        "matched": 0
+      }
+    },
+    "zig": {
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      }
+    }
+  }
+}

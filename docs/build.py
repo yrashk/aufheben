@@ -448,8 +448,7 @@ def upstream_results(family, report):
             '<th>First issue</th></tr></thead><tbody>' + ''.join(parts) + '</tbody></table>')
 
 
-def matrix_data(data, ids):
-    report = json.loads((ROOT/'properties/reports/matrix.json').read_text())
+def worker_labels(data):
     labels = {}
     for p in data:
         key = worker_key(p)
@@ -464,6 +463,12 @@ def matrix_data(data, ids):
     labels['ruby'] = 'Ruby <small>shared engine</small>'
     labels['python'] = 'Python <small>engine</small>'
     labels['python-frontend'] = 'Python <small>frontend</small>'
+    return labels
+
+
+def matrix_data(data, ids):
+    report = json.loads((ROOT/'properties/reports/matrix.json').read_text())
+    labels = worker_labels(data)
     require(set(report['workers']) <= labels.keys(), 'Unlisted matrix worker')
     revisions = report.get('revisions', {})
     require(revisions.keys() <= report['workers'].keys(), 'Unknown worker revision')
@@ -539,7 +544,7 @@ def cumulative(items, labels, report):
     <tbody>{''.join(r[-1] for r in sorted(rows))}</tbody></table></details>'''
 
 
-def matrix(family, labels, report):
+def matrix(family, labels, report, sample_kind='generated inputs'):
     rows = []
     totals = [0,0,0,0]
     for key, label in labels.items():
@@ -571,7 +576,7 @@ def matrix(family, labels, report):
     table = ''.join(html for _,_,html in sorted(rows))
     summary = ' · '.join(f'{n} {kind}' for n,kind in zip(totals,('differ','incomplete','matched','untested')) if n)
     return f'''<details class="matrix"><summary>Implementation results <small>{summary}</small></summary>
-    <p class="note">Same {report["count"]} generated inputs per worker.
+    <p class="note">Same {report["count"]} {sample_kind} per worker.
     Worker names open implementation guides with tested revisions. Several frontends share a native engine. Each score covers the selected worker path.
     Counts show exact trace matches. Open a difference for the input and first discrepancy.
     Callback numbers start at one. The raw call index starts at zero.</p>
@@ -624,6 +629,61 @@ def guide(items, branches, source, data):
     <div class="cards">{''.join(cards)}</div></section>''')
 
 
+def supplemental_data(report, directory):
+    """Reconstruct the ordered witness inputs from the exact saved campaigns."""
+    inputs = []
+    require(re.fullmatch('[0-9a-f]{40}', report['revision']), 'Invalid supplemental revision')
+    sources = report['sources']
+    require(sources and report['workers'], 'Empty supplemental matrix')
+    for name, source in sorted(sources.items(), key=lambda pair: pair[1]['start']):
+        require(re.fullmatch(r'[a-z0-9-]+\.json', name), 'Invalid campaign name')
+        raw = (directory / name).read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == source['sha256'], f'Stale campaign {name}')
+        start = len(inputs)
+        campaign = json.loads(raw)
+        if 'examples' in campaign:
+            inputs.extend(item['case'] for item in campaign['examples'])
+        else:
+            for batch in campaign['batches']:
+                inputs.extend(f['reduced'] for f in batch['findings'])
+                inputs.extend(batch['inputs'])
+        require(source['start'] == start and len(inputs) - start == source['count'] > 0,
+                f'Wrong sample size for {name}')
+    workers = {}
+    for worker, rows in report['workers'].items():
+        require(rows.keys() == sources.keys(), f'Missing campaign for {worker}')
+        total = dict(matched=0, differences=0, errors=0)
+        for name, row in rows.items():
+            source = sources[name]
+            counts = [row[k] for k in ('matched', 'differences', 'errors')]
+            require(all(type(n) is int and n >= 0 for n in counts) and sum(counts) == source['count'],
+                    f'Bad counts for {worker}/{name}')
+            for field in ('matched', 'differences', 'errors'):
+                total[field] += row[field]
+            for count, field in zip(counts[1:], ('difference', 'error')):
+                require(bool(count) == (field in row), f'Missing evidence for {worker}/{name}')
+                if count:
+                    idx = row[field]['index']
+                    require(source['start'] <= idx < source['start'] + source['count'],
+                            f'Wrong witness for {worker}/{name}')
+                    if field not in total or idx < total[field]['index']:
+                        total[field] = row[field]
+        workers[worker] = total
+    return inputs, workers
+
+
+def supplemental_table(key, filename, data):
+    directory = ROOT / 'properties/reports'
+    require(re.fullmatch(r'[a-z0-9-]+\.json', filename), 'Invalid matrix name')
+    report = json.loads((directory / filename).read_text())
+    inputs, workers = supplemental_data(report, directory)
+    links = profile_links(data)
+    labels = {k: worker_link(label, k, links) for k, label in worker_labels(data).items()}
+    require(workers.keys() <= labels.keys(), 'Unknown supplemental worker')
+    sample = dict(inputs=inputs, count=len(inputs), workers={k: {key: v} for k, v in workers.items()})
+    return matrix(key, labels, sample, sample_kind='saved examples including reductions')
+
+
 def findings():
     data = json.loads((DOCS/'findings.json').read_text())
     entries = data['findings']
@@ -657,15 +717,17 @@ def findings():
                         child.attrSet('href', BLOB+'/'+url)
         return md.renderer.render(tokens,md.options,{})
 
+    implementations = ports(json.loads((DOCS/'ports.json').read_text()))
     cards = []
     for e in reversed(entries):
+        extra = supplemental_table(e['id'], e['matrix'], implementations) if 'matrix' in e else ''
         key = e['id']
         require(all(e[k].strip() for k in ['category','title','case','body']), f'Incomplete {key}')
         cards.append(f'''<details id="{key}" data-group="{esc(e['category'])}">
         <summary><span class="topic">{key} · {esc(e['category'])}</span>
         <strong>{esc(e['title'])}</strong><span class="desc">{esc(e['case'])}</span></summary>
         <div class="excerpt prose"><a class="perma" href="#{key}">Link to {key} #</a>
-        {render(e['body'])}</div></details>''')
+        {render(e['body'])}</div>{extra}</details>''')
     page('findings.html','Findings',f'''<section class="sub"><div class="kicker">04 / Case studies</div>
     <h1>Findings<span>.</span></h1>
     <p class="intro">The same seed can lead to different choices. Explore {len(entries)} cases, from

@@ -34,7 +34,7 @@ exhaustion. Explicit seeds take precedence over HEGEL_SEED.
 
 Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
 as errors, run EUnit and check the corpus without Python or Rust.
-All six upstream hegel_tests and nineteen local tests passed. The local suite
+All six upstream hegel_tests and twenty local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
 The verifier matched 637 runs with 22,058 callbacks and 198 independent

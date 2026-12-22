@@ -10,8 +10,8 @@ mix test
 ```
 
 The verifier matched 637 runs, 22,058 callbacks and 198 blob replays.
-It skipped 102 runs. The 31 tests include 12 selected upstream tests and
-nineteen shared native tests. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
+It skipped 102 runs. The 32 tests include 12 selected upstream tests and
+twenty shared native tests. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
 covers both frontends and Racket.
 
 ```elixir

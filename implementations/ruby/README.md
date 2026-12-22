@@ -115,7 +115,7 @@ python recheck.py reports/ruby-all.json --worker 'ruby --disable-gems ../impleme
 
 These checks do not cover every option combination, general shrinking,
 or all upstream APIs. The modern suite runs 68 selected tests and the
-legacy suite runs 23. The engine suite runs ten more.
+legacy suite runs 23. The engine suite runs 15 more.
 
 ### Mixed tuple worker
 

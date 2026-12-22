@@ -52,6 +52,30 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Refresh upstream sample'):
             upstream_sample(next(p for p in data if p.get('baseline')), report, ids)
 
+    def test_supplemental_matrix_rejects_stale_evidence(self):
+        from build import supplemental_data
+        from copy import deepcopy
+        directory = DOCS.parent / 'properties/reports'
+        report = json.loads((directory / 'list-minima-matrix.json').read_text())
+        inputs, workers = supplemental_data(report, directory)
+        self.assertEqual(len(inputs), 75)
+        self.assertEqual(inputs[26]['seed'], 1451880)
+        self.assertEqual(workers['ruby']['matched'], 75)
+        for field, value in [('sha256', 'stale'), ('count', 27), ('start', 1)]:
+            bad = deepcopy(report)
+            bad['sources']['list-minima-before.json'][field] = value
+            with self.assertRaises(ValueError):
+                supplemental_data(bad, directory)
+        bad = deepcopy(report)
+        bad['workers']['ruby']['list-minima-before.json']['matched'] -= 1
+        with self.assertRaisesRegex(ValueError, 'Bad counts'):
+            supplemental_data(bad, directory)
+        bad = deepcopy(report)
+        row = bad['workers']['ruby']['list-minima-before.json']
+        row.update(matched=25, errors=1, error=dict(index=26, message='wrong report'))
+        with self.assertRaisesRegex(ValueError, 'Wrong witness'):
+            supplemental_data(bad, directory)
+
     def test_matrix_for_every_property(self):
         from build import matrix, matrix_data, profile_url
         ids = {item['id'] for item in self.items}
@@ -157,6 +181,8 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('Implementation type', pages['index.html'])
         self.assertIn('All types', pages['index.html'])
         self.assertIn('All categories', pages['findings.html'])
+        self.assertIn('id="result-ruby--F160"', pages['findings.html'])
+        self.assertIn('75 saved examples', pages['findings.html'])
         for p in data:
             url = build.profile_url(p)
             self.assertIn(f'href="{url}"', pages['index.html'])

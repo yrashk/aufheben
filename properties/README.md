@@ -2909,3 +2909,57 @@ TypeScript, Lean and both Swift). Both Ruby paths, C# and F# supplied
 choice nodes for an unreported callback on all 26 inputs apiece. Nim
 and Julia each differed on eight choice histories and four acceptance
 flags. These are supplemental results outside the scored 167 families.
+
+## Checking the saved list regressions
+
+In [the Ruby campaign](reports/ruby-list-minima-before.json), every one
+of 48 generated lists exposed a missing confirmation. Hegel retained
+one reduction after 867 attempts. The first generated input was already
+minimal for this generator. Compare the [older SBCL cases](reports/list-minima-before.json).
+The [combined matrix](reports/list-minima-matrix.json) covers both reports.
+It counts 75 executions per worker, including all three reductions.
+Repeated cases retain their original positions.
+
+Use Bash from this directory with the built workers, the `first` and
+`workers` arrays and `b`, `s`, `hs` and Go binary from the
+[previous section](#required-list-elements-and-repeated-choices).
+Use the same MIX_ENV as the Elixir builds. Generate the 64 extra inputs
+with seed 1451873 as above.
+
+```bash
+python list_minima.py --worker "ruby --disable-gems $b/ruby/worker.rb" --seed 1451880 --cases 48 --out /tmp/ruby-minima.json
+python -m unittest test_list_minima
+ids=(odin racket python python-frontend go zig ruby ruby-meganemura-adapted nim julia
+  erlang elixir elixir-adapted ocaml ocaml-adapted rust rust-adapted cpp cpp-adapted
+  clojure clojure-adapted java typescript csharp fsharp haskell lean sbcl nassersala semantical)
+cmds=("${first[@]}" "${workers[@]}" --worker "$hs" --worker "$b/lean/.lake/build/bin/checker"
+  --worker "$s" --worker "$b/swift/nassersala/.build/debug/Check" --worker "$b/swift/semantical/.build/debug/Check")
+args=()
+for i in "${!ids[@]}"; do args+=(--worker "${ids[i]}" "${cmds[2*i+1]}"); done
+python report_matrix.py reports/{list-minima-before,ruby-list-minima-before}.json --out reports/list-minima-matrix.json "${args[@]}"
+python recheck.py reports/list-minima-before.json /tmp/minfresh187.json reports/ruby-list-minima-before.json --replay --check-fixed --worker "ruby --disable-gems ../implementations/ruby/worker.rb" --worker "ruby --disable-gems ../implementations/ruby/meganemura-adapted/worker.rb" --worker ../implementations/nim/build/worker --worker "julia --project=../implementations/julia ../implementations/julia/worker.jl" --worker "dotnet ../implementations/csharp/Check/bin/Release/net8.0/Check.dll" --worker "dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll" --worker ../implementations/erlang/worker.sh --worker ../implementations/elixir/worker.sh --worker ../implementations/elixir/adapted/worker.sh
+python recheck.py reports/{clojure-bisection-before,zig-deletion-before,erlang-sum-before,elixir-list-before,elixir-deletion-before,sum-continuation-before,sum-required-triples-before,sum-pairs-before,sum-triplets-fresh,java-sums-fixed,java-sum-bytes,fixed-pair-wide}.json /tmp/sf187.json --replay --check-fixed --worker "ruby --disable-gems ../implementations/ruby/worker.rb" --worker "ruby --disable-gems ../implementations/ruby/meganemura-adapted/worker.rb"
+python matrix.py --out /tmp/m188.json --worker ruby "ruby --disable-gems ../implementations/ruby/worker.rb" --worker ruby-meganemura-adapted "ruby --disable-gems ../implementations/ruby/meganemura-adapted/worker.rb" --worker nim ../implementations/nim/build/worker --worker julia "julia --project=../implementations/julia ../implementations/julia/worker.jl" --worker csharp "dotnet ../implementations/csharp/Check/bin/Release/net8.0/Check.dll" --worker fsharp "dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll" --worker erlang ../implementations/erlang/worker.sh --worker elixir ../implementations/elixir/worker.sh --worker elixir-adapted ../implementations/elixir/adapted/worker.sh
+```
+
+The combined matrix records the tested Git revision, oracle versions
+and SHA-256 of each saved report. Within each batch, reduced examples
+precede generated programs. Witness indices start at zero across both
+reports. The site verifies the report hashes, row counts and witness
+locations before publishing the table on F160. The table compares full
+traces and final results. The separate replay check also reruns each
+failure with an increased threshold.
+
+At 73bc118, 18 workers matched all 75 saved executions. Twelve reported
+errors on all 75. The adapted C++ worker reported a missing final case.
+The other eleven reported unsupported programs or unsupported shrinking.
+Across the 26 earlier cases alone this leaves 312 worker errors and no
+returned differences, down from 390 errors and 128 returned differences.
+
+All nine changed paths matched 136 generated programs and three reductions,
+139 independent replays and 139 changed thresholds each. Both Ruby paths
+also matched 2,588 other programs and 15 reductions, with 1,808 replays
+and changed thresholds each. That check includes the 528 new sum programs
+from the previous section. Tests cover integer lists where one nonzero
+element can satisfy the new thresholds. They leave arbitrary failure
+predicates and nested reductions open.

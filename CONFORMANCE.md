@@ -2745,3 +2745,27 @@ differed and 390 attempts produced worker errors or unsupported responses.
 See [F159](docs/findings.json) for the minimized examples. The new
 campaign covers integer sums with a single sufficient nonzero value.
 Larger minima, other predicates and nested reductions need further checks.
+
+## Required lists across native frontends
+
+At 73bc118 all nine updated workers passed the [139-case check](properties/README.md#checking-the-saved-list-regressions),
+including 139 independent failure replays and 139 raised thresholds
+apiece. The [saved campaigns](properties/reports/list-minima-matrix.json)
+give a common 75-case comparison across all 30 workers. Eighteen workers
+matched every trace. The other twelve produced 900 errors in total. The
+[findings](docs/findings.json) distinguish the missing confirmation calls
+in F160 from the interrupted deletion probes in F159.
+
+| Workers | Tested runtime | Frozen runs per worker | Callbacks | Replays | Skipped |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Ruby engine and adapted meganemura | Ruby 3.4.6 | 763 | 26,554 | 220 | 0 |
+| Julia | 1.11.9 | 739 | 25,261 | 198 | 0 |
+| Nim | 2.2.4 | 739 | 25,261 | 198 | 0 |
+| C# and F# | .NET 8.0.34 | 739 | 25,261 | 198 | 0 |
+| Erlang | OTP 28.5.0.9 | 637 | 22,058 | 198 | 102 |
+| Both Elixir paths | 1.19.7 on OTP 28.5.0.9 | 637 | 22,058 | 198 | 102 |
+
+Ruby includes additional selected files in its verifier. These totals
+describe different frozen selections. The ranked sample uses the same
+1,002 inputs for each worker. Refreshing those nine rows left the scores
+unchanged. The extra histories exposed behavior outside that sample.
