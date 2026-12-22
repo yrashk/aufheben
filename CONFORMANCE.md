@@ -2619,3 +2619,19 @@ both Swift paths and Racket against hegeltest 0.6.1 and libhegel 0.53.8.
 The [distinct integer check](properties/README.md#distinct-integer-traces)
 also tests the oracle independently of worker output. Composite failure
 minimization remains open in Zig.
+
+## Distinct collections in Haskell and SBCL
+
+At c26a19e, Haskell (GHC 9.12.2) matched 438/1,002 matrix cases and all
+six examples in 73/167 families. SBCL 2.5.2 matched 492/1,002 cases and
+82/167 families. Both gained four uniqueness families. SBCL also gained
+nine filter, position sampling and dependent collection families.
+Across 30 paths the matrix records 20,017 matches, 10,043 unavailable
+or errored runs and zero differences among returned traces.
+
+[Reproduction commands](implementations/sbcl/README.md#retry-and-position-checks)
+cover 1,376 fresh programs against hegeltest 0.6.1 and libhegel 0.53.8,
+including the 512 checked on both ports. The
+[filter validator](properties/README.md#filter-trace-validation) checks
+the reference traces independently. General collection shrinking is
+still open in both ports.

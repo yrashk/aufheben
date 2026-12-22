@@ -179,6 +179,37 @@ def scalar_fields(parts, nodes):
     return fields
 
 
+def validate_filter(p, run, budget):
+    """Each callback either returns its first nonmultiple or exhausts three attempts."""
+    valid = invalid = 0
+    result = None
+    for event in run["trace"]:
+        if result is not None or event["phase"] != "generate":
+            raise ValueError("unexpected filter callback")
+        nodes = event["choice_nodes"]
+        if not 1 <= len(nodes) <= 3:
+            raise ValueError("incorrect filter attempt count")
+        attempts = scalar_fields([p] * len(nodes), nodes)
+        if any(x % p["divisor"] for x in attempts[:-1]):
+            raise ValueError("filter retried a matching value")
+        if attempts[-1] % p["divisor"]:
+            if event["verdict"] != "pass" or difference([attempts[-1]], event["draws"]):
+                raise ValueError("incorrect filtered draw")
+            valid += 1
+            if valid == budget:
+                result = dict(status="pass")
+        else:
+            if len(nodes) != 3 or event["verdict"] != "interrupted" or event["draws"] != []:
+                raise ValueError("incorrect filter interruption")
+            invalid += 1
+            if valid < 10 and invalid == 50 and not p.get("suppress_filter"):
+                result = dict(status="health_check", check="filter_too_much")
+            elif invalid > 458 + 100 * valid:
+                result = dict(status="pass" if valid else "unsatisfiable")
+    if result is None or difference(result, run["result"]):
+        raise ValueError("incorrect filter termination")
+
+
 def validate_unique(p, event):
     """Reconstruct distinct integers, counting rejected attempts separately."""
     low, high = p["minimum"], p["maximum"]
@@ -344,6 +375,8 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
                 validate_dependent(p, event)
         return run
     run = ref.record(p, seed, budget=budget, generator=generator(p))
+    if p["kind"] == "filter":
+        validate_filter(p, run, budget)
     for event in run["trace"]:
         event["draws"] = portable(event["draws"])
         if p["kind"] in ("unique", "set"):

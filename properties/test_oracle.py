@@ -203,6 +203,40 @@ class OracleProperties(unittest.TestCase):
                                      [i<p["minimum"] or i==p["maximum"] for i in range(len(xs)+1)])
         self.check(prop)
 
+    def test_filter_rejects_corrupt_history(self):
+        from copy import deepcopy
+        p = dict(kind="filter", lo=0, hi=1, divisor=2)
+        run = oracle.record(p, 1, 2)
+        first = run["trace"][0]
+        self.assertEqual(first["verdict"], "interrupted")
+        for change in ("missing", "accepted", "draw", "verdict", "extra", "short"):
+            with self.subTest(change=change):
+                altered = deepcopy(run)
+                trace = altered["trace"]
+                if change == "missing":
+                    trace[0]["choice_nodes"].pop()
+                elif change == "accepted":
+                    trace[0]["choice_nodes"][0]["value"] = 1
+                elif change == "draw":
+                    trace[-1]["draws"] = [True]
+                elif change == "verdict":
+                    trace[0]["verdict"] = "reject"
+                elif change == "extra":
+                    trace.append(trace[-1])
+                else:
+                    trace.pop()
+                with self.assertRaises(ValueError):
+                    oracle.validate_filter(p, altered, 2)
+
+    def test_filter_health_and_exhaustion_limits(self):
+        for suppress, limit in ((False, 50), (True, 459)):
+            p = dict(kind="filter", lo=0, hi=0, divisor=2, suppress_filter=suppress)
+            run = oracle.record(p, 3, 2)
+            self.assertEqual(len(run["trace"]), limit)
+            run["result"]["status"] = "pass"
+            with self.assertRaises(ValueError):
+                oracle.validate_filter(p, run, 2)
+
     def test_filter_boundaries(self):
         def prop(tc):
             p = program(tc, "filter-boundaries")

@@ -2549,3 +2549,22 @@ python recheck.py /tmp/z180a.json /tmp/z180uc.json reports/unique-pressure.json 
 Each of the 20 paths matched 560 generated cases (384 fresh, 96 control
 inputs and 80 historical) and seven reductions with corruption disabled.
 These 11,340 comparisons leave the matrix denominator unchanged.
+
+## Filter trace validation
+
+For every portable integer filter, `oracle.validate_filter` decodes
+the bounded choices and checks that each rejected attempt is divisible
+by the divisor. The first nonmultiple must end the callback and become
+its only draw. Three misses yield an interruption with no draw. Only
+successful callbacks advance the budget.
+
+Fifty interruptions before ten successes trigger the filter health
+check unless suppressed. If the number of interruptions exceeds
+`458 + 100 * successes`, a run with no successes is unsatisfiable.
+The validator rejects early termination, extra callbacks and changes to
+the final status. See the [SBCL guide](../implementations/sbcl/README.md#retry-and-position-checks)
+for fresh cases, deliberate corruption and rechecks.
+
+With corruption disabled, SBCL, Racket and native Python matched 512
+generated programs and four reductions across the filter, filter-boundary,
+discard and high-precision uniqueness cases.

@@ -17,3 +17,13 @@ to keep sampling stable at wide integer bounds.
 
 **Scope.** See the [test commands and current limits](README.md).
 The [inventory](../PORTS.md) describes the other language paths.
+
+## Collection choices
+
+The [engine](engine.lisp) implements position sampling, dependent
+generators, duplicate limits and filter attempts using the same local
+choice source as scalar draws. Its attempt grouping and cache of
+interrupted tapes follow the [native Python runner](../python/hegel/engine.py).
+The [adapter](portable.lisp) maps sets to sorted integer vectors with
+a type tag and emits dictionaries as JSON objects. These conversions
+preserve the chronological choices in the observer.

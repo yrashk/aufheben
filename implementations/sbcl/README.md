@@ -47,8 +47,8 @@ echo '{"seed":7,"budget":1,"program":{"kind":"integer","lo":0,"hi":9}}' | ./work
 The native tests exercise 100 generated intervals with nested deterministic
 checks, big integer tapes, mutation, reduction, failure replay, a changed
 predicate, malformed input and rejection cutoffs. The standalone verifier
-matched 550 complete runs, 18,247 callbacks and 134 replays. It skipped
-189 unsupported runs. New tests cover 128 generated vectors of alternatives,
+matched 573 complete runs, 19,447 callbacks and 134 replays. It skipped
+166 unsupported runs. New tests cover 128 generated vectors of alternatives,
 a reduced pair-copy regression and strict continuation replay.
 
 From the properties directory, use the pinned oracle environment to repeat
@@ -96,13 +96,57 @@ corrupts a required continuation flag or a mutation-era tuple flag when
 available. It produced 24 list and eight tuple differences. All 48 original
 inputs and two reductions matched with the control disabled.
 
+## Retry and position checks
+
+Use `(vectors element minimum maximum :unique t)` to retain the first
+occurrence of each distinct value under Common Lisp's `equal` predicate.
+The worker sorts the result for portable integer sets after recording the
+attempts. `filtered` tries an element up to three times. Exhaustion before
+a complete draw interrupts the case. No value reaches the property from
+that draw.
+
+```lisp
+(let ((g (vectors (integers 0 3) 2 5 :unique t)))
+  (check (lambda ()
+           (let ((xs (draw g)))
+             (assert (= (length xs) (length (remove-duplicates xs))))))
+         :seed 17 :test-cases 80))
+```
+
+`selections` removes population positions as they are chosen. Equal
+values at different positions remain eligible. Use `:ordered t` for
+subsequences or supply a generator with `:values` to build a hash table
+with distinct keys. `bind-generator` constructs a second generator from
+the first value. The worker uses it to draw a length and that many flags.
+
+Run from `properties/` in Bash with SBCL 2.5.2 on PATH, the pinned oracle
+installed and the other workers built.
+
+```bash
+b=../implementations
+w=$b/sbcl/worker.sh
+hs=$(cd "$b/haskell" && cabal list-bin exe:check)
+python differential.py --family unique --family set --family unique-pressure --family unique-precision --cases 128 --vary-budget --seed 1451811 --out /tmp/s181a.json --worker "$w"
+python differential.py --family permutation --family subsequence --family repeated-populations --family flatmap --family dict --family dict-capacity --family filter --family filter-boundaries --family discard --cases 96 --vary-budget --seed 1451812 --out /tmp/s181b.json --worker "$w"
+python recheck.py /tmp/s181a.json reports/unique-pressure.json --worker "$hs" --worker "$w" --worker "$b/zig/zig-out/bin/worker" --worker "racket $b/racket/worker.rkt"
+python recheck.py /tmp/s181b.json reports/{clojure-flatmap-before,cpp-dict-before,java-dict-capacity,repeated-populations,zig-filter-before}.json --worker "$w" --worker "$b/zig/zig-out/bin/worker" --worker "racket $b/racket/worker.rkt"
+# Deliberately drop a repeated attempt. Expect a nonzero exit.
+python differential.py --family unique-precision --family filter --control --cases 16 --budget 12 --seed 1451813 --out /tmp/s181c.json --worker "$w"
+python recheck.py --family filter --family filter-boundaries --family discard --family unique-precision /tmp/s181b.json /tmp/s181c.json reports/zig-filter-before.json --worker "$w" --worker "racket $b/racket/worker.rkt" --worker "python -S $b/python/worker.py"
+```
+
+Haskell, SBCL, Zig and Racket matched 512 fresh and 80 historical
+uniqueness programs. SBCL, Zig and Racket matched another 864 fresh
+programs, 452 historical programs and five reductions. The comparator
+caught all 16 hidden duplicates and 16 missing filter retries.
+
 ## Limits
 
 The worker handles scalar integers, dependent integer intervals, booleans,
-weighted booleans, affine transformations, constants, sampling, tuples, branches and
-bounded vectors. Only single integer choices support failure reduction. General
-collection shrinking, multiple failures, arbitrary exceptions, unique
-collections, text generation, floats, state machines, database and target search remain
+weighted booleans, affine transformations, constants, sampling, tuples, branches, filters,
+unique integer collections, positional samples, Boolean dictionaries,
+dependent Boolean lists and bounded vectors. Only single integer choices support failure reduction. General
+collection shrinking, multiple failures, arbitrary exceptions, text generation, floats, state machines, database and target search remain
 open. The encoder follows short single-block compression through 128 raw
 bytes. Longer payloads or exceptional code lengths fall back to system
 zlib and may differ in compressed bytes. The binary logarithm primitive
