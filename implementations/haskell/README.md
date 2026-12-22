@@ -1,4 +1,4 @@
-# Native Haskell scalar subset
+# Native Haskell property testing
 
 **Native adaptation.** This frontend retains upstream code and runs on a local engine.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
@@ -29,6 +29,23 @@ and hex origin fields. The native version is `aufheben-haskell-0.1`.
 Public replay rejects incompatible versions. The worker uses the raw
 portable blob interface separately, including prefix consumption.
 
+## Collections
+
+The native extension `G.list lo hi element` takes inclusive length bounds.
+Use `G.oneOf` for alternative generators and `G.sampledFrom` for values.
+Wrap a composite generator with `G.grouped` to let the engine copy a
+complete record between occurrences with the same label.
+
+```haskell
+pairs :: G.Gen [(Bool, Integer)]
+pairs = G.list 0 4 (G.grouped "pair" ((,) <$> G.build G.bool <*> G.integer 0 9))
+```
+
+The portable worker derives labels from generator structure. It records
+length decisions separately from element spans. A fixed-length list has
+no length decisions. Generated copies may shift a choice into an
+incompatible slot, which the engine repairs. Replay rejects that change.
+
 ## Verification
 
 Tested with GHC 9.12.2 on Linux x86-64. Run from this directory
@@ -41,11 +58,11 @@ w=$(cabal list-bin exe:check)
 ```
 
 The four verifier counts are complete runs, callbacks, independent
-failure replays and skipped runs. The verifier matched 461 runs,
-15,483 callbacks and 134 replays. It skipped 278 other runs. The twelve
+failure replays and skipped runs. The verifier matched 550 runs,
+18,247 callbacks and 134 replays. It skipped 189 other runs. The sixteen
 Hspec examples include all three unchanged BasicProperties tests and
-nine local tests. These cover nested threshold checks, typed bounds,
-token round trips, divergence, invalid tapes, exhaustion and the
+thirteen local tests. These cover nested threshold checks, typed bounds,
+token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation, list replay and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
 
 With the pinned oracle environment and the same Bash session
@@ -85,13 +102,47 @@ python differential.py --family dependent --family dependent-compact \
 python recheck.py reports/dependent-compact-before.json --worker "$w"
 ```
 
+## Collection campaigns
+
+Use the same worker and oracle environment in `properties/`, with SBCL
+and Racket on PATH. The last differential command deliberately changes
+choice flags and is expected to exit with status 1.
+
+```bash
+python differential.py --family list --family list-boundaries --family list-precision --family list-saturation \
+  --family fixed-vector-copies --family flags --family palette \
+  --cases 128 --vary-budget --seed 7351701 --out /tmp/hs171a.json --worker "$w"
+python differential.py --family product --family tuple-copies --family records --family nested --family branch \
+  --family alias-branches --family nested-alias-paths --family mixed-records --family nested-limits \
+  --cases 128 --vary-budget --seed 7351702 --out /tmp/hs171b.json --worker "$w"
+python recheck.py /tmp/hs171{a,b}.json reports/{sbcl-records-before,sbcl-prefix-before,java-list-precision,zig-product-before,dependent-compact-before}.json \
+  --worker "$w" --worker "racket ../implementations/racket/worker.rkt" --worker ../implementations/sbcl/worker.sh
+python recheck.py reports/{erlang-sum-before,elixir-list-before,elixir-deletion-before,sum-continuation-before,sum-required-triples-before,sum-pairs-before,sum-triplets-fresh,java-sums-fixed,java-sum-bytes,elixir-scalars,haskell-scalars-third}.json \
+  --replay-only --check-fixed --worker "$w"
+python differential.py --family list-saturation --family product \
+  --cases 24 --vary-budget --seed 7351703 --control --out /tmp/hs171ctrl.json --worker "$w"
+python recheck.py /tmp/hs171ctrl.json --worker "$w"
+```
+
+The two fresh campaigns matched 2,048 cases across 16 families.
+Including historical cases, all three paths matched 3,048 generated
+inputs and nine reductions. The control detected 24 altered list flags
+and ten altered tuple flags. All 48 unmodified inputs and two reductions
+matched on recheck. The strict replay command matched 1,478 scalar
+and list failures and 1,478 changed predicates, skipping 2,627
+nonfailures. For each changed predicate it checked the complete passing
+event and the consumed tape.
+
 ## Scope and attribution
 
 The adapter selects the smallest fitting Int or Word builder, then uses
 the additional `G.integer lo hi` for ranges wider than 64 bits. Run
 coverage includes booleans, weighted booleans, bounded and wide integers,
-affine maps, dependent integer draws and rejection. Mixed tuples have explicit replay coverage.
-General shrinking across multiple draws, mutation of collections, floats,
+affine maps, dependent integer draws, rejection, nested lists, tuples,
+sampling and branches. List sum failure blobs can be replayed and
+checked against changed predicates. The worker declines list sum searches
+because the engine cannot yet shrink those failures.
+General shrinking across multiple draws, unique collections, floats,
 text, recursive and stateful generators, targets, databases, concurrent
 properties, multiple failures and rich reporting remain open. Origins
 currently group by exception type. Replay runs once. The configured

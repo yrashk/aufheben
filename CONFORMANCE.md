@@ -2483,3 +2483,19 @@ for [whole pairs](properties/reports/sbcl-records-before.json) and
 The 30-path matrix now records 18,921 exact matches, 11,139 unsupported
 or errored inputs and zero completed differences. Collection failure
 shrinking remains open in SBCL.
+
+## Haskell nested collections and replay
+
+GHC 9.12.2 passed 16 native examples, including the three unchanged
+Zizek examples. The verifier matched 550 frozen runs, 18,247 callbacks
+and 134 replays, with 189 skipped. The [collection campaigns](implementations/haskell/README.md#collection-campaigns)
+matched 3,048 generated inputs and nine reductions on Haskell, SBCL and
+Racket. Separately, Haskell matched 1,478 historical scalar and list
+failure replays and the passing events and consumed tapes for all
+1,478 changed predicates. The replay-only check skipped 2,627
+nonfailures. Replay does not establish list shrinking coverage.
+
+Haskell gained 15 complete families, reaching 69 of 167, and 89 exact
+inputs, reaching 414 of 1,002. The 30-path matrix now has 19,010 exact
+matches and 11,050 unsupported or errored cases. There were no completed
+differences on these inputs.
