@@ -427,3 +427,16 @@ python integer_decoder.py --seed 7241936 --cases 64 --out /tmp/integer-decoder.j
 python -S integer_decoder.py --offline reports/integer-decoder.json "${workers[@]}"
 python -m unittest test_decoder_campaign
 ```
+
+### OCaml integer boundaries
+
+The [integer-int63 campaign](reports/integer-int63.json) crosses −2⁶² and
+2⁶² where Yojson changes between machine integers and decimal literals.
+It varies the interval width around the 256 cutoff, at 1,024 and up to
+2⁵⁹. Bounds within the signed 64-bit JSON range must remain numbers.
+Use the [prefix replay worker array](#replay-every-tuple-prefix) including Rust.
+
+```bash
+workers+=(--worker ../implementations/ocaml/_build/default/check.exe)
+python recheck.py reports/integer-int63.json "${workers[@]}"
+```

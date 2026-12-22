@@ -1151,3 +1151,21 @@ A second live run with `--seed 1408273620712 --cases 96` matched 554
 cases per worker, including the repeated boundary controls. The 648
 Boolean decoder cases and 64 prefix integer programs also passed on
 all 13 workers after the [zero writer correction](FINDINGS.md#f67-native-rust-encoded-zero-with-an-empty-payload).
+
+### OCaml scalar subset and signed 63-bit boundaries
+
+[Native OCaml](implementations/ocaml/README.md) passed 264 complete runs
+(8,679 callbacks), 134 additional final failure replays and 256 self-hosted
+round trips. It skipped 475 complete histories, including the 134 replayed
+failures. Shrinking, lists and PPX integration remain outside this scope.
+The new worker matched all 648 Boolean and 426 integer decoder cases and
+64 prefix integer programs. Its seeded negative control detected 13 of
+16 runs with the deliberate perturbation.
+
+After [F68](FINDINGS.md#f68-native-ocaml-rounded-a-tail-draw-by-16),
+the worker matched 5,062 generated report entries and three reductions
+with overlap. This includes [1,440 fresh cases](properties/reports/ocaml-scalars.json)
+over 15 families. The [signed 63-bit campaign](properties/reports/integer-int63.json)
+matched 128 additional inputs on all 14 workers, including both Python
+paths. These are portable worker tests. The original binding's narrower
+public seed and integer limits still apply.

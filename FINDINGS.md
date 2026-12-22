@@ -1280,6 +1280,25 @@ so comparing only draws would miss this. The native Rust writer now
 emits one zero byte, checked by a [unit test](implementations/rust/src/blob.rs)
 and the independent canonical payload comparison.
 
+## F68. Native OCaml rounded a tail draw by 16
+
+**Fixed in Aufheben.** The [reduced witness](properties/reports/ocaml-scalars-before.json)
+uses seed `15600972722419324628`, budget 64 and inclusive bounds
+`[-144115188075855872, -72057594037927936]`. On the 42nd callback the
+original Python 0.6.1 over libhegel 0.53.8, native Rust and Racket drew
+−99020430816561920. Native OCaml 5.3.0 initially drew −99020430816561904.
+The raw choice also differed. This is a native port regression. The original
+OCaml API cannot directly take this unsigned seed as a positive OCaml int.
+
+The difference is one binary64 step at that magnitude. As in [F57](#f57-platform-rounding-changed-native-rust-integer-draws),
+the platform exponential in the inverse CDF rounded differently from the
+reference. Replacing that operation with the [portable reduction](implementations/ocaml/stream.ml)
+cleared both occurrences in 96 tail programs. The reduced case took 297
+attempts. All three native workers then matched the pinned core on those
+96 inputs and the reduction. The [native test](implementations/ocaml/native.ml)
+pins the affected callback. A [fresh run](properties/reports/ocaml-scalars.json)
+matched all 96 additional tail cases.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

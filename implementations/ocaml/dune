@@ -1,0 +1,12 @@
+(library
+ (name hegel)
+ (modules hegel stream tape)
+ (libraries zarith base64 zip))
+(executable
+ (name check)
+ (modules check)
+ (libraries hegel yojson zarith))
+(test
+ (name native)
+ (modules native)
+ (libraries hegel zarith))

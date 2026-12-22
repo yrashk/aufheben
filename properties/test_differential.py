@@ -14,6 +14,19 @@ class HarnessTests(unittest.TestCase):
                          [("reduced", 3), ("generated", 1), ("generated", 2)])
         self.assertEqual(list(cases(report, None))[-1], ("generated", 4))
 
+    def test_int63_boundaries(self):
+        programs = []
+        h.run(lambda tc: programs.append(draw(tc, "integer-int63", 3)["program"]),
+              seed=3, database=None, test_cases=64)
+        pivots = set()
+        for program in programs:
+            lo, hi = program["lo"], program["hi"]
+            pivot = -2**62 if hi < 0 else 2**62
+            self.assertLess(lo, pivot)
+            self.assertGreaterEqual(hi, pivot)
+            pivots.add(pivot)
+        self.assertEqual(pivots, {-2**62, 2**62})
+
     def test_type_and_missing_field(self):
         self.assertIsNotNone(difference(True, 1))
         self.assertIsNotNone(difference(1, 1.0))

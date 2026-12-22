@@ -1,0 +1,67 @@
+type value = Flag of bool | Number of Z.t
+
+let limit = 16 lsl 20
+let transform run input =
+  let pos = ref 0 and out = Buffer.create 128 in
+  let read buf =
+    let n = min (Bytes.length buf) (String.length input - !pos) in
+    Bytes.blit_string input !pos buf 0 n;
+    pos := !pos + n;
+    n
+  in
+  let write buf n =
+    if Buffer.length out + n > limit then invalid_arg "oversize tape";
+    Buffer.add_subbytes out buf 0 n
+  in
+  run read write;
+  Buffer.contents out
+
+let encode values =
+  let buf = Buffer.create 64 in
+  let count n = Buffer.add_int32_le buf (Int32.of_int n) in
+  count (List.length values);
+  List.iter (function
+    | Flag b -> Buffer.add_uint8 buf 1; Buffer.add_uint8 buf (Bool.to_int b)
+    | Number x ->
+      Buffer.add_uint8 buf 0;
+      Buffer.add_uint8 buf 10;
+      let mag = if Z.sign x < 0 then Z.lognot x else x in
+      let n = Z.numbits mag / 8 + 1 in
+      count n;
+      for j = 0 to n-1 do
+        Buffer.add_uint8 buf (Z.to_int (Z.extract x (8*j) 8))
+      done) values;
+  let raw = Buffer.contents buf in
+  let packed = transform (Zlib.compress ~level:6 ~header:true) raw in
+  Base64.encode_string (if String.length packed < String.length raw
+    then "\001" ^ packed else "\000" ^ raw)
+
+let decode blob =
+  let data = Base64.decode_exn blob in
+  let input = String.sub data 1 (String.length data - 1) in
+  let raw = match String.get_uint8 data 0 with
+    | 0 when String.length input <= limit -> input
+    | 1 -> transform (Zlib.uncompress ~header:true) input
+    | _ -> invalid_arg "bad envelope"
+  in
+  let pos = ref 0 in
+  let take n =
+    if n < 0 || n > String.length raw - !pos then invalid_arg "short tape";
+    let start = !pos in pos := start + n; start
+  in
+  let byte () = String.get_uint8 raw (take 1) in
+  let count () = Int32.to_int (String.get_int32_le raw (take 4)) in
+  let length = count () in
+  if length > (String.length raw - !pos) / 2 then invalid_arg "short tape";
+  List.init length (fun _ ->
+    let tag = byte () in
+    let sub = byte () in
+    match tag with
+    | 1 -> Flag (sub <> 0)
+    | 0 when sub <= 10 ->
+      let n = if sub = 10 then count () else 1 lsl (sub mod 5) in
+      let start = take n in
+      let x = Z.of_bits (String.sub raw start n) in
+      let negative = (sub < 5 || sub = 10) && n > 0 && Z.testbit x (8*n-1) in
+      Number (if negative then Z.sub x (Z.shift_left Z.one (8*n)) else x)
+    | _ -> invalid_arg "unsupported choice")

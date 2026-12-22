@@ -1,0 +1,60 @@
+# Native OCaml scalar subset
+
+This implementation of [Hegel's OCaml API](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/ocaml)
+runs in OCaml. The engine owns its stream, generation, rejection loop and
+failure tape codec. Zarith uses GMP for integers and Camlzip uses zlib.
+Yojson is used by the verifier. The original [OCaml baseline](../../baselines/README.md)
+runs separately with its original libhegel dependency.
+
+```ocaml
+open Hegel
+open Generators
+
+let () =
+  run_hegel_test ~settings:(Settings.create ~seed:7 ~test_cases:50 ()) (fun tc ->
+    let n = draw tc (integers ~min_value:0 ~max_value:255 ()) in
+    assume tc (n > 0);
+    assert (n <= 255))
+```
+
+The [interface](hegel.mli) also exposes local extensions for choice nodes,
+failure blobs, unsigned seed bits and Zarith integers. Plain integer generation
+supports intervals with a span of at most 2⁶⁴−1 in the tested machine ranges.
+Replay accepts larger values. The JSON worker composes tuples and affine
+transforms over those primitives. It checks rejection limits and supports
+one explicit failure tape. Fresh failures currently propagate immediately.
+There is no native shrinking, list generation, PPX, database, or stateful API
+yet. Labels and source locations are accepted but ignored. The original
+binding's [list shrink discrepancy](../../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths)
+remains open.
+
+## Verification
+
+Tested on 64-bit Linux with OCaml 5.3.0, Dune 3.25.0, Zarith 1.14,
+base64 3.5.2, Camlzip 1.14 and Yojson 3.0.0. Six tests in [native.ml](native.ml)
+come from the pinned frontend's primitive suite, with a local exception
+helper. See [MIT notice](LICENSE.hegel). The positive tail calculation
+retains the [SunPro notice](LICENSE.expm1).
+
+```bash
+opam install dune zarith base64 camlzip yojson
+dune build
+dune runtest
+_build/default/check.exe ../../fixtures
+cd ../../properties
+w=../implementations/ocaml/_build/default/check.exe
+python -S decoder_campaign.py --offline reports/v1-decoder.json --worker "$w"
+python -S integer_decoder.py --offline reports/integer-decoder.json --worker "$w"
+python -S mixed_campaign.py --offline reports/prefix-integers.json --worker "$w"
+families=(--family boolean --family weighted --family probability-edges --family probability-neighbors --family probability-mantissa --family probability-half --family integer --family wide --family unsigned64 --family integer-edges --family integer-tails --family integer-landmarks --family integer-upper-seam --family exhausted --family sparse)
+python recheck.py reports/{cpp-booleans,cpp-integers,integer-edges-before,integer-edges,integer-landmarks,integer-tails-before,integer-tails,unsigned64,rust-filter,ocaml-scalars-before,ocaml-scalars}.json "${families[@]}" --worker "$w"
+python differential.py "${families[@]}" --cases 96 --vary-budget --seed 10979140514881675547 --out /tmp/ocaml-scalars.json --worker "$w"
+python differential.py --family integer-int63 --cases 128 --vary-budget --seed 1966140055698702883 --out /tmp/int63.json --worker "$w"
+# Expected nonzero exit from the deliberately perturbed comparison
+python differential.py --control --family integer --cases 16 --vary-budget --seed 550417798 --out /tmp/ocaml-control.json --worker "$w"
+```
+
+The standalone verifier counts complete histories and final failure replays
+separately. The skipped count includes runs for which only the replay was
+checked. The self-hosted test captures and replays 256 integer/Boolean pairs,
+checks both values and choice metadata, and rejects incompatible tapes.
