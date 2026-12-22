@@ -74,8 +74,77 @@ private def scalar (p : Json) : Option (Gen Json) := do
     if text p "kind" == "integer" then return wire <$> ints
     let a ← number (getVal p "scale")
     let b ← number (getVal p "offset")
-    return (fun x => wire (a*x+b)) <$> ints
+    return (fun x => wire (a*x+b)) <$> Gen.withSpan "integer" ints
   | _ => none
+
+private def sizes (p : Json) : Option (Nat × Nat) := do
+  let lo ← (getVal p "minimum").getNat?.toOption
+  let hi ← (getVal p "maximum").getNat?.toOption
+  guard (lo <= hi && hi <= 1024)
+  return (lo,hi)
+
+-- Labels depend on structure, never scalar bounds or the contents of a sample.
+private def recipe (p : Json) : Nat → Option (String × Gen Json)
+  | 0 => none
+  | fuel+1 => do
+    let kind := text p "kind"
+    let wrap := fun (label : String) (g : Gen Json) => (label, Gen.withSpan label g)
+    let flags := Gen.withSpan "boolean" Gen.bool
+    match kind with
+    | "constant" => return wrap kind (pure (getVal p "value"))
+    | "sample" =>
+      let .arr xs := getVal p "values" | none
+      guard (!xs.isEmpty)
+      return wrap kind do return xs[← Gen.nat 0 (xs.size-1)]!
+    | "tuple" | "branch" =>
+      let .arr xs := getVal p "parts" | none
+      let children ← xs.mapM (fun x => recipe x fuel)
+      let label := kind ++ "(" ++ String.intercalate "," (children.toList.map Prod.fst) ++ ")"
+      let gs := children.map Prod.snd
+      if kind == "branch" then
+        guard (!gs.isEmpty)
+        return wrap label do
+          let some selected := gs[← Gen.nat 0 (gs.size-1)]? | Gen.invalid "Invalid branch"
+          selected
+      return wrap label (Json.arr <$> gs.mapM id)
+    | "sequence" =>
+      guard (getVal p "fail_at" == .null)
+      let (lo,hi) ← sizes p
+      let (label,g) ← recipe (getVal p "element") fuel
+      return wrap ("sequence(" ++ label ++ ")") (Json.arr <$> Gen.array g lo hi)
+    | "permutation" | "subsequence" | "dict" =>
+      let .arr xs := getVal p "values" | none
+      let (lo,hi) ← if kind == "permutation" then some (xs.size,xs.size) else sizes p
+      guard (lo <= xs.size)
+      if kind == "dict" then
+        let keys ← xs.mapM (fun x => x.getStr?.toOption)
+        guard (keys.toList.eraseDups.length == keys.size)
+        let pairs := Gen.selectMap keys lo hi (fun k => do return (k, Json.bool (← flags)))
+        return wrap kind ((fun a => Json.mkObj a.toList) <$> pairs)
+      return wrap kind (Json.arr <$> Gen.selectMap xs lo hi pure (kind == "subsequence"))
+    | "list" | "unique" | "set" | "flatmap" | "filter" =>
+      guard (getVal p "fail_at" == .null)
+      let a ← number (getVal p "lo")
+      let b ← number (getVal p "hi")
+      guard (a <= b)
+      let ints := Gen.withSpan "integer" (Gen.int a b)
+      if kind == "filter" then
+        let d ← number (getVal p "divisor")
+        guard (d != 0)
+        return wrap kind (wire <$> Gen.filter (fun n => n % d != 0) ints)
+      if kind == "flatmap" then
+        guard (a >= 0 && b <= 1024)
+        return wrap kind do
+          let n ← ints
+          return .arr #[wire n,toJson (← Gen.array flags n.toNat n.toNat)]
+      let (lo,hi) ← sizes p
+      if kind == "list" then return wrap kind (Json.arr <$> Gen.array (wire <$> ints) lo hi)
+      guard (lo <= (b-a+1).toNat)
+      return wrap kind do
+        let values ← Gen.uniqueArray ints lo hi
+        if kind == "set" then return .arr #[.str "set",.arr ((values.qsort (· < ·)).map wire)]
+        return .arr (values.map wire)
+    | _ => return wrap kind (← scalar p)
 
 private def generator (p : Json) : Option (Gen Json) := do
   if text p "kind" == "dependent" then
@@ -91,12 +160,7 @@ private def generator (p : Json) : Option (Gen Json) := do
     let hi ← number (getVal p "hi")
     guard (number (getVal p "lo") == some 0 && hi >= 0 && hi <= 1024)
     return toJson <$> Gen.countedIntegers hi.toNat (flag p "sized")
-  if text p "kind" != "tuple" then return ← scalar p
-  let .arr xs := getVal p "parts" | none
-  let gs ← xs.mapM scalar
-  return do
-    let vals ← gs.mapM fun g => g
-    return .arr vals
+  return (← recipe p 33).2
 
 private def body (p : Json) (g : Gen Json) (reproducing : Bool)
     (draws : IO.Ref Json) : Property Unit := do
@@ -111,7 +175,7 @@ private def body (p : Json) (g : Gen Json) (reproducing : Bool)
       let hi := (number (getVal p "fail_through")).getD x
       if lo <= x && x <= hi then Hegel.Property.failure "counterexample"
       return
-  if reproducing && text p "kind" == "tuple" then Hegel.Property.failure "counterexample"
+  if reproducing && getVal p "fail_at" == .null then Hegel.Property.failure "counterexample"
 
 private def err (message : String) := Json.mkObj [("error",.str message)]
 

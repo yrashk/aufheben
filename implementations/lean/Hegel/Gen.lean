@@ -74,7 +74,10 @@ def Settings.validate (s : Settings) : Except String Unit := do
     throw "Unsupported settings or empty budget"
 
 namespace Internal
+abbrev SpanGroups := Array (String × Array (Nat × Nat))
+
 structure Session where
+  spans : SpanGroups := #[]
   rng : Option Stream
   tape : Option Tape
   nodes : Array Node := #[]
@@ -171,21 +174,35 @@ def discard : Gen α := throw .discard
 
 /-- Group draws into a unit that the engine can shrink together. -/
 def withSpan (label : String) (gen : Gen α) : Gen α :=
-  let run := fun session ↦ runInSpan session label (gen session)
+  let run := fun (session : Session.type) => do
+    let s ← session.get
+    let i := s.spans.findIdx (·.1 == label)
+    if i == s.spans.size then session.set {s with spans := s.spans.push (label,#[])}
+    let x ← gen session
+    session.modify fun t =>
+      let spans := t.spans.modify i fun (key, ranges) =>
+        (key, ranges.push (s.nodes.size, t.nodes.size))
+      {t with spans}
+    return x
   { gen with run, runSpine := run }
 
 /-- Delay construction, useful on recursive edges in a strict language. -/
 def defer (f : Unit → Gen α) : Gen α := ofRun fun s ↦ f () s
 
-def bool (probability : Float := 0.5) : Gen Bool := ofRun fun ref => do
+def bool (probability : Float := 0.5) : Gen Bool := withSpan "raw.bool" <| ofRun fun ref => do
   unless probability >= 0 && probability <= 1 do throw (.error "Invalid probability")
   let s ← ref.get
   let mut rng := s.rng
   let mut x := probability == 1
   if let some tape := s.available then
-    let some (.boolean b) := tape[s.nodes.size]? | throw .overrun
-    if (probability == 0 && b) || (probability == 1 && !b) then throw .overrun
-    x := b
+    match tape[s.nodes.size]? with
+    | some (.boolean b) =>
+      if (probability == 0 && b) || (probability == 1 && !b) then
+        if rng.isNone then throw .overrun
+      else x := b
+    | _ =>
+      if rng.isNone then throw .overrun
+      x := probability != 0
   else if let some stream := s.rng then
     if probability > 0 && probability < 1 then
       let (w,r) := word.run stream.root
@@ -212,17 +229,19 @@ def decodeInt (bytes : ByteArray) : Int := Id.run do
     return (value : Int) - (256 : Int) ^ bytes.size
   return value
 
-def int (lo hi : Int) : Gen Int := ofRun fun ref => do
+def int (lo hi : Int) : Gen Int := withSpan "raw.int" <| ofRun fun ref => do
   if lo > hi then throw (.error "Gen.int: minimum exceeds maximum")
   let s ← ref.get
   let mut rng := s.rng
   let mut x := min hi (max lo 0)
   if let some tape := s.available then
-    let some (.integer n) := tape[s.nodes.size]? | throw .overrun
-    if n < lo || n > hi then
+    match tape[s.nodes.size]? with
+    | some (.integer n) => if lo <= n && n <= hi then x := n
+                           else if rng.isNone then throw .overrun
+                           else x := if x < hi then x+1 else max lo (x-1)
+    | _ =>
       if rng.isNone then throw .overrun
       x := if x < hi then x+1 else max lo (x-1)
-    else x := n
   else if let some stream := s.rng then
     let (v,r) := (integer stream lo hi).run stream.root
     x := v

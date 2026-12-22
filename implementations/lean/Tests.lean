@@ -114,7 +114,50 @@ private def probes : IO Unit := do
   let invalid ← replay (Internal.encode #[.integer 2,.integer 30,.integer 0]) sized
   ensure (invalid.status == .overrun) "explicit replay repaired an invalid element"
 
+private def collectionChecks : IO Unit := do
+  -- F158. Sampling a singleton still consumes a choice. Give each logical
+  -- generator one span in addition to the underlying primitive span.
+  let rows ← IO.mkRef (#[] : Array (Array (Bool × String)))
+  let pair := Gen.pair (Gen.withSpan "boolean" Gen.bool) (Gen.element #["v0"])
+  let p : Property Unit := do
+    let xs ← draw (Gen.array pair 0 3)
+    rows.modify (·.push xs)
+  let r ← check "record mutation" p {seed := some 7681369315912972329, maxExamples := 31}
+  ensure (r.isSuccess && (← rows.get)[14]? == some #[(true,"v0"),(true,"v0"),(false,"v0")])
+    "singleton sample changed the mutation order"
+
+  let unique := Gen.uniqueArray (Gen.int 0 3) 2 5
+  let distinct : Property Unit := do
+    let xs ← draw unique
+    assertThat (xs.size >= 2 && xs.size <= 4 && xs.toList.eraseDups == xs.toList) "duplicates"
+  let tested ← check "distinct" distinct {seed := some 17, maxExamples := 80}
+  ensure (tested.isSuccess && tested.stats.valid == 80 && tested.stats.invalid > 0)
+    "duplicate retries were not interrupted"
+  let forced : Property Unit := do
+    let xs ← draw (Gen.uniqueArray (Gen.int 0 2) 1 2)
+    assertThat (xs == #[1]) "unexpected distinct integers"
+  let attempts := Array.flatten (Array.replicate 5 #[Internal.Value.boolean true,.integer 1])
+  let ok ← replay (Internal.encode (attempts.push (.boolean false))) forced
+  let bad ← replay (Internal.encode (attempts.push (.boolean true))) forced
+  ensure (ok.status == .passed && bad.status == .overrun) "forced stop mismatch"
+
+  let filtered : Property Unit := do
+    let x ← draw (Gen.filter (fun n => n%2 == 1) (Gen.int 0 6))
+    assertThat (x == 3) "wrong match"
+  let success ← replay (Internal.encode #[.integer 0,.integer 2,.integer 3]) filtered
+  let exhausted ← replay (Internal.encode #[.integer 0,.integer 2,.integer 4,.integer 3]) filtered
+  ensure (success.status == .passed && exhausted.status == .overrun) "filter exceeded three attempts"
+
+  let positions : Property Unit := do
+    let xs ← draw (Gen.selectMap #["a","b","a"] 2 2 pure true)
+    assertThat (xs == #["a","a"]) "position reused"
+  ensure ((← replay (Internal.encode #[.integer 2,.integer 0]) positions).status == .passed)
+    "equal elements at different positions were merged"
+  ensure ((← replay (Internal.encode #[.integer 2,.integer 2]) positions).status == .overrun)
+    "stale population index accepted"
+
 def main : IO UInt32 := do
+  collectionChecks
   Tests.Replay.run
   probes
   check! "nested thresholds" thresholds {seed := some 33, maxExamples := 32}

@@ -25,24 +25,28 @@ def pair (a : Gen α) (b : Gen β) : Gen (α × β) := withSpan "lean.pair" do
 
 def mapMaybe (f : α → Option β) (gen : Gen α) (attempts := 3) : Gen β := do
   for _ in [:attempts] do
-    if let some y := f (← gen) then return y
-  discard
+    if let some y := f (← withSpan "attempt" gen) then return y
+  throw .overrun
 
 def filter (predicate : α → Bool) (gen : Gen α) (attempts := 3) : Gen α :=
   mapMaybe (fun x => if predicate x then some x else none) gen attempts
 
-private def more (lo hi i : Nat) : Gen Bool := ofRun fun ref => do
+private def more (lo hi i : Nat) (stop := false) : Gen Bool := ofRun fun ref => do
   if lo == hi then return i < lo
-  let forced := i < lo || i >= hi
+  let forced := stop || i < lo || i >= hi
   let gap := min (Float.ofNat (max lo 5)) (Float.ofNat (hi-lo)/2)
   let p := 1 - 1 / (2+gap)
   let s ← ref.get
   let mut rng := s.rng
   let mut x : Bool := i < lo
   if let some tape := s.available then
-    let some (.boolean b) := tape[s.nodes.size]? | throw .overrun
-    if forced && b != x then throw .overrun
-    x := b
+    match tape[s.nodes.size]? with
+    | some (.boolean b) =>
+      if !forced then x := b
+      else if b != x && rng.isNone then throw .overrun
+    | _ =>
+      if rng.isNone then throw .overrun
+      x := !forced || i < lo
   else if let some stream := s.rng then
     if !forced then
       let (w,r) := Internal.word.run stream.root
@@ -58,6 +62,38 @@ def array (gen : Gen α) (minSize : Nat := 0) (maxSize : Nat := 64) : Gen (Array
     if !(← more minSize maxSize i) then break
     values := values.push (← gen)
   return values
+
+/-- Retain distinct values in draw order, including all attempts on the tape. -/
+def uniqueArray [BEq α] (gen : Gen α) (lo hi : Nat) : Gen (Array α) := do
+  if lo > hi then invalid "Invalid size bounds"
+  let mut xs := #[]
+  let mut retries := 0
+  -- At most hi successes, max 3 (2*hi) + 1 misses and a terminal decision.
+  for _ in [:hi + max 3 (2*hi) + 2] do
+    let exhausted := retries > max 3 (2*xs.size)
+    if exhausted && xs.size < lo then throw .overrun
+    if !(← more lo hi xs.size exhausted) then return xs
+    let x ← gen
+    if xs.contains x then retries := retries + 1
+    else xs := xs.push x
+  invalid "Distinct draw limit exceeded"
+
+/-- Sample positions without replacement. The optional transformation runs at each pick. -/
+def selectMap (xs : Array α) (lo hi : Nat) (f : α → Gen β)
+    (ordered := false) : Gen (Array β) := do
+  let hi := min hi xs.size
+  if lo > hi then invalid "Invalid selection size"
+  let mut left := Array.range xs.size
+  let mut out : Array (Nat × β) := #[]
+  for _ in [:xs.size] do
+    if !(← more lo hi out.size) then break
+    let k ← nat 0 (left.size-1)
+    let some i := left[k]? | invalid "Invalid position"
+    let some x := xs[i]? | invalid "Invalid selection"
+    left := left.eraseIdx! k
+    out := out.push (i, ← f x)
+  if ordered then out := out.qsort (·.1 < ·.1)
+  return out.map Prod.snd
 
 def list (gen : Gen α) (minSize : Nat := 0) (maxSize : Nat := 64) : Gen (List α) :=
   Array.toList <$> array gen minSize maxSize

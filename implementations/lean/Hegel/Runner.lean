@@ -92,6 +92,7 @@ def Report.render (r : Report) :=
 open Internal
 
 structure Event where
+  spans : SpanGroups := #[]
   phase : String
   result : CaseResult
   nodes : Array Node
@@ -116,6 +117,7 @@ private def execute (prop : Property Unit) (settings : Settings) (phase : String
     | .error (.error message) => {status := .error, message, annotations}
     | .error _ => {status := .error, message := "Unexpected recursion control"}
   let event : Event := {
+    spans := (← session.get).spans
     phase, result, nodes := (← session.get).nodes
     counted := (← session.get).counted
     accepted := result.status == .failed && accept == some result.origin }
@@ -168,31 +170,39 @@ private structure Copies where
   seen : Std.HashSet Tape := ∅
   source : Array Node := #[]
   remaining : Nat := 0
+  ranges : Array (Array (Nat × Nat)) := #[]
 
-private def sameGroup (x y : Node) : Bool :=
-  match x,y with
-  | .integer .., .integer .. | .boolean .., .boolean .. => true
-  | _,_ => false
+private def groups (e : Event) : Array (Array (Nat × Nat)) := Id.run do
+  let mut result := #[]
+  for (_,ranges) in e.spans do
+    if ranges.size < 2 then continue
+    let sorted := ranges.qsort fun (i,j) (k,l) => i < k || (i == k && j < l)
+    let mut distinct := #[]
+    for span in sorted do
+      if distinct.back? != some span then distinct := distinct.push span
+    if distinct.size > 1 then result := result.push distinct
+  return result
 
 private def compatible (x y : Node) : Bool :=
   match x,y with
   | .integer _ a b, .integer _ c d => a == c && b == d
-  | .boolean _ p, .boolean _ q => p == q
+  | .boolean _ p, .boolean _ q | .continuation _ p _, .continuation _ q _ => p == q
   | _,_ => false
 
 private def proposal (c : Copies) : Random (Option Tape × Nat) := do
-  let n := c.source.size
   for k in [:c.remaining] do
-    let _ ← word
-    let i ← index n
-    let j ← index (n-1)
+    let spans := c.ranges[← index c.ranges.size]!
+    let i ← index spans.size
+    let j ← index (spans.size-1)
     let j := if j >= i then j+1 else j
-    let a := min i j
-    let b := max i j
-    if !compatible c.source[a]! c.source[b]! then continue
-    let values := c.source.map Node.value
-    let x := if (← word) >>> 63 == 1 then values[a]! else values[b]!
-    let tape := (values.set! a x).set! b x
+    let (a,b) := spans[min i j]!
+    let (d,f) := spans[max i j]!
+    if a == b || d == f || !compatible c.source[a]! c.source[d]! then continue
+    let xs := c.source.map Node.value
+    let tape ← if f <= b then pure (xs.extract 0 d ++ xs.extract a xs.size)
+      else do
+        let donor := if (← word) >>> 63 == 1 then xs.extract a b else xs.extract d f
+        pure (xs.extract 0 a ++ donor ++ xs.extract b d ++ donor ++ xs.extract f xs.size)
     if !c.seen.contains tape then return (some tape, c.remaining-k-1)
   return (none,0)
 
@@ -221,17 +231,16 @@ private def generate (name : String) (prop : Property Unit) (opts : Settings)
       root := next
       stream := some s
     let e ← execute prop opts "generate" observe stream tape
-    if e.nodes.size > 1 then
-      copies := {copies with seen := copies.seen.insert (e.nodes.map Node.value)}
-      if valid >= 9 && tape.isNone && e.result.status == .passed &&
-          e.nodes.all (sameGroup e.nodes[0]!) then
-        copies := {copies with source := e.nodes, remaining := 5}
+    copies := {copies with seen := copies.seen.insert (e.nodes.map Node.value)}
+    if valid >= 9 && tape.isNone && e.result.status == .passed then
+      let ranges := groups e
+      copies := {copies with source := e.nodes, ranges, remaining := if ranges.isEmpty then 0 else 5}
     match e.result.status with
     | .passed =>
       valid := valid+1
       if e.nodes.isEmpty then break
     | .failed => return ← finish name prop opts e observe root
-    | .discarded =>
+    | .discarded | .overrun =>
       invalid := invalid+1
       if !suppress && valid < 10 && invalid >= 50 then return error "FilterTooMuch"
       if invalid > 458+100*valid then
@@ -249,7 +258,7 @@ def checkObserved (name : String) (property : Property Unit) (settings : Setting
     if e.phase == "generate" then
       match e.result.status with
       | .passed => stats.modify fun s => {s with valid := s.valid+1}
-      | .discarded => stats.modify fun s => {s with invalid := s.invalid+1}
+      | .discarded | .overrun => stats.modify fun s => {s with invalid := s.invalid+1}
       | _ => pure ()
     observe e
   return {report with evaluations := ← count.get, stats := ← stats.get}
