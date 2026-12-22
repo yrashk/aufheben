@@ -1,0 +1,292 @@
+# frozen_string_literal: true
+module Hegel
+  # Reducer for a scalar or an array of nonnegative integers. All candidates
+  # are evaluated by running the original property with a replacement tape.
+  class Shrink
+    def initialize(values, low, high, maximum, stream, &evaluate)
+      @best = @checkpoint = values
+      @lo, @hi, @maximum = low, high, maximum
+      @stream, @evaluate = stream, evaluate
+      @seen = { values => true }
+      @changed = {}
+    end
+
+    def search
+      k = 1
+      k = k < 5 ? k + 1 : k * 2 while yield(k)
+      return if k <= 5
+      a, b = k/2, k
+      while b - a > 1
+        mid = (a+b)/2
+        yield(mid) ? a = mid : b = mid
+      end
+    end
+
+    def factors(n)
+      d = 2
+      while d <= 1000 && d*d <= n
+        if n % d == 0
+          yield d
+          n /= d while n % d == 0
+        end
+        d += 1
+      end
+      yield n if n > 1
+    end
+
+    def minimize(i)
+      yield 0
+      yield 1
+      n = @best[i]
+      search { |k| k < n.bit_length && yield(n % (1 << (n.bit_length-k))) }
+      base = @best[i]
+      if base > 255
+        yield base >> (base.bit_length - 8)
+        yield base & 255
+      end
+      while @best[i] > 0
+        before = @best[i]
+        search { |k| yield(before >> k) }
+        [3,5,7,10].each { |d| yield @best[i]/d }
+        factors(@best[i]) { |d| yield @best[i]/d if d > 7 }
+        [10,2].each do |radix|
+          n, power = @best[i], radix
+          while power < n && n % power == 0
+            if n % (power * radix) != 0
+              yield power
+              break
+            end
+            power *= radix
+          end
+        end
+        [2,1].each do |step|
+          n = @best[i]
+          search { |k| n >= k*step && yield(n - k*step) }
+        end
+        break if before == @best[i]
+      end
+      n = @best[i]
+      keep, step = 2, 1
+      while n.bit_length > 8 && keep < n.bit_length
+        break if yield(n >> (n.bit_length - keep))
+        step = keep/2 if keep >= 8 && (keep & (keep-1)).zero?
+        keep += step
+      end
+    end
+
+    def rank(x) = 2*x.abs - (x > 0 ? 1 : 0)
+    def order(xs) = [xs.size, xs.map { |x| rank(x) }]
+    def tape(xs) = @maximum ? xs.flat_map { |x| [true,x] } + [false] : xs
+
+    def attempt(xs, mode = :reduce)
+      better = (order(xs) <=> order(@best)).negative?
+      return false if !better && mode == :reduce
+      eligible = better && mode != :inspect
+      unless @seen.key?(xs) && mode != :continuation
+        @stream.spawn if mode == :probe
+        @seen[xs] = @evaluate.call(tape(xs), eligible, false)
+      end
+      return false unless eligible && @seen[xs]
+      @best = xs
+      if xs.size == @checkpoint.size
+        xs.each_index { |i| @changed[i] = true if xs[i] != @checkpoint[i] }
+      else
+        @changed.clear
+      end
+      true
+    end
+
+    def replace(i, x, mode = :reduce)
+      return true if @best[i] == x
+      return false unless x.between?(@lo, @hi)
+      xs = @best.dup
+      xs[i] = x
+      attempt(xs, mode)
+    end
+
+    def neighbor(i, delta, mode = :inspect)
+      j = (@lo.zero? ? @best[i] : rank(@best[i])) + delta
+      return if j < 0
+      x = @lo.zero? ? j : j.odd? ? (j+1)/2 : -(j/2)
+      replace(i, x, mode)
+    end
+
+    def lower_offset
+      active = @changed.keys.select { |i| @best[i] > 0 }
+      return if active.size < 2
+      base = @best
+      offset = base.values_at(*active).min
+      search do |k|
+        k <= offset && attempt(base.each_index.map { |i| active.include?(i) ? base[i]-k : base[i] })
+      end
+      @changed.clear
+      @checkpoint = @best
+    end
+
+    def repeat
+      loop do
+        previous = @best
+        yield
+        break if previous == @best
+      end
+    end
+
+    def binary
+      repeat do
+        @best.each_index do |i|
+          minimize(i) do |v|
+            ok = replace(i, v) || (v > 0 && replace(i, -v))
+            lower_offset if ok
+            ok
+          end
+        end
+      end
+    end
+
+    def reduce_group(places)
+      group = ->(v) { v >= 0 && attempt(@best.each_index.map { |i| places.include?(i) ? v : @best[i] }) }
+      group.call(0)
+      repeat do
+        group.call(@best[places.first]/2)
+        [2,1].each { |step| search { |k| group.call(@best[places.first] - k*step) } }
+      end
+    end
+
+    def delete_and_group
+      repeat do
+        k = 0
+        while k < 2 * @best.size
+          xs = @best.dup
+          xs.delete_at(k/2)
+          attempt(xs)
+          k += 1
+        end
+      end
+      return if @best.size < 2
+      attempt([])
+      @best.uniq.each do |value|
+        places = @best.each_index.select { |i| @best[i] == value }
+        next if value.zero? || places.size < 2
+        reduce_group(places)
+        next unless places.size.between?(3,8)
+        places.each do |skip|
+          break unless places.all? { |i| @best[i] == value }
+          reduce_group(places - [skip])
+        end
+      end
+    end
+
+    def raw(ts)
+      xs = []
+      ts.each_with_index do |v,i|
+        if i.odd?
+          xs << (v == true ? 1 : v == false ? 0 : v)
+        elsif v == 0 || !v
+          return attempt(xs)
+        end
+      end
+      prefix = tape(xs)[0...-1]
+      prefix << true if ts.length.odd?
+      return if @seen.keys.any? { |seq| tape(seq).take(prefix.size) == prefix }
+      @evaluate.call(prefix, false, true)
+    end
+
+    def chunks
+      ts = tape(@best)
+      n = ts.size
+      [4,3,2,1].each { |k| (0..n-k).each { |i| raw(ts.take(i) + ts.drop(i+k)) } }
+      (n-1).downto(1) do |k|
+        (n-k-1).downto(0) do |i|
+          shorter = ts.take(i) + ts.drop(i+k)
+          raw(shorter)
+          prev = ts[i-1]
+          next if i.zero? || !prev || prev == 0
+          shorter[i-1] = prev == true ? false : prev-1
+          raw(shorter)
+        end
+      end
+      ts = tape(@best)
+      k = ts.size
+      while k > 0
+        i = 0
+        while i+k <= ts.size
+          if !ts[i] || ts[i] == 0
+            i += 1
+            next
+          end
+          raw(ts.each_index.map { |j| j < i || j >= i+k ? ts[j] : j.odd? ? 0 : false })
+          i += k
+        end
+        k >>= 1
+      end
+    end
+
+    def redistribute
+      if @best.size > 1
+        repeat do
+          (@best.size-2).downto(0) do |i|
+            total = @best[i] + @best[i+1]
+            attempt(@best.take(i) + [0,total] + @best.drop(i+2)) if total <= @hi
+          end
+        end
+      end
+      attempt(@best[0...-1]) if @best.size > 1 && @best.size < @maximum
+      (1...@best.size).each { |k| attempt(@best.take(k)) }
+      [0,@best.last-1].uniq.each do |target|
+        next if target < 0
+        lowered = @best[0...-1] + [target]
+        attempt(lowered)
+        3.times { raw(tape(lowered)[0...-1] + [true]) } if @best.size < @maximum
+      end
+    end
+
+    def probe
+      @best.each_index do |i|
+        neighbor(i, 1, :probe)
+        replace(i, @lo.zero? ? @hi : @lo, :probe)
+      end
+      if @maximum && !@best.empty? && @best.size < @maximum
+        r = @stream.spawn.parameters
+        extended = @best.dup
+        q = 1 - 1.0 / (2 + [5, @maximum/2.0].min)
+        loop do
+          extended << r.integer(0, @hi)
+          break if extended.size >= @maximum || (r.word & 255) < (256*(1-q)).to_i.clamp(1,255)
+        end
+        attempt(extended, :continuation)
+      end
+      @best.each_index { |i| (1..5).each { |d| neighbor(i,d); neighbor(i,-d) } }
+    end
+
+    def run
+      @best.each_index { |i| replace(i, 0, :inspect) } if @maximum
+      early = false
+      repeat do
+        start = @best
+        binary if early
+        delete_and_group if @maximum
+        @best.each_index { |i| replace(i, 0) }
+        if @best.size > 1
+          attempt(@best.sort)
+          chunks
+        end
+        before = @best
+        binary unless early
+        early = start.size == @best.size && @best.size > 1 && before != @best
+        lower_offset
+        repeat do
+          @best.each_index do |i|
+            a, b = 0, @best[i]
+            while b-a > 1
+              mid = (a+b)/2
+              replace(i,mid) ? b = mid : a = mid
+            end
+          end
+        end
+        redistribute if @maximum && !@best.empty?
+        probe
+      end
+      tape(@best)
+    end
+  end
+end

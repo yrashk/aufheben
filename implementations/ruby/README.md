@@ -1,0 +1,62 @@
+# Pure Ruby Hegel subsets
+
+Both entry points use the same Ruby engine, targeting the portable
+libhegel 0.53.8 observations. Select one load path per process because
+both projects define Hegel. The engine and verifier run with gems disabled.
+The API tests use Minitest. Tested with CRuby 3.4.6.
+
+```sh
+./test.sh
+ruby --disable-gems verify.rb
+ruby -Imeganemura/lib -rhegel -e 'Hegel.test(seed: 7) { |tc| tc.draw_integer(1, 9) }'
+ruby -Ihiasinho/lib -rhegel -e 'Hegel.test(seed: 7) { |tc| tc.draw(Hegel.integers(min_value: 1, max_value: 9)) }'
+```
+
+## API and source boundaries
+
+* [meganemura](https://github.com/meganemura/hegel-ruby/tree/cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c)
+  supplies the modern API target. The subset includes Hegel.test,
+  Generators, draw, assume, reject, map, filter, flat_map, tuples,
+  sampling, alternatives and unique arrays. Derandomization uses seed
+  zero. Reporting and settings are partial. The generator tests adapt
+  selected examples from test/hegel/test_generators.rb, test_generator.rb
+  and test/support/conformance.rb under [MIT](meganemura/LICENSE.txt).
+* [hiasinho](https://github.com/hiasinho/hegel-ruby/tree/35927a2f4bde5af2de485ad9b4495ba6da108e6d)
+  supplies the earlier API target. Includes signed 64-bit integer and
+  array generators, Runner, TestResult and FailureReport. Native::Error
+  is a compatibility exception. The public API and runner tests are
+  adapted under [MIT](hiasinho/LICENSE). The engine identity assertion
+  uses aufheben-ruby. Only the [original baseline](../../baselines/)
+  targets this binding's libhegel 0.44.0.
+* See [engine attribution](LICENSE.hegel) and [expm1 attribution](LICENSE.expm1).
+  Neither entry point loads an upstream binding or worker.
+
+The standalone verifier compares callbacks, exact choices, verdicts,
+results and re-execution of real failure blobs. The JSON-lines worker
+uses the same engine through portable.rb. Run from properties with
+the pinned Python oracle environment to reproduce comparisons.
+
+```sh
+for report in ruby-before ruby-core ruby-holdout; do
+  for mode in --replay --replay-all; do
+    python differential.py "$mode" "reports/$report.json" --worker ruby --disable-gems ../implementations/ruby/worker.rb
+  done
+done
+python differential.py --family integer --cases 12 --vary-budget --seed 4628297716282153373 --control --out /tmp/control.json --worker ruby --disable-gems ../implementations/ruby/worker.rb
+```
+
+The control should exit nonzero. It altered forced flags in 9 of 12 cases.
+The [historical audit](../../properties/reports/ruby-audit.json) covers
+3,224 generated inputs and 12 reduced cases across six campaigns,
+with 3,208 distinct comparisons.
+
+## Limits
+
+Shrinking specializes in scalar integers and sums of nonnegative integer
+lists. Other failures can replay without minimization. Replay currently
+accepts raw integer and boolean tapes. Floating point, text, binary,
+tree, UUID and IP programs are pending. Stateful testing, database
+persistence, multiple failures, target search, comprehensive health checks,
+reporting and framework integrations remain open. The two public API
+suites cover only selected behavior. The portable worker exercises the
+shared engine independently of those entry points.

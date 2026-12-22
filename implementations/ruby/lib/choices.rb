@@ -1,0 +1,242 @@
+# frozen_string_literal: true
+require_relative "stream"
+
+module Hegel
+  class Error < StandardError; end
+  class ReproductionMismatch < Error; end
+  class ClosedTestCase < Error; end
+  class Rejected < Exception; end
+  class Interrupted < Exception; end
+
+  module Blob
+    module_function
+
+    def encode(values)
+      data = [0, values.size].pack("CV")
+      values.each do |x|
+        case x
+        when Integer
+          n = x.bit_length / 8 + 1
+          data << [0, 10, n].pack("CCV")
+          n.times { |i| data << ((x >> (8 * i)) & 255) }
+        when true, false
+          data << 1 << (x ? 1 : 0)
+        else
+          raise Error, "unsupported replay type"
+        end
+      end
+      [data].pack("m0")
+    end
+
+    def decode(blob)
+      raw = blob.unpack1("m0")
+      raise ArgumentError unless raw.bytesize >= 5 && raw.getbyte(0).zero?
+      pos = 5
+      values = []
+      raw.unpack1("@1V").times do
+        tag, sub = raw.getbyte(pos), raw.getbyte(pos + 1)
+        pos += 2
+        if tag == 1 && [0, 1].include?(sub)
+          values << (sub == 1)
+        elsif tag == 0 && sub == 10
+          n = raw.unpack1("V", offset: pos)
+          pos += 4
+          raise ArgumentError unless n && n.positive? && pos + n <= raw.bytesize
+          x = raw.getbyte(pos + n - 1) >= 128 ? -1 : 0
+          (n-1).downto(0) { |i| x = (x << 8) | raw.getbyte(pos + i) }
+          pos += n
+          values << x
+        else
+          raise ArgumentError
+        end
+      end
+      raise ArgumentError unless pos == raw.bytesize && encode(values) == blob
+      values
+    rescue ArgumentError
+      raise Error, "reproduction run failed: blob could not be decoded"
+    end
+  end
+
+  class Generator
+    attr_reader :label
+    def initialize(label, &draw)
+      @label, @draw = label, draw
+    end
+
+    def do_draw(tc) = @draw.call(tc)
+    def map(&transform) = Generator.new(:map) { |tc| transform.call(tc.generate(self)) }
+    def flat_map(&next_gen) = Generator.new(:flatmap) { |tc| tc.generate(next_gen.call(tc.generate(self))) }
+
+    def filter(&predicate)
+      Generator.new(:filter) do |tc|
+        attempt = 3.times.lazy.map { tc.span(:attempt) { tc.generate(self) } }
+        attempt.find(-> { raise Interrupted }, &predicate)
+      end
+    end
+  end
+
+  module Builders
+    def integers(min_value: nil, max_value: nil)
+      lo, hi = min_value || -2**63, max_value || 2**63-1
+      Generator.new(:integer) do |tc|
+        raise Error, "integers: max_value < min_value" if hi < lo
+        tc.integer(lo, hi)
+      end
+    end
+
+    def booleans(p: 0.5)
+      Generator.new(:boolean) do |tc|
+        raise Error, "p must be between 0 and 1" unless p.between?(0,1)
+        tc.span(:bool) { tc.boolean(p.to_f, p == 0 ? false : p == 1 ? true : nil) }
+      end
+    end
+
+    def arrays(elements, min_size: 0, max_size: nil, unique: false)
+      high = max_size || (min_size > 100 ? min_size + 100 : 100)
+      Generator.new([unique ? :unique : :list, elements.label, min_size, high]) do |tc|
+        raise Error, "min_size must not be negative" if min_size < 0
+        raise Error, "max_size < min_size" if high < min_size
+        xs = []
+        rejected = 0
+        loop do
+          stop = rejected > [3, 2*xs.size].max
+          raise Interrupted if stop && xs.size < min_size
+          break unless tc.more(min_size, high, xs.size, stop)
+          x = tc.generate(elements)
+          unique && xs.include?(x) ? rejected += 1 : xs << x
+        end
+        xs
+      end
+    end
+
+    def just(x) = Generator.new(:constant) { x }
+    def sampled_from(xs)
+      values = xs.to_a
+      Generator.new(:sample) do |tc|
+        raise Error, "collection must not be empty" if values.empty?
+        values.fetch(tc.integer(0, values.size - 1))
+      end
+    end
+    def tuples(*gens) = Generator.new([:tuple, gens.map(&:label)]) { |tc| gens.map { |g| tc.generate(g) } }
+    def one_of(*gens)
+      Generator.new([:branch, gens.map(&:label)]) do |tc|
+        tc.generate(gens.fetch(tc.integer(0, gens.size - 1)))
+      end
+    end
+  end
+
+  class TestCase
+    attr_reader :nodes, :drawn_values, :spans, :root
+
+    def initialize(rng = nil, tape = nil)
+      @rng, @tape = rng&.parameters, tape
+      @nodes, @drawn_values, @spans = [], [], {}
+    end
+
+    def close = @closed = true
+    def assume(condition) = (reject unless condition)
+    def reject = raise Rejected
+    def values = @nodes.map { |node| node[:value] }
+
+    def span(label)
+      pair = [@nodes.length, nil]
+      (@spans[label] ||= []) << pair
+      yield
+    ensure
+      pair[1] = @nodes.length
+    end
+
+    def snapshot(value)
+      case value
+      when Array then value.map { |x| snapshot(x) }.freeze
+      when Hash then value.transform_values { |v| snapshot(v) }.freeze
+      when String then value.dup.freeze
+      else value
+      end
+    end
+
+    def draw(generator, label: nil)
+      raise ClosedTestCase if @closed
+      @root ||= generator.label
+      x = generate(generator)
+      @drawn_values << snapshot(x)
+      x
+    end
+
+    def generate(generator)
+      label = generator.label
+      # Collection size bounds constrain draws but do not identify a span.
+      label = label.take(2) if label.is_a?(Array) && [:list, :unique].include?(label.first)
+      span(label) { generator.do_draw(self) }
+    end
+
+    def prefix
+      if @tape && !@rng && @nodes.size >= @tape.size
+        raise ReproductionMismatch, "reproduction overran while drawing values"
+      end
+      @tape&.fetch(@nodes.size, nil)
+    end
+
+    def integer(lo, hi, dependent: false)
+      span(:int) do
+        center = 0.clamp(lo, hi)
+        x = prefix
+        if x.nil?
+          x = @rng ? @rng.integer(lo,hi) : center
+        elsif !x.is_a?(Integer) || !x.between?(lo,hi)
+          raise ReproductionMismatch, "invalid integer" unless @rng
+          x = dependent ? center : center < hi ? center + 1 : [lo, center - 1].max
+        end
+        @nodes << {type: "integer", value: x, was_forced: false,
+                   constraints: {min_value: lo, max_value: hi, weights: nil, shrink_towards: 0}}
+        x
+      end
+    end
+
+    def boolean(p, forced = nil, collection: false)
+      v = prefix
+      x = if !forced.nil?
+            forced
+          elsif !v.nil?
+            v != false
+          elsif !@rng
+            false
+          elsif collection
+            (@rng.word & 255) >= (256 * (1-p)).to_i.clamp(1,255)
+          else
+            @rng.word < (p * (1 << 64)).to_i
+          end
+      @nodes << {type: "boolean", value: x, was_forced: !forced.nil?, constraints: {p: p}}
+      x
+    end
+
+    def more(lo, hi, size, stop = false)
+      return size < lo if lo == hi
+      q = 1 - 1.0 / (2 + [[lo, 5].max, (hi-lo)/2.0].min)
+      boolean(q, stop || size >= hi ? false : size < lo ? true : nil, collection: true)
+    end
+
+    # Laziness keeps proposal choices interleaved with case-stream creation.
+    def proposals(stream, seen)
+      groups = @spans.values.map { |g| g.uniq.sort }.select { |g| g.size > 1 }
+      xs = values
+      Enumerator.new do |out|
+        next if groups.empty?
+        5.times do
+          group = stream.pick(groups)
+          i, j = stream.index(group.size), stream.index(group.size - 1)
+          j += 1 if j >= i
+          (a,b),(c,d) = group.values_at(*[i,j].sort)
+          next if a == b || c == d || @nodes[a][:constraints] != @nodes[c][:constraints]
+          candidate = if d <= b
+                        xs[...c] + xs[a..]
+                      else
+                        src = stream.word[63] == 1 ? xs[a...b] : xs[c...d]
+                        xs[...a] + src + xs[b...c] + src + xs[d..]
+                      end
+          out << candidate unless seen.key?(candidate)
+        end
+      end
+    end
+  end
+end

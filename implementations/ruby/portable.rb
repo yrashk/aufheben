@@ -1,0 +1,89 @@
+# frozen_string_literal: true
+require "json"
+require_relative "lib/engine"
+
+module Portable
+  extend Hegel::Builders
+  class Failure < StandardError; end
+  module_function
+
+  def encode(x)
+    case x
+    when Integer then x.abs >= 2**63 ? ["integer", x.to_s] : x
+    when Array then x.map { |v| encode(v) }
+    when Hash then x.transform_values { |v| encode(v) }
+    else x
+    end
+  end
+
+  def decode(x)
+    case x
+    when Array
+      if x.length == 2 && x.first == "integer"
+        n = Integer(x.last, 10)
+        raise ArgumentError, "invalid integer tag" unless encode(n) == x
+        return n
+      end
+      x.map { |v| decode(v) }
+    when Hash then x.transform_values { |v| decode(v) }
+    else x
+    end
+  end
+
+  def compile(p)
+    lo, hi = p.values_at(:lo,:hi)
+    ints = integers(min_value: lo, max_value: hi)
+    a, b = p.values_at(:minimum,:maximum)
+    case p[:kind]
+    when "boolean", "weighted" then booleans(p: p.fetch(:p,0.5))
+    when "integer", "dependent" then ints
+    when "affine" then ints.map { |x| p[:scale] * x + p[:offset] }
+    when "filter" then ints.filter { |x| x % p[:divisor] != 0 }
+    when "sample" then sampled_from(p[:values])
+    when "constant" then just(p[:value])
+    when "branch" then one_of(*p[:parts].map { |q| compile(q) })
+    when "tuple" then tuples(*p[:parts].map { |q| compile(q) })
+    when "flatmap"
+      ints.flat_map { |n| Hegel::Generator.new(:flags) { |tc| [n, Array.new(n) { tc.generate(booleans) }] } }
+    when "list", "unique", "sequence", "set"
+      inner = p[:element] ? compile(p[:element]) : ints
+      gen = arrays(inner, min_size: a, max_size: b, unique: %w[set unique].include?(p[:kind]))
+      p[:kind] == "set" ? gen.map { |xs| ["set", xs.sort] } : gen
+    when "dict", "subsequence", "permutation"
+      Hegel::Generator.new(p[:kind]) do |tc|
+        values = p[:values]
+        remaining = values.each_index.to_a
+        selected = []
+        while !remaining.empty? && (p[:kind] == "permutation" || tc.more(a,b,selected.size))
+          i = remaining.delete_at(tc.integer(0,remaining.size-1))
+          selected << (p[:kind] == "dict" ? [values[i], tc.generate(booleans)] : i)
+        end
+        next selected.to_h if p[:kind] == "dict"
+        selected.sort! if p[:kind] == "subsequence"
+        values.values_at(*selected)
+      end
+    else raise NotImplementedError, p[:kind]
+    end
+  end
+
+  def run(request, blob: nil)
+    p = request.fetch(:program)
+    gen = compile(p)
+    trace = []
+    engine = Hegel::Engine.new(seed: request[:seed], test_cases: request.fetch(:budget,32),
+                               suppress: p[:suppress_filter], observer: trace.method(:<<)) do |tc|
+      x = tc.draw(gen)
+      if p[:kind] == "dependent"
+        lo, hi = [x,tc.draw(gen)].minmax
+        tc.draw(Hegel::Generator.new(:integer) { |t| t.integer(lo,hi,dependent: true) })
+      end
+      x = x.sum if p[:kind] == "list"
+      tc.assume(x.even?) if p[:even_only]
+      tc.assume(x % p[:multiple_of] == 0) if p[:multiple_of]
+      raise Failure if p[:fail_at] && x.between?(p[:fail_at], p.fetch(:fail_through,x))
+    end
+    result = blob ? engine.replay(blob) : engine.run
+    raise engine.final.error if engine.final && !engine.final.error.is_a?(Failure)
+    encode({trace: trace, result: result})
+  end
+end

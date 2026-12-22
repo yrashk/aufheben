@@ -1,0 +1,113 @@
+# frozen_string_literal: true
+require_relative "choices"
+require_relative "shrink"
+
+module Hegel
+  class Engine
+    Outcome = Data.define(:tc, :verdict, :error)
+    attr_reader :final, :blob
+
+    def initialize(seed:, test_cases:, suppress: false, observer: nil, &property)
+      raise ArgumentError, "property required" unless property
+      unless test_cases.is_a?(Integer) && test_cases.between?(1, Stream::MASK)
+        raise ArgumentError, "expected a positive test_cases budget"
+      end
+      @rng = Stream.seeded(seed || Random.new_seed & Stream::MASK)
+      @budget, @suppress, @observer, @property = test_cases, suppress, observer, property
+    end
+
+    def invoke(stream, tape, phase, eligible = nil, partial = false)
+      tc = TestCase.new(stream, tape)
+      verdict = "pass"
+      failure = nil
+      begin
+        @property.call(tc)
+      rescue Rejected
+        verdict = "reject"
+      rescue Interrupted
+        verdict = "interrupted"
+      rescue ReproductionMismatch
+        raise unless partial
+        verdict = "interrupted"
+      rescue Error
+        raise
+      rescue StandardError => e
+        verdict, failure = "fail", e
+      ensure
+        tc.close
+      end
+      if !stream && tape && tc.values != tape
+        raise ReproductionMismatch, "unused or invalid replay choices"
+      end
+      if @observer
+        event = {draws: verdict == "interrupted" ? [] : tc.drawn_values, verdict: verdict,
+                 phase: phase, choice_nodes: phase == "unreported" ? nil : tc.nodes}
+        event[:accepted] = eligible && verdict == "fail" unless eligible.nil?
+        @observer.call(event)
+      end
+      Outcome.new(tc, verdict, failure)
+    end
+
+    def replay(blob)
+      @final = invoke(nil, Blob.decode(blob), "final")
+      case @final.verdict
+      when "fail" then @blob = blob
+      when "reject" then raise ReproductionMismatch, "reproduction was rejected by an assumption"
+      else raise ReproductionMismatch, "reproduction passed instead of failing"
+      end
+      {status: "fail", draws: @final.tc.drawn_values, blob: blob}
+    end
+
+    def reduce(tc)
+      tape = tc.values
+      list = tc.root.is_a?(Array) && tc.root.take(3) == [:list,:integer,0] &&
+             tape.size >= 3 && tape.size.odd? && tc.nodes.each_with_index.all? do |node,i|
+               i.odd? ? node[:constraints][:min_value] == 0 : node[:value] == (i < tape.size-1)
+             end
+      if list || (tape.size == 1 && tape.first.is_a?(Integer))
+        5.times do
+          outcome = invoke(nil, tape, "unreported")
+          raise ReproductionMismatch, "unstable failure" unless outcome.error
+        end
+        bounds = tc.nodes[list ? 1 : 0][:constraints]
+        shrinker = Shrink.new(tape.grep(Integer), bounds[:min_value], bounds[:max_value],
+                              list ? tc.root.last : nil, @rng) do |choices, eligible, partial|
+          invoke(nil, choices, "shrink", eligible, partial).verdict == "fail"
+        end
+        tape = shrinker.run
+      end
+      replay(Blob.encode(tape))
+    end
+
+    def run
+      seen = {}
+      pending = nil
+      valid = invalid = 0
+      while valid < @budget
+        prefix = begin
+          pending&.next
+        rescue StopIteration
+          nil
+        end
+        stream = valid + invalid == 0 && @budget > 1 ? nil : @rng.spawn
+        outcome = invoke(stream, prefix, "generate")
+        tc = outcome.tc
+        seen[tc.values] = true
+        case outcome.verdict
+        when "fail" then return reduce(tc)
+        when "pass"
+          valid += 1
+          pending = tc.proposals(@rng, seen) if !prefix && valid >= 10
+        else
+          invalid += 1
+          if valid < 10 && invalid >= 50 && !@suppress
+            return {status: "health_check", check: "filter_too_much"}
+          end
+          return {status: valid.zero? ? "unsatisfiable" : "pass"} if invalid > 458 + 100*valid
+        end
+        break if tc.nodes.empty?
+      end
+      {status: valid.zero? ? "unsatisfiable" : "pass"}
+    end
+  end
+end
