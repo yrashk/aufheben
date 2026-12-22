@@ -77,8 +77,10 @@ class Case:
         slot = len(group)
         group.append(None)
         start = len(self.nodes)
-        yield
-        group[slot] = (start, len(self.nodes))
+        try:
+            yield
+        finally:
+            group[slot] = (start, len(self.nodes))
 
     def integer(self, lo, hi, dependent=False):
         with self.span("int"):
@@ -183,6 +185,9 @@ class Case:
         kind = p["kind"]
         if kind == "float":
             return draw_float(self, p)
+        if kind == "tree":
+            from .recursion import tree
+            return tree(self, p)
         if kind == "constant":
             return p["value"]
         if kind == "integer":
@@ -264,7 +269,7 @@ def key(values):
 
 
 def mutate(case, rng, seen):
-    groups = [list(dict.fromkeys(g)) for g in case.spans.values()]
+    groups = [sorted(set(g)) for g in case.spans.values()]
     groups = [g for g in groups if len(g) > 1]
     if not groups:
         return
@@ -276,8 +281,11 @@ def mutate(case, rng, seen):
         (a,b), (c,d) = group[min(i,j)], group[max(i,j)]
         if a == b or c == d or case.nodes[a]["constraints"] != case.nodes[c]["constraints"]:
             continue
-        src = values[a:b] if rng.word() >> 63 else values[c:d]
-        prefix = values[:a] + src + values[b:c] + src + values[d:]
+        if d <= b:
+            prefix = values[:c] + values[a:]
+        else:
+            src = values[a:b] if rng.word() >> 63 else values[c:d]
+            prefix = values[:a] + src + values[b:c] + src + values[d:]
         if key(prefix) not in seen:
             yield prefix
 

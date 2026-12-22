@@ -91,3 +91,13 @@ acceptance after each decision and scheduling list shrink attempts through
 the same callbacks brought all 684 frozen and 1,184 generated traces into
 agreement. These comparisons include final blobs and partial choice nodes.
 They do not check timing, span metadata, or every field of a shrink report.
+
+## Recursive generation
+
+The [tree campaign](../../properties/reports/trees.json) adds 300 inputs
+and six frozen runs. Both Python adapters matched the generated traces.
+Run the previous upstream pytest command with
+`tests/test_generators_recursive.py` added. The six files passed 108 tests
+in the latest run. The local suite now has nine tests and 690 frozen runs.
+The public API supports dynamic branch arities, retry budgets and depth
+limits. Only the binary-tree family has differential evidence for recursion.

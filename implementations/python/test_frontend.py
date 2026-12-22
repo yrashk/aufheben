@@ -75,3 +75,19 @@ class NativeProperties(unittest.TestCase):
         self.assertIn(False, accepted)
         self.assertEqual(cases[-1].metadata.reproduction_blob, blob([True, 7, False]))
         self.assertIsNone(cases[-1].metadata.phase)
+
+    def test_recursive_tree_budget(self):
+        def leaves(x, depth):
+            self.assertLessEqual(depth, 5)
+            if isinstance(x, tuple):
+                self.assertEqual(len(x), 2)
+                return sum(leaves(child, depth+1) for child in x)
+            self.assertTrue(-12 <= x <= 12)
+            return 1
+
+        def prop(tc):
+            tree = g.recursive(g.integers(-12, 12), lambda t: g.tuples(t, t),
+                               max_depth=5, max_leaves=7)
+            self.assertLessEqual(leaves(tc.draw(tree), 0), 7)
+
+        hegel.run(prop, seed=42, test_cases=100, database=None)

@@ -18,7 +18,7 @@ EXTENDED = ("flags", "palette", "product", "branch", "records", "nested", "mappe
 VALUES = ("weighted", "binary", "text", "permutation", "subsequence", "dict",
           "unique", "set", "flatmap", "filter")
 FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exhausted", "discard",
-                                         "window", "divisible", "alphabet", "probability-edges", "float-bounds", "unicode")
+                                         "window", "divisible", "alphabet", "probability-edges", "float-bounds", "unicode", "tree")
 
 
 def program(tc, family):
@@ -34,6 +34,8 @@ def program(tc, family):
         if mode != 1:
             p["hi"] = start + num(4, 512) / 4
         return p
+    if family == "tree":
+        return dict(kind="tree", depth=num(0, 5), leaves=num(1, 14), lo=num(-12, 0), hi=num(0, 12))
     if family == "unicode":
         minimum = num(0, 8)
         return dict(kind="text", minimum=minimum, maximum=num(minimum, 64))

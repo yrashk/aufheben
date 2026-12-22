@@ -114,3 +114,13 @@
                      (equal? (last calls) (replay p (hash-ref result 'blob)))
                      (let ([x (car (hash-ref result 'draws))])
                        (and (>= x 7) (zero? (modulo x 3))))))))
+
+(property 'recursive-tree (hash 'kind "tree" 'lo -12 'hi 12 'depth 5 'leaves 7)
+          (lambda (v)
+            (define (leaves x depth)
+              (cond [(> depth 5) +inf.0]
+                    [(and (exact-integer? x) (<= -12 x 12)) 1]
+                    [(and (list? x) (= 2 (length x)))
+                     (+ (leaves (car x) (add1 depth)) (leaves (cadr x) (add1 depth)))]
+                    [else +inf.0]))
+            (<= (leaves v 0) 7)))

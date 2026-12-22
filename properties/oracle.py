@@ -30,6 +30,8 @@ PROGRAMS = [
     dict(kind="float", width=32, lo=0.5),
     dict(kind="float", width=64, hi=-1.75),
     dict(kind="float", width=32, lo=-1.25, hi=3.75),
+    dict(kind="tree", depth=3, leaves=5, lo=-2, hi=2),
+    dict(kind="tree", depth=4, leaves=1, lo=-8, hi=8),
     dict(kind="permutation", values=list(range(7))),
     dict(kind="subsequence", values=list(range(9)), minimum=1, maximum=6),
     dict(kind="unique", lo=-8, hi=8, minimum=2, maximum=7),
@@ -58,6 +60,8 @@ def generator(p):
     if kind == "dict":
         return g.dicts(g.sampled_from(p["values"]), g.booleans(), **sizes)
     ints = g.integers(p["lo"], p["hi"])
+    if kind == "tree":
+        return g.recursive(ints, lambda t: g.tuples(t, t), max_depth=p["depth"], max_leaves=p["leaves"])
     if kind == "unique":
         return g.lists(ints, unique=True, **sizes)
     if kind == "set":

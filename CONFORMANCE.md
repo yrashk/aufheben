@@ -80,3 +80,11 @@ The [37-family cross-check](properties/reports/python-37.json) generated
 32 fresh cases per family with variable budgets. Python matched all 1,184
 inputs against the pinned oracle. Racket replayed the same inputs with
 zero differences.
+
+The 38th family exercises recursive binary trees. The [tree campaign](properties/reports/trees.json)
+matched 300 generated inputs on Racket, the Python interpreter and the
+Python public API. Each program specifies maximum depth, a leaf budget
+and integer bounds. The frozen suite now contains 690 runs and 23,861 calls.
+General recursive shapes and exact shrink schedules for recursive failures
+remain open. The Python frontend has a bounded fallback search for small
+recursive counterexamples.

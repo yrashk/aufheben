@@ -142,6 +142,7 @@ class TestCase(Case):
         self.phase = "generate"
         self.collections = []
         self.strict_prefix = False
+        self.recursive = False
 
     def start_span(self, label):
         active = self.span(label)
@@ -253,6 +254,11 @@ class TestCase(Case):
 
     def generate_string(self, generator):
         return self.sized(generator).encode()
+
+    def new_recursion(self, depth, leaves):
+        from .recursion import Recursion
+        self.recursive = True
+        return Recursion(self, depth, leaves)
 
     def new_collection(self, minimum, maximum):
         collection = Collection(minimum, _maximum(minimum, maximum))
@@ -370,6 +376,12 @@ class Run:
             if supported:
                 seen.add(key(tape))
             if outcome.exception is not None:
+                if options["phases"] & PHASE_SHRINK and case.recursive:
+                    simple = self.simplify_recursive(callback, case, outcome)
+                    if simple is not None:
+                        case, outcome = simple
+                        tape = [n["value"] for n in case.nodes]
+                        supported = True
                 if options["phases"] & PHASE_SHRINK and self.is_integer_list(case):
                     return self.shrink_choices(callback, case, outcome, rng, lists=True)
                 if (options["phases"] & PHASE_SHRINK and len(tape) == 1
@@ -482,6 +494,47 @@ class Run:
         else:
             value = type(value)(sign * right)
         return (best if final is None else final), blob([value]) if type(value) is int else None
+
+    def simplify_recursive(self, callback, case, outcome):
+        """Explore small discrete subtrees before shrinking individual values.
+
+        Branch changes can remove whole strings or collections. Complete a
+        prefix with simplest choices, then try flipping one more decision.
+        This is a bounded frontend fallback, not the full reference schedule.
+        """
+        from collections import deque
+        from .engine import key
+        from .shrink import order
+
+        queue = deque([()])
+        seen = set()
+        best = None
+        initial = tuple(n["value"] for n in case.nodes)
+        ceiling = order(initial) if all(type(x) in (int, bool) for x in initial) else (len(initial)+1, ())
+        while queue and len(seen) < 200:
+            prefix = queue.popleft()
+            if len(prefix) >= ceiling[0] or key(prefix) in seen:
+                continue
+            seen.add(key(prefix))
+            fresh = TestCase(None, prefix)
+            trial = callback(fresh)
+            if (trial.exception is not None and trial.origin == outcome.origin
+                    and all(n["type"] in ("boolean", "integer") for n in fresh.nodes)):
+                score = order(tuple(n["value"] for n in fresh.nodes))
+                if score < ceiling:
+                    best = fresh, trial
+                    ceiling = score
+            path = ()
+            for i, node in enumerate(fresh.nodes):
+                if node["type"] not in ("boolean", "integer"):
+                    break
+                if i >= len(prefix) and not node["was_forced"]:
+                    if node["type"] == "boolean":
+                        queue.append(path + (not node["value"],))
+                    elif node["value"] < node["constraints"]["max_value"]:
+                        queue.append(path + (node["value"]+1,))
+                path += (node["value"],)
+        return best
 
     def reduce_tape(self, callback, case, outcome):
         """Fallback for user-defined predicates with multiple discrete draws.

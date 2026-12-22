@@ -1,10 +1,10 @@
 #lang racket/base
-(require racket/list "random.rkt" "engine.rkt" "atoms.rkt" "floats.rkt")
+(require racket/list "random.rkt" "engine.rkt" "atoms.rkt" "floats.rkt" "tree.rkt")
 (provide composed? generate-composite)
 
 (define (composed? p)
   (member (hash-ref p 'kind) '("constant" "sample" "branch" "tuple" "sequence" "float" "weighted" "binary" "text"
-                               "permutation" "subsequence" "unique" "set" "dict" "flatmap" "filter")))
+                               "permutation" "subsequence" "unique" "set" "dict" "flatmap" "filter" "tree")))
 
 ;; Labels express structural equality between spans. The actual numeric
 ;; labels never enter the random stream, only ordered groups of equal labels.
@@ -18,7 +18,9 @@
   (for/list ([ss (group-by span-key spans)]
              #:do [(define unique (remove-duplicates ss))]
              #:when (> (length unique) 1))
-    unique))
+    (sort unique (lambda (a b)
+                   (or (< (span-start a) (span-start b))
+                       (and (= (span-start a) (span-start b)) (< (span-end a) (span-end b))))))))
 
 (define (execute p r [prefix '()])
   (define params (and r (parameters r (equal? (hash-ref p (quote kind)) "float"))))
@@ -31,9 +33,8 @@
     ;; start at the same choice position.
     (define slot (box #f))
     (set! spans (cons slot spans))
-    (define value (thunk))
-    (set-box! slot (span key start position))
-    value)
+    ;; Unfinished recursive attempts still contribute mutation spans.
+    (dynamic-wind void thunk (lambda () (set-box! slot (span key start position)))))
   (define (choose produce make [normalize values])
     (define v (if (null? prefix) (produce)
                   (begin0 (normalize (car prefix)) (set! prefix (cdr prefix)))))
@@ -73,6 +74,7 @@
     (wrap (label spec)
           (lambda ()
             (case (hash-ref spec 'kind)
+              [("tree") (draw-tree spec r choose wrap draw interrupt)]
               [("float") (draw-float spec r params choose)]
               [("text" "binary")
                (if (equal? (hash-ref spec 'alphabet #f) "")
@@ -173,12 +175,16 @@
           (define (kind s) (hash-ref (list-ref ns (span-start s)) 'constraints))
           (when (and (< (span-start a) (span-end a)) (< (span-start b) (span-end b))
                      (equal? (kind a) (kind b)))
-            (define src (if (bitwise-bit-set? (rng) 63) a b))
-            (define repl (take (drop vs (span-start src)) (- (span-end src) (span-start src))))
             (define proposal
-              (append (take vs (span-start a)) repl
-                      (take (drop vs (span-end a)) (- (span-start b) (span-end a)))
-                      repl (drop vs (span-end b))))
+              (cond [(<= (span-end b) (span-end a))
+                     ;; The inner span is replaced by its enclosing subtree.
+                     (append (take vs (span-start b)) (drop vs (span-start a)))]
+                    [else
+                     (define src (if (bitwise-bit-set? (rng) 63) a b))
+                     (define repl (take (drop vs (span-start src)) (- (span-end src) (span-start src))))
+                     (append (take vs (span-start a)) repl
+                             (take (drop vs (span-end a)) (- (span-start b) (span-end a)))
+                             repl (drop vs (span-end b)))]))
             (unless (hash-has-key? seen proposal)
               (emit (spawn rng) proposal)))))
       (loop)))

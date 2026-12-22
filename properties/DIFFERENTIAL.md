@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 37 families. Sparse and exhausted use a
+The default campaign covers 38 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -152,3 +152,12 @@ threshold 9. At call 29 Rust tried 6 while Racket tried -12. Restarting
 bisection after a productive pass fixed the ordering. Run
 `python differential.py --replay-all reports/divisible-before.json`
 and `python outcomes.py --check` to verify this regression.
+
+## Recursive trees
+
+`python differential.py --family tree --cases 300 --vary-budget --out fresh.json`
+generates binary trees of integer leaves. Compare the entire choice tape,
+including the large-target decision, optional uniform leaf target, branch
+probabilities and forced terminal draws. A failed attempt can leave choices
+behind even though its subtree is discarded. Nested spans can contain one
+another, so mutating a subtree may copy its parent into it.

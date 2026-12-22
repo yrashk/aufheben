@@ -22,6 +22,24 @@ class OracleProperties(unittest.TestCase):
                 self.assertEqual(x, struct.unpack(">f", struct.pack(">f", x))[0])
         self.check(prop)
 
+    def test_recursive_tree_bounds(self):
+        def prop(tc):
+            depth = tc.draw(g.integers(0, 6))
+            leaves = tc.draw(g.integers(1, 20))
+            tree = tc.draw(oracle.generator(dict(kind="tree", depth=depth, leaves=leaves,
+                                                  lo=-12, hi=12)))
+
+            def check(node, level):
+                self.assertLessEqual(level, depth)
+                if type(node) is int:
+                    self.assertTrue(-12 <= node <= 12)
+                    return 1
+                self.assertIsInstance(node, tuple)
+                self.assertEqual(len(node), 2)
+                return sum(check(x, level+1) for x in node)
+            self.assertLessEqual(check(tree, 0), leaves)
+        self.check(prop)
+
     def test_bits(self):
         for bits in ("8000000000000000", "0000000000000001", "7ff0000000000000",
                      "fff0000000000000", "7ff8000000001234"):
