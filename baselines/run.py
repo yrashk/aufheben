@@ -50,11 +50,22 @@ def command(name, cache):
         return [sys.executable, "-I", "-B", HERE / "workers/python.py"]
     if name == "rust":
         return [cache / "rust-baseline"]
+    source = cache / f"{name}-{PINS[name]}"
+    if name == "clojure":
+        os.environ["HEGEL_LIBHEGEL_PATH"] = str(source / "libhegel.so")
+        return ["java", "--enable-native-access=ALL-UNNAMED", "-cp", f"{source}/src:{source}/*",
+                "clojure.main", HERE / "workers/clojure.clj"]
+    if name == "elixir":
+        return ["elixir", "--erl", "+S 2 +sss 8192 +sssdcpu 8192", "-pa", source / "hegel/ebin",
+                HERE / "workers/elixir.exs"]
+    if name == "erlang":
+        os.environ["HEGEL_NIF_PATH"] = str(source / "libhegel_nif")
+        return ["erl", "+S", "2", "+sss", "8192", "+sssdcpu", "8192", "-noshell",
+                "-pa", source, "-eval", "baseline:main(), halt()."]
     filename, _, sha = CORES[version(name)]
     core = cache / filename
     verify(core, sha)
     os.environ["HEGEL_LIBRARY_PATH" if name == "hiasinho" else "HEGEL_LIBHEGEL_PATH"] = str(core)
-    source = cache / f"{name}-{PINS[name]}"
     if name in ("csharp", "fsharp"):
         return ["dotnet", source / "Baseline.dll", name]
     if name == "java":
@@ -69,7 +80,8 @@ def command(name, cache):
 
 
 def final_replay(name, mode, target, actual):
-    if name not in ("go", "hiasinho") or mode != "run" or target["status"] != "fail":
+    permitted = (name in ("go", "hiasinho") and mode == "run") or (name == "elixir" and mode == "replay")
+    if not permitted or target["status"] != "fail":
         return False
     trace = target["trace"]
     return bool(trace and trace[-1]["verdict"] == "fail" and
@@ -81,7 +93,7 @@ def run_all(name, worker):
     identity = json.loads(worker.stdout.readline())
     if identity.get("core", version(name)) != version(name):
         raise ValueError(identity)
-    if name not in ("python", "rust"):
+    if name not in ("python", "rust", "erlang", "elixir", "clojure"):
         identity.update(core_binary_sha256=CORES[version(name)][2], core=version(name))
     counts, skipped, issues, examples = Counter(), Counter(), Counter(), {}
     known = Counter()
@@ -103,7 +115,13 @@ def run_all(name, worker):
             outside = any(not -(1 << 63) <= p[k] < 1 << 63 for k in ("lo", "hi") if k in p)
             unsigned = (set(p) == {"kind", "lo", "hi"} and p["kind"] == "integer"
                         and 0 <= p["lo"] <= p["hi"] < 1 << 64)
-            if outside and (name == "hiasinho" or (name in ("cpp", "go", "rust") and not unsigned)):
+            if name == "elixir" and p["kind"] == "weighted":
+                skipped["weighted"] += 1
+                continue
+            if name == "erlang" and p.get("suppress_filter"):
+                skipped["suppression"] += 1
+                continue
+            if outside and (name in ("hiasinho", "erlang", "clojure") or (name in ("cpp", "go", "rust") and not unsigned)):
                 skipped["outside_i64"] += 1
                 continue
             case = dict(program=p, seed=decode(run["seed"]),
@@ -143,9 +161,15 @@ def main():
     parser.add_argument("--cache", type=Path, default=DEFAULT)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--strict", action="store_true")
+    parser.add_argument("--control", action="store_true", help="Clojure vs its own Java backend")
     args = parser.parse_args()
     cache = args.cache.resolve()
-    with subprocess.Popen(command(args.name, cache), stdin=-1, stdout=-1, text=True,
+    if args.control and args.name != "clojure":
+        parser.error("--control requires clojure")
+    cmd = command(args.name, cache)
+    if args.control:
+        return subprocess.run([*cmd[:-1], HERE / "workers/replay.clj"], cwd=cache).returncode
+    with subprocess.Popen(cmd, stdin=-1, stdout=-1, text=True,
                           cwd=cache if args.name != "python" else HERE) as worker:
         report = run_all(args.name, worker)
         worker.stdin.close()
@@ -153,7 +177,7 @@ def main():
             raise RuntimeError("worker failed")
     output = args.out or HERE / "reports" / (args.name+".json")
     output.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
-    print(args.name, report["counts"], report["differences"])
+    print(args.name, report["counts"], report["frontend_differences"], report["differences"])
     return int(bool(report["differences"] or args.strict and report["frontend_differences"]))
 
 

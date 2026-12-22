@@ -1,20 +1,28 @@
 """Prepare original Rust-backed consumers in a dedicated external cache."""
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
+import zipfile
 
 HERE = Path(__file__).resolve().parent
 DEFAULT = Path.home() / ".cache/aufheben/baselines"
 PIN = "d5c3c7388768de8c039a46bc09edb44344ec438f"
 PINS = dict(python="hegeltest==0.6.1", cpp=PIN, csharp=PIN, fsharp=PIN, go=PIN, java=PIN, rust=PIN, typescript=PIN,
+            clojure="6da98b8c715140eab3d84114f5d5fed25f62abc5",
+            elixir="82706da487e508097b87bebd283b0daf02149ecb",
+            erlang="44b4c8e109313f14733b06f2025e64f3c65a0bc9",
             meganemura="cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c",
             hiasinho="35927a2f4bde5af2de485ad9b4495ba6da108e6d")
 ARCHIVES = {
+    PINS["clojure"]: ("aphyr/hegel-clj", "4b6205c488712e7a5d44d7d9a6ef4bcd8b524277fcffa1c112224d8efc1cced6"),
+    PINS["elixir"]: ("mvkvc/hegel-elixir", "b12f0cbeeb9cc81bc2c62e352245bd99c0a4e16efbcc1fbf71d7cff6cdb66db7"),
+    PINS["erlang"]: ("ghuntley/hegel-erlang", "8f0d4aae19b4cfca43345ca4dfc8c2bc933d335af7b7ec107e2f4ce1963ebfd3"),
     PIN: ("hegeldev/hegel", "7fa7998e0a14a48aea3d64718867d4e00b389a0aec775b4be06f0c2048c27ceb"),
     PINS["meganemura"]: ("meganemura/hegel-ruby", "29c052bd4cbb5c9061acdf0aada9568e40238a90f2d488e23ac8d453dd867eea"),
     PINS["hiasinho"]: ("hiasinho/hegel-ruby", "2439c5fd00630d4c51e395c62a51113f186c5433a08f7aad1ae725d32f03477d"),
@@ -28,7 +36,7 @@ CORES = {
 
 
 def version(name):
-    return "0.44.0" if name == "hiasinho" else "0.53.8"
+    return {"clojure": "0.51.0", "hiasinho": "0.44.0", "erlang": "0.43.7", "elixir": "0.44.1"}.get(name, "0.53.8")
 
 
 def verify(path, digest):
@@ -45,6 +53,17 @@ def fetch(path, url, digest):
             dest.replace(path)
     verify(path, digest)
 
+
+CLOJURE_JARS = {
+    "dev/hegel/hegel/0.11.1/hegel-0.11.1": "979dcbb2b20e1dfd8ac4da7212cc592a4e70348efb753dd28a4b0ba95ca8ace2",
+    "dev/hegel/hegel-lowlevel/0.11.1/hegel-lowlevel-0.11.1": "ee6343ef833a44d0c49bb506a6262f5b360e656f4f319dd09ccc8432844186cf",
+    "org/clojure/clojure/1.12.6/clojure-1.12.6": "21b578db389a8e74b286ce79c4a7f86ec641e26d88b12f18d69030916b0e18ca",
+    "org/clojure/tools.logging/1.3.1/tools.logging-1.3.1": "13fb97ea2472056ea0660d4f8e88b4f66486c2cfff380b82859ab3cd33592935",
+    "org/clojure/spec.alpha/0.5.238/spec.alpha-0.5.238": "94cd99b6ea639641f37af4860a643b6ed399ee5a8be5d717cff0b663c8d75077",
+    "org/clojure/core.specs.alpha/0.4.74/core.specs.alpha-0.4.74": "eb73ac08cf49ba840c88ba67beef11336ca554333d9408808d78946e0feb9ddb",
+    "org/clojure/data.json/2.5.1/data.json-2.5.1": "6da57351e334173c85dea1696c7d4847a4f3e11dbaeb397da65e7a26849e94b3",
+    "org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+}
 
 JARS = {
     "org/eclipse/jdt/ecj/3.40.0/ecj-3.40.0": "05cc22a24e7982970f63a405fc6c820bc80b806f27f3c5a6236fc475f8f7152b",
@@ -74,8 +93,8 @@ def build_java(source, work, cache):
 
 
 def prepare(name, cache):
-    filename, release, sha = CORES[version(name)]
-    if name != "rust":
+    if name not in ("rust", "erlang", "elixir", "clojure"):
+        filename, release, sha = CORES[version(name)]
         fetch(cache / filename, f"https://github.com/hegeldev/{release}/libhegel-linux-amd64.so", sha)
     pin = PINS[name]
     repo, sha = ARCHIVES[pin]
@@ -105,7 +124,34 @@ serde_json = "1"
                            cwd=adapter, check=True)
             shutil.copy(target / "debug/aufheben-baseline", cache / "rust-baseline")
             return
-        if name in ("csharp", "fsharp"):
+        if name == "clojure":
+            work = base / "clj"
+            shutil.copytree(source / "src", work / "src")
+            for artifact, digest in CLOJURE_JARS.items():
+                jar = cache / (Path(artifact).name + ".jar")
+                fetch(jar, f"https://repo.maven.apache.org/maven2/{artifact}.jar", digest)
+                shutil.copy(jar, work)
+            with zipfile.ZipFile(work / "hegel-0.11.1.jar") as jar:
+                (work / "libhegel.so").write_bytes(jar.read("native/linux-amd64/libhegel.so"))
+        elif name == "elixir":
+            env = dict(os.environ, MIX_ENV="prod")
+            env.pop("CARGO_TARGET_DIR", None)
+            subprocess.run(["mix", "deps.get", "--only", "prod", "--check-locked"],
+                           cwd=source, env=env, check=True)
+            subprocess.run(["mix", "compile"], cwd=source, env=env, check=True)
+            work = base / "app"
+            shutil.copytree(source / "_build/prod/lib/hegel/ebin", work / "hegel/ebin")
+            shutil.copytree(source / "priv", work / "hegel/priv")
+        elif name == "erlang":
+            work = base / "erl"
+            work.mkdir()
+            target = cache / "cargo-target"
+            subprocess.run(["cargo", "build", "--release", "--locked", "--target-dir", target],
+                           cwd=source / "native/hegel_nif", check=True)
+            shutil.copy(target / "release/libhegel_nif.so", work)
+            subprocess.run(["erlc", "-o", work, *sorted((source / "src").glob("*.erl")),
+                            HERE / "workers/baseline.erl"], check=True)
+        elif name in ("csharp", "fsharp"):
             pkg = "fsharp.core.8.0.403.nupkg"
             fetch(cache / pkg, f"https://api.nuget.org/v3-flatcontainer/fsharp.core/8.0.403/{pkg}",
                   "dd7490a7b254394e53ea0bd241735f045e2de20697e09e31bac847f9c7ccf661")

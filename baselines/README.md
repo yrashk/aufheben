@@ -16,6 +16,9 @@ projects](../implementations/PORTS.md).
 | Java JNA | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/java.json) |
 | TypeScript | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/typescript.json) |
 | meganemura Ruby 0.5.11 | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/meganemura.json) |
+| Clojure | 0.51.0 | 382 / 581 | 0 / 198 | [callbacks](reports/clojure.json) |
+| Elixir | 0.44.1 | 252 / 568 | 0 / 198 | [callbacks](reports/elixir.json) |
+| Erlang | 0.43.7 | 263 / 580 | 198 / 198 | [callbacks](reports/erlang.json) |
 | hiasinho Ruby 0.1.0 | 0.44.0 | 188 / 495 | 190 / 190 | [cross-version callbacks](reports/hiasinho.json) |
 
 Python uses an isolated interpreter and checks the installed wheel and PyO3
@@ -50,10 +53,32 @@ also replays failures, but 307 comparisons diverge earlier or otherwise differ.
 Treat these as unresolved across versions. A mismatch alone cannot identify a
 frontend bug. Check the adapter and compare with a same-version core first.
 
+## Findings with older cores
+
+* **Clojure ignores replay.** [The original API](https://github.com/aphyr/hegel-clj/blob/6da98b8c715140eab3d84114f5d5fed25f62abc5/src/hegel_clj/core.clj#L46-L148)
+  documents `:reproduce-failure` but omits it from destructuring and the Java settings.
+  [One example](workers/replay.clj) uses the same Java 0.11.1, engine 0.51.0,
+  generator and predicate on both paths. Java replays only 10. Clojure starts at
+  13 and makes 33 callbacks before reaching 10. All 198 blob comparisons differ.
+  Separately, passing the documented `:suppress-health-checks [:filter-too-much]`
+  throws an array type mismatch. The binding converts a different key to enums.
+* **Elixir confirms replay twice.** Each blob gives the expected failing callback
+  followed by exactly one repeat. [The runner](https://github.com/mvkvc/hegel-elixir/blob/82706da487e508097b87bebd283b0daf02149ecb/lib/hegel/runner.ex#L87-L94)
+  explicitly confirms the failure. The exact-match column excludes these.
+  The binding has no weighted boolean entry point. The suppressed all-reject
+  case reports pass on this stack and unsatisfiable in the oracle.
+* **Erlang chooses list length via a bounded integer.** See
+  [hegel_gen:list/3](https://github.com/ghuntley/hegel-erlang/blob/44b4c8e109313f14733b06f2025e64f3c65a0bc9/src/hegel_gen.erl#L30).
+  Its public runner has no phase or suppression controls. We use its default
+  phases and skip suppression. Erlang and Clojure workers use signed bounds.
+
 ## Reproduce on Linux x86-64
 
 Run inside this directory. Python 3.12 in a fresh virtual environment works.
 The other adapters use Rust 1.100.1 with Cargo, g++ 14 (reflection and throw-site capture disabled), Go 1.26.12, .NET SDK 9 with .NET 8 reference packs and runtime, Java 21, Node 24 with npm, Ruby 3.4 with ffi, and curl.
+Clojure needs Java 22+ with native access (tested on 25). Erlang and Elixir
+use OTP 28 and Cargo. Elixir uses 1.19.7 with Mix and Hex installed.
+The BEAM workers increase scheduler stack sizes for native calls.
 Select any subset of the names for preparation. The default cache is
 `~/.cache/aufheben/baselines`. Use the same `--cache PATH` for both commands
 if overriding it. Preparation verifies SHA-256 pins, extracts into scratch
@@ -64,15 +89,18 @@ python -m pip install hegeltest==0.6.1
 python -m unittest test_baseline
 python run.py python
 gem install ffi -v 1.17.4
-CGO_ENABLED=0 python prepare.py rust cpp csharp fsharp go java typescript meganemura hiasinho
-for name in rust cpp csharp fsharp go java typescript meganemura hiasinho; do
+CGO_ENABLED=0 python prepare.py rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir
+for name in rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir; do
   python run.py "$name"
 done
 ```
 
+After preparation, run the isolated Clojure control with `python run.py clojure --control`.
+It exits nonzero on a replay discrepancy.
+
 Each run replaces its JSON report. Use `--out PATH` for a separate result.
 Reports group the first differing field by program family and preserve a
 representative request with its fixture path and index. Exit status is nonzero
-for unexpected differences (currently hiasinho), preparation errors and
+for unexpected differences (currently all four older stacks), preparation errors and
 worker crashes. Add `--strict` to fail on the extra reporting callbacks too.
 Remaining original projects are untested until a report is linked here.

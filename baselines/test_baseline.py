@@ -19,6 +19,8 @@ class Comparator(unittest.TestCase):
         self.assertTrue(final_replay("go", "run", target, actual))
         self.assertFalse(final_replay("typescript", "run", target, actual))
         self.assertFalse(final_replay("go", "replay", target, actual))
+        self.assertTrue(final_replay("elixir", "replay", target, actual))
+        self.assertFalse(final_replay("elixir", "run", target, actual))
         for changed in (dict(event, draws=[True]), dict(event, verdict="pass")):
             for trace in ([event, changed], [changed, event], [event, event, event]):
                 self.assertFalse(final_replay("go", "run", target, dict(actual, trace=trace)))

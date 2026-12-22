@@ -1,0 +1,201 @@
+{
+  "comparison": "callback draws, verdicts, run status",
+  "corpus_sha256": "f60a61f5c6eab5afe05eeda4f3ea0076abde6d32990a94ce96db68e0b082924a",
+  "counts": {
+    "replays": 198,
+    "run_matches": 382,
+    "runs": 581
+  },
+  "differences": {
+    "replay/affine/.trace[].draws[]": 8,
+    "replay/integer/.trace[].draws[]": 126,
+    "replay/list/.trace[].draws[].length": 64,
+    "run/affine/.trace[].draws.length": 8,
+    "run/integer/.error": 1,
+    "run/integer/.trace[].draws.length": 126,
+    "run/list/.trace[].draws[].length": 24,
+    "run/list/.trace[].draws[][]": 40
+  },
+  "frontend_differences": {},
+  "identity": {
+    "core": "0.51.0",
+    "java": "25.0.5.1",
+    "runtime": "1.12.6"
+  },
+  "project": "clojure",
+  "revision": "6da98b8c715140eab3d84114f5d5fed25f62abc5",
+  "skipped": {
+    "binary": 9,
+    "branch": 5,
+    "dict": 3,
+    "filter": 5,
+    "flatmap": 3,
+    "float": 32,
+    "ipv4": 9,
+    "ipv6": 6,
+    "outside_i64": 5,
+    "permutation": 3,
+    "sequence": 14,
+    "set": 3,
+    "subsequence": 3,
+    "text": 19,
+    "tree": 6,
+    "tuple": 9,
+    "unique": 3,
+    "uuid": 21
+  },
+  "witnesses": {
+    "replay/affine/.trace[].draws[]": {
+      "actual": 40,
+      "expected": 55,
+      "field": ".trace[0].draws[0]",
+      "file": "fixtures/composition.json",
+      "index": 24,
+      "request": {
+        "blob": "AAEAAAAACgEAAAAD",
+        "budget": 32,
+        "program": {
+          "even_only": false,
+          "fail_at": 54,
+          "hi": 63,
+          "kind": "affine",
+          "lo": -63,
+          "offset": 40,
+          "scale": 5
+        },
+        "seed": 15382063327439704463
+      }
+    },
+    "replay/integer/.trace[].draws[]": {
+      "actual": 0,
+      "expected": 10,
+      "field": ".trace[0].draws[0]",
+      "file": "fixtures/extra.json",
+      "index": 208,
+      "request": {
+        "blob": "AAEAAAAACgEAAAAK",
+        "budget": 32,
+        "program": {
+          "fail_at": 10,
+          "hi": 100,
+          "kind": "integer",
+          "lo": -100
+        },
+        "seed": 2
+      }
+    },
+    "replay/list/.trace[].draws[].length": {
+      "actual": 0,
+      "expected": 1,
+      "field": ".trace[0].draws[0].length",
+      "file": "fixtures/extra.json",
+      "index": 416,
+      "request": {
+        "blob": "AAMAAAABAQAKAQAAAAcBAA==",
+        "budget": 32,
+        "program": {
+          "fail_at": 7,
+          "hi": 9,
+          "kind": "list",
+          "lo": 0,
+          "maximum": 6,
+          "minimum": 0
+        },
+        "seed": 2
+      }
+    },
+    "run/affine/.trace[].draws.length": {
+      "actual": 0,
+      "expected": 1,
+      "field": ".trace[13].draws.length",
+      "file": "fixtures/composition.json",
+      "index": 24,
+      "request": {
+        "budget": 32,
+        "program": {
+          "even_only": false,
+          "fail_at": 54,
+          "hi": 63,
+          "kind": "affine",
+          "lo": -63,
+          "offset": 40,
+          "scale": 5
+        },
+        "seed": 15382063327439704463
+      }
+    },
+    "run/integer/.error": {
+      "actual": "java.lang.IllegalArgumentException: array element type mismatch",
+      "expected": "missing",
+      "field": ".error",
+      "file": "fixtures/oracle/outcomes.json",
+      "index": 3,
+      "request": {
+        "budget": 32,
+        "program": {
+          "hi": 9,
+          "kind": "integer",
+          "lo": 1,
+          "multiple_of": 10,
+          "suppress_filter": true
+        },
+        "seed": 42
+      }
+    },
+    "run/integer/.trace[].draws.length": {
+      "actual": 0,
+      "expected": 1,
+      "field": ".trace[8].draws.length",
+      "file": "fixtures/extra.json",
+      "index": 208,
+      "request": {
+        "budget": 32,
+        "program": {
+          "fail_at": 10,
+          "hi": 100,
+          "kind": "integer",
+          "lo": -100
+        },
+        "seed": 2
+      }
+    },
+    "run/list/.trace[].draws[].length": {
+      "actual": 0,
+      "expected": 1,
+      "field": ".trace[11].draws[0].length",
+      "file": "fixtures/extra.json",
+      "index": 417,
+      "request": {
+        "budget": 32,
+        "program": {
+          "fail_at": 7,
+          "hi": 9,
+          "kind": "list",
+          "lo": 0,
+          "maximum": 6,
+          "minimum": 0
+        },
+        "seed": 3
+      }
+    },
+    "run/list/.trace[].draws[][]": {
+      "actual": 5,
+      "expected": 7,
+      "field": ".trace[15].draws[0][0]",
+      "file": "fixtures/extra.json",
+      "index": 416,
+      "request": {
+        "budget": 32,
+        "program": {
+          "fail_at": 7,
+          "hi": 9,
+          "kind": "list",
+          "lo": 0,
+          "maximum": 6,
+          "minimum": 0
+        },
+        "seed": 2
+      }
+    }
+  }
+}
