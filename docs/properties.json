@@ -982,5 +982,11 @@
     "group": "Composition and recursion",
     "description": "Build a list of identical pairs. Each pair can come from a tuple or a fixed-length list, and each value can come from a constant, a single-point range or repeated samples. Check every choice even when all paths return the same values.",
     "reviewed": "d4a22d721ad1804701ab38dea39adc2e767a2ae1bfd4655daece083d1b2003d3"
+  },
+  {
+    "id": "signed-endpoints",
+    "group": "Scalar shrinking",
+    "description": "Draw from a narrow range at the minimum or maximum signed 8-, 16-, 32- or 64-bit integer. Only the endpoint fails. Check the exact search, reduction and recorded failure at each representation boundary.",
+    "reviewed": "e8dab89034163369952df0b1da9f7123b6d795616f163304bb107a7f18fb6a99"
   }
 ]

@@ -21,4 +21,6 @@ cat >>build/selected.clj <<'CLJ'
 (let [{:keys [test fail error]} (run-tests 'selected)]
   (assert (and (= test 3) (zero? (+ fail error)))))
 CLJ
-exec java -Xmx512m -cp 'src:build/deps/*' clojure.main build/selected.clj
+paths=src
+if [ "${1:-}" = adapted ]; then paths=adapted/src:src; fi
+exec java -Xmx512m -cp "$paths:build/deps/*" clojure.main build/selected.clj

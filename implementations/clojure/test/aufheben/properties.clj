@@ -108,6 +108,24 @@
   (is (thrown? IllegalArgumentException (g/vector {:size -1} (g/boolean))))
   (is (thrown? IllegalArgumentException (g/vector {:size 2 :unique? true} (g/boolean)))))
 
+(deftest signed-endpoints
+  (doseq [x [Byte/MIN_VALUE Byte/MAX_VALUE Short/MIN_VALUE Short/MAX_VALUE
+             Integer/MIN_VALUE Integer/MAX_VALUE Long/MIN_VALUE Long/MAX_VALUE]]
+    (let [neighbor (if (neg? x) (inc x) (dec x))
+          gen (g/long (min x neighbor) (max x neighbor))
+          property (fn [options target]
+                     (h/test! options
+                       (h/let [value gen matches (= target value)]
+                         (when matches (throw (ex-info "endpoint" {}))))))
+          report (property {:test-cases 32 :seed 42} x)
+          failure (first (:failures report))
+          replay {:reproduce-failure (:reproduce-blob failure)}]
+      (is (= :failed (:status report)))
+      (is (= {"value" x} (:draws failure)))
+      (is (= [x] (tape/decode (:reproduce-blob failure))))
+      (is (= :failed (:status (property replay x))))
+      (is (= "Did not reproduce" (:error (property replay neighbor)))))))
+
 (defn check []
   (let [{:keys [fail error]} (run-tests 'aufheben.properties)]
     (assert (zero? (+ fail error)))))

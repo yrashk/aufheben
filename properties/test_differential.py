@@ -5,6 +5,27 @@ from differential import compare, difference, draw, h
 
 
 class HarnessTests(unittest.TestCase):
+    def test_signed_endpoints(self):
+        import oracle
+        examples = []
+        h.run(lambda tc: examples.append(draw(tc, "signed-endpoints", 3415776, True)),
+              seed=3415776, test_cases=96, database=None)
+        seen = set()
+        for case in examples:
+            p = case["program"]
+            target = p["fail_at"]
+            self.assertEqual(target, p["fail_through"])
+            self.assertEqual(target, p["lo"] if target < 0 else p["hi"])
+            run = oracle.record(p, case["seed"], case["budget"])
+            for event in run["trace"]:
+                if event["draws"]:
+                    self.assertEqual(event["verdict"] == "fail", event["draws"] == [target])
+            if run["result"]["status"] == "fail":
+                self.assertEqual(run["result"]["draws"], [target])
+            seen.add(target)
+        self.assertEqual(seen, {x for bits in (8, 16, 32, 64)
+                                for x in (-(1 << (bits - 1)), (1 << (bits - 1)) - 1)})
+
     def test_nested_alias_paths(self):
         import oracle
         cases = []
