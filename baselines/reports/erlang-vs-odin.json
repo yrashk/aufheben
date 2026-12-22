@@ -1,0 +1,108 @@
+{
+  "comparison": "callback draws, verdicts, run status",
+  "corpus_sha256": "f60a61f5c6eab5afe05eeda4f3ea0076abde6d32990a94ce96db68e0b082924a",
+  "counts": {
+    "replay_matches": 198,
+    "replays": 198,
+    "run_matches": 456,
+    "runs": 580
+  },
+  "differences": {
+    "run/list/.trace.length": 1,
+    "run/list/.trace[].draws[].length": 16,
+    "run/list/.trace[].draws[][]": 107
+  },
+  "frontend_differences": {},
+  "identity": {
+    "compared_to": {
+      "identity": {
+        "compiler": "dev-2026-08",
+        "core": "0.43.7"
+      },
+      "project": "odin",
+      "revision": "19fa871022c614961d6f68794f0a13675f6a5086"
+    },
+    "core": "0.43.7",
+    "runtime": "28"
+  },
+  "project": "erlang",
+  "revision": "44b4c8e109313f14733b06f2025e64f3c65a0bc9",
+  "skipped": {
+    "binary": 9,
+    "branch": 5,
+    "dict": 3,
+    "filter": 5,
+    "flatmap": 3,
+    "float": 32,
+    "ipv4": 9,
+    "ipv6": 6,
+    "outside_i64": 5,
+    "permutation": 3,
+    "sequence": 14,
+    "set": 3,
+    "subsequence": 3,
+    "suppression": 1,
+    "text": 19,
+    "tree": 6,
+    "tuple": 9,
+    "unique": 3,
+    "uuid": 21
+  },
+  "witnesses": {
+    "run/list/.trace.length": {
+      "actual": 32,
+      "expected": 1,
+      "field": ".trace.length",
+      "file": "fixtures/regressions.json",
+      "index": 0,
+      "request": {
+        "budget": 32,
+        "program": {
+          "hi": 0,
+          "kind": "list",
+          "lo": 0,
+          "maximum": 0,
+          "minimum": 0
+        },
+        "seed": 8621389879048330099
+      }
+    },
+    "run/list/.trace[].draws[].length": {
+      "actual": 3,
+      "expected": 0,
+      "field": ".trace[1].draws[0].length",
+      "file": "fixtures/extra.json",
+      "index": 416,
+      "request": {
+        "budget": 32,
+        "program": {
+          "fail_at": 7,
+          "hi": 9,
+          "kind": "list",
+          "lo": 0,
+          "maximum": 6,
+          "minimum": 0
+        },
+        "seed": 2
+      }
+    },
+    "run/list/.trace[].draws[][]": {
+      "actual": -3,
+      "expected": 0,
+      "field": ".trace[1].draws[0][0]",
+      "file": "fixtures/extra.json",
+      "index": 364,
+      "request": {
+        "budget": 32,
+        "program": {
+          "hi": 3,
+          "kind": "list",
+          "lo": -3,
+          "maximum": 5,
+          "minimum": 2
+        },
+        "seed": 2
+      }
+    }
+  }
+}

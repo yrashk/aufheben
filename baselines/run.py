@@ -1,5 +1,6 @@
 """Compare original bindings against frozen oracles without importing any port."""
 import argparse
+from contextlib import ExitStack
 from collections import Counter
 import hashlib
 import json
@@ -48,8 +49,8 @@ def expected(run, full, replay):
 def command(name, cache):
     if name == "python":
         return [sys.executable, "-I", "-B", HERE / "workers/python.py"]
-    if name == "rust":
-        return [cache / "rust-baseline"]
+    if name in ("rust", "odin"):
+        return [cache / f"{name}-baseline"]
     source = cache / f"{name}-{PINS[name]}"
     if name == "clojure":
         os.environ["HEGEL_LIBHEGEL_PATH"] = str(source / "libhegel.so")
@@ -88,13 +89,18 @@ def final_replay(name, mode, target, actual):
                 difference(dict(target, trace=trace + trace[-1:]), actual) is None)
 
 
-def run_all(name, worker):
+def run_all(name, worker, peer=None):
     full = name == "python"
     identity = json.loads(worker.stdout.readline())
     if identity.get("core", version(name)) != version(name):
         raise ValueError(identity)
-    if name not in ("python", "rust", "erlang", "elixir", "clojure"):
+    if name not in ("python", "rust", "erlang", "elixir", "clojure", "odin"):
         identity.update(core_binary_sha256=CORES[version(name)][2], core=version(name))
+    if peer:
+        peer_id = json.loads(peer.stdout.readline())
+        if name != "erlang" or peer_id["core"] != identity["core"]:
+            raise ValueError("expected Erlang and Odin on the same core")
+        identity["compared_to"] = dict(project="odin", revision=PINS["odin"], identity=peer_id)
     counts, skipped, issues, examples = Counter(), Counter(), Counter(), {}
     known = Counter()
     digest = hashlib.sha256()
@@ -121,7 +127,7 @@ def run_all(name, worker):
             if name == "erlang" and p.get("suppress_filter"):
                 skipped["suppression"] += 1
                 continue
-            if outside and (name in ("hiasinho", "erlang", "clojure") or (name in ("cpp", "go", "rust") and not unsigned)):
+            if outside and (name in ("hiasinho", "erlang", "clojure", "odin") or (name in ("cpp", "go", "rust") and not unsigned)):
                 skipped["outside_i64"] += 1
                 continue
             case = dict(program=p, seed=decode(run["seed"]),
@@ -132,7 +138,9 @@ def run_all(name, worker):
                     case = dict(case, blob=run["result"]["blob"])
                 counts[mode+"s"] += 1
                 actual = request(worker, case)
-                target = expected(run, full, replay)
+                target = request(peer, case) if peer else expected(run, full, replay)
+                if peer and (not target.get("trace") or "error" in target):
+                    raise ValueError((case, target))
                 diff = difference(target, actual)
                 if diff is None:
                     counts[mode+"_matches"] += 1
@@ -162,20 +170,29 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--control", action="store_true", help="Clojure vs its own Java backend")
+    parser.add_argument("--peer", action="store_true", help="compare Erlang directly with Odin")
     args = parser.parse_args()
+    if args.peer and args.name != "erlang":
+        parser.error("--peer requires erlang")
     cache = args.cache.resolve()
     if args.control and args.name != "clojure":
         parser.error("--control requires clojure")
     cmd = command(args.name, cache)
     if args.control:
         return subprocess.run([*cmd[:-1], HERE / "workers/replay.clj"], cwd=cache).returncode
-    with subprocess.Popen(cmd, stdin=-1, stdout=-1, text=True,
-                          cwd=cache if args.name != "python" else HERE) as worker:
-        report = run_all(args.name, worker)
-        worker.stdin.close()
-        if worker.wait(timeout=30):
-            raise RuntimeError("worker failed")
-    output = args.out or HERE / "reports" / (args.name+".json")
+    with ExitStack() as stack:
+        def start(argv):
+            return stack.enter_context(subprocess.Popen(
+                argv, stdin=-1, stdout=-1, text=True, cwd=cache if args.name != "python" else HERE))
+        worker = start(cmd)
+        peer = start(command("odin", cache)) if args.peer else None
+        report = run_all(args.name, worker, peer)
+        for process in [worker, peer] if peer else [worker]:
+            process.stdin.close()
+            if process.wait(timeout=30):
+                raise RuntimeError("worker failed")
+    suffix = "-vs-odin" if args.peer else ""
+    output = args.out or HERE / "reports" / (args.name + suffix + ".json")
     output.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
     print(args.name, report["counts"], report["frontend_differences"], report["differences"])
     return int(bool(report["differences"] or args.strict and report["frontend_differences"]))

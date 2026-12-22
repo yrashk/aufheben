@@ -19,6 +19,7 @@ projects](../implementations/PORTS.md).
 | Clojure | 0.51.0 | 382 / 581 | 0 / 198 | [callbacks](reports/clojure.json) |
 | Elixir | 0.44.1 | 252 / 568 | 0 / 198 | [callbacks](reports/elixir.json) |
 | Erlang | 0.43.7 | 263 / 580 | 198 / 198 | [callbacks](reports/erlang.json) |
+| Odin | 0.43.7 | 265 / 581 | 198 / 198 | [callbacks](reports/odin.json) |
 | hiasinho Ruby 0.1.0 | 0.44.0 | 188 / 495 | 190 / 190 | [cross-version callbacks](reports/hiasinho.json) |
 
 Python uses an isolated interpreter and checks the installed wheel and PyO3
@@ -70,7 +71,13 @@ frontend bug. Check the adapter and compare with a same-version core first.
 * **Erlang chooses list length via a bounded integer.** See
   [hegel_gen:list/3](https://github.com/ghuntley/hegel-erlang/blob/44b4c8e109313f14733b06f2025e64f3c65a0bc9/src/hegel_gen.erl#L30).
   Its public runner has no phase or suppression controls. We use its default
-  phases and skip suppression. Erlang and Clojure workers use signed bounds.
+  phases and skip suppression. Erlang, Odin and Clojure use signed bounds.
+
+Run `python run.py erlang --peer` to [compare with Odin](reports/erlang-vs-odin.json)
+on 0.43.7. Both workers receive the same frozen inputs. The expected fields
+in this report come from Odin. They agree on 456 of 580 seeded runs and all
+198 replays. Every one of the 124 differences involves lists. This isolates
+a difference between the frontends that the core version alone cannot explain.
 
 ## Reproduce on Linux x86-64
 
@@ -79,6 +86,7 @@ The other adapters use Rust 1.100.1 with Cargo, g++ 14 (reflection and throw-sit
 Clojure needs Java 22+ with native access (tested on 25). Erlang and Elixir
 use OTP 28 and Cargo. Elixir uses 1.19.7 with Mix and Hex installed.
 The BEAM workers increase scheduler stack sizes for native calls.
+Odin uses dev-2026-08, GCC and Cargo.
 Select any subset of the names for preparation. The default cache is
 `~/.cache/aufheben/baselines`. Use the same `--cache PATH` for both commands
 if overriding it. Preparation verifies SHA-256 pins, extracts into scratch
@@ -89,8 +97,8 @@ python -m pip install hegeltest==0.6.1
 python -m unittest test_baseline
 python run.py python
 gem install ffi -v 1.17.4
-CGO_ENABLED=0 python prepare.py rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir
-for name in rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir; do
+CGO_ENABLED=0 python prepare.py rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir odin
+for name in rust cpp csharp fsharp go java typescript meganemura hiasinho clojure erlang elixir odin; do
   python run.py "$name"
 done
 ```
@@ -101,6 +109,6 @@ It exits nonzero on a replay discrepancy.
 Each run replaces its JSON report. Use `--out PATH` for a separate result.
 Reports group the first differing field by program family and preserve a
 representative request with its fixture path and index. Exit status is nonzero
-for unexpected differences (currently all four older stacks), preparation errors and
+for unexpected differences (currently all older stacks), preparation errors and
 worker crashes. Add `--strict` to fail on the extra reporting callbacks too.
 Remaining original projects are untested until a report is linked here.
