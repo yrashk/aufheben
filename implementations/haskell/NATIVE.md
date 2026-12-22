@@ -40,3 +40,12 @@ counts generation interruptions toward the invalid budget and remembers
 interrupted tapes during mutation, following the
 [native Python engine](../python/hegel/engine.py). The adapter normalizes
 sets to sorted wire values after generation.
+
+## Sampling positions and filtering
+
+The [generator module](src/Hegel/Gen.hs) implements the position sampling
+algorithm in the pinned Python frontend's `hegel/generators/collections.py`.
+It uses `Data.Sequence` to delete each selected position. The adapter
+composes dependent generators using the Haskell `Gen` monad. Each filter
+attempt has a separate mutation span. A new regression checks callbacks
+44 and 45 from [F155](https://yrashk.com/aufheben/findings.html#F155).

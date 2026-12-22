@@ -68,10 +68,10 @@ w=$(cabal list-bin exe:check)
 ```
 
 The four verifier counts are complete runs, callbacks, independent
-failure replays and skipped runs. The verifier matched 556 runs,
-18,442 callbacks and 134 replays. It skipped 183 other runs. The nineteen
+failure replays and skipped runs. The verifier matched 573 runs,
+19,447 callbacks and 134 replays. It skipped 166 other runs. The 24
 Hspec examples include all three unchanged BasicProperties tests and
-sixteen local tests. These cover nested threshold checks, typed bounds,
+21 local tests. These cover nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation,
 distinct integers beyond 64 bits, duplicate retries, list replay and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
@@ -160,15 +160,51 @@ python differential.py --family unique-precision --control --cases 16 --budget 1
 python recheck.py /tmp/hs181ctrl.json --worker "$w"
 ```
 
+## Positions and retries
+
+`G.permutation xs` and `G.subsequence lo hi xs` sample positions without
+replacement. Equal values at different positions can both appear.
+A subsequence restores the input order. `G.dictionary lo hi keys values`
+takes distinct keys and a value generator, drawing each value immediately
+after its key. Reaching the end of the population consumes no extra stop
+marker.
+
+`G.suchThat gen odd` tries up to three draws before interrupting a case.
+All attempts remain visible to the observer. The worker's filter checks
+a positive divisor. Dependent generators use the native `Gen` monad.
+For example, this draws a length and then exactly that many flags.
+
+```haskell
+sized :: G.Gen (Integer, [Bool])
+sized = do
+  n <- G.integer 0 8
+  xs <- G.list (fromInteger n) (fromInteger n) (G.build G.bool)
+  pure (n, xs)
+```
+
+Run from `properties/` in Bash using the worker above.
+
+```bash
+python differential.py --family permutation --family subsequence --family repeated-populations --family flatmap --family dict --family dict-capacity --family filter --family filter-boundaries --family discard --cases 64 --vary-budget --seed 7351821 --out /tmp/hs182a.json --worker "$w"
+python recheck.py reports/{clojure-flatmap-before,cpp-dict-before,java-dict-capacity,repeated-populations,zig-filter-before}.json --worker "$w"
+# Deliberately hide a rejected filter attempt. Expect exit 1.
+python differential.py --family filter --cases 16 --control --seed 7351822 --out /tmp/hs182ctrl.json --worker "$w"
+python recheck.py /tmp/hs182ctrl.json --worker "$w"
+```
+
+All 576 fresh and 452 historical cases matched, including five additional
+historical reductions. The control detected 16 of 16 altered traces.
+All 16 original traces and one reduced input matched on recheck.
+
 ## Scope and attribution
 
 The adapter selects the smallest fitting Int or Word builder, then uses
 the additional `G.integer lo hi` for ranges wider than 64 bits. Run
 coverage includes booleans, weighted booleans, bounded and wide integers,
 affine maps, dependent integer draws, rejection, nested lists, tuples,
-sampling, branches, ordered distinct lists and sets. List sum failure blobs
-can be replayed and
-checked against changed predicates. The worker declines list sum searches
+sampling, branches, ordered distinct lists, sets, filters, dependent lists,
+permutations, subsequences and dictionaries. List sum failure blobs can
+be replayed and checked against changed predicates. The worker declines list sum searches
 because the engine cannot yet shrink those failures.
 General shrinking across multiple draws, floats,
 text, recursive and stateful generators, targets, databases, concurrent

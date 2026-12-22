@@ -85,7 +85,10 @@ supported p = case kind p of
   "branch" -> all supported (parts p)
   "sequence" -> supported (get p "element" KM.empty)
   "list" -> not (KM.member "fail_at" p)
-  k -> k `elem` ["boolean","weighted","integer","affine","dependent","constant","sample","unique","set"]
+  "filter" -> num p "divisor" > 0
+  "flatmap" -> num p "lo" >= 0 && num p "hi" <= toInteger (maxBound :: Int)
+  k -> k `elem` ["boolean","weighted","integer","affine","dependent","constant","sample","unique","set",
+                 "permutation","subsequence","dict"]
 
 generator :: J.Object -> G.Gen (J.Value,Integer)
 generator p = case kind p of
@@ -98,17 +101,29 @@ generator p = case kind p of
   "sample" -> (,0) <$> G.sampledFrom (get p "values" [])
   "branch" -> group $ G.oneOf (map generator (parts p))
   "list" -> group $ (\xs -> (J.toJSON (map wire xs),sum xs)) <$>
-    G.list (get p "minimum" 0) (get p "maximum" 0) gen
+    G.list lo hi gen
   "unique" -> group $ (\xs -> (J.toJSON (map wire xs),0)) <$>
-    G.uniqueList (get p "minimum" 0) (get p "maximum" 0) gen
+    G.uniqueList lo hi gen
   "set" -> group $ (\xs -> (J.toJSON [J.String "set",J.toJSON (map wire (toList xs))],0)) <$>
-    G.set (get p "minimum" 0) (get p "maximum" 0) gen
+    G.set lo hi gen
+  "filter" -> group $ single <$> G.suchThat gen (\x -> rem x (n "divisor") /= 0)
+  "flatmap" -> group $ do
+    size <- gen
+    flags <- replicateM (fromInteger size) (G.build G.bool)
+    pure (J.toJSON (wire size,flags),0)
+  "permutation" -> group $ json <$> G.permutation values
+  "subsequence" -> group $ json <$> G.subsequence lo hi values
+  "dict" -> group $ json <$> G.dictionary lo hi (get p "values" [] :: [T.Text]) (G.build G.bool)
   "sequence" -> collection (generator (get p "element" KM.empty))
   _ -> error "unsupported program"
   where
     group = G.grouped (shape p)
+    values = get p "values" [] :: [J.Value]
+    lo = get p "minimum" 0
+    hi = get p "maximum" (length values)
+    json x = (J.toJSON x,0)
     pack xs = (J.toJSON (map fst xs),0)
-    collection element = group $ pack <$> G.list (get p "minimum" 0) (get p "maximum" 0) element
+    collection element = group $ pack <$> G.list lo hi element
     n = num p
     single x = (wire x,x)
     gen = ints (n "lo") (n "hi")

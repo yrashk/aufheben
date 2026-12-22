@@ -2,12 +2,16 @@
 module Hegel.Gen
   ( Gen, Build(..), HasMin(..), HasMax(..), IntegralBuilder, integral, int, int8, int16,
     int32, int64, word, word8, word16, word32, word64, integer, BoolBuilder, bool, weighted,
-    grouped, dependentInteger, list, uniqueList, set, sampledFrom, oneOf, constant ) where
+    grouped, dependentInteger, list, uniqueList, set, sampledFrom, oneOf, constant,
+    suchThat, permutation, subsequence, dictionary ) where
 
 import Control.Exception (throwIO)
 import Control.Monad.IO.Class
 import Data.Int
+import Data.List (sortOn)
+import Data.Map.Strict qualified as Map
 import Data.Maybe
+import Data.Sequence qualified as Seq
 import Data.Set qualified as Set
 import Data.Word
 import Hegel.Internal
@@ -118,24 +122,67 @@ collection initial insertNew lo hi element
   | lo < 0 || hi < lo = Gen $ liftIO $ throwIO (Invalid "invalid length bounds")
   | otherwise = go initial 0 0
   where
-    gap = P.min (fromIntegral (P.max lo 5)) (fromIntegral (hi-lo)/2)
-    p = 1 - 1/(2+gap)
     go seen i duplicates = do
       let exhausted = duplicates > P.max 3 (2*i)
       -- Below the minimum no stop choice is emitted on exhaustion.
       more <- if exhausted && i < lo then Gen $ liftIO $ throwIO Overrun
-              else if lo == hi then pure (i < hi)
-              else marker i (exhausted || i == hi)
+              else continuation lo hi i exhausted
       if not more then pure [] else do
         x <- element
         case insertNew seen x of
           Nothing -> go seen i (duplicates+1)
           Just next -> (x:) <$> go next (i+1) duplicates
-    marker i stop = (== Flag True) <$> choose (Flag required) (Flag (not stop)) draw validNode
-      where
-        required = i < lo
-        forced = required || stop
-        draw s | forced = (Flag required,s)
-               | otherwise = let (x,t) = S.continuation p s in (Flag x,t)
-        validNode (Flag x) | not forced || x == required = Just (ContinuationNode p forced x)
-        validNode _ = Nothing
+
+-- A fixed size never consumes a continuation choice.
+continuation :: Int -> Int -> Int -> Bool -> Gen Bool
+continuation lo hi i exhausted
+  | lo == hi = pure (i < hi)
+  | otherwise = (== Flag True) <$> choose (Flag required) (Flag (not stop)) draw validNode
+  where
+    gap = P.min (fromIntegral (P.max lo 5)) (fromIntegral (hi-lo)/2)
+    p = 1 - 1/(2+gap)
+    required = i < lo
+    stop = exhausted || i == hi
+    forced = required || stop
+    draw s | forced = (Flag required,s)
+           | otherwise = let (x,t) = S.continuation p s in (Flag x,t)
+    validNode (Flag x) | not forced || x == required = Just (ContinuationNode p forced x)
+    validNode _ = Nothing
+
+suchThat :: Gen a -> (a -> Bool) -> Gen a
+suchThat element accept = attempt (3 :: Int)
+  where
+    attempt 0 = Gen $ liftIO $ throwIO Overrun
+    attempt remaining = do
+      x <- grouped "attempt" element
+      if accept x then pure x else attempt (remaining-1)
+
+-- Remove positions, so equal elements retain their original multiplicity.
+-- A dictionary draws its value immediately after selecting the key.
+withoutReplacement :: Int -> Int -> [a] -> (a -> Gen b) -> Gen [b]
+withoutReplacement lo hi xs draw
+  | lo < 0 || hi < lo || lo > length xs = Gen $ liftIO $ throwIO (Invalid "invalid sample bounds")
+  | otherwise = go 0 (Seq.fromList xs)
+  where
+    go i remaining
+      | Seq.null remaining = pure []
+      | otherwise = do
+          more <- continuation lo hi i False
+          if not more then pure [] else do
+            j <- fromInteger <$> rawInteger False 0 (toInteger (Seq.length remaining)-1)
+            x <- draw (Seq.index remaining j)
+            (x:) <$> go (i+1) (Seq.deleteAt j remaining)
+
+permutation :: [a] -> Gen [a]
+permutation xs = withoutReplacement n n xs pure
+  where n = length xs
+
+subsequence :: Int -> Int -> [a] -> Gen [a]
+subsequence lo hi xs = map snd . sortOn fst <$>
+  withoutReplacement lo (P.min hi (length xs)) (zip [0 :: Int ..] xs) pure
+
+dictionary :: Ord k => Int -> Int -> [k] -> Gen v -> Gen (Map.Map k v)
+dictionary lo hi keys values
+  | Set.size (Set.fromList keys) /= length keys =
+      Gen $ liftIO $ throwIO (Invalid "dictionary requires distinct keys")
+  | otherwise = Map.fromList <$> withoutReplacement lo hi keys (\k -> (k,) <$> values)

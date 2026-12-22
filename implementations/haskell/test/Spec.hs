@@ -6,6 +6,8 @@ import Control.Monad.IO.Class
 import Data.Function
 import Data.Int
 import Data.IORef
+import Data.List (isSubsequenceOf, sort)
+import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
 import Hegel.Runner qualified as R
 import Data.List.NonEmpty qualified as NE
@@ -194,3 +196,48 @@ main = hspec $ do
       case (NE.head changed).failureEvidence of
         H.Diverged (H.ReplayDivergence H.DidNotReproduce) -> pure ()
         _ -> expectationFailure "changed predicate reproduced"
+    it "retains rejected filter choices without copying an interruption" $ do
+      events <- newIORef []
+      let observe _ xs verdict _ = modifyIORef' events ((xs,verdict):)
+          filtered = G.suchThat (G.integer (-5) 5) odd
+          settings = opts{H.seed=Just (H.SeedFixed 8316709377438139648),H.testCases=Just 64}
+      H.Ok <- H.result <$> R.checkWith observe settings (H.forAll filtered >>= \x -> H.assert (odd x) "filter")
+      history <- reverse <$> readIORef events
+      take 2 (drop 43 history) `shouldBe`
+        [(map (R.IntNode (-5) 5) [0,4,-4], R.Interrupted),([R.IntNode (-5) 5 3], R.Pass)]
+    it "exhausts a suppressed impossible filter after three attempts per case" $ do
+      let reject = G.suchThat (G.integer 0 0) odd
+      r <- H.check opts{H.suppressHealthCheck=Just [H.FilterTooMuch]} (void (H.forAll reject))
+      H.GaveUp _ <- pure r.result
+      r.stats.invalid `shouldBe` 459
+    it "draws dependent lists using the native generator monad" $ do
+      let sized = do
+            n <- G.integer 0 8
+            (n,) <$> replicateM (fromInteger n) flag
+      H.check_ opts $ do
+        (n,values) <- H.forAll sized
+        H.assert (toInteger (length values) == n) "wrong length"
+    it "samples positions without dropping equal values or scrambling subsequences" $ do
+      let population = [3,2,2,1,1,3,3] :: [Int]
+      H.check_ opts $ do
+        shuffled <- H.forAll (G.permutation population)
+        subset <- H.forAll (G.subsequence 3 12 population)
+        H.assert (sort shuffled == sort population) "multiplicity"
+        H.assert (length subset >= 3 && subset `isSubsequenceOf` population) "subsequence"
+    it "replays interleaved key offsets and values up to dictionary capacity" $ do
+      let marker = R.ContinuationNode 0.6
+          tape = [marker True True, R.IntNode 0 1 1, R.BoolNode 0.5 False,
+                  marker False True, R.IntNode 0 0 0, R.BoolNode 0.5 True]
+          g = G.dictionary 1 2 ['a','b'] flag
+          body = do
+            values <- H.forAll g
+            H.assert (values /= Map.fromList [('a',True),('b',False)]) "dict"
+      events <- newIORef []
+      let observe _ xs _ _ = modifyIORef' events (xs:)
+      H.Failures fs <- H.result <$> R.replayBlob observe (R.consumedBlob tape) body
+      readIORef events `shouldReturn` [tape]
+      Just token <- pure (NE.head fs).failureReplayToken
+      H.Failures changed <- H.result <$> H.replay opts token (void (H.forAll g))
+      case (NE.head changed).failureEvidence of
+        H.Diverged (H.ReplayDivergence H.DidNotReproduce) -> pure ()
+        _ -> expectationFailure "changed dictionary predicate reproduced"
