@@ -55,16 +55,27 @@ is limited to the five selected families.
 
 ## Limits
 
-The verifier compares Boolean, weighted Boolean, integer and affine runs.
+The verifier compares Boolean, weighted Boolean, integer, affine, dependent, filter and flatmap runs.
 It checks every choice and callback, including rejection, filter health
 checks, exhaustion, shrink attempts, final results and actual tape replay.
-It matched 398 runs, 13,587 callbacks and 134 replays. It skips 341 programs.
+It matched 469 runs, 16,200 callbacks and 134 replays. It skips 270 programs.
 
 Gen supports bool, weightedBool, int, int64, bigint, constant, item, oneOf,
-map, bind and gen expressions. Integer bounds must fit signed 128 bits.
+map, filter, bind, tuple2, tuple3 and gen expressions. Integer bounds must fit signed 128 bits.
 Shrinking specializes in scalar threshold predicates. More complex failures
-can replay without minimization. Repeated draw names, mutation of related
-draws, compressed tapes, broad exception classification, multiple failures,
+can replay without minimization. Repeated draw names, arbitrary composite mutation,
+compressed tapes, broad exception classification, multiple failures,
 databases, printed examples, profiles, target search, stateful tests,
 collections, recursion, temporal generators, auto derivation and other
 upstream APIs remain outside this initial scope.
+
+## Related draws
+
+The engine groups choice spans by generator label. After ten passing cases
+it tries up to five proposals per fresh successful case, skipping seen
+tapes and checking constraints. Mutation may repair an incompatible prefix
+while replay requires every choice to match. The worker matched
+[240 new programs](../../properties/reports/fsharp-dependent.json)
+and [six historical families](../../properties/reports/fsharp-six-audit.json).
+The adapter marks the final bounded integer in the dependent program
+explicitly. Arbitrary user-defined dependencies need further testing.

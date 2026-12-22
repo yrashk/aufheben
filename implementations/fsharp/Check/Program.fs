@@ -42,6 +42,21 @@ let run (request:JsonNode) (budget:int) replay =
         | "weighted" | "boolean" ->
             let g = if kind="boolean" then Gen.bool else Gen.weightedBool (p["p"].GetValue<float>())
             fun tc -> tc.Draw g |> ignore
+        | "dependent" ->
+            let g = IntegerGenerator<bigint>(id,id,num "lo",num "hi")
+            fun tc ->
+                let a,b = tc.Draw g,tc.Draw g
+                let between = Generator("integer",fun c -> c.Integer(min a b,max a b,dependent=true))
+                tc.Draw between |> ignore
+        | "filter" ->
+            let g = IntegerGenerator<bigint>(id,id,num "lo",num "hi") |> Gen.filter (fun n -> n % num "divisor" <> 0I)
+            fun tc -> tc.Draw g |> ignore
+        | "flatmap" ->
+            let g =
+                IntegerGenerator<bigint>(id,id,num "lo",num "hi")
+                |> Gen.bind (fun n ->
+                    Generator("flags",fun tc -> [|wire n; box (Array.init (int n) (fun _ -> Gen.bool.Generate tc))|]))
+            fun tc -> tc.Draw g |> ignore
         | "integer" | "affine" ->
             let baseGen = IntegerGenerator<bigint>(id,id,num "lo",num "hi")
             let g =
@@ -96,7 +111,7 @@ let verify path =
         for i,row in corpus["runs"].AsArray() |> Seq.indexed do
             let budget = (if isNull row["budget"] then corpus["settings"].["test_cases"] else row["budget"]).GetValue<int>()
             match row["program"].["kind"].GetValue<string>() with
-            | "boolean" | "weighted" | "integer" | "affine" ->
+            | "boolean" | "weighted" | "integer" | "affine" | "dependent" | "filter" | "flatmap" ->
                 let actual = run row budget None
                 count <- count+1
                 calls <- calls+actual["trace"].AsArray().Count
@@ -126,6 +141,12 @@ let tests () =
         return List.replicate n n
     }
     holds pairs (fun xs -> xs.Length=xs.Head)
+    holds (Gen.int |> Gen.filter (fun n -> n%2=0)) (fun n -> n%2=0)
+    holds (Gen.tuple2 Gen.int Gen.int |> Gen.bind (fun (x,y) ->
+        Gen.int.Min(min x y).Max(max x y) |> Gen.map (fun z -> x,y,z)))
+        (fun (x,y,z) -> min x y<=z && z<=max x y)
+    let blocked = Gen.constant 1 |> Gen.filter (fun _ -> false)
+    require (Hegel.run(settings,fun tc -> tc.Draw blocked |> ignore).Error=Some "unsatisfiable")
     holds (Gen.weightedBool 0.) not
     holds (Gen.weightedBool 1.) id
     holds (Gen.bigint.Min(1I <<< 72)) (fun n -> n >= (1I <<< 72))

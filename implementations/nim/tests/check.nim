@@ -50,3 +50,11 @@ unsignedIntegers(1'u64 shl 63).check(proc(x:uint64):bool =
 let tail = %*{"kind":"integer","lo": -2305843009213693952,"hi": -2251799813685248}
 let tailRun = generate(tail, seeded(11941615908667851908'u64), 31)
 doAssert tailRun["trace"][29]["draws"][0].asInt == -427015873581530304
+
+block dependentUnsigned:
+  let a = 1'u64 shl 63
+  let p = %*{"kind":"dependent","lo":unsigned(a),"hi":unsigned(a+1)}
+  for budget in [1,11]:
+    let trace = generate(p,seeded(8783901038519388651'u64),budget)["trace"]
+    let first = if budget == 1: a+1 else: a
+    doAssert trace[^1]["draws"] == %*[unsigned(first),unsigned(a+1),unsigned(a+1)]

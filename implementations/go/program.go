@@ -24,6 +24,12 @@ func labelKey(p object) string {
 	}
 	return k
 }
+func (tc *testCase) unsignedDraw(lo, hi uint64) uint64 {
+	tc.startSpan(labelFromName("integer"))
+	defer tc.stopSpan(false)
+	return tc.unsigned(lo, hi)
+}
+
 func (tc *testCase) intDraw(lo, hi int64, dep bool) int64 {
 	tc.startSpan(labelFromName("integer"))
 	defer tc.stopSpan(false)
@@ -226,6 +232,12 @@ func (tc *testCase) event(p object, phase string) object {
 	draws := []any{}
 	err := tc.invoke(func(TestCase) {
 		if p["kind"] == "dependent" {
+			if high, ok := p["hi"].(uint64); ok {
+				low := unsigned(p["lo"])
+				a, b := tc.unsignedDraw(low, high), tc.unsignedDraw(low, high)
+				draws = []any{a, b, tc.unsignedDraw(min(a, b), max(a, b))}
+				return
+			}
 			lo, hi := p["lo"].(int64), p["hi"].(int64)
 			a, b := tc.intDraw(lo, hi, false), tc.intDraw(lo, hi, false)
 			draws = []any{a, b, tc.intDraw(min(a, b), max(a, b), true)}

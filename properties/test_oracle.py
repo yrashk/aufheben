@@ -76,6 +76,23 @@ class OracleProperties(unittest.TestCase):
         events = oracle.record(p, 18012348902572729743, 1)["trace"]
         self.assertEqual([e["draws"] for e in events[56:59]], [[[0, 0, 6]], [[0]], [[0, 0]]])
 
+    def test_dependent_unsigned_wire_types(self):
+        p = dict(kind="dependent", lo=2**63-3, hi=2**63+256)
+        events = oracle.record(p, 42, 32)["trace"]
+        mixed = False
+        for event in events:
+            oracle.validate_dependent(p, event)
+            a, b, x = event["draws"]
+            def wire(n):
+                return ["integer", str(n)] if n >= 2**63 else n
+            derived = event["choice_nodes"][2]
+            bounds = derived["constraints"]
+            self.assertEqual(derived["value"], wire(x))
+            self.assertEqual(bounds["min_value"], wire(min(a, b)))
+            self.assertEqual(bounds["max_value"], wire(max(a, b)))
+            mixed |= min(a, b) < 2**63 <= max(a, b)
+        self.assertTrue(mixed)
+
     def test_dynamic_constraints_are_checked_independently(self):
         p = dict(kind="dependent", lo=-(1 << 63), hi=-(1 << 63) + 256)
         event = oracle.record(p, 42, 2)["trace"][0]

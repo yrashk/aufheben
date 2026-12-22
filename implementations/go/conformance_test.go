@@ -112,3 +112,14 @@ func TestGeneratedReplayRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+func TestDependentUnsigned(t *testing.T) {
+	const a uint64 = 1 << 63
+	p := object{"kind": "dependent", "lo": a, "hi": a + 1}
+	for budget, want := range map[int][]any{1: {a + 1, a + 1, a + 1}, 11: {a, a + 1, a + 1}} {
+		trace := program(p, 8783901038519388651, budget)["trace"].([]object)
+		if got := trace[budget-1]["draws"]; !reflect.DeepEqual(got, want) {
+			t.Fatalf("budget %d got %v want %v", budget, got, want)
+		}
+	}
+}

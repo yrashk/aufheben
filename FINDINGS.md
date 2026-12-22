@@ -321,6 +321,36 @@ F# and Racket matched all original inputs, ten reduced examples and the
 All ten worker paths matched 5,000 repeated requests each.
 See [F# commands](implementations/fsharp/README.md#checks).
 
+## F22 Go and Nim rejected unsigned dependent bounds
+
+**Fixed in Aufheben.** Seed 8783901038519388651, budget 1. Draw twice
+from [2⁶³, 2⁶³ + 1] and then between the two results. The 0.53.8 oracle
+draws 9223372036854775809 three times. [Go](properties/reports/go-dependent-unsigned-before.json)
+failed a type assertion from uint64 to int64. [Nim](properties/reports/nim-dependent-unsigned-before.json)
+rejected the tagged upper bound as outside signed range.
+
+All 96 original inputs failed on both paths. Standalone unsigned draws
+already worked. The dependent adapters forced the first two draws through
+signed conversions. They now preserve unsigned choices and constraints
+through all three draws, including values reused during mutation. The
+one-case witness and F23 are regression tests in both ports.
+
+## F23 Julia discarded large choices during mutation
+
+**Fixed in Aufheben.** Use F22 with a budget of 11. On the eleventh
+callback the oracle's first draw is 9223372036854775808. Julia produced
+9223372036854775809. The [Julia campaign](properties/reports/julia-dependent-unsigned-before.json)
+found 46 discrepancies in 96 inputs.
+
+Julia represents tagged positive values with Int128. Prefix validation
+accepted only Int, so even an in-range Int128 value triggered repair.
+The validator now accepts both representations while still excluding Bool.
+[Julia tests](implementations/julia/test/runtests.jl) check the first
+random case and the first opportunity for mutation. For F22 and F23
+all ten workers matched the [original 96](properties/reports/dependent-unsigned.json)
+and [128 fresh inputs](properties/reports/dependent-unsigned-holdout.json).
+See [reproduction commands](properties/DIFFERENTIAL.md#unsigned-dependent-bounds).
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

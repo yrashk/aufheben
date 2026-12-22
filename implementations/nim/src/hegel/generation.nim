@@ -44,6 +44,20 @@ proc integer(tc: TestCase, lo, hi: int, dependent = false): int =
     else: result = tc.rng.integer(lo, hi)
     tc.nodes.add(intNode(lo, hi, result))
 
+proc unsignedChoice(tc: TestCase, lo, hi: uint64): uint64 =
+  tc.span("int"):
+    if tc.nodes.len < tc.prefix.len:
+      let x = tc.prefix[tc.nodes.len].asSeed
+      result = if x in lo..hi: x else: lo
+    else:
+      result = tc.rng.integer(lo,hi)
+    tc.nodes.add(%*{"type":"integer","value":unsigned(result),"was_forced":false,
+      "constraints":{"min_value":unsigned(lo),"max_value":unsigned(hi),"weights":nil,"shrink_towards":0}})
+
+proc unsignedDraw(tc: TestCase, lo, hi: uint64): uint64 =
+  tc.span("integer"):
+    result = tc.unsignedChoice(lo,hi)
+
 proc flag(tc: TestCase, q: float, forced = -1, collection = false): bool =
   if forced >= 0: result = forced == 1
   elif tc.nodes.len < tc.prefix.len: result = tc.prefix[tc.nodes.len] != %false
@@ -105,12 +119,7 @@ proc draw*(tc: TestCase, p: JsonNode): JsonNode =
     of "constant": result = p["value"]
     of "integer":
       if p["hi"].kind == JArray and p["hi"] != number(low(int)):
-        tc.span("int"):
-          let a = p["lo"].asSeed
-          let b = p["hi"].asSeed
-          result = unsigned(tc.rng.integer(a,b))
-          tc.nodes.add(%*{"type":"integer","value":result,"was_forced":false,
-            "constraints":{"min_value":p["lo"],"max_value":p["hi"],"weights":nil,"shrink_towards":0}})
+        result = unsigned(tc.unsignedChoice(p["lo"].asSeed,p["hi"].asSeed))
       else: result = number(tc.integer(lo,hi))
     of "boolean","weighted":
       let q = if kind == "boolean": 0.5 else: p["p"].getFloat
@@ -182,7 +191,14 @@ proc event*(tc: TestCase, p: JsonNode, phase = "generate"): JsonNode =
   let draws = newJArray()
   var status: string
   try:
-    if p["kind"].str == "dependent":
+    if p["kind"].str == "dependent" and p["hi"].kind == JArray and p["hi"] != number(low(int)):
+      let lo = p["lo"].asSeed
+      let hi = p["hi"].asSeed
+      let a = tc.unsignedDraw(lo,hi)
+      let b = tc.unsignedDraw(lo,hi)
+      let x = tc.unsignedDraw(min(a,b),max(a,b))
+      for v in [a,b,x]: draws.add(unsigned(v))
+    elif p["kind"].str == "dependent":
       let a = tc.draw(%*{"kind":"integer", "lo":p["lo"], "hi":p["hi"]}).asInt
       let b = tc.intDraw(p["lo"].asInt,p["hi"].asInt)
       let x = tc.intDraw(min(a,b),max(a,b),true)

@@ -36,7 +36,7 @@ function int!(tc,lo,hi,dependent=false)
         i = length(tc.nodes)+1
         if i <= length(tc.prefix)
             x = tc.prefix[i]
-            if !(x isa Int && lo <= x <= hi)
+            if !(x isa Union{Int,Int128} && lo <= x <= hi)
                 x = clamp(0,lo,hi)
                 if !dependent && lo != hi
                     x += x < hi ? 1 : -1

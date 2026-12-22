@@ -2,10 +2,12 @@ namespace Hegel.FSharp
 
 open System
 open System.IO
+open System.Collections.Generic
 open System.Numerics
 
 exception DidNotReproduceException of string
 exception internal Rejected
+exception internal Interrupted
 
 type internal Value = Bit of bool | Number of bigint
 type internal Constraint = Probability of float | Bounds of bigint * bigint
@@ -53,21 +55,62 @@ module internal Blob =
 type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option) =
     let nodes = ResizeArray<Node>()
     let draws = ResizeArray<string*obj>()
+    let spans = Dictionary<string,ResizeArray<int*int>>()
+    let strict = tape.IsSome && rng.IsNone
     let mutable closed = false
     let check () = if closed then invalidOp "Closed test case"
-    let choose constraints forced valid sample =
+    let choose constraints forced valid repair sample =
         let value =
             match tape with
             | Some xs when nodes.Count < xs.Length && valid xs[nodes.Count] -> xs[nodes.Count]
-            | Some _ -> raise (DidNotReproduceException "Invalid choice")
-            | None -> sample()
+            | Some _ when strict -> raise (DidNotReproduceException "Invalid choice")
+            | Some xs when nodes.Count < xs.Length -> repair xs[nodes.Count]
+            | _ -> sample()
         nodes.Add { Value=value; Constraint=constraints; Forced=forced }
         value
+    member internal _.Span<'T>(label:string, body:unit -> 'T) : 'T =
+        let group =
+            match spans.TryGetValue label with
+            | true,g -> g
+            | _ ->
+                let g = ResizeArray()
+                spans.Add(label,g)
+                g
+        let slot,start = group.Count,nodes.Count
+        group.Add(start,start)
+        try body()
+        finally group[slot] <- start,nodes.Count
+
+    // Sample lazily. Every yielded proposal consumes a child stream before
+    // the next proposal is chosen, and can add another tape to seen.
+    member internal _.Proposals(stream:Hegel.FSharp.Stream, seen:HashSet<string>) = seq {
+        let groups =
+            spans.Values
+            |> Seq.map (Seq.distinct >> Seq.sort >> Seq.toArray)
+            |> Seq.filter (fun g -> g.Length > 1)
+            |> Seq.toArray
+        if groups.Length>0 then
+            let xs = nodes |> Seq.map _.Value |> Seq.toArray
+            for _ in 1..5 do
+                let group = groups[stream.Index groups.Length]
+                let i = stream.Index group.Length
+                let k = stream.Index(group.Length-1)
+                let j = if k>=i then k+1 else k
+                let a,b = group[min i j]
+                let c,d = group[max i j]
+                if a<b && c<d && nodes[a].Constraint = nodes[c].Constraint then
+                    let proposal =
+                        if d<=b then Array.append xs[..c-1] xs[a..]
+                        else
+                            let source = if stream.Word() >>> 63 <> 0UL then xs[a..b-1] else xs[c..d-1]
+                            Array.concat [xs[..a-1]; source; xs[b..c-1]; source; xs[d..]]
+                    if not (seen.Contains(Blob.encode proposal)) then yield proposal
+    }
     member internal _.Nodes = nodes.ToArray()
     member internal _.Draws = draws.ToArray()
     member internal _.Close() =
         closed <- true
-        if tape |> Option.exists (fun xs -> nodes.Count <> xs.Length) then
+        if strict && tape |> Option.exists (fun xs -> nodes.Count <> xs.Length) then
             raise (DidNotReproduceException "Unused choices")
     member _.Reject() = check(); raise Rejected
     member tc.Assume(ok) = check(); if not ok then tc.Reject()
@@ -76,28 +119,49 @@ type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option) =
         let x = g.Generate tc
         draws.Add(defaultArg label $"draw_{draws.Count+1}",box x)
         x
-    member internal _.Boolean p =
-        let forced = p=0. || p=1.
-        let valid = function Bit b -> not forced || b=(p=1.) | _ -> false
-        let sample () = Bit (p=1. || (p>0. && rng |> Option.exists (fun r -> r.Word() < uint64 (Math.ScaleB(p,64)))))
-        match choose (Probability p) forced valid sample with
+    member internal _.Boolean(p,forced:bool option,collection) =
+        let valid = function Bit b -> forced.IsNone || forced=Some b | _ -> false
+        let repair x = Bit (defaultArg forced (x<>Bit false))
+        let sample () =
+            match forced,rng with
+            | Some b,_ -> Bit b
+            | _,None -> Bit false
+            | _,Some r when collection ->
+                let cutoff = Math.Clamp(int (256.*(1.-p)),1,255)
+                Bit ((r.Word() &&& 255UL) >= uint64 cutoff)
+            | _,Some r -> Bit (r.Word() < uint64 (Math.ScaleB(p,64)))
+        match choose (Probability p) forced.IsSome valid repair sample with
         | Bit x -> x
         | _ -> invalidOp "Boolean"
-    member internal _.Integer(lo,hi) =
-        let valid = function Number x -> lo<=x && x<=hi | _ -> false
-        let sample () =
-            match rng with
-            | Some r -> Number (r.Integer(lo,hi))
-            | None -> Number (BigInteger.Clamp(0I,lo,hi))
-        match choose (Bounds(lo,hi)) false valid sample with
-        | Number x -> x
-        | _ -> invalidOp "Integer"
 
-and Generator<'T> internal (generate:TestCase -> 'T) =
-    member internal _.Generate (tc:TestCase) : 'T = generate tc
+    member internal tc.More(low:int, high:int, size:int, stop:bool) =
+        if low=high then size<low
+        else
+            let p = 1. - 1./(2. + min (float (max low 5)) (float (high-low)/2.))
+            let forced = if stop || size>=high then Some false elif size<low then Some true else None
+            tc.Boolean(p,forced,true)
+
+    member internal tc.Integer(lo,hi,?dependent:bool) =
+        tc.Span("int",fun () ->
+            let center = BigInteger.Clamp(0I,lo,hi)
+            let valid = function Number x -> lo<=x && x<=hi | _ -> false
+            let repair _ =
+                Number (if defaultArg dependent false then center
+                        elif center<hi then center+1I else max lo (center-1I))
+            let sample () =
+                match rng with
+                | Some r -> Number (r.Integer(lo,hi))
+                | None -> Number center
+            match choose (Bounds(lo,hi)) false valid repair sample with
+            | Number x -> x
+            | _ -> invalidOp "Integer")
+
+and Generator<'T> internal (label:string, generate:TestCase -> 'T) =
+    member internal _.Label = label
+    member internal _.Generate (tc:TestCase) : 'T = tc.Span(label,fun () -> generate tc)
 
 type IntegerGenerator<'T> internal (convert:'T -> bigint, project:bigint -> 'T,lo,hi) =
-    inherit Generator<'T>(fun tc -> project (tc.Integer(lo,hi)))
+    inherit Generator<'T>("integer",fun tc -> project (tc.Integer(lo,hi)))
     do
         if lo>hi || lo < -(1I <<< 127) || hi >= (1I <<< 127) then invalidArg "bounds" "Expected ordered i128 bounds"
     member _.Min(value:'T) = IntegerGenerator(convert,project,convert value,hi)
@@ -106,17 +170,33 @@ type IntegerGenerator<'T> internal (convert:'T -> bigint, project:bigint -> 'T,l
 // API and computation expression adapted from hegeldev/hegel d5c3c738 (LICENSE.hegel).
 [<RequireQualifiedAccess>]
 module Gen =
-    let constant value = Generator(fun _ -> value)
-    let map f (g:Generator<_>) = Generator(fun tc -> f (g.Generate tc))
-    let bind (f:_ -> Generator<_>) (g:Generator<_>) = Generator(fun tc -> (f (g.Generate tc)).Generate tc)
+    let constant value = Generator("constant",fun _ -> value)
+    let map f (g:Generator<_>) = Generator("map",fun tc -> f (g.Generate tc))
+    let bind (f:_ -> Generator<_>) (g:Generator<_>) = Generator("flatmap",fun tc -> (f (g.Generate tc)).Generate tc)
     let item values =
         let xs = Seq.toArray values
         if xs.Length=0 then invalidArg "values" "Empty sample"
-        Generator(fun tc -> xs[int (tc.Integer(0I,bigint (xs.Length-1)))])
-    let oneOf generators = item generators |> bind id
+        Generator("sample",fun tc -> xs[int (tc.Integer(0I,bigint (xs.Length-1)))])
+    let oneOf (generators:seq<Generator<'T>>) =
+        let gs = Array.ofSeq generators
+        if gs.Length=0 then invalidArg "generators" "Empty alternatives"
+        let label = "branch:" + (gs |> Seq.map _.Label |> String.concat ",")
+        Generator(label,fun tc -> gs[int (tc.Integer(0I,bigint (gs.Length-1)))].Generate tc)
+    let filter predicate (g:Generator<_>) =
+        Generator("filter",fun tc ->
+            let rec attempt remaining =
+                if remaining=0 then raise Interrupted
+                let x = tc.Span("attempt",fun () -> g.Generate tc)
+                if predicate x then x else attempt (remaining-1)
+            attempt 3)
+    let tuple2 (a:Generator<_>) (b:Generator<_>) =
+        Generator("tuple:"+a.Label+","+b.Label,fun tc -> a.Generate tc,b.Generate tc)
+    let tuple3 (a:Generator<_>) (b:Generator<_>) (c:Generator<_>) =
+        Generator("tuple:"+a.Label+","+b.Label+","+c.Label,fun tc -> a.Generate tc,b.Generate tc,c.Generate tc)
     let weightedBool p =
         if not (p>=0. && p<=1.) then invalidArg "p" "Probability outside [0,1]"
-        Generator(fun tc -> tc.Boolean p)
+        let forced = if p=0. || p=1. then Some (p=1.) else None
+        Generator("boolean",fun tc -> tc.Span("bool",fun () -> tc.Boolean(p,forced,false)))
     let bool = weightedBool 0.5
     let int = IntegerGenerator<int>(bigint,int,bigint Int32.MinValue,bigint Int32.MaxValue)
     let int64 = IntegerGenerator<int64>(bigint,int64,bigint Int64.MinValue,bigint Int64.MaxValue)
@@ -158,6 +238,7 @@ module internal Engine =
             try
                 try body tc; result "pass" None
                 with
+                | Interrupted -> result "interrupted" None
                 | Rejected -> result "reject" None
                 | DidNotReproduceException _ -> reraise()
                 | e -> result "fail" (Some e)
@@ -190,19 +271,27 @@ module internal Engine =
         let finish valid =
             if valid=0 then {Status=Error; Failures=[||]; Error=Some "unsatisfiable"}
             else {Status=Passed; Failures=[||]; Error=None}
+        let seen = HashSet<string>()
+        let mutable pending = Seq.empty<Value[]>.GetEnumerator()
         let rec loop valid invalid =
+            let prefix = if pending.MoveNext() then Some pending.Current else None
             let rng = if valid+invalid=0 && settings.TestCases>1L then None else Some(stream.Spawn())
-            let outcome = invoke rng None
+            let outcome = invoke rng prefix
+            let tc = outcome.Case
+            tc.Nodes |> Array.map _.Value |> Blob.encode |> seen.Add |> ignore
             observe outcome "generate" None
             if outcome.Failure.IsSome then reduce outcome
             else
                 let v,i = if outcome.Verdict="pass" then valid+1,invalid else valid,invalid+1
+                if prefix.IsNone && outcome.Verdict="pass" && v>=10 then
+                    pending.Dispose()
+                    pending <- tc.Proposals(stream,seen).GetEnumerator()
                 if v<10 && i>=50 && not settings.SuppressFilter then
                     { Status=Error; Failures=[||]; Error=Some "filter_too_much" }
                 elif int64 v>=settings.TestCases || i>458+100*v || outcome.Case.Nodes.Length=0 then finish v
                 else loop v i
         match settings.ReproduceFailure with
-        | [||] -> loop 0 0
+        | [||] -> try loop 0 0 finally pending.Dispose()
         | [|blob|] -> replay blob
         | _ -> invalidArg "ReproduceFailure" "Only one tape is supported"
 

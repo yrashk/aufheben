@@ -388,3 +388,15 @@ F# and Racket matched 1,032 generated inputs and ten reduced witnesses.
 All ten paths passed the new probability-neighbors and repeatability checks.
 The independent F# port still needs multi-draw mutation, collections,
 general shrinking and the other generators and settings listed in its guide.
+
+## F# dependent draws and unsigned mutation
+
+The F# worker now includes related draw mutation, dependent integers,
+filters and flatmap. It matched 469 frozen runs, 16,200 callbacks and
+134 failure replays with 270 programs skipped. Its [expanded audit](properties/reports/fsharp-six-audit.json)
+matched 2,418 generated cases and five reduced examples. A separate
+[240-program campaign](properties/reports/fsharp-dependent.json) tested
+dynamic bounds, filtering, interruption and dependent Boolean sequences.
+The 56th family found [unsigned conversion and mutation errors](FINDINGS.md#f22-go-and-nim-rejected-unsigned-dependent-bounds)
+in Go, Nim and Julia. All ten paths matched all 224 unsigned dependent
+cases after correction. This does not cover unsigned failure shrinking.

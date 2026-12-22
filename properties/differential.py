@@ -26,7 +26,8 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
 EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
-              "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors")
+              "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
+              "dependent-unsigned")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -100,6 +101,12 @@ def program(tc, family):
             mask = 2**32 - (1 << (32 - prefix))
             return dict(kind="ipv4", base=num(0, 2**32 - 1) & mask, prefix=prefix)
         return dict(kind="ipv4")
+    if family == "dependent-unsigned":
+        # The derived bounds may switch between JSON integers and decimal tags.
+        pivot = tc.draw(g.sampled_from([2**63, 10**19, 2**64 - 1]))
+        width = tc.draw(g.sampled_from([1, 2, 255, 256, 257, 2**32, 2**63]))
+        lo = min(pivot - num(0, width), 2**64 - 1 - width)
+        return dict(kind="dependent", lo=lo, hi=lo + width)
     if family == "unsigned64":
         high = (1 << 64) - 1
         anchor = tc.draw(g.sampled_from([1 << 63, 10**19, high]))

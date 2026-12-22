@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 55 families. Sparse and exhausted use a
+The default campaign covers 56 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -476,3 +476,23 @@ another worker command. Each of 5,000 requests is compared against the
 This deliberately bypasses the campaign cache. It tests whether the same
 program, seed and budget still yield identical traces after runtime warm-up.
 All ten workers passed. See [F21](../FINDINGS.md#f21-native-f-shifted-the-stream-after-warm-up).
+
+## Unsigned dependent bounds
+
+The dependent-unsigned family draws two integers around 2⁶³, 10¹⁹ or
+2⁶⁴ − 1 and a third between them. Case budgets cross the first mutation
+opportunity. The semantic test checks the third choice's bounds against
+the first two draws and independently constructs decimal integer tags.
+See [F22 and F23](../FINDINGS.md#f22-go-and-nim-rejected-unsigned-dependent-bounds).
+
+Run from properties with the pinned oracle and built workers. The saved
+campaigns contain 96 initial and 128 fresh inputs.
+
+```sh
+python recheck.py reports/dependent-unsigned.json reports/dependent-unsigned-holdout.json \
+  --worker 'racket ../implementations/racket/worker.rkt' \
+  --worker 'dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll'
+python differential.py --replay reports/go-dependent-unsigned-before.json --worker /tmp/go-worker
+python differential.py --replay reports/nim-dependent-unsigned-before.json --worker ../implementations/nim/build/worker
+python differential.py --replay reports/julia-dependent-unsigned-before.json --worker julia --project=../implementations/julia ../implementations/julia/worker.jl
+```

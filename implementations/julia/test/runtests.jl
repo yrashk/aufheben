@@ -75,3 +75,12 @@ end
     end
     @test sample(integers(typemax(UInt64),typemax(UInt64))) == typemax(UInt64)
 end
+
+@testset "Unsigned dependent mutation" begin
+    a = Int128(1) << 63
+    p = A.Object("kind"=>"dependent","lo"=>a,"hi"=>a+1)
+    for budget in (1,11)
+        trace = A.runprogram(p,8783901038519388651,budget)["trace"]
+        @test exact(trace[end]["draws"],[budget == 1 ? a+1 : a, a+1, a+1])
+    end
+end
