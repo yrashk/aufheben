@@ -645,3 +645,19 @@ callbacks, first reduction, and two nonzero elements at the minimum.
 The replay harness selects the three threshold families from a mixed
 report. It checks full, one-element and empty prefixes and rejects longer
 draws, a passing predicate and incompatible bounds.
+
+### BEAM integer windows
+
+`integer-tag-window` crosses the signed 60-bit small-integer boundary
+of the 64-bit BEAM. Both endpoints pass or are rejected. A failure
+window includes the even pivot, so filtering still permits a failure.
+The semantic tests check bounds and verdicts independently, plus an
+exact negative-side trace from [F79](../FINDINGS.md#f79-the-first-difference-at-the-beam-integer-boundary-occurs-after-generation).
+
+```bash
+# Use the pairs array from Fixed pair worker rechecks after building Elixir.
+python recheck.py reports/elixir-scalars.json --family integer-tag-window "${pairs[@]}" --worker ../implementations/elixir/worker.sh
+```
+
+All 16 paths matched 96 cases. The [Elixir README](../implementations/elixir/README.md)
+gives the generation command for the entire 14-family report.

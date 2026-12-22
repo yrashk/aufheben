@@ -1,0 +1,81 @@
+# Native Elixir scalar subset
+
+This implementation targets [Marko Vukovic’s Elixir API](https://github.com/mvkvc/hegel-elixir/tree/82706da487e508097b87bebd283b0daf02149ecb).
+It runs entirely on the BEAM. Mix has no package dependencies. OTP supplies
+compression and Elixir supplies JSON for the worker. Compare the
+[unmodified Rustler baseline](../../baselines/reports/elixir.json) separately.
+See the licenses for [hegel-elixir](LICENSE.hegel-elixir),
+[Hegel](LICENSE.hegel) and [SunPro’s exponential routine](LICENSE.expm1).
+
+```elixir
+alias Hegel.{Generators, TestCase}
+
+body = fn tc ->
+  x = TestCase.draw!(tc, Generators.integer(min_value: 0, max_value: 255))
+  TestCase.assume(tc, rem(x, 2) == 0)
+  if x >= 17, do: raise("too large #{x}")
+end
+
+try do
+  Hegel.test!(body, seed: 7, test_cases: 128, print_blob: false)
+rescue
+  failure in Hegel.Failure ->
+    IO.puts(failure.message)
+    # Raises Hegel.Failure again with x = 18.
+    Hegel.replay_blob!(body, failure.blob)
+end
+```
+
+The public replay API confirms the failing example twice, following
+[F11](../../FINDINGS.md#f11-elixir-and-semantical-swift-confirm-explicit-replay-twice).
+A passing replay returns `:ok`. The JSON-lines adapter checks a single
+engine replay and treats a passing body as a failed reproduction.
+A local `:observe` callback sees phase, values, verdict, choice nodes
+and shrink acceptance. Weighted `boolean(p)` extends the original API.
+
+## Verification
+
+Tested with Elixir 1.19.7 on OTP 28.5.0.9. Use the same MIX_ENV for
+compilation and worker execution.
+
+```bash
+mix compile --warnings-as-errors
+mix test
+./worker.sh ../../fixtures
+./upstream.sh
+```
+
+Four self-hosted tests include nested runs, wide integers, filter limits,
+16 independent threshold failures, malformed blobs and closed cases.
+The verifier matched 398 complete scalar runs, 13,587 callbacks and 134
+standalone failure replays. It skipped 341 other runs. The optional upstream
+script downloads three checksum-pinned test files to _build and runs 26
+selected test bodies unchanged. It covers basic and mapped generators,
+exceptions, notes, seeds and replay. The full upstream suite remains open.
+
+From properties/ using Bash and the pinned oracle environment, run
+
+```bash
+w=../implementations/elixir/worker.sh
+python recheck.py reports/clojure-{scalars,int32}.json reports/ocaml-{scalars,scalars-before,shrink,shifted-divisible,shifted-divisible-second}.json --worker "$w"
+python recheck.py reports/elixir-scalars.json --worker "$w"
+python -S mixed_campaign.py --offline reports/prefix-integers.json --worker "$w"
+python differential.py --family integer-tag-window --family boolean --family probability-mantissa --family probability-neighbors --family probability-half --family integer --family integer-tails --family integer-landmarks --family unsigned64 --family bigint --family shifted-divisible --family mapped-window --family exhausted --family sparse --cases 96 --vary-budget --seed 16346693600248719630 --out /tmp/elixir-scalars.json --worker "$w"
+# Deliberate corruption, expect a nonzero exit
+python differential.py --family integer --cases 16 --seed 372099174 --control --out /tmp/elixir-control.json --worker "$w"
+```
+
+Historical replay matched 5,456 generated cases and one reduction. All
+1,344 fresh programs matched. Mixed replay passed 21 raw and 43 compressed
+examples plus prefix and malformed controls. The forced-flag control
+detected nine affected cases and reduced the first to 0…5.
+
+The checked programs use booleans, weighted booleans, integers and affine
+maps. Mixed scalar tuples have replay coverage. Exact reduction covers
+one integer choice. Multiple choices get confirmation and final replay
+without general reduction. Fixed-size lists, composites and flat maps are
+available for basic draws. Their mutation and shrinking remain open.
+Only seed, test_cases, print_blob and filter suppression are implemented
+among upstream settings. Other options are ignored. No database, native
+pool, targets, state machines, floats, text, multiple failure grouping
+or complete report formatting yet.

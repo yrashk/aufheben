@@ -1583,6 +1583,33 @@ from the failing callback directly. The [C++ test](implementations/cpp/test.sh)
 checks the emitted blob and the [replay checks](properties/README.md#fixed-pair-worker-rechecks)
 verify the consumed prefix separately.
 
+## F79 The first difference at the BEAM integer boundary occurs after generation
+
+**Cross-version observation.** At seed 7337355583677352384 and budget 1
+let `b = -2^59`. Draw in `b-1…b+2` and fail on `b…b+1`.
+All four original bindings first draw `b+1`. The [oracle regression](properties/test_differential.py)
+checks the five confirmations and the three probes. The one at `b` also
+fails but moves farther from zero, so the minimum stays `b+1`.
+
+| Original binding | First mismatch against the oracle | Explicit replay of `AAEAAAAACggAAAABAAAAAAAA+A==` |
+| --- | --- | --- |
+| Rust 0.53.8 | None | `b+1` once |
+| Erlang and Odin 0.43.7 | Callback 3 draws `b+2` while the oracle confirms `b+1` | `b+1` once |
+| Elixir 0.44.1 | Callback 8 has no draw while the oracle tries `b` | `b+1` twice |
+
+Versions in the table refer to the core. In the [96-case comparison](baselines/reports/tagged.json)
+Erlang and Odin agree on all 96 histories and 89 replays. Their agreement
+across runtimes points to a version difference in the search or the
+callbacks the frontend sees. This example gives no evidence of an integer
+conversion error. All 89 Elixir replays repeat the exact final event,
+consistent with [F11](#f11-elixir-and-semantical-swift-confirm-explicit-replay-twice).
+The native Elixir API preserves the extra confirmation. The portable
+worker checks one replay independently.
+
+Run `python tagged.py` from `baselines/` with the four bindings prepared.
+[Recheck the same windows](properties/README.md#beam-integer-windows)
+against the native engines.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

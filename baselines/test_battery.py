@@ -57,6 +57,18 @@ class Battery(unittest.TestCase):
             if not link.startswith(("https://", "#")):
                 self.assertTrue((ROOT / link.split("#")[0]).is_file(), link)
 
+    def test_beam_integer_boundary_peers(self):
+        data = json.loads((HERE / "reports/tagged.json").read_text())
+        for name in ("rust", "erlang", "elixir", "odin"):
+            self.assertEqual(data[name]["revision"], PINS[name])
+            self.assertEqual(data[name]["identity"]["core"], version(name))
+            self.assertEqual(data[name]["counts"]["run"], 96)
+            self.assertEqual(data[name]["counts"]["replay"], 89)
+        self.assertEqual(data["erlang_vs_odin"], dict(run=96, replay=89))
+        self.assertEqual(data["rust"]["counts"]["run_match"], 96)
+        self.assertEqual(data["elixir"]["counts"]["duplicate_final_replay"], 89)
+        self.assertEqual(data["erlang"]["counts"]["run.trace[].draws[]"], 89)
+
     def test_int32_replay_checks_the_entire_trace(self):
         data = json.loads((HERE / "reports/int32.json").read_text())
         for name in ("rust", "clojure"):

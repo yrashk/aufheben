@@ -64,16 +64,33 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual([node["value"] for node in event["choice_nodes"]],
                              event["draws"][0])
 
+    def test_tagged_integer_confirmations(self):
+        import oracle
+        pivot = -(1 << 59)
+        program = dict(kind="integer", lo=pivot-1, hi=pivot+2, fail_at=pivot,
+                       fail_through=pivot+1, even_only=False)
+        run = oracle.record(program, 7337355583677352384, 1)
+        self.assertEqual([e["draws"][0]-pivot for e in run["trace"]],
+                         [1]*6 + [2, 0, -1, 1])
+        self.assertEqual(run["result"]["blob"], "AAEAAAAACggAAAABAAAAAAAA+A==")
+        # The probe at the pivot also fails. It is farther from zero.
+        self.assertEqual(run["trace"][7]["verdict"], "fail")
+        self.assertFalse(run["trace"][7]["accepted"])
+
     def test_int32_windows(self):
+        self.assert_integer_windows("int32-window", 31)
+        self.assert_integer_windows("integer-tag-window", 59)
+
+    def assert_integer_windows(self, family, exponent):
         import oracle
         inputs = []
-        h.run(lambda tc: inputs.append(draw(tc, "int32-window", 17, True)),
+        h.run(lambda tc: inputs.append(draw(tc, family, 17, True)),
               seed=17, database=None, test_cases=48)
         pivots = set()
         failed = set()
         for case in inputs:
             p = case["program"]
-            pivot = 2**31 if p["hi"] > 0 else -2**31
+            pivot = 2**exponent if p["hi"] > 0 else -2**exponent
             pivots.add(pivot)
             self.assertLess(p["lo"], p["fail_at"])
             self.assertLessEqual(p["fail_at"], pivot)
@@ -88,7 +105,7 @@ class HarnessTests(unittest.TestCase):
                 self.assertEqual(event["verdict"], verdict)
                 if verdict == "fail":
                     failed.add(pivot)
-        self.assertEqual(pivots, {-2**31, 2**31})
+        self.assertEqual(pivots, {-2**exponent, 2**exponent})
         self.assertEqual(failed, pivots)
 
     def test_int63_boundaries(self):

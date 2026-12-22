@@ -338,3 +338,12 @@ After preparing Rust and OCaml, run
 replays. OCaml with grouped elements matched 100 searches and all 119
 replays. Its public seed type excludes 284 searches. Replay consumes the
 provided blob, so an out-of-range seed does not prevent that check.
+
+### BEAM integer windows
+
+Prepare Rust, Erlang, Odin and Elixir. Run `python tagged.py > /tmp/tagged.json`
+and compare with [the report](reports/tagged.json). Erlang and Odin share
+core 0.43.7 and agreed on all searches and replays. Elixir’s 89 explicit
+replays each repeated the final event. [F79](../FINDINGS.md#f79-the-first-difference-at-the-beam-integer-boundary-occurs-after-generation)
+compares callback histories and distinguishes this reporting convention
+from integer precision.

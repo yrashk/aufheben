@@ -6,18 +6,18 @@ from pathlib import Path
 import re
 import subprocess
 
-from run import DEFAULT, ROOT, PINS, command, difference, expected, request
+from run import DEFAULT, ROOT, PINS, command, difference, expected, request, version
 from recheck import cases
 import oracle
 
 
-def check(name, cache, runs):
+def check(name, cache, runs, observe=None):
     counts = Counter()
     witnesses = {}
     with subprocess.Popen(command(name, cache), cwd=cache, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, text=True) as worker:
         identity = json.loads(worker.stdout.readline())
-        if identity["core"] != {"clojure": "0.51.0", "rust": "0.53.8"}[name]:
+        if identity["core"] != version(name):
             raise RuntimeError(identity)
         for case, run in runs:
             for replay in (False, True):
@@ -26,6 +26,8 @@ def check(name, cache, runs):
                     continue
                 payload = dict(case, blob=run["result"]["blob"]) if replay else case
                 actual = request(worker, payload)
+                if observe:
+                    observe(mode, actual, expected(run, False, replay))
                 if not replay:
                     seeded = actual
                 elif actual == seeded:

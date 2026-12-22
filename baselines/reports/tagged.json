@@ -1,0 +1,138 @@
+{
+  "elixir": {
+    "counts": {
+      "duplicate_final_replay": 89,
+      "replay": 89,
+      "replay.trace.length": 89,
+      "run": 96,
+      "run.trace[].draws.length": 89,
+      "run_match": 7
+    },
+    "identity": {
+      "core": "0.44.1",
+      "runtime": "1.19.7"
+    },
+    "revision": "82706da487e508097b87bebd283b0daf02149ecb",
+    "witnesses": {
+      "replay.trace.length": {
+        "actual": 2,
+        "field": ".trace.length",
+        "oracle": 1,
+        "request": {
+          "blob": "AAEAAAAACggAAAABAAAAAAAA+A==",
+          "budget": 1,
+          "program": {
+            "even_only": false,
+            "fail_at": -576460752303423488,
+            "fail_through": -576460752303423487,
+            "hi": -576460752303423486,
+            "kind": "integer",
+            "lo": -576460752303423489
+          },
+          "seed": 7337355583677352384
+        }
+      },
+      "run.trace[].draws.length": {
+        "actual": 0,
+        "field": ".trace[7].draws.length",
+        "oracle": 1,
+        "request": {
+          "budget": 1,
+          "program": {
+            "even_only": false,
+            "fail_at": -576460752303423488,
+            "fail_through": -576460752303423487,
+            "hi": -576460752303423486,
+            "kind": "integer",
+            "lo": -576460752303423489
+          },
+          "seed": 7337355583677352384
+        }
+      }
+    }
+  },
+  "erlang": {
+    "counts": {
+      "replay": 89,
+      "replay_match": 89,
+      "run": 96,
+      "run.trace[].draws[]": 89,
+      "run_match": 7
+    },
+    "identity": {
+      "core": "0.43.7",
+      "runtime": "28"
+    },
+    "revision": "44b4c8e109313f14733b06f2025e64f3c65a0bc9",
+    "witnesses": {
+      "run.trace[].draws[]": {
+        "actual": -576460752303423486,
+        "field": ".trace[2].draws[0]",
+        "oracle": -576460752303423487,
+        "request": {
+          "budget": 1,
+          "program": {
+            "even_only": false,
+            "fail_at": -576460752303423488,
+            "fail_through": -576460752303423487,
+            "hi": -576460752303423486,
+            "kind": "integer",
+            "lo": -576460752303423489
+          },
+          "seed": 7337355583677352384
+        }
+      }
+    }
+  },
+  "erlang_vs_odin": {
+    "replay": 89,
+    "run": 96
+  },
+  "odin": {
+    "counts": {
+      "replay": 89,
+      "replay_match": 89,
+      "run": 96,
+      "run.trace[].draws[]": 89,
+      "run_match": 7
+    },
+    "identity": {
+      "compiler": "dev-2026-08",
+      "core": "0.43.7"
+    },
+    "revision": "19fa871022c614961d6f68794f0a13675f6a5086",
+    "witnesses": {
+      "run.trace[].draws[]": {
+        "actual": -576460752303423486,
+        "field": ".trace[2].draws[0]",
+        "oracle": -576460752303423487,
+        "request": {
+          "budget": 1,
+          "program": {
+            "even_only": false,
+            "fail_at": -576460752303423488,
+            "fail_through": -576460752303423487,
+            "hi": -576460752303423486,
+            "kind": "integer",
+            "lo": -576460752303423489
+          },
+          "seed": 7337355583677352384
+        }
+      }
+    }
+  },
+  "rust": {
+    "counts": {
+      "replay": 89,
+      "replay_match": 89,
+      "run": 96,
+      "run_match": 96
+    },
+    "identity": {
+      "binding": "0.54.8",
+      "core": "0.53.8"
+    },
+    "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f",
+    "witnesses": {}
+  }
+}

@@ -1,0 +1,101 @@
+defmodule Hegel.NativeTest do
+  use ExUnit.Case, async: true
+  import Bitwise
+  alias Hegel.{Generators, TestCase, Tape, Failure, EngineError}
+  @opts [seed: 459_291_287_244, test_cases: 128, print_blob: false]
+
+  test "self-hosted intervals, deterministic subruns and lossless integer tapes" do
+    Hegel.test!(
+      fn tc ->
+        a = TestCase.draw!(tc, Generators.integer())
+        b = TestCase.draw!(tc, Generators.integer())
+        {lo, hi} = {min(a, b), max(a, b)}
+        x = TestCase.draw!(tc, Generators.integer(min_value: lo, max_value: hi))
+        assert x in lo..hi
+        flag = TestCase.draw!(tc, Generators.boolean())
+        assert Tape.decode(Tape.encode([flag, a, b, x, x <<< 200])) == [flag, a, b, x, x <<< 200]
+
+        assert :ok =
+                 Hegel.test!(
+                   fn other ->
+                     assert other.ref != tc.ref
+
+                     assert TestCase.draw!(other, Generators.integer(min_value: a, max_value: a)) ==
+                              a
+                   end,
+                   seed: abs(b),
+                   test_cases: 1
+                 )
+
+        assert TestCase.draw!(tc, Generators.boolean(1))
+        refute TestCase.draw!(tc, Generators.boolean(0))
+      end,
+      @opts
+    )
+  end
+
+  test "reject odd inputs, shrink, and replay with Elixir's final confirmation" do
+    for seed <- 1..16 do
+      body = fn tc ->
+        x = TestCase.draw!(tc, Generators.integer(min_value: 0, max_value: 255))
+        TestCase.assume(tc, rem(x, 2) == 0)
+        TestCase.note(tc, "attempt #{x}")
+        if x >= 17, do: raise("threshold")
+      end
+
+      f = assert_raise Failure, fn -> Hegel.test!(body, Keyword.put(@opts, :seed, seed)) end
+      assert Tape.decode(f.blob) == [18]
+      assert f.message =~ "attempt 18"
+      observe = fn e -> send(self(), {e.phase, e.draws}) end
+
+      replayed =
+        assert_raise Failure, fn ->
+          Hegel.replay_blob!(body, f.blob, observe: observe, print_blob: false)
+        end
+
+      assert replayed.blob == f.blob
+      assert_received {"unreported", [18]}
+      assert_received {"final", [18]}
+      refute_received _
+    end
+  end
+
+  test "filter cutoffs and negative replay controls" do
+    for {suppress, n, code} <- [{[], 50, :filter}, {[:filter_too_much], 459, :unsatisfiable}] do
+      error =
+        assert_raise EngineError, fn ->
+          Hegel.test!(
+            fn tc ->
+              TestCase.draw!(tc, Generators.boolean())
+              TestCase.assume(tc, false)
+            end,
+            seed: 1,
+            suppress_health_checks: suppress,
+            observe: fn _ -> send(self(), :call) end
+          )
+        end
+
+      assert error.code == code
+      for _ <- 1..n, do: assert_received(:call)
+      refute_received :call
+    end
+
+    body = fn tc -> TestCase.draw!(tc, Generators.integer(min_value: 0, max_value: 9)) end
+    assert :ok = Hegel.replay_blob!(body, Tape.encode([1]))
+
+    for blob <- [Tape.encode([]), Tape.encode([false]), Tape.encode([10]), "AAAA", "not_base64"] do
+      assert_raise EngineError, fn -> Hegel.replay_blob!(body, blob) end
+    end
+
+    assert_raise ArgumentError, fn -> Generators.boolean(1.1) end
+    assert_raise ArgumentError, fn -> Generators.integer(min_value: 3, max_value: 2) end
+  end
+
+  test "closed cases cannot consume randomness" do
+    Hegel.test!(fn tc -> send(self(), tc) end, test_cases: 1)
+    assert_received tc
+    assert_raise ArgumentError, fn -> TestCase.draw!(tc, Generators.boolean()) end
+    assert Process.get(tc.ref) == nil
+    assert Process.get({Hegel.Stream, tc.ref}) == nil
+  end
+end

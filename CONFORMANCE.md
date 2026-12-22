@@ -1358,3 +1358,16 @@ tested 119 failures with 357 reproductions and 357 negative controls per
 worker across 15 paths. This covers one fixed pair of equally bounded
 integers from 0…hi, with a positive sum threshold. Higher arities,
 heterogeneous generators and arbitrary predicates need separate evidence.
+
+### Elixir scalar engine and 60-bit integer windows
+
+[Native Elixir](implementations/elixir/README.md) on Elixir 1.19.7 and
+OTP 28 matched 398 scalar runs, 13,587 callbacks and 134 independent
+blob replays. 341 runs remain unsupported. Four native tests and 26
+selected upstream tests passed. Historical comparison matched 5,456
+programs and one reduction. [Fresh differential coverage](properties/reports/elixir-scalars.json)
+adds 1,344 inputs covering 14 families. All 16 worker paths agreed on
+96 new integer windows. [F79](FINDINGS.md#f79-the-first-difference-at-the-beam-integer-boundary-occurs-after-generation)
+compares the four original binding paths. Elixir public replay preserves
+the additional reporting callback. General shrinking, collection mutation,
+non-scalar generation, settings and full API compatibility remain open.

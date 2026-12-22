@@ -34,7 +34,7 @@ for APIs where source reuse would impose incompatible terms.
 | Project | Attribution and license | API examples | Reference dependency | Toolchain and upstream tests |
 | --- | --- | --- | --- | --- |
 | [Clojure][aphyr] | Kyle Kingsbury, EPL-2.0 or GPL-2.0-or-later with Classpath exception | hegel-clj.core/test!, let, generator | dev.hegel/hegel 0.11.1 on JVM | [Native scalar and fixed-vector subset](clojure/README.md), three selected generator tests. Upstream Leiningen, test/ |
-| [Elixir][mvkvc] | Marko Vukovic, MIT | Hegel.test!, TestCase.draw!, Generators | Rustler NIF | Mix, ExUnit test/ |
+| [Elixir][mvkvc] | Marko Vukovic, MIT | Hegel.test!, TestCase.draw!, Generators | Rustler NIF | [Native scalar subset](elixir/README.md), Mix, 26 selected upstream ExUnit tests |
 | [Erlang][ghuntley] | Hegel contributors, MIT | hegel:check, hegel.hrl macros, BEAM facades | native/hegel_nif | rebar3, EUnit test/, packages/ |
 | [Haskell][MercuryTechnologies] | jkachmar, MPL-2.0 | Hegel.Gen, monadic draws, rules | C FFI via pkg-config hegel | GHC, Cabal tests/ |
 | [Lean][alok] | Alok Singh, MIT | @[hegel_test], Property, generators | C bridge, engine-lock 0.43.1 | Lean 4.37.1, Lake Tests/ |
