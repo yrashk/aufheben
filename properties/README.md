@@ -851,7 +851,7 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 129 default families include `clone-streams` and `clone-failures`.
+The 130 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step begins with an operation and
@@ -971,3 +971,18 @@ The finite check covers every ordered pair of distinct maxima from
 0 through 4, every legal pair of starting values and each threshold
 from zero through the starting sum. It checks the expected minimum
 by independently enumerating legal pairs.
+
+The `clone-pair-primitive` family tests two integer draws on one child
+around signed and unsigned primitive boundaries. The sum and failure
+window may exceed the width of either draw. With the workers above, run
+
+```bash
+python differential.py --family clone-pair-primitive --seed 7953429017 \
+  --cases 192 --vary-budget --out /tmp/primitive.json
+python recheck.py /tmp/primitive.json --replay "${workers[@]}"
+python clone_replay.py /tmp/primitive.json "${workers[@]}"
+```
+
+The [original binding comparison](../baselines/README.md#rust-and-python-clone-streams)
+checks the same generated inputs. The replay checker selects stream
+programs by kind, including reductions in newly added families.

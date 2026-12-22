@@ -1,4 +1,5 @@
 use hegel::{generators as gs, Database, Generator, HealthCheck, Hegel, Phase, Settings, Verbosity};
+use num_bigint::BigInt;
 use serde_json::{Value, json};
 use std::io::{self, BufRead};
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -17,6 +18,22 @@ impl<G: Generator<(Value, Value)>> Generator<Value> for Pair<G> {
     fn do_draw(&self, tc: &hegel::TestCase) -> Value {
         let (a, b) = self.0.do_draw(tc);
         Value::Array(vec![a, b])
+    }
+}
+
+// Use the oracle's tagged encoding only at the adapter boundary.
+fn integer(v: &Value) -> BigInt {
+    if v[0] == "integer" {
+        v[1].as_str().unwrap().parse().unwrap()
+    } else {
+        BigInt::from(v.as_i64().unwrap())
+    }
+}
+
+fn encode_integer(x: &BigInt) -> Value {
+    match i64::try_from(x) {
+        Ok(n) if n != i64::MIN => json!(n),
+        _ => json!(["integer", x.to_string()]),
     }
 }
 
@@ -47,7 +64,7 @@ fn check(request: Value) -> Value {
         let gen_int = || ints(i("lo"), i("hi"));
         if p["kind"] == "streams" {
             let mut children: Vec<hegel::TestCase> = vec![];
-            let mut sum = 0i64;
+            let mut sum = BigInt::from(0);
             for step in p["steps"].as_array().unwrap() {
                 let source = step[1].as_u64().unwrap() as usize;
                 let stream = if source == 0 { &tc } else { &children[source - 1] };
@@ -57,11 +74,22 @@ fn check(request: Value) -> Value {
                         continue;
                     }
                     "int" => {
-                        let lo = step[2].as_i64().unwrap_or_else(|| i("lo"));
-                        let hi = step[3].as_i64().unwrap_or_else(|| i("hi"));
-                        let x = stream.draw(ints(lo, hi));
-                        sum += x;
-                        json!(x)
+                        let (lo, hi) = if step[2].is_null() {
+                            (integer(&p["lo"]), integer(&p["hi"]))
+                        } else {
+                            (integer(&step[2]), integer(&step[3]))
+                        };
+                        let x = if let (Ok(a), Ok(b)) = (i64::try_from(&lo), i64::try_from(&hi)) {
+                            BigInt::from(stream.draw(ints(a, b)))
+                        } else if let (Ok(a), Ok(b)) = (i128::try_from(&lo), i128::try_from(&hi)) {
+                            BigInt::from(stream.draw(gs::integers::<i128>().min_value(a).max_value(b)))
+                        } else {
+                            let a = u128::try_from(lo).unwrap();
+                            let b = u128::try_from(hi).unwrap();
+                            BigInt::from(stream.draw(gs::integers::<u128>().min_value(a).max_value(b)))
+                        };
+                        sum += &x;
+                        encode_integer(&x)
                     }
                     "boolean" => {
                         let x = stream.draw(gs::booleans());
@@ -72,8 +100,8 @@ fn check(request: Value) -> Value {
                 };
                 event["draws"].as_array_mut().unwrap().push(draw);
             }
-            if p["fail_at"].as_i64().is_some_and(|n| n <= sum)
-                && sum <= p["fail_through"].as_i64().unwrap_or(sum) {
+            if !p["fail_at"].is_null() && integer(&p["fail_at"]) <= sum
+                && (p["fail_through"].is_null() || sum <= integer(&p["fail_through"])) {
                 event["verdict"] = json!("fail");
                 panic!("baseline counterexample");
             }

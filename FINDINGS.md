@@ -2246,7 +2246,7 @@ and 121 explicit replays. This comparison does not inspect spans.
 **Baseline adapter limitation.** At seed 0 and budget 1, clone the root,
 draw twice on the child from the singleton range `2^62..2^62` and fail
 for sums at least zero. Python 0.6.1 reports the two exact values and
-fails as requested. Our debug Rust adapter panics on addition even
+fails as requested. Our initial debug Rust adapter panicked on addition even
 though Rust 0.54.8 can draw both integers. The sum is one past
 `i64::MAX`. Lowering both draws by one gives the same failure on both
 frontends. Both use libhegel 0.53.8.
@@ -2259,11 +2259,36 @@ of the input ranges identified exactly those 161 programs. This is
 evidence about the adapter's chosen integer type, not an upstream
 generation bug.
 
-The [width check](baselines/run.py) now validates thresholds, each
-draw range and every partial sum before dispatch. The [repeat run](baselines/reports/rust-clones.json)
+The first [width check](baselines/run.py) validated thresholds, each
+draw range and every partial sum before dispatch. The [repeat run](baselines/reports/rust-clones-i64.json)
 counts those programs as unsupported. It still tests the 31 wide
 programs that fit. Arbitrary-precision clone traces remain covered by
 the Python oracle and the independent Python and Racket engines.
+
+The [updated adapter](baselines/workers/rust.rs) uses the original
+Rust signed and unsigned 128-bit generators and sums in `BigInt`.
+The singleton example now matches, including replay. Of the 161
+excluded inputs, 60 now agree. The remaining 101 require draw bounds
+outside a single primitive generator. The [new comparison](baselines/reports/rust-clones.json)
+also includes 192 fresh programs near the limits, 70 of which need
+unsigned 128-bit draws. All 192 agree.
+
+## F108 A family list hid missing replay checks
+
+Run the [clone replay checker](properties/clone_replay.py) with
+`clone-pair-primitive.json` and `clone-sibling-bounds-before.json`.
+The original checker reported success with 121 exhausted-tape checks
+per worker. The Python oracle produced 121 failure blobs for siblings
+and **132 more** for the new pair family. Running the pair report alone
+raised the checker's empty-coverage error.
+
+The checker filtered by family name before inspecting the programs.
+It now selects stream programs in generated inputs and reductions
+regardless of the family name. On the two reports together, Racket
+and both native Python paths each reject 253 exhausted tapes and
+253 final-type changes, including all 132 pair cases. The
+[selection regression](properties/test_clone_streams.py) uses an
+unknown family name to check this independently of the current catalog.
 
 ## Maintaining this file
 

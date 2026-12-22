@@ -262,6 +262,7 @@ edition = "2024"
 [dependencies]
 hegel = {{ package = "hegeltest", path = "../{source.name}/frontends/rust" }}
 serde_json = "1"
+num-bigint = "0.4"
 """)
             target = cache / "cargo-target"
             subprocess.run(

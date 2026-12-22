@@ -1646,3 +1646,17 @@ agreed with the original Python binding on 5,191 clone programs and
 3,505 explicit replays across 16 reports. This covers draws, verdicts
 and terminal status. Another 161 programs exceed the adapter's signed
 64-bit range. See [F107](FINDINGS.md#f107-the-rust-clone-adapter-must-check-both-draws-and-their-sum).
+
+### Clone sums beyond primitive widths
+
+The 130th default family [clone-pair-primitive](properties/reports/clone-pair-primitive.json)
+adds 192 programs and 11,960 callbacks near signed and unsigned limits.
+Racket and both native Python paths matched the oracle, including 132
+independent failure replays and 132 negative controls each for exhaustion
+and wrong types at either draw. See [F108](FINDINGS.md#f108-a-family-list-hid-missing-replay-checks).
+
+The [expanded original Rust comparison](baselines/reports/rust-clones.json)
+covers 5,443 programs, 381,657 callbacks and 3,679 replays with zero
+differences. Sixty previously excluded cases now fit the adapter. The
+remaining 101 exceed a single primitive generator's input range. The
+comparison checks callback values, verdicts and terminal status only.

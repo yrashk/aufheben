@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from battery import behavior, check
 from prepare import HERE, PINS, version
-from run import ROOT, PEERS, difference, fits_stream, peer_case, unsupported
+from run import ROOT, PEERS, difference, fits_i64_stream, fits_stream, peer_case, unsupported
 
 
 class Battery(unittest.TestCase):
@@ -133,7 +133,7 @@ class Battery(unittest.TestCase):
         source = ROOT / "properties/reports/clone-pair-wide.json"
         batch, = json.loads(source.read_bytes())["batches"]
         self.assertFalse(batch["findings"])
-        skipped = {i for i, c in enumerate(batch["inputs"]) if not fits_stream(c["program"])}
+        skipped = {i for i, c in enumerate(batch["inputs"]) if not fits_i64_stream(c["program"])}
         errors = old["differences"]
         self.assertEqual({e["report"] for e in errors}, {"clone-pair-wide"})
         self.assertEqual({e["index"] for e in errors if not e["replay"]}, skipped)
@@ -144,15 +144,18 @@ class Battery(unittest.TestCase):
         self.assertEqual(result["revision"], PINS["rust"])
         self.assertEqual(result["identity"]["core"], version("rust"))
         digest = hashlib.sha256()
-        total = 0
+        total = skipped = 0
         for stem in result["reports"]:
             data = (ROOT / "properties/reports" / (stem + ".json")).read_bytes()
             digest.update(data)
             for batch in json.loads(data)["batches"]:
-                total += len(batch["inputs"]) + len(batch["findings"])
+                cases = batch["inputs"] + [f["reduced"] for f in batch["findings"]]
+                total += len(cases)
+                skipped += sum(not fits_stream(c["program"]) for c in cases)
         self.assertEqual(result["corpus_sha256"], digest.hexdigest())
         counts = result["counts"]
-        self.assertEqual(total, counts["runs"] + counts["outside_i64"])
+        self.assertEqual(skipped, counts["outside_generator_range"])
+        self.assertEqual(total, counts["runs"] + skipped)
         self.assertGreater(counts["callbacks"], counts["runs"])
         self.assertGreater(counts["replays"], 0)
         for key in ("runs", "replays"):

@@ -4,11 +4,18 @@ import unittest
 
 import oracle
 import reference as ref
-from clone_replay import edits
+from clone_replay import edits, stream_cases
 from differential import draw, h
 
 
 class CloneStreams(unittest.TestCase):
+    def test_replay_selects_streams_independent_of_family_name(self):
+        original = dict(program=dict(kind="streams"), seed=1)
+        reduced = dict(program=dict(kind="streams"), seed=0)
+        batch = dict(family="future-family", findings=[dict(reduced=reduced)],
+                     inputs=[original, dict(program=dict(kind="integer"))])
+        self.assertEqual(list(stream_cases(dict(batches=[batch]))), [reduced, original])
+
     def test_singleton_sibling_deletion_both_orders(self):
         for order in ((1, 2), (2, 1)):
             steps = [["clone", 0], ["clone", 0]] + [["int", i, 0, i-1] for i in order]

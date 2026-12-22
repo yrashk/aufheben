@@ -86,6 +86,12 @@ def check(run, workers, counts):
         counts[label] += 1
 
 
+def stream_cases(report):
+    for _, case in cases(report, None):
+        if case["program"]["kind"] == "streams":
+            yield case
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reports", nargs="+", type=Path)
@@ -100,12 +106,7 @@ def main():
             report = json.loads(path.read_text())
             if (report["hegeltest"], report["libhegel"]) != ("0.6.1", "0.53.8"):
                 parser.error("wrong oracle version")
-            families = ["clone-failures", "clone-shrink", "clone-window", "clone-siblings",
-                        "clone-sibling-window", "clone-pair", "clone-pair-nested",
-                        "clone-pair-positive", "clone-pair-negative", "clone-pair-window",
-                        "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits",
-                        "clone-sibling-bounds", "clone-pair-grid"]
-            for _, case in cases(report, families):
+            for case in stream_cases(report):
                 run = oracle.record(case["program"], case["seed"], case["budget"])
                 if run["result"]["status"] == "fail":
                     check(run, workers, counts)

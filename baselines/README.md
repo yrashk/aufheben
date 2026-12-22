@@ -384,12 +384,14 @@ cmp /tmp/rust-clones.json reports/rust-clones.json
 
 The [comparison](reports/rust-clones.json) exercises the original Rust
 0.54.8 public `TestCase::clone` against Python 0.6.1 on libhegel 0.53.8.
-Sixteen campaign reports include nested children, interleaving, reversed
+Seventeen campaign reports include nested children, interleaving, reversed
 orders, signed ranges, shrinking, partial callbacks and explicit replay
-of the Python failure blobs. All 5,191 compared runs (363,926 callbacks)
-and 3,505 replays agreed on ordered draws, verdicts and terminal status.
+of the Python failure blobs. All 5,443 compared runs (381,657 callbacks)
+and 3,679 replays agreed on ordered draws, verdicts and terminal status.
 The adapter retains partial draws when a callback is interrupted.
-It does not expose the choice tree or phase labels. The signed 64-bit
-adapter excludes 161 programs, including checks on all intermediate
-sums. See [F107](../FINDINGS.md#f107-the-rust-clone-adapter-must-check-both-draws-and-their-sum)
+It does not expose the choice tree or phase labels. The adapter
+uses the binding's signed 64-bit, signed 128-bit and unsigned 128-bit
+generators. It transports tagged integers and uses num-bigint 0.4.8
+for sums and thresholds. The 101 exclusions require an integer draw
+outside those generator ranges. See [F107](../FINDINGS.md#f107-the-rust-clone-adapter-must-check-both-draws-and-their-sum)
 for the original mismatches and the width regression.

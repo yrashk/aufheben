@@ -7,9 +7,10 @@ import json
 from pathlib import Path
 import subprocess
 
-from run import DEFAULT, PINS, ROOT, command, difference, expected, fits_stream, request, version
+from run import DEFAULT, PINS, ROOT, command, decode, difference, expected, fits_stream, request, version
 from recheck import cases
 import oracle
+from reference import encode
 
 
 SUITES = {
@@ -19,6 +20,7 @@ SUITES = {
         "clone-sibling-ranges", "clone-pair-wide",
         "clone-pair-before", "clone-pairs", "clone-pair-offsets", "clone-pair-signed",
         "clone-pair-window", "clone-limits-before", "clone-limits",
+        "clone-pair-primitive",
     ),
     "vectors": ("clojure-vectors",),
     "fixed": ("ocaml-pairs", "ocaml-pairs-small", "fixed-pair-wide"),
@@ -60,7 +62,7 @@ def run(cache, suite="fixed"):
             for index, (_, case) in enumerate(cases(source, None)):
                 p = case["program"]
                 if suite == "streams" and not fits_stream(p):
-                    summary["rust"]["counts"]["outside_i64"] += 1
+                    summary["rust"]["counts"]["outside_generator_range"] += 1
                     continue
                 result = oracle.record(p, case["seed"], case["budget"])
                 for name, worker in workers.items():
@@ -85,7 +87,11 @@ def run(cache, suite="fixed"):
                             counts["runs"] += 1
                         if suite == "streams" and not replay:
                             counts["callbacks"] += len(result["trace"])
+                        if suite == "streams":
+                            payload["program"] = encode(p)
                         actual = request(worker, payload)
+                        if suite == "streams":
+                            actual = decode(actual)
                         target = expected(result, False, replay)
                         if diff := difference(target, actual):
                             summary[name]["differences"].append(dict(
