@@ -218,7 +218,7 @@ class CloneStreams(unittest.TestCase):
 
     def test_nested_observations(self):
         cases = []
-        for family in ("clone-streams", "clone-failures"):
+        for family in ("clone-streams", "clone-failures", "clone-cancellation"):
             h.run(lambda tc: cases.append(draw(tc, family, 127, True)),
                   seed=345732, database=None, test_cases=32)
         for case in cases:
@@ -230,7 +230,7 @@ class CloneStreams(unittest.TestCase):
                     continue
                 streams = [iter(event["choice_nodes"])]
                 draws = []
-                for op, source in p["steps"]:
+                for op, source, *bounds in p["steps"]:
                     node = next(streams[source])
                     self.assertEqual(node["type"], "integer" if op == "int" else op)
                     if op == "clone":
@@ -240,10 +240,13 @@ class CloneStreams(unittest.TestCase):
                                          [[i, i+1, False] for i in indices for _ in range(2)])
                         streams.append(iter(node["value"]))
                     else:
+                        if bounds:
+                            actual = [node["constraints"][k] for k in ("min_value", "max_value")]
+                            self.assertEqual(ref.encode(bounds), actual)
                         draws.append(node["value"])
                 self.assertTrue(all(not list(stream) for stream in streams))
-                self.assertEqual(draws, event["draws"])
-                fail = "fail_at" in p and sum(draws) >= p["fail_at"]
+                self.assertEqual(draws, ref.encode(event["draws"]))
+                fail = "fail_at" in p and sum(event["draws"]) >= p["fail_at"]
                 self.assertEqual(event["verdict"], "fail" if fail else "pass")
             if run["result"]["status"] == "fail":
                 self.assertEqual([e["phase"] for e in run["trace"][-6:]],

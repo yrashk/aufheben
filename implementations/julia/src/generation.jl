@@ -7,8 +7,14 @@ struct Case
     nodes::Vector{Object}
     groups::Vector{Vector{Span}}
     labels::Dict{Any,Int}
+    depth::Int
+    spans::Vector{Any}
+    strict::Bool
 end
-Case(r, prefix=Any[]) = Case(r,prefix,Object[],Vector{Span}[],Dict{Any,Int}())
+Case(r, prefix=Any[];depth=0,strict=false) =
+    Case(r,prefix,Object[],Vector{Span}[],Dict{Any,Int}(),depth,Any[],strict)
+
+include("clones.jl")
 
 function span(f,tc,label)
     k = get!(tc.labels,label) do
@@ -34,9 +40,11 @@ boolnode(q,x,forced) = Object("type"=>"boolean","value"=>x,"was_forced"=>forced,
 function int!(tc,lo,hi,dependent=false)
     span(tc,"int") do
         i = length(tc.nodes)+1
+        recordprimitive!(tc,"integer")
         if i <= length(tc.prefix)
             x = tc.prefix[i]
             if !(x isa Union{Int,Int128,BigInt} && lo <= x <= hi)
+                tc.strict && throw(Interrupted())
                 x = clamp(0,lo,hi)
                 if !dependent && lo != hi
                     x += x < hi ? 1 : -1
@@ -52,6 +60,8 @@ end
 
 function flag!(tc,q,forced=nothing,collection=false)
     i = length(tc.nodes)+1
+    recordprimitive!(tc,"boolean")
+    tc.strict && !(tc.prefix[i] isa Bool) && throw(Interrupted())
     x = if forced !== nothing
         forced
     elseif i <= length(tc.prefix)
@@ -155,7 +165,7 @@ function generatevalue!(tc,p)
 end
 
 function verdict(p,draws)
-    x = p["kind"] == "list" ? sum(draws[1],init=0) : first(draws)
+    x = p["kind"] == "streams" ? sum(big,draws;init=big(0)) : p["kind"] == "list" ? sum(draws[1],init=0) : first(draws)
     get(p,"even_only",false) && isodd(x) && return "reject"
     haskey(p,"multiple_of") && x % p["multiple_of"] != 0 && return "reject"
     haskey(p,"fail_at") && p["fail_at"] <= x <= get(p,"fail_through",x) && return "fail"
@@ -165,7 +175,10 @@ end
 function event!(tc,p,phase="generate")
     local draws,status
     try
-        if p["kind"] == "counted"
+        if p["kind"] == "streams"
+            draws = Any[]
+            streamdraws!(tc,p,draws)
+        elseif p["kind"] == "counted"
             lo,hi = p["lo"],p["hi"]
             n = integerdraw!(tc,lo,hi)
             limit = get(p,"sized",false) ? hi ÷ max(n,1) : hi
@@ -182,13 +195,17 @@ function event!(tc,p,phase="generate")
         status = verdict(p,draws)
     catch err
         err isa Interrupted || rethrow()
-        draws,status = Any[],"interrupted"
+        p["kind"] == "streams" || (draws = Any[])
+        status = "interrupted"
     end
     Object("draws"=>draws,"phase"=>phase,"verdict"=>status,"choice_nodes"=>tc.nodes)
 end
 
-tape(tc) = Any[node["value"] for node in tc.nodes]
-key(xs) = [(typeof(x),x) for x in xs]
+function nodevalues(nodes)
+    Any[n["type"] == "clone" ? CloneRecord(nodevalues(n["value"])) : n["value"] for n in nodes]
+end
+tape(tc) = nodevalues(tc.nodes)
+key(xs) = [(typeof(x),x isa CloneRecord ? key(x.children) : x) for x in xs]
 
 function mutate!(emit,tc,r,seen)
     groups = filter(xs->length(xs)>1,[sort!(unique(g)) for g in tc.groups])
@@ -213,11 +230,11 @@ function mutate!(emit,tc,r,seen)
     end
 end
 
-replaycase(encoded) = Case(nothing,choices(encoded))
+replaycase(encoded) = Case(nothing,choices(encoded);strict=true)
 
 function finishreplay(tc)
     used = tape(tc)
-    length(used) <= length(tc.prefix) && key(used) == key(tc.prefix[1:length(used)]) ||
+    validprefix(used,tc.prefix) ||
         throw(ArgumentError("invalid choice shape or value"))
     blob(used)
 end
@@ -225,6 +242,7 @@ end
 function replay(p,encoded)
     tc = replaycase(encoded)
     event = event!(tc,p,"final")
+    event["verdict"] == "interrupted" && throw(ArgumentError("invalid replay"))
     finishreplay(tc)
     event
 end
@@ -266,7 +284,8 @@ function runprogram(p,seed,budget)
         end
     end
     if outcome["status"] == "fail"
-        outcome = p["kind"] == "counted" ? shrink_counted!(p,trace,r) : shrink!(p,trace,r)
+        outcome = p["kind"] == "streams" ? finishstreams!(p,trace,r) :
+                  p["kind"] == "counted" ? shrink_counted!(p,trace,r) : shrink!(p,trace,r)
     end
     Object("trace"=>trace,"result"=>outcome)
 end

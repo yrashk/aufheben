@@ -255,3 +255,43 @@ end
     # A different compression stream can replay the same seven choices.
     @test A.choices("AXicY2cAAi5GIMEGoRiIoAAKwgBb") == vcat(6,zeros(Int,6))
 end
+
+@testset "Cloned streams" begin
+    # A strict tape checks child shape and constraints recursively.
+    g = cloned(cloned(tuples(integers(1,10),booleans())))
+    check(integers(0,2^30);seed=73,cases=128) do seed
+        failure = try
+            check(_->false,g;seed,cases=1)
+        catch err
+            err isa PropertyFailure || rethrow()
+            err
+        end
+        failure.value == sample(g;seed) || return false
+        again = first(A.replayfailure(_->false,g,failure.blob,seed))
+        again.value == failure.value && again.blob == failure.blob
+    end
+    wrong = A.blob([A.CloneRecord(Any[false])])
+    @test_throws ArgumentError check(_->false,cloned(integers()),reproduce=wrong)
+    @test_throws ArgumentError check(_->false,cloned(booleans()),reproduce=A.blob(Any[1]))
+    @test_throws ArgumentError check(_->false,cloned(integers(0,1)),
+                                     reproduce=A.blob([A.CloneRecord(Any[2])]))
+    p = A.Object("kind"=>"streams","lo"=>0,"hi"=>10,"fail_at"=>4,"shrink"=>true,
+                 "steps"=>[["clone",0],["int",1],["int",1]])
+    run = A.runprogram(p,1,1)
+    trace = run["trace"]
+    @test length(trace)==70
+    @test trace[11]["draws"]==[6] && trace[11]["verdict"]=="interrupted"
+    @test [s[2:end] for s in only(trace[11]["choice_nodes"])["constraints"]["spans"]] ==
+          [[0,1,false],[0,1,false],[1,1,false],[1,1,false]]
+    @test [e["draws"] for e in trace if get(e,"accepted",false)] == [[0,6],[0,4]]
+    @test A.replay(p,run["result"]["blob"]) == last(trace)
+    p["hi"] = 100
+    p["steps"] = [["clone",0],["clone",0],["int",1],["int",2]]
+    left = A.runprogram(p,1,1)
+    reverse!(p["steps"],3,4)
+    right = A.runprogram(p,1,1)
+    @test left["result"]["blob"] == right["result"]["blob"]
+    @test left["result"]["draws"] == [0,4]
+    @test right["result"]["draws"] == [4,0]
+    @test right["trace"][10]["draws"] == [14]
+end

@@ -6,7 +6,7 @@ for line in eachline()
         op = get(req,"op","run")
         result = if op == "run"
             Aufheben.runprogram(p,req["seed"],req["budget"])
-        elseif op == "replay" && p["kind"] in ("list","integer","affine","counted")
+        elseif op == "replay" && p["kind"] in ("list","integer","affine","counted","streams")
             tc = Aufheben.replaycase(req["blob"])
             event = Aufheben.event!(tc,p,"final")
             event["verdict"] == "fail" || throw(ArgumentError("did not reproduce"))

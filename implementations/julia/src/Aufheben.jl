@@ -9,5 +9,6 @@ include("ipv4.jl")
 include("ipv6.jl")
 include("floats.jl")
 include("shrink.jl")
+include("clone_shrink.jl")
 include("api.jl")
 end

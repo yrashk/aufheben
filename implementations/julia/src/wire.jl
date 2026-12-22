@@ -48,11 +48,14 @@ function unpack(data)
     end
 end
 
-function blob(xs)
-    io = IOBuffer()
-    write(io,0x00,htol(UInt32(length(xs))))
+function writechoices(io,xs,depth)
+    depth <= 100 || throw(ArgumentError("clone depth"))
+    write(io,htol(UInt32(length(xs))))
     for x in xs
-        if x isa Bool
+        if x isa CloneRecord
+            write(io,0x05)
+            writechoices(io,x.children,depth+1)
+        elseif x isa Bool
             write(io,0x01,UInt8(x))
         elseif x isa Integer
             width = ndigits(x < 0 ? ~x : x,base=2,pad=0) ÷ 8 + 1
@@ -76,6 +79,12 @@ function blob(xs)
             throw(ArgumentError("unsupported blob choice"))
         end
     end
+end
+
+function blob(xs)
+    io = IOBuffer()
+    write(io,0x00)
+    writechoices(io,xs,0)
     data = take!(io)
     if length(data)-1 <= 128
         block = ShortDeflate.compress(@view data[2:end])

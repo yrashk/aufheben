@@ -880,5 +880,11 @@
     "group": "Composition and recursion",
     "description": "Draw three to nine integers with identical bounds. After ten passing cases, check the order of copied choices and fresh draws, including tiny ranges where every proposed tuple may have appeared already.",
     "reviewed": "929750283da594aaa829835e44fc51c1d9ea326cee79291d95c217086ad897af"
+  },
+  {
+    "id": "clone-cancellation",
+    "group": "Cloned streams",
+    "description": "Interleave a child, its sibling and a grandchild. Add two nearly opposite integers around powers of two through 2²⁵⁶. Check that the small sum triggers the correct failure and replay preserves every wide choice in its original stream.",
+    "reviewed": "b2aedb06ec47621aec4e56a79638e1d14717b4d111a0b58aed6260e3f579a282"
   }
 ]

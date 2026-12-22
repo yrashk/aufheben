@@ -104,3 +104,25 @@ Short replay bodies up to 128 bytes use a native single-block encoder
 following miniz_oxide 0.8.9 ([license](LICENSE.miniz)). Longer bodies
 and exceptional Huffman tables use zlib, which may produce different
 strings for the same choices. See [F126](https://yrashk.com/aufheben/findings.html#F126).
+
+### Child streams
+
+```julia
+using Aufheben
+g = tuples(cloned(integers(-8,8)), cloned(tuples(booleans(), integers(0,10))))
+check(g; seed=73, cases=128) do (left, right)
+    -8 <= left <= 8 && 0 <= right[2] <= 10
+end
+```
+
+`cloned(g)` creates one child when drawn. The child advances its own random
+stream and inherits sampling parameters. Nested integer and Boolean tapes
+preserve creation order, including unused children. Replaying a child
+cannot borrow a missing value from its parent or sibling.
+
+The worker also accepts interleaved stream programs and reduces failures
+in chains ending in one or two integers, or two root children with one
+integer each. These reducers target the portable sum and window predicates.
+Offsets may be arbitrary precision. The search distances must fit a native
+`Int`. The public `check` reports and replays the original failure. General
+shrinking of arbitrary Julia callbacks and arbitrary clone trees remains open.

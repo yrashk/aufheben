@@ -31,7 +31,12 @@ end
 
 function replayfailure(property,g::Generator,encoded,seed)
     tc = replaycase(encoded)
-    x = g.draw(tc)
+    x = try
+        g.draw(tc)
+    catch err
+        err isa Interrupted || rethrow()
+        throw(ArgumentError("invalid replay"))
+    end
     consumed = finishreplay(tc)
     property(x) && throw(ArgumentError("failure did not reproduce"))
     PropertyFailure(seed,1,x,consumed),tc.nodes
@@ -81,3 +86,7 @@ function characters(;codec="utf-8", min_codepoint=0, max_codepoint=1114111,
     isempty(scalar_intervals(p)) && throw(ArgumentError("empty alphabet"))
     Generator(tc->draw!(tc,p))
 end
+
+export cloned
+"""Run a generator in a fresh child stream, retaining its nested replay tape."""
+cloned(g::Generator) = Generator(tc->g.draw(clone!(tc)))
