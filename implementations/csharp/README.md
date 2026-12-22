@@ -69,3 +69,17 @@ reduction. Hegel reduced the discrepancy to a single-case run with divisor
 13, bounds ±260 and seed 8202870436611261188. The [holdout](../../properties/reports/csharp-holdout.json)
 adds 200 inputs including lists and wide bounds. The [audit](../../properties/reports/csharp-audit.json)
 covers 3,224 historical inputs and 12 reduced witnesses in 3,208 distinct comparisons.
+
+## Addresses
+
+Generators.Uuids() supports versions 1 through 5. Generators.IpAddresses()
+can mix versions or select V4() or V6(). The IPv6 formatter comes from
+the same pinned C# frontend under LICENSE.hegel. The portable adapter
+uses packed IPv6 hex and also supports IPv4 networks and optional nil
+UUIDs. The [first UUID campaign](../../properties/reports/csharp-uuid-before.json)
+found two differences. The adapter had assigned its wrapper the same
+mutation label as the UUID generator. Separating the labels fixed the
+reduced 11-callback example. Rechecking that report together with the
+Ruby address report matched 216 generated inputs and four witnesses.
+The [fresh run](../../properties/reports/csharp-addresses.json) adds
+240 matching inputs.

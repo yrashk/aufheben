@@ -46,7 +46,9 @@ public sealed class TestCase
         finally { group[slot] = (start, Nodes.Count); }
     }
 
-    internal I Integer(I lo, I hi, bool dependent = false) => Span("int", () =>
+    internal I Integer(I lo, I hi, bool dependent = false) => Span("int", () => RawInteger(lo,hi,dependent));
+
+    internal I RawInteger(I lo, I hi, bool dependent = false)
     {
         if (lo > hi) throw new HegelException("Empty integer interval");
         I center = I.Clamp(0, lo, hi), value;
@@ -60,7 +62,7 @@ public sealed class TestCase
         else value = rng?.Integer(lo, hi) ?? center;
         Nodes.Add(new("integer", value, false, new Bounds(lo, hi)));
         return value;
-    });
+    }
 
     internal bool Boolean(double p, bool? forced = null, bool collection = false)
     {

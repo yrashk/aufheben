@@ -83,6 +83,13 @@ internal static class Tests
         var sum = Property.Run(Sum, listSettings).Failures.Single();
         Require(((List<int>)sum.Draws["values"]!).SequenceEqual(new[] { 9 }));
         Throws<Counterexample>(() => Property.Test(Sum, listSettings with { ReproduceFailure = [sum.ReproduceBlob] }));
+        foreach (int v in Enumerable.Range(1,5))
+            All(Generators.Uuids().Version(v), x => x.ToString("N")[12] == '0'+v &&
+                "89ab".Contains(x.ToString("N")[16]));
+        Throws<ArgumentOutOfRangeException>(() => Generators.Uuids().Version(6));
+        All(Generators.IpAddresses().V4(),x => System.Net.IPAddress.Parse(x).GetAddressBytes().Length == 4);
+        All(Generators.IpAddresses().V6(),x => System.Net.IPAddress.Parse(x).GetAddressBytes().Length == 16);
+        Require(IpAddressGenerator.FormatV6(System.Net.IPAddress.Parse("::ffff:192.0.2.1").GetAddressBytes()) == "::ffff:c000:201");
         TestCase? retained = null;
         Property.Test(tc => retained = tc, settings);
         Throws<HegelException>(() => retained!.Draw(Generators.Integers()));

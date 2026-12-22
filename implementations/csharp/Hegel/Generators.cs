@@ -96,6 +96,8 @@ public sealed class ListGenerator<T>(Generator<T> element, int min, int max, Fun
 
 public static class Generators
 {
+    public static UuidGenerator Uuids() => new(null);
+    public static IpAddressGenerator IpAddresses() => new(null);
     public static IntegerGenerator Integers() => new(int.MinValue, int.MaxValue);
     public static LongGenerator Longs() => new(long.MinValue, long.MaxValue);
     public static BigIntegerGenerator BigIntegers() => new(null, null);

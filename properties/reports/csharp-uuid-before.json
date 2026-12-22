@@ -1,0 +1,269 @@
+{
+  "seed": 9568809171858040734,
+  "cases": 24,
+  "control": false,
+  "batches": [
+    {
+      "family": "uuid",
+      "cases": 24,
+      "failures": 2,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "uuid",
+              "version": 0,
+              "allow_nil": true
+            },
+            "seed": 1737456412597599277,
+            "budget": 64
+          },
+          "reduced": {
+            "program": {
+              "kind": "uuid",
+              "version": 0,
+              "allow_nil": true
+            },
+            "seed": 1737456412597681957,
+            "budget": 11
+          },
+          "attempts": 74,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 10,
+            "field": ".choice_nodes[1].value",
+            "rust": 2046753695483976960,
+            "candidate": 8251,
+            "rust_draws": [
+              "1c6787a4520a5d000000000000000005"
+            ],
+            "candidate_draws": [
+              "000000000000203b000000000000022e"
+            ]
+          },
+          "occurrences": 2
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 1737456412597681957,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 1737456412597681361,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": true
+          },
+          "seed": 1737456412597599277,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 1737456412597681882,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 1737456412597680933,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 1737456412512311269,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": true
+          },
+          "seed": 1737456412597657476,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 1737456412597681959,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 1737456417111692384,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 1737456412597532712,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 1759842077914557493,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 1737456412597681957,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 1737456485760407997,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 1737456412465579841,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 1737456412597681548,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 1737465945824427474,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 1737456412597545771,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 1737456412597678298,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 1737456412597680186,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 1732154099893389521,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 1737456412599613694,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 1737456412597639540,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 1737456461899645277,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 1737456412597681945,
+          "budget": 1
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

@@ -47,6 +47,17 @@ internal static class Program
         BigIntegerGenerator Ints() => new(Number(p["lo"]), Number(p["hi"]));
         switch (kind)
         {
+            case "ipv4":
+                return p["base"] == null ? Box(Generators.IpAddresses().V4()) :
+                    new("ipv4",tc => Addresses.IPv4(tc, Number(p["base"]), (int)p["prefix"]!));
+            case "ipv6":
+                return new("ipv6",tc => (bool)p["mixed"]! && tc.RawInteger(0,1).IsZero
+                    ? Addresses.IPv4(tc) : Convert.ToHexString(Addresses.IPv6(tc)).ToLowerInvariant());
+            case "uuid":
+                int version = (int)p["version"]!;
+                var uuid = version == 0 ? Generators.Uuids() : Generators.Uuids().Version(version);
+                return new("optional-uuid",tc => ((bool)p["allow_nil"]! && tc.Boolean(0.1) ?
+                    Guid.Empty : uuid.Generate(tc)).ToString("N"));
             case "boolean":
             case "weighted":
                 return Box(Generators.WeightedBooleans((double?)p["p"] ?? 0.5));
@@ -181,7 +192,7 @@ internal static class Program
                 int budget = (int)(example["budget"] ?? corpus["settings"]!["test_cases"]!);
                 J actual;
                 try { actual = Run(example, budget); }
-                catch (NotSupportedException ex) when (ex.Message is "float" or "text" or "binary" or "tree" or "uuid" or "ipv4" or "ipv6")
+                catch (NotSupportedException ex) when (ex.Message is "float" or "text" or "binary" or "tree")
                 {
                     skipped[ex.Message] = skipped.GetValueOrDefault(ex.Message) + 1;
                     continue;
