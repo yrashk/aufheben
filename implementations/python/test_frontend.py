@@ -57,3 +57,21 @@ class NativeProperties(unittest.TestCase):
             with self.assertRaises(ValueError) as failure:
                 hegel.run(prop, seed=seed, database=None)
             self.assertEqual(failure.exception.args, ({1, 3},))
+
+    def test_public_shrink_observations(self):
+        observations = []
+        def prop(tc):
+            xs = tc.draw(g.lists(g.integers(0, 9), min_size=0, max_size=6))
+            if sum(xs) >= 7:
+                raise ValueError(xs)
+
+        with hegel.observe(observations.append), self.assertRaises(ValueError) as failure:
+            hegel.run(prop, seed=42, database=None, test_cases=32,
+                      observability_phases=[hegel.Phase.generate, hegel.Phase.shrink])
+        self.assertEqual(failure.exception.args, ([7],))
+        cases = [x for x in observations if x.type == "test_case"]
+        accepted = [o.metadata.shrink["accepted"] for o in cases if o.metadata.shrink]
+        self.assertIn(True, accepted)
+        self.assertIn(False, accepted)
+        self.assertEqual(cases[-1].metadata.reproduction_blob, blob([True, 7, False]))
+        self.assertIsNone(cases[-1].metadata.phase)

@@ -36,7 +36,7 @@ python3 -S -m unittest -q test_engine test_frontend
 ```
 
 Tested on CPython 3.12.14. The worker and native verifier matched 684
-frozen runs. The verifier replays 196 failure blobs. The seven local tests
+frozen runs. The verifier replays 196 failure blobs. The local tests
 include a false property that shrinks to 10, replay against a changed
 predicate, and seed sweeps for scalar float and unique set shrinking.
 The five upstream files passed 96 tests on the latest run. They use random
@@ -73,3 +73,21 @@ port. See LICENSE. The upstream bridge contract is recorded in
 `upstream-native.pyi`. This package replaces PyO3 with `hegel/_native.py`
 and adapts the frontend runner and package metadata. Engine algorithms
 derive from Aufheben's Racket port and Hegel, see LICENSE.hegel.
+
+## Public frontend comparison
+
+The second adapter executes the shared property callbacks through
+`hegel.run`, `tc.draw` and `hegel.observe`. It imports the local frontend
+and the portable property descriptions with site packages disabled.
+From `properties/` run
+
+```sh
+python -S conformance.py --worker python -S ../implementations/python/frontend_worker.py
+python differential.py --replay-all reports/python-37.json --worker python -S ../implementations/python/frontend_worker.py
+```
+
+The initial frontend check diverged on all 196 failures. Reporting shrink
+acceptance after each decision and scheduling list shrink attempts through
+the same callbacks brought all 684 frozen and 1,184 generated traces into
+agreement. These comparisons include final blobs and partial choice nodes.
+They do not check timing, span metadata, or every field of a shrink report.

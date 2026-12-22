@@ -65,7 +65,7 @@ def order(xs):
     return len(xs), tuple(map(rank, xs))
 
 
-def shrink(p, trace, rng, evaluate=None):
+def shrink(p, trace, rng, evaluate=None, report=None):
     lists = p["kind"] == "list"
     lo, hi = p["lo"], p["hi"]
     best = tuple(n["value"] for n in trace[-1]["choice_nodes"] if n["type"] == "integer")
@@ -89,7 +89,7 @@ def shrink(p, trace, rng, evaluate=None):
             draws = [p["offset"] + p["scale"] * xs[0]]
         else:
             draws = list(xs)
-        status = cached or (evaluate(xs, phase) if evaluate else verdict(p, draws))
+        status = cached or (evaluate(nodes(xs), phase) if evaluate else verdict(p, draws))
         return dict(phase=phase, draws=draws, verdict=status,
                     choice_nodes=None if phase == "unreported" else nodes(xs))
 
@@ -110,6 +110,8 @@ def shrink(p, trace, rng, evaluate=None):
                 rng.spawn()
             seen.add(xs)
             trace.append(dict(e, accepted=ok))
+            if report:
+                report(ok)
         if ok:
             best = xs
             if len(best) == len(checkpoint):
@@ -198,6 +200,9 @@ def shrink(p, trace, rng, evaluate=None):
         ns = nodes(xs)
         partial = ns[:-1] + (ns[:1] if len(ts) % 2 else [])
         if not any(nodes(v)[:len(partial)] == partial for v in seen):
+            if evaluate:
+                evaluate(partial, "interrupted")
+                report(False)
             trace.append(dict(phase="shrink", draws=[], choice_nodes=partial,
                               verdict="interrupted", accepted=False))
 
@@ -279,12 +284,12 @@ def shrink(p, trace, rng, evaluate=None):
                         a = mid
             if old == best:
                 break
-        if lists:
+        if lists and best:
             redistribute()
         for i in range(len(best)):
             by_index(i, 1, "probe")
             replace(i, lo or hi, "probe")
-        if lists and len(best) < p["maximum"]:
+        if lists and best and len(best) < p["maximum"]:
             r = rng.spawn()
             r.parameters()
             extended = best

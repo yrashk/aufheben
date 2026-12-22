@@ -139,6 +139,9 @@ class TestCase(Case):
         self.document = None
         self.listeners = []
         self.features = {}
+        self.phase = "generate"
+        self.collections = []
+        self.strict_prefix = False
 
     def start_span(self, label):
         active = self.span(label)
@@ -172,16 +175,23 @@ class TestCase(Case):
     def event_value(self, value, label):
         self.features[label] = value
 
-    def emit_observation(self, summary, detail):
+    def emit_observation(self, accepted=None):
+        from .wire import blob
+        summary, detail = self.summary, self.detail
         from .wire import encode
         metadata = self.metadata
         reason = metadata.pop("status_reason", summary or "")
         timing = metadata.pop("timing")
         status = {STATUS_VALID: "passed", STATUS_INTERESTING: "failed"}.get(self.status, "gave_up")
         nodes = self.nodes if os.getenv("HEGEL_EXPERIMENTAL_OBSERVABILITY_CHOICES") == "1" else None
+        tape = [n["value"] for n in self.nodes]
+        encoded = (blob(tape) if status == "failed" and all(type(v) in (bool,int) for v in tape)
+                   else None)
+        if accepted is not None:
+            metadata["shrink"] = {"accepted": accepted}
         metadata.update({"os.getpid()": os.getpid()}, notes=self.notes, backend={},
-                        phase="generate", interesting_origin=self.origin, traceback=detail,
-                        reproduction_blob=None, data_status={STATUS_VALID: 2, STATUS_INTERESTING: 3,
+                        phase=self.phase, interesting_origin=self.origin, traceback=detail,
+                        reproduction_blob=encoded, data_status={STATUS_VALID: 2, STATUS_INTERESTING: 3,
                         STATUS_INVALID: 1, STATUS_OVERRUN: 0}[self.status],
                         choice_nodes=encode(nodes), choice_spans=None)
         metadata.setdefault("status_reason_location", None)
@@ -189,7 +199,8 @@ class TestCase(Case):
         line = json.dumps(dict(type="test_case", property=self.property, run_start=self.start,
                                status=status, status_reason=reason, representation=output,
                                arguments={k.removeprefix("generate:"): v for k,v in self.arguments.items()},
-                               how_generated="during generate phase", features=self.features,
+                               how_generated=(f"during {self.phase} phase" if self.phase else "minimal failing test case"),
+                               features=self.features,
                                coverage=None, timing=timing, metadata=metadata))
         for listener in self.listeners:
             listener.sink(line)
@@ -197,13 +208,21 @@ class TestCase(Case):
     def mark_complete(self, status, origin, summary, detail):
         self.status = status
         self.origin = origin
-        if self.listeners:
-            self.emit_observation(summary, detail)
+        self.summary, self.detail = summary, detail
+        if self.listeners and self.phase != "shrink":
+            self.emit_observation()
 
     def note(self, message):
         self.notes.append(message)
 
+    def boolean(self, q, forced=None, collection=False):
+        if self.strict_prefix and len(self.nodes) == len(self.prefix):
+            raise StopTest
+        return super().boolean(q, forced, collection)
+
     def generate_integer(self, min_value, max_value):
+        if self.strict_prefix and len(self.nodes) == len(self.prefix):
+            raise StopTest
         return self.integer(min_value, max_value)
 
     def generate_boolean(self, p, forced=None):
@@ -236,7 +255,9 @@ class TestCase(Case):
         return self.sized(generator).encode()
 
     def new_collection(self, minimum, maximum):
-        return Collection(minimum, _maximum(minimum, maximum))
+        collection = Collection(minimum, _maximum(minimum, maximum))
+        self.collections.append(collection)
+        return collection
 
 
 def _maximum(a, b):
@@ -349,10 +370,12 @@ class Run:
             if supported:
                 seen.add(key(tape))
             if outcome.exception is not None:
+                if options["phases"] & PHASE_SHRINK and self.is_integer_list(case):
+                    return self.shrink_choices(callback, case, outcome, rng, lists=True)
                 if (options["phases"] & PHASE_SHRINK and len(tape) == 1
                         and type(tape[0]) is int and tape[0] > 0
                         and case.nodes[0]["constraints"]["min_value"] <= 0):
-                    return self.shrink_integer(callback, case, outcome, rng)
+                    return self.shrink_choices(callback, case, outcome, rng)
                 if options["phases"] & PHASE_SHRINK and len(tape) == 1:
                     if type(tape[0]) is int and tape[0] < 0:
                         return self.reduce_magnitude(callback, case, outcome, tape[0])
@@ -380,29 +403,55 @@ class Run:
                 break
         return None
 
-    def shrink_integer(self, callback, case, original, rng):
+    @staticmethod
+    def is_integer_list(case):
+        if len(case.collections) != 1 or len(case.nodes) < 3:
+            return False
+        c = case.collections[0]
+        if c.spec["minimum"] or c.rejected or len(case.nodes) != 2*c.count+1:
+            return False
+        flags, items = case.nodes[::2], case.nodes[1::2]
+        return (all(n["type"] == "boolean" for n in flags)
+                and [n["value"] for n in flags] == [True]*c.count + [False]
+                and items[0]["type"] == "integer"
+                and items[0]["constraints"]["min_value"] == 0
+                and all(n["constraints"] == items[0]["constraints"] for n in items))
+
+    def shrink_choices(self, callback, case, original, rng, lists=False):
         from .shrink import shrink
-        from .wire import blob
+        from .errors import Flaky
+        bounds = case.nodes[int(lists)]["constraints"]
+        program = dict(kind="list" if lists else "integer", lo=bounds["min_value"],
+                       hi=bounds["max_value"])
+        if lists:
+            program.update(case.collections[0].spec)
+        probe = final = None
 
-        node, = case.nodes
-        bounds = node["constraints"]
-        failures = {node["value"]: original.exception}
-
-        def evaluate(xs, phase):
-            fresh = TestCase(None, xs)
-            outcome = callback(fresh)
-            if outcome.status == STATUS_INVALID:
-                return "reject"
-            if (outcome.exception is not None and outcome.origin == original.origin
-                    and len(fresh.nodes) == 1):
-                failures[xs[0]] = outcome.exception
+        def evaluate(nodes, phase):
+            nonlocal probe, final
+            probe = TestCase(None, [n["value"] for n in nodes])
+            probe.strict_prefix = True
+            probe.phase = None if phase == "final" else "shrink"
+            if phase != "unreported" and (not probe.phase or
+                    self.settings.options["observability_phases"] & PHASE_SHRINK):
+                probe.listeners = ObservationListener.current()
+                probe.start = getattr(case, "start", time.time())
+                probe.property = getattr(case, "property", "<unknown>")
+            outcome = callback(probe)
+            if phase == "final":
+                final = outcome.exception
+            if outcome.exception is not None and outcome.origin == original.origin:
                 return "fail"
-            return "pass"
+            if phase in ("unreported", "final"):
+                raise Flaky("The original failure did not reproduce")
+            return "reject" if outcome.status == STATUS_INVALID else "pass"
 
-        program = dict(kind="integer", lo=bounds["min_value"], hi=bounds["max_value"])
-        _, result = shrink(program, [dict(choice_nodes=case.nodes)], rng, evaluate)
-        x, = result["draws"]
-        return failures[x], blob([x])
+        def report(accepted):
+            if probe.listeners:
+                probe.emit_observation(accepted)
+
+        _, result = shrink(program, [dict(choice_nodes=case.nodes)], rng, evaluate, report)
+        return final, result["blob"]
 
     def reduce_magnitude(self, callback, case, outcome, value):
         """Look for a smaller integral magnitude, keeping failure origin and sign."""
