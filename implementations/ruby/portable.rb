@@ -10,6 +10,9 @@ module Portable
 
   def encode(x)
     case x
+    when Float
+      bits = [x].pack("G").unpack1("Q>")
+      x.finite? && bits != 1 << 63 ? x : ["float", encode(bits)]
     when String then x.encoding == Encoding::BINARY ? ["bytes", [x].pack("m0")] : x
     when Integer then x.abs >= 2**63 ? ["integer", x.to_s] : x
     when Array then x.map { |v| encode(v) }
@@ -39,6 +42,8 @@ module Portable
     case p[:kind]
     when "boolean", "weighted" then booleans(p: p.fetch(:p,0.5))
     when "integer", "dependent" then ints
+    when "float"
+      floats(min_value: lo, max_value: hi, width: p[:width]).map { |x| ["f64", [x].pack("G").unpack1("H*")] }
     when "binary" then binary(min_size: a, max_size: b)
     when "text"
       return just("") if p[:alphabet] == "" && a.zero?

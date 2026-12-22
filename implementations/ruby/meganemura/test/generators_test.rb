@@ -273,4 +273,79 @@ class TestGenerators < Minitest::Test
   def test_binary_max_size_equals_min_size_returns_that_length
     assert_all_examples(binary(min_size: 3, max_size: 3)) { |v| v.bytesize == 3 }
   end
+
+  def assert_no_examples(generator, &predicate)
+    assert_all_examples(generator) { |x| !predicate.call(x) }
+  end
+
+  def test_floats_draws_against_the_real_engine
+    assert_all_examples(floats) { |v| v.is_a?(Float) }
+  end
+
+  def test_floats_min_value_bounds_the_draw
+    assert_all_examples(floats(min_value: 0.0)) { |v| v >= 0.0 }
+  end
+
+  def test_floats_max_value_bounds_the_draw
+    assert_all_examples(floats(max_value: 0.0)) { |v| v <= 0.0 }
+  end
+  def test_floats_fully_bounded_draws_neither_nan_nor_infinity_by_default
+    assert_no_examples(floats(min_value: -1.0, max_value: 1.0)) { |v| v.nan? || v.infinite? }
+  end
+
+  def test_floats_allow_nan_false_rules_nan_out_when_unbounded
+    assert_no_examples(floats(allow_nan: false)) { |v| v.nan? }
+  end
+
+  def test_floats_allow_infinity_false_rules_infinity_out_when_unbounded
+    assert_no_examples(floats(allow_nan: false, allow_infinity: false)) { |v| v.infinite? }
+  end
+
+  # hegel-rust's src/generators/numeric.rs and hegel-go's primitives.go
+  # each raise on these two combinations. The asserted substrings are the
+  # ones those two messages carry.
+  def test_floats_allow_nan_with_a_bound_raises_at_draw_time
+    error = assert_raises(Hegel::Error) do
+      Hegel.test(verbosity: :quiet) { |tc| tc.draw(floats(allow_nan: true, min_value: 0.0)) }
+    end
+
+    assert_includes error.message, "cannot have allow_nan=true with min_value or max_value"
+  end
+
+  def test_floats_allow_infinity_with_both_bounds_raises_at_draw_time
+    error = assert_raises(Hegel::Error) do
+      Hegel.test(verbosity: :quiet) { |tc| tc.draw(floats(allow_infinity: true, min_value: 0.0, max_value: 1.0)) }
+    end
+
+    assert_includes error.message, "cannot have allow_infinity=true with both min_value and max_value"
+  end
+
+  def test_floats_exclude_min_excludes_the_minimum
+    assert_all_examples(floats(min_value: 0.0, max_value: 1.0, exclude_min: true)) { |v| v > 0.0 }
+  end
+
+  def test_floats_exclude_max_excludes_the_maximum
+    assert_all_examples(floats(min_value: -1.0, max_value: 0.0, exclude_max: true)) { |v| v < 0.0 }
+  end
+
+  def test_floats_min_value_greater_than_max_value_raises_at_draw_time
+    error = assert_raises(Hegel::Error) do
+      Hegel.test(verbosity: :quiet) { |tc| tc.draw(floats(min_value: 5.0, max_value: 1.0)) }
+    end
+
+    assert_includes error.message, "max_value < min_value"
+  end
+  def test_floats_min_value_equals_max_value_returns_that_value
+    assert_all_examples(floats(min_value: 1.0, max_value: 1.0)) { |v| v.between?(1.0, 1.0) }
+  end
+
+  def subnormal?(value)
+    value != 0.0 && value.abs < Float::MIN
+  end
+
+  def test_floats_allow_subnormal_false_never_draws_a_subnormal
+    assert_all_examples(floats(allow_nan: false, allow_infinity: false, allow_subnormal: false)) do |v|
+      !subnormal?(v)
+    end
+  end
 end

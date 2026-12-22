@@ -54,8 +54,8 @@ with 3,208 distinct comparisons.
 
 Shrinking specializes in scalar integers and sums of nonnegative integer
 lists. Other failures can replay without minimization. Replay currently
-accepts raw and zlib integer, boolean, text and byte tapes. Floating point
-programs are pending. Stateful testing, database
+accepts raw and zlib integer, boolean, float, text and byte tapes. Output
+is uncompressed. Stateful testing, database
 persistence, multiple failures, target search, comprehensive health checks,
 reporting and framework integrations remain open. The two public API
 suites cover only selected behavior. The portable worker exercises the
@@ -91,3 +91,23 @@ boundaries. The portable layer follows Python's empty alphabet shortcut.
 The Ruby builder additionally accepts ASCII, Latin-1 and UTF-8 codec
 limits and code point bounds. Category filters and general shrinking
 of strings are pending. Binary strings use Encoding::BINARY throughout.
+
+## Floating point and full corpus
+
+The verifier checks all 739 frozen runs, including 25,261 callbacks
+and 198 failure replays. The [float campaign](../../properties/reports/ruby-floats.json)
+matched 256 inputs including adjacent bounds, one-sided bounds and
+widths 32 and 64. Width 32 is a portable extension. The original modern
+Ruby API uses binary64. The engine keeps the binary64 choice before
+rounding a width-32 draw. Native tests also exercise signed zero, NaN
+payloads, and both raw and compressed Rust mixed-type blobs.
+
+Recheck all 52 default families from properties with the pinned oracle.
+
+```sh
+python recheck.py reports/ruby-all.json --worker 'ruby --disable-gems ../implementations/ruby/worker.rb'
+```
+
+These checks do not cover every option combination, general shrinking,
+or all upstream APIs. The modern suite runs 68 selected tests and the
+legacy suite runs 23. The engine suite runs ten more.

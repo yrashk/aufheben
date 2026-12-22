@@ -312,9 +312,8 @@ sum threshold and does not establish general shrinking compatibility.
 ## Ruby
 
 The [Ruby engine and two API subsets](implementations/ruby/README.md)
-matched 707 of 739 frozen runs, covering 24,237 callbacks and all 198
-failure replays. The remaining 32 float runs
-are explicitly skipped. Eight native tests and 78 selected
+matched all 739 frozen runs, covering 25,261 callbacks and all 198
+failure replays. Ten native tests and 91 selected
 upstream API tests passed on CRuby 3.4.6.
 
 The [initial campaign](properties/reports/ruby-before.json) caught
@@ -341,3 +340,11 @@ The [tree campaigns](properties/DIFFERENTIAL.md#deeper-recursion-and-leaf-budget
 cover 164 generated binary tree programs across all eight worker paths.
 The Ruby suite separately checks zero-leaf budgets, variable branching,
 child lifetimes and errors using the modern binding's API.
+
+Ruby also matched [240 text and binary inputs](properties/reports/ruby-strings.json)
+and [256 float inputs](properties/reports/ruby-floats.json). A separate
+[832-input campaign](properties/reports/ruby-all.json) exercises all
+52 default families with varied budgets. Ruby and Racket both matched
+the live oracle on all 832. The Ruby verifier no longer skips
+any frozen program. General float, string and recursive shrinking, full
+settings support and API parity remain open.

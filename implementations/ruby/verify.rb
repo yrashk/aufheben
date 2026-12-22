@@ -22,19 +22,12 @@ def compare(expected, actual, path = "")
 end
 
 runs = calls = replays = 0
-skipped = Hash.new(0)
 Dir.glob("../../fixtures/**/*.json", base: __dir__).each do |name|
   corpus = JSON.parse(File.read(File.join(__dir__,name)), symbolize_names: true)
   corpus.fetch(:runs).each_with_index do |example,i|
     request = Portable.decode(example.slice(:program,:seed))
     request[:budget] = example.fetch(:budget, corpus[:settings].fetch(:test_cases))
-    begin
-      actual = Portable.run(request)
-    rescue NotImplementedError => e
-      raise unless %w[float].include?(e.message)
-      skipped[e.message] += 1
-      next
-    end
+    actual = Portable.run(request)
     label = "#{name}[#{i}]"
     # JSON normalizes string-keyed dictionary draws to match parsed fixtures.
     compare(example.slice(:result,:trace), JSON.parse(JSON.generate(actual), symbolize_names: true), label)
@@ -48,4 +41,4 @@ Dir.glob("../../fixtures/**/*.json", base: __dir__).each do |name|
   end
 end
 raise "empty corpus" if runs.zero?
-p runs:, calls:, replays:, skipped:
+p runs:, calls:, replays:

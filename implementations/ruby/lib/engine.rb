@@ -2,6 +2,7 @@
 require_relative "choices"
 require_relative "recursive"
 require_relative "strings"
+require_relative "floats"
 require_relative "shrink"
 
 module Hegel
@@ -38,7 +39,7 @@ module Hegel
       ensure
         tc.close
       end
-      if !stream && tape && tc.values != tape
+      if !stream && tape && Blob.encode(tc.values) != Blob.encode(tape)
         raise ReproductionMismatch, "unused or invalid replay choices"
       end
       if @observer

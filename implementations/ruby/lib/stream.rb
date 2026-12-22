@@ -39,6 +39,13 @@ module Hegel
     def unit = (word >> 11).fdiv(1 << 53)
     def pick(pool) = pool[index(pool.length)]
 
+    def between64(a,b)
+      n = b-a+1
+      hi, lo = (word * n).divmod(1 << 64)
+      hi += (lo + ((word * n) >> 64)) >> 64 if lo > (1 << 64) - n
+      a + hi
+    end
+
     def index(n)
       high, low = (n * (word >> 32)).divmod(1 << 32)
       high += (low + ((n * (word >> 32)) >> 32)) >> 32 if low > (1 << 32) - n

@@ -56,6 +56,8 @@ shrinking and historical results.
 - [Nim](implementations/nim/) includes a typed generator API, standalone verifier and JSON-lines worker.
 - [Julia](implementations/julia/) provides a native package, verifier and JSON-lines worker.
 - [Go](implementations/go/) adapts the upstream frontend to a native engine.
+- [TypeScript](implementations/typescript/) runs the portable worker and verifier in Node.
+- [Ruby](implementations/ruby/) shares a pure Ruby engine between two separate API subsets.
 
 The Python recorder requires the pinned reference wheel. The Racket engine
 reads no fixtures and calls no reference code.
@@ -69,7 +71,7 @@ across both widths, with 20 frozen runs covering exceptional values. From `prope
 to verify the value and float corpora against the pinned oracle.
 
 The [coverage matrix and porting gate](CONFORMANCE.md) records results
-for 47 shared families, an opt-in large-integer campaign and remaining gaps. The [worker protocol](properties/README.md)
+for 52 default families, an opt-in large-integer campaign and remaining gaps. The [worker protocol](properties/README.md)
 lets new implementations run the same frozen and generated comparisons.
 
 ## Current conformance work

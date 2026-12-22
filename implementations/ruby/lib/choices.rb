@@ -20,6 +20,7 @@ module Hegel
           n = x.bit_length / 8 + 1
           data << [0, 10, n].pack("CCV")
           n.times { |i| data << ((x >> (8 * i)) & 255) }
+        when Float then data << [2, x].pack("CE")
         when String
           if x.encoding == Encoding::BINARY
             data << [3, x.bytesize].pack("CV") << x
@@ -60,6 +61,10 @@ module Hegel
         pos += 2
         if tag == 1 && [0, 1].include?(sub)
           values << (sub == 1)
+        elsif tag == 2
+          raise ArgumentError if pos+7 > raw.bytesize
+          values << raw.unpack1("E", offset: pos-1)
+          pos += 7
         elsif tag == 3 || tag == 4
           n = raw.unpack1("V", offset: pos - 1)
           pos += 3

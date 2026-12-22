@@ -6,13 +6,7 @@ module Hegel
       span(:int) do
         value = prefix
         if value.nil?
-          value = 2
-          if @rng
-            n = limit - 1
-            hi, lo = (@rng.word * n).divmod(1 << 64)
-            hi += (lo + ((@rng.word * n) >> 64)) >> 64 if lo > (1 << 64) - n
-            value += hi
-          end
+          value = @rng ? @rng.between64(2, limit) : 2
         elsif !value.is_a?(Integer) || !value.between?(2, limit)
           raise ReproductionMismatch, "invalid leaf target" unless @rng
           value = [3, limit].min

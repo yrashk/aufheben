@@ -53,6 +53,42 @@ class NativeTest < Minitest::Test
     assert_raises(Hegel::Error) { Hegel::Blob.decode([[0, 1, 4, 1, 0xd800].pack("CVCVV")].pack("m0")) }
   end
 
+  def test_mixed_rust_tapes
+    corpus = JSON.parse(File.read(File.expand_path("../../../properties/reports/mixed-replay.json", __dir__)))
+    corpus.fetch("runs").each do |example|
+      n = example.fetch("length")
+      engine = Hegel::Engine.new(seed: 42, test_cases: 1) do |tc|
+        tc.draw(Portable.tuples(
+          Portable.floats(min_value: 0.5, max_value: 1.5, width: 32),
+          Portable.binary(min_size: n, max_size: n),
+          Portable.text(alphabet: "🙂", min_size: n, max_size: n)
+        ))
+        raise Portable::Failure
+      end
+      x, bytes, text = engine.replay(example.fetch("blob"))[:draws].first
+      assert_equal example.fetch("draws"), [["f64", [x].pack("G").unpack1("H*")], Portable.encode(bytes), text]
+    end
+  end
+
+  def test_float_payloads_and_projection
+    [0x8000000000000000, 0x7ff0000000000001, 0xfff8000000000042].each do |bits|
+      x = [bits].pack("Q>").unpack1("G")
+      blob = Hegel::Blob.encode([x])
+      assert_equal bits, Hegel::Blob.decode(blob).pack("G").unpack1("Q>")
+      engine = Hegel::Engine.new(seed: 1, test_cases: 1) do |tc|
+        tc.draw(Portable.floats(width: 32))
+        raise Portable::Failure
+      end
+      assert_equal bits, engine.replay(blob)[:draws].pack("G").unpack1("Q>")
+    end
+    engine = Hegel::Engine.new(seed: 613, test_cases: 100) do |tc|
+      x = tc.draw(Portable.floats(width: 32, min_value: -1.0, max_value: 1.0))
+      assert x.between?(-1.0, 1.0)
+      assert_equal x, [x].pack("g").unpack1("g")
+    end
+    assert_equal "pass", engine.run[:status]
+  end
+
   def test_reduced_tail_witness
     p = {kind: "integer", lo: -2**57, hi: 2**57-1}
     actual = Portable.run({program: p, seed: 3516196492608082322, budget: 31})
