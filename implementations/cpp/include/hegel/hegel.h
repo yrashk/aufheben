@@ -252,23 +252,24 @@ inline Tape decode(const std::string& blob) {
             pos += n;
         } else if (type == 1) {
             values.emplace_back(tag != 0);
-        } else if (type == 0 && tag == 10) {
-            auto n = length();
-            if (!n || n > raw.size()-pos) throw std::invalid_argument("invalid integer");
-            if (n>1 && ((raw[pos+n-1]==0 && raw[pos+n-2]<128) ||
-                        (raw[pos+n-1]==255 && raw[pos+n-2]>=128)))
-                throw std::invalid_argument("redundant integer sign byte");
-            if (n > 16) {
+        } else if (type == 0 && tag <= 10) {
+            auto n = tag == 10 ? length() : 1u << (tag % 5);
+            if (n > raw.size()-pos) throw std::invalid_argument("invalid integer");
+            bool negative = n && (tag < 5 || tag == 10) && (raw[pos+n-1]&128);
+            auto end = pos+n;
+            while (n && raw[pos+n-1] == (negative ? 255 : 0)) --n;
+            if (n > 16 || (n == 16 && bool(raw[pos+15]&128) != negative)) {
                 Big x;
                 mpz_import(x.get_mpz_t(),n,-1,1,0,0,raw.data()+pos);
-                pos += n;
-                if (raw[pos-1]&128) x -= Big(1)<<(8*n);
+                pos = end;
+                if (negative) x -= Big(1)<<(8*n);
                 values.emplace_back(x);
                 continue;
             }
             UWide x = 0;
             for (size_t j = 0; j < n; ++j) x |= UWide(raw[pos++]) << (8*j);
-            if (n < 16 && (raw[pos-1] & 128)) x |= ~UWide(0) << (8*n);
+            pos = end;
+            if (n < 16 && negative) x |= ~UWide(0) << (8*n);
             values.emplace_back(std::bit_cast<Wide>(x));
         } else throw std::invalid_argument("unsupported choice");
     }

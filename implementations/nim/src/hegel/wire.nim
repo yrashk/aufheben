@@ -141,14 +141,14 @@ proc choices*(encoded: string): seq[JsonNode] =
         text.add(Rune(cp).toUTF8)
       result.add(%text)
     of 0:
-      if read(1) != 10: raise newException(ValueError,"invalid integer tag")
-      let size = int(read(4))
-      if size < 1 or size > data.len-pos: raise newException(ValueError,"invalid integer width")
-      let last = data[pos+size-1].ord
-      if size > 1:
-        let prev = data[pos+size-2].ord
-        if (last == 0 and prev < 128) or (last == 255 and prev >= 128):
-          raise newException(ValueError,"redundant sign byte")
+      let sub = int(read(1))
+      if sub > 10: raise newException(ValueError,"invalid integer tag")
+      let size = if sub == 10: int(read(4)) else: 1 shl (sub mod 5)
+      if size > data.len-pos: raise newException(ValueError,"invalid integer width")
+      if size == 0:
+        result.add(number(0))
+        continue
+      let last = if sub in 5..9: 0 else: data[pos+size-1].ord
       var limbs = newSeq[uint32]((size+3) div 4)
       for j in 0..<size:
         var octet = uint32(read(1))

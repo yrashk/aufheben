@@ -407,3 +407,23 @@ adds an undeclared byte and a second compressed stream, and checks
 that the other choices retain their exact bits. The payload checker
 remains strict for worker output. Input compatibility allows more than
 the canonical encoder emits.
+
+### Historical integer records
+
+The [integer report](reports/integer-decoder.json) uses Python 0.6.1
+and libhegel 0.53.8 as the input decoder. For each legacy integer subtag,
+test six bit patterns and truncate a record. Add tag 10 zero and padded
+positive and negative numbers through ±2²⁵⁶. Hegel draws another 64
+combinations of subtag, value and sign padding. Run each input raw
+and compressed. A following Boolean checks record alignment. For malformed
+records the Boolean comes first so skipping the unread tail would cause
+a false acceptance. On successful replay, check the full event and
+minimal signed little-endian tag 10 output, including one byte for zero.
+
+Use the same worker array as for the Boolean decoder.
+
+```bash
+python integer_decoder.py --seed 7241936 --cases 64 --out /tmp/integer-decoder.json
+python -S integer_decoder.py --offline reports/integer-decoder.json "${workers[@]}"
+python -m unittest test_decoder_campaign
+```

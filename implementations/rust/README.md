@@ -26,6 +26,12 @@ integers through 64 bits, map, draw, draw_silent and assume. The
 The worker accepts tuples of supported scalars and affine maps. Replay
 without a threshold models an unconditional failure for the tape campaigns.
 
+For explicit replay, the local `TestCase::replay_integer` extension
+uses Dashu integers to read older signed and unsigned fixed widths and
+arbitrary-width tag 10 fields. The worker uses this for plain integer
+fields. Generation, affine maps and fixed vectors retain their previous
+machine integer bounds.
+
 A failure drawing one integer enters five confirmation calls, then
 the reducer replays the property with candidate choices and propagates
 the final panic payload. The reducer uses signed distance from the simplest

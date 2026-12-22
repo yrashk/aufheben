@@ -122,14 +122,12 @@ internal static class Blob
                     values.Add(text.ToString());
                 }
             }
-            else if (tag == 0 && sub == 10)
+            else if (tag == 0 && sub <= 10)
             {
-                int size = r.ReadInt32();
-                if (size < 1 || size > bytes.Length - r.BaseStream.Position)
+                int size = sub == 10 ? r.ReadInt32() : 1 << (sub % 5);
+                if (size < 0 || size > bytes.Length - r.BaseStream.Position)
                     throw new DidNotReproduceException("Invalid integer length");
-                var value = new I(r.ReadBytes(size));
-                if (value.GetByteCount() != size) throw new DidNotReproduceException("Redundant integer sign");
-                values.Add(value);
+                values.Add(new I(r.ReadBytes(size), isUnsigned: sub >= 5 && sub < 10));
             }
             else throw new DidNotReproduceException("Unknown choice");
         }

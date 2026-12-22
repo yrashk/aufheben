@@ -93,14 +93,18 @@ final class Tape {
     }
 
     BigInteger integer(BigInteger lo, BigInteger hi) {
-        if (count-- <= 0 || data.remaining()<6 || data.get()!=0 || data.get()!=10)
+        if (count-- <= 0 || data.remaining()<2 || data.get()!=0)
             throw new DidNotReproduceException("Expected integer");
-        int size = data.getInt();
-        if (size<=0 || size>data.remaining()) throw new DidNotReproduceException("Invalid size");
+        int sub = Byte.toUnsignedInt(data.get());
+        if (sub>10 || (sub==10 && data.remaining()<4))
+            throw new DidNotReproduceException("Invalid integer tag or length");
+        int size = sub==10 ? data.getInt() : 1 << (sub%5);
+        if (size<0 || size>data.remaining()) throw new DidNotReproduceException("Invalid size");
         byte[] bytes = new byte[size];
         for (int i=size-1; i>=0; i--) bytes[i] = data.get();
-        BigInteger value = new BigInteger(bytes);
-        if (size!=value.toByteArray().length || (lo!=null && value.compareTo(lo)<0) || (hi!=null && value.compareTo(hi)>0))
+        BigInteger value = size==0 ? BigInteger.ZERO :
+            sub>=5 && sub<10 ? new BigInteger(1,bytes) : new BigInteger(bytes);
+        if ((lo!=null && value.compareTo(lo)<0) || (hi!=null && value.compareTo(hi)>0))
             throw new DidNotReproduceException("Incompatible integer");
         return value;
     }

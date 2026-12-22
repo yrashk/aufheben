@@ -4,6 +4,7 @@ pub mod generators;
 mod shrink;
 mod stream;
 use blob::Value;
+use dashu_int::IBig;
 use generators::Generator;
 pub use hegel_macros::test;
 use std::{
@@ -16,13 +17,15 @@ use stream::Stream;
 #[derive(Debug, Clone)]
 pub enum Choice {
     Boolean { p: f64, value: bool },
+    BigInteger { lo: IBig, hi: IBig, value: IBig },
     Integer { lo: i128, hi: i128, value: i128 },
 }
 impl Choice {
     fn value(&self) -> Value {
         match *self {
             Self::Boolean { value, .. } => Value::Flag(value),
-            Self::Integer { value, .. } => Value::Number(value),
+            Self::Integer { value, .. } => Value::Number(value.into()),
+            Self::BigInteger { ref value, .. } => Value::Number(value.clone()),
         }
     }
 }
@@ -56,11 +59,13 @@ impl State {
             return self
                 .replay
                 .as_ref()
-                .and_then(|xs| xs.get(self.nodes.len()).copied());
+                .and_then(|xs| xs.get(self.nodes.len()).cloned());
         }
-        self.replay
-            .as_ref()
-            .map(|xs| *xs.get(self.nodes.len()).expect("missing replay choice"))
+        self.replay.as_ref().map(|xs| {
+            xs.get(self.nodes.len())
+                .expect("missing replay choice")
+                .clone()
+        })
     }
 }
 
@@ -126,6 +131,24 @@ impl TestCase {
         s.nodes.push(Choice::Boolean { p, value });
         value
     }
+    /// Decode an arbitrary-width integer from an explicit failure tape.
+    pub fn replay_integer(&self, lo: IBig, hi: IBig) -> IBig {
+        let mut s = self.0.borrow_mut();
+        assert!(
+            s.phase == Phase::Final && s.rng.is_none(),
+            "requires a replay"
+        );
+        let value = match s.next() {
+            Some(Value::Number(n)) if lo <= n && n <= hi => n,
+            _ => panic!("incompatible integer"),
+        };
+        s.nodes.push(Choice::BigInteger {
+            lo,
+            hi,
+            value: value.clone(),
+        });
+        value
+    }
     pub fn integer(&self, lo: i128, hi: i128) -> i128 {
         assert!(
             lo <= hi
@@ -136,7 +159,10 @@ impl TestCase {
         );
         let mut s = self.0.borrow_mut();
         let value = match s.next() {
-            Some(Value::Number(n)) if (lo..=hi).contains(&n) => n,
+            Some(Value::Number(n)) => i128::try_from(n)
+                .ok()
+                .filter(|v| (lo..=hi).contains(v))
+                .expect("incompatible integer"),
             Some(_) => panic!("incompatible integer"),
             None => s
                 .rng
@@ -243,7 +269,7 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                 root.word();
                 let value = if root.word() >> 63 != 0 { a } else { b };
                 if !seen.contains(&[value, value]) {
-                    prefix = Some(vec![Value::Number(value); 2]);
+                    prefix = Some(vec![Value::Number(value.into()); 2]);
                     break;
                 }
             }
@@ -306,7 +332,12 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                     let mut replay = |xs: &[i128], phase, eligible| {
                         let tc = TestCase::new(
                             None,
-                            Some(xs.iter().copied().map(Value::Number).collect()),
+                            Some(
+                                xs.iter()
+                                    .copied()
+                                    .map(|v| Value::Number(v.into()))
+                                    .collect(),
+                            ),
                         );
                         tc.0.borrow_mut().phase = phase;
                         tc.0.borrow_mut().eligible = eligible;

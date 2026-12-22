@@ -85,8 +85,8 @@ def check(worker, case):
         return "noncanonical output"
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(produce=produce, check=check, description=__doc__):
+    parser = argparse.ArgumentParser(description=description)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--offline", type=Path)
     mode.add_argument("--seed", type=int)

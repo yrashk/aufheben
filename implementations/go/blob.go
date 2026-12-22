@@ -151,30 +151,30 @@ func choices(encoded string) ([]any, error) {
 			tape = append(tape, floatTag(math.Float64frombits(binary.LittleEndian.Uint64(b))))
 			b = b[8:]
 		case 0, 3, 4:
+			sub := byte(10)
 			if tag == 0 {
-				if b[0] != 10 {
+				sub, b = b[0], b[1:]
+				if sub > 10 {
 					return nil, errInvalidArg
 				}
-				b = b[1:]
 			}
-			if len(b) < 4 {
-				return nil, errInvalidArg
+			var n int
+			if sub < 10 {
+				n = 1 << (sub % 5)
+			} else {
+				if len(b) < 4 {
+					return nil, errInvalidArg
+				}
+				n = int(binary.LittleEndian.Uint32(b))
+				b = b[4:]
 			}
-			n := int(binary.LittleEndian.Uint32(b))
-			b = b[4:]
 			if n < 0 || n > len(b) {
 				return nil, errInvalidArg
 			}
 			switch tag {
 			case 0:
-				if n == 0 {
-					return nil, errInvalidArg
-				}
 				data := b[:n]
-				neg := data[n-1] >= 128
-				if n > 1 && ((data[n-1] == 0 && data[n-2] < 128) || (data[n-1] == 255 && data[n-2] >= 128)) {
-					return nil, errInvalidArg
-				}
+				neg := n > 0 && (sub < 5 || sub == 10) && data[n-1] >= 128
 				slices.Reverse(data)
 				if neg {
 					for i := range data {

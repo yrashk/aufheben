@@ -109,12 +109,16 @@ def choices(encoded):
         pos += 2
         if len(pair) == 2 and pair[0] == 1:
             result.append(bool(pair[1]))
-        elif pair == b"\0\n" and pos + 4 <= len(data):
-            size = int.from_bytes(data[pos:pos+4], "little")
-            pos += 4
-            if not 0 < size <= len(data) - pos:
+        elif len(pair) == 2 and pair[0] == 0 and pair[1] <= 10:
+            sub = pair[1]
+            if sub == 10:
+                size = int.from_bytes(data[pos:pos+4], "little")
+                pos += 4
+            else:
+                size = 1 << (sub % 5)
+            if size > len(data) - pos:
                 raise ValueError("truncated integer")
-            result.append(int.from_bytes(data[pos:pos+size], "little", signed=True))
+            result.append(int.from_bytes(data[pos:pos+size], "little", signed=sub < 5 or sub == 10))
             pos += size
         else:
             raise ValueError("invalid choice")

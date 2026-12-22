@@ -82,16 +82,16 @@ module Hegel
           end
           values << value
           pos += size
-        elsif tag == 0 && sub == 10
-          n = raw.unpack1("V", offset: pos)
-          pos += 4
-          raise ArgumentError unless n && n.positive? && pos + n <= raw.bytesize
-          if n > 1
-            sign = raw.getbyte(pos+n-1)
-            prev = raw.getbyte(pos+n-2)
-            raise ArgumentError if (sign == 0 && prev < 128) || (sign == 255 && prev >= 128)
+        elsif tag == 0 && sub && sub <= 10
+          if sub == 10
+            n = raw.unpack1("V", offset: pos)
+            pos += 4
+          else
+            n = 1 << (sub % 5)
           end
-          x = raw.getbyte(pos + n - 1) >= 128 ? -1 : 0
+          raise ArgumentError unless n && pos + n <= raw.bytesize
+          negative = n.positive? && (sub < 5 || sub == 10) && raw.getbyte(pos + n - 1) >= 128
+          x = negative ? -1 : 0
           (n-1).downto(0) { |i| x = (x << 8) | raw.getbyte(pos + i) }
           pos += n
           values << x

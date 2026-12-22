@@ -99,11 +99,13 @@
          (when (> n (quotient (remaining) 4)) (error 'blob "truncated text"))
          (build-string n (lambda (_) (integer->char (count))))]
         [(0)
-         (unless (eqv? 10 (read-byte in)) (error 'blob "integer subtag"))
-         (define n (count))
-         (unless (<= 1 n (bytes-length body)) (error 'blob "invalid length"))
+         (define sub (read-byte in))
+         (unless (and (byte? sub) (<= sub 10)) (error 'blob "integer subtag"))
+         (define n (if (= sub 10) (count) (arithmetic-shift 1 (modulo sub 5))))
          (define bs (take n))
-         (for/fold ([x (if (>= (bytes-ref bs (sub1 n)) 128) -1 0)])
+         (define negative? (and (positive? n) (or (< sub 5) (= sub 10))
+                                (>= (bytes-ref bs (sub1 n)) 128)))
+         (for/fold ([x (if negative? -1 0)])
                    ([j (in-range (sub1 n) -1 -1)])
            (+ (* x 256) (bytes-ref bs j)))]
         [else (error 'blob "unsupported choice")])))

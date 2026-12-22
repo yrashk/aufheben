@@ -111,12 +111,10 @@ module internal Blob =
                             if not (System.Text.Rune.IsValid cp) then invalid()
                             sb.Append(Char.ConvertFromUtf32 cp) |> ignore
                         Text (sb.ToString())
-                | 0uy,10uy ->
-                    let n = r.ReadInt32()
-                    if n<1 || int64 n > stream.Length-stream.Position then invalid()
-                    let value = BigInteger(r.ReadBytes n)
-                    if value.GetByteCount() <> n then invalid()
-                    Number value
+                | 0uy,sub when sub <= 10uy ->
+                    let n = if sub = 10uy then r.ReadInt32() else 1 <<< (int sub % 5)
+                    if n < 0 || int64 n > stream.Length-stream.Position then invalid()
+                    Number (BigInteger(ReadOnlySpan<byte>(r.ReadBytes n), sub >= 5uy && sub < 10uy, false))
                 | _ -> invalid())
             values
         with

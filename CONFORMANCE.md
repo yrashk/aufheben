@@ -1133,5 +1133,21 @@ matched all 648 cases per worker, including 640 accepted tapes, eight
 rejections and exact canonical re-encoding. The 64 integer programs
 and 53 mixed programs also passed with an edited Boolean byte, extra
 data inside the compressed payload and an extra zlib stream. The original
-replay and prefix checks ran alongside the edits. Legacy integer tags
-and nonminimal tag 10 payloads remain open in F65–F66.
+replay and prefix checks ran alongside the edits. The later checks below extend this to integer records.
+
+### Historical integer replay
+
+[F65 and F66](FINDINGS.md#f65-legacy-integer-width-tags-remain-readable)
+are fixed in the same 13 workers. Each matched all 426 [integer decoder cases](properties/README.md#historical-integer-records),
+including fixed-width signed and unsigned 128-bit endpoints, redundant
+sign extension, empty zero, truncation and invalid tags. The 396 successful
+replays per worker also matched the canonical payload and the following
+Boolean. The original provides the replayed draws. The harness checks the
+expected choice metadata separately because original replay omits it.
+Native Rust now supports arbitrary-width integer replay in scalar tuple
+fields. Its random generation and shrinking limits are unchanged.
+
+A second live run with `--seed 1408273620712 --cases 96` matched 554
+cases per worker, including the repeated boundary controls. The 648
+Boolean decoder cases and 64 prefix integer programs also passed on
+all 13 workers after the [zero writer correction](FINDINGS.md#f67-native-rust-encoded-zero-with-an-empty-payload).

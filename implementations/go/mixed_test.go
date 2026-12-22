@@ -81,7 +81,7 @@ func TestMixedPublicRoundTrip(t *testing.T) {
 
 func TestMixedMalformed(t *testing.T) {
 	for _, item := range [][]byte{
-		{0, 10, 2, 0, 0, 0, 1, 0},     // redundant sign
+		{0, 10, 2, 0, 0, 0, 1},        // truncated integer
 		{2, 1},                        // truncated float
 		{3, 2, 0, 0, 0, 0},            // short bytes
 		{4, 1, 0, 0, 0, 0, 216, 0, 0}, // surrogate

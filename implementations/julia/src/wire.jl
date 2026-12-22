@@ -102,16 +102,14 @@ function choices(encoded)
             v = read(io,UInt8)
             push!(xs,!iszero(v))
         elseif tag == 0
-            read(io,UInt8) == 10 || throw(ArgumentError("invalid integer"))
-            width = Int(ltoh(read(io,UInt32)))
-            1 <= width <= bytesavailable(io) || throw(ArgumentError("invalid width"))
+            sub = read(io,UInt8)
+            sub <= 10 || throw(ArgumentError("invalid integer"))
+            width = sub == 10 ? Int(ltoh(read(io,UInt32))) : 1 << (sub % 5)
+            width <= bytesavailable(io) || throw(ArgumentError("invalid width"))
             bytes = read(io,width)
-            if width > 1 && (bytes[end] == 0 && bytes[end-1] < 128 ||
-                             bytes[end] == 255 && bytes[end-1] >= 128)
-                throw(ArgumentError("redundant sign byte"))
-            end
-            n = BigInt(reinterpret(Int8,bytes[end]))
-            for i in width-1:-1:1
+            negative = width > 0 && (sub < 5 || sub == 10) && bytes[end] >= 128
+            n = BigInt(negative ? -1 : 0)
+            for i in width:-1:1
                 n = (n << 8) + bytes[i]
             end
             push!(xs,canonical(n))

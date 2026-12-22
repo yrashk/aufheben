@@ -1239,7 +1239,7 @@ and [tests](properties/test_decoder_campaign.py).
 
 ## F65. Legacy integer width tags remain readable
 
-**Open compatibility gap.** Use a tuple containing one integer in
+**Fixed in the 13 native workers.** Use a tuple containing one integer in
 −300..300 and an unconditional failure. With Python 0.6.1 over libhegel
 0.53.8, `AAEAAAAAAP8=` gives −1 and `AAEAAAAABf8=` gives 255. Both
 carry the byte FF. Native Go, Python, Rust and Racket rejected both.
@@ -1248,22 +1248,37 @@ The [integer reader](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a
 accepts signed tags 0–4 and unsigned tags 5–9 in increasing widths
 from 8 to 128 bits. Current writers emit tag 10, so new recordings
 alone miss this behavior. [Oracle controls](properties/test_decoder_campaign.py)
-also verify rejection of tag 11. Check each legacy width at its endpoints
-and require canonical tag 10 on output.
+also verify rejection of tag 11. The [integer replay campaign](properties/reports/integer-decoder.json)
+checks both ends of every width, both sides of its sign bit and short
+records. All 13 workers now agree with the original Python binding over
+Rust and return canonical tag 10 choices. The Boolean after each integer
+also checks the read position.
 
 ## F66. Tag 10 accepts redundant sign bytes and empty zero
 
-**Open compatibility gap.** Use the same property as F65.
+**Fixed in the 13 native workers.** Use the same property as F65.
 `AAEAAAAACgIAAAABAA==` encodes 1 with a redundant zero byte.
-The pinned core, native Python and Racket return 1. Native Go and Rust
-reject it. For `AAEAAAAACgAAAAA=` the core returns 0, while all four
-reject the empty payload.
+The pinned core, native Python and Racket returned 1. Native Go and Rust
+rejected it. For `AAEAAAAACgAAAAA=` the core returned 0, while all four
+rejected the empty payload.
 
 The [tag 10 branch](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/database.rs#L361-L369)
 reads exactly the declared bytes as a signed little-endian number without
 checking minimality. The [oracle controls](properties/test_decoder_campaign.py)
-cover both examples. Extend the checks to negative sign extension and
-truncated inputs before changing reader validation.
+cover both examples. The [campaign](properties/integer_decoder.py)
+adds negative sign extension, a missing length byte and a truncated
+payload. Each worker matched 396 accepted and 30 rejected tapes across
+F65 and F66 with raw and compressed inputs.
+
+## F67. Native Rust encoded zero with an empty payload
+
+**Fixed before shipping the wider replay reader.** Replaying
+`AAEAAAAACgAAAAA=` should produce `AAEAAAAACgEAAAAA`. For zero,
+Dashu 0.6.2 returned an empty signed byte string. The pinned Rust writer
+and the other 12 workers wrote one zero byte. Both forms decode to zero,
+so comparing only draws would miss this. The native Rust writer now
+emits one zero byte, checked by a [unit test](implementations/rust/src/blob.rs)
+and the independent canonical payload comparison.
 
 ## Maintaining this file
 

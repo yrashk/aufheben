@@ -79,8 +79,11 @@ export function decode(blob: string): Choice[] {
       if (tag === 3) out.push(new Uint8Array(data.subarray(pos, end)));
       else {
         let s = "";
-        for (; pos < end; pos += 4)
-          s += String.fromCodePoint(data.readUInt32LE(pos));
+        for (; pos < end; pos += 4) {
+          const cp = data.readUInt32LE(pos);
+          if (cp >= 0xd800 && cp <= 0xdfff) throw Error("invalid scalar");
+          s += String.fromCodePoint(cp);
+        }
         out.push(s);
       }
       pos = end;
@@ -89,20 +92,17 @@ export function decode(blob: string): Choice[] {
     const sub = data[pos++];
     if (tag === 1 && sub !== undefined) {
       out.push(!!sub);
-      data[pos - 1] = Number(!!sub); // Normalize before checking the other record encodings.
       continue;
     }
-    if (tag !== 0 || sub !== 10 || pos + 4 > data.length)
-      throw Error("invalid choice");
-    const n = data.readUInt32LE(pos);
-    pos += 4;
-    if (!n || n > data.length - pos) throw Error("truncated integer");
-    let x = data[pos + n - 1] >= 128 ? -1n : 0n;
+    if (tag !== 0 || sub === undefined || sub > 10) throw Error("invalid choice");
+    const n = sub === 10 ? data.readUInt32LE(pos) : 1 << (sub % 5);
+    if (sub === 10) pos += 4;
+    if (n > data.length - pos) throw Error("truncated integer");
+    const negative = n > 0 && (sub < 5 || sub === 10) && data[pos + n - 1] >= 128;
+    let x = negative ? -1n : 0n;
     for (let j = n - 1; j >= 0; j--) x = (x << 8n) | BigInt(data[pos + j]);
     out.push(x);
     pos += n;
   }
-  if (encode(out, false) !== data.subarray(0, pos).toString("base64"))
-    throw Error("noncanonical blob");
   return out;
 }

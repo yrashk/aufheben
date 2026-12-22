@@ -1,4 +1,5 @@
 //! Standalone verifier and newline-delimited JSON adapter.
+use dashu_int::IBig;
 use hegel::{Choice, Hegel, Phase, Settings, TestCase, generators as gs};
 use serde_json::{Value as J, json};
 use std::{
@@ -26,10 +27,28 @@ fn encode(n: i128) -> J {
         json!(n as i64)
     }
 }
+fn big(x: &J) -> IBig {
+    let n = if let Some(v) = x.as_i64() {
+        IBig::from(v)
+    } else {
+        x[1].as_str().unwrap().parse().unwrap()
+    };
+    assert_eq!(encode_big(&n), *x);
+    n
+}
+fn encode_big(n: &IBig) -> J {
+    match i128::try_from(n) {
+        Ok(v) => encode(v),
+        Err(_) => json!(["integer", n.to_string()]),
+    }
+}
 fn node(n: Choice) -> J {
     match n {
         Choice::Boolean { p, value } => {
             json!({"type":"boolean","value":value,"was_forced":p==0.||p==1.,"constraints":{"p":p}})
+        }
+        Choice::BigInteger { lo, hi, value } => {
+            json!({"type":"integer","value":encode_big(&value),"was_forced":false,"constraints":{"min_value":encode_big(&lo),"max_value":encode_big(&hi),"weights":null,"shrink_towards":0}})
         }
         Choice::Integer { lo, hi, value } => {
             json!({"type":"integer","value":encode(value),"was_forced":false,"constraints":{"min_value":encode(lo),"max_value":encode(hi),"weights":null,"shrink_towards":0}})
@@ -41,6 +60,9 @@ fn scalar(tc: &TestCase, p: &J) -> J {
     match p["kind"].as_str().unwrap() {
         "boolean" => json!(tc.draw(gs::booleans())),
         "weighted" => json!(tc.draw(gs::weighted_booleans(p["p"].as_f64().unwrap()))),
+        "integer" if tc.phase() == Phase::Final => {
+            encode_big(&tc.replay_integer(big(&p["lo"]), big(&p["hi"])))
+        }
         "integer" | "affine" => {
             let mut x = tc.integer(int(&p["lo"]), int(&p["hi"]));
             if p["kind"] == "affine" {

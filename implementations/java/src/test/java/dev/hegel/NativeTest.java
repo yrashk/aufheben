@@ -277,10 +277,10 @@ class NativeTest {
         new Tape(blob).finish();
         assertTrue(new Tape("AAEAAAABAg==").next(.5));
         assertThrows(DidNotReproduceException.class, () -> new Tape("AAIAAAABAf8B").finish());
-        assertThrows(DidNotReproduceException.class, () -> new Tape("AAEAAAAACgIAAAANAA==").finish());
+        new Tape("AAEAAAAACgIAAAANAA==").finish();
         assertThrows(DidNotReproduceException.class, () -> new Tape(blob).next(.5));
         assertThrows(DidNotReproduceException.class, () -> tape.integer(BigInteger.ZERO, BigInteger.TEN));
-        assertThrows(DidNotReproduceException.class, () ->
+        assertEquals(BigInteger.valueOf(13),
             new Tape("AAEAAAAACgIAAAANAA==").integer(BigInteger.ZERO,BigInteger.valueOf(15)));
         assertEquals(blob,Tape.encode(java.util.List.of(new TestCase.IntegerChoice(
             BigInteger.ZERO,BigInteger.valueOf(15),BigInteger.valueOf(13)))));

@@ -1,4 +1,5 @@
 use base64::{Engine, engine::general_purpose::STANDARD};
+use dashu_int::{IBig, UBig};
 use miniz_oxide::{
     DataFormat, MZFlush, MZStatus,
     deflate::compress_to_vec_zlib,
@@ -6,10 +7,10 @@ use miniz_oxide::{
 };
 use std::io::{Cursor, Read};
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Value {
     Flag(bool),
-    Number(i128),
+    Number(IBig),
 }
 
 const LIMIT: usize = 16 << 20;
@@ -17,14 +18,15 @@ const LIMIT: usize = 16 << 20;
 pub(crate) fn encode(values: &[Value]) -> String {
     let mut raw = (values.len() as u32).to_le_bytes().to_vec();
     for value in values {
-        match *value {
-            Value::Flag(b) => raw.extend([1, u8::from(b)]),
+        match value {
+            Value::Flag(b) => raw.extend([1, u8::from(*b)]),
             Value::Number(n) => {
-                let magnitude = if n < 0 { !n } else { n };
-                let len = (128 - magnitude.leading_zeros()) / 8 + 1;
+                let bytes = n.to_le_bytes();
+                // Dashu returns no bytes for zero. Hegel writes one zero byte.
+                let bytes: &[u8] = if bytes.is_empty() { &[0] } else { &bytes };
                 raw.extend([0, 10]);
-                raw.extend(len.to_le_bytes());
-                raw.extend(&n.to_le_bytes()[..len as usize]);
+                raw.extend((bytes.len() as u32).to_le_bytes());
+                raw.extend_from_slice(bytes);
             }
         }
     }
@@ -76,26 +78,36 @@ pub(crate) fn decode(blob: &str) -> Option<Vec<Value>> {
     for _ in 0..count {
         tape.push(match read(&mut src)? {
             [1, b] => Value::Flag(b != 0),
-            [0, 10] => {
-                let n = u32::from_le_bytes(read(&mut src)?) as usize;
-                if !(1..=16).contains(&n) {
-                    return None;
-                }
-                let mut bytes = [0; 16];
-                src.read_exact(&mut bytes[..n]).ok()?;
-                if n > 1
-                    && ((bytes[n - 1] == 0 && bytes[n - 2] < 128)
-                        || (bytes[n - 1] == 255 && bytes[n - 2] >= 128))
-                {
-                    return None;
-                }
-                if bytes[n - 1] >= 128 {
-                    bytes[n..].fill(255)
-                }
-                Value::Number(i128::from_le_bytes(bytes))
+            [0, sub @ 0..=10] => {
+                let n = if sub == 10 {
+                    u32::from_le_bytes(read(&mut src)?) as usize
+                } else {
+                    1 << (sub % 5)
+                };
+                let start = src.position() as usize;
+                let end = start.checked_add(n)?;
+                let bytes = raw.get(start..end)?;
+                src.set_position(end as u64);
+                Value::Number(if (5..10).contains(&sub) {
+                    IBig::from(UBig::from_le_bytes(bytes))
+                } else {
+                    IBig::from_le_bytes(bytes)
+                })
             }
             _ => return None,
         });
     }
     Some(tape)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn zero_reads_empty_but_writes_one_byte() {
+        let zero = decode("AAEAAAAACgAAAAA=").unwrap();
+        assert_eq!(zero, [Value::Number(IBig::from(0))]);
+        assert_eq!(encode(&zero), "AAEAAAAACgEAAAAA");
+    }
 }
