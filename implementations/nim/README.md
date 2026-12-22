@@ -86,7 +86,7 @@ It checks divisibility after consuming all draws. The native tests
 cover prefix extension, repair after a copied count, malformed replay
 and self-hosted range and verdict properties. The worker also
 [shrinks empty-sequence failures](../../properties/README.md#shrinking-counted-draws-to-zero).
-[One- and two-element minima](../../properties/README.md#shrinking-counted-draws-to-two) are covered through hi=10. [Three-element minima](../../properties/README.md#three-element-counted-minima) are covered at hi=3. Wider bounds remain open for three elements. To check the historical mutations from
+[One- and two-element minima](../../properties/README.md#shrinking-counted-draws-to-two) are covered through hi=10. [Three-element minima](../../properties/README.md#wider-count-bounds) are also covered through hi=10. To check the historical mutations from
 `properties/`, build the workers and run
 
 ```bash

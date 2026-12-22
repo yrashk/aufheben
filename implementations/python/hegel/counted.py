@@ -10,7 +10,7 @@ def shrink_counted(p, trace, rng):
     empty = verdict(p, [0]) == "fail"
     single = not empty and hi <= 10 and verdict(p, [1, 0]) == "fail"
     pair = not (empty or single) and hi <= 10 and verdict(p, [2, 0, 0]) == "fail"
-    triple = hi == 3 and n == 3 and not (empty or single or pair)
+    triple = hi <= 10 and not (empty or single or pair) and verdict(p, [3, 0, 0, 0]) == "fail"
     if p["lo"] != 0 or not (empty or single or pair or triple):
         raise ValueError("unsupported counted predicate")
 
@@ -47,7 +47,7 @@ def shrink_counted(p, trace, rng):
             if n > 2:
                 shorter.append(probe([2, *initial[1:3]], 0, pair))
             if triple:
-                three_elements(initial, limit, probe, shorter)
+                three_elements(initial, hi, limit, probe, shorter)
                 best = [3, 0, 0, 0]
             else:
                 two_elements(initial, hi, limit, probe, shorter)
@@ -115,36 +115,12 @@ def one_element(initial, hi, diverges):
     if first:
         yield [1, 0], 0, False
 
-    # Adopting the cached zero element requires another sweep. A prefix
-    # that asks for random choices still executes even if it was seen.
-    known = {0, first}
-    for _ in range(2 if first else 1):
-        for count in dict.fromkeys((2, hi)):
-            if 2 <= count <= hi:
-                yield [count, 0], 16, False
-        for x in (1, hi):
-            if x not in known:
-                known.add(x)
-                yield [1, x], 16, False
-        for _ in range(6):
-            for count in range(2, min(hi, 6)+1):
-                # Skip prefixes known to require more than two choices.
-                if count not in (2, hi) and (count != n or first != 0):
-                    yield [count, 0], 0, False
-                if diverges(count):
-                    # A changed element constraint warrants random suffix
-                    # attempts. Each runs out of space at the second draw.
-                    for _ in range(5):
-                        yield [count], 1, False
-            for x in range(1, min(hi, 5)+1):
-                if x not in known:
-                    known.add(x)
-                    yield [1, x], 0, False
+    yield from sweep(initial, 1, hi, hi, diverges, {(1, first)})
 
 
 def two_elements(initial, hi, limit, probe, prior):
     """Minimize a count with two surviving elements, including passing branches."""
-    n, a, b = initial[:3]
+    a, b = initial[1:3]
     seen = {xs[1] for xs in prior if xs[0] == 1}
     if a:
         probe([2, 0, b], 0, False)
@@ -165,35 +141,44 @@ def two_elements(initial, hi, limit, probe, prior):
     for x in (0, 1, 2, 4, 3, 7, 8, limit(2)):
         shorter(x)
 
-    known = [{0, a}, {0, b}]
-    def element(i, x, extra):
-        if x not in known[i]:
-            known[i].add(x)
-            xs = [2, 0, 0]
-            xs[i+1] = x
-            probe(xs, extra, False)
+    known = {(2, a, 0), (2, 0, b)}
+    for args in sweep(initial, 2, hi, limit(2), lambda k: limit(k) != limit(2), known):
+        probe(*args)
 
-    for _ in range(2 if a or b else 1):
-        for k in dict.fromkeys((3, hi)):
-            if 3 <= k <= hi:
-                probe([k, 0, 0], 16, False)
-        for i in range(2):
-            for x in (1, limit(2)):
-                element(i, x, 16)
+
+def sweep(initial, size, hi, bound, diverges, known):
+    """Yield the prefix, continuation allowance and acceptance of each probe."""
+    zeros = [0]*size
+    changed = initial[1:size+1] != zeros
+
+    def elements(values, extra):
+        for i in range(size):
+            for x in values:
+                xs = [size] + zeros
+                xs[i+1] = x
+                if tuple(xs) not in known:
+                    known.add(tuple(xs))
+                    yield xs, extra, False
+
+    # Size probes redraw suffixes. Deterministic neighbors can skip known
+    # incomplete prefixes. A change to later bounds triggers random repair.
+    for _ in range(2 if changed else 1):
+        for k in dict.fromkeys((size+1, hi)):
+            if size < k <= hi:
+                yield [k] + zeros, 16, False
+        yield from elements((1, bound), 16)
         for _ in range(6):
-            for k in range(3, min(hi, 7)+1):
-                if k not in (3, hi) and (k != n or a or b):
-                    probe([k, 0, 0], 0, False)
-                if limit(k) != limit(2):
+            for k in range(size+1, min(hi, size+5)+1):
+                if k not in (size+1, hi) and (k != initial[0] or changed):
+                    yield [k] + zeros, 0, False
+                if diverges(k):
                     for _ in range(5):
-                        probe([k], 2, False)
-            for i in range(2):
-                for x in range(1, min(5, limit(2))+1):
-                    element(i, x, 0)
+                        yield [k], size, False
+            yield from elements(range(1, min(5, bound)+1), 0)
 
 
-def three_elements(initial, limit, probe, shorter):
-    """Count and elements bounded by three. Counts one and two did not fail."""
+def three_elements(initial, hi, limit, probe, shorter):
+    """Counts one and two did not fail. Preserve the first three elements."""
     seen = {tuple(initial), *map(tuple, shorter)}
     for _ in range(3):
         seen.add(tuple(probe([2], 16, False)))
@@ -204,12 +189,14 @@ def three_elements(initial, limit, probe, shorter):
             seen.add(key)
             probe(xs, 0, accepted)
 
+    current = [3, *initial[1:4]]
+    attempt(current, True)
     for i in range(1, 4):
-        attempt(initial[:i] + [0] + initial[i+1:])
+        attempt(current[:i] + [0] + current[i+1:])
 
     # Each equal-value group is tried together, including the count.
     # Revisit the count group after simplifying a different duplicate.
-    best = initial
+    best = current
     for _ in range(2):
         if 3 in best[1:]:
             for n in (1, 2):
@@ -236,13 +223,10 @@ def three_elements(initial, limit, probe, shorter):
         xs[i] = 1
         attempt(xs)
     for i in (1, 2):
-        for x in range(2, limit(3)+1):
-            xs = [2, 0, 0]
-            xs[i] = x
-            attempt(xs)
-    for values in ((1, limit(3)), range(2, limit(3))):
-        for i in range(1, 4):
-            for x in values:
-                xs = [3, 0, 0, 0]
+        for x in (2, 4, 3, 7, 8, limit(3)):
+            if x <= limit(3):
+                xs = [2, 0, 0]
                 xs[i] = x
                 attempt(xs)
+    for args in sweep(initial, 3, hi, limit(3), lambda k: limit(k) != limit(3), seen):
+        probe(*args)

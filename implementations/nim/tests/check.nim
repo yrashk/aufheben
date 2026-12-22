@@ -220,8 +220,19 @@ block countedFilterWindow:
   doAssert triple["trace"].len == 31
   doAssert triple["result"]["draws"] == %*[3,0,0,0]
   doAssert replay(three,triple["result"]["blob"].str) == triple["trace"][^1]
+  for (hi,calls,fours) in [(8,309,0),(9,386,60)]:
+    let wide = %*{"kind":"counted","lo":0,"hi":hi,"fail_at":3,"sized":true}
+    let outp = generate(wide,seeded(0),32)
+    doAssert outp["trace"].len == calls
+    doAssert outp["result"]["draws"] == %*[3,0,0,0]
+    doAssert replay(wide,outp["result"]["blob"].str) == outp["trace"][^1]
+    var partial = 0
+    for e in outp["trace"]:
+      if e["verdict"].str == "interrupted" and e["draws"][0].asInt == 4: inc partial
+    doAssert partial == fours
   three["hi"] = %4
+  three["multiple_of"] = %4
   var unsupported = false
-  try: discard generate(three,seeded(0),1)
+  try: discard generate(three,seeded(4),1)
   except ValueError: unsupported = true
   doAssert unsupported

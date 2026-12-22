@@ -678,11 +678,9 @@ class Run:
                     shorter.append(prefix)
                     second[2] = test.nodes[1]["constraints"]
                     if not matched:
-                        if hi != 3 or tape[0] != 3:
-                            return None
                         minimum = 3
                 if minimum == 3:
-                    three_elements(tape, limit, probe, shorter)
+                    three_elements(tape, hi, limit, probe, shorter)
                 else:
                     two_elements(tape, hi, limit, probe, shorter)
             except ShapeChanged:

@@ -1791,5 +1791,30 @@ for F121. The five paths also passed the 2,336 earlier counted histories
 and 1,594 replays. The [original Rust comparison](baselines/reports/rust-counted.json)
 now covers 3,535 programs, 187,799 callbacks and 2,245 replays.
 See [F123](FINDINGS.md#f123-a-generation-prefix-does-not-suppress-a-shrink-probe)
-for a cache distinction. Higher count limits for this minimum,
-larger minima and arbitrary predicates remain open.
+for a cache distinction. At this stage higher count limits for this minimum,
+larger minima and arbitrary predicates remained open.
+
+### Three-element minima with counts through ten
+
+The 137th family extends the previous campaign to upper bounds from
+four through ten. The [initial failures](properties/reports/counted-three-wide-before.json),
+[varied budgets](properties/reports/counted-three-wide.json) and
+[single-case runs](properties/reports/counted-three-wide-single.json)
+contain 352 generated inputs and one reduction. Racket, Julia, Nim
+and the two Python paths each matched 34,557 callbacks including
+24,118 interruptions and 2,947 rejections. Each passed 231 explicit
+replays and 231 changed-predicate controls. The [paired bound checks](properties/reports/counted-bound-shift.json)
+add 695 callbacks and two more replays and controls per worker.
+
+The shared sweep for one through three surviving elements also passed
+2,956 earlier histories and 2,053 replays per worker. The separate
+[older failure corpus](properties/reports/counted-replay-shrunk.json)
+contributes eight more live comparisons at threshold three. Of its
+64 histories, the three at threshold four and two at threshold five
+still have replay coverage only. Larger bounds, other predicates and
+other ports remain open. See [commands](properties/README.md#wider-count-bounds)
+and [F124](FINDINGS.md#f124-a-one-step-bound-change-adds-77-callbacks).
+
+The [unmodified Rust and Python comparison](baselines/reports/rust-counted.json)
+now covers 3,890 counted runs, 223,051 callbacks and 2,478 explicit replays
+on draws, verdicts and status.

@@ -575,9 +575,48 @@ function shrink_counted!(p,trace,rng)
     empty = verdict(p,[0]) == "fail"
     single = !empty && verdict(p,[1,0]) == "fail"
     pair = !empty && !single && verdict(p,[2,0,0]) == "fail"
-    triple = hi == 3 && n == 3 && !(empty || single || pair)
+    triple = !(empty || single || pair) && verdict(p,[3,0,0,0]) == "fail"
     if p["lo"] != 0 || (!empty && (hi > 10 || !(single || pair || triple)))
         throw(ArgumentError("unsupported counted minimum"))
+    end
+    function sweep(size,known)
+        changed = any(!iszero,initial[2:size+1])
+        function element(i,v,extend)
+            xs = [size; zeros(Int,size)]
+            xs[i+1] = v
+            Tuple(xs) in known && return
+            push!(known,Tuple(xs))
+            extend && spawn!(rng)
+            probe(xs)
+        end
+        # A main-loop improvement triggers a second sweep. Size probes
+        # always use fresh suffixes, even at previously completed prefixes.
+        for _ in 1:(changed ? 2 : 1)
+            for k in unique([size+1,hi])
+                size < k <= hi || continue
+                child = spawn!(rng)
+                probe([k; zeros(Int,size); [integer!(child,0,bound(k)) for _ in size+1:k]])
+            end
+            for i in 1:size, v in (1,bound(size))
+                element(i,v,true)
+            end
+            for _ in 1:6
+                for k in size+1:min(size+5,hi)
+                    if k != size+1 && k != hi && (k != n || changed)
+                        probe([k; zeros(Int,size)])
+                    end
+                    if bound(k) != bound(size)
+                        for _ in 1:5
+                            child = spawn!(rng)
+                            probe([k; [integer!(child,0,bound(k)) for _ in 1:size]])
+                        end
+                    end
+                end
+                for i in 1:size, v in 1:min(bound(size),5)
+                    element(i,v,false)
+                end
+            end
+        end
     end
     if triple
         visited_tapes = Set{Tuple}([Tuple(initial)])
@@ -596,8 +635,10 @@ function shrink_counted!(p,trace,rng)
                 probe(xs)
             end
         end
+        current = [3;initial[2:4]]
+        fresh(current,true)
         for i in 2:4
-            fresh(setindex!(copy(initial),0,i))
+            fresh(setindex!(copy(current),0,i))
         end
         # Try the count group again after reducing an equal pair of elements.
         tail = initial[2:4]
@@ -622,12 +663,10 @@ function shrink_counted!(p,trace,rng)
         for i in 2:3
             fresh(setindex!([2,0,0],1,i))
         end
-        for i in 2:3, v in 2:bound(3)
-            fresh(setindex!([2,0,0],v,i))
+        for i in 2:3, v in (2,4,3,7,8,bound(3))
+            v <= bound(3) && fresh(setindex!([2,0,0],v,i))
         end
-        for vs in ((1,bound(3)),2:bound(3)-1), i in 2:4, v in vs
-            fresh(setindex!([3,0,0,0],v,i))
-        end
+        sweep(3,visited_tapes)
         push!(trace,event!(Case(nothing,Any[3,0,0,0]),p,"final"))
         return Object("status"=>"fail","draws"=>[3,0,0,0],"blob"=>blob([3,0,0,0]))
     end
@@ -655,39 +694,7 @@ function shrink_counted!(p,trace,rng)
         for v in (0,1,2,4,3,7,8,bound(2))
             shorter(v)
         end
-        visited = [Set([0,a]),Set([0,b])]
-        function change(i,v,extend)
-            v in visited[i] && return
-            push!(visited[i],v)
-            extend && spawn!(rng)
-            probe(i == 1 ? [2,v,0] : [2,0,v])
-        end
-        for _ in 1:(a+b == 0 ? 1 : 2)
-            for k in unique([3,hi])
-                3 <= k <= hi || continue
-                child = spawn!(rng)
-                probe([k; 0; 0; [integer!(child,0,bound(k)) for _ in 3:k]])
-            end
-            for i in 1:2, v in (1,bound(2))
-                change(i,v,true)
-            end
-            for _ in 1:6
-                for k in 3:min(7,hi)
-                    if k != 3 && k != hi && !(k == n && a+b == 0)
-                        probe([k,0,0])
-                    end
-                    if bound(k) != bound(2)
-                        for _ in 1:5
-                            child = spawn!(rng)
-                            probe([k,integer!(child,0,bound(k)),integer!(child,0,bound(k))])
-                        end
-                    end
-                end
-                for i in 1:2, v in 1:min(bound(2),5)
-                    change(i,v,false)
-                end
-            end
-        end
+        sweep(2,Set([(2,a,0),(2,0,b)]))
         push!(trace,event!(Case(nothing,Any[2,0,0]),p,"final"))
         return Object("status"=>"fail","draws"=>[2,0,0],"blob"=>blob([2,0,0]))
     end
@@ -696,40 +703,7 @@ function shrink_counted!(p,trace,rng)
         probe([0])
         n > 1 && probe([1,x],true)
         x != 0 && probe([1,0])
-        known = Set([0,x])
-        function element(v,extend)
-            v in known && return
-            push!(known,v)
-            extend && spawn!(rng)
-            probe([1,v])
-        end
-        # The cached zero element restarts the sweep if it improved x.
-        for _ in 1:(x == 0 ? 1 : 2)
-            for k in unique([2,hi])
-                2 <= k <= hi || continue
-                child = spawn!(rng)
-                probe([k; 0; [integer!(child,0,bound(k)) for _ in 2:k]])
-            end
-            element(1,true)
-            element(hi,true)
-            for _ in 1:6
-                for k in 2:min(6,hi)
-                    if k != 2 && k != hi && !(k == n && x == 0)
-                        probe([k,0])
-                    end
-                    # Changed element bounds trigger five attempts to
-                    # continue within the two-choice incumbent.
-                    if bound(k) != hi
-                        for _ in 1:5
-                            probe([k,integer!(spawn!(rng),0,bound(k))])
-                        end
-                    end
-                end
-                for v in 1:min(hi,5)
-                    element(v,false)
-                end
-            end
-        end
+        sweep(1,Set([(1,x)]))
         push!(trace,event!(Case(nothing,Any[1,0]),p,"final"))
         return Object("status"=>"fail","draws"=>[1,0],"blob"=>blob([1,0]))
     end

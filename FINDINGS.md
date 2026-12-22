@@ -2554,8 +2554,9 @@ that blob and checks the exception arguments. Both tapes can fail,
 so a successful replay alone cannot detect this error. The
 [regression](properties/test_counted_replay.py) also compares decoded
 choices. The subsequent three-element reducer also matched all 31
-callbacks for F121. The fallback test retains a wider bound of four
-where only the returned minimum and its replay are checked.
+callbacks for F121. The public frontend also matches the 42 calls at bound four with
+the same divisor. The [fallback test](implementations/python/test_frontend.py)
+now uses a divisor of four to keep exercising larger minima.
 
 ## F123 A generation prefix does not suppress a shrink probe
 
@@ -2579,6 +2580,38 @@ The native reducers now keep this cache local to shrinking. Across
 with Python on callback draws, verdicts and status in those campaigns.
 The [initial Racket report](properties/reports/counted-three-before.json)
 records 29 unsupported histories in 32 programs before this reducer.
+
+## F124 A one-step bound change adds 77 callbacks
+
+Use seed 0 and budget 32. Draw n in 0..hi followed by n elements
+in 0..floor(hi/max(1,n)). Fail for n ≥ 3. At both hi=8 and hi=9
+the first failure is `[7,0,0,1,0,1,1,1]` and the final tape is
+`[3,0,0,0]`. Python 0.6.1 and Rust 0.54.8 on libhegel 0.53.8
+agree on [both histories](properties/reports/counted-bound-shift.json).
+Racket, Julia, Nim and both native Python paths now match the oracle.
+The [earlier Racket campaign](properties/reports/counted-three-wide-before.json)
+found 28 unsupported histories in 32 programs.
+
+| Observed callbacks | hi=8 | hi=9 |
+| --- | ---: | ---: |
+| Interrupted attempts at count four | 0 | 60 |
+| Interrupted attempts at count eight | 60 | 72 |
+| Completed shrink attempts at counts two and three | 15 | 20 |
+| All callbacks | 309 | 386 |
+
+At hi=8, changing the count from three to four keeps the element
+limit at two. At hi=9 it drops from three to two. This triggers five
+random continuations in each of six rounds across two sweeps, all
+interrupted by the four-choice budget. See F117 for the same rule
+with one surviving element.
+
+Count eight is the maximum at hi=8. The size probe completes its
+prefix, so the ordinary mutation can skip a predictable overrun.
+At hi=9 that probe moves to nine and the count-eight mutation makes
+12 additional attempts. Finally, the larger element limit allows
+two extra completed probes at count two and three at count three.
+Together these explain all 77 calls. The [regression](properties/test_counted_replay.py)
+checks the count-four constraints and final minimum separately.
 
 ## Maintaining this file
 

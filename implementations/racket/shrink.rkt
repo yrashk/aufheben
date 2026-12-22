@@ -91,40 +91,12 @@
   (define n (car initial))
   (define x (cadr initial))
   (define hi (hash-ref p 'hi))
-  (define sized? (hash-ref p 'sized #f))
-  (define known (make-hash (list (cons 0 #t) (cons x #t))))
-  (define (element v extend?)
-    (unless (hash-has-key? known v)
-      (hash-set! known v #t)
-      (when extend? (spawn rng))
-      (probe (list 1 v))))
-  (define (continuation count suffix budget)
-    (define child (spawn rng))
-    (define params (parameters child))
-    (define limit (if sized? (quotient hi count) hi))
-    (probe (cons count
-                 (append suffix
-                         (for/list ([_ (min budget (- count (length suffix)))])
-                           (integer-draw child params 0 limit))))))
+  (define (limit k) (if (hash-ref p 'sized #f) (quotient hi k) hi))
+  (define seen (make-hash (list (cons (list 1 x) #t))))
   (probe '(0))
   (when (> n 1) (probe (list 1 x) #t))
   (when (positive? x) (probe '(1 0)))
-  ;; Adopting the cached zero element restarts the main sweep.
-  (for ([_ (if (zero? x) 1 2)])
-    (for ([k (remove-duplicates (list 2 hi))] #:when (<= 2 k hi))
-      (continuation k '(0) 16))
-    (element 1 #t)
-    (element hi #t)
-    (for ([_ 6])
-      (for ([k (in-range 2 (add1 (min hi 6)))])
-        ;; A completed run with prefix [k,0] predicts an overrun.
-        (unless (or (= k 2) (= k hi) (and (= k n) (zero? x)))
-          (probe (list k 0)))
-        ;; Changed element constraints trigger random probes within
-        ;; the two-choice incumbent. Stop after five overruns.
-        (when sized?
-          (for ([_ 5]) (continuation k '() 1))))
-      (for ([v (in-range 1 (add1 (min hi 5)))]) (element v #f)))))
+  (counted-sweep 1 hi initial limit seen rng probe))
 
 ;; Counted draws with a failing empty sequence. Small counts change
 ;; shape during the coarse pass. Larger ones reach the main loop first.
@@ -155,6 +127,37 @@
     (for* ([_ 6] [size (in-range 2 (min 6 hi))] #:unless (= size n))
       (probe (list size)))))
 
+;; Larger-count probes deliberately redraw the suffix. Cache hits only
+;; suppress deterministic element changes and known incomplete prefixes.
+(define (counted-sweep size hi initial limit seen rng probe)
+  (define zeros (make-list size 0))
+  (define changed? (not (equal? zeros (take (cdr initial) size))))
+  (define (extend k prefix budget)
+    (define child (spawn rng))
+    (define params (parameters child))
+    (probe (cons k (append prefix
+                           (for/list ([_ (min budget (- k (length prefix)))])
+                             (integer-draw child params 0 (limit k)))))))
+  (define (element i x random?)
+    (define xs (list-set (cons size zeros) i x))
+    (unless (hash-has-key? seen xs)
+      (hash-set! seen xs #t)
+      (when random? (spawn rng))
+      (probe xs)))
+  (define successor (add1 size))
+  (for ([_ (if changed? 2 1)])
+    (for ([k (remove-duplicates (list successor hi))] #:when (<= successor k hi))
+      (extend k zeros 16))
+    (for* ([i (in-range 1 successor)] [x (list 1 (limit size))]) (element i x #t))
+    (for ([_ 6])
+      (for ([k (in-range successor (add1 (min hi (+ size 5))))])
+        (unless (or (= k successor) (= k hi) (and (= k (car initial)) (not changed?)))
+          (probe (cons k zeros)))
+        (unless (= (limit k) (limit size))
+          (for ([_ 5]) (extend k '() size))))
+      (for* ([i (in-range 1 successor)] [x (in-range 1 (add1 (min 5 (limit size))))])
+        (element i x #f)))))
+
 ;; A count of one passes. Check its existing element, then three independent
 ;; continuations. Record each value for the later deterministic passes.
 (define (shrink-two p rng initial probe)
@@ -163,25 +166,18 @@
   (define a (cadr initial))
   (define b (caddr initial))
   (define (limit k) (if (hash-ref p 'sized #f) (quotient hi k) hi))
-  (define (extend k prefix budget)
-    (define child (spawn rng))
-    (define params (parameters child))
-    (define xs (cons k (append prefix
-                               (for/list ([_ (min budget (- k (length prefix)))])
-                                 (integer-draw child params 0 (limit k))))))
-    (probe xs)
-    xs)
   (define seen (make-hash))
-  (define (fresh xs [random? #f])
+  (define (fresh xs)
     (unless (hash-has-key? seen xs)
       (hash-set! seen xs #t)
-      (when random? (spawn rng))
       (probe xs)))
-  (define (element i x [random? #f])
-    (fresh (list-set '(2 0 0) i x) random?))
   (probe '(0))
   (fresh (list 1 a))
-  (for ([_ 3]) (hash-set! seen (extend 1 '() 16) #t))
+  (for ([_ 3])
+    (define child (spawn rng))
+    (define xs (list 1 (integer-draw child (parameters child) 0 hi)))
+    (hash-set! seen xs #t)
+    (probe xs))
   (when (> n 2) (probe (list 2 a b) #t))
   (hash-set! seen (list 2 a b) #t)
   (when (> a 0) (fresh (list 2 0 b)))
@@ -191,23 +187,12 @@
   (when (and (> a 0) (> b 0)) (probe '(2 0 0) #t))
   (for ([x (list 0 1 2 4 3 7 8 (limit 2))] #:when (<= x (limit 2)))
     (fresh (list 1 x)))
-  (for ([_ (if (zero? (+ a b)) 1 2)])
-    (for ([k (remove-duplicates (list 3 hi))] #:when (<= 3 k hi))
-      (extend k '(0 0) 16))
-    (for* ([i '(1 2)] [x (list 1 (limit 2))]) (element i x #t))
-    (for ([_ 6])
-      (for ([k (in-range 3 (add1 (min hi 7)))])
-        (unless (or (= k 3) (= k hi) (and (= k n) (zero? (+ a b))))
-          (probe (list k 0 0)))
-        (unless (= (limit k) (limit 2))
-          (for ([_ 5]) (extend k '() 2))))
-      (for* ([i '(1 2)] [x (in-range 1 (add1 (min 5 (limit 2))))])
-        (element i x)))))
+  (counted-sweep 2 hi initial limit seen rng probe))
 
-;; Count and elements bounded by three. Keep complete tapes in the cache,
-;; including the three random continuations for each smaller branch.
+;; Keep complete tapes in the cache, including random continuations.
 (define (shrink-three p rng initial probe)
-  (define (limit k) (if (hash-ref p 'sized #f) (quotient 3 k) 3))
+  (define hi (hash-ref p 'hi))
+  (define (limit k) (if (hash-ref p 'sized #f) (quotient hi k) hi))
   (define seen (make-hash (list (cons initial #t))))
   (define (fresh xs [accepted? #f])
     (unless (hash-has-key? seen xs)
@@ -222,10 +207,12 @@
       (define xs (cons k (for/list ([_ k]) (integer-draw child params 0 (limit k)))))
       (hash-set! seen xs #t)
       (probe xs)))
-  (for ([i '(1 2 3)]) (fresh (list-set initial i 0)))
+  (define current (cons 3 (take (cdr initial) 3)))
+  (fresh current #t)
+  (for ([i '(1 2 3)]) (fresh (list-set current i 0)))
   ;; A group containing the count must be tried as a shorter sequence.
   ;; Revisit it after shrinking equal elements separately.
-  (let duplicates ([tail (cdr initial)])
+  (let duplicates ([tail (cdr current)])
     (when (member 3 tail)
       (for ([n '(1 2)])
         (fresh (cons n (for/list ([x (take tail n)]) (if (= x 3) n x))))))
@@ -243,10 +230,9 @@
   (fresh '(1 0))
   (when (>= (limit 3) 2) (fresh '(1 2)))
   (for ([i '(1 2)]) (fresh (list-set '(2 0 0) i 1)))
-  (for* ([i '(1 2)] [x (in-range 2 (add1 (limit 3)))])
+  (for* ([i '(1 2)] [x (list 2 4 3 7 8 (limit 3))] #:when (<= x (limit 3)))
     (fresh (list-set '(2 0 0) i x)))
-  (for* ([vs (list (list 1 (limit 3)) (range 2 (limit 3)))] [i '(1 2 3)] [x vs])
-    (fresh (list-set '(3 0 0 0) i x))))
+  (counted-sweep 3 hi initial limit seen rng probe))
 
 (define (shrink-counted p rng generated initial)
   (define log (make-list 5 (evaluate p initial "unreported")))
@@ -258,7 +244,7 @@
     (cond [(equal? (verdict p '(0)) "fail") (shrink-zero p rng initial probe) '(0)]
           [(equal? (verdict p '(1 0)) "fail") (shrink-one p rng initial probe) '(1 0)]
           [(equal? (verdict p '(2 0 0)) "fail") (shrink-two p rng initial probe) '(2 0 0)]
-          [(= (hash-ref p 'hi) 3) (shrink-three p rng initial probe) '(3 0 0 0)]
+          [(equal? (verdict p '(3 0 0 0)) "fail") (shrink-three p rng initial probe) '(3 0 0 0)]
           [else (error 'shrink-counted "unsupported counted minimum")]))
   (values (append generated (reverse log) (list (evaluate p minimum "final")))
           (hash 'status "fail" 'draws minimum 'blob (failure-blob minimum))))

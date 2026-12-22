@@ -1,0 +1,60 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "examples": [
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 8,
+          "fail_at": 3,
+          "sized": true
+        },
+        "seed": 0,
+        "budget": 32
+      },
+      "reference": {
+        "result": {
+          "status": "fail",
+          "draws": [
+            3,
+            0,
+            0,
+            0
+          ],
+          "blob": "AXicY2EAAi5GIMEMoRhQKQADtAA0"
+        },
+        "callbacks": 309,
+        "last": "fail"
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 9,
+          "fail_at": 3,
+          "sized": true
+        },
+        "seed": 0,
+        "budget": 32
+      },
+      "reference": {
+        "result": {
+          "status": "fail",
+          "draws": [
+            3,
+            0,
+            0,
+            0
+          ],
+          "blob": "AXicY2EAAi5GIMEMoRhQKQADtAA0"
+        },
+        "callbacks": 386,
+        "last": "fail"
+      }
+    }
+  ]
+}

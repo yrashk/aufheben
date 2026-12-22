@@ -220,5 +220,13 @@ end
     @test length(out["trace"]) == 31
     @test out["result"]["draws"] == [3,0,0,0]
     @test A.replay(three,out["result"]["blob"]) == last(out["trace"])
-    @test_throws ArgumentError A.runprogram(merge(three,A.Object("hi"=>4)),0,1)
+    for (hi,calls,fours) in ((8,309,0),(9,386,60))
+        wide = A.Object("kind"=>"counted","lo"=>0,"hi"=>hi,"fail_at"=>3,"sized"=>true)
+        out = A.runprogram(wide,0,32)
+        @test length(out["trace"]) == calls
+        @test out["result"]["draws"] == [3,0,0,0]
+        @test A.replay(wide,out["result"]["blob"]) == last(out["trace"])
+        @test count(e -> e["verdict"] == "interrupted" && first(e["draws"]) == 4,out["trace"]) == fours
+    end
+    @test_throws ArgumentError A.runprogram(merge(three,A.Object("hi"=>4,"multiple_of"=>4)),4,1)
 end

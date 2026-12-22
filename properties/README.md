@@ -851,7 +851,7 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 136 default families include `clone-streams` and `clone-failures`.
+The 137 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step begins with an operation and
@@ -1187,3 +1187,29 @@ appeared once per bound rule. The 64 fixed-bound and eight count-dependent
 starts are then rerun with shrinking enabled. This exhausts the possible
 starting triples under those bounds. It does not exhaust random suffixes,
 seeds, budgets or predicates. See [F123](../FINDINGS.md#f123-a-generation-prefix-does-not-suppress-a-shrink-probe).
+
+### Wider count bounds
+
+The `counted-three-wide` family draws n in 0..hi for hi from 4 through
+10. Draw n elements in 0..hi or 0..floor(hi/max(1,n)). Unfiltered
+windows start at three. Filtered windows start anywhere in 1..3 and
+reject nonmultiples of three. Both vary the upper endpoint from three
+through hi. A failing run should minimize to `[3,0,0,0]`.
+
+From `properties/` with the five-worker array above, run
+
+```bash
+python differential.py --family counted-three-wide --seed 51657976129 \
+  --cases 192 --vary-budget --out /tmp/three-wide.json
+python differential.py --family counted-three-wide --seed 6162508131 \
+  --cases 128 --budget 1 --out /tmp/three-wide-single.json \
+  --worker python -S ../implementations/python/frontend_worker.py
+python recheck.py reports/counted-three-wide*.json reports/counted-bound-shift.json \
+  --replay --check-fixed "${workers[@]}"
+python counted_replay.py reports/counted-replay-shrunk.json --history-minimum 3 "${workers[@]}"
+```
+
+The last command checks all eight threshold-three histories from the
+older positive-threshold corpus, plus replay controls for all 64 runs.
+The [paired boundary cases](reports/counted-bound-shift.json) start
+with identical choices but different constraints. See [F124](../FINDINGS.md#f124-a-one-step-bound-change-adds-77-callbacks).

@@ -6,6 +6,27 @@ from counted_replay import check, expected, oracle_check, raw, validate_history,
 
 
 class CountedReplay(unittest.TestCase):
+    def test_count_change_with_and_without_a_bound_change(self):
+        import reference as ref
+        for hi, calls, partial, eights, completed in ((8, 309, 0, 60, 15), (9, 386, 60, 72, 20)):
+            p = dict(kind="counted", lo=0, hi=hi, fail_at=3, sized=True)
+            run = ref.record(p, 0, budget=32)
+            validate_history(p, run)
+            self.assertEqual(len(run["trace"]), calls)
+            self.assertEqual(run["trace"][1]["draws"], [7, 0, 0, 1, 0, 1, 1, 1])
+            self.assertEqual(run["result"]["draws"], [3, 0, 0, 0])
+            probes = [e for e in run["trace"] if e["draws"][0] == 4]
+            self.assertEqual(sum(e["verdict"] == "interrupted" for e in probes), partial)
+            self.assertEqual(sum(e["verdict"] == "fail" for e in probes), 2)
+            shrink = [e for e in run["trace"] if e["phase"] == "shrink"]
+            self.assertEqual(sum(e["draws"][0] == 8 and e["verdict"] == "interrupted"
+                                 for e in shrink), eights)
+            self.assertEqual(sum(e["draws"][0] in (2, 3) and e["verdict"] != "interrupted"
+                                 for e in shrink), completed)
+            for e in probes:
+                self.assertEqual(e["choice_nodes"][1]["constraints"]["max_value"], 2)
+            self.assertEqual(run["trace"][-1]["choice_nodes"][1]["constraints"]["max_value"], hi // 3)
+
     def test_every_three_element_start(self):
         from itertools import product
         import reference as ref

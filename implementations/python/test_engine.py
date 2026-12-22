@@ -20,8 +20,16 @@ class Conformance(unittest.TestCase):
         self.assertEqual(len(trace), 31)
         self.assertEqual(result["draws"], [3, 0, 0, 0])
         self.assertEqual(trace[-1], replay(three, result["blob"]))
+        for hi, calls, fours in ((8, 309, 0), (9, 386, 60)):
+            wide = dict(kind="counted", lo=0, hi=hi, fail_at=3, sized=True)
+            trace, result = run_program(wide, 0, 32)
+            self.assertEqual(len(trace), calls)
+            self.assertEqual(result["draws"], [3, 0, 0, 0])
+            self.assertEqual(trace[-1], replay(wide, result["blob"]))
+            self.assertEqual(sum(e["verdict"] == "interrupted" and e["draws"][0] == 4
+                                 for e in trace), fours)
         with self.assertRaises(ValueError):
-            run_program(dict(three, hi=4), 0, 1)
+            run_program(dict(three, hi=4, multiple_of=4), 4, 1)
 
     def test_counted_replay_consumes_only_valid_prefix(self):
         for hi in range(2, 33):

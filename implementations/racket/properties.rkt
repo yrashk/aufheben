@@ -467,4 +467,17 @@
 
 ;; A rejected count cannot be returned as the minimum.
 (must-reject (lambda () (run (hash 'kind "counted" 'lo 0 'hi 4
-                                    'multiple_of 3 'fail_at 2) 0 1)))
+                                    'multiple_of 4 'fail_at 2) 4 1)))
+
+(property 'three-wide (integers 4 10)
+          (lambda (hi)
+            (define p (hash 'kind "counted" 'lo 0 'hi hi 'fail_at 3 'sized #t))
+            (define-values (events result) (run p 0 32))
+            (define partial
+              (count (lambda (e) (and (equal? (hash-ref e 'verdict) "interrupted")
+                                      (= (car (hash-ref e 'draws)) 4))) events))
+            (and (equal? (hash-ref result 'draws) '(3 0 0 0))
+                 (equal? (last events) (replay p (hash-ref result 'blob)))
+                 (if (= (quotient hi 3) (quotient hi 4))
+                     (zero? partial)
+                     (member partial '(30 60))))))

@@ -24,7 +24,9 @@ SUITES = {
                 "filtered-minimum-before", "counted-filter-window-before",
                 "counted-filter-window", "counted-filter-window-single",
                 "counted-three-before", "counted-three", "counted-three-single",
-                "counted-three-starts"),
+                "counted-three-starts",
+                "counted-three-wide-before", "counted-three-wide", "counted-three-wide-single",
+                "counted-bound-shift"),
     "streams": (
         "clone-before", "clone-streams", "clone-shrink", "clone-window",
         "clone-siblings", "clone-sibling-window", "clone-sibling-bounds-before",
