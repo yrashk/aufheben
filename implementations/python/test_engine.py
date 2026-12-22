@@ -84,7 +84,9 @@ class Conformance(unittest.TestCase):
 
     def test_frozen(self):
         count = 0
-        for path in sorted((Path(__file__).resolve().parents[2] / "fixtures").rglob("*.json")):
+        root = Path(__file__).resolve().parents[2]
+        paths = sorted((root / "fixtures").rglob("*.json"))
+        for path in paths + [root / "properties/fixtures/clone-streams.json"]:
             corpus = json.loads(path.read_text())
             for i, run in enumerate(corpus["runs"]):
                 with self.subTest(path=path.name, index=i):

@@ -770,7 +770,7 @@ stages of the fix. Three Swift paths share the same native engine.
 
 ## Dynamic counts and signed 128-bit transitions
 
-The default set now includes 113 families. In `counted-draws`, draw n
+These four families brought the default set to 113. In `counted-draws`, draw n
 from 0..hi then n independent integers from the same interval. In
 `sized-draws`, use 0..floor(hi/max(1,n)) for the elements. Record the
 count and elements as separate draws. `integer-i128-seam` crosses the
@@ -848,3 +848,41 @@ Boolean and clone suffixes, excessive nesting, wrong types, out-of-range
 values, unknown tags and truncation. Integer widths determine which variants
 apply. A zero-valued draw triggers the depth and empty-magnitude probes.
 The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
+
+## Cloned choice streams
+
+The 115 default families now include `clone-streams` and `clone-failures`.
+Both select only the generate phase. A `streams` program supplies integer
+bounds, steps and an optional `fail_at` threshold for the sum of the
+draws, counting true as one. Each step is a pair of operation and stream
+index. The root is 0. `clone` creates the next index. `int` and `boolean`
+append a callback draw in execution order. Choice nodes are nested at
+clone creation positions. The shorter spelling `int` avoids ambiguity
+with the lossless integer tag. Direct primitive and generator spans are
+included in each child's constraints.
+
+```json
+{"program":{"kind":"streams","lo":0,"hi":10,"steps":[["clone",0],["clone",0],["int",0],["int",2],["int",1]],"fail_at":0},"seed":1,"budget":1}
+```
+
+Run with the pinned environment in this directory. The final two commands
+take repeated worker arguments. The examples use Bash.
+
+```bash
+python clone_fixtures.py --check
+python differential.py --family clone-streams --family clone-failures \
+  --cases 192 --vary-budget --seed 48623821451278 --out /tmp/clones.json
+python differential.py --cases 32 --vary-budget --seed 64879898310581213 --out /tmp/all.json
+workers=(--worker 'racket ../implementations/racket/worker.rkt'
+         --worker 'python -S ../implementations/python/worker.py'
+         --worker 'python -S ../implementations/python/frontend_worker.py')
+python recheck.py reports/racket-115.json "${workers[@]}"
+python recheck.py reports/clone-{before,streams}.json --replay "${workers[@]}"
+python clone_replay.py reports/clone-{before,streams}.json "${workers[@]}"
+```
+
+The schedule checks swap adjacent independent draws, append a child draw
+that exceeds the recorded choices, and request a Boolean in place of a
+child integer. The [supplemental corpus](fixtures/clone-streams.json)
+is separate from the 739 common cases while other ports lack this operation.
+The [phase regression](test_clone_streams.py) tracks the open shrink gap.

@@ -2,6 +2,7 @@
 import base64
 import struct
 import zlib
+from .short_deflate import compress
 
 MAX_BODY = 64 << 20
 
@@ -40,12 +41,24 @@ def node_values(nodes):
         value = node["value"]
         if node["type"] == "float" and isinstance(value, list):
             value, = struct.unpack("<d", struct.pack("<Q", value[1]))
+        if node["type"] == "clone":
+            value = tuple(node_values(value))
         result.append(value)
     return result
 
 
 def blob(choices):
-    data = bytearray(struct.pack("<BI", 0, len(choices)))
+    data = b"\0" + _records_bytes(choices)
+    if len(data)-1 > MAX_BODY:
+        raise ValueError("choice body too large")
+    packed = compress(data[1:])
+    if len(packed) < len(data)-1 <= MAX_BODY:
+        data = b"\1" + packed
+    return base64.b64encode(data).decode()
+
+
+def _records_bytes(choices):
+    data = bytearray(struct.pack("<I", len(choices)))
     for v in choices:
         if type(v) is bool:
             data.extend([1, v])
@@ -55,6 +68,9 @@ def blob(choices):
             data.extend(v.to_bytes(size, "little", signed=True))
         elif type(v) is float:
             data.extend(struct.pack("<Bd", 2, v))
+        elif type(v) is tuple:
+            data.append(5)
+            data.extend(_records_bytes(v))
         elif type(v) is bytes:
             data.extend(struct.pack("<BI", 3, len(v)))
             data.extend(v)
@@ -63,12 +79,7 @@ def blob(choices):
             data.extend(v.encode("utf-32-le"))
         else:
             raise ValueError("unsupported replay type")
-    if len(data)-1 > MAX_BODY:
-        raise ValueError("choice body too large")
-    packed = zlib.compress(data[1:])
-    if len(packed) < len(data)-1 <= MAX_BODY:
-        data = b"\1" + packed
-    return base64.b64encode(data).decode()
+    return data
 
 
 def choices(encoded):

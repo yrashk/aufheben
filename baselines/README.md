@@ -361,3 +361,13 @@ The original Lean binding uses Rust 0.43.1. The direct control uses the
 same static library and a checksum-verified C header from the pinned
 Nassersala archive. [F90](../FINDINGS.md) separates version-dependent
 generation from failure replay.
+
+### Python clone scheduling
+
+Run `python -I python_clones.py | cmp - reports/python-clones.json` with
+the pinned wheel. Two threads rendezvous at a barrier before drawing on
+separate child handles. Eight seeds run in both submission orders with
+generation only, followed by explicit replay in each order. The
+[report](reports/python-clones.json) records the parent and two child
+values in creation order, callback counts and blobs. This exercises
+independent streams, without assuming that a particular thread wins a race.

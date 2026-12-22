@@ -314,3 +314,26 @@
                (equal? (hash-ref result 'draws) '(-30))
                (equal? (last trace) (replay p (hash-ref result 'blob))))
     (error 'individual "unexpected reflected shrink order")))
+
+;; Run sibling draws in both orders. The nested tape stays in creation
+;; order even when the property consumes the siblings in reverse.
+(property 'clone-schedules seeds
+          (lambda (seed)
+            (define p (hash 'kind "streams" 'lo 0 'hi 100 'fail_at 0
+                            'steps '(("clone" 0) ("clone" 0) ("int" 2) ("int" 1))))
+            (define q (hash-set p 'steps '(("clone" 0) ("clone" 0) ("int" 1) ("int" 2))))
+            (define-values (events result) (run p seed 1))
+            (define-values (swapped alternate) (run q seed 1))
+            (define tape (hash-ref result 'blob))
+            (define short (failure-blob (list (clone-record '()) (clone-record '(0)))))
+            (and (equal? tape (hash-ref alternate 'blob))
+                 (equal? (hash-ref result 'draws) (reverse (hash-ref alternate 'draws)))
+                 (equal? (replay p tape) (last events))
+                 (equal? (replay q tape) (last swapped))
+                 (with-handlers ([exn:fail? (lambda (_) #t)])
+                   (replay p short) #f))))
+
+(property 'cloned-draws
+          (cloned-draws (integers -25 50) '((clone 0) (int 1) (clone 1) (boolean 2) (int 0)))
+          (lambda (child flag parent)
+            (and (<= -25 child 50) (boolean? flag) (<= -25 parent 50))))

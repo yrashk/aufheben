@@ -120,3 +120,16 @@ choices. Raw float bits distinguish NaN payloads and the two zeros.
 The 19 native tests include changed predicates, incompatible primitive
 tapes, minimized Rust tuples and replay from a local failure observation.
 Exact mixed shrinking and stochastic replay remain open.
+
+## Cloned test cases
+
+The native handle now supports `tc.clone()` and nested children. Tests cover
+independent integer and Boolean draws, parent mutations, threaded draws,
+generation-only confirmations and explicit replay. The native verifier
+also runs the nine [clone fixtures](../../properties/fixtures/clone-streams.json).
+Run `python -S -m unittest -q test_engine test_frontend` in this directory.
+
+Clone failure shrinking, worker attribution, general child span labeling
+and nondeterministic replay remain open. The short DEFLATE encoder follows
+miniz_oxide 0.8.9 for single blocks through 128 bytes. Exceptional length
+tables and longer tapes use zlib. See [LICENSE.miniz](LICENSE.miniz).

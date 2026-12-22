@@ -1,11 +1,21 @@
 #lang racket/base
-(require net/base64 file/gzip file/gunzip)
-(provide failure-blob blob-choices)
+(require "short-deflate.rkt" net/base64 file/gzip file/gunzip)
+(provide failure-blob blob-choices nodes->choices (struct-out clone-record))
 
 ;; libhegel 0.53.8 deterministic replay format for primitive choice tapes.
 (define (u32 x) (integer->integer-bytes x 4 #f #f))
+(struct clone-record (children) #:transparent)
+(define (nodes->choices nodes)
+  (for/list ([node nodes])
+    (define x (hash-ref node 'value))
+    (if (equal? (hash-ref node 'type) "clone")
+        (clone-record (nodes->choices x))
+        x)))
 (define (serialize x)
-  (cond [(boolean? x) (bytes 1 (if x 1 0))]
+  (cond [(clone-record? x)
+         (define children (clone-record-children x))
+         (apply bytes-append (bytes 5) (u32 (length children)) (map serialize children))]
+        [(boolean? x) (bytes 1 (if x 1 0))]
         [(flonum? x) (bytes-append (bytes 2) (real->floating-point-bytes x 8 #f))]
         [(and (pair? x) (equal? (car x) "float"))
          (bytes-append (bytes 2) (integer->integer-bytes (cadr x) 8 #f #f))]
@@ -36,7 +46,8 @@
   (define packed
     (and (<= 9 (bytes-length body) max-body)
          (let ([out (open-output-bytes)])
-           (deflate (open-input-bytes body) out)
+           (define short (and (<= (bytes-length body) 128) (short-deflate body)))
+           (if short (write-bytes short out) (deflate (open-input-bytes body) out))
            (bytes-append (bytes #x78 #x9c) (get-output-bytes out) (adler32 body)))))
   (define payload
     (if (and packed (< (bytes-length packed) (bytes-length body)))
@@ -84,7 +95,6 @@
     (unless (and (bytes? bs) (= (bytes-length bs) n)) (error 'blob "truncated"))
     bs)
   (define (count) (integer-bytes->integer (take 4) #f #f))
-  (struct clone-record (children) #:transparent)
   (define (records depth)
     (when (> depth 100) (error 'blob "clone depth"))
     (for/list ([i (count)])

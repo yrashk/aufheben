@@ -63,6 +63,19 @@ def draw(tc, p, draws):
 
     if p["kind"] in ("sequence", "tuple", "branch", "sample", "affine", "constant"):
         return take(compile_generator(p))
+    if p["kind"] == "streams":
+        streams = [tc]
+        for op, source in p["steps"]:
+            stream = streams[source]
+            if op == "clone":
+                streams.append(stream.clone())
+            elif op == "int":
+                draws.append(stream.draw(g.integers(p["lo"], p["hi"])))
+            elif op == "boolean":
+                draws.append(stream.draw(g.booleans()))
+            else:
+                raise ValueError(op)
+        return sum(draws)
     if p["kind"] == "boolean":
         return take(g.booleans())
     ints = g.integers(p["lo"], p["hi"])

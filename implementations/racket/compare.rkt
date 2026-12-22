@@ -5,9 +5,12 @@
 (define runs (hash-ref data 'runs))
 (define settings (hash-ref data 'settings))
 (define budget (hash-ref settings 'test_cases))
+(define phases
+  (if (andmap (lambda (item) (equal? (hash-ref (hash-ref item 'program) 'kind) "streams")) runs)
+      '("generate") '("generate" "shrink")))
 (unless (and (pair? runs)
              (equal? settings (hash 'test_cases budget 'backend "default" 'database 'null
-                                    'derandomize #f 'observability #f 'phases '("generate" "shrink")
+                                    'derandomize #f 'observability #f 'phases phases
                                     'report_multiple_failures #f 'stop_on_first_failure #t
                                     'unbounded_choices #f)))
   (error 'compare "empty corpus or unsupported settings"))

@@ -130,6 +130,8 @@ def validate_dependent(p, event):
 
 
 def record(p, seed, budget=ref.OPTIONS["test_cases"]):
+    if p["kind"] == "streams":
+        return ref.record(p, seed, budget=budget, phases=(h.Phase.generate,))
     if p["kind"] not in VALUE_KINDS:
         run = ref.record(p, seed, budget=budget)
         if p["kind"] == "dependent":

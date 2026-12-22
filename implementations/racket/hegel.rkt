@@ -1,6 +1,6 @@
 #lang racket/base
-(require racket/list "composite.rkt" "engine.rkt" "shrink.rkt" "blob.rkt")
-(provide characters tuple branch constant sampled sequence-of affine integers booleans lists dependent run replay check-property)
+(require "streams.rkt" racket/list "composite.rkt" "engine.rkt" "shrink.rkt" "blob.rkt")
+(provide cloned-draws characters tuple branch constant sampled sequence-of affine integers booleans lists dependent run replay check-property)
 (define (integers lo hi)
   (unless (and (exact-integer? lo) (exact-integer? hi) (<= lo hi))
     (error 'integers "invalid bounds"))
@@ -39,9 +39,33 @@
     (error 'affine "expected integer source, integer scale and integer offset"))
   (hash-set* source 'kind "affine" 'scale scale 'offset offset))
 
+(define (cloned-draws ints steps)
+  (unless (and (equal? (hash-ref ints 'kind) "integer") (list? steps))
+    (error 'cloned-draws "expected integer bounds and a schedule"))
+  (define depths (make-vector (add1 (length steps)) 0))
+  (define count 1)
+  (define draw? #f)
+  (define commands
+    (for/list ([step steps])
+      (unless (and (list? step) (= (length step) 2)
+                   (memq (car step) '(clone int boolean))
+                   (exact-nonnegative-integer? (cadr step)) (< (cadr step) count))
+        (error 'cloned-draws "invalid step ~e" step))
+      (cond [(eq? 'clone (car step))
+             (define depth (add1 (vector-ref depths (cadr step))))
+             (when (> depth 100) (error 'cloned-draws "depth limit"))
+             (vector-set! depths count depth)
+             (set! count (add1 count))]
+            [else (set! draw? #t)])
+      (list (symbol->string (car step)) (cadr step))))
+  (unless draw? (error 'cloned-draws "expected at least one draw"))
+  (hash-set* ints 'kind "streams" 'steps commands))
+
 (define (replay p blob)
   (define tape (blob-choices blob))
-  (if (composed? p) (replay-composite p tape) (replay-basic p tape)))
+  (cond [(equal? (hash-ref p 'kind) "streams") (stream-event p #f tape)]
+        [(composed? p) (replay-composite p tape)]
+        [else (replay-basic p tape)]))
 
 (define (replay-basic p recorded)
   ;; Only the choices actually requested before failure must match.

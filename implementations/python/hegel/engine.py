@@ -30,6 +30,8 @@ def label(p):
 
 def verdict(p, draws):
     value = draws[0]
+    if p["kind"] == "streams":
+        value = sum(draws)
     if p["kind"] == "list":
         value = sum(value)
     if p.get("even_only") and value % 2:
@@ -56,8 +58,26 @@ class Case:
         self.prefix = prefix
         self.nodes = []
         self.spans = {}
+        self.depth = 0
+        self.child_spans = []
         if r:
             r.parameters()
+
+    def clone(self):
+        if self.depth >= 100:
+            raise Interrupted
+        i = len(self.nodes)
+        prefix = self.prefix[i] if i < len(self.prefix) else ()
+        if type(prefix) is not tuple:
+            raise Interrupted
+        child = type(self)(None, prefix)
+        if self.r:
+            child.r = self.r.spawn()
+            child.r.ints, child.r.floats = self.r.ints, self.r.floats
+        child.depth = self.depth+1
+        self.nodes.append(dict(type="clone", value=child.nodes, was_forced=False,
+                               constraints=dict(spans=child.child_spans)))
+        return child
 
     @contextmanager
     def span(self, key):
@@ -85,6 +105,12 @@ class Case:
         return hi.to_bytes(8) + lo.to_bytes(8)
 
     def record_node(self, node):
+        if self.depth:
+            # Direct draw and primitive span IDs in the pinned Python API.
+            labels = {"integer": ("12151622342271564127", "4292566895643532246"),
+                      "boolean": ("11831254163728645249", "14264759746430117512")}
+            i = len(self.nodes)
+            self.child_spans.extend([label, i, i+1, False] for label in labels.get(node["type"], ()))
         self.nodes.append(node)
 
     def raw_integer(self, lo, hi, dependent=False):
@@ -285,7 +311,19 @@ class Case:
 
     def event(self, p, phase="generate"):
         try:
-            if p["kind"] == "counted":
+            if p["kind"] == "streams":
+                streams, draws = [self], []
+                for op, source in p["steps"]:
+                    stream = streams[source]
+                    if op == "clone":
+                        streams.append(stream.clone())
+                    elif op == "int":
+                        draws.append(stream.draw(dict(kind="integer", lo=p["lo"], hi=p["hi"])))
+                    elif op == "boolean":
+                        draws.append(stream.draw(dict(kind="boolean")))
+                    else:
+                        raise ValueError(op)
+            elif p["kind"] == "counted":
                 ints = dict(p, kind="integer")
                 n = self.draw(ints)
                 if p.get("sized"):
@@ -315,7 +353,7 @@ def portable_draws(x):
 
 def key(values):
     # bool and int must stay distinct in the prefix cache.
-    return tuple((type(x), struct.pack(">d", x) if type(x) is float else x) for x in values)
+    return tuple((type(x), struct.pack(">d", x) if type(x) is float else key(x) if type(x) is tuple else x) for x in values)
 
 
 def mutate(case, rng, seen):
@@ -340,11 +378,25 @@ def mutate(case, rng, seen):
             yield prefix
 
 
+def matches(tape, consumed):
+    if len(tape) < len(consumed):
+        return False
+    for x, y in zip(tape, consumed):
+        if type(x) is not type(y):
+            return False
+        if type(x) is tuple:
+            if not matches(x, y):
+                return False
+        elif key([x]) != key([y]):
+            return False
+    return True
+
+
 def replay(p, encoded):
     tape = choices(encoded)
     case = Case(None, tape)
     event = case.event(p, "final")
-    if key(tape[:len(case.nodes)]) != key(node_values(case.nodes)):
+    if not matches(tape, node_values(case.nodes)):
         raise ValueError("invalid choice shape or value")
     return event
 
@@ -362,9 +414,18 @@ def run_program(program, seed, budget=32):
         e = case.event(program)
         trace.append(e)
         vs = [n["value"] for n in case.nodes]
-        if all(type(x) in (int, bool) for x in vs):
+        if program["kind"] == "streams":
+            seen.add(key(node_values(case.nodes)))
+        elif all(type(x) in (int, bool) for x in vs):
             seen.add(key(vs))
         if e["verdict"] == "fail":
+            if program["kind"] == "streams":
+                from .wire import blob
+                encoded = blob(node_values(case.nodes))
+                for _ in range(4):
+                    trace.append(dict(replay(program, encoded), phase="unreported", choice_nodes=None))
+                trace.append(replay(program, encoded))
+                return trace, dict(status="fail", draws=e["draws"], blob=encoded)
             from .shrink import shrink
             return shrink(program, trace, rng)
         if e["verdict"] == "pass":

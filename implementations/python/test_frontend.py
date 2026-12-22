@@ -6,6 +6,41 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_clone_threads_and_reproduction(self):
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            seen = []
+
+            def prop(tc):
+                a, b = tc.clone(), tc.clone()
+                gen = g.integers(0, 10)
+                left = pool.submit(a.draw, gen)
+                right = pool.submit(b.draw, gen)
+                seen.append([tc.draw(gen), right.result(), left.result()])
+                if seen[-1][0]:
+                    raise ValueError(seen[-1])
+
+            with self.assertRaises(ValueError) as failure:
+                hegel.run(prop, database=None, phases=(hegel.Phase.generate,),
+                          seed=1, test_cases=2)
+            self.assertEqual(failure.exception.args, ([1, 1, 10],))
+            tape = blob([(10,), (1,), 1])
+            self.assertIn(tape, failure.exception.__notes__[-1])
+            with self.assertRaises(ValueError) as replayed:
+                hegel.run(prop, database=None, reproduce_blob=tape)
+            self.assertEqual(replayed.exception.args, failure.exception.args)
+
+    def test_short_deflate(self):
+        import zlib
+        from hegel.short_deflate import compress
+        from random import Random
+        rng = Random(19)
+        for size in range(130):
+            for data in (bytes(size), rng.randbytes(size),
+                         bytes(rng.randrange(6) for _ in range(size))):
+                self.assertEqual(zlib.decompress(compress(data)), data)
+        self.assertEqual(blob([(0,), 0, ()]), "AXicY2ZgYGBlBBIMXGASSrGCCAACVQAl")
+
     def test_fixed_pair_and_early_failure(self):
         pair = "AXicY2IAAi5GICEPpQACHABX"
         def prop(tc):

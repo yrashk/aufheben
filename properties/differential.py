@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -55,6 +55,21 @@ def program(tc, family):
         if tc.draw(g.booleans()):
             lo, hi = -hi, -lo
         return dict(kind="integer", lo=lo, hi=hi)
+    if family in ("clone-streams", "clone-failures"):
+        # A clone is registered in creation order. Draws can revisit any
+        # stream and do not have to follow that order.
+        lo, hi = num(-100, 0), num(1, 256)
+        steps = [["clone", 0]]
+        last = 1
+        for _ in range(num(0, 9)):
+            op = tc.draw(g.sampled_from(["int", "boolean", "clone"]))
+            steps.append([op, num(0, last)])
+            last += op == "clone"
+        steps.append(["int", num(1, last)])
+        p = dict(kind="streams", lo=lo, hi=hi, steps=steps)
+        if family == "clone-failures":
+            p["fail_at"] = num(0, hi)
+        return p
     if family == "sized-draws":
         return dict(kind="counted", lo=0, hi=num(2, 32), sized=True)
     if family == "counted-draws":
@@ -832,9 +847,13 @@ def main():
             if args.export:
                 corpus = ref.corpus(seeds=())
                 corpus["runs"] = []
+                if all(x["program"]["kind"] == "streams" for x in inputs):
+                    corpus["settings"]["phases"] = ["generate"]
                 for x in inputs:
                     budget = x.get("budget", ref.OPTIONS["test_cases"])
                     run = oracle.record(x["program"], x["seed"], budget)
+                    if x["program"]["kind"] == "streams" and "shrink" in corpus["settings"]["phases"]:
+                        run["phases"] = ["generate"]
                     if "budget" in x:
                         run["budget"] = budget
                     if ("budget" in x or "multiple_of" in x["program"] or "fail_through" in x["program"]

@@ -153,3 +153,24 @@ exercise generated tuples, float width conversion and byte and scalar
 lengths. The [nested float regression](../../FINDINGS.md#f52-racket-used-integer-weights-for-nested-floats)
 checks the distribution of the first field. General tuple shrinking
 and broad replay of nested collections remain open.
+
+## Cloned draws
+
+```racket
+(require "hegel.rkt")
+(define plan
+  (cloned-draws (integers 0 10)
+                '((clone 0) (clone 0) (int 0) (int 2) (int 1))))
+(check-property plan (lambda (root right left) (<= 0 (+ root right left) 30)))
+```
+
+Each clone receives the next number starting at 1. The plan executes a
+fixed schedule, permitting nested clones and interleaved integer and Boolean
+draws. The property receives values in draw order. Generation and explicit
+replay preserve child choices and spans. Clone shrinking and concurrent
+callback execution are still open. Run the extra frozen checks with
+`racket compare.rkt ../../properties/fixtures/clone-streams.json`.
+
+The short DEFLATE encoder follows miniz_oxide 0.8.9 for single blocks
+through 128 bytes, with a library fallback for exceptional length tables
+and longer tapes. See [LICENSE.miniz](LICENSE.miniz).

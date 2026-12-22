@@ -1,0 +1,88 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": 2,
+  "submission_orders": 2,
+  "runs": [
+    {
+      "seed": 0,
+      "values": [
+        4,
+        4,
+        3
+      ],
+      "calls": 6,
+      "blob": "AXicY2ZgYGBlBBIMXCCSBYnNDBUCAAQDADw="
+    },
+    {
+      "seed": 1,
+      "values": [
+        1,
+        10,
+        1
+      ],
+      "calls": 6,
+      "blob": "AXicY2ZgYGBlBBIMXCCSC4nNCKUABGgAPQ=="
+    },
+    {
+      "seed": 2,
+      "values": [
+        2,
+        5,
+        2
+      ],
+      "calls": 6,
+      "blob": "AXicY2ZgYGBlBBIMXCCSFYnNBKUABA0AOg=="
+    },
+    {
+      "seed": 42,
+      "values": [
+        5,
+        2,
+        7
+      ],
+      "calls": 6,
+      "blob": "AXicY2ZgYGBlBBIMXCCSCYnNDqFYAQP8AD8="
+    },
+    {
+      "seed": 65537,
+      "values": [
+        4,
+        5,
+        10
+      ],
+      "calls": 6,
+      "blob": "AXicY2ZgYGBlBBIMXCCSFYnNBaFYAARPAEQ="
+    },
+    {
+      "seed": 9223372036854775807,
+      "values": [
+        8,
+        0,
+        4
+      ],
+      "calls": 6,
+      "blob": "AXicY2ZgYGBlBBIMXGASic0CoTgAA78APQ=="
+    },
+    {
+      "seed": 9223372036854775808,
+      "values": [
+        2,
+        0,
+        9
+      ],
+      "calls": 6,
+      "blob": "AXicY2ZgYGBlBBIMXGASic0JoZgAA+EAPA=="
+    },
+    {
+      "seed": 18446744073709551615,
+      "values": [
+        1,
+        5,
+        5
+      ],
+      "calls": 6,
+      "blob": "AXicY2ZgYGBlBBIMXCCSFZkNoRgBBCQAPA=="
+    }
+  ]
+}

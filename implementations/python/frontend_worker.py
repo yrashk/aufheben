@@ -25,10 +25,16 @@ def replay_failure(p, encoded):
         gen = generator(p)
     elif p["kind"] in ("integer", "affine"):
         gen = oracle.ref.compile_generator(p)
-    else:
-        raise ValueError("expected tuple, list, integer or affine")
+    elif p["kind"] != "streams":
+        raise ValueError("unsupported replay program")
 
     def prop(tc):
+        if p["kind"] == "streams":
+            draws = []
+            total = oracle.ref.draw(tc, p, draws)
+            if "fail_at" in p and total >= p["fail_at"]:
+                raise oracle.ref.Counterexample(draws, tc._handle.nodes)
+            return
         value = tc.draw(gen)
         if p["kind"] != "tuple":
             total = sum(value) if p["kind"] == "list" else value
@@ -42,7 +48,8 @@ def replay_failure(p, encoded):
         oracle.h.run(prop, database=None, reproduce_blob=encoded)
     except oracle.ref.Counterexample as failure:
         value, nodes = failure.args
-        event = dict(phase="final", verdict="fail", draws=[oracle.portable(value)], choice_nodes=nodes)
+        draws = value if p["kind"] == "streams" else [oracle.portable(value)]
+        event = dict(phase="final", verdict="fail", draws=draws, choice_nodes=nodes)
         return dict(event=event, blob=blob(node_values(nodes)))
     raise ValueError("expected failure")
 

@@ -1,5 +1,5 @@
 #lang racket/base
-(require racket/list "random.rkt" "engine.rkt" "blob.rkt" "composite.rkt")
+(require "streams.rkt" racket/list "random.rkt" "engine.rkt" "blob.rkt" "composite.rkt")
 (provide run)
 ;; Search incrementally, then double and bisect once the first five steps work.
 (define (search try)
@@ -69,9 +69,10 @@
   (unless (and (exact-nonnegative-integer? seed) (< seed (expt 2 64))
                (exact-positive-integer? budget))
     (error 'run "expected a u64 seed and positive budget"))
-  (if (equal? (hash-ref p 'kind) "affine")
-      (run-affine p seed budget)
-      (run-base p seed budget)))
+  (case (hash-ref p 'kind)
+    [("streams") (run-streams p seed budget)]
+    [("affine") (run-affine p seed budget)]
+    [else (run-base p seed budget)]))
 
 ;; Keep mapped outputs and primitive choices distinct through shrinking.
 (define (run-affine p seed budget)

@@ -1974,6 +1974,67 @@ the formatted diagnostic as Unicode. It returns an error, then correctly
 replays zero. The [regression](properties/test_scalar_replay.py) pins the
 truncated input and the campaign sends further requests on the same stream.
 
+## F97 A parent mutation changes the next draw even with a cloned child
+
+Create child 1, draw two root integers and one child integer, each in
+0..1. Use seed 1363375060803595729 and budget 11. The tenth callback
+returns `[0,0,1]`. The eleventh returns `[1,0,0]` on Rust 0.53.8
+and initially returned `[0,0,0]` on Racket.
+
+The two identical root draws still form a mutation group. The attempted
+copies hit the execution cache but selecting their positions and donors
+advances the campaign RNG. Ignoring those attempts changes the next
+case's seed. Only the parent's own spans enter this mutation pass.
+Within a case, cloning spawns a child RNG while retaining the shared
+generation weights. A child's draw order is local to that stream.
+
+The [initial report](properties/reports/clone-before.json) reduced this
+witness in 1,413 attempts. Racket now accounts for the cached attempts.
+Both native Python paths and Racket match the fresh
+[clone campaign](properties/reports/clone-streams.json). The
+[original Python control](baselines/reports/python-clones.json) also
+checks the creation order against two thread submission orders.
+
+## F98 Short nested failure tapes exposed another compression difference
+
+Use seed 12764089880126794214, budget 1 and bounds 0..1. Clone the root,
+draw from the root, clone the root again, then draw from the first child.
+Fail if the sum is at least zero. Both draws are zero. The second child
+has no draws. The callback fails even with shrinking disabled.
+
+| Encoder | Result |
+|---|---|
+| Rust 0.53.8 and Python zlib on this example | `AXicY2ZgYGBlBBIMXGASSrGCCAACVQAl` |
+| Initial Racket encoder | `AXicY2ZgYGBlBBIMXGASSrGC2AACVQAl` |
+
+The decompressed bytes are identical. As in F33, a valid encoder can
+choose different matches. After fixing F97, Racket still differed on 22
+blob strings in the original and reduced inputs. Python zlib differed on
+21. The checker retained string equality throughout.
+
+The [Racket](implementations/racket/short-deflate.rkt) and
+[Python](implementations/python/hegel/short_deflate.py) encoders now follow
+the short-block decisions of miniz_oxide 0.8.9, including dynamic Huffman
+blocks starting at 48 bytes. They match the tested strings. Inputs longer
+than 128 bytes and exceptional code-length tables fall back to the host
+compressor, so arbitrary failure strings may still differ.
+
+## F99 Clone shrinking remains open
+
+Create one child, draw a child integer in 0..100, and fail at 4.
+Use seed 1 and budget 20. The Rust 0.53.8 generation-only run takes
+seven callbacks and returns 97 with `AAEAAAAFAQAAAAAKAQAAAGE=`.
+Enabling shrinking gives 59 callbacks and returns 4 with
+`AAEAAAAFAQAAAAAKAQAAAAQ=`.
+
+Racket and native Python currently reproduce the generation-only run.
+A clone holds its own choice tree. The existing flat scalar reducer
+cannot reproduce the attempted deletions, interrupted child draws and
+subsequent reductions. The [oracle test](properties/test_clone_streams.py)
+pins both phase configurations so the shorter run cannot stand in for
+the full shrink trace. The next check is to compare each interrupted
+probe and accepted child edit with the original shrink schedule.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

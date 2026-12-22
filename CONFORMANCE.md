@@ -1479,3 +1479,23 @@ predicates per path also passed after the decoder changes. F95 covers
 nested integer records through the reference depth limit. Clone generation,
 callback execution, arbitrary child types and clone shrinking remain open.
 F96 covers the worker's ability to recover after rejecting invalid input.
+
+## Cloned streams and 115-family gate
+
+Racket and the two native Python worker paths matched the same
+[3,680 fresh programs](properties/reports/racket-115.json), 32 per family
+with varied budgets at seed 64879898310581213. Both clone families select
+the generate phase only. The other ports have yet to implement these
+generation schedules. See [commands](properties/README.md#cloned-choice-streams)
+and findings F97–F99.
+
+| Check | Per path | Scope still open |
+|---|---|---|
+| [Original inputs](properties/reports/clone-before.json) and [fresh clone schedules](properties/reports/clone-streams.json) | 576 generated, 3 reduced, 235 independent failure replays | Shrinking nested choices, richer child generators |
+| Replay edits | 162 reordered schedules, 235 exhausted and 235 incompatible draws | Race-dependent behavior, arbitrary sibling edits |
+| [Supplemental frozen traces](properties/fixtures/clone-streams.json) | 9 runs, 64 callbacks, 7 replays in Racket and the native Python verifier | Still separate from the common corpus |
+| [Unmodified threaded Python](baselines/reports/python-clones.json) | 8 seeds, 2 submission orders, generation and replay | Worker annotations and shared-state races |
+
+The nested random streams and compression changes also passed the 739
+common frozen cases. The replay comparison retains the original generated
+blob string and verifies the bytes consumed by the replay callback.

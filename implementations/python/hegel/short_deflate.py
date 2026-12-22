@@ -1,0 +1,125 @@
+"""Single-block DEFLATE for short V1 tapes, following miniz_oxide 0.8.9.
+
+The block threshold, lazy parsing, tie order and length runs affect the
+observable failure string. See LICENSE.miniz and RFC 1951 sections 3.2-3.3.
+"""
+from bisect import bisect_right
+from collections import Counter
+from heapq import heapify, heappop, heappush
+from itertools import groupby
+import zlib
+
+LENGTH = (3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115)
+DISTANCE = (1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97)
+ORDER = (16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15)
+
+
+def lengths(symbols, minimum):
+    # Order equal weights by symbol, with leaves before internal nodes.
+    heap = [(n, i, [i]) for i, n in Counter(symbols).items()]
+    widths = [0] * max(minimum, max((i+1 for _, i, _ in heap), default=0))
+    if len(heap) == 1:
+        widths[heap[0][1]] = 1
+    heapify(heap)
+    serial = len(widths)
+    while len(heap) > 1:
+        a, _, left = heappop(heap)
+        b, _, right = heappop(heap)
+        for i in left + right:
+            widths[i] += 1
+        heappush(heap, (a+b, serial, left+right))
+        serial += 1
+    return widths
+
+
+def codes(widths):
+    code = prev = 0
+    result = {}
+    for width, i in sorted((w, i) for i, w in enumerate(widths) if w):
+        code <<= width-prev
+        result[i] = int(f"{code:0{width}b}"[::-1], 2), width
+        code += 1
+        prev = width
+    return result
+
+
+def runs(widths):
+    for w, items in groupby(widths):
+        n = sum(1 for _ in items)
+        if w:
+            yield w, 0, 0
+            n -= 1
+        while n >= 3:
+            k = min(n, 6 if w else 138)
+            yield (16, k-3, 2) if w else (17, k-3, 3) if k <= 10 else (18, k-11, 7)
+            n -= k
+        for _ in range(n):
+            yield w, 0, 0
+
+
+def tokens(data):
+    def match(i):
+        length, distance = 2, 0
+        for j in range(i-1, 0, -1):
+            n = 0
+            while i+n < len(data) and data[i+n] == data[j+n]:
+                n += 1
+            if n > length:
+                length, distance = n, i-j
+        return length, distance
+
+    i = 0
+    while i < len(data):
+        n, d = match(i)
+        if not d or match(i+1)[0] > n:
+            yield data[i], 0, 0
+            i += 1
+        else:
+            yield 256+bisect_right(LENGTH, n), n, d
+            i += n
+    yield 256, 0, 0
+
+
+def compress(data):
+    if len(data) > 128:
+        return zlib.compress(data)
+    bits = size = 0
+
+    def emit(value, width):
+        nonlocal bits, size
+        bits |= value << size
+        size += width
+
+    items = list(tokens(data))
+    if len(data) < 48:
+        emit(3, 3)
+        lit = [8]*144 + [9]*112 + [7]*24 + [8]*8
+        dist = [5]*32
+    else:
+        lit = lengths((v for v, _, _ in items), 257)
+        dist = lengths((bisect_right(DISTANCE, d)-1 for _, _, d in items if d), 1)
+        packed = list(runs(lit+dist))
+        widths = lengths((v for v, _, _ in packed), 19)
+        if max(widths) > 7:
+            return zlib.compress(data)
+        table = codes(widths)
+        count = max(4, max(i+1 for i, v in enumerate(ORDER) if widths[v]))
+        emit(5, 3)
+        emit(len(lit)-257, 5)
+        emit(len(dist)-1, 5)
+        emit(count-4, 4)
+        for v in ORDER[:count]:
+            emit(widths[v], 3)
+        for v, value, width in packed:
+            emit(*table[v])
+            emit(value, width)
+    literals, distances = codes(lit), codes(dist)
+    for v, n, d in items:
+        emit(*literals[v])
+        if d:
+            j = v-257
+            emit(n-LENGTH[j], max(0, j//4-1))
+            j = bisect_right(DISTANCE, d)-1
+            emit(*distances[j])
+            emit(d-DISTANCE[j], max(0, j//2-1))
+    return b"\x78\x9c" + bits.to_bytes((size+7)//8, "little") + zlib.adler32(data).to_bytes(4, "big")

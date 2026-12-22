@@ -147,6 +147,16 @@ class TestCase(Case):
         self.replaying = False
         self.recursive = False
 
+    def clone(self):
+        i = len(self.nodes)
+        if self.depth >= 100 or (self.strict_prefix and
+                (i >= len(self.prefix) or type(self.prefix[i]) is not tuple)):
+            raise StopTest
+        child = super().clone()
+        child.strict_prefix = self.strict_prefix
+        child.replaying = self.replaying
+        return child
+
     def record_node(self, node):
         if self.replaying:
             from .engine import key
@@ -367,7 +377,7 @@ class Run:
 
     def execute(self, callback):
         import secrets
-        from .engine import key, mutate
+        from .engine import key, matches, mutate
         from .errors import FailedHealthCheck, Unsatisfiable
         from .settings import HealthCheck
         from .randomness import Stream
@@ -380,7 +390,7 @@ class Run:
             case.strict_prefix = True
             case.replaying = True
             outcome = callback(case)
-            if key(prefix[:len(case.nodes)]) != key(node_values(case.nodes)):
+            if not matches(prefix, node_values(case.nodes)):
                 return None
             return outcome.exception, self.encoded
         if not options["phases"] & PHASE_GENERATE:
@@ -405,9 +415,26 @@ class Run:
             outcome = callback(case)
             tape = [n["value"] for n in case.nodes]
             supported = all(type(x) in (int, bool) for x in tape)
-            if supported:
+            cloned = any(n["type"] == "clone" for n in case.nodes)
+            if cloned:
+                seen.add(key(node_values(case.nodes)))
+            elif supported:
                 seen.add(key(tape))
             if outcome.exception is not None:
+                if cloned:
+                    values = node_values(case.nodes)
+                    for attempt in range(5):
+                        check = TestCase(None, values)
+                        check.strict_prefix = check.replaying = True
+                        if attempt == 4:
+                            check.phase = None
+                            check.listeners = case.listeners
+                            check.start = getattr(case, "start", start)
+                            check.property = getattr(case, "property", "<unknown>")
+                        confirmed = callback(check)
+                        if confirmed.exception is None or confirmed.origin != outcome.origin:
+                            raise Flaky("The original cloned failure did not reproduce")
+                    return confirmed.exception, blob(node_values(check.nodes))
                 if options["phases"] & PHASE_SHRINK and case.recursive:
                     simple = self.simplify_recursive(callback, case, outcome)
                     if simple is not None:
@@ -429,7 +456,7 @@ class Run:
                 return outcome.exception, blob(node_values(case.nodes))
             if outcome.status == STATUS_VALID:
                 valid += 1
-                if supported and prefix is None and valid >= 10:
+                if (cloned or supported) and prefix is None and valid >= 10:
                     proposals = mutate(case, rng, seen)
             else:
                 invalid += 1

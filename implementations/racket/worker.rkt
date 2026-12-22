@@ -16,12 +16,11 @@
          (define spec
            (case (hash-ref p 'kind)
              [("tuple") (hash-set p 'predicate (lambda (_) #f))]
-             [("list" "integer" "affine") p]
-             [else (error 'replay "expected tuple, list, integer or affine")]))
+             [("list" "integer" "affine" "streams") p]
+             [else (error 'replay "unsupported replay program")]))
          (define event (replay spec (hash-ref input 'blob)))
          (unless (equal? "fail" (hash-ref event 'verdict)) (error 'replay "failure did not reproduce"))
-         (hash 'event event 'blob (failure-blob (map (lambda (node) (hash-ref node 'value))
-                                                    (hash-ref event 'choice_nodes))))]
+         (hash 'event event 'blob (failure-blob (nodes->choices (hash-ref event 'choice_nodes))))]
         [else (error 'worker "unknown operation")]))
     (write-json (encode output)))
   (newline)

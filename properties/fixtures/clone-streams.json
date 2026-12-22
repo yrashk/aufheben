@@ -1,0 +1,3355 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "runs": [
+    {
+      "budget": 11,
+      "program": {
+        "hi": 1,
+        "kind": "streams",
+        "lo": 0,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            0
+          ],
+          [
+            "int",
+            0
+          ],
+          [
+            "int",
+            1
+          ]
+        ]
+      },
+      "result": {
+        "status": "pass"
+      },
+      "seed": 1363375060803595729,
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0,
+            0,
+            0
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0,
+            0,
+            0
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0,
+            1,
+            0
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1,
+            1,
+            1
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0,
+            1,
+            0
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0,
+            1,
+            1
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1,
+            0,
+            1
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0,
+            1,
+            1
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0,
+            0,
+            0
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0,
+            0,
+            1
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1,
+            0,
+            0
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        }
+      ]
+    },
+    {
+      "budget": 11,
+      "program": {
+        "fail_at": 1,
+        "hi": 1,
+        "kind": "streams",
+        "lo": -3,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            0
+          ],
+          [
+            "int",
+            0
+          ],
+          [
+            "int",
+            1
+          ]
+        ]
+      },
+      "result": {
+        "status": "pass"
+      },
+      "seed": [
+        "integer",
+        "12764089880126794214"
+      ],
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": -3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0,
+            0,
+            0
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": -3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -3,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": -1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": -3,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            -1,
+            -3,
+            -3
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": -3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": -3,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0,
+            -3,
+            -1
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": -3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -2,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0,
+            0,
+            -2
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": -3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": -1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            -1,
+            0,
+            0
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": -3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": -1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": -3,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            -1,
+            -3,
+            1
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": -3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": -3,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1,
+            -3,
+            1
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": -3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": -1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            -1,
+            0,
+            0
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": -3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -3,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": -3,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1,
+            -3,
+            -3
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": -3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -2,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": -2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": -2,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            -2,
+            -2,
+            -2
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": -3,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": -1,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": -2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": -3,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": -2,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            -2,
+            -2,
+            -1
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        }
+      ]
+    },
+    {
+      "budget": 1,
+      "program": {
+        "fail_at": 0,
+        "hi": 1,
+        "kind": "streams",
+        "lo": 0,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ]
+        ]
+      },
+      "result": {
+        "blob": "AXicY2ZgYGBlBBIMXGASSrGCCAACVQAl",
+        "draws": [
+          0,
+          0
+        ],
+        "status": "fail"
+      },
+      "seed": [
+        "integer",
+        "12764089880126794214"
+      ],
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0,
+            0
+          ],
+          "phase": "generate",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            0,
+            0
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            0,
+            0
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            0,
+            0
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            0,
+            0
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 0,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "spans": []
+              },
+              "type": "clone",
+              "value": [],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            0,
+            0
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      ]
+    },
+    {
+      "budget": 1,
+      "program": {
+        "fail_at": 0,
+        "hi": 10,
+        "kind": "streams",
+        "lo": 0,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ]
+        ]
+      },
+      "result": {
+        "blob": "AXicY2ZgYGBlBBIMXCCSBYnNDBUCAAQDADw=",
+        "draws": [
+          4,
+          3,
+          4
+        ],
+        "status": "fail"
+      },
+      "seed": 0,
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 10,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 4,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            4,
+            3,
+            4
+          ],
+          "phase": "generate",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            4,
+            3,
+            4
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            4,
+            3,
+            4
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            4,
+            3,
+            4
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            4,
+            3,
+            4
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 3,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 10,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 4,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            4,
+            3,
+            4
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      ]
+    },
+    {
+      "budget": 1,
+      "program": {
+        "fail_at": 0,
+        "hi": 10,
+        "kind": "streams",
+        "lo": 0,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ]
+        ]
+      },
+      "result": {
+        "blob": "AXicY2RgYGBlBhKMjKyMQIqBC0SyQCgmAAKUAC4=",
+        "draws": [
+          true,
+          4,
+          2
+        ],
+        "status": "fail"
+      },
+      "seed": 0,
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "11831254163728645249",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "14264759746430117512",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "12151622342271564127",
+                    2,
+                    3,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    2,
+                    3,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 10,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 4,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            true,
+            4,
+            2
+          ],
+          "phase": "generate",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            true,
+            4,
+            2
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            true,
+            4,
+            2
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            true,
+            4,
+            2
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            true,
+            4,
+            2
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "11831254163728645249",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "14264759746430117512",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "12151622342271564127",
+                    2,
+                    3,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    2,
+                    3,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 10,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 4,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 2,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            true,
+            4,
+            2
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      ]
+    },
+    {
+      "budget": 1,
+      "program": {
+        "fail_at": 0,
+        "hi": 10,
+        "kind": "streams",
+        "lo": 0,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ]
+        ]
+      },
+      "result": {
+        "blob": "AXicY2ZgYGBlBBIMXCCSC4nNCKUABGgAPQ==",
+        "draws": [
+          1,
+          1,
+          10
+        ],
+        "status": "fail"
+      },
+      "seed": 1,
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 10,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 10,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1,
+            1,
+            10
+          ],
+          "phase": "generate",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            1,
+            1,
+            10
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            1,
+            1,
+            10
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            1,
+            1,
+            10
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            1,
+            1,
+            10
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 10,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 10,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1,
+            1,
+            10
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      ]
+    },
+    {
+      "budget": 1,
+      "program": {
+        "fail_at": 0,
+        "hi": 10,
+        "kind": "streams",
+        "lo": 0,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ]
+        ]
+      },
+      "result": {
+        "blob": "AXicY2RgYGBlBhKMjKyMQIqBC0QyQSgWAAKGAC4=",
+        "draws": [
+          true,
+          2,
+          4
+        ],
+        "status": "fail"
+      },
+      "seed": 1,
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "11831254163728645249",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "14264759746430117512",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "12151622342271564127",
+                    2,
+                    3,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    2,
+                    3,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 10,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            true,
+            2,
+            4
+          ],
+          "phase": "generate",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            true,
+            2,
+            4
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            true,
+            2,
+            4
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            true,
+            2,
+            4
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            true,
+            2,
+            4
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "11831254163728645249",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "14264759746430117512",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "12151622342271564127",
+                    2,
+                    3,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    2,
+                    3,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": true,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 10,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            true,
+            2,
+            4
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      ]
+    },
+    {
+      "budget": 1,
+      "program": {
+        "fail_at": 0,
+        "hi": 10,
+        "kind": "streams",
+        "lo": 0,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ]
+        ]
+      },
+      "result": {
+        "blob": "AXicY2ZgYGBlBBIMXCCSFZkNoRgBBCQAPA==",
+        "draws": [
+          1,
+          5,
+          5
+        ],
+        "status": "fail"
+      },
+      "seed": [
+        "integer",
+        "18446744073709551615"
+      ],
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 10,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1,
+            5,
+            5
+          ],
+          "phase": "generate",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            1,
+            5,
+            5
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            1,
+            5,
+            5
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            1,
+            5,
+            5
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            1,
+            5,
+            5
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 5,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 10,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1,
+            5,
+            5
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      ]
+    },
+    {
+      "budget": 1,
+      "program": {
+        "fail_at": 0,
+        "hi": 10,
+        "kind": "streams",
+        "lo": 0,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ]
+        ]
+      },
+      "result": {
+        "blob": "AXicY2RgYGBlBhKMDKyMQIqBC0QyQSg2AAJ0AC8=",
+        "draws": [
+          false,
+          2,
+          6
+        ],
+        "status": "fail"
+      },
+      "seed": [
+        "integer",
+        "18446744073709551615"
+      ],
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "11831254163728645249",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "14264759746430117512",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "12151622342271564127",
+                    2,
+                    3,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    2,
+                    3,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 10,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 6,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            false,
+            2,
+            6
+          ],
+          "phase": "generate",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            false,
+            2,
+            6
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            false,
+            2,
+            6
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            false,
+            2,
+            6
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": null,
+          "draws": [
+            false,
+            2,
+            6
+          ],
+          "phase": "unreported",
+          "verdict": "fail"
+        },
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "11831254163728645249",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "14264759746430117512",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "12151622342271564127",
+                    2,
+                    3,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    2,
+                    3,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "p": 0.5
+                  },
+                  "type": "boolean",
+                  "value": false,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "spans": [
+                      [
+                        "12151622342271564127",
+                        0,
+                        1,
+                        false
+                      ],
+                      [
+                        "4292566895643532246",
+                        0,
+                        1,
+                        false
+                      ]
+                    ]
+                  },
+                  "type": "clone",
+                  "value": [
+                    {
+                      "constraints": {
+                        "max_value": 10,
+                        "min_value": 0,
+                        "shrink_towards": 0,
+                        "weights": null
+                      },
+                      "type": "integer",
+                      "value": 2,
+                      "was_forced": false
+                    }
+                  ],
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 10,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 6,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            false,
+            2,
+            6
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      ]
+    }
+  ],
+  "schema": "oracle-values-1",
+  "settings": {
+    "backend": "default",
+    "database": null,
+    "derandomize": false,
+    "observability": false,
+    "phases": [
+      "generate"
+    ],
+    "report_multiple_failures": false,
+    "stop_on_first_failure": true,
+    "test_cases": 32,
+    "unbounded_choices": false
+  }
+}

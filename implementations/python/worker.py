@@ -12,8 +12,8 @@ for line in sys.stdin:
             p = case["program"]
             if p["kind"] == "tuple":
                 p = dict(p, fail_at=())
-            elif p["kind"] not in ("integer", "affine", "list"):
-                raise ValueError("expected tuple, list, integer or affine")
+            elif p["kind"] not in ("integer", "affine", "list", "streams"):
+                raise ValueError("unsupported replay program")
             event = replay(p, case["blob"])
             if event["verdict"] != "fail":
                 raise ValueError("failure did not reproduce")
