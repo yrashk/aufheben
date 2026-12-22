@@ -130,20 +130,57 @@ def validate_dependent(p, event):
         raise ValueError("incorrect dynamic constraints")
 
 
-def validate_product(parts, run, budget):
-    """Reconstruct a passing flat tuple directly from the observable tape."""
-    if any(p["kind"] not in {"constant", "boolean", "sample", "integer", "affine"} for p in parts):
-        return
-    count = sum(p["kind"] != "constant" for p in parts)
-    if len(run["trace"]) != (budget if count else 1) or run["result"] != {"status": "pass"}:
-        raise ValueError("incorrect product termination")
+def validate_composition(p, run, budget):
+    """Read only the selected branches and require every choice to be consumed."""
+    def read(part, nodes):
+        kind = part["kind"]
+        if kind == "tuple":
+            return [read(child, nodes) for child in part["parts"]]
+        if kind == "branch":
+            children = part["parts"]
+            index, = scalar_fields([dict(kind="integer", lo=0, hi=len(children)-1)], nodes)
+            return read(children[index], nodes)
+        if kind == "sequence":
+            low, high = part["minimum"], part["maximum"]
+            probability = 1 - 1 / (2 + min(max(low, 5), (high-low)/2))
+            values = []
+            for i in range(high+1):
+                if low == high:
+                    if i == high:
+                        break
+                else:
+                    marker = next(nodes)
+                    forced = i < low or i == high
+                    more = i < low if forced else marker["value"]
+                    expected = dict(type="boolean", value=more, was_forced=forced,
+                                    constraints=dict(p=probability))
+                    if type(more) is not bool or difference(expected, marker):
+                        raise ValueError("incorrect nested continuation")
+                    if not more:
+                        break
+                values.append(read(part["element"], nodes))
+            return values
+        return scalar_fields([part], nodes)[0]
+
+    if not run["trace"] or run["result"] != {"status": "pass"}:
+        raise ValueError("incorrect composition termination")
     for event in run["trace"]:
-        nodes = event["choice_nodes"]
-        if event["phase"] != "generate" or event["verdict"] != "pass" or len(nodes) != count:
-            raise ValueError("incorrect product choice count or phase")
-        fields = scalar_fields(parts, nodes)
-        if difference(ref.encode([fields]), ref.encode(event["draws"])):
-            raise ValueError("product fields disagree with choices")
+        if event["phase"] != "generate" or event["verdict"] != "pass":
+            raise ValueError("incorrect composition callback")
+        nodes = iter(event["choice_nodes"])
+        try:
+            value = read(p, nodes)
+        except StopIteration:
+            raise ValueError("incomplete composition choices") from None
+        if list(nodes) or difference(ref.encode([value]), ref.encode(event["draws"])):
+            raise ValueError("composition fields disagree with choices")
+    empty = any(not event["choice_nodes"] for event in run["trace"])
+    if len(run["trace"]) != (1 if empty else budget):
+        raise ValueError("incorrect composition termination")
+
+
+def validate_product(parts, run, budget):
+    validate_composition(dict(kind="tuple", parts=parts), run, budget)
 
 
 def scalar_fields(parts, nodes):
@@ -471,6 +508,8 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
             validate_pair_history(p, run)
         if p["kind"] == "tuple":
             validate_product(p["parts"], run, budget)
+        elif p["kind"] == "branch" or (p["kind"] == "sequence" and "fail_at" not in p):
+            validate_composition(p, run, budget)
         if p["kind"] == "dependent":
             for event in run["trace"]:
                 validate_dependent(p, event)

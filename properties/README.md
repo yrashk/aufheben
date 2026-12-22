@@ -2626,3 +2626,52 @@ All 15 workers matched all 384 traces. With `--control` the comparator
 caught all 39 changes to the first branch of a discarded attempt, 20 in
 the budget family and 19 in the limits family. Nine other programs had no
 discarded attempt. The successful suffix and returned tree were untouched.
+
+## Nested choices and branch selectors
+
+Two branches can return the same value. To check which one ran,
+`validate_composition` follows the selector, consumes only that child's
+choices and reconstructs the result. It checks scalar bounds, forced
+markers, continuation decisions, callback counts and complete consumption
+of the tape. A negative control changes the selector alone.
+
+With hegeltest 0.6.1 and libhegel 0.53.8, both Elixir frontends, Erlang,
+both OCaml frontends and Racket matched 1,656 fresh varied-budget programs,
+1,588 historical programs and 13 reductions each. The five updated paths
+also matched 1,308 historical sum programs and 12 reductions each, including
+906 independent replays and 906 changed predicates per path.
+
+Run from properties/ with the native workers built and both Elixir projects
+compiled in dev mode.
+
+```bash
+b=../implementations
+w=$b/elixir/worker.sh
+ad=$b/elixir/adapted/worker.sh
+erl=$b/erlang/worker.sh
+oc=$b/ocaml/_build/default
+export MIX_ENV=dev
+python differential.py --family product --family records --family nested --family nested-limits --family nested-alias-paths --family branch --family alias-branches --family mixed-records --family set --family unique --family unique-pressure --family unique-precision --family flags --family palette --cases 72 --vary-budget --seed 1451841 --out /tmp/e184a.json --worker "$w"
+python differential.py --family permutation --family subsequence --family repeated-populations --family flatmap --family dict --family dict-capacity --family filter --family filter-boundaries --family discard --cases 72 --vary-budget --seed 1451842 --out /tmp/e184b.json --worker "$ad"
+python recheck.py /tmp/e184a.json reports/{lean-spans-before,swift-nested-before,java-nested-limits,unique-pressure}.json --worker "$w" --worker "$ad" --worker "$erl" --worker "$oc/check.exe" --worker "$oc/adapted/check.exe" --worker "racket $b/racket/worker.rkt"
+python recheck.py /tmp/e184b.json reports/{clojure-flatmap-before,cpp-dict-before,java-dict-capacity,repeated-populations,zig-filter-before}.json --worker "$w" --worker "$ad" --worker "$erl" --worker "$oc/check.exe" --worker "$oc/adapted/check.exe" --worker "racket $b/racket/worker.rkt"
+python recheck.py reports/{erlang-sum-before,elixir-list-before,elixir-deletion-before,sum-continuation-before,sum-required-triples-before,sum-pairs-before,sum-triplets-fresh,java-sums-fixed,java-sum-bytes,fixed-pair-wide}.json --replay --check-fixed --worker "$w" --worker "$ad" --worker "$erl" --worker "$oc/check.exe" --worker "$oc/adapted/check.exe"
+python matrix.py --out /tmp/m184.json --worker elixir "$w" --worker elixir-adapted "$ad" --worker erlang "$erl" --worker ocaml "$oc/check.exe" --worker ocaml-adapted "$oc/adapted/check.exe"
+# Deliberate corruption. Expect a nonzero exit.
+python differential.py --family nested-alias-paths --family alias-branches --cases 24 --budget 12 --control --seed 1451843 --out /tmp/e184c.json --worker "$ad"
+```
+
+The adapted Elixir control detected 24/24 nested cases and 23/24 branch
+cases. One program produced only empty sequences and had no selector to
+alter. With corruption disabled all 30 native paths matched the 144 fresh
+alias programs, 48 control inputs and two reduced cases (5,820 comparisons).
+Reuse the Bash arrays from the [pair campaign](#fixed-pair-improvement-limit)
+with SBCL on PATH and both Rust binaries under /tmp/auf-native-rust/debug.
+
+```bash
+hs=$(cd "$b/haskell" && cabal list-bin exe:check)
+python recheck.py /tmp/e184a.json /tmp/e184c.json --family alias-branches --family nested-alias-paths \
+  "${first[@]}" "${workers[@]}" --worker "$hs" --worker "$b/lean/.lake/build/bin/checker" \
+  --worker "$b/sbcl/worker.sh" --worker "$b/swift/nassersala/.build/debug/Check" \
+  --worker "$b/swift/semantical/.build/debug/Check"
+```

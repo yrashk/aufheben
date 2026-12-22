@@ -2668,3 +2668,19 @@ Both passed the [collection campaigns](implementations/rust/README.md#structural
 and [15-path binary tree checks](properties/README.md#binary-tree-attempts)
 against hegeltest 0.6.1 and libhegel 0.53.8. General recursive shrinking,
 nonbinary recursion and full public API coverage remain open.
+
+## Nested choices on the BEAM and OCaml
+
+Erlang and both OCaml paths at 7ba6010 and both Elixir paths at e3cf6f6
+each matched 576/1,002 matrix inputs. Each passed all six cases in 96/167
+families, up from 76. Across 30 paths the matrix records 21,140 matches,
+8,920 unavailable or errored inputs and zero differences in returned traces.
+
+Using Elixir 1.19.7, OTP 28.5.0.9 and OCaml 5.3.0, each of these five
+paths matched 637 frozen runs, 22,058 callbacks and 198 failure replays.
+Each skipped 102 runs. Native tests passed for Elixir (19), its adaptation
+(31), Erlang (25) and both OCaml Dune targets. The Elixir and OCaml
+frontend pairs each share their language's engine. The
+[branch and replay campaigns](properties/README.md#nested-choices-and-branch-selectors)
+also check invisible selector changes. General nested shrinking and
+complete frontend coverage remain open.

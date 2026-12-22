@@ -5,6 +5,26 @@ from differential import compare, difference, draw, h, ref
 
 
 class HarnessTests(unittest.TestCase):
+    def test_alias_control_changes_only_the_selected_path(self):
+        from unittest.mock import patch
+        from differential import Campaign, oracle
+        for minimum, maximum in ((1, 1), (1, 3), (0, 0)):
+            p = dict(kind="sequence", minimum=minimum, maximum=maximum,
+                     element=dict(kind="branch", parts=[dict(kind="constant", value=0),
+                                                        dict(kind="integer", lo=0, hi=0)]))
+            run = oracle.record(p, 3, 12)
+            actual = ref.encode(dict(trace=run["trace"], result=run["result"]))
+            with patch("differential.request", return_value=actual):
+                diff = Campaign(None, control=True).check(dict(program=p, seed=3, budget=12))
+            expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
+            if minimum:
+                self.assertEqual(diff["call"], 0)
+                i = int(minimum != maximum)
+                expected["trace"][0]["choice_nodes"][i]["value"] = 1
+            else:
+                self.assertIsNone(diff)
+            self.assertEqual(expected, actual)
+
     def test_tree_control_leaves_accepted_suffix_intact(self):
         from unittest.mock import patch
         from differential import Campaign, oracle

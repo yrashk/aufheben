@@ -48,10 +48,10 @@ mix test
 ./upstream.sh
 ```
 
-Thirteen self-hosted tests include nested runs, wide integers, filter limits,
+Nineteen self-hosted tests include nested runs, wide integers, filter limits,
 16 independent threshold failures, malformed blobs and closed cases.
-The verifier matched 602 complete runs, 20,473 callbacks and 198
-standalone failure replays. It skipped 137 other runs. The optional upstream
+The verifier matched 637 complete runs, 22,058 callbacks and 198
+standalone failure replays. It skipped 102 other runs. The optional upstream
 script downloads three checksum-pinned test files to _build and runs 26
 selected test bodies unchanged. It covers basic and mapped generators,
 exceptions, notes, seeds and replay. The full upstream suite remains open.
@@ -77,7 +77,7 @@ The checked programs use booleans, weighted booleans, integers and affine
 maps. Mixed scalar tuples have [generation and replay coverage](../../properties/README.md#elixir-mixed-tuples). Exact reduction covers
 one integer choice, fixed pairs and selected variable lists. Other failures get confirmation and final replay
 without general reduction. Composites and flat maps are
-available for basic draws. Their mutation and shrinking remain open.
+available for basic draws. General shrinking of compound values remains open.
 Only seed, test_cases, print_blob and filter suppression are implemented
 among upstream settings. Other options are ignored. No database, native
 pool, targets, state machines, floats, text, multiple failure grouping
@@ -123,3 +123,20 @@ four nonzero elements. It compares interrupted callbacks as well as
 accepted candidates, final choices, failure blobs and independent replays.
 Larger required minima, nested collections and other predicates remain
 unverified.
+
+## Nested choices
+
+Both frontends can draw distinct elements in discovery order. For example,
+
+```elixir
+alias Hegel.{Collections, Generators, TestCase}
+g = Collections.unique(Generators.sampled_from([:a, :b, :c]), 1, 3)
+Hegel.test!(fn tc ->
+  xs = TestCase.draw!(tc, g)
+  true = xs == Enum.uniq(xs)
+end, seed: 7)
+```
+
+Use `Collections.select(xs, low, high, ordered: true)` to retain source
+order when sampling positions. Repeated values can survive when they
+occupy different positions. See the [cross-language checks](../../properties/README.md#nested-choices-and-branch-selectors).

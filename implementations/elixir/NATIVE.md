@@ -61,3 +61,11 @@ Both Elixir frontends delegate list continuation and replay to
 Both frontends share the [list reducer](lib/hegel/list_shrink.ex) for
 variable-length integer lists. The search tracks interrupted deletions
 and coordinated element changes in each isolated run.
+
+In e3cf6f6 both frontends record span boundaries, including empty spans.
+Mutation can copy compatible spans by generator shape and generate a fresh
+suffix. Explicit replay still enforces the requested bounds. The adaptation
+keeps schema dispatch for basic elements and falls back to native callbacks
+for compound tuples and alternatives. The shared [collection helpers](lib/hegel/collections.ex)
+implement filtering with a three-attempt limit, distinct lists, position
+sampling and dictionaries. The worker normalizes set order for comparison.

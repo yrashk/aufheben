@@ -9,9 +9,9 @@ mix test
 ./worker.sh ../../../fixtures
 ```
 
-The verifier matched 602 runs, 20,473 callbacks and 198 blob replays.
-It skipped 137 runs. The 25 tests include 12 selected upstream tests and
-thirteen shared native tests. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
+The verifier matched 637 runs, 22,058 callbacks and 198 blob replays.
+It skipped 102 runs. The 31 tests include 12 selected upstream tests and
+nineteen shared native tests. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
 covers both frontends and Racket.
 
 ```elixir
@@ -23,9 +23,8 @@ Hegel.test!(fn tc ->
 end, seed: 7)
 ```
 
-The engine tracks scalar positions inside tuples. The upstream span wrapper
-executes its callback without maintaining a full tree of nested spans.
-General multi-choice shrinking, nested lists, state machines,
+The engine records nested spans and can copy compatible groups of choices.
+General multi-choice shrinking, arbitrary recursive generators, state machines,
 pools, float and string generators, database settings and multiple
 failures remain open. Weighted Boolean draws are a local extension.
 
@@ -57,3 +56,6 @@ four nonzero elements. It compares interrupted callbacks as well as
 accepted candidates, final choices, failure blobs and independent replays.
 Larger required minima, nested collections and other predicates remain
 unverified.
+
+See the [shared collection examples](../README.md#nested-choices) and
+[branch selector checks](../../../properties/README.md#nested-choices-and-branch-selectors).

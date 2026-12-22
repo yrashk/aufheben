@@ -1093,6 +1093,15 @@ class Campaign:
             run = oracle.record(p, seed, budget)
             expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
             actual = request(self.worker, ref.encode(dict(case, budget=budget)))
+            if self.control and p["kind"] == "sequence" and p["element"]["kind"] == "branch":
+                # Change the first path selector, leaving the returned values untouched.
+                arity = len(p["element"]["parts"])
+                for event in actual.get("trace", []):
+                    if event["draws"] and event["draws"][0] and arity > 1:
+                        offset = int(p["minimum"] != p["maximum"])
+                        selector = event["choice_nodes"][offset]
+                        selector["value"] = (selector["value"] + 1) % arity
+                        break
             if self.control and p["kind"] == "tree":
                 # Only corrupt a discarded attempt, preserving the entire successful suffix.
                 def width(tree):

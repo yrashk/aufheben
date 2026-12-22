@@ -48,6 +48,48 @@ class OracleProperties(unittest.TestCase):
             with self.assertRaises(ValueError):
                 oracle.validate_unique(p, event)
 
+    def test_nested_branch_tapes(self):
+        from copy import deepcopy
+        p = dict(kind="sequence", minimum=1, maximum=2,
+                 element=dict(kind="branch", parts=[
+                     dict(kind="tuple", parts=[dict(kind="constant", value=0),
+                                               dict(kind="boolean")]),
+                     dict(kind="sequence", element=dict(kind="integer", lo=0, hi=0),
+                          minimum=2, maximum=2)]))
+        run = oracle.record(p, 17, 12)
+        first = run["trace"][0]
+        self.assertEqual(first["draws"][0][0], (0, False))
+        self.assertEqual(len(first["choice_nodes"]), 4)
+        for change in ("selector", "flag", "type", "short", "trailing", "wrong bounds"):
+            with self.subTest(change=change):
+                altered = deepcopy(run)
+                event = altered["trace"][0]
+                nodes = event["choice_nodes"]
+                if change == "selector":
+                    nodes[1]["value"] = 1
+                elif change == "flag":
+                    nodes[0]["was_forced"] = False
+                elif change == "type":
+                    event["draws"] = [[(0, 0)]]
+                elif change == "short":
+                    nodes.pop()
+                elif change == "trailing":
+                    nodes.append(nodes[-1])
+                else:
+                    nodes[1]["constraints"]["max_value"] = 2
+                with self.assertRaises(ValueError):
+                    oracle.validate_composition(p, altered, 12)
+
+    def test_choice_free_nested_tape_stops_at_one_callback(self):
+        p = dict(kind="sequence", minimum=2, maximum=2,
+                 element=dict(kind="tuple", parts=[dict(kind="constant", value=2**65)]))
+        run = oracle.record(p, 0, 16)
+        self.assertEqual(len(run["trace"]), 1)
+        self.assertEqual(run["trace"][0]["choice_nodes"], [])
+        run["trace"] *= 2
+        with self.assertRaisesRegex(ValueError, "termination"):
+            oracle.validate_composition(p, run, 16)
+
     def test_product_tape_semantics(self):
         from copy import deepcopy
         parts = [dict(kind="constant", value=3), dict(kind="boolean"),
