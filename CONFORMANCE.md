@@ -1934,3 +1934,14 @@ gave 156 additional exact cases, 114 independent replays and 114 changed
 predicates per path across both packages, Racket and direct Python.
 The [commands](properties/README.md#swift-counted-regressions) cover
 count-based windows, sizes and filters, excluding arbitrary element predicates.
+
+### Odin counted reduction
+
+Odin dev-2026-08-nightly:902106f passed 36 native tests, 399 frozen runs
+and 134 failure replays, skipping 340 runs. On the [Swift campaigns](properties/README.md#swift-counted-regressions)
+the Odin worker matched 572 generated inputs and five reductions with
+435 independent replays and 435 changed predicates. With the second
+command's seed changed to 27991633451226 and the worker changed to
+`../implementations/odin/build/check`, it matched 156 fresh programs.
+Both Swift packages, Racket and native Python agreed, including 123
+independent replays and 123 changed predicates each.
