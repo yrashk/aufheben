@@ -904,5 +904,11 @@
     "group": "Scalar shrinking",
     "description": "Build wide positive and negative integers from repeating byte patterns. Vary the period and stride to exercise overlapping matches and incompressible data. Check that the closest failing choice retains the pattern and that the entire replay blob matches.",
     "reviewed": "cb759e4b3594efb48f26ead7f326d587844e8486a713839d2123c504564b220d"
+  },
+  {
+    "id": "wide-residue",
+    "group": "Scalar shrinking",
+    "description": "Start beyond a power of two with a value that fails a divisibility filter. Mirror the interval across zero. Compare every rejection, shrink attempt and replay through 511-bit offsets. The search can stop before reaching the nearest failing multiple.",
+    "reviewed": "8182d92e01faa905097fdc1f55587445491407510c97b0755480d6d2d8064908"
   }
 ]

@@ -32,8 +32,15 @@ without a threshold models an unconditional failure for the tape campaigns.
 For explicit replay, the local `TestCase::replay_integer` extension
 uses Dashu integers to read older signed and unsigned fixed widths and
 arbitrary-width tag 10 fields. The worker uses this for plain integer
-fields. Generation, affine maps and bounded vectors retain their previous
-machine integer bounds.
+fields. For generation, use the local inclusive `gs::big_integers(lo, hi)`
+with `hegel::IBig` bounds. The sampler uses machine arithmetic where
+possible and samples arbitrary-width magnitudes beyond signed 128 bits.
+
+Scalar shrinking translates one-sided intervals toward zero while keeping
+their sign. Every replay restores the full offset. Both translated endpoints
+must fit in magnitude in a u64. Outside that range the runner propagates the
+original panic without shrinking. Affine maps and bounded vectors retain
+their machine integer bounds. See the [wide checks](../../properties/README.md#filtered-wide-integers).
 
 A failure drawing one integer enters five confirmation calls, then
 the reducer replays the property with candidate choices and propagates
@@ -62,7 +69,7 @@ See the [vector campaigns](../../properties/README.md#duplicate-vector-mutations
 
 Other multi-choice and Boolean failures may propagate immediately. General mutation,
 multiple failure identities, database, complete health checks, observability,
-macro options, arbitrary integers, floats, unbounded collections and the remaining
+macro options, unbounded integers, floats, unbounded collections and the remaining
 frontend API are open. The verifier checks complete scalar and integer vector traces and
 separately replays every supported failure.
 

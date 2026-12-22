@@ -161,6 +161,44 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual(int.from_bytes(body[10:], "little", signed=True), expected)
         self.assertEqual(sizes, {47,48,49,64,65,75,127,128})
 
+    def test_wide_residue(self):
+        import json
+        import oracle
+        import reference
+        from pathlib import Path
+        from residue_minima import nearest
+        path = Path(__file__).parent / "reports/wide-residue-local.json"
+        batch, = json.loads(path.read_text())["batches"]
+        finding, = batch["findings"]
+        failures = gaps = 0
+        for case in batch["inputs"] + [finding["reduced"]]:
+            p = case["program"]
+            run = oracle.record(p, case["seed"], case["budget"])
+            for step in run["trace"]:
+                x, = step["draws"]
+                if step["phase"] == "unreported":
+                    self.assertIsNone(step["choice_nodes"])
+                else:
+                    node, = step["choice_nodes"]
+                    self.assertEqual(node["value"], reference.encode(x))
+                self.assertTrue(p["lo"] <= x <= p["hi"])
+                fails = p["fail_at"] <= x <= p.get("fail_through", p["hi"])
+                expected = "reject" if x % p["multiple_of"] else "fail" if fails else "pass"
+                self.assertEqual(step["verdict"], expected)
+            if run["result"]["status"] == "fail":
+                actual, = run["result"]["draws"]
+                self.assertEqual(actual, x)
+                self.assertEqual(expected, "fail")
+                self.assertGreaterEqual(abs(actual), abs(nearest(p)))
+                if case is finding["reduced"]:
+                    self.assertEqual((nearest(p), actual), (2**63 + 13, 2**63 + 83))
+                else:
+                    failures += 1
+                    gaps += abs(actual) > abs(nearest(p))
+        self.assertEqual(run["result"]["status"], "fail")
+        self.assertEqual((failures, gaps), (124, 24))
+        self.assertEqual(gaps, batch["failures"])
+
     def test_wide_offset_minimum_and_signed_bytes(self):
         import oracle
         from mixed_campaign import payload

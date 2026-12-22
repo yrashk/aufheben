@@ -63,6 +63,18 @@ fn scalar(tc: &TestCase, p: &J) -> J {
         "integer" if tc.phase() == Phase::Final => {
             encode_big(&tc.replay_integer(big(&p["lo"]), big(&p["hi"])))
         }
+        "integer" if p["lo"].is_array() || p["hi"].is_array() => {
+            let (lo, hi) = (big(&p["lo"]), big(&p["hi"]));
+            if let (Ok(a), Ok(b)) = (i128::try_from(&lo), i128::try_from(&hi)) {
+                if a >= i64::MIN as i128
+                    && b <= u64::MAX as i128
+                    && a.abs_diff(b) <= u64::MAX as u128
+                {
+                    return encode(tc.integer(a, b));
+                }
+            }
+            encode_big(&tc.draw(gs::big_integers(lo, hi)))
+        }
         "integer" | "affine" => {
             let mut x = tc.integer(int(&p["lo"]), int(&p["hi"]));
             if p["kind"] == "affine" {
@@ -117,17 +129,17 @@ fn run(req: &J) -> J {
                 resume_unwind(e)
             }
         };
-        let rejected = (p["even_only"] == true && int(&value) % 2 != 0)
-            || (!p["multiple_of"].is_null() && int(&value) % int(&p["multiple_of"]) != 0);
+        let rejected = (p["even_only"] == true && big(&value) % IBig::from(2) != IBig::ZERO)
+            || (!p["multiple_of"].is_null() && big(&value) % big(&p["multiple_of"]) != IBig::ZERO);
         let fail = if p["fail_at"].is_null() {
             replay
         } else {
             let n = if p["kind"] == "list" {
-                value.as_array().unwrap().iter().map(int).sum()
+                value.as_array().unwrap().iter().map(big).sum::<IBig>()
             } else {
-                int(&value)
+                big(&value)
             };
-            n >= int(&p["fail_at"]) && (p["fail_through"].is_null() || n <= int(&p["fail_through"]))
+            n >= big(&p["fail_at"]) && (p["fail_through"].is_null() || n <= big(&p["fail_through"]))
         };
         let nodes = tc.choices().into_iter().map(node).collect::<Vec<_>>();
         let phase = match tc.phase() {

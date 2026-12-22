@@ -124,3 +124,15 @@ impl<T, G: Generator<T>> Generator<Vec<T>> for VecGenerator<G, T> {
         xs
     }
 }
+
+/// Inclusive arbitrary-precision interval, using the native integer stream.
+pub fn big_integers(lo: crate::IBig, hi: crate::IBig) -> impl Generator<crate::IBig> {
+    struct Bounds(crate::IBig, crate::IBig);
+    impl Generator<crate::IBig> for Bounds {
+        fn do_draw(&self, tc: &TestCase) -> crate::IBig {
+            tc.big_integer(self.0.clone(), self.1.clone())
+        }
+    }
+    assert!(lo <= hi, "invalid integer interval");
+    Bounds(lo, hi)
+}

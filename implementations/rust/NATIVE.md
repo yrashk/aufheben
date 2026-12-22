@@ -20,3 +20,8 @@ From the repository root, compare tracked source files to the pinned
 archive with `python3 implementations/provenance.py rust --diff`.
 The [comparison guide](PORTS.md#comparing-source-files) explains which
 paths are mapped and how to interpret the output.
+
+The local `generators::big_integers` extension uses Dashu for arithmetic.
+[Sampling](src/stream.rs), [scalar reduction and replay](src/lib.rs) and
+the [worker](src/bin/check.rs) are local. The public extension takes two
+inclusive bounds. See [native tests](tests/native.rs) for examples.

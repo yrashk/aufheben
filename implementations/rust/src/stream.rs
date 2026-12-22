@@ -1,4 +1,6 @@
 // SplitMix64, xoshiro256++ and the distribution schedule used by Aufheben.
+use dashu_base::BitTest;
+use dashu_int::{IBig, UBig};
 use std::sync::LazyLock;
 
 pub struct Stream {
@@ -105,7 +107,7 @@ impl Stream {
         let within = |xs: &'static Vec<i128>| {
             &xs[xs.partition_point(|x| *x < lo)..xs.partition_point(|x| *x <= hi)]
         };
-        if hi - lo < 256 {
+        if hi.abs_diff(lo) < 256 {
             let mut pool = vec![lo, hi];
             for xs in POOLS.iter() {
                 pool.extend_from_slice(within(xs))
@@ -131,7 +133,23 @@ impl Stream {
         let a = cdf(lo as f64 - 0.5);
         let b = cdf(hi as f64 + 0.5);
         if b - a < 1e-13 {
-            return lo + self.uniform((hi - lo + 1) as u128);
+            let span = hi.abs_diff(lo);
+            if span <= u64::MAX as u128 {
+                return lo + self.uniform(span + 1);
+            }
+            // Multiply-high fallback for ranges too large for a u64 factor.
+            let n = UBig::from(span) + UBig::ONE;
+            let mut product = || {
+                let low = self.word() as u128;
+                UBig::from(low | ((self.word() as u128) << 64)) * &n
+            };
+            let mut p = product();
+            let size = UBig::ONE << 128usize;
+            if &p % &size > &size - &n {
+                p += product() >> 128usize;
+            }
+            let offset = u128::try_from(p >> 128usize).unwrap();
+            return lo.wrapping_add_unsigned(offset);
         }
         (inverse(a + self.unit() * (b - a)).round() as i128).clamp(lo, hi)
     }
@@ -198,4 +216,95 @@ fn inverse(u: f64) -> f64 {
     };
     let y = 13. * ((2. * p - 1.) / (2. * p * (1. - p)).sqrt());
     libm::expm1(y.abs() * std::f64::consts::LN_2).copysign(y)
+}
+
+impl Stream {
+    // Outside signed 128 bits, sample the magnitude's bit length first.
+    // Each byte of the residual offset advances next_u32 independently.
+    fn large_magnitude(&mut self, lo: &IBig, hi: &IBig) -> IBig {
+        let center = (&IBig::ZERO).clamp(lo, hi).clone();
+        let below = &center - lo;
+        let above = hi - &center;
+        let span = (&below).max(&above);
+        let a = cdf(-0.5);
+        let b = cdf(span.to_f64().value().min(f64::MAX) + 0.5);
+        let draw = inverse(a + self.unit() * (b - a)).round().abs();
+        // For a rounded nonnegative binary64, the biased exponent minus
+        // 1022 is the number of integer bits. Saturation maps zero to zero.
+        let bits = (((draw.to_bits() >> 52) as usize).saturating_sub(1022)).min(span.bit_len());
+        let magnitude = if bits == 0 {
+            IBig::ZERO
+        } else {
+            let base = IBig::ONE << (bits - 1);
+            let room = (span - &base).min(&base - IBig::ONE);
+            let n = room.bit_len();
+            let mut bytes = vec![0u8; n.div_ceil(8)];
+            loop {
+                for byte in &mut bytes {
+                    *byte = (self.word() >> 32) as u8;
+                }
+                if n % 8 != 0 {
+                    bytes[n / 8] &= (1 << (n % 8)) - 1;
+                }
+                let offset = IBig::from(UBig::from_le_bytes(&bytes));
+                if offset <= room {
+                    break base + offset;
+                }
+            }
+        };
+        if magnitude <= below && (magnitude > above || self.word() >> 63 != 0) {
+            center - magnitude
+        } else {
+            center + magnitude
+        }
+    }
+
+    pub fn big_integer(&mut self, lo: &IBig, hi: &IBig) -> IBig {
+        if lo == hi {
+            return lo.clone();
+        }
+        if let (Ok(l), Ok(h)) = (i128::try_from(lo), i128::try_from(hi)) {
+            return self.integer(l, h).into();
+        }
+        let u = self.unit();
+        let span = hi - lo;
+        let mut cut = self.weights[0];
+        if u < cut {
+            let mut pool = vec![lo.clone(), hi.clone()];
+            if span > IBig::ONE {
+                pool.push(lo + IBig::ONE);
+            }
+            if span > IBig::from(2) {
+                pool.push(hi - IBig::ONE);
+            }
+            return pool.swap_remove(self.index(pool.len()));
+        }
+        cut += self.weights[1];
+        let within = |v: &IBig| lo <= v && v <= hi;
+        if u < cut {
+            let mut pool: Vec<_> = POOLS[0]
+                .iter()
+                .copied()
+                .map(IBig::from)
+                .filter(within)
+                .collect();
+            if !pool.is_empty() {
+                return pool.swap_remove(self.index(pool.len()));
+            }
+        }
+        if u < cut + self.weights[2] {
+            let mut pool: Vec<_> = (1..=128.min(span.bit_len()))
+                .flat_map(|i| {
+                    let p = IBig::ONE << i;
+                    [-&p, p]
+                })
+                .filter(within)
+                .collect();
+            if !pool.is_empty() {
+                pool.sort_unstable();
+                return pool.swap_remove(self.index(pool.len()));
+            }
+        }
+        self.large_magnitude(lo, hi)
+    }
 }

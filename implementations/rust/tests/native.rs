@@ -390,3 +390,66 @@ fn required_continuations_survive_shrinking() {
     assert_eq!(err.downcast_ref::<Vec<u64>>(), Some(&vec![0, 5]));
     assert!(history.contains(&vec![1, 0]));
 }
+
+#[hegel::test]
+fn arbitrary_width_bounds(tc: TestCase) {
+    use hegel::IBig;
+    let bits = tc.draw(gs::integers::<u16>().min_value(63).max_value(2048));
+    let edge = IBig::ONE << usize::from(bits);
+    let x = tc.draw(gs::big_integers(-&edge, edge.clone()));
+    assert!(x >= -&edge && x <= edge);
+    let singleton = gs::big_integers(x.clone(), x.clone());
+    assert_eq!(tc.draw(&singleton), x);
+}
+
+#[test]
+fn arbitrary_width_shrink_and_replay() {
+    use hegel::IBig;
+    for bits in [63usize, 127, 128, 255, 511, 1024] {
+        for negative in [false, true] {
+            let edge = IBig::ONE << bits;
+            let at = |d: i32| {
+                let n = &edge + IBig::from(d);
+                if negative { -n - IBig::ONE } else { n }
+            };
+            let target = at(2);
+            let (lo, hi) = if negative {
+                (at(3), at(1))
+            } else {
+                (at(1), at(3))
+            };
+            let g = gs::big_integers(lo, hi);
+            let body = |tc: TestCase| {
+                let x = tc.draw(&g);
+                if (negative && x <= target) || (!negative && x >= target) {
+                    resume_unwind(Box::new((x, tc.failure_blob())));
+                }
+            };
+            let failure = |blob: Option<&str>| {
+                let runner =
+                    Hegel::new(body).settings(Settings::new().seed(Some(1)).test_cases(64));
+                let runner = if let Some(encoded) = blob {
+                    runner.reproduce_failure(encoded)
+                } else {
+                    runner
+                };
+                let err = catch_unwind(|| runner.run()).unwrap_err();
+                *err.downcast::<(IBig, String)>().unwrap()
+            };
+            let original = failure(None);
+            assert_eq!(original.0, target);
+            assert_eq!(failure(Some(&original.1)), original);
+            if bits == 511 && !negative {
+                assert_eq!(original.1, "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==");
+            }
+            let stale = catch_unwind(|| {
+                Hegel::new(|tc| {
+                    let _ = tc.draw(&g);
+                })
+                .reproduce_failure(&original.1)
+                .run()
+            });
+            assert!(stale.is_err());
+        }
+    }
+}

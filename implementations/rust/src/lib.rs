@@ -4,7 +4,7 @@ pub mod generators;
 mod shrink;
 mod stream;
 use blob::Value;
-use dashu_int::IBig;
+pub use dashu_int::IBig;
 use generators::Generator;
 pub use hegel_macros::test;
 use std::{
@@ -151,14 +151,26 @@ impl TestCase {
     }
     /// Decode an arbitrary-width integer from an explicit failure tape.
     pub fn replay_integer(&self, lo: IBig, hi: IBig) -> IBig {
-        let mut s = self.0.borrow_mut();
+        let s = self.0.borrow();
         assert!(
             s.phase == Phase::Final && s.rng.is_none(),
             "requires a replay"
         );
+        drop(s);
+        self.big_integer(lo, hi)
+    }
+
+    /// Draw or consume one choice without narrowing either endpoint.
+    pub fn big_integer(&self, lo: IBig, hi: IBig) -> IBig {
+        assert!(lo <= hi, "invalid integer interval");
+        let mut s = self.0.borrow_mut();
         let value = match s.next() {
             Some(Value::Number(n)) if lo <= n && n <= hi => n,
-            _ => panic!("incompatible integer"),
+            Some(_) => panic!("incompatible integer"),
+            None => match &mut s.rng {
+                Some(r) => r.big_integer(&lo, &hi),
+                None => (&IBig::ZERO).clamp(&lo, &hi).clone(),
+            },
         };
         s.nodes.push(Choice::BigInteger {
             lo,
@@ -347,7 +359,33 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                     }
                 }
                 Err(e) => {
+                    // Translate wide one-sided intervals without moving them
+                    // across zero. Reflection and the coarse pass depend on sign.
+                    let mut offset = IBig::ZERO;
                     let (lo, hi, initial) = match state.borrow().nodes[..] {
+                        [
+                            Choice::BigInteger {
+                                ref lo,
+                                ref hi,
+                                ref value,
+                            },
+                        ] => {
+                            if *lo > IBig::ZERO {
+                                offset = lo - IBig::ONE;
+                            }
+                            if *hi < IBig::ZERO {
+                                offset = hi + IBig::ONE;
+                            }
+                            let distance = |x: &IBig| {
+                                i128::try_from(x - &offset)
+                                    .ok()
+                                    .filter(|v| v.unsigned_abs() <= u64::MAX as u128)
+                            };
+                            match (distance(lo), distance(hi), distance(value)) {
+                                (Some(a), Some(b), Some(x)) => (a, b, vec![x]),
+                                _ => resume_unwind(e),
+                            }
+                        }
                         [Choice::Integer { lo, hi, value }] => (lo, hi, vec![value]),
                         [
                             Choice::Integer {
@@ -371,7 +409,15 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                         _ => resume_unwind(e),
                     };
                     let mut replay = |xs: &[Value], phase, eligible| {
-                        let tc = TestCase::new(None, Some(xs.to_vec()));
+                        let tape = if offset == IBig::ZERO {
+                            xs.to_vec()
+                        } else {
+                            let [Value::Number(x)] = xs else {
+                                unreachable!()
+                            };
+                            vec![Value::Number(x + &offset)]
+                        };
+                        let tc = TestCase::new(None, Some(tape));
                         tc.0.borrow_mut().phase = phase;
                         tc.0.borrow_mut().eligible = eligible;
                         let state = tc.0.clone();
@@ -401,7 +447,12 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                     } else if initial.len() == 1 {
                         vec![shrink::integer(lo, hi, initial[0], |n, eligible| {
                             let coarse = lo == 0 && initial[0] <= 10 && n == 0;
-                            replay(&shrink::tape(&[n], false), Phase::Shrink, eligible && !coarse).is_some()
+                            replay(
+                                &shrink::tape(&[n], false),
+                                Phase::Shrink,
+                                eligible && !coarse,
+                            )
+                            .is_some()
                         })]
                     } else {
                         shrink::pair(hi, [initial[0], initial[1]], |xs, eligible| {

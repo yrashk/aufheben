@@ -15,4 +15,5 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 base64 = "0.22"
 libm = "=0.2.16"
 miniz_oxide = "0.8"
+dashu-base = "=0.6.1"
 dashu-int = { version = "=0.6.2", default-features = false, features = ["std"] }
