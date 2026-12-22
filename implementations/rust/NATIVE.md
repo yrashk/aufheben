@@ -42,3 +42,15 @@ supplies the native engine, test macro, settings, reduction and tape codec.
 The same verifier source compiles separately against each frontend. Neither
 depends on the reference core. Run `python3 implementations/provenance.py rust-adapted --diff`
 from the repository root to inspect the changes.
+
+## Shared structural generation
+
+[collections.rs](src/collections.rs) implements mutation by repeated
+generator ranges and the retry and position APIs. [tree.rs](src/tree.rs)
+implements the binary case of the [recursive sampler](../python/hegel/recursion.py)
+in native Rust. A completed binary branch always has two children, so
+the arity estimate stays at two. Both frontends run the same
+[collection tests](tests/collections.rs), including stale retries and
+changed predicates on actual recorded trees. These methods are local
+extensions accessible through the adapted case's existing dereference
+to the Rust engine. No upstream package was changed.

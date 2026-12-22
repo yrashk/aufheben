@@ -2597,3 +2597,32 @@ python recheck.py /tmp/l182b.json reports/{cpp-dict-before,java-dict-capacity,re
 Each of the 20 workers matched 320 fresh position programs, 248
 historical cases and one reduction. All 11,380 comparisons used the
 independent position validator.
+
+## Binary tree attempts
+
+`oracle.validate_tree` reads each attempt in depth-first order. It checks
+target bounds, forced leaves at the depth limit, integer constraints,
+retry markers and the nine-attempt limit. An attempt that exceeds the
+leaf budget stops immediately after the leaf decision, before drawing an
+integer. A complete attempt ends with a retry marker. The validator
+checks branching probabilities for valid ranges and compares forced
+markers exactly. The worker comparison checks each probability against
+the reference.
+
+The [Rust campaign](../implementations/rust/README.md#structural-collections-and-binary-trees)
+generated 384 fresh programs. Use its Bash variables and reports. Build the Go
+worker as in the [pair checks](#fixed-pair-improvement-limit), then run
+
+```bash
+python recheck.py /tmp/r183t.json --worker "$w" --worker "$ad" --worker "$b/cpp/build/check" \
+  --worker "dotnet $b/csharp/Check/bin/Release/net8.0/Check.dll" --worker "dotnet $b/fsharp/Check/bin/Release/net8.0/Check.dll" \
+  --worker /tmp/go174 --worker "$b/java/worker.sh" --worker "julia --project=$b/julia $b/julia/worker.jl" \
+  --worker "$b/nim/build/worker" --worker "python -S $b/python/worker.py" --worker "python -S $b/python/frontend_worker.py" \
+  --worker "racket $b/racket/worker.rkt" --worker "ruby --disable-gems $b/ruby/worker.rb" \
+  --worker "ruby --disable-gems $b/ruby/meganemura-adapted/worker.rb" --worker "node $b/typescript/dist/worker.js"
+```
+
+All 15 workers matched all 384 traces. With `--control` the comparator
+caught all 39 changes to the first branch of a discarded attempt, 20 in
+the budget family and 19 in the limits family. Nine other programs had no
+discarded attempt. The successful suffix and returned tree were untouched.

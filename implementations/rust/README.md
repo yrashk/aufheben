@@ -1,4 +1,4 @@
-# Native Rust scalar and bounded-vector subset
+# Native Rust property testing
 
 **From scratch.** This frontend independently implements part of an existing API.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
@@ -26,7 +26,7 @@ to pin a stream. Supports Booleans, weighted Booleans, signed and unsigned
 integers through 64 bits, map, draw, draw_silent and assume. The
 [tests](tests/native.rs) show the local `failure_blob()` extension and
 `reproduce_failure` on a panicking property. Replay needs unwinding enabled.
-The worker accepts tuples of supported scalars and affine maps. Replay
+The worker accepts nested tuples, branches, bounded sequences and affine maps. Replay
 without a threshold models an unconditional failure for the tape campaigns.
 
 For explicit replay, the local `TestCase::replay_integer` extension
@@ -67,10 +67,10 @@ See [F71](https://yrashk.com/aufheben/findings.html#F71)
 for the coordinated reductions. Interacting vectors remain outside the tested scope.
 See the [vector campaigns](../../properties/README.md#duplicate-vector-mutations).
 
-Other multi-choice and Boolean failures may propagate immediately. General mutation,
+Other multi-choice and Boolean failures may propagate immediately. General dependent shrinking,
 multiple failure identities, database, complete health checks, observability,
 macro options, unbounded integers, floats, unbounded collections and the remaining
-frontend API are open. The verifier checks complete scalar and integer vector traces and
+frontend API are open. The verifier checks complete supported traces and
 separately replays every supported failure.
 
 ## Reproduce
@@ -103,5 +103,57 @@ The worker draws two endpoints, then draws within their inclusive range.
 The [sampling campaign](../../properties/README.md#dependent-sampling-cutoff)
 matched 472 generated cases and one reduction, including changes to the
 interval during mutation. General dependent shrinking remains open.
-The frozen verifier completed 586 runs, 19,992 callbacks and 198 replays,
-with 153 runs skipped.
+The frozen verifier completed 643 runs, 22,250 callbacks and 198 replays,
+with 96 runs skipped.
+
+## Structural collections and binary trees
+
+Both Rust frontends provide native `TestCase` methods for grouping choices
+with `span`, retrying with `filtered`, retaining distinct draws with
+`unique` and picking positions without replacement with `select_map`.
+A three-miss filter interrupts generation before the property receives
+the value. A required duplicate retry remains on the replay tape.
+
+```rust
+use hegel::{Hegel, Settings};
+Hegel::new(|tc| {
+    let leaves = tc.binary_tree(6, 12, || {
+        let _value = tc.integer(-3, 2);
+        1usize
+    }, |left, right| left + right);
+    assert!((1..=12).contains(&leaves));
+}).settings(Settings::new().seed(Some(17)).test_cases(64)).run();
+```
+
+The two callbacks construct a leaf and combine two subtrees respectively.
+Branches are visited left to right. A leaf overflow abandons the current
+attempt. The runner halves the target for the next attempt and interrupts
+after nine unsuccessful attempts. The maximum supported depth is 64.
+The worker caps tree leaves at 4,096 and list sizes at 1,024. Tree
+generation and replay are covered. General tree shrinking remains open.
+
+From `properties/`, with both Rust packages built using their default
+Cargo target directories, the pinned oracle and Racket on PATH, run in Bash
+
+```bash
+b=../implementations
+w=$b/rust/target/debug/check
+ad=$b/rust/adapted/target/debug/check-adapted
+python differential.py --family product --family records --family nested --family nested-limits --family nested-alias-paths --family branch --family alias-branches --family mixed-records --family set --family unique --family unique-pressure --family unique-precision --family flags --family palette --cases 96 --vary-budget --seed 1451831 --out /tmp/r183a.json --worker "$w"
+python differential.py --family permutation --family subsequence --family repeated-populations --family flatmap --family dict --family dict-capacity --family filter --family filter-boundaries --family discard --cases 96 --vary-budget --seed 1451832 --out /tmp/r183b.json --worker "$ad"
+python recheck.py /tmp/r183a.json /tmp/r183b.json reports/{lean-spans-before,swift-nested-before,java-nested-limits,unique-pressure,clojure-flatmap-before,cpp-dict-before,java-dict-capacity,repeated-populations,zig-filter-before}.json --worker "$w" --worker "$ad" --worker "racket $b/racket/worker.rkt"
+python recheck.py reports/{erlang-sum-before,elixir-list-before,elixir-deletion-before,sum-continuation-before,sum-required-triples-before,sum-pairs-before,sum-triplets-fresh,java-sums-fixed,java-sum-bytes,fixed-pair-wide}.json --replay --check-fixed --worker "$w" --worker "$ad"
+python differential.py --family tree --family tree-budgets --family tree-capacity --family tree-limits --cases 96 --vary-budget --seed 1451833 --out /tmp/r183t.json --worker "$w"
+python recheck.py reports/{trees,tree-budgets,java-tree-capacity,java-trees,csharp-tree,fsharp-trees,ruby-tree,typescript-trees}.json --worker "$w" --worker "$ad"
+# Intentionally corrupt discarded tree attempts. Expect a nonzero exit.
+python differential.py --family tree-budgets --family tree-limits --control --budget 16 --cases 24 --seed 1451834 --out /tmp/r183tc.json --worker "$ad"
+python recheck.py /tmp/r183a.json /tmp/r183b.json /tmp/r183tc.json --worker "$w" --worker "$ad"
+```
+
+Both Rust paths and Racket matched 3,796 generated collection cases
+and 13 reductions. Each Rust path matched 1,308 sum cases, 12 reductions,
+906 independent replays and 906 changed predicates. Both matched 1,226
+historical tree cases. The final recheck matched 2,256 inputs and two
+reductions with corruption disabled. See the
+[tree checks](../../properties/README.md#binary-tree-attempts) for the
+15-path comparison.

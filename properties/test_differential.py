@@ -5,6 +5,24 @@ from differential import compare, difference, draw, h, ref
 
 
 class HarnessTests(unittest.TestCase):
+    def test_tree_control_leaves_accepted_suffix_intact(self):
+        from unittest.mock import patch
+        from differential import Campaign, oracle
+        for depth in (0, 10):
+            p = dict(kind="tree", depth=depth, leaves=1, lo=0, hi=3)
+            run = oracle.record(p, 3, 16)
+            actual = ref.encode(dict(trace=run["trace"], result=run["result"]))
+            with patch("differential.request", return_value=actual):
+                diff = Campaign(None, control=True).check(dict(program=p, seed=3, budget=16))
+            expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
+            if depth:
+                i = next(i for i, e in enumerate(run["trace"]) if len(e["choice_nodes"]) > 3)
+                self.assertEqual(diff["call"], i)
+                expected["trace"][i]["choice_nodes"][0]["was_forced"] = True
+            else:
+                self.assertIsNone(diff)
+            self.assertEqual(actual, expected)
+
     def test_duplicate_control_preserves_draws_and_verdict(self):
         from unittest.mock import patch
         from differential import Campaign, oracle

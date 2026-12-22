@@ -1093,6 +1093,17 @@ class Campaign:
             run = oracle.record(p, seed, budget)
             expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
             actual = request(self.worker, ref.encode(dict(case, budget=budget)))
+            if self.control and p["kind"] == "tree":
+                # Only corrupt a discarded attempt, preserving the entire successful suffix.
+                def width(tree):
+                    return 1 + sum(map(width, tree)) if isinstance(tree, list) else 2
+                for event in actual.get("trace", []):
+                    nodes = event["choice_nodes"]
+                    offset = 0 if p["leaves"] == 1 else 1 + int(nodes[0]["value"])
+                    suffix = 1 + width(event["draws"][0]) if event["draws"] else 0
+                    if len(nodes) > offset + suffix:
+                        nodes[offset]["was_forced"] = not nodes[offset]["was_forced"]
+                        break
             if self.control and p["kind"] in ("unique", "set"):
                 # Discard one duplicate attempt, including its continuation, keeping the output.
                 width = 1 if p["minimum"] == p["maximum"] else 2

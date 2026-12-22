@@ -38,8 +38,10 @@ verification.
 
 Only one reproduction is supported per runner and replay requires panic
 unwinding. Bounds errors panic. Vectors require an explicit maximum.
-Labels are informational and silent draws have the same behavior as draws.
-General multi-choice shrinking, floats, text, unique collections, database
+The original label hashes remain informational. Explicit spans drive mutation.
+The borrowed case exposes [collection and binary tree methods](../README.md#structural-collections-and-binary-trees)
+from the shared Rust engine. Silent draws have the same behavior as draws.
+General multi-choice shrinking, floats, text, database
 support, full health checks, state machines and observation reporting remain open.
 
 ## Verification
@@ -61,9 +63,10 @@ python recheck.py /tmp/rust-adapted.json reports/dependent-compact-before.json \
   reports/elixir-scalars.json --replay --check-fixed --worker "$worker"
 ```
 
-On rustc 1.100.1, the 12 upstream integer tests with [local helpers](tests/upstream.rs)
-and five [native tests](tests/native.rs) passed. The verifier matched 586 runs,
-19,992 callbacks and 198 additional replays. It skipped 153 runs. All 624 fresh
+On rustc 1.100.1, the 12 upstream integer tests with [local helpers](tests/upstream.rs),
+five [native tests](tests/native.rs), six [shared collection tests](../tests/collections.rs)
+and one doctest passed. The verifier matched 643 runs,
+22,250 callbacks and 198 additional replays. It skipped 96 runs. All 624 fresh
 programs matched. Including those programs and historical reports, rechecking
 matched 1,992 generated cases and one reduction, with 391 independent failure
 replays and 391 changed predicates. These results cover the listed inputs only.

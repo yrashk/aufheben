@@ -2655,3 +2655,16 @@ recursive trees and broader public API coverage remain open.
 Lean, Haskell, SBCL, Zig and Racket each matched 1,944 fresh programs,
 724 historical inputs and six reductions. The negative controls caught
 all 48 changes on Lean. These checks supplement the matrix sample.
+
+## Rust structural generation and binary trees
+
+The from-scratch and adapted Rust workers at 838dcd26 (rustc 1.100.1)
+each matched 600/1,002 cases and all six examples in 100/167 families,
+up from 73. They share a native engine. The matrix now has 20,560 matches,
+9,500 unavailable or errored cases and no differences among returned
+traces across 30 paths.
+
+Both passed the [collection campaigns](implementations/rust/README.md#structural-collections-and-binary-trees)
+and [15-path binary tree checks](properties/README.md#binary-tree-attempts)
+against hegeltest 0.6.1 and libhegel 0.53.8. General recursive shrinking,
+nonbinary recursion and full public API coverage remain open.

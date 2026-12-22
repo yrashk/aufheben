@@ -179,6 +179,64 @@ def scalar_fields(parts, nodes):
     return fields
 
 
+def validate_tree(p, event):
+    """Read every depth-first attempt, including prefixes abandoned at the leaf cap."""
+    nodes = iter(event["choice_nodes"])
+
+    def take():
+        node = next(nodes, None)
+        if node is None:
+            raise ValueError("incomplete tree attempt")
+        return node
+
+    def flag(probability=None, forced=False):
+        node = take()
+        value = node["value"]
+        if probability is None:
+            probability = node["constraints"].get("p")
+            if type(probability) is not float or not 0 < probability <= 0.95:
+                raise ValueError("invalid branching probability")
+        expected = dict(type="boolean", value=value, was_forced=forced,
+                        constraints=dict(p=probability))
+        if type(value) is not bool or (forced and value) or difference(expected, node):
+            raise ValueError("invalid tree decision")
+        return value
+
+    if p["leaves"] >= 2 and flag(0.75):
+        scalar_fields([dict(kind="integer", lo=2, hi=p["leaves"])], [take()])
+
+    class LeafLimit(Exception):
+        pass
+
+    def subtree(depth):
+        nonlocal leaves
+        split = flag(0.0, True) if depth == p["depth"] else flag()
+        if split:
+            return [subtree(depth+1), subtree(depth+1)]
+        if leaves == p["leaves"]:
+            raise LeafLimit
+        leaves += 1
+        return scalar_fields([p], [take()])[0]
+
+    retries = 0
+    for _ in range(9):
+        leaves = 0
+        try:
+            tree = subtree(0)
+        except LeafLimit:
+            # The failed leaf has a branch decision but no integer or retry marker.
+            continue
+        if flag(0.5, retries == 2):
+            retries += 1
+            continue
+        expected, verdict = [tree], "pass"
+        break
+    else:
+        expected, verdict = [], "interrupted"
+    if list(nodes) or event["verdict"] != verdict or difference(expected, event["draws"]):
+        raise ValueError("tree choices disagree with result")
+
+
 def validate_selection(p, event):
     """Reconstruct picks from decreasing index ranges, preserving repeated positions."""
     kind, population = p["kind"], p["values"]
@@ -426,6 +484,8 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
             validate_unique(p, event)
         if p["kind"] in ("permutation", "subsequence", "dict"):
             validate_selection(p, event)
+        if p["kind"] == "tree":
+            validate_tree(p, event)
         normalize_floats(event)
     return run
 

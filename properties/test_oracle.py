@@ -893,6 +893,48 @@ class OracleProperties(unittest.TestCase):
             self.assertLessEqual(check(tree, 0), leaves)
         self.check(prop)
 
+    def test_tree_abandoned_attempts_and_terminal_flags(self):
+        from copy import deepcopy
+        p = dict(kind="tree", depth=10, leaves=1, lo=0, hi=3)
+        history = oracle.record(p, 3, 16)["trace"]
+        e = next(e for e in history if len(e["choice_nodes"]) > 3)
+        for change in ("discarded", "short", "terminal", "draw", "extra"):
+            with self.subTest(change=change):
+                altered = deepcopy(e)
+                nodes = altered["choice_nodes"]
+                if change == "discarded":
+                    nodes[0]["was_forced"] = True
+                elif change == "short":
+                    nodes.pop(1)
+                elif change == "terminal":
+                    nodes[-1]["was_forced"] = True
+                elif change == "draw":
+                    altered["draws"] = [False]
+                else:
+                    nodes.append(nodes[-1])
+                with self.assertRaises(ValueError):
+                    oracle.validate_tree(p, altered)
+        p["depth"] = 0
+        e = oracle.record(p, 3, 2)["trace"][0]
+        e["choice_nodes"][0]["was_forced"] = False
+        with self.assertRaises(ValueError):
+            oracle.validate_tree(p, e)
+
+    def test_tree_retry_cap(self):
+        p = dict(kind="tree", depth=1, leaves=1, lo=0, hi=0)
+        split = dict(type="boolean", value=True, constraints=dict(p=1/3), was_forced=False)
+        leaf = dict(type="boolean", value=False, constraints=dict(p=0.0), was_forced=True)
+        x = dict(type="integer", value=0, was_forced=False,
+                 constraints=dict(min_value=0, max_value=0, weights=None, shrink_towards=0))
+        nodes = []
+        for i in range(9):
+            nodes.extend([dict(split, constraints=dict(p=1/(3+2*i))), leaf, x, leaf])
+        e = dict(draws=[], verdict="interrupted", choice_nodes=nodes)
+        oracle.validate_tree(p, e)
+        del nodes[-4:]
+        with self.assertRaises(ValueError):
+            oracle.validate_tree(p, e)
+
     def test_tree_capacity(self):
         def prop(tc):
             p = program(tc, "tree-capacity")
