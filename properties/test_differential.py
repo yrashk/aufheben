@@ -5,6 +5,25 @@ from differential import compare, difference, draw, h, ref
 
 
 class HarnessTests(unittest.TestCase):
+    def test_filter_control_only_drops_a_rejected_choice(self):
+        from unittest.mock import patch
+        from differential import Campaign, oracle
+        for lo in (0, 1):
+            p = dict(kind="filter", lo=lo, hi=1, divisor=2)
+            case = dict(program=p, seed=1, budget=2)
+            run = oracle.record(p, 1, 2)
+            response = ref.encode(dict(trace=run["trace"], result=run["result"]))
+            with patch("differential.request", return_value=response):
+                diff = Campaign(None, control=True).check(case)
+            expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
+            if lo == 0:
+                self.assertEqual(diff["call"], 0)
+                self.assertEqual(diff["category"], "generate:.choice_nodes.length")
+                self.assertEqual(expected["trace"][0]["choice_nodes"].pop(0)["value"], 0)
+            else:
+                self.assertIsNone(diff)
+            self.assertEqual(response, expected)
+
     def test_list_control_preserves_completed_draws_and_minimum(self):
         import oracle
         from differential import Campaign

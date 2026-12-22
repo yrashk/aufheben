@@ -2534,3 +2534,21 @@ wide-pair programs and the [nine supplemental cases](properties/README.md#fixed-
 including 216 independent replays and 216 changed predicates across paths.
 Neither Swift path, Haskell, Lean, SBCL nor Odin has complete wide-pair
 coverage. The supplemental cases do not increase the ranking denominator.
+
+## Position sampling and filter retries (F155)
+
+Zig 0.14.1 at e6dae4d matches 409/1,002 programs and 67/167 complete
+families. The nine additions cover permutations, subsequences, repeated
+populations, dictionaries and their capacity boundary, dependent Boolean
+lists, integer filters, filter boundaries and discarded draws. Across 30
+paths the matrix records 19,330 matches, 10,730 unavailable or errored runs
+and zero completed differences. The standalone Zig corpus still skips
+185 runs. See [limits and commands](implementations/zig/README.md#positions-dependent-lists-and-filters).
+
+Zig, Racket and native Python matched 1,028 collection programs and
+three reductions each. Against hegeltest 0.6.1 and libhegel 0.53.8, all
+17 filter-capable paths matched the 192 original programs and two
+reductions after the Zig mutation fix. The [retry control](properties/README.md#filter-retry-visibility)
+detected all 16 deliberately shortened traces.
+All 17 also matched 384 fresh filter programs and 96 discard programs
+(8,160 worker comparisons). These extra campaigns are outside the ranking.

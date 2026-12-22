@@ -14,3 +14,9 @@ The Zig stream samples continuations from the low byte of a random word.
 The worker interleaves those choices with element nodes. List length is
 part of the native mutation cache key. Lists and tuples share the 64-slot
 event buffer. Failure blobs support flat tuples and lists. General list shrinking remains open.
+
+Position sampling follows the pinned Python generator's
+`_draw_index_sample` in `hegel/generators/collections.py`. Zig keeps a
+bounded array of remaining indices. The filter mutation rule follows
+`libhegel/src/native/test_runner.rs` in the reference source. Both
+algorithms run entirely in [the Zig runner](src/hegel.zig).

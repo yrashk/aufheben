@@ -1078,6 +1078,13 @@
       "title": "Fixed-pair reducers continued after 500 improvements",
       "case": "Draw two integers from 0 through 2⁶⁰. Fail when their sum reaches 2⁶⁰ + 1. Use seed 17511437125488159440 and budget 31.",
       "body": "**Fixed in all 24 paths that support this property.** The [first campaign](properties/reports/zig-pair-limit-before.json) found a Zig trace that kept shrinking after Rust had stopped. The same reduced case exposed the missing limit in 23 other paths.\n\nAt callback 1,124 the two engines made different decisions.\n\n| Engine | Action | Pair |\n| --- | --- | --- |\n| Rust reference | Report the final failure | `[33554432, 1152921504573292545]` |\n| Earlier Zig | Try improvement 501 | `[16777216, 1152921504590069761]` |\n\nBoth pairs fail. The Rust core in `libhegel 0.53.8` stops at 500 **accepted improvements**. The 592 unsuccessful shrink attempts cost no improvements. Counting callbacks would stop too early.\n\nThe [boundary probes](properties/reports/pair-limit.json) show why this matters. With the same seed and a threshold one above the maximum, 2⁵⁷ takes 486 improvements and 1,165 callbacks. At 2⁵⁸ the cap ends the search after just 1,104 callbacks. The [regression check](properties/pair_limit.py) verifies that the next callback after improvement 500 reports the same failure and choices."
+    },
+    {
+      "id": "F155",
+      "category": "Generation",
+      "title": "Zig reused an interrupted filter draw for mutation",
+      "case": "Draw an integer from −5 to 5 and keep only odd values. Use seed 8316709377438139648 and budget 64.",
+      "body": "**Fixed in Zig.** The [filter campaign](properties/reports/zig-filter-before.json) found 27 differences in 192 programs. Hegel reduced them to two examples. One changes the verdict. The other changes the choices while the returned value stays the same.\n\n| Callback | Rust choices | Earlier Zig choices |\n| --- | --- | --- |\n| 44 | `[0, 4, -4]` | `[0, 4, -4]` |\n| 45 | `[3]` | `[-4, 4, -4]` |\n\nAll three attempts at callback 44 are even. Rust records an interruption and starts a fresh draw. Zig copied the last choice into the first slot and exhausted another three attempts.\n\nZig now remembers interrupted choices for duplicate detection and selects only successful draws as mutation sources. All 17 paths supporting filters matched both reductions and all 192 original programs.\n\n**Why compare retries?** In the second example the engines both return `1`. Rust first rejects `0`. The [control test](properties/test_differential.py) deliberately hides a rejected choice while leaving the reported value and verdict intact."
     }
   ]
 }

@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, fifteen native tests passed. The verifier matched 537 runs, 17,830 callbacks and 134 independent replays, skipping 202 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, twenty native tests passed. The verifier matched 554 runs, 18,835 callbacks and 134 independent replays, skipping 185 unsupported runs.
 
 ## Native properties
 
@@ -122,6 +122,42 @@ and 42 negative controls. The mixed campaigns covered 64 saved and 128
 fresh tapes. The final command checked 906 replays and 906 changed
 predicates including passing callbacks and consumed bytes. It skipped
 414 nonfailures. See the [limit regression](../../properties/README.md#fixed-pair-improvement-limit).
+
+## Positions, dependent lists and filters
+
+Use `.permutation` or `.subsequence` with `.population` up to 64. The
+callback sees original positions, so equal elements can be sampled
+separately. Subsequences preserve source order. A `.dict` uses alternating
+key positions and Boolean values, up to 32 entries. The worker accepts
+distinct string keys. Exhausting the available positions ends a draw
+without a final continuation marker.
+
+For `.flatmap`, choose bounds within 0 through 63. The first choice
+determines how many Boolean values follow. For `.filter`, specify
+integer bounds and a positive `.divisor`. The property receives the first
+nonmultiple. Observers see up to three attempts, including interruptions
+when all three fail. General predicates and shrinking these structures
+remain open.
+
+Run from `properties/` in Bash with the pinned oracle and Racket installed.
+
+```bash
+w=../implementations/zig/zig-out/bin/worker
+python differential.py --family permutation --family subsequence --family repeated-populations --family flatmap --cases 128 --vary-budget --seed 1451761 --out /tmp/z176.json --worker "$w"
+python differential.py --family dict --family dict-capacity --cases 128 --vary-budget --seed 1451762 --out /tmp/zdict176.json --worker "$w"
+python recheck.py /tmp/z176.json /tmp/zdict176.json reports/{clojure-flatmap-before,cpp-dict-before,java-dict-capacity,repeated-populations}.json --worker "$w" --worker "racket ../implementations/racket/worker.rkt" --worker "python -S ../implementations/python/worker.py"
+python differential.py --family filter --family filter-boundaries --cases 192 --vary-budget --seed 1451764 --out /tmp/fz176.json --worker "$w"
+python differential.py --family discard --cases 96 --vary-budget --seed 1451766 --out /tmp/discard176.json --worker "$w"
+python recheck.py reports/zig-filter-before.json /tmp/fz176.json /tmp/discard176.json --worker "$w"
+# Deliberate removal of a retry. Expect a nonzero exit.
+python differential.py --family filter --cases 16 --control --seed 1451765 --out /tmp/fneg176b.json --worker "$w"
+```
+
+The three workers matched 768 fresh and 260 historical collection programs
+plus three reductions. Zig matched 480 fresh filter and discard cases and
+the [first filter campaign](../../properties/reports/zig-filter-before.json)
+(seed 1451763, 96 varied-budget cases per filter family and two reductions).
+The retry control detected all 16 corruptions.
 
 ## Limits
 

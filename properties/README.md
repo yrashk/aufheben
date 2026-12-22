@@ -2417,3 +2417,44 @@ Each of the 24 workers matched nine traces, nine independent failure
 replays and nine changed predicates. Five probes reach the cap. These
 supplement the six scored examples. They do not test elapsed-time limits
 or the separate guard for stalled searches.
+
+## Filter retry visibility
+
+An integer filter retries up to three times. Keep all choices, including
+the rejected ones. An exhausted callback is interrupted and cannot start
+a span mutation. The [F155 campaign](reports/zig-filter-before.json)
+contains two reduced examples. One requires inspecting choices even
+though the returned integer agrees.
+
+Generate the two fresh reports and run the negative control from the
+[Zig guide](../implementations/zig/README.md#positions-dependent-lists-and-filters).
+The control removes a rejected attempt only when a retry exists.
+Use the same toolchains and Go build as in the fixed pair check above.
+Run from this directory in Bash.
+
+```bash
+b=../implementations
+workers=(
+ --worker "racket $b/racket/worker.rkt"
+ --worker "python -S $b/python/worker.py"
+ --worker "python -S $b/python/frontend_worker.py"
+ --worker /tmp/go174
+ --worker $b/zig/zig-out/bin/worker
+ --worker "ruby --disable-gems $b/ruby/worker.rb"
+ --worker "ruby --disable-gems $b/ruby/meganemura-adapted/worker.rb"
+ --worker "$b/nim/build/worker"
+ --worker "julia --project=$b/julia $b/julia/worker.jl"
+ --worker "$b/cpp/build/check"
+ --worker "$b/cpp/build/adapted-worker"
+
+ --worker "$b/clojure/worker.sh"
+ --worker "$b/clojure/adapted/worker.sh"
+
+ --worker "$b/java/worker.sh"
+ --worker "node $b/typescript/dist/worker.js"
+ --worker "dotnet $b/csharp/Check/bin/Release/net8.0/Check.dll"
+ --worker "dotnet $b/fsharp/Check/bin/Release/net8.0/Check.dll"
+)
+python recheck.py reports/zig-filter-before.json "${workers[@]}"
+python recheck.py /tmp/fz176.json /tmp/discard176.json "${workers[@]}"
+```

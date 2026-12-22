@@ -1093,6 +1093,13 @@ class Campaign:
             run = oracle.record(p, seed, budget)
             expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
             actual = request(self.worker, ref.encode(dict(case, budget=budget)))
+            if self.control and p["kind"] == "filter":
+                # Preserve the draw and verdict but hide a rejected retry.
+                for event in actual.get("trace", []):
+                    nodes = event.get("choice_nodes")
+                    if nodes and len(nodes) > 1:
+                        del nodes[0]
+                        break
             if self.control and p["kind"] == "integer" and p["hi"] >= 5:
                 actual["trace"][0]["choice_nodes"][0]["was_forced"] = True
             if self.control and p["kind"] == "list" and "fail_at" in p and p["minimum"] < p["maximum"]:
