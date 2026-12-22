@@ -191,7 +191,140 @@ const Trace = struct {
 fn alwaysFail(_: []const i128) h.Verdict {
     return .fail;
 }
+const comp = h.composite;
+fn useComposite(v: J) bool {
+    const kind = str(get(v, "kind")) catch return false;
+    if (eq(kind, "branch") or eq(kind, "unique") or eq(kind, "set")) return true;
+    if (eq(kind, "sequence")) {
+        const element = get(get(v, "element"), "kind");
+        if (element != .string) return false;
+        return eq(element.string, "branch") or eq(element.string, "tuple") or eq(element.string, "sequence") or eq(element.string, "constant");
+    }
+    if (eq(kind, "tuple")) {
+        const parts = get(v, "parts");
+        if (parts == .array) for (parts.array.items) |part| {
+            const tag = get(part, "kind");
+            if (tag == .string and (eq(tag.string, "sequence") or eq(tag.string, "tuple") or eq(tag.string, "branch"))) return true;
+        };
+    }
+    return false;
+}
+
+fn recipe(a: Allocator, v: J, depth: usize) anyerror!comp.Recipe {
+    if (depth > 32) return error.Unsupported;
+    const kind = std.meta.stringToEnum(comp.Kind, try str(get(v, "kind"))) orelse return error.Unsupported;
+    var p = comp.Recipe{ .kind = kind };
+    switch (kind) {
+        .tuple, .branch => {
+            const parts = get(v, "parts");
+            if (parts != .array) return error.InvalidProgram;
+            const children = try a.alloc(comp.Recipe, parts.array.items.len);
+            for (parts.array.items, children) |part, *child| child.* = try recipe(a, part, depth + 1);
+            p.parts = children;
+        },
+        .sequence, .unique, .set => {
+            p.minimum = std.math.cast(usize, try int(get(v, "minimum"))) orelse return error.InvalidProgram;
+            p.maximum = std.math.cast(usize, try int(get(v, "maximum"))) orelse return error.InvalidProgram;
+            if (kind == .sequence) {
+                const parts = try a.alloc(comp.Recipe, 1);
+                parts[0] = try recipe(a, get(v, "element"), depth + 1);
+                p.parts = parts;
+            } else p.bounds = .{ .lo = try int(get(v, "lo")), .hi = try int(get(v, "hi")) };
+        },
+        .sample => {
+            const values = get(v, "values");
+            if (values != .array) return error.InvalidProgram;
+            const items = try a.alloc(comp.Value, values.array.items.len);
+            for (values.array.items, items) |raw, *item| item.* = switch (raw) {
+                .string => .{ .string = raw.string },
+                .bool => .{ .boolean = raw.bool },
+                else => .{ .integer = try int(raw) },
+            };
+            p.values = items;
+        },
+        .integer, .affine, .boolean, .constant => {
+            const leaf = try parseProgram(a, v);
+            p.bounds = leaf.bounds;
+            p.offset = leaf.offset;
+            p.scale = leaf.scale;
+        },
+    }
+    return p;
+}
+
+const CompositeTrace = struct {
+    count: usize = 0,
+    out: std.ArrayList(u8),
+    fn value(self: *CompositeTrace, v: comp.Value) anyerror!void {
+        const w = self.out.writer();
+        switch (v) {
+            .integer => |x| try std.json.stringify(num(x), .{}, w),
+            .string => |s| try std.json.stringify(s, .{}, w),
+            .boolean => |b| try std.json.stringify(b, .{}, w),
+            .array, .set => |fields| {
+                if (v == .set) try w.writeAll("[\"set\",");
+                try w.writeByte('[');
+                for (fields, 0..) |field, i| {
+                    if (i != 0) try w.writeByte(',');
+                    try self.value(field);
+                }
+                try w.writeByte(']');
+                if (v == .set) try w.writeByte(']');
+            },
+        }
+    }
+    fn observe(ctx: ?*anyopaque, event: comp.Event) anyerror!void {
+        const self: *CompositeTrace = @ptrCast(@alignCast(ctx.?));
+        const w = self.out.writer();
+        if (self.count != 0) try w.writeByte(',');
+        self.count += 1;
+        try w.print("{{\"phase\":\"{s}\",\"verdict\":\"{s}\",\"draws\":[", .{ @tagName(event.phase), @tagName(event.verdict) });
+        if (event.value) |v| try self.value(v);
+        try w.writeAll("],\"choice_nodes\":[");
+        for (event.nodes, 0..) |n, i| {
+            if (i != 0) try w.writeByte(',');
+            switch (n.value) {
+                .boolean => |b| try std.json.stringify(.{ .type = "boolean", .value = b, .was_forced = n.forced, .constraints = .{ .p = n.probability } }, .{}, w),
+                .integer => |x| try std.json.stringify(.{ .type = "integer", .value = num(x), .was_forced = false, .constraints = .{ .min_value = num(n.bounds.lo), .max_value = num(n.bounds.hi), .weights = null, .shrink_towards = 0 } }, .{}, w),
+            }
+        }
+        try w.writeAll("]}");
+    }
+    fn fail(_: ?*anyopaque, _: comp.Value) h.Verdict {
+        return .fail;
+    }
+};
+
+fn executeComposite(a: Allocator, req: J, default_budget: usize) ![]const u8 {
+    const raw = get(req, "program");
+    if (get(raw, "fail_at") != .null) return error.Unsupported;
+    const p = try recipe(a, raw, 0);
+    var trace = CompositeTrace{ .out = std.ArrayList(u8).init(a) };
+    const w = trace.out.writer();
+    var settings = comp.Settings{ .budget = default_budget, .observe = CompositeTrace.observe, .context = &trace, .suppress_filter = flag(get(raw, "suppress_filter")) };
+    if (get(req, "op") != .null and !eq(try str(get(req, "op")), "run")) {
+        if (!eq(try str(get(req, "op")), "replay")) return error.Unsupported;
+        settings.property = CompositeTrace.fail;
+        try w.writeAll("{\"event\":");
+        const e = try comp.replay(a, p, settings, try str(get(req, "blob")));
+        if (e.verdict != .fail) return error.InvalidReplay;
+        var buf: tape.Buffer = undefined;
+        try w.print(",\"blob\":\"{s}\"}}", .{try e.encode(&buf)});
+    } else {
+        settings.seed = std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
+        if (get(req, "budget") != .null) settings.budget = std.math.cast(usize, try int(get(req, "budget"))) orelse return error.InvalidBudget;
+        if (settings.budget > 100000) return error.Unsupported;
+        try w.writeAll("{\"trace\":[");
+        const result = try comp.check(a, p, settings);
+        try w.print("],\"result\":{{\"status\":\"{s}\"", .{@tagName(result)});
+        if (result == .health_check) try w.writeAll(",\"check\":\"filter_too_much\"");
+        try w.writeAll("}}");
+    }
+    return trace.out.items;
+}
+
 fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
+    if (useComposite(get(req, "program"))) return executeComposite(a, req, default_budget);
     const p = try parseProgram(a, get(req, "program"));
     var trace = Trace{ .out = std.ArrayList(u8).init(a), .p = p, .raw = get(req, "program") };
     const w = trace.out.writer();

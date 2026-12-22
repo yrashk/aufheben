@@ -1,3 +1,7 @@
+pub const composite = @import("composite.zig");
+test {
+    _ = composite;
+}
 // Scalar property runner. All mutable state belongs to a single check.
 const std = @import("std");
 const Stream = @import("stream.zig");
