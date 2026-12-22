@@ -55,8 +55,8 @@ def command(name, cache):
     source = cache / f"{name}-{PINS[name]}"
     if name == "java":
         return ["java", "-cp", f"{source}:{source}/*", "Baseline"]
-    if name == "go":
-        return [cache / "go-baseline"]
+    if name in ("go", "cpp"):
+        return [cache / f"{name}-baseline"]
     if name == "typescript":
         return ["node", HERE / "workers/typescript.mjs", source]
     if name in ("meganemura", "hiasinho"):
@@ -96,7 +96,7 @@ def run_all(name, worker):
             if name == "hiasinho" and (p["kind"] not in {"integer", "list", "dependent"} or p.get("suppress_filter")):
                 skipped["suppression" if p.get("suppress_filter") else p["kind"]] += 1
                 continue
-            if name in ("go", "hiasinho") and any(not -(1<<63) <= p[k] < 1<<63 for k in ("lo","hi") if k in p):
+            if name in ("cpp", "go", "hiasinho") and any(not -(1<<63) <= p[k] < 1<<63 for k in ("lo","hi") if k in p):
                 skipped["outside_i64"] += 1
                 continue
             case = dict(program=p, seed=decode(run["seed"]),

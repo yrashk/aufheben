@@ -1,0 +1,40 @@
+{
+  "comparison": "callback draws, verdicts, run status",
+  "corpus_sha256": "f60a61f5c6eab5afe05eeda4f3ea0076abde6d32990a94ce96db68e0b082924a",
+  "counts": {
+    "replay_matches": 198,
+    "replays": 198,
+    "run_matches": 581,
+    "runs": 581
+  },
+  "differences": {},
+  "frontend_differences": {},
+  "identity": {
+    "compiler": "14.2.0",
+    "core": "0.53.8",
+    "core_binary_sha256": "148139caa60916fc1106f206e385f06b6823b039167d5db3aef144ab8f7164c5"
+  },
+  "project": "cpp",
+  "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f",
+  "skipped": {
+    "binary": 9,
+    "branch": 5,
+    "dict": 3,
+    "filter": 5,
+    "flatmap": 3,
+    "float": 32,
+    "ipv4": 9,
+    "ipv6": 6,
+    "outside_i64": 5,
+    "permutation": 3,
+    "sequence": 14,
+    "set": 3,
+    "subsequence": 3,
+    "text": 19,
+    "tree": 6,
+    "tuple": 9,
+    "unique": 3,
+    "uuid": 21
+  },
+  "witnesses": {}
+}

@@ -9,6 +9,7 @@ projects](../implementations/PORTS.md).
 | --- | --- | --- | --- | --- |
 | Python 0.6.1 | 0.53.8 | 739 / 739 | 198 / 198 | [full](reports/python.json) |
 | Go | 0.53.8 | 383 / 581 | 198 / 198 | [callbacks](reports/go.json) |
+| C++ | 0.53.8 | 581 / 581 | 198 / 198 | [callbacks](reports/cpp.json) |
 | Java JNA | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/java.json) |
 | TypeScript | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/typescript.json) |
 | meganemura Ruby 0.5.11 | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/meganemura.json) |
@@ -29,7 +30,7 @@ callback directly, so perfect fixture matches cannot reveal this loss.
 
 Other workers compare chronological callback draws, verdicts and final status.
 They exercise integers, dependent bounds, lists, affine maps and plain and
-weighted booleans where supported. Go and hiasinho use signed 64-bit bounds.
+weighted booleans where supported. C++, Go and hiasinho use signed 64-bit bounds.
 Hiasinho lacks the boolean, map and suppression APIs used here. Skips include
 adapter gaps and never count as matches. Blob replay checks the failing draws
 and verdict. It does not check whether these bindings emit identical blobs.
@@ -46,7 +47,7 @@ frontend bug. Check the adapter and compare with a same-version core first.
 ## Reproduce on Linux x86-64
 
 Run inside this directory. Python 3.12 in a fresh virtual environment works.
-The other adapters use Go 1.26.12, Java 21, Node 24 with npm, Ruby 3.4 with ffi, and curl.
+The other adapters use g++ 14 (reflection and throw-site capture disabled), Go 1.26.12, Java 21, Node 24 with npm, Ruby 3.4 with ffi, and curl.
 Select any subset of the names for preparation. The default cache is
 `~/.cache/aufheben/baselines`. Use the same `--cache PATH` for both commands
 if overriding it. Preparation verifies SHA-256 pins, extracts into scratch
@@ -57,8 +58,8 @@ python -m pip install hegeltest==0.6.1
 python -m unittest test_baseline
 python run.py python
 gem install ffi -v 1.17.4
-CGO_ENABLED=0 python prepare.py go java typescript meganemura hiasinho
-for name in go java typescript meganemura hiasinho; do
+CGO_ENABLED=0 python prepare.py cpp go java typescript meganemura hiasinho
+for name in cpp go java typescript meganemura hiasinho; do
   python run.py "$name"
 done
 ```

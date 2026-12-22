@@ -11,7 +11,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 DEFAULT = Path.home() / ".cache/aufheben/baselines"
 PIN = "d5c3c7388768de8c039a46bc09edb44344ec438f"
-PINS = dict(python="hegeltest==0.6.1", go=PIN, java=PIN, typescript=PIN,
+PINS = dict(python="hegeltest==0.6.1", cpp=PIN, go=PIN, java=PIN, typescript=PIN,
             meganemura="cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c",
             hiasinho="35927a2f4bde5af2de485ad9b4495ba6da108e6d")
 ARCHIVES = {
@@ -85,6 +85,17 @@ def prepare(name, cache):
         with tarfile.open(archive) as tar:
             tar.extractall(base, filter="data")
         source, = base.iterdir()
+        if name == "cpp":
+            fetch(cache / "json.hpp",
+                  "https://raw.githubusercontent.com/nlohmann/json/v3.12.0/single_include/nlohmann/json.hpp",
+                  "aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63")
+            cpp = source / "frontends/cpp"
+            subprocess.run(["g++", "-std=c++20", "-pthread", "-DHEGEL_HAS_REFLECTION=0",
+                            "-DHEGEL_HAS_THROW_SITE=0", "-I", source / "libhegel/include",
+                            "-I", cpp / "include", "-I", cpp / "src", "-iquote", cache,
+                            HERE / "workers/cpp.cpp", *sorted((cpp / "src").glob("*.cpp")),
+                            cache / filename, "-o", cache / "cpp-baseline"], cwd=base, check=True)
+            return
         if name == "go":
             work = base / "adapter"
             work.mkdir()
