@@ -40,7 +40,7 @@ See the [MIT license](adapted/LICENSE).
 The [adapted generator modules](adapted/lib/hegel/generators.ex) keep
 the upstream schema parser, integer validation, mapping, alternatives,
 tuple and sampling constructors. The local test case interprets the
-schemas. We added weighted booleans, fixed-size lists and choice labels.
+schemas. We added weighted booleans, bounded lists and choice labels.
 The two Mix projects compile the same Elixir runner, random stream,
 reducer and replay code. Each compiles only its own generator modules.
 
@@ -48,3 +48,6 @@ The [selected upstream tests](adapted/test/generators_test.exs) exercise
 both schema parsing and callbacks. Run
 `python3 implementations/provenance.py elixir-adapted --diff` from the repository root.
 The [unmodified binding](../../baselines/reports/elixir.json) has its own comparison.
+
+Both Elixir frontends delegate list continuation and replay to
+`Hegel.TestCase` and use their own generator callbacks for each element.

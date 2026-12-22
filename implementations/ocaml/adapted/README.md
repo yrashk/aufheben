@@ -21,8 +21,8 @@ _build/default/adapted/check.exe ../../fixtures
 The tests run six upstream primitive examples and the shared native
 regressions through both frontends. The adaptation also runs three upstream
 combinator examples and checks branch printers, mapping and dependent draws.
-The frozen verifier matched 591 runs, 20,153 callbacks and 198 failure
-replays. It skipped 148 runs.
+The frozen verifier matched 602 runs, 20,473 callbacks and 198 failure
+replays. It skipped 137 runs.
 
 ## Scope
 
@@ -31,3 +31,9 @@ The subset includes integers, booleans, bounded lists, sampling, constants,
 or `with_printer`. Printer tests cover direct rendering only. The runner
 ignores source locations and labels. PPX support, observation reporting,
 general nested shrinking and full combinator trace coverage remain open.
+
+## Bounded sequence coverage
+
+The worker now checks boolean and sampled sequences through the
+native list generator. A sampled element records its zero-based index.
+See the [six-worker checks](../../../properties/README.md#bounded-lists-and-replay-on-the-beam). General nested sequences remain open.

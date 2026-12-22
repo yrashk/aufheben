@@ -34,11 +34,11 @@ exhaustion. Explicit seeds take precedence over HEGEL_SEED.
 
 Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
 as errors, run EUnit and check the corpus without Python or Rust.
-All six upstream hegel_tests and nine local tests passed. The local suite
+All six upstream hegel_tests and eleven local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
-The verifier matched 466 runs with 15,644 callbacks and 134 independent
-replays. It skipped 273 unsupported runs.
+The verifier matched 538 runs with 17,862 callbacks and 134 independent
+replays. It skipped 201 unsupported runs.
 
 From properties/ with Bash and the pinned oracle environment
 
@@ -62,7 +62,7 @@ forced-flag control detected nine mismatches and reduced the first to 0…5.
 The portable run adapter covers boolean, weighted boolean, integer and
 affine generators, constants, samples and flat scalar tuples. Exact shrinking
 is limited to one integer. Multi-choice failures receive confirmation and
-final replay. List, map, bind, frequency and filter combinators can
+final replay. Map, bind, frequency and filter combinators can
 generate values but lack general reduction and portable mutation coverage.
 This engine follows the pinned oracle search, including the behavior in
 [F80](https://yrashk.com/aufheben/findings.html#F80).
@@ -90,3 +90,12 @@ integers. The local `hegel_gen:sampled_from/1` extension draws a zero-based
 index, then returns the corresponding element. The original `sample/2`
 continues to run a generator repeatedly. The worker encodes native tuples
 as JSON arrays. Mutation of groups containing multiple choices remains open.
+
+## Bounded sequence coverage
+
+The [bounded list checks](../../properties/README.md#bounded-lists-and-replay-on-the-beam) cover integer elements, booleans
+and samples. Fixed sizes consume no length choice. Variable sizes record
+continuation choices, including forced decisions at both limits.
+The worker can independently replay a list sum failure and report a
+passing callback when the threshold increases. Generating the complete
+shrink trace for list sum failures remains open.

@@ -136,5 +136,11 @@ with 153 runs skipped.
 Sampling, constants and mapped integers participate in the same mutation
 schedule as booleans and integers. The [mixed tuple campaign](../../properties/README.md#ocaml-mixed-tuples)
 covers both this frontend and the [adapted generators](adapted/README.md).
-The expanded verifier matched 591 runs, 20,153 callbacks and 198 replays,
-with 148 skips.
+The expanded verifier matched 602 runs, 20,473 callbacks and 198 replays,
+with 137 skips.
+
+## Bounded sequence coverage
+
+The worker now checks boolean and sampled sequences through the
+native list generator. A sampled element records its zero-based index.
+See the [six-worker checks](../../properties/README.md#bounded-lists-and-replay-on-the-beam). General nested sequences remain open.

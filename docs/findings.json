@@ -1029,6 +1029,13 @@
       "title": "Erlang skipped mutations of repeated booleans",
       "case": "Draw two booleans with seed 3326683751766406156 and budget 11.",
       "body": "**Fixed in native Erlang.** In the [first campaign](properties/reports/erlang-product-before.json), 17 of 64 mixed tuples diverged. Hegel reduced a tuple with mapped integers and a sample to just two booleans.\n\n| Engine | Callback 11 |\n| --- | --- |\n| Reference Rust | `[false, false]` |\n| Initial Erlang tuple worker | `[true, false]` |\n\nErlang treated all-integer tapes as a single group and ignored other tapes during mutation. It now records which choices each generator consumed, selects a repeated label, and checks constraints before copying. The [native tests](implementations/erlang/test/scalar_tests.erl) check the reduced seed and sample indices. Multi-choice spans still require separate mutation support."
+    },
+    {
+      "id": "F148",
+      "category": "Generation",
+      "title": "Erlang drew a length even for empty lists",
+      "case": "Draw a fixed empty list of integers in the range 0 to 0, seed 8709371130033480898, budget 1.",
+      "body": "**Fixed in native Erlang.** The [reduced examples](properties/reports/erlang-list-before.json) show why comparing return values misses the problem.\n\n| Engine | Returned list | Choice tape |\n| --- | --- | --- |\n| Rust | `[]` | Empty |\n| Initial native Erlang | `[]` | One integer, zero |\n\nThe generator picked a length before drawing the elements. A fixed length needs no extra choice. For variable lengths Rust asks whether to continue, recording even the decisions forced by the minimum and maximum. This changes the tape that replay must consume and the random stream available to later draws.\n\nThe native Erlang and Elixir engines now validate those decisions during replay. The [cross-language campaign](properties/README.md#bounded-lists-and-replay-on-the-beam) checks generation and failure replay separately. Full list shrinking remains open on the BEAM."
     }
   ]
 }

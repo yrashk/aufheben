@@ -141,36 +141,74 @@ def validate_product(parts, run, budget):
         nodes = event["choice_nodes"]
         if event["phase"] != "generate" or event["verdict"] != "pass" or len(nodes) != count:
             raise ValueError("incorrect product choice count or phase")
-        choices = iter(nodes)
-        fields = []
-        for p in parts:
-            kind = p["kind"]
-            if kind == "constant":
-                fields.append(p["value"])
-                continue
-            node = next(choices)
-            x = node["value"]
-            if kind == "boolean":
-                if type(x) is not bool:
-                    raise ValueError("incorrect product boolean")
-                expected = dict(type="boolean", value=x, was_forced=False, constraints=dict(p=0.5))
-            else:
-                if isinstance(x, list) and len(x) == 2 and x[0] == "integer":
-                    x = int(x[1])
-                lo, hi = (0, len(p["values"])-1) if kind == "sample" else (p["lo"], p["hi"])
-                if type(x) is not int or not lo <= x <= hi:
-                    raise ValueError("product choice outside bounds")
-                expected = dict(type="integer", value=x, was_forced=False,
-                                constraints=dict(min_value=lo, max_value=hi, weights=None, shrink_towards=0))
-                if kind == "affine":
-                    x = p["scale"] * x + p["offset"]
-                elif kind == "sample":
-                    x = p["values"][x]
-            if difference(ref.encode(expected), node):
-                raise ValueError("incorrect product choice encoding or constraints")
-            fields.append(x)
+        fields = scalar_fields(parts, nodes)
         if difference(ref.encode([fields]), ref.encode(event["draws"])):
             raise ValueError("product fields disagree with choices")
+
+
+def scalar_fields(parts, nodes):
+    """Reconstruct scalar values from a tape without invoking the generator."""
+    choices = iter(nodes)
+    fields = []
+    for p in parts:
+        kind = p["kind"]
+        if kind == "constant":
+            fields.append(p["value"])
+            continue
+        node = next(choices)
+        x = node["value"]
+        if kind == "boolean":
+            if type(x) is not bool:
+                raise ValueError("incorrect scalar boolean")
+            expected = dict(type="boolean", value=x, was_forced=False, constraints=dict(p=0.5))
+        else:
+            if isinstance(x, list) and len(x) == 2 and x[0] == "integer":
+                x = int(x[1])
+            lo, hi = (0, len(p["values"])-1) if kind == "sample" else (p["lo"], p["hi"])
+            if type(x) is not int or not lo <= x <= hi:
+                raise ValueError("scalar choice outside bounds")
+            expected = dict(type="integer", value=x, was_forced=False,
+                            constraints=dict(min_value=lo, max_value=hi, weights=None, shrink_towards=0))
+            if kind == "affine":
+                x = p["scale"] * x + p["offset"]
+            elif kind == "sample":
+                x = p["values"][x]
+        if difference(ref.encode(expected), node):
+            raise ValueError("incorrect scalar choice encoding or constraints")
+        fields.append(x)
+    return fields
+
+
+def validate_sequence(p, run):
+    """Check continuation decisions separately from the choices inside each element."""
+    element = dict(p, kind="integer") if p["kind"] == "list" else p["element"]
+    if element["kind"] not in ("boolean", "integer", "sample"):
+        return
+    low, high = p["minimum"], p["maximum"]
+    probability = 1 - 1 / (2 + min(max(low, 5), (high-low)/2))
+    for event in run["trace"]:
+        if event["phase"] == "unreported" or event["verdict"] == "interrupted":
+            continue
+        xs, = event["draws"]
+        n = len(xs)
+        if not low <= n <= high:
+            raise ValueError("sequence outside length bounds")
+        nodes = event["choice_nodes"]
+        if low == high:
+            if len(nodes) != n:
+                raise ValueError("fixed sequence must omit continuation choices")
+        else:
+            if len(nodes) != 2*n+1:
+                raise ValueError("missing or extra sequence choices")
+            for i, flag in enumerate(nodes[::2]):
+                expected = dict(type="boolean", value=i<n, was_forced=i<low or i==high,
+                                constraints=dict(p=probability))
+                if difference(expected, flag):
+                    raise ValueError("incorrect continuation choice")
+            nodes = nodes[1::2]
+        fields = scalar_fields([element]*n, nodes)
+        if difference(ref.encode(fields), ref.encode(xs)):
+            raise ValueError("sequence fields disagree with choices")
 
 
 def record(p, seed, budget=ref.OPTIONS["test_cases"]):
@@ -178,6 +216,8 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
         return ref.record(p, seed, budget=budget, phases=(h.Phase.generate,))
     if p["kind"] not in VALUE_KINDS:
         run = ref.record(p, seed, budget=budget)
+        if p["kind"] in ("list", "sequence"):
+            validate_sequence(p, run)
         if p["kind"] == "tuple":
             validate_product(p["parts"], run, budget)
         if p["kind"] == "dependent":

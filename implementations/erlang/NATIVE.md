@@ -38,3 +38,9 @@ groups repeated labels by entry order, including empty spans for constants.
 The stream copies only single choices whose constraints agree. The native
 `sampled_from/1` extension and tuple tests are local additions. The upstream
 header and six upstream tests remain unchanged.
+
+## Bounded lists
+
+The adapted list generator now draws a continuation before each element
+and at termination for variable sizes. Fixed-size lists skip length draws.
+The OTP engine validates forced continuation markers on explicit replay.

@@ -122,6 +122,19 @@ class OracleProperties(unittest.TestCase):
                 self.assertEqual(replay["trace"][0]["verdict"], "fail")
         self.check(prop)
 
+    def test_continuations_are_not_boolean_elements(self):
+        p = dict(kind="sequence", element=dict(kind="boolean"), minimum=1, maximum=2)
+        run = oracle.record(p, 7, 12)
+        nodes = run["trace"][0]["choice_nodes"]
+        nodes[0], nodes[1] = nodes[1], nodes[0]
+        with self.assertRaisesRegex(ValueError, "continuation"):
+            oracle.validate_sequence(p, run)
+        fixed = dict(p, maximum=1)
+        run = oracle.record(fixed, 7, 12)
+        run["trace"][0]["choice_nodes"].append(nodes[-1])
+        with self.assertRaisesRegex(ValueError, "fixed sequence"):
+            oracle.validate_sequence(fixed, run)
+
     def test_list_precision(self):
         def prop(tc):
             p = program(tc, "list-precision")

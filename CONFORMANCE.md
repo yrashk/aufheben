@@ -2415,3 +2415,19 @@ inputs and zero differences among completed traces.
 checked the field order, scalar constraints, transformations and stopping
 rule on 640 generated inputs and two reductions across 15 worker paths.
 Multi-choice mutation and general shrinking remain open for Erlang.
+
+## Bounded lists across Erlang, Elixir and OCaml
+
+[Generation and replay evidence](properties/README.md#bounded-lists-and-replay-on-the-beam)
+covers fixed lengths, continuation decisions, large integers, booleans and samples.
+
+| Paths | Complete families | Matching inputs | Frozen runs | Callbacks | Failure replays | Skips |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Erlang and both Elixir frontends, each | 62 | 376 | 538 | 17,862 | 134 | 201 |
+| Both OCaml frontends, each | 76 | 460 | 602 | 20,473 | 198 | 137 |
+
+Each path also matched four of six nested inputs, already included in its
+input count. Across all paths the matrix gained 170 exact matches for a total
+of 18,543 matches, 11,517 unsupported or errored inputs and zero differences
+among completed comparisons. Independent replay of 504 BEAM list failures
+per path does not count toward full list shrinking.

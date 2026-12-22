@@ -2186,3 +2186,51 @@ With this validation enabled, repeat the 14-worker command in the preceding
 section with `reports/erlang-product-before.json` added to the report list
 and `--worker "$b/erlang/worker.sh"` appended. Keep the Zig worker in that
 command. All 15 workers matched 640 generated cases and two reductions.
+
+## Bounded lists and replay on the BEAM
+
+Use OTP 28.5.0.9, Elixir 1.19.7 and OCaml 5.3.0. Build the native
+[Erlang](../implementations/erlang/README.md), [Elixir](../implementations/elixir/README.md),
+[adapted Elixir](../implementations/elixir/adapted/README.md) and
+[OCaml](../implementations/ocaml/adapted/README.md) workers. From here
+with Bash, Racket and the pinned oracle environment, run
+
+```bash
+b=../implementations
+oc=$b/ocaml/_build/default
+beam=(--worker "$b/erlang/worker.sh" --worker "$b/elixir/worker.sh" --worker "$b/elixir/adapted/worker.sh")
+families=(--family list --family flags --family palette --family list-boundaries \
+          --family list-precision --family list-saturation --family fixed-vector-copies)
+python differential.py "${families[@]}" --cases 64 --vary-budget --seed 65271288 \
+  --out /tmp/bf165.json --worker "$b/erlang/worker.sh"
+python recheck.py /tmp/bf165.json reports/{erlang-list-before,java-list-precision,java-lists,ocaml-lists,rust-lists}.json \
+  "${families[@]}" "${beam[@]}" --worker "$oc/check.exe" --worker "$oc/adapted/check.exe" \
+  --worker "racket $b/racket/worker.rkt"
+python differential.py --family fixed-pair-sum --family fixed-pair-wide --family sum \
+  --family sum-nonempty --family sum-min-two --family sum-span --family sum-required-four \
+  --cases 32 --vary-budget --seed 1128365001 --out /tmp/bs165.json --worker racket "$b/racket/worker.rkt"
+python recheck.py /tmp/bs165.json reports/{ocaml,rust}-lists.json --replay-only --check-fixed "${beam[@]}"
+# Expected failure. Flip the forced flag on the first required continuation.
+python differential.py --family list-boundaries --cases 20 --vary-budget --seed 1990851 \
+  --control --out /tmp/bc165.json --worker "$b/elixir/adapted/worker.sh"
+```
+
+The [original Erlang list campaign](reports/erlang-list-before.json)
+used seed 159790190 and 16 varied-budget cases each of list and flags.
+All 32 differed. Four reductions distinguish the extra length choice from
+incorrect choice contents. The six workers now match 1,152 generated
+cases including 448 fresh programs and all four reductions. The forced
+flag control detected all 13 altered examples.
+
+Racket matched 224 fresh sum programs. Combining these with historical
+reports, each BEAM worker replayed 504 failures and passed 504 changed
+predicates. Replay-only mode skipped 488 nonfailures. It bypasses native
+generation, checks the complete final event and decompressed tape, then
+requires the same event with a passing verdict under the changed predicate.
+A worker error fails that check. This measures replay independently of
+the generation and shrinking scores.
+
+The Python oracle reconstructs flat sequence elements from their choices
+and checks the intervening continuation probabilities, forced flags and
+length bounds. Unreported and interrupted events are excluded from this
+reconstruction. Trace comparisons still include them.

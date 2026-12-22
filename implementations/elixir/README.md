@@ -48,10 +48,10 @@ mix test
 ./upstream.sh
 ```
 
-Eight self-hosted tests include nested runs, wide integers, filter limits,
+Ten self-hosted tests include nested runs, wide integers, filter limits,
 16 independent threshold failures, malformed blobs and closed cases.
-The verifier matched 466 complete runs, 15,644 callbacks and 134
-standalone failure replays. It skipped 273 other runs. The optional upstream
+The verifier matched 538 complete runs, 17,862 callbacks and 134
+standalone failure replays. It skipped 201 other runs. The optional upstream
 script downloads three checksum-pinned test files to _build and runs 26
 selected test bodies unchanged. It covers basic and mapped generators,
 exceptions, notes, seeds and replay. The full upstream suite remains open.
@@ -76,7 +76,7 @@ detected nine affected cases and reduced the first to 0…5.
 The checked programs use booleans, weighted booleans, integers and affine
 maps. Mixed scalar tuples have [generation and replay coverage](../../properties/README.md#elixir-mixed-tuples). Exact reduction covers
 one integer choice. Multiple choices get confirmation and final replay
-without general reduction. Fixed-size lists, composites and flat maps are
+without general reduction. Composites and flat maps are
 available for basic draws. Their mutation and shrinking remain open.
 Only seed, test_cases, print_blob and filter suppression are implemented
 among upstream settings. Other options are ignored. No database, native
@@ -94,3 +94,12 @@ Explicit replay rejects incompatible values. See the
 and [F141](https://yrashk.com/aufheben/findings.html#F141).
 This coverage concerns generation. General shrinking of dependent
 failures remains open.
+
+## Bounded sequence coverage
+
+The [bounded list checks](../../properties/README.md#bounded-lists-and-replay-on-the-beam) cover integer elements, booleans
+and samples. Fixed sizes consume no length choice. Variable sizes record
+continuation choices, including forced decisions at both limits.
+The worker can independently replay a list sum failure and report a
+passing callback when the threshold increases. Generating the complete
+shrink trace for list sum failures remains open.
