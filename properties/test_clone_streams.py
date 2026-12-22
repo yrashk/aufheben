@@ -150,6 +150,46 @@ class CloneStreams(unittest.TestCase):
             self.assertEqual([n["value"] for n in final],
                              [mid-sign, ["integer", str(mid+sign)]])
 
+    def test_incompatible_moves(self):
+        for a, b, seed, threshold, expected in [(10, 1, 11, 1, [0, 1]),
+                                                (3, 10, 1, 7, [0, 7]),
+                                                (10, 3, 1, 7, [4, 3])]:
+            p = dict(kind="streams", steps=[["clone", 0], ["int", 1], ["int", 1, 0, b]],
+                     lo=0, hi=a, shrink=True, fail_at=threshold)
+            run = oracle.record(p, seed, 1)
+            self.assertEqual(run["result"]["draws"], expected)
+            trace = run["trace"]
+            if seed == 11:
+                self.assertEqual(trace[0]["draws"], [8, 0])
+                self.assertEqual(trace[8]["draws"], [0, 1])
+                self.assertTrue(trace[8]["accepted"])
+            elif a == 3:
+                self.assertEqual(trace[10]["verdict"], "interrupted")
+                self.assertEqual(trace[10]["draws"], [1])
+            else:
+                self.assertEqual(trace[10], trace[11])
+                self.assertEqual(trace[10]["draws"], [0, 1])
+                self.assertFalse(trace[10]["accepted"])
+
+    def test_singleton_first_limit(self):
+        path = Path(__file__).parent / "reports/clone-limits-before.json"
+        for finding in json.loads(path.read_text())["batches"][0]["findings"]:
+            case = finding["reduced"]
+            trace = oracle.record(case["program"], case["seed"], case["budget"])["trace"]
+            probe = trace[finding["difference"]["call"]]
+            self.assertEqual(probe["draws"], [0, 1])
+            self.assertFalse(probe["accepted"])
+
+    def test_sibling_prefix_prediction(self):
+        p = dict(kind="streams", steps=[["clone", 0], ["clone", 0],
+                                        ["int", 1, 0, 2], ["int", 2, 5, 9]],
+                 lo=0, hi=1, shrink=True, fail_at=0)
+        for seed, expected in [(2, [6, 7, 80, 81]), (7, [89, 90])]:
+            run = oracle.record(p, seed, 1)
+            self.assertEqual(run["result"]["draws"], [0, 5])
+            self.assertEqual([i for i, e in enumerate(run["trace"])
+                              if len(e["choice_nodes"] or []) == 1], expected)
+
     def test_parent_mutation(self):
         p = dict(kind="streams", lo=0, hi=1,
                  steps=[["clone", 0], ["int", 0], ["int", 0], ["int", 1]])

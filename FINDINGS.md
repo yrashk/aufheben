@@ -2157,8 +2157,74 @@ The [frozen examples](properties/fixtures/clone-shrink.json) and
 [regression](properties/test_clone_streams.py) include a reflected
 case around `-2**63` with seed 0. The [offset campaign](properties/reports/clone-pair-offsets.json)
 and [wide campaign](properties/reports/clone-pair-wide.json) cover
-identical bounds on both draws. Separate bounds may change which
-swaps or redistributions are legal.
+identical bounds on both draws. F104 examines unequal maxima.
+
+## F104 Shrinking repairs an incompatible swap
+
+Create one child and draw integers from 0..10 and 0..1. Fail when
+the sum is at least 1. With seed 11 and budget 1, Rust 0.53.8 draws
+`[8, 0]`. Reordering the spans would put 8 outside the second range.
+The child instead realizes `[0, 1]` and the shrinker accepts it at
+zero-based callback 8. The blob is `AXicY2RgYGBlAhIMXIwMcIoRAAGBACA=`.
+
+Explicit reproduction follows a different rule. Python 0.6.1 with
+the same Rust core reproduces `[0, 1]` if the second range is widened
+to 0..2. Narrowing it to 0..0 raises `DidNotReproduce`. All three
+native paths agree on the draws and reject the incompatible replay.
+Python omits choice observations during explicit reproduction, so the
+[replay check](properties/clone_replay.py) verifies the native constraint
+against the generated tree with the new bound applied.
+
+The [frozen traces](properties/fixtures/clone-shrink.json) include
+two additional outcomes. With seed 1, budget 1 and threshold 7,
+maxima 10 and 3 give two rejected `[0, 1]` attempts, one for each span
+label. Reversing the maxima leaves a single draw of 1 when deleting
+the first choice moves 6 into the 0..3 slot. Shrink attempts can
+replace an invalid value with the next legal choice even when the
+callback later exhausts its tape. The [regression](properties/test_clone_streams.py)
+checks each outcome.
+
+## F105 A constant first draw hid a legal second probe
+
+Use the [first unequal limits campaign](properties/reports/clone-limits-before.json)
+with seed `13399429869638031242`, budget 1, bounds 0..0 and 0..1,
+and failure on a sum of at least zero. Rust 0.53.8 probes `[0, 1]`
+at callback 18, rejects the larger pair and returns `[0, 0]` after
+20 calls. The initial native Python reducer went straight to the
+final callback. A second reduction with seed `13399429869638031243`
+and second range 0..2 exposed the same omission at callback 19.
+
+The implementation chose the direction of both index searches from
+the first range. A constant zero gives no direction for the second
+draw. The reducers now use each position's own upper bound, including
+when the first position has no successor. The [new campaign](properties/reports/clone-limits.json)
+and the finite check over 20 unequal pairs of maxima verify the fix.
+
+## F106 A sibling deletion can be predicted before the callback
+
+Create two siblings. Draw one integer from 0..2 in the first and one
+from 5..9 in the second. Fail when their sum is at least zero. With
+budget 1 the [two frozen examples](properties/fixtures/clone-shrink.json)
+reach the same minimum `[0, 5]` through different callbacks.
+
+| Seed | Initial pair | Zero-based callbacks showing just one clone | Total calls |
+|---|---|---|---:|
+| 2 | `[1, 5]` | 6, 7, 80, 81 | 86 |
+| 7 | `[1, 6]` | 89, 90 | 95 |
+
+Rust 0.53.8 can predict exhaustion when deleting the first sibling.
+It tries to interpret the remaining child in the first child's range.
+For seed 2 the donor's 5 is its simplest choice, so it maps to 0.
+That prefix has not been seen. For seed 7 the donor's 6 maps to 1,
+which matches the first child's recorded value. Two initial callbacks
+are skipped. Once an interrupted child makes the subtree ambiguous,
+prediction requires an exact match.
+
+The first native implementation compared the raw donor value with
+previous first values. That could report two extra callbacks when the
+ranges were disjoint. Both native engines now account for the original
+bounds during prediction. See the [regression](properties/test_clone_streams.py)
+and [independent signed sibling campaign](properties/reports/clone-sibling-ranges.json).
 
 ## Maintaining this file
 

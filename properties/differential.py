@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures", "clone-shrink", "clone-window", "clone-siblings", "clone-sibling-window", "clone-pair", "clone-pair-nested", "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-above", "clone-pair-below", "clone-pair-wide")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures", "clone-shrink", "clone-window", "clone-siblings", "clone-sibling-window", "clone-pair", "clone-pair-nested", "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits", "clone-sibling-bounds")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -55,6 +55,22 @@ def program(tc, family):
         if tc.draw(g.booleans()):
             lo, hi = -hi, -lo
         return dict(kind="integer", lo=lo, hi=hi)
+    if family == "clone-sibling-bounds":
+        a, b = num(-64, 64), num(-64, 64)
+        x, y = a + num(0, 128), b + num(0, 128)
+        order = [1, 2] if tc.draw(g.booleans()) else [2, 1]
+        steps = [["clone", 0], ["clone", 0], ["int", order[0], a, x], ["int", order[1], b, y]]
+        start = num(a+b, x+y)
+        return dict(kind="streams", steps=steps, lo=0, hi=1, shrink=True,
+                    fail_at=start, fail_through=num(start, x+y))
+    if family == "clone-pair-limits":
+        a = num(0, 64)
+        b = num(a+1, 128)
+        if tc.draw(g.booleans()):
+            a, b = b, a
+        steps = [["clone", 0], ["int", 1], ["int", 1, 0, b]]
+        return dict(kind="streams", steps=steps, lo=0, hi=a,
+                    shrink=True, fail_at=num(0, a+b))
     if family == "clone-pair-wide":
         pivot = 1 << tc.draw(g.sampled_from([53, 63, 64, 127, 128, 255, 256]))
         lo, hi = pivot - num(0, 64), pivot + num(0, 64)

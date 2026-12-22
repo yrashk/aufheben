@@ -1,6 +1,7 @@
 """Check cloned streams under schedule changes and incompatible replay."""
 import argparse
 from collections import Counter
+from copy import deepcopy
 from contextlib import ExitStack, redirect_stderr
 from io import StringIO
 import json
@@ -17,18 +18,25 @@ import reference as ref
 def edits(p, event):
     steps = p["steps"]
     # The last step in each family draws an integer from a child.
-    op, stream = steps[-1]
+    op, stream = steps[-1][:2]
     assert op == "int" and stream > 0
     yield "exhausted", steps + [steps[-1]], None
     yield "wrong-type", steps[:-1] + [["boolean", stream]], None
-    if steps[-2] == steps[-1]:
+    if steps[-2][:2] == steps[-1][:2]:
         yield "wrong-first", steps[:-2] + [["boolean", stream], steps[-1]], None
+    if len(steps[-1]) == 4:
+        lo, hi = steps[-1][2:]
+        yield "wider", steps[:-1] + [["int", stream, lo, hi+1]], event["draws"]
+        # Exclude the recorded value while keeping the new range nonempty.
+        x = event["draws"][-1]
+        excluded = [lo, x-1] if x > lo else [x+1, max(hi, x+1)]
+        yield "excluded", steps[:-1] + [["int", stream, *excluded]], None
     # Reorder two independent draws without changing clone creation order.
     pos = 0
-    for i, (op, source) in enumerate(steps[:-1]):
+    for i, (op, source, *_) in enumerate(steps[:-1]):
         if op == "clone":
             continue
-        other, child = steps[i+1]
+        other, child = steps[i+1][:2]
         if other != "clone" and child != source:
             draws = event["draws"].copy()
             draws[pos], draws[pos+1] = draws[pos+1], draws[pos]
@@ -45,7 +53,8 @@ def check(run, workers, counts):
         program = dict(p, steps=steps)
         with redirect_stderr(StringIO()):
             try:
-                reproduced = ref.record(program, run["seed"], blob)["result"]
+                replayed = ref.record(program, run["seed"], blob)
+                reproduced = replayed["result"]
             except ref.h.DidNotReproduce:
                 if draws is not None:
                     raise
@@ -58,7 +67,19 @@ def check(run, workers, counts):
             if draws is None:
                 diff = "error" not in result
             else:
-                expected = dict(trace=[dict(event, draws=draws)], result=run["result"])
+                # Explicit reproduction omits choice observations in the
+                # pinned frontend. Project only the edited constraint from
+                # the final generated tree, checking actual draws above.
+                final = dict(event, draws=draws)
+                if label == "wider":
+                    final = deepcopy(final)
+                    streams = [iter(final["choice_nodes"])]
+                    for op, source, *_ in steps:
+                        node = next(streams[source])
+                        if op == "clone":
+                            streams.append(iter(node["value"]))
+                    node["constraints"]["max_value"] = steps[-1][-1]
+                expected = dict(trace=[final], result=run["result"])
                 diff = replay_difference(ref.encode(expected), result)
             if diff:
                 raise ValueError((worker.args, label, req, result, diff))
@@ -82,7 +103,8 @@ def main():
             families = ["clone-failures", "clone-shrink", "clone-window", "clone-siblings",
                         "clone-sibling-window", "clone-pair", "clone-pair-nested",
                         "clone-pair-positive", "clone-pair-negative", "clone-pair-window",
-                        "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-grid"]
+                        "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits",
+                        "clone-sibling-bounds", "clone-pair-grid"]
             for _, case in cases(report, families):
                 run = oracle.record(case["program"], case["seed"], case["budget"])
                 if run["result"]["status"] == "fail":

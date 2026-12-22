@@ -401,3 +401,12 @@
               (and (equal? (hash-ref result 'draws)
                            (list (+ center (* sign (- delta right))) (+ center (* sign right))))
                    (equal? (last trace) (replay spec (hash-ref result 'blob)))))))
+
+(property 'unequal-child-limits (integers 0 10)
+          (lambda (limit)
+            (define gen (cloned-draws (integers 0 10)
+                                     `((clone 0) (int 1) (int 1 0 ,limit)) #:shrink? #t))
+            (define spec (hash-set gen 'predicate (lambda (a b) (< (+ a b) 7))))
+            (define-values (trace result) (run spec 1 1))
+            (and (equal? (hash-ref result 'draws) (list (max 0 (- 7 limit)) (min 7 limit)))
+                 (equal? (last trace) (replay spec (hash-ref result 'blob))))))

@@ -8,6 +8,21 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_replay_changed_child_limit(self):
+        def plan(limit):
+            return dict(kind="streams", steps=[["clone", 0], ["int", 1], ["int", 1, 0, limit]],
+                        lo=0, hi=10, shrink=True, fail_at=1)
+
+        trace, result = run_program(plan(1), 11, 1)
+        self.assertEqual(trace[0]["draws"], [8, 0])
+        self.assertEqual(result["draws"], [0, 1])
+        event = replay(plan(2), result["blob"])
+        self.assertEqual(event["draws"], [0, 1])
+        nodes = event["choice_nodes"][0]["value"]
+        self.assertEqual([n["constraints"]["max_value"] for n in nodes], [10, 2])
+        with self.assertRaises(ValueError):
+            replay(plan(0), result["blob"])
+
     def test_list_probe_boundary(self):
         for maximum in (9, 10):
             p = dict(kind="list", minimum=1, maximum=maximum, lo=0, hi=1, fail_at=1)

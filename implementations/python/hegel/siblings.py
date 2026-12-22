@@ -8,7 +8,7 @@ def reduce_pair(p, trace, rng, evaluate, report):
     initial = trace[-1]["choice_nodes"]
     bounds = [n["value"][0]["constraints"] for n in initial]
     best = tuple(n["value"][0]["value"] for n in initial)
-    order = [source-1 for op, source in p.get("steps", []) if op == "int"] or [0, 1]
+    order = [source-1 for op, source, *_ in p.get("steps", []) if op == "int"] or [0, 1]
     if p.get("steps") and p["steps"][:2] != [["clone", 0], ["clone", 0]]:
         raise ValueError("create both siblings before drawing")
     outcomes = {best: "fail"}
@@ -47,11 +47,21 @@ def reduce_pair(p, trace, rng, evaluate, report):
         if report:
             report(accepted)
 
-    def structural():
+    def structural(first=False):
         a, b = best
         # Drop the first child. A known first record predicts exhaustion
         # without invoking the callback. Then try duplicate and block edits.
-        if not any(x == b for x, _ in outcomes):
+        prefix = b
+        if first:
+            # Before any child interrupts, a shorter replay can be
+            # predicted by resolving the donor against the first stream.
+            lo, hi = bounds[0]["min_value"], bounds[0]["max_value"]
+            if not lo <= b <= hi:
+                source = max(bounds[1]["min_value"], min(0, bounds[1]["max_value"]))
+                prefix = max(lo, min(0, hi))
+                if b != source:
+                    prefix += (prefix < hi) - (prefix == hi > lo)
+        if not any(x == prefix for x, _ in outcomes):
             for _ in range(2):
                 replay((b,), "shrink")
                 decide(False)
@@ -91,7 +101,7 @@ def reduce_pair(p, trace, rng, evaluate, report):
 
     for _ in range(5):
         replay(best, "unreported")
-    structural()
+    structural(first=True)
     original = best
     while True:
         before = best

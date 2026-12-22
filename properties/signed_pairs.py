@@ -16,10 +16,14 @@ for power in (53, 63, 127, 256):
     OFFSET_RANGES.extend([(base-1, base+1), (-base-1, 1-base)])
 
 
-def starts(lo, hi):
+def starts(lo, hi, second_hi=None):
     """Find an actual generation seed for every ordered pair, including ties."""
-    missing = set(product(range(lo, hi+1), repeat=2))
-    program = dict(kind="streams", lo=lo, hi=hi, steps=[["clone", 0], ["int", 1], ["int", 1]])
+    second = hi if second_hi is None else second_hi
+    missing = set(product(range(lo, hi+1), range(lo, second+1)))
+    steps = [["clone", 0], ["int", 1], ["int", 1]]
+    if second_hi is not None:
+        steps[-1].extend([lo, second])
+    program = dict(kind="streams", lo=lo, hi=hi, steps=steps)
     for seed in range(10000):
         pair = tuple(oracle.record(program, seed, 1)["trace"][0]["draws"])
         if pair in missing:
@@ -44,22 +48,30 @@ def thresholds(pair, lo, hi):
 def minimum(program):
     """Independent finite search, preferring positive values at a tie."""
     lo, hi = program["lo"], program["hi"]
-    values = sorted(range(lo, hi+1), key=lambda x: (abs(x), x < 0))
-    return next([x, y] for x, y in product(values, repeat=2)
-                if program["fail_at"] <= x+y <= program.get("fail_through", 2*hi))
+    def values(low, high):
+        return sorted(range(low, high+1), key=lambda x: (abs(x), x < 0))
+
+    other_lo, other_hi = program["steps"][-1][2:] or (lo, hi)
+    return next([x, y] for x, y in product(values(lo, hi), values(other_lo, other_hi))
+                if program["fail_at"] <= x+y <= program.get("fail_through", hi+other_hi))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--offsets", action="store_true", help="test bounds excluding zero")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--limits", action="store_true", help="vary the two maxima separately")
+    group.add_argument("--offsets", action="store_true", help="test bounds excluding zero")
     args = parser.parse_args()
     ranges = OFFSET_RANGES if args.offsets else RANGES
+    if args.limits:
+        ranges = [(0, a, b) for a, b in product(range(5), repeat=2) if a != b]
     ref.corpus(seeds=())
     inputs = []
     count = calls = 0
-    for lo, hi in ranges:
-        for program, pair, seed in starts(lo, hi):
+    for bounds in ranges:
+        lo, hi = bounds[:2]
+        for program, pair, seed in starts(*bounds):
             count += 1
             for predicate in thresholds(pair, lo, hi):
                 p = dict(program, shrink=True, **predicate)

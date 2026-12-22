@@ -130,6 +130,25 @@ class NativeProperties(unittest.TestCase):
                     hegel.run(prop, database=None, **options)
                 self.assertEqual(failure.exception.args[0], expected)
 
+    def test_unequal_child_limits(self):
+        def check(tc):
+            limit = tc.draw(g.integers(0, 10))
+
+            def prop(parent):
+                child = parent.clone()
+                a = child.draw(g.integers(0, 10))
+                b = child.draw(g.integers(0, limit))
+                if a + b >= 7:
+                    raise ValueError(a, b)
+
+            expected = (max(0, 7-limit), min(7, limit))
+            for options in (dict(seed=1, test_cases=1), dict(reproduce_blob=blob([expected]))):
+                with self.assertRaises(ValueError) as failure:
+                    hegel.run(prop, database=None, **options)
+                self.assertEqual(failure.exception.args, expected)
+
+        hegel.run(check, database=None, seed=11, test_cases=32)
+
     def test_short_deflate(self):
         import zlib
         from hegel.short_deflate import compress

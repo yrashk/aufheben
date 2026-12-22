@@ -47,7 +47,10 @@
   (define draw? #f)
   (define commands
     (for/list ([step steps])
-      (unless (and (list? step) (= (length step) 2)
+      (unless (and (list? step)
+                   (or (= (length step) 2)
+                       (and (= (length step) 4) (eq? (car step) 'int)
+                            (andmap exact-integer? (cddr step)) (<= (caddr step) (cadddr step))))
                    (memq (car step) '(clone int boolean))
                    (exact-nonnegative-integer? (cadr step)) (< (cadr step) count))
         (error 'cloned-draws "invalid step ~e" step))
@@ -57,7 +60,7 @@
              (vector-set! depths count depth)
              (set! count (add1 count))]
             [else (set! draw? #t)])
-      (list (symbol->string (car step)) (cadr step))))
+      (cons (symbol->string (car step)) (cdr step))))
   (unless draw? (error 'cloned-draws "expected at least one draw"))
   (define plan (hash-set* ints 'kind "streams" 'steps commands))
   (if shrink? (hash-set plan 'shrink #t) plan))

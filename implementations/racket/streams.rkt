@@ -40,9 +40,10 @@
           '()))
     (list (clone-node child spans))))
 
+(define (step-bounds p step)
+  (if (null? (cddr step)) p (hash 'lo (caddr step) 'hi (cadddr step))))
+
 (define (stream-event p rng [tape #f])
-  (define lo (hash-ref p 'lo))
-  (define hi (hash-ref p 'hi))
   (define steps (hash-ref p 'steps))
   (define streams (make-vector (add1 (length steps)) #f))
   (define count 1)
@@ -63,9 +64,12 @@
        (vector-set! streams count child)
        (set! count (add1 count))]
       [("int")
+       (define bounds (step-bounds p step))
+       (define lo (hash-ref bounds 'lo))
+       (define hi (hash-ref bounds 'hi))
        (define v (cond [tape x] [r (integer-draw r params lo hi)] [else (max lo (min hi 0))]))
        (unless (and (exact-integer? v) (<= lo v hi)) (error 'replay "invalid integer"))
-       (record! s (int-node p v))
+       (record! s (int-node bounds v))
        (set! draws (cons v draws))]
       [("boolean")
        (define v (if tape x (and r (< (r) (expt 2 63)))))
@@ -107,7 +111,8 @@
         (execute! candidate)))))
 
 (define (run-streams p seed budget shrink)
-  (define steps (hash-ref p 'steps))
+  (define schedule (hash-ref p 'steps))
+  (define steps (map (lambda (s) (take s 2)) schedule))
   (define arity
     (if (and (>= (length steps) 3)
              (equal? (take-right steps 2) (make-list 2 (list "int" (- (length steps) 2)))))
@@ -122,6 +127,12 @@
                  (equal? steps (append (for/list ([i depth]) (list "clone" i))
                                        (make-list arity (list "int" depth)))))
       (error 'run "unsupported clone shrink schedule")))
+  (define specs (for/list ([s schedule] #:when (equal? (car s) "int")) (step-bounds p s)))
+  (when (and (hash-ref p 'shrink #f) (= arity 2)
+             (not (or (andmap (lambda (spec) (zero? (hash-ref spec 'lo))) specs)
+                      (and (= (hash-ref (car specs) 'lo) (hash-ref (cadr specs) 'lo))
+                           (= (hash-ref (car specs) 'hi) (hash-ref (cadr specs) 'hi))))))
+    (error 'run "unequal pair bounds require zero lower limits"))
   (define root (seeded seed))
   (define history '())
   (define seen (make-hash))
@@ -140,13 +151,14 @@
           (call-with-values (lambda () (shrink-siblings p root history tape shrink)) finish))
         (when (positive? depth)
           (define xs (hash-ref event 'draws))
+          (define first (hash-set* p 'lo (hash-ref (car specs) 'lo) 'hi (hash-ref (car specs) 'hi)))
           (define spec
             (if (= arity 2)
-                (hash-set* p 'kind "list" 'minimum 2 'maximum 2
+                (hash-set* first 'kind "list" 'minimum 2 'maximum 2 'second (cadr specs)
                            'predicate (lambda (pair)
                                         (or (not (hash-has-key? p 'predicate))
                                             (apply (hash-ref p 'predicate) pair))))
-                (hash-set p 'kind "integer")))
+                (hash-set first 'kind "integer")))
           (call-with-values
             (lambda () (shrink spec root (reverse history) (if (= arity 2) (list xs) xs) depth))
             finish))
@@ -168,7 +180,9 @@
 ;; Splice a scalar candidate into its parent in creation order. The
 ;; callback can visit the two children in either order.
 (define (shrink-siblings p rng history tape shrink)
-  (define order (map (lambda (step) (sub1 (cadr step))) (drop (hash-ref p 'steps) 2)))
+  (define draw-steps (drop (hash-ref p 'steps) 2))
+  (define order (map (lambda (step) (sub1 (cadr step))) draw-steps))
+  (define specs (map (lambda (step) (step-bounds p step)) (sort draw-steps < #:key cadr)))
   (define initial (map (lambda (c) (car (clone-record-children c))) tape))
   (define best initial)
   (define (encode pair) (map (lambda (v) (clone-record (list v))) pair))
@@ -184,16 +198,27 @@
     (when (= 2 (length pair))
       (for ([i order] #:final (not (list-ref pair i)))
         (define v (list-ref pair i))
-        (define child (if v (list (int-node p v)) '()))
+        (define child (if v (list (int-node (list-ref specs i) v)) '()))
         (set! nodes (list-set nodes i (car (chain-nodes 1 1 child))))
         (when v (set! draws (cons v draws)))))
     (emit! (hash 'choice_nodes nodes 'draws (reverse draws) 'verdict "interrupted") #f))
-  (define (structural!)
+  (define (structural! [first? #f])
     (define a (car best))
     (define b (cadr best))
     ;; Dropping the first clone only reaches the callback when the
     ;; remaining prefix has never led to a complete observation.
-    (unless (for/or ([pair (in-hash-keys completed)]) (= (car pair) b))
+    ;; A child interruption disables prediction through its subtree.
+    ;; Before that, resolve a misplaced value against the new bounds.
+    (define lo (hash-ref (car specs) 'lo))
+    (define hi (hash-ref (car specs) 'hi))
+    (define origin (max lo (min 0 hi)))
+    (define source (max (hash-ref (cadr specs) 'lo) (min 0 (hash-ref (cadr specs) 'hi))))
+    (define prefix
+      (cond [(or (not first?) (<= lo b hi)) b]
+            [(= b source) origin]
+            [(< origin hi) (add1 origin)]
+            [else (max lo (sub1 origin))]))
+    (unless (for/or ([pair (in-hash-keys completed)]) (= (car pair) prefix))
       (interrupt! (list b))
       (interrupt! (list b)))
     (when (= a b) (interrupt! '(#f #f)))
@@ -206,7 +231,7 @@
       (define (judge v)
         (define pair (splice v))
         (hash-ref (hash-ref! completed pair (lambda () (stream-event p #f (encode pair)))) 'verdict))
-      (define spec (hash-set* p 'kind "integer" 'judge judge))
+      (define spec (hash-set* (list-ref specs i) 'kind "integer" 'judge judge))
       (define-values (attempts v)
         (shrink spec rng '() (list (list-ref best i)) 1 #:child? #t))
       (for ([e attempts])
@@ -220,7 +245,7 @@
   (for ([_ 5])
     (define e (stream-event p #f tape))
     (set! history (cons (hash-set* e 'phase "unreported" 'choice_nodes 'null) history)))
-  (structural!)
+  (structural! #t)
   (let repeat ()
     (define before best)
     (descend!)

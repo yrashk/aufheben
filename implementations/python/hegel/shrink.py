@@ -95,7 +95,8 @@ def sibling_integers(nodes):
 
 def integer_pair(leaf):
     return (len(leaf) == 2 and all(n["type"] == "integer" for n in leaf)
-            and leaf[0]["constraints"] == leaf[1]["constraints"])
+            and (leaf[0]["constraints"] == leaf[1]["constraints"]
+                 or all(n["constraints"]["min_value"] == 0 for n in leaf)))
 
 
 def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
@@ -107,6 +108,10 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         from .siblings import reduce_pair
         return reduce_pair(p, trace, rng, evaluate, report)
     depth, leaf = chain(trace[-1]["choice_nodes"])
+    if depth and leaf and leaf[0].get("constraints") and leaf[0]["type"] == "integer":
+        c = leaf[0]["constraints"]
+        lo, hi = c["min_value"], c["max_value"]
+        p = dict(p, lo=lo, hi=hi)
     pair = depth > 0 and integer_pair(leaf)
     if pair:
         fixed_pair = True
@@ -124,6 +129,11 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         return origin - x if reflected else origin + x
     lo, hi = (0, hi - lo) if reflected else (lo - origin, hi - origin)
     best = tuple(origin - x if reflected else x - origin for x in best)
+    second_hi = leaf[1]["constraints"]["max_value"] if pair and not origin else hi
+
+    def upper(i):
+        return second_hi if i == 1 else hi
+
     checkpoint = best
     changed = set()
     seen = {best}
@@ -143,8 +153,9 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         root = current = Case(None)
         for _ in range(depth):
             current = current.clone()
-        for x in xs:
-            current.record_node(int_node(p["lo"], p["hi"], restore(x)))
+        for i, x in enumerate(xs):
+            c = leaf[i]["constraints"]
+            current.record_node(int_node(c["min_value"], c["max_value"], restore(x)))
         if len(xs) < 2:
             current.record_spans("integer", 0)
         return root.nodes
@@ -184,7 +195,7 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         nonlocal best
         if len(xs) < minimum or (fixed_pair and len(xs) != 2):
             return False
-        if pair and not all(lo <= x <= hi for x in xs):
+        if pair and not all(lo <= x <= upper(i) for i, x in enumerate(xs)):
             return False
         better = order(xs) < order(best)
         if not better and mode == "reduce":
@@ -209,7 +220,7 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         return ok
 
     def replace(i, x, mode="reduce"):
-        return best[i] == x or (lo <= x <= hi and attempt(best[:i]+(x,)+best[i+1:], mode))
+        return best[i] == x or (lo <= x <= upper(i) and attempt(best[:i]+(x,)+best[i+1:], mode))
 
     # Interleave signs to the shorter endpoint, then use the longer tail.
     paired = min(-lo, hi)
@@ -220,11 +231,11 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
     def at(j):
         if j <= 2*paired:
             return (j+1)//2 if j % 2 else -(j//2)
-        return j-paired if hi > -lo else paired-j
+        return j-paired if lo == 0 or hi > -lo else paired-j
 
     def by_index(i, delta, mode="inspect", anchor=None):
         j = position(best[i] if anchor is None else anchor) + delta
-        if 0 <= j <= hi - lo:
+        if 0 <= j <= upper(i) - lo:
             replace(i, at(j), mode)
 
     def lower_offset():
@@ -533,7 +544,22 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                 if before == best:
                     break
 
+        def reorder():
+            x, y = best
+            if rank(y) >= rank(x):
+                return
+            if x <= second_hi:
+                attempt((y, x))
+            else:
+                # Reordering visits both draw and primitive spans. If x
+                # cannot be reused, the child realizes the next legal index.
+                for _ in range(2):
+                    if attempt((y, min(1, second_hi)), "continuation"):
+                        break
+
         def cut(xs):
+            if xs and xs[0] > hi:
+                xs = (min(1, hi),)
             partial = pair_nodes(xs)
             if evaluate:
                 evaluate(partial, "interrupted")
@@ -591,20 +617,20 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
             for a in dict.fromkeys((0, at(j-1))):
                 attempt((a, y))
                 attempt((a, 0))
-                if any(b <= hi-lo and attempt((a, at(b)))
+                if any(b <= second_hi-lo and attempt((a, at(b)))
                        for b in (position(y)+k for k in (1, 2, 4))):
                     continue
                 for k in (1, 2, 4, 8, 16, 32, 64, 128):
-                    if k > hi-lo:
+                    if k > second_hi-lo:
                         break
                     attempt((a, at(k-1)))
                     attempt((a, at(k)))
-                attempt((a, at(hi-lo)))
+                attempt((a, at(second_hi-lo)))
 
         def shorten():
             for i in range(2):
                 by_index(i, 1, "probe")
-                replace(i, at(hi-lo), "probe")
+                replace(i, at(upper(i)-lo), "probe")
 
         def mutate():
             for i, anchor in enumerate(best):
@@ -612,7 +638,7 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                     by_index(i, delta, "probe", anchor)
                     by_index(i, -delta, "probe", anchor)
 
-        schedule([duplicates, trivial, lambda: attempt(tuple(sorted(best, key=rank))),
+        schedule([duplicates, trivial, reorder,
                   deletions, zero, signs, binary, bisect, lower_offset,
                   transfer, together, bump, shorten, mutate])
 

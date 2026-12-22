@@ -316,12 +316,13 @@ class Case:
         try:
             if p["kind"] == "streams":
                 streams, draws = [self], []
-                for op, source in p["steps"]:
+                for op, source, *bounds in p["steps"]:
                     stream = streams[source]
                     if op == "clone":
                         streams.append(stream.clone())
                     elif op == "int":
-                        draws.append(stream.draw(dict(kind="integer", lo=p["lo"], hi=p["hi"])))
+                        lo, hi = bounds or (p["lo"], p["hi"])
+                        draws.append(stream.draw(dict(kind="integer", lo=lo, hi=hi)))
                     elif op == "boolean":
                         draws.append(stream.draw(dict(kind="boolean")))
                     else:

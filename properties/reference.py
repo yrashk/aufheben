@@ -65,12 +65,13 @@ def draw(tc, p, draws):
         return take(compile_generator(p))
     if p["kind"] == "streams":
         streams = [tc]
-        for op, source in p["steps"]:
+        for op, source, *bounds in p["steps"]:
             stream = streams[source]
             if op == "clone":
                 streams.append(stream.clone())
             elif op == "int":
-                draws.append(stream.draw(g.integers(p["lo"], p["hi"])))
+                lo, hi = bounds or (p["lo"], p["hi"])
+                draws.append(stream.draw(g.integers(lo, hi)))
             elif op == "boolean":
                 draws.append(stream.draw(g.booleans()))
             else:

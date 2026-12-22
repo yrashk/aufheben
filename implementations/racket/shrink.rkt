@@ -126,6 +126,9 @@
         (map (lambda (v) (* sign (- v origin))) (if nested-pair? (car initial) initial))))
   (define lo (if reflected? 0 (- (hash-ref p 'lo) origin)))
   (define hi (if reflected? (- origin (hash-ref p 'lo)) (- (hash-ref p 'hi) origin)))
+  (define second-hi
+    (if (and nested-pair? (zero? origin)) (hash-ref (hash-ref p 'second) 'hi) hi))
+  (define (upper i) (if (= i 1) second-hi hi))
   ;; Track changed positions against a stable checkpoint, as Hegel
   ;; does for the common-offset pass. Deletion invalidates the positions.
   ;; The coarse branch probe observes zero before adoption from cache.
@@ -142,13 +145,15 @@
     (cond [(zero? depth) e]
           [nested-pair?
            (hash-set* e 'draws (car xs) 'choice_nodes
-                      (chain-nodes depth depth (hash-ref e 'choice_nodes) 2))]
+                      (chain-nodes depth depth
+                                   (list (int-node p (caar xs))
+                                         (int-node (hash-ref p 'second) (cadar xs))) 2))]
           [else (hash-update e 'choice_nodes (lambda (ns) (chain-nodes depth depth ns)))]))
   (define (try vs [mode 'reduce])
     (define better (smaller? vs best))
     (and (>= (length vs) minimum)
          (or (not fixed-pair?) (= 2 (length vs)))
-         (or (not nested-pair?) (andmap (lambda (x) (<= lo x hi)) vs))
+         (or (not nested-pair?) (for/and ([x vs] [i (in-naturals)]) (<= lo x (upper i))))
          (or better (not (eq? mode 'reduce)))
          (let* ([known (hash-has-key? seen vs)]
                 [e (complete (draws vs) "shrink")]
@@ -165,7 +170,7 @@
                  (hash-clear! changed)))
            ok)))
   (define (replace i x [mode 'reduce])
-    (or (= x (list-ref best i)) (and (<= lo x hi) (try (list-set best i x) mode))))
+    (or (= x (list-ref best i)) (and (<= lo x (upper i)) (try (list-set best i x) mode))))
   (define (delete-spans)
     ;; Two nested labels wrap each element. The cursor advances even
     ;; after a successful deletion, then the pass restarts if improved.
@@ -241,11 +246,11 @@
     (if (<= (abs v) paired) (rank v) (+ (abs v) paired)))
   (define (at j)
     (cond [(<= j (* 2 paired)) (unrank j)]
-          [(> hi (- lo)) (- j paired)]
+          [(or (zero? lo) (> hi (- lo))) (- j paired)]
           [else (- paired j)]))
   (define (by-index i delta [mode 'inspect] [v (list-ref best i)])
     (define j (+ delta (position v)))
-    (when (<= 0 j (- hi lo)) (replace i (at j) mode)))
+    (when (<= 0 j (- (upper i) lo)) (replace i (at j) mode)))
   (when (and list-mode? (not nested-pair?))
     (for ([i (length best)] #:when (<= (list-ref best i) 10)) (replace i 0 'inspect)))
   (when (and fixed-pair? (not nested-pair?)) (try '(0 0)))
@@ -383,8 +388,17 @@
       (define before best)
       (for ([i 2]) (replace i 0))
       (unless (equal? best before) (trivial)))
+    (define (reorder)
+      (define x (car best))
+      (define y (cadr best))
+      (when (< (rank y) (rank x))
+        (cond [(<= x second-hi) (try (list y x))]
+              [else
+               ;; Both spans attempt the swap until an edit succeeds.
+               (for/or ([_ 2]) (try (list y (min 1 second-hi)) 'continuation))])))
     (define (cut xs)
-      (define values (map restore xs))
+      (define values
+        (if (and (pair? xs) (> (car xs) hi)) (list (min 1 hi)) (map restore xs)))
       (define partial (map (lambda (v) (int-node p v)) values))
       (emit (hash 'phase "shrink" 'draws values 'verdict "interrupted"
                   'choice_nodes (chain-nodes depth depth partial 2)) #f))
@@ -420,7 +434,7 @@
       (define x (car best))
       (define y (cadr best))
       (define j (position x))
-      (define limit (- hi lo))
+      (define limit (- second-hi lo))
       (when (negative? x) (try (list (- x) (- y))))
       (when (positive? j)
         (for ([a (remove-duplicates (list 0 (at (sub1 j))))])
@@ -435,12 +449,12 @@
     (define (shorten)
       (for ([i 2])
         (by-index i 1 'probe)
-        (replace i (at (- hi lo)) 'probe)))
+        (replace i (at (- (upper i) lo)) 'probe)))
     (define (mutate)
       (for ([(anchor i) (in-indexed best)])
         (for* ([delta (in-range 1 6)] [sign '(1 -1)])
           (by-index i (* delta sign) 'probe anchor))))
-    (schedule (list duplicates trivial (lambda () (try (sort best < #:key rank)))
+    (schedule (list duplicates trivial reorder
                     deletions (lambda () (try '(0 0)) (trivial)) signs
                     binary-pass bisect-pass lower-common-offset transfer together bump shorten mutate)))
   (define (children level)

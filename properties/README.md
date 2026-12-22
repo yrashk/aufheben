@@ -851,11 +851,12 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 127 default families include `clone-streams` and `clone-failures`.
+The 129 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
-draws, counting true as one. Each step is a pair of operation and stream
-index. The root is 0. `clone` creates the next index. `int` and `boolean`
+draws, counting true as one. Each step begins with an operation and
+stream index. An integer step can supply its own inclusive bounds as
+`["int", stream, lo, hi]`. The root is 0. `clone` creates the next index. `int` and `boolean`
 append a callback draw in execution order. Choice nodes are nested at
 clone creation positions. The shorter spelling `int` avoids ambiguity
 with the lossless integer tag. Direct primitive and generator spans are
@@ -895,7 +896,7 @@ last child, add `"shrink":true` to the program. The `clone-shrink` family tests
 nonnegative thresholds. The `clone-window` family varies signed bounds
 and uses an inclusive failure interval from `fail_at` to `fail_through`.
 Both vary depth from one to four. Compare the [phase regression](test_clone_streams.py)
-and [ten frozen reductions](fixtures/clone-shrink.json).
+and [fifteen frozen reductions](fixtures/clone-shrink.json).
 
 The same flag enables two root children created before drawing a single
 integer from each. The `clone-siblings` and `clone-sibling-window` families
@@ -945,3 +946,28 @@ python signed_pairs.py --offsets --out /tmp/grid-offsets.json
 python recheck.py reports/clone-pair-{offsets,wide}.json /tmp/grid-offsets.json --replay "${workers[@]}"
 python clone_replay.py reports/clone-pair-{offsets,wide}.json /tmp/grid-offsets.json "${workers[@]}"
 ```
+
+For unequal limits within one child, use zero lower bounds and set the
+second maximum on the draw itself, as in
+`[["clone",0],["int",1],["int",1,0,3]]`. Two siblings can each use
+independent signed bounds. The replay checks also raise the last upper
+bound by one and then separately exclude the recorded value. Python
+0.6.1 reports the actual draws on explicit replay but omits the choice
+tree. The verifier updates the expected constraint on the original
+tree to check the native observation after widening.
+
+```bash
+python differential.py --family clone-pair-limits --cases 512 --seed 64479883 \
+  --vary-budget --out /tmp/limits.json --worker python -S ../implementations/python/frontend_worker.py
+python differential.py --family clone-sibling-bounds --cases 256 --seed 7983439913 \
+  --vary-budget --out /tmp/sibling-ranges.json
+python signed_pairs.py --limits --out /tmp/limgrid.json
+reports=(reports/clone-{limits-before,limits,sibling-ranges}.json /tmp/limgrid.json)
+python recheck.py "${reports[@]}" --replay "${workers[@]}"
+python clone_replay.py "${reports[@]}" "${workers[@]}"
+```
+
+The finite check covers every ordered pair of distinct maxima from
+0 through 4, every legal pair of starting values and each threshold
+from zero through the starting sum. It checks the expected minimum
+by independently enumerating legal pairs.

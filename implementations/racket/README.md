@@ -174,8 +174,12 @@ two root siblings as in `'((clone 0) (clone 0) (int 2) (int 1))`.
 A chain can end in two draws with identical bounds, including ranges
 that exclude zero. For example, use
 `(cloned-draws (integers -7 -3) '((clone 0) (int 1) (int 1)) #:shrink? #t)`.
-Longer sequences and
-concurrent callback execution remain open. The repository test script
+An integer step can override the default bounds. For example,
+`(cloned-draws (integers 0 10) '((clone 0) (int 1) (int 1 0 3)) #:shrink? #t)`
+limits the second value to 0..3. Shrinking two different ranges in
+one child requires both lower bounds to be zero. Siblings support
+independent signed bounds. Longer sequences and concurrent callback
+execution remain open. The repository test script
 includes both frozen clone corpora.
 
 The short DEFLATE encoder follows miniz_oxide 0.8.9 for single blocks
