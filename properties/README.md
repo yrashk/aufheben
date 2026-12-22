@@ -1352,3 +1352,29 @@ The merge command checks the oracle versions, seed, sample size and exact
 ordered inputs before replacing complete worker rows. Review the printed
 changes before committing. Rebuild workers from the checked-out revision
 before running the matrix, as the revision identifies the checkout.
+
+### Julia clone streams and wide cancellation
+
+Run in Bash from this directory with the pinned Python environment and
+the Julia package instantiated. The first two campaigns vary creation,
+draw and shrink order. The third probes cancellation beyond machine
+integer limits. The replay edits exercise exhaustion, wrong types, bounds
+changes and swapped sibling draws.
+
+```bash
+julia_worker=(julia --project=../implementations/julia ../implementations/julia/worker.jl)
+workers=(--worker "${julia_worker[*]}" --worker 'racket ../implementations/racket/worker.rkt' --worker 'python -S ../implementations/python/worker.py')
+python differential.py --seed 730193225145 --cases 64 --vary-budget --family clone-streams --family clone-failures --out /tmp/jcl.json --worker "${julia_worker[@]}"
+args=()
+for f in shrink window pair pair-nested pair-positive pair-negative pair-window pair-above pair-below pair-wide pair-limits pair-primitive siblings sibling-window sibling-bounds; do
+  args+=(--family clone-$f)
+done
+python differential.py --seed 817825261910214 --vary-budget --cases 24 "${args[@]}" --out /tmp/jfixed.json --worker "${julia_worker[@]}"
+python recheck.py --replay /tmp/jcl.json /tmp/jfixed.json "${workers[@]}"
+python clone_replay.py /tmp/jcl.json /tmp/jfixed.json "${workers[@]}"
+python recheck.py --replay reports/clone-{before,limits-before,pair-before,sibling-bounds-before}.json --worker "${julia_worker[*]}"
+python differential.py --family clone-cancellation --seed 8019245281392431 --vary-budget --cases 64 --out /tmp/canc1.json --worker python -S ../implementations/python/worker.py
+workers+=(--worker 'python -S ../implementations/python/frontend_worker.py')
+python recheck.py --replay /tmp/canc1.json "${workers[@]}"
+python clone_replay.py /tmp/canc1.json "${workers[@]}"
+```

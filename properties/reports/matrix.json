@@ -15471,6 +15471,390 @@
   },
   {
    "budget": 1,
+   "family": "clone-cancellation",
+   "program": {
+    "fail_at": 0,
+    "hi": 1,
+    "kind": "streams",
+    "lo": 0,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      0
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "int",
+      3,
+      9007199254740992,
+      9007199254740992
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "int",
+      2,
+      -9007199254740992,
+      -9007199254740992
+     ],
+     [
+      "int",
+      3,
+      0,
+      1
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "15698111814669871427"
+   ]
+  },
+  {
+   "budget": 1,
+   "family": "clone-cancellation",
+   "program": {
+    "fail_at": 1,
+    "hi": 1,
+    "kind": "streams",
+    "lo": 0,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      0
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "int",
+      3,
+      [
+       "integer",
+       "170141183460469231731687303715884105728"
+      ],
+      [
+       "integer",
+       "170141183460469231731687303715884105728"
+      ]
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "int",
+      2,
+      [
+       "integer",
+       "-170141183460469231731687303715884105728"
+      ],
+      [
+       "integer",
+       "-170141183460469231731687303715884105728"
+      ]
+     ],
+     [
+      "int",
+      3,
+      0,
+      1
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "15698111811697491839"
+   ]
+  },
+  {
+   "budget": 10,
+   "family": "clone-cancellation",
+   "program": {
+    "fail_at": 4,
+    "hi": 1,
+    "kind": "streams",
+    "lo": 0,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      0
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "int",
+      2,
+      [
+       "integer",
+       "-57896044618658097711785492504343953926634992332820282019728792003956564819970"
+      ],
+      [
+       "integer",
+       "-57896044618658097711785492504343953926634992332820282019728792003956564819968"
+      ]
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "int",
+      3,
+      [
+       "integer",
+       "57896044618658097711785492504343953926634992332820282019728792003956564819968"
+      ],
+      [
+       "integer",
+       "57896044618658097711785492504343953926634992332820282019728792003956564819970"
+      ]
+     ],
+     [
+      "int",
+      3,
+      0,
+      1
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "15698111814803839973"
+   ]
+  },
+  {
+   "budget": 31,
+   "family": "clone-cancellation",
+   "program": {
+    "fail_at": 3,
+    "hi": 1,
+    "kind": "streams",
+    "lo": 0,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      0
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "int",
+      2,
+      [
+       "integer",
+       "-170141183460469231731687303715884105728"
+      ],
+      [
+       "integer",
+       "-170141183460469231731687303715884105728"
+      ]
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "int",
+      3,
+      [
+       "integer",
+       "170141183460469231731687303715884105728"
+      ],
+      [
+       "integer",
+       "170141183460469231731687303715884105728"
+      ]
+     ],
+     [
+      "int",
+      3,
+      0,
+      1
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "15698111812038562756"
+   ]
+  },
+  {
+   "budget": 32,
+   "family": "clone-cancellation",
+   "program": {
+    "fail_at": -4,
+    "hi": 1,
+    "kind": "streams",
+    "lo": 0,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      0
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "int",
+      3,
+      [
+       "integer",
+       "170141183460469231731687303715884105728"
+      ],
+      [
+       "integer",
+       "170141183460469231731687303715884105855"
+      ]
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "int",
+      2,
+      [
+       "integer",
+       "-170141183460469231731687303715884105855"
+      ],
+      [
+       "integer",
+       "-170141183460469231731687303715884105728"
+      ]
+     ],
+     [
+      "int",
+      3,
+      0,
+      1
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "15698111814669883068"
+   ]
+  },
+  {
+   "budget": 10,
+   "family": "clone-cancellation",
+   "program": {
+    "fail_at": -17,
+    "hi": 1,
+    "kind": "streams",
+    "lo": 0,
+    "steps": [
+     [
+      "clone",
+      0
+     ],
+     [
+      "clone",
+      0
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "clone",
+      1
+     ],
+     [
+      "int",
+      3,
+      [
+       "integer",
+       "115792089237316195423570985008687907853269984665640564039457584007913129639936"
+      ],
+      [
+       "integer",
+       "115792089237316195423570985008687907853269984665640564039457584007913129640193"
+      ]
+     ],
+     [
+      "boolean",
+      1
+     ],
+     [
+      "int",
+      2,
+      [
+       "integer",
+       "-115792089237316195423570985008687907853269984665640564039457584007913129640193"
+      ],
+      [
+       "integer",
+       "-115792089237316195423570985008687907853269984665640564039457584007913129639936"
+      ]
+     ],
+     [
+      "int",
+      3,
+      0,
+      1
+     ]
+    ]
+   },
+   "seed": [
+    "integer",
+    "15698393289646582082"
+   ]
+  },
+  {
+   "budget": 1,
    "family": "bigint",
    "program": {
     "hi": [
@@ -15645,14 +16029,7 @@
   }
  ],
  "libhegel": "0.53.8",
- "revision": "2e6e8144e79c4cbedfbd53b25c5c29cf72337672",
- "revisions": {
-  "cpp-adapted": "a09b2980ab35f51f6bf264c0396d72c256d57855",
-  "lean": "fcd1d2406e0ef619b883f6c756292048f3224269",
-  "nassersala": "cb3a1fa5aef85bd5aa0311f3f210b861a69ce332",
-  "odin": "f999c48feed9ef561067d7a89d013d7aa7683f8a",
-  "semantical": "cb3a1fa5aef85bd5aa0311f3f210b861a69ce332"
- },
+ "revision": "3df06fb5e4465eaea0d069d5fd02a712d3838920",
  "seed": 8019339572,
  "workers": {
   "clojure": {
@@ -15744,6 +16121,15 @@
     "error": {
      "index": 432,
      "message": "java.lang.IllegalArgumentException: No matching clause: characters"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
+     "message": "java.lang.IllegalArgumentException: No matching clause: streams"
     },
     "errors": 6,
     "matched": 0
@@ -16853,6 +17239,15 @@
     "errors": 0,
     "matched": 6
    },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "clone-failures": {
     "differences": 0,
     "error": {
@@ -17701,7 +18096,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 870,
+     "index": 876,
      "message": "unsupported integer bounds"
     },
     "errors": 6,
@@ -17757,6 +18152,15 @@
     "differences": 0,
     "error": {
      "index": 432,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -18295,7 +18699,7 @@
    "integer-seam": {
     "differences": 0,
     "error": {
-     "index": 878,
+     "index": 884,
      "message": "unsupported integer bounds"
     },
     "errors": 3,
@@ -18842,6 +19246,15 @@
     "differences": 0,
     "errors": 0,
     "matched": 6
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
+     "message": "streams"
+    },
+    "errors": 6,
+    "matched": 0
    },
    "clone-failures": {
     "differences": 0,
@@ -19739,6 +20152,15 @@
     "differences": 0,
     "error": {
      "index": 432,
+     "message": "no function clause matching in Portable.generator/1"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
      "message": "no function clause matching in Portable.generator/1"
     },
     "errors": 6,
@@ -20897,6 +21319,15 @@
     "errors": 6,
     "matched": 0
    },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
+     "message": "function_clause"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "clone-failures": {
     "differences": 0,
     "error": {
@@ -22018,6 +22449,15 @@
     "errors": 0,
     "matched": 6
    },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
+     "message": "streams"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "clone-failures": {
     "differences": 0,
     "error": {
@@ -22886,6 +23326,15 @@
     "differences": 0,
     "errors": 0,
     "matched": 6
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
+     "message": "unsupported generator streams"
+    },
+    "errors": 6,
+    "matched": 0
    },
    "clone-failures": {
     "differences": 0,
@@ -23787,6 +24236,15 @@
     "differences": 0,
     "error": {
      "index": 432,
+     "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
      "message": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"ErrorCall\", failureReplayToken = Just (ReplayToken {tokenVersion = \"aufheben-haskell-0.1\", tokenOrigin = \"ErrorCall\", tokenBlob = \"AAAAAAA=\"}), failureCaveat = Nothing,"
     },
     "errors": 6,
@@ -24913,6 +25371,15 @@
     "errors": 0,
     "matched": 6
    },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
+     "message": "java.lang.IllegalArgumentException: Unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
    "clone-failures": {
     "differences": 0,
     "error": {
@@ -25782,158 +26249,95 @@
     "errors": 0,
     "matched": 6
    },
+   "clone-cancellation": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "clone-failures": {
     "differences": 0,
-    "error": {
-     "index": 684,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair": {
     "differences": 0,
-    "error": {
-     "index": 714,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-above": {
     "differences": 0,
-    "error": {
-     "index": 744,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-below": {
     "differences": 0,
-    "error": {
-     "index": 750,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-limits": {
     "differences": 0,
-    "error": {
-     "index": 762,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-negative": {
     "differences": 0,
-    "error": {
-     "index": 732,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-nested": {
     "differences": 0,
-    "error": {
-     "index": 720,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-positive": {
     "differences": 0,
-    "error": {
-     "index": 726,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-primitive": {
     "differences": 0,
-    "error": {
-     "index": 774,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 756,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-window": {
     "differences": 0,
-    "error": {
-     "index": 738,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-shrink": {
     "differences": 0,
-    "error": {
-     "index": 690,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-bounds": {
     "differences": 0,
-    "error": {
-     "index": 768,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-window": {
     "differences": 0,
-    "error": {
-     "index": 708,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-siblings": {
     "differences": 0,
-    "error": {
-     "index": 702,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-streams": {
     "differences": 0,
-    "error": {
-     "index": 678,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-window": {
     "differences": 0,
-    "error": {
-     "index": 696,
-     "message": "ArgumentError: unknown generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-draws": {
     "differences": 0,
@@ -26618,6 +27022,15 @@
     "differences": 0,
     "error": {
      "index": 432,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
      "message": "unsupported"
     },
     "errors": 6,
@@ -27655,7 +28068,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 870,
+     "index": 876,
      "message": "unsupported"
     },
     "errors": 6,
@@ -27711,6 +28124,15 @@
     "differences": 0,
     "error": {
      "index": 432,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
      "message": "unsupported"
     },
     "errors": 6,
@@ -28241,7 +28663,7 @@
    "integer-seam": {
     "differences": 0,
     "error": {
-     "index": 876,
+     "index": 882,
      "message": "unsupported"
     },
     "errors": 6,
@@ -28796,6 +29218,15 @@
     "differences": 0,
     "errors": 0,
     "matched": 6
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
+     "message": "unsupported generator streams"
+    },
+    "errors": 6,
+    "matched": 0
    },
    "clone-failures": {
     "differences": 0,
@@ -29581,7 +30012,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 871,
+     "index": 877,
      "message": "Invalid_argument(\"range outside 128-bit sampler\")"
     },
     "errors": 4,
@@ -29637,6 +30068,15 @@
     "differences": 0,
     "error": {
      "index": 432,
+     "message": "Invalid_argument(\"unsupported generator\")"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
      "message": "Invalid_argument(\"unsupported generator\")"
     },
     "errors": 6,
@@ -30670,7 +31110,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 870,
+     "index": 876,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -30726,6 +31166,15 @@
     "differences": 0,
     "error": {
      "index": 432,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
      "message": "unsupported program"
     },
     "errors": 6,
@@ -31792,6 +32241,11 @@
     "errors": 0,
     "matched": 6
    },
+   "clone-cancellation": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "clone-failures": {
     "differences": 0,
     "errors": 0,
@@ -32525,6 +32979,11 @@
     "matched": 6
    },
    "character-filters": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "clone-cancellation": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -33266,6 +33725,11 @@
     "errors": 0,
     "matched": 6
    },
+   "clone-cancellation": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "clone-failures": {
     "differences": 0,
     "errors": 0,
@@ -34002,6 +34466,15 @@
     "differences": 0,
     "errors": 0,
     "matched": 6
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
+     "message": "streams"
+    },
+    "errors": 6,
+    "matched": 0
    },
    "clone-failures": {
     "differences": 0,
@@ -34847,7 +35320,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 870,
+     "index": 876,
      "message": "called `Result::unwrap()` on an `Err` value: ParseIntError { kind: PosOverflow }"
     },
     "errors": 6,
@@ -34903,6 +35376,15 @@
     "differences": 0,
     "error": {
      "index": 432,
+     "message": "unsupported generator"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
      "message": "unsupported generator"
     },
     "errors": 6,
@@ -35477,7 +35959,7 @@
    "integer-seam": {
     "differences": 0,
     "error": {
-     "index": 878,
+     "index": 884,
      "message": "invalid integer interval"
     },
     "errors": 3,
@@ -35944,7 +36426,7 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 870,
+     "index": 876,
      "message": "unsupported"
     },
     "errors": 6,
@@ -36000,6 +36482,15 @@
     "differences": 0,
     "error": {
      "index": 432,
+     "message": "unsupported"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
      "message": "unsupported"
     },
     "errors": 6,
@@ -37069,6 +37560,15 @@
     "differences": 0,
     "errors": 0,
     "matched": 6
+   },
+   "clone-cancellation": {
+    "differences": 0,
+    "error": {
+     "index": 870,
+     "message": "Error: unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
    },
    "clone-failures": {
     "differences": 0,

@@ -1958,3 +1958,16 @@ packages, Racket and direct Python. Each replayed 168 failures and checked
 apply with the seed and count above and worker arguments
 `--worker ../implementations/lean/.lake/build/bin/checker` and
 `--worker ../implementations/odin/build/check` added to the cross-check.
+
+### Julia clone streams and wide cancellation
+
+Julia 1.11.9 passed the 739-run suite including 25,261 callbacks and
+198 failure replays. Against the [clone campaigns](properties/README.md#julia-clone-streams-and-wide-cancellation),
+Julia, Racket and direct Python matched 488 generated cases, 316 independent
+replays and 968 edited requests per worker. Julia also matched 1,024
+historical inputs, eight reductions and 690 replays. Adding the Python
+public frontend, all four paths matched 64 new cancellation programs,
+54 failure replays and 295 edited requests each. Child sampling parameters
+are inherited. Creation order fixes the nested tape while scheduling
+controls the callback's draw order. Tested shrinking covers one or two
+integer leaves in chains and one integer in each of two siblings.
