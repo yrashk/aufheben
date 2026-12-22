@@ -1036,6 +1036,13 @@
       "title": "Erlang drew a length even for empty lists",
       "case": "Draw a fixed empty list of integers in the range 0 to 0, seed 8709371130033480898, budget 1.",
       "body": "**Fixed in native Erlang.** The [reduced examples](properties/reports/erlang-list-before.json) show why comparing return values misses the problem.\n\n| Engine | Returned list | Choice tape |\n| --- | --- | --- |\n| Rust | `[]` | Empty |\n| Initial native Erlang | `[]` | One integer, zero |\n\nThe generator picked a length before drawing the elements. A fixed length needs no extra choice. For variable lengths Rust asks whether to continue, recording even the decisions forced by the minimum and maximum. This changes the tape that replay must consume and the random stream available to later draws.\n\nThe native Erlang and Elixir engines now validate those decisions during replay. The [cross-language campaign](properties/README.md#bounded-lists-and-replay-on-the-beam) checks generation and failure replay separately. Full list shrinking remains open on the BEAM."
+    },
+    {
+      "id": "F149",
+      "category": "Shrinking",
+      "title": "Erlang confirmed a failing pair without shrinking it",
+      "case": "Draw two integers from 0 to 1. Fail if their sum reaches 1. Use seed 8802065996235391809 and budget 1.",
+      "body": "**Fixed for the tested pairs.** Both engines initially found `[1, 1]` and repeated the failure five times. Their seventh callbacks differed.\n\n| Engine | Callback 7 | Final pair |\n| --- | --- | --- |\n| Rust | Inspect `[0, 1]` without accepting the probe | `[0, 1]` |\n| Initial native Erlang | Replay `[1, 1]` as final | `[1, 1]` |\n\nThe [first campaign](properties/reports/erlang-pair-before.json) found 19 differences in 24 programs. The native engine only reduced single integers. Erlang and Elixir now try individual and coordinated changes to fixed pairs. A probe can be cached and later used for a reduction. The [negative control](properties/README.md#fixed-pair-reduction-on-the-beam) flips only the first acceptance decision. It catches a wrong search trace even when the minimum is correct."
     }
   ]
 }

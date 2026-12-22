@@ -2234,3 +2234,38 @@ The Python oracle reconstructs flat sequence elements from their choices
 and checks the intervening continuation probabilities, forced flags and
 length bounds. Unreported and interrupted events are excluded from this
 reconstruction. Trace comparisons still include them.
+
+## Fixed pair reduction on the BEAM
+
+Use the worker builds and environment from the bounded list checks above.
+From this directory run
+
+```bash
+b=../implementations
+families=(--family fixed-pair-sum --family fixed-pair-bytes --family fixed-pair-wide)
+python differential.py "${families[@]}" --cases 64 --vary-budget --seed 6301178821 \
+  --out /tmp/ef166.json --worker "$b/erlang/worker.sh"
+python recheck.py /tmp/ef166.json reports/{erlang-pair-before,fixed-pair-before,fixed-pair-bytes,fixed-pair-wide}.json \
+  --replay --check-fixed --worker "$b/erlang/worker.sh" --worker "$b/elixir/worker.sh" \
+  --worker "$b/elixir/adapted/worker.sh" --worker "racket $b/racket/worker.rkt" \
+  --worker "$b/ocaml/_build/default/adapted/check.exe"
+python differential.py --family fixed-pair-sum --family fixed-pair-wide --family fixed-pair-bytes \
+  --cases 64 --vary-budget --seed 9322148513 --out /tmp/ea166.json --worker "$b/elixir/adapted/worker.sh"
+# Expected failure. Change the first shrink decision only.
+python differential.py --family fixed-pair-sum --cases 24 --vary-budget --seed 622374816 \
+  --control --out /tmp/ec166.json --worker "$b/elixir/adapted/worker.sh"
+```
+
+The [initial Erlang campaign](reports/erlang-pair-before.json) used the
+control seed and budget schedule without corruption. It found 19 differences
+in 24 programs. After adding the pair search, all five workers matched
+568 generated cases including 192 fresh inputs and four reductions. Each
+worker replayed 263 failures with 263 changed predicates. Adapted Elixir
+matched another 192 fresh inputs. The control detected all 19 altered
+decisions and reduced the discrepancy to a pair of bits.
+
+The native tests exercise six thresholds including values that require
+both coordinates to stay positive. For a shared upper bound H and threshold
+T, the smallest pair starts with max(0, T − H). Its second element supplies
+the remainder. The full trace also checks interrupted deletion attempts,
+probe order and whether each candidate was accepted.

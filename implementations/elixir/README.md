@@ -48,7 +48,7 @@ mix test
 ./upstream.sh
 ```
 
-Ten self-hosted tests include nested runs, wide integers, filter limits,
+Eleven self-hosted tests include nested runs, wide integers, filter limits,
 16 independent threshold failures, malformed blobs and closed cases.
 The verifier matched 538 complete runs, 17,862 callbacks and 134
 standalone failure replays. It skipped 201 other runs. The optional upstream
@@ -75,7 +75,7 @@ detected nine affected cases and reduced the first to 0…5.
 
 The checked programs use booleans, weighted booleans, integers and affine
 maps. Mixed scalar tuples have [generation and replay coverage](../../properties/README.md#elixir-mixed-tuples). Exact reduction covers
-one integer choice. Multiple choices get confirmation and final replay
+one integer choice and fixed nonnegative integer pairs. Other failures get confirmation and final replay
 without general reduction. Composites and flat maps are
 available for basic draws. Their mutation and shrinking remain open.
 Only seed, test_cases, print_blob and filter suppression are implemented
@@ -101,5 +101,14 @@ The [bounded list checks](../../properties/README.md#bounded-lists-and-replay-on
 and samples. Fixed sizes consume no length choice. Variable sizes record
 continuation choices, including forced decisions at both limits.
 The worker can independently replay a list sum failure and report a
-passing callback when the threshold increases. Generating the complete
-shrink trace for list sum failures remains open.
+passing callback when the threshold increases. Variable-length list shrinking remains open.
+
+## Fixed integer pairs
+
+For a list of exactly two integers in the same range from zero to an
+inclusive upper bound, the reducer tries both individual and coordinated
+changes. The [fixed pair campaign](../../properties/README.md#fixed-pair-reduction-on-the-beam)
+compares every probe, including truncated candidates and moves that
+preserve the failure but are ineligible for acceptance. Tests cover
+sum thresholds. Other predicates and arbitrary multi-choice failures
+still need separate checks.

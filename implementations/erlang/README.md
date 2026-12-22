@@ -34,7 +34,7 @@ exhaustion. Explicit seeds take precedence over HEGEL_SEED.
 
 Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
 as errors, run EUnit and check the corpus without Python or Rust.
-All six upstream hegel_tests and eleven local tests passed. The local suite
+All six upstream hegel_tests and twelve local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
 The verifier matched 538 runs with 17,862 callbacks and 134 independent
@@ -61,7 +61,7 @@ forced-flag control detected nine mismatches and reduced the first to 0…5.
 
 The portable run adapter covers boolean, weighted boolean, integer and
 affine generators, constants, samples and flat scalar tuples. Exact shrinking
-is limited to one integer. Multi-choice failures receive confirmation and
+covers a single integer and fixed nonnegative integer pairs. Other failures receive confirmation and
 final replay. Map, bind, frequency and filter combinators can
 generate values but lack general reduction and portable mutation coverage.
 This engine follows the pinned oracle search, including the behavior in
@@ -97,5 +97,14 @@ The [bounded list checks](../../properties/README.md#bounded-lists-and-replay-on
 and samples. Fixed sizes consume no length choice. Variable sizes record
 continuation choices, including forced decisions at both limits.
 The worker can independently replay a list sum failure and report a
-passing callback when the threshold increases. Generating the complete
-shrink trace for list sum failures remains open.
+passing callback when the threshold increases. Variable-length list shrinking remains open.
+
+## Fixed integer pairs
+
+For a list of exactly two integers in the same range from zero to an
+inclusive upper bound, the reducer tries both individual and coordinated
+changes. The [fixed pair campaign](../../properties/README.md#fixed-pair-reduction-on-the-beam)
+compares every probe, including truncated candidates and moves that
+preserve the failure but are ineligible for acceptance. Tests cover
+sum thresholds. Other predicates and arbitrary multi-choice failures
+still need separate checks.

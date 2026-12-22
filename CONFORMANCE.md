@@ -2431,3 +2431,13 @@ input count. Across all paths the matrix gained 170 exact matches for a total
 of 18,543 matches, 11,517 unsupported or errored inputs and zero differences
 among completed comparisons. Independent replay of 504 BEAM list failures
 per path does not count toward full list shrinking.
+
+## Fixed pair shrinking on the BEAM
+
+Erlang and both Elixir paths now match 65 full families and 394 inputs
+each. The three new families cover fixed pairs with small, byte-boundary
+and wide nonnegative bounds. [Five-worker checks](properties/README.md#fixed-pair-reduction-on-the-beam)
+include 263 replays and changed predicates per worker. Erlang passed 18
+tests, standalone Elixir 11 and adapted Elixir 23. Variable-length
+reductions remain open. The matrix now has 18,597 matching inputs,
+11,463 unsupported or errored inputs and zero completed differences.
