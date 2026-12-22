@@ -82,7 +82,8 @@ bool composable(const json& p) {
 bool supported(const json& p) {
     auto& k = p.at("kind");
     if (k == "list" && p.contains("fail_at"))
-        return p.size() == 6 && p.at("lo") == 0 && p.at("minimum") == 0 && bound(p.at("fail_at")) > 0;
+        return p.size() == 6 && p.at("lo") == 0 && number(p.at("minimum")) <= 2 &&
+               number(p.at("minimum")) < number(p.at("maximum")) && bound(p.at("fail_at")) > 0;
     if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
     if (k=="tree") return p.size()==5 && number(p.at("leaves"))>0 &&
         bound(p.at("hi")) <= INT64_MAX;

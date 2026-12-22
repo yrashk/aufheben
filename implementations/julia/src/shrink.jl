@@ -85,7 +85,8 @@ function shrink!(p,trace,r)
     lists = p["kind"] == "list"
     lo,hi = p["lo"],p["hi"]
     limit = get(p,"maximum",0)
-    q = probability(get(p,"minimum",0),limit)
+    required = get(p,"minimum",0)
+    q = probability(required,limit)
     best = Int[n["value"] for n in last(trace)["choice_nodes"] if n["type"] == "integer"]
     reflected = !lists && hi < 0
     origin = lists ? 0 : clamp(0,lo,hi)
@@ -97,8 +98,8 @@ function shrink!(p,trace,r)
 
     function nodes(xs)
         ns = Object[]
-        for x in xs
-            lists && push!(ns,boolnode(q,true,false))
+        for (i,x) in enumerate(xs)
+            lists && push!(ns,boolnode(q,true,i<=required))
             push!(ns,intnode(p["lo"],p["hi"],restore(x)))
         end
         lists && push!(ns,boolnode(q,false,length(xs)==limit))
@@ -114,6 +115,7 @@ function shrink!(p,trace,r)
         push!(trace,event(best,"unreported"))
     end
     function attempt(xs,mode=:reduce)
+        length(xs)<required && return false
         lower = better(xs,best)
         !lower && mode == :reduce && return false
         e = event(xs,"shrink")
@@ -192,9 +194,16 @@ function shrink!(p,trace,r)
     function delete_spans!()
         while true
             local old = best
-            k = 0
+            k,previous = 0,0
             while k < 2*length(best)
-                attempt(deleteat!(copy(best),1+k÷2))
+                i = 1+k÷2
+                shorter = deleteat!(copy(best),i)
+                if length(shorter)>=required
+                    attempt(shorter)
+                elseif previous != i
+                    previous = i
+                    raw!(valuesof(shorter))
+                end
                 k += 1
             end
             old == best && break
@@ -223,23 +232,28 @@ function shrink!(p,trace,r)
         end
     end
 
+    partials = Set{Vector{Object}}()
     function raw!(ts)
         xs = Int[]
         for (i,x) in enumerate(ts)
             if iseven(i)
                 push!(xs,Int(x))
-            elseif iszero(x)
+            elseif iszero(x) && length(xs)>=required
                 attempt(xs)
                 return
             end
         end
         ns = nodes(xs)
         partial = ns[1:end-1]
-        isodd(length(ts)) && push!(partial,ns[1])
+        isodd(length(ts)) && push!(partial,boolnode(q,true,length(xs)<required))
         for v in seen
             vs = nodes(v)
             length(vs) >= length(partial) && vs[1:length(partial)] == partial && return
         end
+        for path in partials
+            length(path)>length(partial) && path[1:length(partial)] == partial && return
+        end
+        push!(partials,partial)
         push!(trace,Object("phase"=>"shrink","draws"=>Any[],"choice_nodes"=>partial,
                            "verdict"=>"interrupted","accepted"=>false))
     end
@@ -257,6 +271,7 @@ function shrink!(p,trace,r)
                 raw!(shorter)
             end
         end
+        required == length(best) == 2 && raw!(ts[3:end])
         ts = valuesof(best)
         k = length(ts)
         while k>0
@@ -269,7 +284,9 @@ function shrink!(p,trace,r)
                     for j in i:i+k-1
                         copyts[j] = zero(ts[j])
                     end
-                    raw!(copyts)
+                    forced = i+k-1 == length(ts) && length(best) == limit
+                    forced |= any(j -> i <= 2*j-1 < i+k, 1:required)
+                    forced || raw!(copyts)
                     i += k
                 end
             end
@@ -346,9 +363,11 @@ function shrink!(p,trace,r)
         if length(best)>1
             while true
                 local old = best
-                for i in length(best)-1:-1:1
-                    total = best[i]+best[i+1]
-                    total <= hi && attempt(vcat(best[1:i-1],0,total,best[i+2:end]))
+                for gap in 1:min(7,length(best)-1), i in length(best)-gap:-1:1
+                    candidate = copy(best)
+                    candidate[i+gap] += candidate[i]
+                    candidate[i] = 0
+                    attempt(candidate)
                 end
                 old == best && break
             end
@@ -422,6 +441,7 @@ function shrink!(p,trace,r)
         end
     end
     early = false
+    afterdelete = false
     groups_first = false
     while lists
         original = best
@@ -438,6 +458,8 @@ function shrink!(p,trace,r)
                 groups_first = length(best) == length(original) && before_groups != best
             end
         end
+        afterdelete && binary!()
+        required>0 && attempt(zeros(Int,required))
         for i in eachindex(best)
             replaceat(i,0)
             best[i] < 0 && replaceat(i,-best[i])
@@ -447,7 +469,8 @@ function shrink!(p,trace,r)
             chunks!()
         end
         before = best
-        early || binary!()
+        early || afterdelete || binary!()
+        afterdelete = length(original)>required == length(best)>1 && before != best
         early = length(original) == length(best) > 1 && before != best
         bisect!()
         offset!()

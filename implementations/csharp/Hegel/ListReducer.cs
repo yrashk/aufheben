@@ -3,11 +3,12 @@ namespace Hegel;
 
 // The nonnegative list reducer operates on element values except for cuts,
 // which act on the interleaved continuation flags and integer choices.
-internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 stream,
+internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, Stream64 stream,
     Func<object[], bool, bool, bool> evaluate)
 {
     enum Mode { Reduce, Inspect, Probe, Continuation }
     I[] best = initial, checkpoint = initial;
+    readonly List<object[]> partials = [];
     readonly HashSet<int> changed = [];
     readonly Dictionary<string, (I[] Values, bool Fails)> seen = new() { [Key(initial)] = (initial, true) };
     static string Key(I[] xs) => string.Join(",", xs);
@@ -21,6 +22,7 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
 
     bool Attempt(I[] xs, Mode mode = Mode.Reduce)
     {
+        if (xs.Length < minimum) return false;
         bool better = xs.Length < best.Length || xs.Length == best.Length && xs.AsSpan().SequenceCompareTo(best) < 0;
         if (!better && mode == Mode.Reduce) return false;
         bool eligible = better && mode != Mode.Inspect;
@@ -89,10 +91,17 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
     {
         Repeat(() =>
         {
+            int previous = -1;
             for (int k = 0; k < 2 * best.Length; k++)
             {
                 int i = k / 2;
-                Attempt([.. best[..i], .. best[(i + 1)..]]);
+                I[] shorter = [.. best[..i], .. best[(i + 1)..]];
+                if (shorter.Length >= minimum) Attempt(shorter);
+                else if (previous != i)
+                {
+                    previous = i;
+                    Raw(Tape(shorter));
+                }
             }
         });
     }
@@ -127,12 +136,14 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
         {
             I v = Numeric(tape[i]);
             if (i % 2 != 0) xs.Add(v);
-            else if (v.IsZero) { Attempt(xs.ToArray()); return; }
+            else if (xs.Count >= minimum && v.IsZero) { Attempt(xs.ToArray()); return; }
         }
         object[] prefix = Tape(xs.ToArray())[..^1];
         if (tape.Length % 2 != 0) prefix = [.. prefix, true];
-        if (!seen.Values.Any(item => Tape(item.Values).Take(prefix.Length).SequenceEqual(prefix)))
-            evaluate(prefix, false, true);
+        if (seen.Values.Any(item => Tape(item.Values).Take(prefix.Length).SequenceEqual(prefix))) return;
+        if (partials.Any(path => path.Length > prefix.Length && path.Take(prefix.Length).SequenceEqual(prefix))) return;
+        if (!partials.Any(path => path.SequenceEqual(prefix))) partials.Add(prefix);
+        evaluate(prefix, false, true);
     }
 
     void Chunks()
@@ -150,6 +161,7 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
                 shorter[i - 1] = tape[i - 1] is bool ? false : Numeric(tape[i - 1]) - 1;
                 Raw(shorter);
             }
+        if (minimum == 2 && best.Length == 2) Raw(tape[2..]);
         tape = Tape(best);
         for (int k = tape.Length; k > 0; k /= 2)
             for (int i = 0; i + k <= tape.Length;)
@@ -157,7 +169,9 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
                 if (Numeric(tape[i]).IsZero) { i++; continue; }
                 object[] zeroed = [.. tape];
                 for (int j = i; j < i + k; j++) zeroed[j] = j % 2 == 0 ? false : I.Zero;
-                Raw(zeroed);
+                bool forced = i+k == tape.Length && best.Length == limit;
+                for (int j = 0; j < minimum; j++) forced |= i <= 2*j && 2*j < i+k;
+                if (!forced) Raw(zeroed);
                 i += k;
             }
     }
@@ -240,11 +254,14 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
         }
         Repeat(() =>
         {
-            for (int i = best.Length - 2; i >= 0; i--)
-            {
-                I total = best[i] + best[i + 1];
-                if (total <= high) Attempt([.. best[..i], I.Zero, total, .. best[(i + 2)..]]);
-            }
+            for (int gap = 1; gap < Math.Min(8, best.Length); gap++)
+                for (int i = best.Length-gap-1; i >= 0; i--)
+                {
+                    I[] xs = [.. best];
+                    xs[i+gap] += xs[i];
+                    xs[i] = I.Zero;
+                    Attempt(xs);
+                }
         });
         if (best.Length > 1 && best.Length < limit) Attempt(best[..^1]);
         for (int i = 1; i < best.Length; i++) Attempt(best[..i]);
@@ -268,7 +285,7 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
         {
             var r = stream.Spawn().Parameters();
             List<I> xs = [.. best];
-            double p = 1 - 1 / (2 + Math.Min(5, limit / 2.0));
+            double p = 1 - 1 / (2 + Math.Min(5, (limit-minimum) / 2.0));
             do { xs.Add(r.Integer(0, high)); }
             while (xs.Count < limit && (r.Word() & 255) >= (ulong)Math.Clamp((int)(256 * (1 - p)), 1, 255));
             Attempt(xs.ToArray(), Mode.Continuation);
@@ -284,7 +301,7 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
     public object[] Run()
     {
         for (int i = 0; i < best.Length; i++) if (best[i] <= 10) Replace(i, 0, Mode.Inspect);
-        bool early = false, groupsFirst = false;
+        bool early = false, afterDelete = false, groupsFirst = false;
         Repeat(() =>
         {
             var start = best;
@@ -302,10 +319,13 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
                 Duplicates();
                 groupsFirst = start.Length == best.Length && beforeGroups != best;
             }
+            if (afterDelete) Binary();
+            if (minimum > 0) Attempt(new I[minimum]);
             for (int i = 0; i < best.Length; i++) Replace(i, 0);
             if (best.Length > 1) { Attempt(best.Order().ToArray()); Chunks(); }
             var before = best;
-            if (!early) Binary();
+            if (!early && !afterDelete) Binary();
+            afterDelete = minimum > 1 && best.Length == minimum && start.Length > minimum && before != best;
             early = start.Length == best.Length && best.Length > 1 && before != best;
             Repeat(() =>
             {

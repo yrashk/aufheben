@@ -4,7 +4,7 @@
 
 namespace hegel::detail {
 // One vector of nonnegative integers with a variable length and minimum
-// size zero. All proposals are sent through the original property.
+// size zero to two. All proposals are sent through the original property.
 using Values = std::vector<Wide>;
 inline Tape vector_tape(const Values& xs) {
     Tape result;
@@ -20,7 +20,8 @@ template<class Random>
 class VectorReducer {
     Values best, checkpoint;
     Wide hi;
-    size_t maximum;
+    size_t minimum, maximum;
+    std::vector<Tape> partials;
     double probability;
     Random& rng;
     std::function<bool(const Tape&,bool,bool)> evaluate;
@@ -28,6 +29,7 @@ class VectorReducer {
     std::set<size_t> changed;
 
     bool attempt(Values xs, Mode mode = Mode::reduce) {
+        if (xs.size() < minimum) return false;
         bool better = xs.size() < best.size() || (xs.size() == best.size() && xs < best);
         if (!better && mode == Mode::reduce) return false;
         bool eligible = better && mode != Mode::inspect;
@@ -102,10 +104,15 @@ class VectorReducer {
         Values old;
         do {
             old = best;
+            size_t previous = best.size();
             for (size_t k = 0; k < 2*best.size(); ++k) {
                 auto xs = best;
                 xs.erase(xs.begin()+k/2);
-                attempt(std::move(xs));
+                if (xs.size() >= minimum) attempt(std::move(xs));
+                else if (previous != k/2) {
+                    previous = k/2;
+                    raw(vector_tape(xs));
+                }
             }
         } while (old != best);
     }
@@ -146,7 +153,7 @@ class VectorReducer {
         for (size_t i = 0; i < edited.size(); ++i) {
             Wide x = numeric(edited[i]);
             if (i%2) xs.push_back(x);
-            else if (!x) { attempt(std::move(xs)); return; }
+            else if (!x && xs.size() >= minimum) { attempt(std::move(xs)); return; }
         }
         auto partial = vector_tape(xs);
         partial.pop_back();
@@ -156,6 +163,11 @@ class VectorReducer {
             if (full.size() >= partial.size() && std::equal(partial.begin(),partial.end(),full.begin()))
                 return;
         }
+        for (const auto& path : partials)
+            if (path.size() > partial.size() && std::equal(partial.begin(),partial.end(),path.begin()))
+                return;
+        if (std::find(partials.begin(),partials.end(),partial) == partials.end())
+            partials.push_back(partial);
         evaluate(partial,false,true);
     }
 
@@ -185,6 +197,7 @@ class VectorReducer {
                 }
                 raw(shorter);
             }
+        if (minimum == 2 && best.size() == 2) raw(Tape(tape.begin()+2,tape.end()));
         tape = vector_tape(best);
         for (size_t k = tape.size(); k; k /= 2) {
             for (size_t i = 0; i+k <= tape.size();) {
@@ -194,7 +207,9 @@ class VectorReducer {
                     if (j%2) zeroed[j] = Wide(0);
                     else zeroed[j] = false;
                 }
-                raw(zeroed);
+                bool forced = i+k == tape.size() && best.size() == maximum;
+                for (size_t j = 0; j < minimum; ++j) forced |= i <= 2*j && 2*j < i+k;
+                if (!forced) raw(zeroed);
                 i += k;
             }
         }
@@ -282,12 +297,13 @@ class VectorReducer {
             Values old;
             do {
                 old = best;
-                for (size_t j = best.size()-1; j; --j) {
-                    auto xs = best;
-                    xs[j] += xs[j-1];
-                    xs[j-1] = 0;
-                    if (xs[j] <= hi) attempt(std::move(xs));
-                }
+                for (size_t gap = 1; gap < 8 && gap < best.size(); ++gap)
+                    for (size_t j = best.size()-1; j >= gap; --j) {
+                        auto xs = best;
+                        xs[j] += xs[j-gap];
+                        xs[j-gap] = 0;
+                        attempt(std::move(xs));
+                    }
             } while (best != old);
             if (best.size() < maximum) attempt(Values(best.begin(),best.end()-1));
         }
@@ -309,15 +325,15 @@ class VectorReducer {
     }
 
 public:
-    VectorReducer(Values initial, Wide high, size_t cap, double p, Random& stream,
+    VectorReducer(Values initial, Wide high, size_t low, size_t cap, double p, Random& stream,
                   std::function<bool(const Tape&,bool,bool)> callback)
-        : best(initial), checkpoint(initial), hi(high), maximum(cap), probability(p),
+        : best(initial), checkpoint(initial), hi(high), minimum(low), maximum(cap), probability(p),
           rng(stream), evaluate(std::move(callback)), seen{{initial,true}} {}
 
     Tape run() {
         for (size_t i = 0; i < best.size(); ++i)
             if (best[i] <= 10) replace(i,0,Mode::inspect);
-        bool early = false, groups_first = false;
+        bool early = false, after_delete = false, groups_first = false;
         for (;;) {
             auto original = best;
             if (early) binary();
@@ -333,6 +349,8 @@ public:
                 duplicates();
                 groups_first = original.size() == best.size() && before_groups != best;
             }
+            if (after_delete) binary();
+            if (minimum) attempt(Values(minimum,0));
             for (size_t i = 0; i < best.size(); ++i) replace(i,0);
             if (best.size() > 1) {
                 auto sorted = best;
@@ -341,7 +359,8 @@ public:
                 chunks();
             }
             auto before = best;
-            if (!early) binary();
+            if (!early && !after_delete) binary();
+            after_delete = minimum > 1 && original.size() > minimum && best.size() == minimum && before != best;
             early = best.size() > 1 && original.size() == best.size() && before != best;
             do {
                 before = best;

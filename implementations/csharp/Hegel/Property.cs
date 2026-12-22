@@ -89,7 +89,7 @@ internal sealed class Engine(Action<TestCase> body, Settings settings, Action<Ou
                 return fails;
             }
             if (list)
-                tape = new ListReducer(tape.OfType<I>().ToArray(), failure.Case.ListLimit, bounds.max_value, stream, Evaluate).Run();
+                tape = new ListReducer(tape.OfType<I>().ToArray(), failure.Case.ListMinimum, failure.Case.ListLimit, bounds.max_value, stream, Evaluate).Run();
             else
                 tape = [Scalar.Reduce((I)tape[0], bounds, (x, eligible) => Evaluate([x], eligible, false) && eligible)];
         }

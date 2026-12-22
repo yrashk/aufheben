@@ -14,6 +14,8 @@ final class ListShrink {
     private final Stream rng;
     private final BigInteger hi;
     private final long maximum;
+    private final int minimum;
+    private final Set<List<Object>> partials = new HashSet<>();
     private final double probability;
     private long valid, invalid, interrupted, interesting = 1;
     private final Map<List<BigInteger>,Boolean> seen = new HashMap<>();
@@ -43,6 +45,7 @@ final class ListShrink {
         this.valid = valid;
         this.invalid = invalid;
         maximum = tc.variableListLimit();
+        minimum = tc.variableListMinimum();
         probability = ((TestCase.Choice)tc.choices.getFirst()).p();
         hi = ((TestCase.IntegerChoice)tc.choices.get(1)).hi();
         best = checkpoint = tc.choices.stream().filter(TestCase.IntegerChoice.class::isInstance)
@@ -101,6 +104,7 @@ final class ListShrink {
     private boolean attempt(List<BigInteger> xs) { return attempt(xs,Mode.REDUCE); }
 
     private boolean attempt(List<BigInteger> xs, Mode mode) {
+        if (xs.size()<minimum) return false;
         boolean better = better(xs);
         if (!better && mode==Mode.REDUCE) return false;
         boolean eligible = better && mode!=Mode.INSPECT;
@@ -199,10 +203,15 @@ final class ListShrink {
         List<BigInteger> old;
         do {
             old = best;
+            int previous=-1;
             for (int k=0; k<2*best.size(); k++) {
                 var xs = new ArrayList<>(best);
                 xs.remove(k/2);
-                attempt(xs);
+                if (xs.size()>=minimum) attempt(xs);
+                else if (previous!=k/2) {
+                    previous=k/2;
+                    raw(tape(xs));
+                }
             }
         } while (!old.equals(best));
     }
@@ -218,7 +227,7 @@ final class ListShrink {
         for (int i=0; i<slots.size(); i++) {
             var x = numeric(slots.get(i));
             if (i%2==1) xs.add(x);
-            else if (x.signum()==0) {
+            else if (xs.size()>=minimum && x.signum()==0) {
                 attempt(xs);
                 return;
             }
@@ -229,6 +238,9 @@ final class ListShrink {
         var prefix = tape(xs);
         prefix.removeLast();
         if (more) prefix.add(true);
+        for (var path : partials)
+            if (path.size()>prefix.size() && path.subList(0,prefix.size()).equals(prefix)) return;
+        partials.add(prefix);
         evaluate(prefix,"shrink",false);
     }
 
@@ -254,13 +266,16 @@ final class ListShrink {
                 raw(shorter);
             }
         }
+        if (minimum==2 && best.size()==2) raw(slots.subList(2,slots.size()));
         slots = tape(best);
         for (int k=slots.size(); k>0; k/=2) {
             for (int i=0; i+k<=slots.size();) {
                 if (numeric(slots.get(i)).signum()==0) { i++; continue; }
                 var zeroed = new ArrayList<>(slots);
                 Collections.fill(zeroed.subList(i,i+k),ZERO);
-                raw(zeroed);
+                boolean forced = i+k==slots.size() && best.size()==maximum;
+                for (int j=0;j<minimum;j++) forced |= i<=2*j && 2*j<i+k;
+                if (!forced) raw(zeroed);
                 i += k;
             }
         }
@@ -364,8 +379,9 @@ final class ListShrink {
             List<BigInteger> old;
             do {
                 old = best;
-                for (int j=best.size()-1; j>0; j--)
-                    pair(j-1,ZERO,j,best.get(j-1).add(best.get(j)));
+                for (int gap=1; gap<Math.min(8,best.size()); gap++)
+                    for (int j=best.size()-1; j>=gap; j--)
+                        pair(j-gap,ZERO,j,best.get(j-gap).add(best.get(j)));
             } while (!old.equals(best));
             if (best.size()<maximum) attempt(best.subList(0,best.size()-1));
         }
@@ -424,7 +440,7 @@ final class ListShrink {
         for (int i=0; i<5; i++) if (evaluate(tape(best),"unreported",false).failure()==null) return flaky();
         for (int i=0; i<best.size(); i++)
             if (best.get(i).compareTo(TEN)<=0) replace(i,ZERO,Mode.INSPECT);
-        boolean early = false, groupsFirst = false;
+        boolean early = false, afterDelete = false, groupsFirst = false;
         List<BigInteger> start;
         do {
             start = best;
@@ -441,13 +457,16 @@ final class ListShrink {
                 duplicates();
                 groupsFirst = start.size()==best.size() && !beforeGroups.equals(best);
             }
+            if (afterDelete) binary();
+            if (minimum>0) attempt(Collections.nCopies(minimum,ZERO));
             for (int i=0; i<best.size(); i++) replace(i,ZERO,Mode.REDUCE);
             if (best.size()>1) {
                 attempt(best.stream().sorted().toList());
                 chunks();
             }
             var before = best;
-            if (!early) binary();
+            if (!early && !afterDelete) binary();
+            afterDelete = minimum>1 && best.size()==minimum && start.size()>minimum && !before.equals(best);
             early = best.size()>1 && start.size()==best.size() && !before.equals(best);
             bisect();
             offset();

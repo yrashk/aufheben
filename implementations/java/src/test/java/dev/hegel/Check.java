@@ -63,7 +63,8 @@ public final class Check {
             case "sample" -> p.size()==2 && p.has("values");
             case "constant" -> p.size()==2 && p.has("value");
             case "list" -> p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi") &&
-                (p.size()==5 || p.size()==6 && p.has("fail_at") && p.get("minimum").getAsInt()==0 &&
+                (p.size()==5 || p.size()==6 && p.has("fail_at") && p.get("minimum").getAsInt()<=2 &&
+                 p.get("minimum").getAsInt()<p.get("maximum").getAsInt() &&
                  number(p.get("lo")).signum()==0 && number(p.get("fail_at")).signum()>0);
             case "filter" -> p.has("lo") && p.has("hi") && p.has("divisor") &&
                 (p.size()==4 || p.size()==5 && p.has("suppress_filter"));

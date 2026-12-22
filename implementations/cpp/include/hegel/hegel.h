@@ -434,7 +434,7 @@ class TestCase {
     std::optional<detail::Stream> stream;
     const detail::Tape* tape;
     bool partial;
-    size_t vector_limit = 0;
+    size_t vector_low = 0, vector_limit = 0;
     size_t vector_choices = 0;
     void check_remaining() const {
         if (nodes.size() < tape->size()) return;
@@ -478,6 +478,7 @@ public:
     template<class T> T draw(const Labeled<T>& g) {
         return span(g.label,[&]{ return g.generate(*this); });
     }
+    size_t vector_minimum() const { return vector_low; }
     size_t vector_maximum() const { return vector_choices == nodes.size() ? vector_limit : 0; }
     void assume(bool condition) const { if (!condition) throw detail::Rejected{}; }
     const auto& choices() const { return nodes; }
@@ -666,7 +667,8 @@ public:
             }
             values.push_back(std::move(x));
         }
-        if (first && !params.unique && low == 0 && high > 0 && nodes.size() == 2*values.size()+1) {
+        if (first && !params.unique && low <= 2 && high > low && nodes.size() == 2*values.size()+1) {
+            vector_low = low;
             vector_limit = high;
             vector_choices = nodes.size();
         }
@@ -966,8 +968,8 @@ void run(Body& body, Settings settings, Observer observe) {
                 for (int i = 0; i < 5; ++i)
                     if (!retry(vector_tape(initial),"unreported",false,false))
                         throw std::runtime_error("unstable failure");
-                VectorReducer<Stream> reducer(initial,high,tc.vector_maximum(),
-                    continuation(0,tc.vector_maximum()),root,
+                VectorReducer<Stream> reducer(initial,high,tc.vector_minimum(),tc.vector_maximum(),
+                    continuation(tc.vector_minimum(),tc.vector_maximum()),root,
                     [&](const Tape& tape, bool eligible, bool partial) {
                         return retry(tape,"shrink",eligible,partial);
                     });

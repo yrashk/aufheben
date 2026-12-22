@@ -65,6 +65,7 @@ type Node =
       constraints: { p: number };
     };
 export class TestCase {
+  listMin = 0;
   listMax?: number;
   readonly spans = new Map<string, Span[]>();
   span<T>(label: string, fn: () => T) {
@@ -88,10 +89,13 @@ export class TestCase {
     if (
       kind === "list" &&
       !this.spans.size &&
-      generator.schema?.min_size === 0 &&
+      Number(generator.schema?.min_size) <= 2 &&
+      Number(generator.schema?.min_size) < Number(generator.schema?.max_size) &&
       !generator.schema?.unique
-    )
+    ) {
+      this.listMin = Number(generator.schema?.min_size);
       this.listMax = Number(generator.schema?.max_size);
+    }
     if (!kind) return generator.doDraw(this);
     return this.span(label(generator.schema), () =>
       kind === "integer" || kind === "boolean"
@@ -337,7 +341,7 @@ export function execute(
         const element = nodes[1];
         if (list && element.type === "integer") {
           const xs = nodes.flatMap((n) => (n.type === "integer" ? [n.value] : []));
-          tape = shrinkList(xs, element.constraints.max_value, max, stream, evaluate);
+          tape = shrinkList(xs, element.constraints.max_value, outcome.tc.listMin, max, stream, evaluate);
         } else if (first.type === "integer") {
           const { min_value, max_value } = first.constraints;
           tape = [

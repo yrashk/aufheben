@@ -16,14 +16,14 @@ module internal Lists =
     let numeric = function Bit true -> 1I | Bit false -> 0I | Number x -> x | _ -> invalidOp "Non-numeric choice"
     let cut i n (xs:'a[]) = Array.append xs[..i-1] xs[i+n..]
 
-    let reduce (initial:bigint[]) limit high (stream:Stream) evaluate =
+    let reduce (initial:bigint[]) minimum limit high (stream:Stream) evaluate =
         let mutable best,checkpoint = initial,initial
         let changed = HashSet<int>()
         let seen = Dictionary<bigint[],bool>(HashIdentity.Structural)
         seen[initial] <- true
         let attempt mode (xs:bigint[]) =
             let better = xs.Length<best.Length || (xs.Length=best.Length && xs<best)
-            if not better && mode=Reduce then false
+            if xs.Length<minimum || (not better && mode=Reduce) then false
             else
                 let eligible = better && mode<>Inspect
                 if mode=Continuation || not (seen.ContainsKey xs) then
@@ -73,12 +73,6 @@ module internal Lists =
             let basis = best[places[0]]
             Scalar.search (fun k -> lower (basis >>> int k))
             for step in [2I;1I] do Scalar.search (fun k -> lower (best[places[0]]-step*k))
-        let deleteSpans () =
-            repeat (fun () ->
-                let mutable k = 0
-                while k < 2*best.Length do
-                    attempt Reduce (cut (k/2) 1 best) |> ignore
-                    k <- k+1)
         let duplicates () =
             if best.Length>=2 then
                 attempt Reduce [||] |> ignore
@@ -92,10 +86,11 @@ module internal Lists =
                                 for skip in places do
                                     if places |> Array.forall (fun i -> best[i]=value) then
                                         group (Array.filter ((<>) skip) places))
+        let partials = HashSet<Value[]>(HashIdentity.Structural)
         let raw (choices:Value[]) =
             let xs = ResizeArray<bigint>()
             let mutable i = 0
-            while i<choices.Length && (i%2=1 || numeric choices[i]<>0I) do
+            while i<choices.Length && (i%2=1 || xs.Count<minimum || numeric choices[i]<>0I) do
                 if i%2=1 then xs.Add(numeric choices[i])
                 i <- i+1
             if i<choices.Length then attempt Reduce (xs.ToArray()) |> ignore
@@ -104,7 +99,20 @@ module internal Lists =
                 let starts values =
                     let full = tape values
                     full.Length>=i && full[..i-1]=prefix
-                if not (Seq.exists starts seen.Keys) then evaluate prefix false true |> ignore
+                let longer (path:Value[]) = path.Length>i && path[..i-1]=prefix
+                if not (Seq.exists starts seen.Keys || Seq.exists longer partials) then
+                    partials.Add prefix |> ignore
+                    evaluate prefix false true |> ignore
+        let deleteSpans () =
+            repeat (fun () ->
+                let mutable k,previous = 0,-1
+                while k < 2*best.Length do
+                    let shorter = cut (k/2) 1 best
+                    if shorter.Length>=minimum then attempt Reduce shorter |> ignore
+                    elif previous<>k/2 then
+                        previous <- k/2
+                        raw (tape shorter)
+                    k <- k+1)
         let chunks () =
             let original = tape best
             let n = original.Length
@@ -117,6 +125,7 @@ module internal Lists =
                     if i>0 && numeric original[i-1]<>0I then
                         shorter[i-1] <- match original[i-1] with Bit _ -> Bit false | Number x -> Number (x-1I) | _ -> invalidOp "Non-numeric choice"
                         raw shorter
+            if minimum=2 && best.Length=2 then raw original[2..]
             let current = tape best
             let mutable k = current.Length
             while k>0 do
@@ -126,7 +135,9 @@ module internal Lists =
                     else
                         let zeroed = Array.copy current
                         for j in i..i+k-1 do zeroed[j] <- if j%2=0 then Bit false else Number 0I
-                        raw zeroed
+                        let forced = (i+k=current.Length && best.Length=limit) ||
+                                     Seq.exists (fun j -> i<=2*j && 2*j<i+k) {0..minimum-1}
+                        if not forced then raw zeroed
                         i <- i+k
                 k <- k/2
         let coordinated () =
@@ -181,12 +192,11 @@ module internal Lists =
                                     for _ in 1..3 do raw prefix
         let redistribute () =
             repeat (fun () ->
-                for i in best.Length-2 .. -1 .. 0 do
-                    let total = best[i]+best[i+1]
-                    if total<=high then
+                for gap in 1..min 7 (best.Length-1) do
+                    for i in best.Length-gap-1 .. -1 .. 0 do
                         let xs = Array.copy best
+                        xs[i+gap] <- xs[i+gap]+xs[i]
                         xs[i] <- 0I
-                        xs[i+1] <- total
                         attempt Reduce xs |> ignore)
             if best.Length>1 && best.Length<limit then attempt Reduce best[..best.Length-2] |> ignore
             let mutable j = 1
@@ -209,7 +219,7 @@ module internal Lists =
             if best.Length>0 && best.Length<limit then
                 let r = stream.Spawn()
                 let xs = ResizeArray<bigint>(best)
-                let p = 1. - 1./(2. + min 5. (float limit/2.))
+                let p = 1. - 1./(2. + min 5. (float (limit-minimum)/2.))
                 let cutoff = uint64 (System.Math.Clamp(int (256.*(1.-p)),1,255))
                 xs.Add(r.Integer(0I,high))
                 while xs.Count<limit && r.Word() &&& 255UL >= cutoff do xs.Add(r.Integer(0I,high))
@@ -221,6 +231,7 @@ module internal Lists =
         for i in 0..best.Length-1 do
             if best[i]<=10I then replace Inspect i 0I |> ignore
         let mutable early = false
+        let mutable afterDelete = false
         let mutable groupsFirst = false
         repeat (fun () ->
             let start = best
@@ -234,12 +245,15 @@ module internal Lists =
                 let beforeGroups = best
                 duplicates()
                 groupsFirst <- start.Length=best.Length && beforeGroups<>best
+            if afterDelete then binary()
+            if minimum>0 then attempt Reduce (Array.create minimum 0I) |> ignore
             for i in 0..best.Length-1 do replace Reduce i 0I |> ignore
             if best.Length>1 then
                 attempt Reduce (Array.sort best) |> ignore
                 chunks()
             let before = best
-            if not early then binary()
+            if not early && not afterDelete then binary()
+            afterDelete <- minimum>1 && start.Length>minimum && best.Length=minimum && before<>best
             early <- start.Length=best.Length && best.Length>1 && not (obj.ReferenceEquals(before,best))
             repeat (fun () ->
                 for i in 0..best.Length-1 do

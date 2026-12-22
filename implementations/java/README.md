@@ -70,7 +70,7 @@ codec and test adapter are implemented in Java here.
 The public API is partial. There is no JUnit extension yet. Pretty
 printing, generator spans and settings are limited. The shrinkers cover single integer
 choices (including mapped values) and variable lists with minimum
-length zero and nonnegative integer elements starting at zero. List
+length zero, one or two and nonnegative integer elements starting at zero. List
 search is tested for positive sum thresholds. Other shapes stop at
 the first failure. Failure identity currently uses the exception class. Mutation has been
 compared for flat lists, dependent draws, sets, maps and nested records. Replay keeps

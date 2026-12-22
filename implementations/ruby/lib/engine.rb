@@ -64,7 +64,8 @@ module Hegel
 
     def reduce(tc)
       tape = tc.values
-      list = tc.root.is_a?(Array) && tc.root.take(3) == [:list,:integer,0] &&
+      list = tc.root.is_a?(Array) && tc.root.take(2) == [:list,:integer] &&
+             tc.root[2] <= 2 && tc.root[2] < tc.root.last &&
              tape.size >= 3 && tape.size.odd? && tc.nodes.each_with_index.all? do |node,i|
                i.odd? ? node[:constraints][:min_value] == 0 : node[:value] == (i < tape.size-1)
              end
@@ -75,7 +76,7 @@ module Hegel
         end
         bounds = tc.nodes[list ? 1 : 0][:constraints]
         shrinker = Shrink.new(tape.grep(Integer), bounds[:min_value], bounds[:max_value],
-                              list ? tc.root.last : nil, @rng) do |choices, eligible, partial|
+                              list ? tc.root.last : nil, @rng, list ? tc.root[2] : 0) do |choices, eligible, partial|
           invoke(nil, choices, "shrink", eligible, partial).verdict == "fail"
         end
         tape = shrinker.run

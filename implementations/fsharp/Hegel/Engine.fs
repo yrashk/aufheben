@@ -174,6 +174,7 @@ type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option) =
                             Array.concat [xs[..a-1]; source; xs[b..c-1]; source; xs[d..]]
                     if not (seen.Contains(Blob.encode proposal)) then yield proposal
     }
+    member val internal ListMinimum = 0 with get,set
     member val internal ListLimit = 0 with get,set
     member internal _.Nodes = nodes.ToArray()
     member internal _.Draws = draws.ToArray()
@@ -267,7 +268,9 @@ type CollectionGen<'T,'R> internal
     (element:Generator<'T>, low:int, high:int option, key:('T -> obj) option, finish:'T[] -> 'R) =
     inherit Generator<'R>((if key.IsSome then "unique:" else "list:") + element.Label,fun tc ->
         let limit = defaultArg high Int32.MaxValue
-        if low=0 && key.IsNone && element.Label="integer" && tc.Nodes.Length=0 then tc.ListLimit <- limit
+        if low<=2 && low<limit && key.IsNone && element.Label="integer" && tc.Nodes.Length=0 then
+            tc.ListMinimum <- low
+            tc.ListLimit <- limit
         let keys = HashSet<obj>(HashIdentity.Structural)
         let items = ResizeArray<'T>()
         let mutable rejected = 0
@@ -361,7 +364,7 @@ module internal Engine =
                     confirm()
                     let xs = tape |> Array.choose (function Number n -> Some n | _ -> None)
                     let high = match nodes[1].Constraint with Bounds(_,hi) -> hi | _ -> invalidOp "List bounds"
-                    Lists.reduce xs limit high stream evaluate
+                    Lists.reduce xs outcome.Case.ListMinimum limit high stream evaluate
                 | _ -> tape
             replay (Blob.encode reduced)
         let finish valid =

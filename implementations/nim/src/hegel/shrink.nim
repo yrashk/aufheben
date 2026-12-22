@@ -74,7 +74,8 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
   let lo = if reflected: 0 else: p["lo"].asInt - origin
   let hi = if reflected: origin-p["lo"].asInt else: p["hi"].asInt - origin
   let maximum = p{"maximum"}.getInt
-  let q = probability(p{"minimum"}.getInt,maximum)
+  let minimum = p{"minimum"}.getInt
+  let q = probability(minimum,maximum)
   var best: seq[int]
   for node in trace[^1]["choice_nodes"]:
     if node["type"].str == "integer": best.add(if reflected: origin-node["value"].asInt else: node["value"].asInt-origin)
@@ -83,8 +84,8 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
   var seen = toHashSet([best])
 
   proc nodes(xs:seq[int]):seq[JsonNode] =
-    for x in xs:
-      if lists: result.add(boolNode(q,true,false))
+    for i,x in xs:
+      if lists: result.add(boolNode(q,true,i < minimum))
       result.add(intNode(p["lo"].asInt,p["hi"].asInt,restore(x)))
     if lists: result.add(boolNode(q,false,xs.len == maximum))
 
@@ -98,6 +99,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
   for i in 0..<5: trace.add(sample(best,"unreported"))
 
   proc attempt(xs:seq[int],mode="reduce"):bool {.discardable.} =
+    if xs.len < minimum: return false
     let lower = xs.better(best)
     if not lower and mode == "reduce": return false
     let e = sample(xs,"shrink")
@@ -169,16 +171,6 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
     for step in [2,1]:
       search(proc(k:int):bool = group(best[places[0]]-k*step))
 
-  proc deleteSpans() =
-    while true:
-      let old = best[0..^1]
-      var k = 0
-      while k < 2*best.len:
-        let i = k div 2
-        attempt(best[0..<i] & best[i+1..^1])
-        inc k
-      if old == best: break
-
   proc duplicates() =
     if best.len > 1:
       attempt(@[])
@@ -197,21 +189,40 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
   proc tape(xs:seq[int]):seq[JsonNode] = nodes(xs).mapIt(it["value"])
   proc truth(v:JsonNode):bool =
     if v.kind == JBool: v.bval else: v.asInt != 0
+  var partials: seq[seq[JsonNode]]
   proc raw(ts:seq[JsonNode]) =
     var xs: seq[int]
     for i,x in ts:
       if i mod 2 != 0: xs.add(if x.kind == JBool: ord(x.bval) else: x.asInt)
-      elif not truth(x):
+      elif not truth(x) and xs.len >= minimum:
         attempt(xs)
         return
     let ns = nodes(xs)
     var partial = ns[0..^2]
-    if ts.len mod 2 == 1: partial.add(ns[0])
+    if ts.len mod 2 == 1: partial.add(boolNode(q,true,xs.len < minimum))
     for v in seen:
       let vs = nodes(v)
       if vs.len >= partial.len and vs[0..<partial.len] == partial: return
+    for path in partials:
+      if path.len > partial.len and path[0..<partial.len] == partial: return
+    if partial notin partials: partials.add(partial)
     trace.add(%*{"phase":"shrink","draws":[],"choice_nodes":partial,
                  "verdict":"interrupted","accepted":false})
+
+  proc deleteSpans() =
+    while true:
+      let old = best[0..^1]
+      var k = 0
+      var previous = -1
+      while k < 2*best.len:
+        let i = k div 2
+        let shorter = best[0..<i] & best[i+1..^1]
+        if shorter.len >= minimum: attempt(shorter)
+        elif previous != i:
+          previous = i
+          raw(tape(shorter))
+        inc k
+      if old == best: break
 
   proc chunks() =
     var ts = tape(best)
@@ -225,6 +236,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
         if i > 0 and truth(ts[i-1]):
           shorter[i-1] = if ts[i-1].kind == JBool: %false else: %(ts[i-1].asInt-1)
           raw(shorter)
+    if minimum == 2 and best.len == 2: raw(ts[2..^1])
     ts = tape(best)
     var k = ts.len
     while k > 0:
@@ -234,7 +246,10 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
         else:
           var copy = ts
           for j in i..<i+k: copy[j] = if ts[j].kind == JBool: %false else: %0
-          raw(copy)
+          var forced = i+k == ts.len and best.len == maximum
+          for j in 0..<minimum:
+            if i <= 2*j and 2*j < i+k: forced = true
+          if not forced: raw(copy)
           i += k
       k = k div 2
 
@@ -307,9 +322,12 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
     if best.len > 1:
       while true:
         let old = best[0..^1]
-        for i in countdown(best.len-2,0):
-          let total = best[i]+best[i+1]
-          if total <= hi: attempt(best[0..<i] & @[0,total] & best[i+2..^1])
+        for gap in 1..<min(8,best.len):
+          for i in countdown(best.len-gap-1,0):
+            var xs = best
+            xs[i+gap] += xs[i]
+            xs[i] = 0
+            attempt(xs)
         if old == best: break
     if best.len in 2..<maximum: attempt(best[0..^2])
     for k in 1..<best.len: attempt(best[0..<k])
@@ -362,6 +380,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
     for i in 0..<best.len:
       if best[i] <= 10: replace(i,0,"inspect")
   var early = false
+  var afterDelete = false
   var groupsFirst = false
   while lists:
     let original = best[0..^1]
@@ -376,6 +395,8 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
         let beforeGroups = best
         duplicates()
         groupsFirst = original.len == best.len and beforeGroups != best
+    if afterDelete: binary()
+    if minimum > 0: attempt(newSeq[int](minimum))
     for i in 0..<best.len:
       replace(i,0)
       if best[i] < 0: replace(i,-best[i])
@@ -383,7 +404,8 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
       attempt(best.sorted)
       chunks()
     let before = best[0..^1]
-    if not early: binary()
+    if not early and not afterDelete: binary()
+    afterDelete = minimum > 1 and original.len > minimum and best.len == minimum and before != best
     early = original.len == best.len and best.len > 1 and before != best
     bisect()
     lowerOffset()

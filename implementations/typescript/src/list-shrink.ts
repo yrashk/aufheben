@@ -20,6 +20,7 @@ function smaller(xs: bigint[], ys: bigint[]) {
 export function shrinkList(
   initial: bigint[],
   hi: bigint,
+  minimum: number,
   maximum: number,
   rng: Stream,
   evaluate: (
@@ -33,6 +34,7 @@ export function shrinkList(
   const changed = new Set<number>();
   const seen = new Map([[best.join(), { values: best, failed: true }]]);
   function attempt(xs: bigint[], mode: Mode = "reduce") {
+    if (xs.length < minimum) return false;
     const better = smaller(xs, best);
     if (!better && mode === "reduce") return false;
     const eligible = better && mode !== "inspect";
@@ -100,8 +102,16 @@ export function shrinkList(
     let old;
     do {
       old = best;
-      for (let k = 0; k < 2 * best.length; k++)
-        attempt(best.toSpliced(k >> 1, 1));
+      let previous = -1;
+      for (let k = 0; k < 2 * best.length; k++) {
+        const i = k >> 1,
+          xs = best.toSpliced(i, 1);
+        if (xs.length >= minimum) attempt(xs);
+        else if (previous !== i) {
+          previous = i;
+          raw(tape(xs));
+        }
+      }
     } while (old !== best);
   }
   function duplicates() {
@@ -122,11 +132,12 @@ export function shrinkList(
       }
     } while (old !== best);
   }
+  const partials = new Map<string, Choice[]>();
   function raw(ts: Choice[]) {
     const xs: bigint[] = [];
     for (const [i, v] of ts.entries()) {
       if (i % 2) xs.push(BigInt(v));
-      else if (!v) {
+      else if (!v && xs.length >= minimum) {
         attempt(xs);
         return;
       }
@@ -137,6 +148,14 @@ export function shrinkList(
       const choices = tape(values);
       if (partial.every((v, i) => v === choices[i])) return;
     }
+    // An exhausted path predicts only its strict prefixes.
+    for (const path of partials.values())
+      if (
+        path.length > partial.length &&
+        partial.every((v, i) => path[i] === v)
+      )
+        return;
+    partials.set(partial.join(), partial);
     evaluate(partial, false, true);
   }
   function chunks() {
@@ -154,6 +173,7 @@ export function shrinkList(
           raw(shorter);
         }
       }
+    if (minimum === 2 && best.length === 2) raw(ts.slice(2));
     ts = tape(best);
     for (let k = ts.length; k > 0; k >>= 1)
       for (let i = 0; i + k <= ts.length;) {
@@ -161,11 +181,15 @@ export function shrinkList(
           i++;
           continue;
         }
-        raw(
-          ts.map((x, j) =>
-            j < i || j >= i + k ? x : typeof x === "boolean" ? false : 0n,
-          ),
-        );
+        let forced = i + k === ts.length && best.length === maximum;
+        for (let j = 0; j < minimum; j++)
+          forced ||= i <= 2 * j && 2 * j < i + k;
+        if (!forced)
+          raw(
+            ts.map((x, j) =>
+              j < i || j >= i + k ? x : typeof x === "boolean" ? false : 0n,
+            ),
+          );
         i += k;
       }
   }
@@ -237,10 +261,11 @@ export function shrinkList(
       let old;
       do {
         old = best;
-        for (let i = best.length - 2; i >= 0; i--) {
-          const total = best[i] + best[i + 1];
-          if (total <= hi) attempt(best.toSpliced(i, 2, 0n, total));
-        }
+        for (let gap = 1; gap < Math.min(8, best.length); gap++)
+          for (let i = best.length - gap - 1; i >= 0; i--) {
+            const j = i + gap;
+            attempt(best.with(i, 0n).with(j, best[i] + best[j]));
+          }
       } while (old !== best);
     }
     if (best.length > 1 && best.length < maximum) attempt(best.slice(0, -1));
@@ -256,6 +281,7 @@ export function shrinkList(
   for (let i = 0; i < best.length; i++)
     if (best[i] <= 10n) replace(i, 0n, "inspect");
   let early = false,
+    afterDelete = false,
     groupsFirst = false;
   for (;;) {
     const original = best;
@@ -272,13 +298,20 @@ export function shrinkList(
       duplicates();
       groupsFirst = size === best.length && best !== beforeGroups;
     }
+    if (afterDelete) binary();
+    if (minimum) attempt(Array<bigint>(minimum).fill(0n));
     for (let i = 0; i < best.length; i++) replace(i, 0n);
     if (best.length > 1) {
       attempt(best.toSorted((a, b) => Number(a - b)));
       chunks();
     }
     const before = best;
-    if (!early) binary();
+    if (!early && !afterDelete) binary();
+    afterDelete =
+      original.length > best.length &&
+      best.length === minimum &&
+      minimum > 1 &&
+      before !== best;
     early =
       original.length === best.length && best.length > 1 && before !== best;
     let old;
@@ -303,7 +336,7 @@ export function shrinkList(
     if (best.length && best.length < maximum) {
       const r = rng.spawn(),
         extended = best.slice();
-      const q = 1 - 1 / (2 + Math.min(5, maximum / 2));
+      const q = 1 - 1 / (2 + Math.min(5, (maximum - minimum) / 2));
       do {
         extended.push(r.integer(0n, hi));
       } while (extended.length < maximum && r.coin(q));

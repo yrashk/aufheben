@@ -16,7 +16,8 @@ type reducer struct {
 	r                           *stream
 	lists, reflected, fixedPair bool
 	lo, hi, origin              int64
-	limit                       int
+	minimum, limit              int
+	partials                    [][]any
 	q                           float64
 	best, checkpoint            []int64
 	changed                     map[int]bool
@@ -143,8 +144,8 @@ func (s *reducer) nodes(xs []int64) []node {
 		return ns
 	}
 	ns := make([]node, 0, 2*len(xs)+1)
-	for _, x := range xs {
-		ns = append(ns, boolNode(s.q, true, false), intNode(s.lo, s.hi, x))
+	for i, x := range xs {
+		ns = append(ns, boolNode(s.q, true, i < s.minimum), intNode(s.lo, s.hi, x))
 	}
 	return append(ns, boolNode(s.q, false, len(xs) == s.limit))
 }
@@ -178,7 +179,7 @@ func (s *reducer) event(xs []int64, phase string) object {
 	return object{"phase": phase, "draws": draws, "verdict": verdict(s.p, draws), "choice_nodes": ns}
 }
 func (s *reducer) attempt(xs []int64, m mode) bool {
-	if s.fixedPair && len(xs) != 2 {
+	if len(xs) < s.minimum || s.fixedPair && len(xs) != 2 {
 		return false
 	}
 	lower := better(xs, s.best)
@@ -320,9 +321,16 @@ func (s *reducer) group(places []int) {
 func (s *reducer) deleteSpans() {
 	for {
 		old := s.best
+		previous := -1
 		for k := 0; k < 2*len(s.best); k++ {
 			i := k / 2
-			s.attempt(slices.Concat(s.best[:i], s.best[i+1:]), reduce)
+			xs := slices.Concat(s.best[:i], s.best[i+1:])
+			if len(xs) >= s.minimum {
+				s.attempt(xs, reduce)
+			} else if previous != i {
+				previous = i
+				s.raw(s.tape(xs))
+			}
 		}
 		if slices.Equal(old, s.best) {
 			break
@@ -383,7 +391,7 @@ func (s *reducer) raw(ts []any) {
 	for i, x := range ts {
 		if i%2 == 1 {
 			xs = append(xs, asNumber(x))
-		} else if asNumber(x) == 0 {
+		} else if len(xs) >= s.minimum && asNumber(x) == 0 {
 			s.attempt(xs, reduce)
 			return
 		}
@@ -391,12 +399,29 @@ func (s *reducer) raw(ts []any) {
 	ns := s.nodes(xs)
 	partial := ns[:len(ns)-1]
 	if len(ts)%2 == 1 {
-		partial = append(partial, ns[0])
+		partial = append(partial, boolNode(s.q, true, len(xs) < s.minimum))
 	}
 	for _, v := range s.seen {
 		if len(v) >= len(xs) && slices.Equal(v[:len(xs)], xs) && (len(ts)%2 == 0 || len(v) > len(xs)) {
 			return
 		}
+	}
+	// Only a strictly longer path predicts an interrupted callback.
+	path := s.tape(xs)[:len(ts)]
+	if len(ts)%2 != 0 {
+		path[len(path)-1] = true
+	}
+	known := false
+	for _, prev := range s.partials {
+		if len(prev) >= len(path) && slices.Equal(prev[:len(path)], path) {
+			if len(prev) > len(path) {
+				return
+			}
+			known = true
+		}
+	}
+	if !known {
+		s.partials = append(s.partials, path)
 	}
 	s.trace = append(s.trace, object{"phase": "shrink", "draws": []any{}, "verdict": "interrupted", "choice_nodes": partial, "accepted": false})
 }
@@ -421,11 +446,22 @@ func (s *reducer) chunks() {
 			}
 		}
 	}
+	if s.minimum == 2 && len(s.best) == 2 {
+		s.raw(ts[2:])
+	}
 	ts = s.tape(s.best)
 	for k := len(ts); k > 0; k /= 2 {
 		for i := 0; i+k <= len(ts); {
 			if asNumber(ts[i]) == 0 {
 				i++
+				continue
+			}
+			forced := i+k == len(ts) && len(s.best) == s.limit
+			for j := range s.minimum {
+				forced = forced || i <= 2*j && 2*j < i+k
+			}
+			if forced {
+				i += k
 				continue
 			}
 			xs := slices.Clone(ts)
@@ -550,11 +586,11 @@ func (s *reducer) redistribute() {
 	if len(s.best) > 1 {
 		for {
 			old := s.best
-			for i := len(s.best) - 2; i >= 0; i-- {
-				total := s.best[i] + s.best[i+1]
-				if total <= s.hi {
+			for gap := 1; gap < min(8, len(s.best)); gap++ {
+				for i := len(s.best) - gap - 1; i >= 0; i-- {
+					j := i + gap
 					xs := slices.Clone(s.best)
-					xs[i], xs[i+1] = 0, total
+					xs[i], xs[j] = 0, xs[i]+xs[j]
 					s.attempt(xs, reduce)
 				}
 			}
@@ -592,6 +628,7 @@ func (s *reducer) redistribute() {
 func shrink(p object, trace []object, r *stream) ([]object, object) {
 	s := reducer{p: p, r: r, trace: trace, lo: p["lo"].(int64), hi: p["hi"].(int64), lists: p["kind"] == "list", changed: map[int]bool{}}
 	if s.lists {
+		s.minimum = int(p["minimum"].(int64))
 		s.limit = int(p["maximum"].(int64))
 		s.fixedPair = s.limit == 2 && p["minimum"] == int64(2)
 		s.q = probability(int(p["minimum"].(int64)), s.limit)
@@ -629,7 +666,7 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 	if !s.lists {
 		s.scalar()
 	}
-	early, groupsFirst := false, false
+	early, afterDelete, groupsFirst := false, false, false
 	for s.lists {
 		original := s.best
 		if early {
@@ -651,6 +688,12 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 				groupsFirst = len(original) == len(s.best) && !slices.Equal(beforeGroups, s.best)
 			}
 		}
+		if afterDelete {
+			s.binary()
+		}
+		if s.minimum > 0 && !s.fixedPair {
+			s.attempt(make([]int64, s.minimum), reduce)
+		}
 		for i := range s.best {
 			s.replace(i, 0, reduce)
 			if s.best[i] < 0 {
@@ -671,9 +714,10 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 			}
 		}
 		before := s.best
-		if !early {
+		if !early && !afterDelete {
 			s.binary()
 		}
+		afterDelete = len(original) > len(s.best) && len(s.best) == s.minimum && s.minimum > 1 && !slices.Equal(before, s.best)
 		early = len(original) == len(s.best) && len(s.best) > 1 && !slices.Equal(before, s.best)
 		s.bisect()
 		s.offset()

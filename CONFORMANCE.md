@@ -1269,6 +1269,13 @@ OCaml elements and the original Rust frontend. [F72](FINDINGS.md#f72-shrinking-d
 and [F73](FINDINGS.md#f73-a-forced-choice-invalidates-the-entire-replacement)
 cover the forced flags and the order of replacement attempts.
 
-For these new families, only the five workers above have been verified.
+The other nine workers initially differed on all 16 inputs and one
+reduction in the first report. Go, Julia and Nim lost the forced flag.
+C++, Java and TypeScript declined the programs. Ruby, C# and F# diverged
+during confirmation. After the fixes all nine matched the same 784 cases
+and three reductions. This brings both required-element families to all
+14 worker paths. These counts refer to the portable runners. The public
+APIs have separate limits described in each port's README.
+
 Minimum sizes above two, combined minimum and high-threshold constraints,
 and general nested lists remain open.

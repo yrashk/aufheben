@@ -18,7 +18,7 @@ public sealed partial class TestCase
     internal readonly Dictionary<string, object?> Draws = [];
     internal object[] Values => Nodes.Select(n => n.value).ToArray();
     internal bool Closed;
-    internal int ListLimit;
+    internal int ListMinimum, ListLimit;
     internal TestCase(Stream64? rng, object[]? prefix)
     {
         this.rng = rng?.Parameters();

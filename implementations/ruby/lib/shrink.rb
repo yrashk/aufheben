@@ -3,7 +3,8 @@ module Hegel
   # Reducer for a scalar or an array of nonnegative integers. All candidates
   # are evaluated by running the original property with a replacement tape.
   class Shrink
-    def initialize(values, low, high, maximum, stream, &evaluate)
+    def initialize(values, low, high, maximum, stream, minimum = 0, &evaluate)
+      @minimum, @partials = minimum, {}
       @reflected = !maximum && high.negative?
       @origin = maximum ? 0 : 0.clamp(low, high)
       low, high = @reflected ? [0, high-low] : [low-@origin, high-@origin]
@@ -84,6 +85,7 @@ module Hegel
     def tape(xs) = @maximum ? xs.flat_map { |x| [true,x] } + [false] : [@reflected ? @origin-xs.first : @origin+xs.first]
 
     def attempt(xs, mode = :reduce)
+      return false if xs.size < @minimum
       better = (order(xs) <=> order(@best)).negative?
       return false if !better && mode == :reduce
       eligible = better && mode != :inspect
@@ -164,11 +166,16 @@ module Hegel
 
     def delete_spans
       repeat do
-        k = 0
+        k, previous = 0, nil
         while k < 2 * @best.size
           xs = @best.dup
           xs.delete_at(k/2)
-          attempt(xs)
+          if xs.size >= @minimum
+            attempt(xs)
+          elsif previous != k/2
+            previous = k/2
+            raw(tape(xs))
+          end
           k += 1
         end
       end
@@ -197,13 +204,15 @@ module Hegel
       ts.each_with_index do |v,i|
         if i.odd?
           xs << (v == true ? 1 : v == false ? 0 : v)
-        elsif v == 0 || !v
+        elsif xs.size >= @minimum && (v == 0 || !v)
           return attempt(xs)
         end
       end
       prefix = tape(xs)[0...-1]
       prefix << true if ts.length.odd?
       return if @seen.keys.any? { |seq| tape(seq).take(prefix.size) == prefix }
+      return if @partials.any? { |path,_| path.size > prefix.size && path.take(prefix.size) == prefix }
+      @partials[prefix] = true
       @evaluate.call(prefix, false, true)
     end
 
@@ -221,6 +230,7 @@ module Hegel
           raw(shorter)
         end
       end
+      raw(ts.drop(2)) if @minimum == 2 && @best.size == 2
       ts = tape(@best)
       k = ts.size
       while k > 0
@@ -230,7 +240,11 @@ module Hegel
             i += 1
             next
           end
-          raw(ts.each_index.map { |j| j < i || j >= i+k ? ts[j] : j.odd? ? 0 : false })
+          forced = i+k == ts.size && @best.size == @maximum
+          forced ||= @minimum.times.any? { |j| (i...i+k).cover?(2*j) }
+          unless forced
+            raw(ts.each_index.map { |j| j < i || j >= i+k ? ts[j] : j.odd? ? 0 : false })
+          end
           i += k
         end
         k >>= 1
@@ -308,9 +322,10 @@ module Hegel
       return coordinated if @best.size >= 2 && @best.sum > @hi
       if @best.size > 1
         repeat do
-          (@best.size-2).downto(0) do |i|
-            total = @best[i] + @best[i+1]
-            attempt(@best.take(i) + [0,total] + @best.drop(i+2)) if total <= @hi
+          (1...[@best.size,8].min).each do |gap|
+            (@best.size-gap-1).downto(0) do |i|
+              two(i,0,i+gap,@best[i]+@best[i+gap])
+            end
           end
         end
       end
@@ -332,7 +347,7 @@ module Hegel
       if @maximum && !@best.empty? && @best.size < @maximum
         r = @stream.spawn.parameters
         extended = @best.dup
-        q = 1 - 1.0 / (2 + [5, @maximum/2.0].min)
+        q = 1 - 1.0 / (2 + [5, (@maximum-@minimum)/2.0].min)
         loop do
           extended << r.integer(0, @hi)
           break if extended.size >= @maximum || (r.word & 255) < (256*(1-q)).to_i.clamp(1,255)
@@ -384,7 +399,7 @@ module Hegel
     def run
       return scalar unless @maximum
       @best.each_index { |i| replace(i, 0, :inspect) if @best[i] <= 10 } if @maximum
-      early = groups_first = false
+      early = after_delete = groups_first = false
       repeat do
         start = @best
         binary if early
@@ -400,6 +415,8 @@ module Hegel
             groups_first = @best.size == start.size && @best != before_groups
           end
         end
+        binary if after_delete
+        attempt(Array.new(@minimum, 0)) if @minimum.positive?
         @best.each_index do |i|
           replace(i, 0)
           replace(i, -@best[i]) if @best[i].negative?
@@ -409,7 +426,8 @@ module Hegel
           chunks
         end
         before = @best
-        binary unless early
+        binary unless early || after_delete
+        after_delete = start.size > @best.size && @best.size == @minimum && @minimum > 1 && before != @best
         early = start.size == @best.size && @best.size > 1 && before != @best
         bisect
         lower_offset

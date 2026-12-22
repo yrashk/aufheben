@@ -355,8 +355,10 @@ public final class TestCase {
 
     // The reducer needs the actual size limit. The probability alone
     // cannot distinguish larger limits once it reaches its plateau.
+    int variableListMinimum() { return Math.toIntExact(firstCollection.min); }
     long variableListLimit() {
-        return collectionId==1 && firstCollection.min==0 && firstCollection.rejected==0
+        return collectionId==1 && firstCollection.min<=2 &&
+            firstCollection.min<firstCollection.max && firstCollection.rejected==0
             ? firstCollection.max : 0;
     }
 
