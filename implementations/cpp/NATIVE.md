@@ -13,6 +13,14 @@ The header implements the public generator subset directly. Integer sampling and
 
 **Scope.** The upstream type-erased generator interface and full test suite remain open.
 
+Both C++ frontends use the [vector reducer](include/hegel/vector_shrink.h).
+Its repeated-window deletion pass follows `delete_between_repeats` in
+libhegel 0.53.8 (`libhegel/src/native/shrinker/deletion.rs`). The
+alternating tape positions distinguish integers from continuation flags.
+A matching window must also agree on which flags are forced. Only
+identical cuts are deduplicated, so distinct interrupted attempts remain
+observable even if they consume the same prefix.
+
 ## Inspect the implementation
 
 See [the local guide](README.md) for build commands, tests and current limits.

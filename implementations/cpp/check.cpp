@@ -30,7 +30,7 @@ bool composable(const json& p) {
 bool supported(const json& p) {
     auto& k = p.at("kind");
     if (k == "list" && p.contains("fail_at"))
-        return p.size() == 6 && p.at("lo") == 0 && number(p.at("minimum")) <= 2 &&
+        return p.size() == 6 && p.at("lo") == 0 &&
                (number(p.at("minimum")) < number(p.at("maximum")) ||
                 (p.at("minimum") == 2 && p.at("maximum") == 2)) && bound(p.at("fail_at")) > 0;
     if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");

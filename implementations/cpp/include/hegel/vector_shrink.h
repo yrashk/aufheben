@@ -3,8 +3,8 @@
 #include <functional>
 
 namespace hegel::detail {
-// Fixed pair or variable-length vector of nonnegative integers with minimum
-// size zero to two. All proposals are sent through the original property.
+// Fixed pair or variable-length vector of nonnegative integers with
+// lower bound zero. All proposals run through the original property.
 using Values = std::vector<Wide>;
 inline Tape vector_tape(const Values& xs, bool fixed = false) {
     if (fixed) return Tape(xs.begin(),xs.end());
@@ -174,6 +174,38 @@ class VectorReducer {
         evaluate(partial,false,true);
     }
 
+    // Continuations and integers alternate. The starting parity keeps
+    // true and 1 distinct when matching windows by value. Compare forced
+    // markers only after locating the preceding occurrence of a window.
+    void repeat_cuts(const Tape& tape) {
+        auto forced = [&](size_t i) {
+            return i%2 == 0 && (i/2 < minimum || i/2 == maximum);
+        };
+        std::set<std::pair<size_t,size_t>> cuts;
+        for (size_t width = 4; width; --width) {
+            std::map<std::pair<size_t,Values>,size_t> last;
+            for (size_t i = 0; i+width <= tape.size(); ++i) {
+                Values window;
+                for (size_t k = 0; k < width; ++k) window.push_back(numeric(tape[i+k]));
+                auto [it,fresh] = last.try_emplace(std::make_pair(i%2,std::move(window)),i);
+                if (fresh) continue;
+                size_t prev = it->second;
+                it->second = i;
+                bool same = true;
+                for (size_t k = 0; k < width; ++k) same &= forced(prev+k) == forced(i+k);
+                if (same) cuts.emplace(prev,i);
+            }
+        }
+        // Different cuts can leave the same interrupted prefix.
+        for (auto it = cuts.rbegin(); it != cuts.rend(); ++it) {
+            auto [start,stop] = *it;
+            auto current = vector_tape(best);
+            if (stop > current.size()) continue;
+            current.erase(current.begin()+start,current.begin()+stop);
+            raw(current);
+        }
+    }
+
     void chunks() {
         auto tape = vector_tape(best);
         size_t n = tape.size();
@@ -185,7 +217,7 @@ class VectorReducer {
         };
         for (size_t k : {5,4,3,2,1})
             for (size_t i = 0; i+k <= n; ++i) cut(i,k);
-        for (size_t k = n-1; k; --k)
+        for (size_t k = std::min<size_t>(8,n-1); k; --k)
             for (size_t i = n-k; i-- > 0;) {
                 auto shorter = cut(i,k);
                 if (!i) continue;
@@ -200,7 +232,7 @@ class VectorReducer {
                 }
                 raw(shorter);
             }
-        if (minimum == 2 && best.size() == 2) raw(Tape(tape.begin()+2,tape.end()));
+        repeat_cuts(tape);
         tape = vector_tape(best);
         for (size_t k = tape.size(); k; k /= 2) {
             for (size_t i = 0; i+k <= tape.size();) {
@@ -359,7 +391,11 @@ public:
             }
             if (after_delete) binary();
             if (minimum) attempt(Values(minimum,0));
-            for (size_t i = 0; i < best.size(); ++i) replace(i,0);
+            for (;;) {
+                auto previous = best;
+                for (size_t i = 0; i < best.size(); ++i) replace(i,0);
+                if (fixed || previous == best) break;
+            }
             if (fixed) {
                 if (attempt({best[1],best[0]})) {
                     replace(0,0);

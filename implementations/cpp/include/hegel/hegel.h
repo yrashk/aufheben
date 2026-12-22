@@ -661,7 +661,7 @@ public:
 
     void finish_vector(size_t low, size_t high, size_t count) {
         bool pair = low == 2 && high == 2 && nodes.size() == 2;
-        if (low <= 2 && (pair || (high > low && nodes.size() == 2*count+1))) {
+        if (pair || (high > low && nodes.size() == 2*count+1)) {
             vector_low = low;
             vector_limit = high;
             vector_choices = nodes.size();

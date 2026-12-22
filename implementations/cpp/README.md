@@ -150,15 +150,41 @@ python recheck.py reports/cpp-vectors.json reports/unique-pressure.json --worker
 
 ## Vector shrinking
 
-The runner can shrink a single variable-sized vector with a minimum
-length of zero and nonnegative integer elements bounded below by zero.
-It runs the original callback on complete and partial tapes. The checked
-predicates compare the sum to a positive threshold reachable by a single
-element. Multi-element minima are an open gap. Native tests exercise the
-public runner, a Rust blob and a truncated tape. From properties run
+The runner can shrink a single variable-sized vector of integers bounded
+below by zero. Its reducer calls the original property on both complete
+and partial tapes. The [required element checks](../../properties/README.md#checking-the-saved-list-regressions)
+exercise minimum lengths three through five for sum thresholds that a
+single element can reach. Other predicates and nested reductions need
+additional checks. Native tests exercise the public runner, a Rust blob
+and a truncated tape. From properties run
 
 ```sh
 python recheck.py reports/{cpp-sums,fsharp-sums,sum-triplets,sum-triplets-fixed,sum-triplets-fresh,sum-triplets-repeat,typescript-lists}.json --family sum --family sum-triplets --worker ../implementations/cpp/build/check
+```
+
+### Required integer vectors
+
+With seed 1451875, one case and a vector of three or four integers in
+0…2, the property `sum < 1` fails. The runner confirms the failure five
+times. On calls 37–39, each deletion leaves the same five choices
+`[true, 0, true, 2, true]`. The final continuation requests an integer
+that the tape cannot supply. The [observer test](test.cpp) verifies
+three separate interruptions and the minimum `[0, 0, 1]`. It also checks
+the corresponding history when the threshold is raised to two.
+
+Both workers matched 136 generated programs and three reductions.
+Before the change the standalone worker rejected all 139 programs and
+the adapted worker reported 139 missing final cases. Both also matched
+528 additional varied-budget sum programs. Each passed 495 independent
+replays and 495 changed thresholds across these checks.
+
+Build both workers with `./test.sh` and `./adapted/test.sh` (g++ 14.2.0).
+Generate the two temporary reports as described in the
+[required list campaign](../../properties/README.md#required-list-elements-and-repeated-choices).
+From `properties/` run
+
+```sh
+python recheck.py reports/list-minima-before.json reports/ruby-list-minima-before.json /tmp/minfresh187.json /tmp/sf187.json --worker ../implementations/cpp/build/check --worker ../implementations/cpp/build/adapted-worker --replay --check-fixed
 ```
 
 ### UUIDs

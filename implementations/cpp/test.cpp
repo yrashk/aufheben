@@ -524,6 +524,33 @@ int main() {
             assert((failure.values == std::vector<int>{3,9}));
         }
     }
+    // F159. Each of three distinct cuts retries the same incomplete tape.
+    for (int threshold : {1,2}) {
+        auto required = [&](hegel::TestCase& tc) {
+            auto xs = tc.draw(gs::vectors(gs::integers<int>({0,2}),{.min_size=3,.max_size=4}));
+            int total = 0;
+            for (auto x : xs) total += x;
+            if (total >= threshold) throw SumFailure{xs};
+        };
+        size_t calls = 0;
+        auto observe = [&](const hegel::TestCase& tc, std::string phase,
+                           hegel::detail::Status status, bool accepted) {
+            ++calls;
+            if (calls >= 2 && calls <= 6) assert(phase == "unreported");
+            if (calls >= 37 && calls <= 39) {
+                using hegel::detail::Wide;
+                assert(phase == "shrink" && status == hegel::detail::Status::reject && !accepted);
+                assert((tc.consumed() == hegel::detail::Tape{true,Wide(0),true,Wide(2),true}));
+            }
+        };
+        try {
+            hegel::detail::run(required,{.test_cases=1,.seed=1451875},observe);
+            assert(false);
+        } catch (const SumFailure& failure) {
+            assert((failure.values == std::vector<int>{0,0,threshold}));
+        }
+        assert(calls == (threshold == 1 ? 58 : 63));
+    }
     auto sum_body = [](hegel::TestCase& tc) {
         auto xs = tc.draw(gs::vectors(gs::integers<int>({0,7}),{.max_size=3}));
         int total = 0;

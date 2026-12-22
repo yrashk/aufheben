@@ -225,6 +225,22 @@ int main() {
     ++threshold;
     EXPECT_THROW(hegel::test(sum,{},replay), std::runtime_error);
     assert(calls==71 && last==std::vector<int>{7});
+    // F160. A vector with three required elements must still shrink.
+    calls = 0;
+    threshold = 1;
+    auto required = [&](hegel::TestCase& tc) {
+        ++calls;
+        last = tc.draw(gs::vectors(gs::integers<int>({0,2}),{3,4}));
+        if (std::accumulate(last.begin(),last.end(),0)>=threshold) throw Found{last.back()};
+    };
+    EXPECT_THROW(hegel::test(required,{.test_cases=1,.seed=1451875}), Found);
+    assert((calls==58 && last==std::vector<int>{0,0,1}));
+    const std::vector<std::string> required_blob{"AXicY2dgYGBkZOBiZMDGANIAA7AAMQ=="};
+    EXPECT_THROW(hegel::test(required,{},required_blob), Found);
+    assert((calls==59 && last==std::vector<int>{0,0,1}));
+    ++threshold;
+    EXPECT_THROW(hegel::test(required,{},required_blob), std::runtime_error);
+    assert(calls==60);
     mpz_class edge = mpz_class(1)<<511;
     auto large = gs::big_integers(edge+1,edge+3);
     const std::string blob = "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==";

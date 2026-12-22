@@ -55,6 +55,12 @@ The [public API test](test.cpp) checks 69 calls, a minimum of `[7]`
 and the recorded blob. Raising the threshold to eight makes replay pass
 the property. The runner then reports that the failure did not reproduce.
 
+The shared reducer also handles vectors with three or more required
+elements. The [native test](test.cpp) draws three or four integers in
+0…2 and fails when their sum reaches one. It checks 58 callbacks, the
+final vector `[0, 0, 1]`, replay of the oracle blob and rejection of the
+stale blob after raising the threshold. See the [saved list checks](../../../properties/README.md#checking-the-saved-list-regressions).
+
 After building, run `implementations/cpp/build/adapted-worker fixtures`
 from the repository root for standalone verification. It compares full
 traces and independently replays the failures. The selection omits text,
