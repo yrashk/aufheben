@@ -74,6 +74,8 @@ lets new implementations run the same frozen and generated comparisons.
 
 ## Current conformance work
 
+[Original Rust-backed binding baselines](baselines/README.md) track exact matches, frontend differences and coverage gaps separately from native ports.
+
 The [composite generator campaign](properties/reports/composition.json) found
 no differences in 400 generated cases after fixes to span selection and
 replay. The frozen sample covers nested tuples, lists, sampling, branching,

@@ -1,0 +1,140 @@
+{
+  "comparison": "callback draws, verdicts, run status",
+  "corpus_sha256": "f60a61f5c6eab5afe05eeda4f3ea0076abde6d32990a94ce96db68e0b082924a",
+  "counts": {
+    "replay_matches": 190,
+    "replays": 190,
+    "run_matches": 188,
+    "runs": 495
+  },
+  "differences": {
+    "run/dependent/.trace[].draws[]": 58,
+    "run/integer/.trace.length": 1,
+    "run/integer/.trace[].draws.length": 126,
+    "run/list/.trace[].draws[].length": 64,
+    "run/list/.trace[].draws[][]": 58
+  },
+  "frontend_differences": {},
+  "identity": {
+    "binding": "0.1.0",
+    "core": "0.44.0",
+    "core_binary_sha256": "c2baf69815c3cb7ebbcc690f6d721e21056ce278651d26e9e8c5ba795e2ce48c",
+    "runtime": "3.4.6"
+  },
+  "project": "hiasinho",
+  "revision": "35927a2f4bde5af2de485ad9b4495ba6da108e6d",
+  "skipped": {
+    "affine": 8,
+    "binary": 9,
+    "boolean": 59,
+    "branch": 5,
+    "dict": 3,
+    "filter": 5,
+    "flatmap": 3,
+    "float": 32,
+    "ipv4": 9,
+    "ipv6": 6,
+    "outside_i64": 5,
+    "permutation": 3,
+    "sequence": 14,
+    "set": 3,
+    "subsequence": 3,
+    "suppression": 1,
+    "text": 19,
+    "tree": 6,
+    "tuple": 9,
+    "unique": 3,
+    "uuid": 21,
+    "weighted": 18
+  },
+  "witnesses": {
+    "run/dependent/.trace[].draws[]": {
+      "actual": -12,
+      "expected": -13,
+      "field": ".trace[10].draws[1]",
+      "file": "fixtures/extra.json",
+      "index": 312,
+      "request": {
+        "budget": 32,
+        "program": {
+          "hi": 20,
+          "kind": "dependent",
+          "lo": -20
+        },
+        "seed": 2
+      }
+    },
+    "run/integer/.trace.length": {
+      "actual": 23,
+      "expected": 50,
+      "field": ".trace.length",
+      "file": "fixtures/oracle/outcomes.json",
+      "index": 1,
+      "request": {
+        "budget": 32,
+        "program": {
+          "hi": 9,
+          "kind": "integer",
+          "lo": 1,
+          "multiple_of": 10,
+          "suppress_filter": false
+        },
+        "seed": 42
+      }
+    },
+    "run/integer/.trace[].draws.length": {
+      "actual": 0,
+      "expected": 1,
+      "field": ".trace[8].draws.length",
+      "file": "fixtures/extra.json",
+      "index": 208,
+      "request": {
+        "budget": 32,
+        "program": {
+          "fail_at": 10,
+          "hi": 100,
+          "kind": "integer",
+          "lo": -100
+        },
+        "seed": 2
+      }
+    },
+    "run/list/.trace[].draws[].length": {
+      "actual": 0,
+      "expected": 1,
+      "field": ".trace[21].draws[0].length",
+      "file": "fixtures/extra.json",
+      "index": 416,
+      "request": {
+        "budget": 32,
+        "program": {
+          "fail_at": 7,
+          "hi": 9,
+          "kind": "list",
+          "lo": 0,
+          "maximum": 6,
+          "minimum": 0
+        },
+        "seed": 2
+      }
+    },
+    "run/list/.trace[].draws[][]": {
+      "actual": -2,
+      "expected": -1,
+      "field": ".trace[12].draws[0][0]",
+      "file": "fixtures/extra.json",
+      "index": 364,
+      "request": {
+        "budget": 32,
+        "program": {
+          "hi": 3,
+          "kind": "list",
+          "lo": -3,
+          "maximum": 5,
+          "minimum": 2
+        },
+        "seed": 2
+      }
+    }
+  }
+}

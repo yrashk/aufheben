@@ -1,0 +1,35 @@
+import unittest
+
+from run import decode, difference, expected, final_replay
+
+
+class Comparator(unittest.TestCase):
+    def test_integer_wire(self):
+        self.assertEqual(decode(["integer", str(2**64 - 1)]), 2**64 - 1)
+        for bad in ("13", "+9223372036854775808"):
+            with self.assertRaises(ValueError):
+                decode(["integer", bad])
+        self.assertIsNotNone(difference(True, 1))
+        self.assertIsNotNone(difference(1, 1.0))
+
+    def test_final_callback(self):
+        event = dict(draws=[1], verdict="fail")
+        target = dict(trace=[event], status="fail")
+        actual = dict(target, trace=[event, event])
+        self.assertTrue(final_replay("go", "run", target, actual))
+        self.assertFalse(final_replay("typescript", "run", target, actual))
+        self.assertFalse(final_replay("go", "replay", target, actual))
+        for changed in (dict(event, draws=[True]), dict(event, verdict="pass")):
+            for trace in ([event, changed], [changed, event], [event, event, event]):
+                self.assertFalse(final_replay("go", "run", target, dict(actual, trace=trace)))
+        self.assertFalse(final_replay("go", "run", target, dict(actual, status="pass")))
+
+    def test_replay_is_a_single_failure(self):
+        run = dict(result=dict(draws=[7], status="fail", blob="example"))
+        self.assertEqual(expected(run, False, True),
+                         dict(status="fail", trace=[dict(draws=[7], verdict="fail")]))
+        self.assertIsNone(expected(run, True, True)["trace"][0]["choice_nodes"])
+
+
+if __name__ == "__main__":
+    unittest.main()
