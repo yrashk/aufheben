@@ -1,0 +1,33 @@
+# OCaml frontend adaptation
+
+**Native adaptation.** The [generator modules](lib/generators) preserve the
+upstream typed generator representation, printer witnesses and selected
+combinators. The [entry point](hegel_adapted.ml) connects them to the
+[local OCaml engine](../hegel.ml). The worker builds from the same source
+as the independent frontend, with `Hegel_adapted` opened at compile time.
+
+## Build and test
+
+From this directory with OCaml 5.3.0, run
+
+```sh
+opam install dune zarith base64 camlzip yojson sexplib0
+cd ..
+dune build check.exe adapted/check.exe
+dune runtest --force
+_build/default/adapted/check.exe ../../fixtures
+```
+
+The tests run six upstream primitive examples and the shared native
+regressions through both frontends. The adaptation also runs three upstream
+combinator examples and checks branch printers, mapping and dependent draws.
+The frozen verifier matched 591 runs, 20,153 callbacks and 198 failure
+replays. It skipped 148 runs.
+
+## Scope
+
+The subset includes integers, booleans, bounded lists, sampling, constants,
+`map`, `flat_map` and `one_of`. Unprintable generators require `draw_silent`
+or `with_printer`. Printer tests cover direct rendering only. The runner
+ignores source locations and labels. PPX support, observation reporting,
+general nested shrinking and full combinator trace coverage remain open.

@@ -27,3 +27,18 @@ The local `generators::big_integers` extension uses Dashu for arithmetic.
 [Sampling](src/stream.rs), [scalar reduction and replay](src/lib.rs) and
 the [worker](src/bin/check.rs) are local. The public extension takes two
 inclusive bounds. See [native tests](tests/native.rs) for examples.
+
+## Rust adapted
+
+**Native adaptation.** This frontend retains code from
+[hegeldev/hegel at `d5c3c738`](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust)
+under the [MIT license](adapted/LICENSE). See the [entry point](adapted/src/lib.rs),
+[tests and commands](adapted/README.md) and separate [upstream report](../../baselines/reports/rust.json).
+
+The runner builder, generator combinators, primitive integer dispatch, Booleans,
+sampling, bounded vector builders and twelve integer test bodies come from that
+frontend. A borrowed test case replaces the FFI handle. The parent Rust package
+supplies the native engine, test macro, settings, reduction and tape codec.
+The same verifier source compiles separately against each frontend. Neither
+depends on the reference core. Run `python3 implementations/provenance.py rust-adapted --diff`
+from the repository root to inspect the changes.

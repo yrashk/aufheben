@@ -147,6 +147,14 @@
     "upstream_bridge": "libhegel FFI"
   },
   {
+    "language": "OCaml",
+    "directory": "ocaml",
+    "project": "adapted",
+    "origin": "Native adaptation",
+    "entry": "adapted/hegel_adapted.ml",
+    "baseline": null
+  },
+  {
     "language": "Odin",
     "directory": "odin",
     "project": null,
@@ -206,6 +214,14 @@
     "entry": "src/lib.rs",
     "baseline": "rust",
     "upstream_bridge": "hegeltest-c"
+  },
+  {
+    "language": "Rust",
+    "directory": "rust",
+    "project": "adapted",
+    "origin": "Native adaptation",
+    "entry": "adapted/src/lib.rs",
+    "baseline": null
   },
   {
     "language": "Swift",

@@ -30,3 +30,17 @@ miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
 48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+
+## OCaml adapted
+
+**Native adaptation.** This frontend retains code from
+[hegeldev/hegel at `d5c3c738`](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/ocaml)
+under the [MIT license](adapted/LICENSE). The [entry point](adapted/hegel_adapted.ml)
+uses the parent OCaml engine for generation, shrinking and replay.
+
+Four generator templates were specialized to synchronous OCaml. Primitive
+draws now use local callbacks. The typed generator representation, printer
+witnesses, combinators and selected tests retain upstream source.
+Run `python3 implementations/provenance.py ocaml-adapted --diff` to compare
+the modules to the pinned templates. See the [build guide](adapted/README.md)
+and the [separate upstream report](../../baselines/reports/ocaml.json).

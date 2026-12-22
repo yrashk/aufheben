@@ -2075,3 +2075,27 @@ The initial guard rejected 24 inputs at signed 128-bit limits. The worker
 now uses wider intermediate arithmetic and checks floating-point values
 before conversion. See [F143](https://yrashk.com/aufheben/findings.html#F143)
 and [F144](https://yrashk.com/aufheben/findings.html#F144).
+
+## OCaml mixed tuples
+
+Build both [OCaml workers](../implementations/ocaml/adapted/README.md) first.
+From this directory with the oracle environment and Racket available, run
+
+```bash
+w=../implementations/ocaml/_build/default
+python differential.py --family product --family dependent-pool --family dependent-compact \
+  --family mapped --family weighted --family signed-endpoints --family list \
+  --family list-boundaries --family sum-pairs --family int32-window --family bigint \
+  --cases 64 --vary-budget --seed 79102017 --out /tmp/ocfresh.json --worker "$w/adapted/check.exe"
+python recheck.py /tmp/ocfresh.json reports/ocaml-product-before.json reports/elixir-product-before.json \
+  --replay --check-fixed --worker "$w/adapted/check.exe" --worker "$w/check.exe" \
+  --worker "racket ../implementations/racket/worker.rkt"
+# Expected failure on the nine programs that reach the altered callback.
+python differential.py --family product --cases 16 --vary-budget --seed 372099174 \
+  --control --out /tmp/occontrol.json --worker "$w/adapted/check.exe"
+```
+
+Each worker matched 896 generated cases including 704 fresh programs,
+two reductions, 181 independent replays and 181 changed predicates.
+The [initial campaign](reports/ocaml-product-before.json) used seed 71633042,
+64 product cases and varying budgets. It found 16 discrepancies.

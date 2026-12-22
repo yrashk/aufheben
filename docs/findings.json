@@ -1008,6 +1008,13 @@
       "title": "Zig and SBCL encoded the right choices into different failure blobs",
       "case": "Fail only at −2⁶³ in the two-value interval starting there. Use seed 6596078925197153421 and budget 8.",
       "body": "**Fixed for the recorded examples.** The initial Zig worker emitted raw bytes where Rust chose compression. The [reduced Zig example](implementations/zig/signed-endpoints-before.json) had identical final draws.\n\n| Encoder | Failure blob |\n| --- | --- |\n| Rust | `AXicY2QAAi4OBjhoAAABhgCU` |\n| Initial Zig | `AAEAAAAACggAAAAAAAAAAAAAgA==` |\n\nThe [SBCL examples](properties/reports/sbcl-blocks-before.json) show a second way to disagree. With a singleton at 2²⁹⁶, seed 1606053305897165165 and budget 1, both engines compressed the choices. Their DEFLATE block types differed. Inflating both bodies yielded identical bytes.\n\nZig now handles short fixed-code blocks. SBCL selects between fixed and dynamic codes for short bodies. The oracle compares exact encoded results as well as independently replaying the failure. Longer bodies still need separate coverage."
+    },
+    {
+      "id": "F145",
+      "category": "Generation",
+      "title": "OCaml skipped mutation for mixed tuples",
+      "case": "Draw two booleans with seed 3326683751046308196 and a budget of 11.",
+      "body": "**Fixed in both native OCaml frontends.** The [initial campaign](properties/reports/ocaml-product-before.json) found 16 differences in 64 programs. Shrinking the first example removed all arithmetic and left two booleans.\n\n| Callback 11 | Draws |\n| --- | --- |\n| Reference Rust | `[false, false]` |\n| Initial OCaml | `[true, true]` |\n\nOCaml only considered collections and all-integer draws for mutation. Skipping a mutation also changed which random words the next case consumed. Both OCaml frontends now group repeated draws by generator and primitive type, then check bounds or probabilities before copying a value. The [regression](implementations/ocaml/native.ml) checks the reduced seed on both paths."
     }
   ]
 }

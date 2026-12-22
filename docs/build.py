@@ -571,7 +571,7 @@ def matrix(family, labels, report):
     summary = ' · '.join(f'{n} {kind}' for n,kind in zip(totals,('differ','incomplete','matched','untested')) if n)
     return f'''<details class="matrix"><summary>Implementation results <small>{summary}</small></summary>
     <p class="note">Same {report["count"]} generated inputs per worker.
-    Worker names open implementation guides with tested revisions. C++, Clojure, Elixir and Ruby each share an engine across frontend paths.
+    Worker names open implementation guides with tested revisions. Several frontends share a native engine. Each score covers the selected worker path.
     Counts show exact trace matches. Open a difference for the input and first discrepancy.
     Callback numbers start at one. The raw call index starts at zero.</p>
     <table><thead><tr><th>Worker</th><th>Outcome</th><th>Matches</th><th>First issue</th></tr></thead>

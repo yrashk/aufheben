@@ -2381,3 +2381,13 @@ or errored inputs and zero completed differences. The 19 original binding
 reports are unchanged. Zig accepts signed i128 bounds and SBCL supports
 larger integers. Both still lack general multi-choice shrinking and many
 generator families.
+
+## OCaml and Rust adaptations
+
+Both [OCaml](implementations/ocaml/adapted/README.md) frontends matched
+74 complete families (444 inputs). Both [Rust](implementations/rust/adapted/README.md)
+frontends matched 73 complete families plus one product input (439 inputs).
+Each pair shares its language's engine. The expanded matrix covers 30 worker
+paths and 167 families with six inputs each. Of 30,060 comparisons, 18,350
+matched exactly and 11,710 were unsupported or errored. No completed trace
+differed. The 19 original baseline reports remain separate.

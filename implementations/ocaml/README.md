@@ -46,7 +46,7 @@ helper. See [MIT notice](LICENSE.hegel). The positive tail calculation
 retains the [SunPro notice](LICENSE.expm1).
 
 ```bash
-opam install dune zarith base64 camlzip yojson
+opam install dune zarith base64 camlzip yojson sexplib0
 dune build
 dune runtest
 _build/default/check.exe ../../fixtures
@@ -130,3 +130,11 @@ matched 472 generated cases and one reduction, including changes to the
 interval during mutation. General dependent shrinking remains open.
 The frozen verifier completed 586 runs, 19,992 callbacks and 198 replays,
 with 153 runs skipped.
+
+## Mixed tuples
+
+Sampling, constants and mapped integers participate in the same mutation
+schedule as booleans and integers. The [mixed tuple campaign](../../properties/README.md#ocaml-mixed-tuples)
+covers both this frontend and the [adapted generators](adapted/README.md).
+The expanded verifier matched 591 runs, 20,153 callbacks and 198 replays,
+with 148 skips.
