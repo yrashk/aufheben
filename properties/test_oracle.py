@@ -16,6 +16,19 @@ class OracleProperties(unittest.TestCase):
     def check(self, prop):
         h.run(prop, seed=91342, test_cases=100, database=None)
 
+    def test_coarse_probe_cutoff(self):
+        p = dict(kind="list", lo=0, hi=11, minimum=0, maximum=3, fail_at=10)
+        for seed, initial, probe in [(7, [10], [0]), (19, [11, 1, 7], [11, 0, 7])]:
+            events = oracle.record(p, seed, 1)["trace"]
+            self.assertEqual(events[0]["draws"], [initial])
+            self.assertEqual(events[6]["draws"], [probe])
+            self.assertFalse(events[6]["accepted"])
+
+    def test_prefix_order_after_redistribution(self):
+        p = dict(kind="list", lo=0, hi=7, minimum=0, maximum=3, fail_at=6)
+        events = oracle.record(p, 18012348902572729743, 1)["trace"]
+        self.assertEqual([e["draws"] for e in events[56:59]], [[[0, 0, 6]], [[0]], [[0, 0]]])
+
     def test_dynamic_constraints_are_checked_independently(self):
         p = dict(kind="dependent", lo=-(1 << 63), hi=-(1 << 63) + 256)
         event = oracle.record(p, 42, 2)["trace"][0]

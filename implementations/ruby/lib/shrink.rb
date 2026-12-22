@@ -259,7 +259,7 @@ module Hegel
     end
 
     def run
-      @best.each_index { |i| replace(i, 0, :inspect) } if @maximum
+      @best.each_index { |i| replace(i, 0, :inspect) if @best[i] <= 10 } if @maximum
       early = false
       repeat do
         start = @best

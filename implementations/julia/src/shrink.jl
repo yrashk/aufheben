@@ -273,9 +273,9 @@ function shrink!(p,trace,r)
                 end
                 old == best && break
             end
-            attempt(best[1:end-1])
         end
-        for k in 1:length(best)-2
+        1 < length(best) < limit && attempt(best[1:end-1])
+        for k in 1:length(best)-1
             attempt(best[1:k])
         end
         for target in unique([0,last(best)-1])
@@ -293,7 +293,7 @@ function shrink!(p,trace,r)
 
     if lists
         for i in eachindex(best)
-            replaceat(i,0,:inspect)
+            best[i] <= 10 && replaceat(i,0,:inspect)
         end
     end
     early = false

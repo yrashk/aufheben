@@ -189,7 +189,7 @@
     (define j (+ delta (if (zero? lo) v (rank v))))
     (when (>= j 0) (replace i (if (zero? lo) j (unrank j)) mode)))
   (when list-mode?
-    (for ([i (length best)]) (replace i 0 'inspect)))
+    (for ([i (length best)] #:when (<= (list-ref best i) 10)) (replace i 0 'inspect)))
   (define (lower-common-offset)
     (define active (for/list ([x best] [i (in-naturals)]
                               #:when (and (positive? x) (hash-has-key? changed i))) i))
@@ -281,10 +281,11 @@
         (for ([i (in-range (- (length best) 2) -1 -1)])
           (define total (+ (list-ref best i) (list-ref best (add1 i))))
           (when (<= total hi) (try (list-set (list-set best i 0) (add1 i) total))))
-        (unless (equal? start best) (redistribute)))
-      (try (drop-right best 1)))
+        (unless (equal? start best) (redistribute))))
     (when list-mode?
-      (for ([k (in-range 1 (sub1 (length best)))]) (try (take best k)))
+      ;; Boolean sorting cannot swap a forced stop with the preceding continuation.
+      (when (< 1 (length best) (hash-ref p 'maximum)) (try (drop-right best 1)))
+      (for ([k (in-range 1 (length best))]) (try (take best k)))
       (define v (last best))
       (for ([target (remove-duplicates (list 0 (sub1 v)))] #:when (>= target 0))
         (define lowered (list-set best (sub1 (length best)) target))

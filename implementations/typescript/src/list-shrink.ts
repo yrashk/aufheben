@@ -158,9 +158,9 @@ export function shrinkList(
           if (total <= hi) attempt(best.toSpliced(i, 2, 0n, total));
         }
       } while (old !== best);
-      attempt(best.slice(0, -1));
     }
-    for (let k = 1; k < best.length - 1; k++) attempt(best.slice(0, k));
+    if (best.length > 1 && best.length < maximum) attempt(best.slice(0, -1));
+    for (let k = 1; k < best.length; k++) attempt(best.slice(0, k));
     for (const target of new Set([0n, best.at(-1)! - 1n])) {
       if (target < 0n) continue;
       const lowered = best.with(-1, target);
@@ -168,7 +168,7 @@ export function shrinkList(
       if (best.length < maximum) for (let i = 0; i < 3; i++) raw(tape(lowered).with(-1, true));
     }
   }
-  for (let i = 0; i < best.length; i++) replace(i, 0n, "inspect");
+  for (let i = 0; i < best.length; i++) if (best[i] <= 10n) replace(i, 0n, "inspect");
   let early = false;
   for (;;) {
     const original = best;

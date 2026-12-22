@@ -254,8 +254,11 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                         attempt(best[:i]+(0,total)+best[i+2:])
                 if old == best:
                     break
-            attempt(best[:-1])
-        for k in range(1, len(best)-1):
+            # Sorting booleans swaps the stop flag left once, unless forced.
+            if len(best) < p["maximum"]:
+                attempt(best[:-1])
+        # Lower-and-bump then tries prefixes in increasing tape order.
+        for k in range(1, len(best)):
             attempt(best[:k])
         for target in dict.fromkeys((0, best[-1]-1)):
             if target >= 0:
@@ -267,7 +270,8 @@ def shrink(p, trace, rng, evaluate=None, report=None):
 
     if lists:
         for i in range(len(best)):
-            replace(i, 0, "inspect")
+            if best[i] <= 10:
+                replace(i, 0, "inspect")
     early = False
     while True:
         original = best

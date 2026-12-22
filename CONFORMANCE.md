@@ -296,3 +296,15 @@ matched [160 inputs](properties/reports/integer-tails.json). Nim and Python
 initially differed on four inputs. The [reduced example](properties/reports/integer-tails-before.json)
 is now checked directly by both native test suites. This corrects the
 rounding of the inverse distribution before integer conversion.
+
+## List reduction across native engines
+
+The [Ruby holdout](properties/reports/ruby-holdout.json) caught a shared
+prefix-order bug. The [wider list campaign](properties/reports/sum-triplets-fixed.json)
+also exercises the coarse probe cutoff. Racket, Julia, Go, Nim,
+TypeScript, Ruby and both Python paths matched Rust on the 80 sum
+inputs from the holdout, its reduced example and all 200 wider inputs.
+These checks compare the entire trace, including unsuccessful shrink
+attempts. See [probes and prefix order](properties/DIFFERENTIAL.md#list-prefixes-and-coarse-probes).
+The reducer still specializes in nonnegative integer lists with a
+sum threshold and does not establish general shrinking compatibility.

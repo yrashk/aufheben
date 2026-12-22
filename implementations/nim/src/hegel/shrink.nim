@@ -231,8 +231,8 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
           let total = best[i]+best[i+1]
           if total <= hi: attempt(best[0..<i] & @[0,total] & best[i+2..^1])
         if old == best: break
-      attempt(best[0..^2])
-    for k in 1..<best.len-1: attempt(best[0..<k])
+    if best.len in 2..<maximum: attempt(best[0..^2])
+    for k in 1..<best.len: attempt(best[0..<k])
     for target in @[0,best[^1]-1].deduplicate:
       if target >= 0:
         let lowered = best[0..^2] & @[target]
@@ -241,7 +241,8 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
           for i in 0..<3: raw(tape(lowered)[0..^2] & @[%true])
 
   if lists:
-    for i in 0..<best.len: replace(i,0,"inspect")
+    for i in 0..<best.len:
+      if best[i] <= 10: replace(i,0,"inspect")
   var early = false
   while true:
     let original = best[0..^1]

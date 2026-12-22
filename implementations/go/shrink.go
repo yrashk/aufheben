@@ -418,10 +418,12 @@ func (s *reducer) redistribute() {
 				break
 			}
 		}
-		s.attempt(s.best[:len(s.best)-1], reduce)
 	}
 	n := len(s.best)
-	for k := 1; k < n-1; k++ {
+	if n > 1 && n < s.limit {
+		s.attempt(s.best[:n-1], reduce)
+	}
+	for k := 1; k < n; k++ {
 		s.attempt(s.best[:k], reduce)
 	}
 	for _, target := range slices.Compact([]int64{0, s.best[len(s.best)-1] - 1}) {
@@ -458,7 +460,9 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 	}
 	if s.lists {
 		for i := range s.best {
-			s.replace(i, 0, inspect)
+			if s.best[i] <= 10 {
+				s.replace(i, 0, inspect)
+			}
 		}
 	}
 	early := false

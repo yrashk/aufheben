@@ -25,7 +25,7 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
 EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
-              "integer-tails")
+              "integer-tails", "sum-triplets")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -236,6 +236,10 @@ def program(tc, family):
         width = num(2, 120)
         return dict(kind="integer", lo=-width, hi=width, fail_at=num(1, width),
                     even_only=family == "even")
+    if family == "sum-triplets":
+        hi = num(2, 32)
+        return dict(kind="list", lo=0, hi=hi, minimum=0, maximum=3,
+                    fail_at=num((hi + 1) // 2, hi))
     if family == "sum":
         hi = num(1, 10)
         return dict(kind="list", lo=0, hi=hi, minimum=0, maximum=num(1, 6),

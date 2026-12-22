@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 50 families. Sparse and exhausted use a
+The default campaign covers 51 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -366,4 +366,26 @@ Run each command with the target worker appended after `--worker`.
 python differential.py --replay reports/integer-tails-before.json
 python differential.py --replay-all reports/integer-tails-before.json
 python differential.py --family integer-tails --cases 160 --vary-budget --out fresh.json
+```
+
+## List prefixes and coarse probes
+
+The [Ruby holdout](reports/ruby-holdout.json) exposed an ordering
+difference after redistribution. For seed 18012348902572729743, budget 1,
+element range 0 through 7, size 0 through 3 and sum threshold 6,
+the reference tries [0] before [0, 0] after reaching [0, 0, 6].
+At the size limit the stop flag is forced. Below the limit, sorting
+booleans can swap that flag left before the prefix sweep. The latter
+order is covered by run 454 in fixtures/extra.json (zero-based).
+
+The 51st family, sum-triplets, varies the element ceiling from 2 to 32
+and the threshold from half that ceiling (rounded up) to the ceiling.
+This also crosses the coarse reduction cutoff in libhegel's
+native/shrinker/coarse.rs. With a zero lower bound it probes unforced
+integers through 10 as potential branch selectors. A value of 11 skips
+this probe even if subsequent values in the same list qualify.
+
+```sh
+python differential.py --replay reports/ruby-holdout.json
+python differential.py --family sum-triplets --vary-budget --cases 200 --seed 8534402957415442837 --out fresh.json
 ```
