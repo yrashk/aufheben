@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 67 families. Sparse and exhausted use a
+The default campaign covers 68 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -602,3 +602,12 @@ the signed or unsigned 64-bit limits. It draws two integers, then a third
 between them. The oracle checks all three values and the bounds on every
 node. The [C++ run](reports/cpp-dependent.json) includes these cases
 alongside dependent, dependent-edges and dependent-unsigned.
+
+### Uniqueness under repeated collisions
+
+The unique-pressure family draws lists or sets from one to six distinct
+integers. Minimum sizes can require the entire domain. Maximum sizes can
+exceed it. The oracle checks the returned order for sets, duplicate
+exclusion and size limits, including interruptions before a value exists.
+See [80 Racket inputs](reports/unique-pressure.json) and the
+[collection campaign](reports/cpp-vectors.json).

@@ -530,3 +530,14 @@ including the new dependent-span family. The default suite now has
 67 families. The C++ native suite passed with undefined behavior
 sanitization, including strict rejection of mismatched replay choices.
 See [scope and reproduction](implementations/cpp/README.md#dependent-integers).
+
+### C++ collection generation and failure replay
+
+The verifier matched 533 frozen traces, 17,735 callbacks and all 198
+failure replays. The 206 skipped traces include 64 vector failures
+whose final blobs were checked separately. Eleven workers matched
+[240 fresh collection programs](properties/reports/cpp-vectors.json)
+and [80 uniqueness cases](properties/reports/unique-pressure.json).
+The 68th family covers duplicate retries near domain exhaustion.
+The C++ rerun across those two reports, 300 older list programs and
+256 dependent draws matched 876 inputs.

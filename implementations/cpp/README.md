@@ -123,3 +123,19 @@ and historical inputs with
 ```sh
 python recheck.py reports/{cpp-dependent,dependent-edges,dependent-unsigned,dependent-unsigned-holdout,fsharp-dependent,go-dependent-unsigned-before,nim-dependent-unsigned-before,julia-dependent-unsigned-before}.json --family dependent --family dependent-unsigned --family dependent-edges --family dependent-span --worker ../implementations/cpp/build/check
 ```
+
+## Vectors and sets
+
+`gs::vectors(gs::integers<int>(), {.min_size=2, .max_size=8, .unique=true})`
+draws a vector without duplicates. Here gs names hegel::generators.
+`gs::sets` produces std::set. Continuation flags are recorded separately
+from Boolean elements. A fixed size needs no continuation choices.
+Native tests check duplicate retries, impossible uniqueness and forced
+sizes. The verifier checks integer vectors, unique lists, sets and
+Boolean vectors and replays all 64 frozen vector failures.
+
+From properties run
+
+```sh
+python recheck.py reports/cpp-vectors.json reports/unique-pressure.json --worker ../implementations/cpp/build/check
+```

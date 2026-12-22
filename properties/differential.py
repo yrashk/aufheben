@@ -27,7 +27,7 @@ EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
-              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span")
+              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -265,6 +265,14 @@ def program(tc, family):
             a = num(0, n)
             p.update(minimum=a, maximum=num(a, n))
         return p
+    if family == "unique-pressure":
+        # The minimum is attainable, but may require several duplicate retries.
+        count = num(1, 6)
+        start = num(-5, 5)
+        minimum = tc.draw(g.sampled_from([0, count-1, count]))
+        maximum = tc.draw(g.sampled_from([count, count+1, count+8]))
+        return dict(kind=tc.draw(g.sampled_from(["unique", "set"])), lo=start,
+                    hi=start+count-1, minimum=minimum, maximum=maximum)
     if family in ("unique", "set"):
         a = num(0, 3)
         return dict(kind=family, lo=num(-20, -4), hi=num(4, 20), minimum=a, maximum=num(a, 8))

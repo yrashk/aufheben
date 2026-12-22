@@ -139,7 +139,7 @@ int main() {
     // mismatched input is never accepted by strict replay.
     for (int old : {0,3}) {
         hegel::detail::Tape tape{hegel::detail::Wide(old)};
-        std::vector<hegel::IntegerChoice> source{{0,5,old}};
+        std::vector<hegel::Choice> source{hegel::IntegerChoice{0,5,old}};
         auto changed = gs::integers<int>({10,20});
         hegel::TestCase proposal(std::nullopt,&tape,&source);
         assert(proposal.draw(changed) == (old == 0 ? 10 : 11));
@@ -169,6 +169,26 @@ int main() {
         ++count;
     }, {.test_cases = 3, .seed = 2});
     assert(count == 3);
+    auto items = gs::integers<int>({-3,3});
+    hegel::test([&](hegel::TestCase& tc) {
+        auto xs = tc.draw(gs::vectors(items,{.min_size=2,.max_size=8,.unique=true}));
+        assert(xs.size() >= 2 && xs.size() <= 7);
+        assert(std::set<int>(xs.begin(),xs.end()).size() == xs.size());
+    }, {.test_cases=64,.seed=42});
+    hegel::test([&](hegel::TestCase& tc) {
+        auto xs = tc.draw(gs::sets(items,{.min_size=1,.max_size=10}));
+        assert(!xs.empty() && xs.size() <= 7);
+    }, {.test_cases=64,.seed=42});
+    hegel::test([&](hegel::TestCase& tc) {
+        auto flags = tc.draw(gs::vectors(gs::booleans(),{.min_size=4,.max_size=4}));
+        assert(flags.size() == 4 && tc.choices().size() == 4);
+    }, {.test_cases=32,.seed=42});
+    expect<std::invalid_argument>([&] { gs::vectors(items,{.min_size=3,.max_size=1}); });
+    expect<hegel::FailedHealthCheck>([&] {
+        hegel::test([](hegel::TestCase& tc) {
+            tc.draw(gs::vectors(gs::integers<int>({0,0}),{.min_size=2,.max_size=2,.unique=true}));
+        }, {.seed=42});
+    });
     int rejected = 0;
     auto impossible = [&](hegel::TestCase& tc) {
         ++rejected;

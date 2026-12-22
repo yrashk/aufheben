@@ -34,6 +34,8 @@ json encode(Wide x) {
 
 bool supported(const json& p) {
     auto& k = p.at("kind");
+    if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
+    if (k == "sequence") return p.at("element").at("kind") == "boolean";
     if (k == "boolean") return p.size() == 1;
     if (k == "weighted") return p.size() == 2 && p.contains("p");
     if (k == "dependent") {
@@ -130,9 +132,85 @@ json integer_run(const json& p, uint64_t seed, uint64_t budget) {
     return {{"trace",trace}, {"result",result}};
 }
 
+json nodes_of(const hegel::TestCase& tc) {
+    auto nodes = json::array();
+    for (const auto& n : tc.choices()) {
+        if (auto x = std::get_if<hegel::IntegerChoice>(&n)) nodes.push_back(integer_node(*x));
+        else {
+            auto b = std::get<hegel::BooleanChoice>(n);
+            nodes.push_back({{"type","boolean"}, {"value",b.value}, {"was_forced",b.forced},
+                             {"constraints",{{"p",b.p}}}});
+        }
+    }
+    return nodes;
+}
+
+gs::VectorsParams sizes(const json& p) {
+    return {number(p.at("minimum")),number(p.at("maximum")),p.at("kind") == "unique" || p.at("kind") == "set"};
+}
+
+auto integer_vector(const json& p) {
+    Wide lo = bound(p.at("lo")), hi = bound(p.at("hi"));
+    if (hi > INT64_MAX) throw std::invalid_argument("expected signed vector bounds");
+    return gs::vectors(gs::integers<int64_t>({int64_t(lo),int64_t(hi)}),sizes(p));
+}
+
+json vector_run(const json& p, uint64_t seed, uint64_t budget) {
+    using hegel::detail::Status;
+    auto trace = json::array();
+    json output;
+    auto body = [&](hegel::TestCase& tc) {
+        if (p.at("kind") == "sequence") {
+            output = tc.draw(gs::vectors(gs::booleans(),sizes(p)));
+        } else {
+            auto vector = integer_vector(p);
+            output = json::array();
+            if (p.at("kind") == "set") {
+                auto gen = gs::sets(vector.elements,{vector.params.min_size,vector.params.max_size});
+                for (auto x : tc.draw(gen)) output.push_back(encode(x));
+                output = json::array({"set",output});
+            } else {
+                for (auto x : tc.draw(vector)) output.push_back(encode(x));
+            }
+        }
+    };
+    auto observe = [&](const hegel::TestCase& tc, std::string phase, Status status, bool) {
+        bool interrupted = status == Status::reject;
+        trace.push_back({{"draws",interrupted ? json::array() : json::array({output})},
+                         {"phase",phase}, {"verdict",interrupted ? "interrupted" : "pass"},
+                         {"choice_nodes",nodes_of(tc)}});
+    };
+    json result = {{"status","pass"}};
+    try {
+        hegel::detail::run(body,{.test_cases=budget,.seed=seed},observe);
+    } catch (const hegel::FailedHealthCheck&) {
+        result = {{"status","health_check"}, {"check","filter_too_much"}};
+    } catch (const hegel::Unsatisfiable&) {
+        result = {{"status","unsatisfiable"}};
+    }
+    return {{"trace",trace}, {"result",result}};
+}
+
+void replay_vector(const json& p, const json& result) {
+    struct Failure { std::vector<int64_t> values; };
+    try {
+        hegel::test([&](hegel::TestCase& tc) {
+            auto values = tc.draw(integer_vector(p));
+            Wide sum = 0;
+            for (auto x : values) sum += x;
+            if (sum >= bound(p.at("fail_at"))) throw Failure{values};
+        }, {}, {result.at("blob").get<std::string>()});
+    } catch (const Failure& failure) {
+        if (json::array({failure.values}) == result.at("draws")) return;
+    }
+    throw std::runtime_error("wrong vector failure replay");
+}
+
 json run(const json& program, uint64_t seed, uint64_t budget) {
     const auto& kind = program.at("kind");
     if (!supported(program)) throw std::invalid_argument("unsupported program");
+    if (kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
+        return vector_run(program,seed,budget);
     if (kind == "dependent") {
         if (bound(program.at("hi")) > INT64_MAX) return dependent_run<uint64_t>(program,seed,budget);
         return dependent_run<int64_t>(program,seed,budget);
@@ -180,6 +258,10 @@ void verify(const fs::path& root) {
                 replay_integer(p,item.at("result"));
                 ++replays;
             }
+            if (p.at("kind") == "list" && item.at("result").at("status") == "fail") {
+                replay_vector(p,item.at("result"));
+                ++replays;
+            }
             if (!supported(p)) {
                 ++skipped;
                 continue;
@@ -194,7 +276,7 @@ void verify(const fs::path& root) {
     }
     if (!runs) throw std::runtime_error("no matching fixtures");
     std::cout << runs << " runs, " << calls << " calls, " << skipped << " traces skipped, "
-              << replays << " scalar failure replays\n";
+              << replays << " failure replays\n";
 }
 
 int main(int argc, char** argv) {

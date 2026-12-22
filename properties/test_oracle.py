@@ -437,6 +437,26 @@ class OracleProperties(unittest.TestCase):
             self.assertTrue(a <= len(data) <= b)
         self.check(prop)
 
+    def test_unique_pressure(self):
+        cases = []
+        self.check(lambda tc: cases.append(program(tc, "unique-pressure")))
+        interrupted = False
+        for p in cases:
+            for event in oracle.record(p, 42, 4)["trace"]:
+                if event["verdict"] == "interrupted":
+                    self.assertEqual(event["draws"], [])
+                    interrupted = True
+                    continue
+                xs, = event["draws"]
+                if p["kind"] == "set":
+                    self.assertEqual(xs[0], "set")
+                    xs = xs[1]
+                    self.assertEqual(xs, sorted(xs))
+                self.assertEqual(len(xs), len(set(xs)))
+                self.assertTrue(p["minimum"] <= len(xs) <= p["maximum"])
+                self.assertTrue(all(p["lo"] <= x <= p["hi"] for x in xs))
+        self.assertTrue(interrupted)
+
     def test_order_and_uniqueness(self):
         def prop(tc):
             n = tc.draw(g.integers(1, 20))
