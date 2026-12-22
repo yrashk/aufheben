@@ -1,4 +1,4 @@
-# Scalar properties in Common Lisp
+# Property testing in Common Lisp
 
 Tested with SBCL 2.5.2 on Debian 13 x86-64 and system libz.so.1.
 No Quicklisp packages or Hegel native libraries are required.
@@ -26,6 +26,17 @@ probability or `map-generator` with a unary function and a generator.
 callback. Nested checks bind their own trial state. A replay signals an
 error if the changed property no longer fails.
 
+Combine generators with `vectors` (inclusive length bounds), `tuples`
+(one value per generator) and `one-of` (one selected generator).
+All three return nullary functions. Reuse a generator to let the engine
+copy its complete choice spans between occurrences. The portable worker
+groups equivalent generator shapes by passing a shared `:label`.
+
+```lisp
+(let ((pairs (vectors (tuples (list (booleans) (integers 0 9))) 1 4)))
+  (check (lambda () (assert (<= 1 (length (draw pairs)) 4))) :seed 41))
+```
+
 ## Verification
 
 ```sh
@@ -36,8 +47,9 @@ echo '{"seed":7,"budget":1,"program":{"kind":"integer","lo":0,"hi":9}}' | ./work
 The native tests exercise 100 generated intervals with nested deterministic
 checks, big integer tapes, mutation, reduction, failure replay, a changed
 predicate, malformed input and rejection cutoffs. The standalone verifier
-matched 466 complete runs, 15,644 callbacks and 134 replays. It skipped
-273 unsupported runs.
+matched 550 complete runs, 18,247 callbacks and 134 replays. It skipped
+189 unsupported runs. New tests cover 128 generated vectors of alternatives,
+a reduced pair-copy regression and strict continuation replay.
 
 From the properties directory, use the pinned oracle environment to repeat
 the fresh campaign and historical checks.
@@ -58,13 +70,39 @@ python matrix.py --out /tmp/sbcl-matrix.json --worker sbcl "$w"
 replays and 302 changed-predicate controls. The mixed tape campaign passed
 21 raw and 43 compressed cases including prefix and decoder checks.
 
+## Collection campaigns
+
+From the properties directory with the pinned oracle, SBCL and Racket
+on PATH, use Bash to reproduce the comparisons.
+
+```bash
+w=../implementations/sbcl/worker.sh
+python differential.py --family list --family list-boundaries --family list-precision --family list-saturation \
+  --family fixed-vector-copies --family flags --family palette \
+  --cases 128 --vary-budget --seed 415670177 --out /tmp/sb170fresh.json --worker "$w"
+python differential.py --family records --family nested --family branch --family alias-branches \
+  --family nested-alias-paths --family mixed-records --family nested-limits \
+  --cases 128 --vary-budget --seed 415670180 --out /tmp/sb170new.json --worker "$w"
+python recheck.py /tmp/sb170{fresh,new}.json \
+  reports/{erlang-list-before,java-list-precision,java-lists,zig-product-before,dependent-compact-before,sbcl-records-before,sbcl-prefix-before}.json \
+  --worker "$w" --worker "racket ../implementations/racket/worker.rkt"
+python differential.py --family list-saturation --family product \
+  --cases 24 --vary-budget --seed 415670181 --control --out /tmp/sb170ctrl.json --worker "$w"
+python recheck.py /tmp/sb170ctrl.json --worker "$w"
+```
+
+The two fresh campaigns matched 896 programs each. The control deliberately
+corrupts a required continuation flag or a mutation-era tuple flag when
+available. It produced 24 list and eight tuple differences. All 48 original
+inputs and two reductions matched with the control disabled.
+
 ## Limits
 
 The worker handles scalar integers, dependent integer intervals, booleans,
-weighted booleans, affine transformations, constants, sampling and simple
-tuples. Only single integer choices support failure reduction. General
-nested mutation, multiple failures, arbitrary exceptions, collection and
-text generation, floats, state machines, database and target search remain
+weighted booleans, affine transformations, constants, sampling, tuples, branches and
+bounded vectors. Only single integer choices support failure reduction. General
+collection shrinking, multiple failures, arbitrary exceptions, unique
+collections, text generation, floats, state machines, database and target search remain
 open. The encoder follows short single-block compression through 128 raw
 bytes. Longer payloads or exceptional code lengths fall back to system
 zlib and may differ in compressed bytes. The binary logarithm primitive

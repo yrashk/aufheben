@@ -1050,6 +1050,20 @@
       "title": "Elixir skipped a repeated interruption at the list minimum",
       "case": "Draw two or three integers from 0 to 1. Fail when their sum reaches 1. Use seed 728034928049165770 and budget 1.",
       "body": "**Fixed in both native Elixir paths.** Rust and the first Elixir reducer agreed on the smallest failure, `[0, 1]`. Their attempts to get there differed.\n\n| Callback | Rust | First Elixir reducer |\n| --- | --- | --- |\n| 9 | Interrupted after `[true, 1, true]` | Interrupted after the same prefix |\n| 10 | Interrupted again on the same prefix | Returned `[0, 0]` |\n\nThe last `true` requests another integer but the tape is already empty. The attempted deletion returns no list. Rust still records the callback. After a successful deletion reached the minimum, Elixir skipped one of these attempts. The fix tracks the last interrupted position instead of inferring it from the cursor.\n\nEarlier versions of [Erlang](properties/reports/erlang-sum-before.json) and [Elixir](properties/reports/elixir-list-before.json) only confirmed variable-length failures. The [intermediate Elixir report](properties/reports/elixir-deletion-before.json) preserves nine remaining differences after adding the search. The [regression](implementations/elixir/test/native_test.exs) checks both repeated prefixes, the callback count and the final blob.\n\nThe [deletion control](properties/reports/interrupted-list-control.json) removed a repeated interruption from 16 traces without changing their final values. All 16 changes were detected. The [uncorrupted inputs](properties/README.md#interrupted-list-cross-check) and historical examples matched on 21 worker paths."
+    },
+    {
+      "id": "F151",
+      "category": "Collections",
+      "title": "SBCL copied individual fields and missed whole pairs",
+      "case": "Generate zero to two pairs of Booleans with seed 7681369316327190686 and budget 31.",
+      "body": "**Fixed in SBCL.** At callback 13 Rust drew `[[true, false], [true, false]]`. SBCL drew `[[false, true], [false, false]]`.\n\nThe generator registered each Boolean as a mutation candidate but omitted the enclosing pair. Rust can copy all choices of a pair together. Registering the parent before its children preserves the candidate order even when the parent consumes several choices.\n\nThe [original campaign](properties/reports/sbcl-records-before.json) found seven mismatches in 24 record programs. The [native regression](implementations/sbcl/tests.lisp) checks both pairs on the reduced input."
+    },
+    {
+      "id": "F152",
+      "category": "Generation",
+      "title": "Changing a branch shifted an integer into a Boolean slot in SBCL",
+      "case": "Generate zero to two zeros, each from a constant, a bounded integer or a one-item sample. Use seed 878018371029002110 and budget 31.",
+      "body": "**Fixed in SBCL.** Rust returned `[0, 0]` at callback 23. SBCL returned `[0]`. The third choice was a continuation flag.\n\nA constant consumes fewer choices than a sample. After a mutation, a former integer choice could land at an optional continuation. Rust continues on this incompatible value. SBCL stopped, as it would for an empty initial draw.\n\nThe engine now repairs incompatible generated choices separately from empty draws. Strict replay still rejects malformed tapes. The [six reduced examples](properties/reports/sbcl-prefix-before.json) cover 67 mismatches, including branches where all paths produce the same visible value."
     }
   ]
 }

@@ -2467,3 +2467,19 @@ The [interrupted list cross-check](properties/README.md#interrupted-list-cross-c
 matched 112 generated inputs, four reductions, 113 replays and 113
 changed predicates on each of 21 worker paths. Deliberately deleting
 one repeated interruption was detected on all 16 control programs.
+
+## SBCL collection generation and mutation
+
+SBCL 2.5.2 now matches 69 of 167 complete families and 414 of 1,002
+inputs. The 14 additional families cover bounded lists, tuples, branches,
+aliasing and nested records. The standalone verifier matched 550 runs,
+18,247 callbacks and 134 failure replays with 189 skips. The
+[collection campaigns](implementations/sbcl/README.md#collection-campaigns)
+compared 3,016 generated programs and 13 reductions on both SBCL and
+Racket with zero differences. This includes the reduced regressions
+for [whole pairs](properties/reports/sbcl-records-before.json) and
+[shifted choices](properties/reports/sbcl-prefix-before.json).
+
+The 30-path matrix now records 18,921 exact matches, 11,139 unsupported
+or errored inputs and zero completed differences. Collection failure
+shrinking remains open in SBCL.

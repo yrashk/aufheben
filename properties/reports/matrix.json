@@ -19867,7 +19867,7 @@
   "ruby": "c88bdd7e38db0ea74f0dfd2d8cb7796b52ab9c5c",
   "ruby-meganemura-adapted": "c88bdd7e38db0ea74f0dfd2d8cb7796b52ab9c5c",
   "rust-adapted": "43a68188db1d6f12269c2d734ea01b32f12b2b99",
-  "sbcl": "803a61c8dd5681e02340054b3f2cb566c4ea1b03",
+  "sbcl": "825b2660ad6417fe0b0c9e355a250838e4cbce7d",
   "zig": "037f20a00f383fa9818fa0880b7938a3959435db"
  },
  "seed": 8019339572,
@@ -47690,12 +47690,8 @@
    },
    "alias-branches": {
     "differences": 0,
-    "error": {
-     "index": 276,
-     "message": "Unsupported generator sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet": {
     "differences": 0,
@@ -47741,12 +47737,8 @@
    },
    "branch": {
     "differences": 0,
-    "error": {
-     "index": 66,
-     "message": "Unsupported generator branch"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-lengths": {
     "differences": 0,
@@ -48271,7 +48263,7 @@
     "differences": 0,
     "error": {
      "index": 552,
-     "message": "Unsupported generator list"
+     "message": "Unsupported list shrinking"
     },
     "errors": 6,
     "matched": 0
@@ -48280,7 +48272,7 @@
     "differences": 0,
     "error": {
      "index": 546,
-     "message": "Unsupported generator list"
+     "message": "Unsupported list shrinking"
     },
     "errors": 6,
     "matched": 0
@@ -48289,28 +48281,20 @@
     "differences": 0,
     "error": {
      "index": 570,
-     "message": "Unsupported generator list"
+     "message": "Unsupported list shrinking"
     },
     "errors": 6,
     "matched": 0
    },
    "fixed-vector-copies": {
     "differences": 0,
-    "error": {
-     "index": 618,
-     "message": "Unsupported generator list"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "flags": {
     "differences": 0,
-    "error": {
-     "index": 48,
-     "message": "Unsupported generator sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "flatmap": {
     "differences": 0,
@@ -48491,39 +48475,23 @@
    },
    "list": {
     "differences": 0,
-    "error": {
-     "index": 24,
-     "message": "Unsupported generator list"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 270,
-     "message": "Unsupported generator list"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list-precision": {
     "differences": 0,
-    "error": {
-     "index": 480,
-     "message": "Unsupported generator list"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list-saturation": {
     "differences": 0,
-    "error": {
-     "index": 582,
-     "message": "Unsupported generator list"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "mapped": {
     "differences": 0,
@@ -48542,12 +48510,8 @@
    },
    "mixed-records": {
     "differences": 0,
-    "error": {
-     "index": 456,
-     "message": "Unsupported generator sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "negative-window": {
     "differences": 0,
@@ -48556,30 +48520,18 @@
    },
    "nested": {
     "differences": 0,
-    "error": {
-     "index": 78,
-     "message": "Unsupported generator sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "nested-alias-paths": {
     "differences": 0,
-    "error": {
-     "index": 966,
-     "message": "Unsupported generator sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "nested-limits": {
     "differences": 0,
-    "error": {
-     "index": 504,
-     "message": "Unsupported generator sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "offset-threshold": {
     "differences": 0,
@@ -48588,12 +48540,8 @@
    },
    "palette": {
     "differences": 0,
-    "error": {
-     "index": 54,
-     "message": "Unsupported generator sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "permutation": {
     "differences": 0,
@@ -48631,12 +48579,8 @@
    },
    "records": {
     "differences": 0,
-    "error": {
-     "index": 72,
-     "message": "Unsupported generator sequence"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "repeated-populations": {
     "differences": 0,
@@ -48727,7 +48671,7 @@
     "differences": 0,
     "error": {
      "index": 42,
-     "message": "Unsupported generator list"
+     "message": "Unsupported list shrinking"
     },
     "errors": 6,
     "matched": 0
@@ -48736,7 +48680,7 @@
     "differences": 0,
     "error": {
      "index": 492,
-     "message": "Unsupported generator list"
+     "message": "Unsupported list shrinking"
     },
     "errors": 6,
     "matched": 0
@@ -48745,7 +48689,7 @@
     "differences": 0,
     "error": {
      "index": 606,
-     "message": "Unsupported generator list"
+     "message": "Unsupported list shrinking"
     },
     "errors": 6,
     "matched": 0
@@ -48754,7 +48698,7 @@
     "differences": 0,
     "error": {
      "index": 600,
-     "message": "Unsupported generator list"
+     "message": "Unsupported list shrinking"
     },
     "errors": 6,
     "matched": 0
@@ -48763,7 +48707,7 @@
     "differences": 0,
     "error": {
      "index": 594,
-     "message": "Unsupported generator list"
+     "message": "Unsupported list shrinking"
     },
     "errors": 6,
     "matched": 0
@@ -48772,7 +48716,7 @@
     "differences": 0,
     "error": {
      "index": 408,
-     "message": "Unsupported generator list"
+     "message": "Unsupported list shrinking"
     },
     "errors": 6,
     "matched": 0
@@ -48781,7 +48725,7 @@
     "differences": 0,
     "error": {
      "index": 588,
-     "message": "Unsupported generator list"
+     "message": "Unsupported list shrinking"
     },
     "errors": 6,
     "matched": 0
@@ -48790,7 +48734,7 @@
     "differences": 0,
     "error": {
      "index": 420,
-     "message": "Unsupported generator list"
+     "message": "Unsupported list shrinking"
     },
     "errors": 6,
     "matched": 0
@@ -48799,7 +48743,7 @@
     "differences": 0,
     "error": {
      "index": 576,
-     "message": "Unsupported generator list"
+     "message": "Unsupported list shrinking"
     },
     "errors": 6,
     "matched": 0
@@ -48808,7 +48752,7 @@
     "differences": 0,
     "error": {
      "index": 300,
-     "message": "Unsupported generator list"
+     "message": "Unsupported list shrinking"
     },
     "errors": 6,
     "matched": 0
@@ -48817,7 +48761,7 @@
     "differences": 0,
     "error": {
      "index": 414,
-     "message": "Unsupported generator list"
+     "message": "Unsupported list shrinking"
     },
     "errors": 6,
     "matched": 0
