@@ -46,8 +46,11 @@ def draw_float(case, p):
             h &= h - 1
         return real(h)
 
+    if bits(low) == 0 and bits(high) == 1 << 63:
+        raise ValueError("empty float interval")
     simplest = (simplest_positive(max(low, snm), high) if low > 0 else
-                -simplest_positive(max(-high, snm), -low) if high < 0 else 0.0)
+                -simplest_positive(max(-high, snm), -low) if high < 0 else
+                high if high == 0 else 0.0)
 
     def valid(x):
         if isnan(x):
@@ -57,7 +60,7 @@ def draw_float(case, p):
         if not low <= x <= high:
             return False
         if x == 0:
-            return not (bits(low) == 0 and bits(x) == 1 << 63)
+            return bits(low) != 0 if bits(x) else bits(high) != 1 << 63
         return abs(x) >= snm
 
     def flip():
@@ -138,6 +141,9 @@ def draw_float(case, p):
             return low + (high-low) * (between(1, d-1)/d)
 
     def successor(x):
+        # The binary64 endpoint pool treats the two signed zeros as neighbors.
+        if not narrow and bits(x) == 1 << 63:
+            return 0.0
         if not x:
             return tiny
         return real(bits(x, narrow) + (-1 if x < 0 else 1), narrow)

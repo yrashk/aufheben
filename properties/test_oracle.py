@@ -439,6 +439,33 @@ class OracleProperties(unittest.TestCase):
                     self.assertEqual(x, struct.unpack(">f", struct.pack(">f", x))[0])
         self.check(prop)
 
+    def test_signed_zero_bounds(self):
+        for width in (32, 64):
+            for lo, hi, expected in [(-0., -0., -0.), (-0., 0., 0.), (0., 0., 0.)]:
+                p = dict(kind="float", width=width, lo=lo, hi=hi)
+                events = oracle.record(p, 42, 32)["trace"]
+                self.assertEqual(events[0]["draws"], [oracle.portable(expected)])
+                for event in events:
+                    node, = event["choice_nodes"]
+                    for key, value in (("min_value", lo), ("max_value", hi)):
+                        tag = ["float", 1 << 63] if math.copysign(1, value) < 0 else 0.
+                        self.assertEqual(node["constraints"][key], tag)
+                    if lo.hex() == hi.hex():
+                        self.assertEqual(event["draws"], [oracle.portable(lo)])
+
+    def test_float_zero_programs(self):
+        def prop(tc):
+            p = program(tc, "float-zero")
+            x = tc.draw(oracle.generator(p))
+            self.assertLessEqual(p.get("lo", -math.inf), x)
+            self.assertLessEqual(x, p["hi"])
+            if not x:
+                if p["hi"].hex() == (-0.).hex():
+                    self.assertEqual(x.hex(), (-0.).hex())
+                if p.get("lo", -math.inf).hex() == (0.).hex():
+                    self.assertEqual(x.hex(), (0.).hex())
+        self.check(prop)
+
     def test_float_extremes(self):
         def prop(tc):
             p = program(tc, "float-extremes")

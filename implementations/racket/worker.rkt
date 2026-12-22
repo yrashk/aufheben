@@ -4,7 +4,7 @@
 ;; this process. Each request constructs an entirely new engine state.
 (for ([line (in-lines)])
   (with-handlers ([exn:fail? (lambda (e) (write-json (hash 'error (exn-message e))))])
-    (define input (decode (string->jsexpr line)))
+    (define input (decode (parse-wire line)))
     (define-values (trace result)
       (run (hash-ref input 'program) (hash-ref input 'seed) (hash-ref input 'budget)))
     (write-json (encode (hash 'trace trace 'result result))))

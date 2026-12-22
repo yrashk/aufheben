@@ -38,6 +38,7 @@ module internal Floats =
         let admits = lower<normal && upper > -normal
         if not admits && opts.Subnormal=Some true then invalidArg "bounds" "Subnormals excluded"
         let snm = if defaultArg opts.Subnormal admits then tiny else normal
+        let neighbor x = if not narrow && x=0. && Double.IsNegative(x) then 0. else next x
         let lo = if opts.OpenLow then next lower else lower
         let hi = if opts.OpenHigh then -(next -upper) else upper
         let simplestPositive a b =
@@ -51,11 +52,12 @@ module internal Floats =
         let simplest =
             if lo>0. then simplestPositive (max lo snm) hi
             elif hi<0. then -simplestPositive (max -hi snm) -lo
+            elif hi=0. then hi
             else 0.
         let valid x =
             if Double.IsNaN x then allowNan
             elif (not allowInfinity && Double.IsInfinity x) || x<lo || x>hi then false
-            elif x=0. then bits lo<>0UL || bits x=0UL
+            elif x=0. then (if Double.IsNegative(x) then bits lo<>0UL else not (Double.IsNegative(hi)))
             else abs x>=snm
         if not (valid simplest) || (lo=0. && hi=0. && bits lo<bits hi) ||
            (opts.OpenLow && lower=infinity) || (opts.OpenHigh && upper= -infinity) then
@@ -127,7 +129,7 @@ module internal Floats =
                 Some (lo+(hi-lo)*(float (r.Between(1UL,d-1UL))/float d))
         let category r i =
             match i with
-            | 0 -> pick r [|lo;hi;next lo;lo+1.;hi-1.;-(next -hi)|]
+            | 0 -> pick r [|lo;hi;neighbor lo;lo+1.;hi-1.;-(neighbor -hi)|]
             | 1 -> band r normal (Math.BitDecrement 0.1)
             | 2 -> band r tiny (normal-tiny)
             | 3 -> edge r true

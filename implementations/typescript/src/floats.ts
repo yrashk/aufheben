@@ -141,7 +141,7 @@ export function distribution(options: FloatOptions) {
   }
   const low = excludeMin ? successor(min!) : (min ?? -Infinity);
   const high = excludeMax ? -successor(-max!) : (max ?? Infinity);
-  if (low > high || (min === Infinity && excludeMin) || (max === -Infinity && excludeMax))
+  if (low > high || (Object.is(low, 0) && Object.is(high, -0)) || (min === Infinity && excludeMin) || (max === -Infinity && excludeMax))
     throw RangeError("empty float interval");
   function simplestPositive(a: number, b: number) {
     if (Math.ceil(a) <= b) return Math.ceil(a);
@@ -155,7 +155,7 @@ export function distribution(options: FloatOptions) {
       ? simplestPositive(Math.max(low, snm), high)
       : high < 0
         ? -simplestPositive(Math.max(-high, snm), -low)
-        : 0;
+        : high === 0 ? high : 0;
   const constraints = {
     min_value: low,
     max_value: high,
@@ -166,7 +166,7 @@ export function distribution(options: FloatOptions) {
   function valid(x: number) {
     if (Number.isNaN(x)) return allowNan;
     if ((!finite(x) && !allowInfinity) || x < low || x > high) return false;
-    if (x === 0) return !(Object.is(low, 0) && Object.is(x, -0));
+    if (x === 0) return Object.is(x, -0) ? !Object.is(low, 0) : !Object.is(high, -0);
     return Math.abs(x) >= snm;
   }
   function project(raw: bigint) {
@@ -328,10 +328,11 @@ function sample(
     }
     return undefined;
   }
+  const neighbor = (x: number) => !narrow && Object.is(x, -0) ? 0 : successor(x);
   function category(i: number) {
     switch (i) {
       case 0:
-        return pick(low, high, successor(low), low + 1, high - 1, -successor(-high));
+        return pick(low, high, neighbor(low), low + 1, high - 1, -neighbor(-high));
       case 1:
         return band(normal, real(bits(0.1) - 1n));
       case 2:

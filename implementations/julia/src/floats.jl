@@ -25,14 +25,15 @@ function floatdraw!(tc,p)
         end
         frombits(h)
     end
+    isless(hi,lo) && throw(ArgumentError("empty float interval"))
     simplest = lo > 0 ? simplest_positive(max(lo,snm),hi) :
-               hi < 0 ? -simplest_positive(max(-hi,snm),-lo) : 0.0
+               hi < 0 ? -simplest_positive(max(-hi,snm),-lo) : iszero(hi) ? hi : 0.0
 
     function valid(x)
         isnan(x) && return nanok
         !isfinite(x) && !infok && return false
         lo <= x <= hi || return false
-        iszero(x) && return !(isequal(lo,0.0) && isequal(x,-0.0))
+        iszero(x) && return !isless(x,lo) && !isless(hi,x)
         abs(x) >= snm
     end
     flip() = isone(word!(r) >> 63)
@@ -111,6 +112,7 @@ function floatdraw!(tc,p)
         nothing
     end
     function successor(x)
+        !narrow && isequal(x,-0.0) && return 0.0
         iszero(x) && return tiny
         frombits(bits(x,narrow)+(x < 0 ? -1 : 1),narrow)
     end

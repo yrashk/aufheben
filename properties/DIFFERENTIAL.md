@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 74 families. Sparse and exhausted use a
+The default campaign covers 75 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -750,3 +750,26 @@ python differential.py --family float-extremes --cases 192 --vary-budget --seed 
 python differential.py --family float32 --family float64 --family float-bounds --family float-adjacent --family float-fraction --family float-subnormal --cases 64 --vary-budget --seed 7343503305620878803 --out /tmp/controls.json --worker "$worker"
 python recheck.py reports/float-extremes.json reports/cpp-floats.json --worker "$worker"
 ```
+
+### Signed zero bounds
+
+`float-zero` generates singleton negative zero, both zero signs together,
+one-sided negative-zero upper bounds and windows reaching up to 32
+subnormal steps from zero. The initial C++ run had 11 differences in 16
+programs. After the bound correction, Python exposed a second issue in
+7 of 192 programs. Each report includes a Hegel-reduced witness. Racket
+matched the fresh 192-program holdout. See [F37](../FINDINGS.md#f37-negative-zero-as-an-upper-bound)
+and [F38](../FINDINGS.md#f38-the-successor-of-negative-zero-depends-on-the-sampling-path).
+The reports preserve the original mismatches and the input sign in JSON.
+
+```sh
+worker=../implementations/cpp/build/check
+python differential.py --family float-zero --vary-budget --cases 16 --seed 17928827591220961482 --out /tmp/zero-first.json --worker "$worker"
+python differential.py --family float-zero --vary-budget --cases 192 --seed 5297027049496931528 --out /tmp/zero-next.json --worker python -S ../implementations/python/worker.py
+python differential.py --family float-zero --vary-budget --cases 192 --seed 9092311271685158038 --out /tmp/zero-fresh.json --worker racket ../implementations/racket/worker.rkt
+python recheck.py reports/float-zero*.json reports/cpp-floats.json reports/float-extremes.json --worker "$worker"
+```
+
+After both repairs, all eleven paths matched the 976 generated programs
+and both reduced witnesses in the final command, repeated with each
+worker. The default campaign now includes `float-zero`.

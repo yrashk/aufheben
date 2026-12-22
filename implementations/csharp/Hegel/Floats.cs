@@ -55,6 +55,8 @@ internal sealed class FloatSpec
     readonly int e, m;
     readonly double normal, tiny, largest, lo, hi, snm, simplest;
     internal readonly object Constraints;
+    // The binary64 endpoint pool places +0 immediately after -0.
+    double Neighbor(double x) => !narrow && x == 0 && double.IsNegative(x) ? 0 : Next(x);
     double Next(double x) => narrow ? MathF.BitIncrement((float)x) : Math.BitIncrement(x);
     ulong Bits(double x) => narrow ? SingleToUInt32Bits((float)x) : DoubleToUInt64Bits(x);
     double Real(ulong b) => narrow ? UInt32BitsToSingle((uint)b) : UInt64BitsToDouble(b);
@@ -86,7 +88,7 @@ internal sealed class FloatSpec
             return UInt64BitsToDouble(h);
         }
         simplest = lo > 0 ? SimplestPositive(Math.Max(lo, snm), hi) :
-            hi < 0 ? -SimplestPositive(Math.Max(-hi, snm), -lo) : 0d;
+            hi < 0 ? -SimplestPositive(Math.Max(-hi, snm), -lo) : hi == 0 ? hi : 0d;
         if (!Valid(simplest) || (lo == 0 && hi == 0 && Bits(lo) < Bits(hi)) ||
             (opts.OpenMin && opts.Min == double.PositiveInfinity) || (opts.OpenMax && opts.Max == double.NegativeInfinity))
             throw new ArgumentOutOfRangeException(nameof(opts));
@@ -97,7 +99,8 @@ internal sealed class FloatSpec
     {
         if (double.IsNaN(x)) return nan;
         if ((!infinity && double.IsInfinity(x)) || x < lo || x > hi) return false;
-        return x == 0 ? DoubleToUInt64Bits(lo) != 0 || DoubleToUInt64Bits(x) == 0 : Math.Abs(x) >= snm;
+        if (x == 0) return double.IsNegative(x) ? DoubleToUInt64Bits(lo) != 0 : !double.IsNegative(hi);
+        return Math.Abs(x) >= snm;
     }
 
     internal double Project(double x)
@@ -186,7 +189,7 @@ internal sealed class FloatSpec
     {
         switch (i)
         {
-            case 0: return Pick(r, lo, hi, Next(lo), lo + 1, hi - 1, -Next(-hi));
+            case 0: return Pick(r, lo, hi, Neighbor(lo), lo + 1, hi - 1, -Neighbor(-hi));
             case 1: return Band(r, normal, Math.BitDecrement(0.1));
             case 2: return Band(r, tiny, normal - tiny);
             case 3: return Edge(r, true);

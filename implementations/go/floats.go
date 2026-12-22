@@ -112,7 +112,7 @@ func (g FloatGenerator[T]) draw(tc TestCase) (T, error) {
 		}
 		maxVal = nextWidth(maxVal, math.Inf(-1), width == 32)
 	}
-	if !(minVal <= maxVal) {
+	if !(minVal <= maxVal) || (minVal == 0 && maxVal == 0 && !math.Signbit(minVal) && math.Signbit(maxVal)) {
 		return 0, errors.New("invalid float interval")
 	}
 	x := tc.native().floating(object{"width": int64(width), "lo": minVal, "hi": maxVal, "allow_nan": nan, "allow_infinity": inf, "snm": smallestNonzero})
@@ -178,6 +178,9 @@ func (tc *testCase) floating(p object) float64 {
 		return math.Float64frombits(h)
 	}
 	simplest := 0.0
+	if hi == 0 {
+		simplest = hi
+	}
 	if lo > 0 {
 		simplest = simplestPositive(max(lo, snm), hi)
 	} else if hi < 0 {
@@ -191,7 +194,10 @@ func (tc *testCase) floating(p object) float64 {
 			return false
 		}
 		if x == 0 {
-			return !(math.Float64bits(lo) == 0 && math.Signbit(x))
+			if math.Signbit(x) {
+				return math.Float64bits(lo) != 0
+			}
+			return !math.Signbit(hi)
 		}
 		return math.Abs(x) >= snm
 	}
@@ -325,7 +331,13 @@ func (tc *testCase) floating(p object) float64 {
 	category := func(i int) (float64, bool) {
 		switch i {
 		case 0:
-			return pick(lo, hi, nextWidth(lo, math.Inf(1), narrow), lo+1, hi-1, nextWidth(hi, math.Inf(-1), narrow))
+			neighbor := func(x float64) float64 {
+				if !narrow && x == 0 && math.Signbit(x) {
+					return 0
+				}
+				return nextWidth(x, math.Inf(1), narrow)
+			}
+			return pick(lo, hi, neighbor(lo), lo+1, hi-1, -neighbor(-hi))
 		case 1:
 			return band(normal, math.Nextafter(.1, 0))
 		case 2:

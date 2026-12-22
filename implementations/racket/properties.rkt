@@ -174,3 +174,12 @@
           (characters #:min-codepoint #xd7ff #:max-codepoint #xe000)
           (lambda (s) (and (= (string-length s) 1)
                            (memv (char->integer (string-ref s 0)) '(#xd7ff #xe000)) #t)))
+
+(unless (equal? (parse-wire "[-0.0,0.0,-0.01,-0e0,-10.0,\"-0.0\",\"\\\"-0.0\"]")
+                '(-0.0 0.0 -0.01 -0.0 -10.0 "-0.0" "\"-0.0"))
+  (error 'parse-wire "signed zero or quoted text changed"))
+
+(for ([width '(32 64)])
+  (property (format "negative-zero~a" width)
+            (hash 'kind "float" 'width width 'lo -0.0 'hi -0.0)
+            (lambda (x) (equal? x '("f64" "8000000000000000")))))

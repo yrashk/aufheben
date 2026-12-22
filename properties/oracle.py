@@ -142,8 +142,11 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
         # Some JSON readers normalize -0.0. Use the exceptional float
         # tag so both the raw sign and the returned sign survive replay.
         for node in event["choice_nodes"] or []:
-            if node["type"] == "float" and node["value"] == 0.0 and struct.pack(">d", node["value"])[0]:
-                node["value"] = ["float", 1 << 63]
+            if node["type"] == "float":
+                for obj, key in ((node, "value"), (node["constraints"], "min_value"),
+                                 (node["constraints"], "max_value")):
+                    if obj[key] == 0.0 and struct.pack(">d", obj[key])[0]:
+                        obj[key] = ["float", 1 << 63]
     return run
 
 

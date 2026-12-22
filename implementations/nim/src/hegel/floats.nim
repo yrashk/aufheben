@@ -32,14 +32,16 @@ proc drawFloat(tc:TestCase,p:JsonNode):JsonNode =
     while (h and mantissa) != 0 and (h and (h-1)) >= l:
       h = h and (h-1)
     real(h)
-  var simplest = 0.0
+  if lo.bits == 0 and hi.bits == signBit: raise newException(ValueError,"empty float interval")
+  var simplest = if hi == 0: hi else: 0.0
   if lo > 0: simplest = simplestPositive(max(lo,snm),hi)
   elif hi < 0: simplest = -simplestPositive(max(-hi,snm),-lo)
   proc valid(x:float):bool =
     if x.isNaN: return nanOK
     if not x.finite and not infOK: return false
     if x < lo or x > hi: return false
-    if x == 0: return not (lo.bits == 0 and x.bits == signBit)
+    if x == 0:
+      return if x.bits == signBit: lo.bits != 0 else: hi.bits != signBit
     abs(x) >= snm
   proc flip():bool = r.word shr 63 != 0
   proc pick(xs:varargs[float]):Option[float] =
@@ -102,6 +104,7 @@ proc drawFloat(tc:TestCase,p:JsonNode):JsonNode =
           found(real(r.between(max(base,l),min(base+mantissa,h))))
 
   proc successor(x:float):float =
+    if not narrow and x.bits == signBit: return 0.0
     if x == 0: return tiny
     real(if x < 0: bits(x,narrow)-1 else: bits(x,narrow)+1,narrow)
 

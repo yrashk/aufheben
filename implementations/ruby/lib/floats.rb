@@ -22,6 +22,10 @@ module Hegel
       real(bits(x, @narrow) + (x < 0 ? -1 : 1), @narrow)
     end
 
+    def neighbor(x)
+      !@narrow && bits(x) == (1 << 63) ? 0.0 : successor(x)
+    end
+
     def simplest_positive(a, b)
       return a unless a.finite?
       return a.ceil.to_f if a.ceil <= b
@@ -60,6 +64,8 @@ module Hegel
                     simplest_positive([@lo, @snm].max, @hi)
                   elsif @hi < 0
                     -simplest_positive([-@hi, @snm].max, -@lo)
+                  elsif @hi.zero?
+                    @hi
                   else
                     0.0
                   end
@@ -72,7 +78,7 @@ module Hegel
       return false unless x.is_a?(Float)
       return @nan if x.nan?
       return false if (!x.finite? && !@infinity) || x < @lo || x > @hi
-      return !(bits(@lo).zero? && !bits(x).zero?) if x.zero?
+      return bits(x).zero? ? bits(@hi) != (1 << 63) : !bits(@lo).zero? if x.zero?
       x.abs >= @snm
     end
 
@@ -157,7 +163,7 @@ module Hegel
 
     def category(r, i)
       case i
-      when 0 then pick(r, @lo, @hi, successor(@lo), @lo+1, @hi-1, -successor(-@hi))
+      when 0 then pick(r, @lo, @hi, neighbor(@lo), @lo+1, @hi-1, -neighbor(-@hi))
       when 1 then band(r, @normal, 0.1.prev_float)
       when 2 then band(r, @tiny, @normal-@tiny)
       when 3 then edge(r, true)

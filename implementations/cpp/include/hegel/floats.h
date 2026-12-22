@@ -6,7 +6,7 @@ struct FloatChoice {
     bool valid(double x) const {
         if (std::isnan(x)) return nan;
         if ((!infinity && std::isinf(x)) || x < lo || x > hi) return false;
-        if (!x) return std::bit_cast<uint64_t>(lo) != 0 || !std::signbit(x);
+        if (!x) return std::signbit(x) ? std::bit_cast<uint64_t>(lo) != 0 : !std::signbit(hi);
         return std::abs(x) >= smallest;
     }
 };
@@ -39,7 +39,8 @@ Generator<T> floats(FloatsParams<T> p = {}) {
     if (p.max_value_exclusive) b = std::nextafter(*p.max_value_exclusive,-L::infinity());
     bool admits = a < L::min() && b > -L::min();
     bool sub = p.allow_subnormal.value_or(admits);
-    if (!(a <= b) || (nan && (low || high)) || (inf && low && high) || (sub && !admits) ||
+    if (!(a <= b) || (a == 0 && b == 0 && !std::signbit(a) && std::signbit(b)) ||
+         (nan && (low || high)) || (inf && low && high) || (sub && !admits) ||
         (!sub && (a > 0 || b < 0) && a > -L::min() && b < L::min()))
         throw std::invalid_argument("invalid float constraints");
     return {{a,b,sub ? L::denorm_min() : L::min(),0,nan,inf}};
@@ -49,7 +50,8 @@ Generator<T> floats(FloatsParams<T> p = {}) {
 namespace detail {
 constexpr uint64_t fraction_mask = (uint64_t(1)<<52)-1;
 inline double simple_float(FloatChoice spec) {
-    if (spec.lo <= 0 && spec.hi >= 0) return 0;
+    if (spec.valid(0.)) return 0.;
+    if (spec.valid(-0.)) return -0.;
     bool neg = spec.hi < 0;
     double a = std::max(spec.smallest,neg ? -spec.hi : spec.lo), b = neg ? -spec.lo : spec.hi;
     double x = std::ceil(a);
@@ -167,7 +169,13 @@ template<class T> struct FloatSampler {
         double a=spec.lo,b=spec.hi;
         double normal=std::numeric_limits<T>::min(), tiny=std::numeric_limits<T>::denorm_min();
         switch (i) {
-        case 0: return pick({a,b,std::nextafter(T(a),T(inf)),a+1,b-1,std::nextafter(T(b),T(-inf))});
+        case 0: {
+            auto neighbor = [](T x) {
+                if (sizeof(T)==8 && x==0 && std::signbit(x)) return T(0);
+                return std::nextafter(x,T(inf));
+            };
+            return pick({a,b,neighbor(a),a+1,b-1,-neighbor(-b)});
+        }
         case 1: return band(normal,std::nextafter(.1,0.));
         case 2: return band(tiny,normal-tiny);
         case 3: return boundary(true);

@@ -35,7 +35,8 @@
           (if (or (zero? (bitwise-and h mask)) (< next (bits a)))
               (real-of h)
               (loop next)))))
-  (define simplest (cond [(positive? low) (simplest-positive low high)]
+  (when (and (eqv? low 0.0) (eqv? high -0.0)) (error 'float "empty interval"))
+  (define simplest (cond [(zero? high) high] [(positive? low) (simplest-positive low high)]
                          [(negative? high) (- (simplest-positive (- high) (- low)))]
                          [else 0.0]))
   (define constraints
@@ -44,6 +45,7 @@
   (define (valid? x)
     (or (and (nan? x) open?)
         (and (<= low x high) (not (and (eqv? low 0.0) (eqv? x -0.0)))
+             (not (and (eqv? high -0.0) (eqv? x 0.0)))
              (or (zero? x) (>= (abs x) snm)))))
   (define (flip) (bitwise-bit-set? (r) 63))
   (define (between a b)
@@ -113,7 +115,8 @@
         (and (rational? (- high low))
              (let ([d (odd-denom)]) (+ low (* (- high low) (/ (between 1 (sub1 d)) (exact->inexact d))))))))
   (define (next x)
-    (cond [(zero? x) tiny]
+    (cond [(and (not narrow?) (eqv? x -0.0)) 0.0]
+          [(zero? x) tiny]
           [else (real-of (+ (bits x size) (if (negative? x) -1 1)) size)]))
   (define (category)
     (define u (unit r))

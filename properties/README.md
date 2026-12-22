@@ -9,6 +9,13 @@ The response contains `trace` and `result`. See
 and integer precision. The harness checks draws, individual choice nodes,
 partial draws, verdicts, phases, shrink acceptance, final results and blobs.
 
+For floating-point bounds preserve the sign in input numbers such as
+`-0.0`. In observations the negative zero choice and any negative zero
+bound use `["float",["integer","9223372036854775808"]]`. The callback
+uses `["f64","8000000000000000"]`. Positive zero stays numeric `0.0` in
+the observation and has sixteen zero digits in the callback. Compare
+the bits even when numeric equality would identify both zeros.
+
 Run from this directory. Substitute the port command after `--worker`.
 The offline runner uses the Python standard library and the frozen corpus.
 Each port should also provide a native standalone check, including actual

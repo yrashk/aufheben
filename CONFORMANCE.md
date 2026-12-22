@@ -634,3 +634,12 @@ skipped. A separate native test replays a width-32 Rust failure blob.
 The worker preserves binary64 NaN payloads via the observation API
 ([F36](FINDINGS.md#f36-a-finite-width-32-draw-can-change-sign)).
 Public float shrinking and complete coverage of signed bounds remain open.
+
+The [75th family](properties/DIFFERENTIAL.md#signed-zero-bounds) covers
+signed zero bounds on both widths. After the fixes in [F37](FINDINGS.md#f37-negative-zero-as-an-upper-bound)
+and [F38](FINDINGS.md#f38-the-successor-of-negative-zero-depends-on-the-sampling-path),
+eleven worker paths matched 400 generated signed-zero programs, two
+reduced witnesses and 576 float controls. Racket also passed native
+negative-zero singleton properties at both widths. This campaign covers
+inclusive bounds. Exclusive endpoints and arbitrary float shrinking still
+need portable campaigns.

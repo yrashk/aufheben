@@ -28,7 +28,7 @@ EXPERIMENTAL = ("bigint",)
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
-              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes")
+              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -67,6 +67,16 @@ def program(tc, family):
         if tc.draw(g.booleans()):
             lo, hi = -hi, -lo
         return dict(kind="float", width=width, lo=lo, hi=hi)
+    if family == "float-zero":
+        width = tc.draw(g.sampled_from([32, 64]))
+        step = 2.0 ** (-149 if width == 32 else -1074)
+        d = num(1, 32) * step
+        lo, hi = tc.draw(g.sampled_from([(None, -0.0), (-0.0, -0.0), (-0.0, 0.0),
+                                         (-d, -0.0), (-0.0, d), (0.0, d), (-d, 0.0)]))
+        p = dict(kind="float", width=width, hi=hi)
+        if lo is not None:
+            p["lo"] = lo
+        return p
     if family == "float-extremes":
         # A thin interval below the largest finite magnitude. Leaving the
         # outer endpoint open admits infinity and exercises width-32 remapping.

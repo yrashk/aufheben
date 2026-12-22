@@ -605,6 +605,44 @@ observation fidelity only. Run `python -m unittest test_oracle.OracleProperties.
 from `properties/` and `./test.sh` from `implementations/cpp/`. See the
 [extreme-value campaign](properties/DIFFERENTIAL.md#largest-finite-floats).
 
+## F37 Negative zero as an upper bound
+
+**Aufheben generation and transport errors.** Give the worker
+`{"program":{"kind":"float","width":64,"hi":-0.0},"seed":42,"budget":2}`.
+The pinned Python oracle returns `8000000000000000` on the first call.
+All eleven worker paths at be485fe returned `0000000000000000`. Hegel
+also [reduced the C++ case](properties/reports/float-zero-before.json)
+to width 32 with seed 5985467576111921905 and budget 2.
+
+Rust [tries positive zero first, then negative zero](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/choices.rs#L685-L692).
+Its [validator compares signs at both endpoints](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/choices.rs#L765-L784).
+The upper bound excludes positive zero. With bounds `[-0.0,+0.0]`,
+both zeros are legal and positive zero wins.
+
+Racket 8.16 additionally parses the JSON number `-0.0` as positive zero.
+The adapter now preserves the sign when reading decimal tokens, leaving
+quoted strings untouched. The oracle had tagged negative zero in the
+choice value only. It now [uses the same encoding for both bounds](properties/README.md).
+The [signed-zero campaigns](properties/DIFFERENTIAL.md#signed-zero-bounds)
+exercise both widths and the two sign orders that admit values.
+
+## F38 The successor of negative zero depends on the sampling path
+
+**Aufheben endpoint sampling error.** Use width 64, bounds
+`[-0.0, 1e-323]`, seed 11800411108097443566 and budget 64. On call 50,
+the Rust-backed oracle returns positive zero. After enforcing signed
+bounds, the native Python engine returned `1e-323` (bits ending in
+`0002`). See the [reduced trace difference](properties/reports/float-zero-neighbor.json).
+
+The [endpoint sampler](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3788-L3806)
+uses [sign-aware neighbors](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/floats.rs#L29-L39)
+at width 64. The next value after negative zero is positive zero.
+At width 32 it goes directly to the smallest positive subnormal.
+Changing the neighbor changes the set of bit-distinct candidates
+sampled at the same random index. The ports now distinguish the two
+widths here. The [exclusive-bound adjustment](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/draws/mod.rs#L124-L138)
+uses ordinary floating-point steps at both widths.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete
