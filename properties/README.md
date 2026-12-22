@@ -1920,3 +1920,28 @@ python differential.py --family nested-alias-paths --cases 128 --seed 784363408 
   --vary-budget --out /tmp/alias147.json --worker "$worker"
 python recheck.py /tmp/cpp147.json /tmp/alias147.json "${workers[@]}"
 ```
+
+### Signed endpoints
+
+`signed-endpoints` selects the first or last signed 8-, 16-, 32- or
+64-bit value. Its failure interval contains exactly that point. A nearby
+value must pass, including when the failing endpoint is −2⁶³. The oracle
+test checks the verdict against every completed draw. Both Clojure paths
+also exercise each endpoint and replay the blob against the adjacent
+value as a negative control.
+
+Start with the nine workers in [Precision in unique collections](#precision-in-unique-collections).
+Run in Bash from this directory.
+
+```bash
+sh "$b/clojure/adapted/test.sh"
+adapted="$b/clojure/adapted/worker.sh"
+workers+=(--worker "$b/clojure/worker.sh" --worker "$adapted")
+python differential.py --family signed-endpoints --cases 96 --seed 3415776 \
+  --vary-budget --out /tmp/end148.json --worker "$adapted"
+python recheck.py /tmp/end148.json --replay --check-fixed "${workers[@]}"
+```
+
+The [upstream callback check](../baselines/README.md#generated-property-sample)
+accepts the same generated report. Keep native workers off the classpath
+when testing the original.

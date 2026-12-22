@@ -421,3 +421,32 @@ constraint change](../properties/reports/counted-bound-shift.json).
 The [four- and five-element campaigns](../properties/README.md#four-and-five-element-counted-minima)
 add 594 histories. [Six elements](../properties/README.md#six-element-counted-minima)
 add 305 histories and 193 replays. Seven through ten add 708 histories and 388 replays. The comparison omits shrink acceptance flags and choice trees.
+
+### Generated property sample
+
+The [sample comparator](sample.py) runs the unmodified Clojure package
+on the [published inputs](../properties/reports/matrix.json). It starts
+only the isolated worker from this directory. Use the same prepared cache
+as `run.py clojure`, JDK 25 and the pinned Python oracle. From this directory
+run the following, adding `--cache PATH` for a nondefault cache.
+
+```sh
+python sample.py clojure --out /tmp/clojure-sample.json
+diff -u samples/clojure.json /tmp/clojure-sample.json
+python sample.py clojure --campaign /tmp/end148.json --out /tmp/clojure-endpoints.json
+```
+
+The last command uses [96 fresh inputs](../properties/README.md#signed-endpoints).
+The original matched 45 runs. All 51 replay requests repeated the seeded
+search. For example, seed 6596078924343254100, budget 1, range 126…127
+and failure only at 127 produced 17 callbacks on replay instead of one.
+The first run difference was an empty draw list at callback eight.
+See findings F02 and F03 for isolated replay and suppression probes.
+
+The [shared sample report](samples/clojure.json) stores each family's counts
+and first difference or exception using zero-based matrix indices. An absent
+counter means zero. Unsupported inputs are skipped. The comparator checks
+callback draws, verdicts and status. It sends oracle blobs on failures and
+expects one failing callback. It cannot observe the original's choice nodes.
+Treat differences as observations across versions until isolated. The
+original uses core 0.51.0 and the reference uses 0.53.8.

@@ -82,3 +82,13 @@ guide. Both Python workers link to a single API page. The shared Ruby
 worker links to both Ruby API pages. Original binding results use the
 separately pinned baseline reports. The site tests check local links and
 fragments across the generated pages.
+
+### Upstream samples
+
+Only original bindings have an `upstream_bridge`. An adapted sibling
+links to the same upstream comparison. An optional `sample` in ports.json
+names a report in `baselines/samples/`. Regenerate it with the
+[upstream comparator](../baselines/README.md#generated-property-sample)
+after changing matrix inputs. The site checks the input digest, versions,
+family counts and evidence indices. Upstream callback metrics stay separate
+from native exact-trace totals.

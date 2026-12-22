@@ -38,6 +38,8 @@ def paths(name, local):
 
 
 def sources(name, cache, offline):
+    if name != 'cpp-adapted':
+        name = name.removesuffix('-adapted')
     if name == 'cpp-adapted':
         pin = 'd3a78cb7d2339888c7e6e9fd1d6ce68dbf784ccf'
         repo = 'hegeldev/hegel'
@@ -79,10 +81,10 @@ def compare(root, name, files, originals):
 
 
 def audit(language, cache, offline, diff):
-    directory = HERE / ('cpp/adapted' if language == 'cpp-adapted' else language)
+    directory = HERE / language.replace('-adapted', '/adapted')
     tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=directory)
     files = [directory / f.decode() for f in tracked.split(b'\0') if f]
-    if language == 'cpp':
+    if (directory / 'adapted').is_dir():
         files = [f for f in files if not f.is_relative_to(directory / 'adapted')]
     for name in SHARED.get(language, (language,)):
         root = directory / name if language in SHARED else directory
@@ -100,7 +102,7 @@ def audit(language, cache, offline, diff):
                 sys.stdout.writelines(difflib.unified_diff(old, new, name+'/'+source, str(local)))
 
 
-LANGUAGES = sorted(p.name for p in HERE.iterdir() if (p/"README.md").is_file() and p.name not in NEW) + ['cpp-adapted']
+LANGUAGES = sorted(p.name for p in HERE.iterdir() if (p/"README.md").is_file() and p.name not in NEW) + [p.parent.name+'-adapted' for p in sorted(HERE.glob('*/adapted'))]
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)

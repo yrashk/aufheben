@@ -30,3 +30,23 @@ miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
 48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+
+## Clojure adapted
+
+**Native adaptation.** This frontend retains code from
+[aphyr/hegel-clj at `6da98b8c`](https://github.com/aphyr/hegel-clj/tree/6da98b8c715140eab3d84114f5d5fed25f62abc5).
+See [Kyle Kingsbury's copyright and the changes](adapted/NOTICE)
+and the [EPL-2.0 license](adapted/LICENSE).
+
+The [adapted core](adapted/src/hegel_clj/core.clj) keeps the upstream
+`test!`, `let` and `sample` forms. Generator recognition uses the Clojure
+predicate. Draws, assumptions and final-phase checks use native case state.
+The [clojure.test integration](adapted/src/hegel_clj/clojure_test.clj)
+keeps report capture and origin selection and uses JVM AssertionError.
+The two frontends share the [runner](src/aufheben/runner.clj), generators,
+shrinker and tape. Differences between the two can expose frontend errors.
+Agreement alone cannot independently validate their shared engine.
+
+Run `python3 implementations/provenance.py clojure-adapted --diff` for the
+source comparison. See the [separate upstream results](../../baselines/reports/clojure.json)
+and [generated input comparison](../../baselines/samples/clojure.json).

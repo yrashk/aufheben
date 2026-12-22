@@ -1,5 +1,6 @@
 """Generate a static field guide. No browser-side API or Python runtime required."""
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -94,8 +95,8 @@ def profile_url(p):
 def worker_key(p):
     if p['directory'] == 'swift':
         return p['project']
-    if p['directory'] == 'cpp' and p['project']:
-        return 'cpp-' + p['project']
+    if p['project'] == 'adapted':
+        return p['directory'] + '-adapted'
     return p['directory']
 
 
@@ -124,10 +125,10 @@ def render_guide(path, p, siblings, prefix):
         sections = {f"## {s['language']} {s['project']}".lower(): s['project']
                     for s in siblings if s['project']}
         parts = re.split(r'(?m)(?=^## )', text)
-        if p['directory'] == 'cpp' and p['project']:
+        if 'adapted' in sections.values():
             # The preamble and first provenance command describe the scratch API.
-            first = next(i for i,part in enumerate(parts) if part.startswith('## C++ adapted'))
-            text = ''.join(parts[first:]).removeprefix('#')
+            first = next(i for i,part in enumerate(parts) if part.startswith(f"## {p['language']} adapted"))
+            text = ''.join(parts[first:]).removeprefix('#') if p['project'] else ''.join(parts[:first])
         else:
             text = ''.join(part for part in parts
                            if sections.get(part.splitlines()[0].lower(), p['project']) == p['project'])
@@ -156,9 +157,9 @@ def render_guide(path, p, siblings, prefix):
             if target == folder/'NATIVE.md':
                 href = '#native'
             elif target == folder/'README.md' and not fragment:
-                href = '#guide'
+                href = (f"implementation-{p['directory']}.html" if p['project']=='adapted' else '') + '#guide'
             elif target == folder/'adapted/README.md':
-                href = 'implementation-cpp-adapted.html#frontend'
+                href = f"implementation-{p['directory']}-adapted.html#frontend"
             else:
                 root = TREE if target.is_dir() else BLOB
                 href = f'{root}/{target.relative_to(ROOT)}{sep}{fragment}'
@@ -180,7 +181,9 @@ def profile(p, data, report, items):
     pages = [('native', 'Origin and changes', folder/'NATIVE.md')]
     if p['project'] and (folder/p['project']/'README.md').is_file():
         pages.append(('frontend', 'Frontend guide', folder/p['project']/'README.md'))
-    pages.append(('guide', 'Shared guide' if len(siblings)>1 else 'Implementation guide', folder/'README.md'))
+    if p['project'] != 'adapted':
+        shared = len(siblings)>1 and all(s['project'] for s in siblings)
+        pages.append(('guide', 'Shared guide' if shared else 'Implementation guide', folder/'README.md'))
     menu = ['<a href="#sample">Property results</a>']
     content = []
     for key,label,path in pages:
@@ -220,6 +223,9 @@ def profile(p, data, report, items):
         samples.append(f'''<div class="worker"><div>{caption} · {revision}</div>
         <b>{len(groups[2])} / {len(items)}</b> properties matched{breakdown}</div>''')
     related = ''.join(f'<a href="{profile_url(s)}">Also see {name(s)} →</a>' for s in siblings if s != p)
+    if p['project'] == 'adapted':
+        other = next(s for s in siblings if not s['project'])
+        related = f'<a href="{profile_url(other)}">From scratch →</a><a href="{profile_url(other)}#baseline">Upstream comparison →</a>'
     source = folder/p['project'] if p['project'] else folder
     page(profile_url(p), title, f'''<section class="sub profile">
     <a class="kicker" href="index.html#implementations">01 / Implementations</a>
@@ -266,6 +272,19 @@ def home(data, items):
     <p class="note">Ruby and Swift each have two APIs. Julia, Nim and Racket introduce new APIs. See the <a href="baselines.html">unmodified upstream bindings</a> for separate comparisons. See the <a href="{BLOB}/CONFORMANCE.md">coverage matrix</a> for tested behavior and remaining gaps.</p></section>''')
 
 
+def sample_summary(p):
+    sample = json.loads((ROOT / 'baselines/samples' / (p['sample'] + '.json')).read_text())
+    totals = sum((Counter(r['counts']) for r in sample['families'].values()), Counter())
+    outcomes = []
+    for mode, title in [('run', 'Runs'), ('replay', 'Replays')]:
+        n = totals[mode + '_matches']
+        errors = totals[mode + '_errors']
+        outcomes.append(f'{title} · {n} matched, {totals[mode]-n-errors} differed, {errors} errors')
+    return f"""<article><h3>{name(p)}</h3><p>{'<br>'.join(outcomes)}<br>
+    {totals['skipped']} inputs outside the adapter’s scope</p>
+    <a href="{BLOB}/baselines/samples/{p['sample']}.json">Generated input report ↗</a></article>"""
+
+
 def baselines(data):
     rows = []
     for p in data:
@@ -284,9 +303,15 @@ def baselines(data):
     <p class="note">Python compares full traces. The other reports compare draws, verdicts and status.
     Skipped cases are excluded. Versions and API coverage differ, so the fractions cannot rank the native ports.
     <a href="{BLOB}/baselines/README.md">Read the method ↗</a></p>
+    <h2>Frozen fixtures</h2>
     {toolbar("bindings",[],len(rows))}
     <table class="results"><thead><tr><th>Binding</th><th class="bridge">Upstream bridge</th><th>Core</th><th>Runs</th><th>Replays</th></tr></thead>
-    <tbody>{''.join(rows)}</tbody></table></section>''')
+    <tbody>{''.join(rows)}</tbody></table></section>
+    <section id="generated"><h2>Generated properties</h2>
+    <p class="intro">These original bindings ran on the <a href="properties.html">property sample</a>.
+    Open a property’s results for callback comparisons and the first discrepancy.
+    The native workers also compare exact choice traces.</p>
+    {''.join(sample_summary(p) for p in data if p.get('sample'))}</section>''')
 
 
 def excerpt(lines, block, label):
@@ -298,13 +323,70 @@ def excerpt(lines, block, label):
     <pre tabindex="0"><code>{code}</code></pre>'''
 
 
+def upstream_sample(p, report, ids):
+    key = p['sample']
+    path = ROOT / 'baselines/samples' / (key + '.json')
+    sample = json.loads(path.read_text())
+    inputs = report['inputs']
+    digest = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+    require(sample['inputs_sha256'] == digest and set(sample['families']) == ids,
+            f'Refresh upstream sample for {key}')
+    require(key == p['baseline'] == sample['project'] and
+            sample['revision'] == p['report']['revision'] and
+            sample['identity'] == p['report']['identity'], f'Wrong upstream version for {key}')
+    for family, row in sample['families'].items():
+        c = Counter(row['counts'])
+        require(c['run'] + c['skipped'] == report['count'] and c['replay'] <= c['run']
+                and min(c.values()) >= 0, f'Incomplete upstream counts for {key}/{family}')
+        for mode in ('run', 'replay'):
+            errors = c[mode + '_errors']
+            differences = c[mode] - c[mode + '_matches'] - errors
+            for count, suffix in ((errors, '_error'), (differences, '_difference')):
+                evidence = row.get(mode + suffix)
+                require(count >= 0 and bool(count) == bool(evidence),
+                        f'Incomplete upstream evidence for {key}/{family}')
+                if evidence:
+                    i = evidence['index']
+                    require(0 <= i < len(inputs) and inputs[i]['family'] == family,
+                            f'Wrong upstream evidence for {key}/{family}')
+    return sample
+
+
+def upstream_results(family, report):
+    parts = []
+    for label, sample in report.get('upstream', []):
+        row = sample['families'][family]
+        c = Counter(row['counts'])
+        text = []
+        evidence = []
+        for mode, title in [('run', 'Runs'), ('replay', 'Replays')]:
+            if not c[mode]:
+                continue
+            n = c[mode + '_matches']
+            errors = c[mode + '_errors']
+            text.append(f'{title} · {n} matched, {c[mode]-n-errors} differed, {errors} errors')
+            for suffix in ('difference', 'error'):
+                if detail := row.get(mode + '_' + suffix):
+                    evidence.append(witness(report, detail, f'{title} · first {suffix}'))
+        if c['skipped']:
+            text.append(f'{c["skipped"]} skipped · {esc(row["skip"])}')
+        parts.append(f'<p><b>{label}</b><br>{"<br>".join(text)}</p>{"".join(evidence)}')
+    if not parts:
+        return ''
+    return ('<h4>Unmodified upstream bindings</h4><p class="note">Same inputs, separate check of '
+            'callback draws, verdicts and status. Replay uses the oracle’s failure blob. '
+            'These counts are excluded from native trace totals.</p>' + ''.join(parts))
+
+
 def matrix_data(data, ids):
     report = json.loads((ROOT/'properties/reports/matrix.json').read_text())
     labels = {}
     for p in data:
         key = worker_key(p)
         labels[key] = name(p)
-    labels['cpp'] = 'C++ <small>from scratch</small>'
+    for p in data:
+        if p['project'] == 'adapted':
+            labels[p['directory']] = esc(p['language']) + ' <small>from scratch</small>'
     labels['ruby'] = 'Ruby <small>shared engine</small>'
     labels['python'] = 'Python <small>engine</small>'
     labels['python-frontend'] = 'Python <small>frontend</small>'
@@ -328,6 +410,8 @@ def matrix_data(data, ids):
                 if count:
                     idx = row[field]['index']
                     require(0 <= idx < len(inputs) and inputs[idx]['family']==family, f'Wrong witness for {key}/{family}')
+    report['upstream'] = [(f'<a href="{profile_url(p)}#baseline">{name(p)}</a>', upstream_sample(p, report, ids))
+                          for p in data if p.get('sample')]
     return labels,report
 
 
@@ -414,11 +498,11 @@ def matrix(family, labels, report):
     summary = ' · '.join(f'{n} {kind}' for n,kind in zip(totals,('differ','incomplete','matched','untested')) if n)
     return f'''<details class="matrix"><summary>Implementation results <small>{summary}</small></summary>
     <p class="note">Same {report["count"]} generated inputs per worker.
-    Worker names open implementation guides with tested revisions. Both C++ frontends share one engine.
+    Worker names open implementation guides with tested revisions. Within C++ and Clojure, the two frontends share an engine.
     Counts show exact trace matches. Open a difference for the input and first discrepancy.
     Callback numbers start at one. The raw call index starts at zero.</p>
     <table><thead><tr><th>Worker</th><th>Outcome</th><th>Matches</th><th>First issue</th></tr></thead>
-    <tbody>{table}</tbody></table></details>'''
+    <tbody>{table}</tbody></table>{upstream_results(family, report)}</details>'''
 
 
 def guide(items, branches, source, data):

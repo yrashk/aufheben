@@ -32,7 +32,16 @@
     "origin": "From scratch",
     "entry": "src/hegel_clj/core.clj",
     "baseline": "clojure",
-    "upstream_bridge": "Java binding"
+    "upstream_bridge": "Java binding",
+    "sample": "clojure"
+  },
+  {
+    "language": "Clojure",
+    "directory": "clojure",
+    "project": "adapted",
+    "origin": "Native adaptation",
+    "entry": "adapted/src/hegel_clj/core.clj",
+    "baseline": null
   },
   {
     "language": "Elixir",

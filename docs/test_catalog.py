@@ -43,6 +43,15 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Bridge metadata'):
             ports(data)
 
+    def test_changed_input_invalidates_upstream_comparison(self):
+        from build import matrix_data, upstream_sample
+        data = ports(json.loads((DOCS/'ports.json').read_text()))
+        ids = {item['id'] for item in self.items}
+        _, report = matrix_data(data, ids)
+        report['inputs'][0]['budget'] += 1
+        with self.assertRaisesRegex(ValueError, 'Refresh upstream sample'):
+            upstream_sample(next(p for p in data if p.get('sample')), report, ids)
+
     def test_matrix_for_every_property(self):
         from build import matrix, matrix_data
         ids = {item['id'] for item in self.items}
@@ -52,7 +61,9 @@ class CatalogTest(unittest.TestCase):
             html = matrix(family, labels, report)
             self.assertIn('<details class="matrix">', html)
             self.assertEqual(html.count('<th scope="row">'), len(labels))
-            self.assertEqual(html.count('class="evidence"'), sum(
+            native, upstream = html.split('<h4>Unmodified upstream bindings</h4>')
+            self.assertIn('implementation-clojure.html#baseline', upstream)
+            self.assertEqual(native.count('class="evidence"'), sum(
                 bool(worker.get(family, {}).get(key))
                 for worker in report['workers'].values() for key in ('errors', 'differences')))
 
@@ -118,9 +129,12 @@ class CatalogTest(unittest.TestCase):
             self.assertIn('/' + p['entry'] + '"', body)
             self.assertIn('id="native"', body)
             if p["project"] == "adapted":
-                self.assertIn("provenance.py cpp-adapted --diff", body)
-                self.assertNotIn("provenance.py cpp --diff", body)
-            self.assertIn('id="guide"', body)
+                self.assertIn(f"provenance.py {p['directory']}-adapted --diff", body)
+                self.assertNotIn(f"provenance.py {p['directory']} --diff", body)
+                self.assertIn('id="frontend"', body)
+                self.assertNotIn('<strong>From scratch.</strong>', body)
+            else:
+                self.assertIn('id="guide"', body)
             self.assertEqual('id="baseline"' in body, bool(p.get('report')))
             self.assertIn(f'result-{build.worker_key(p)}--', body)
             if p.get('report'):

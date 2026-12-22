@@ -2276,3 +2276,23 @@ Across 23 paths, 14,477 inputs matched, 8,155 were unsupported or errored
 and no completed comparison differed. All prior matrix inputs were retained.
 This campaign covers generation with varied budgets. Nested failure
 reduction needs separate evidence.
+
+### Clojure frontend adaptation and signed endpoints
+
+Clojure 1.12.6 on OpenJDK 21.0.13 ran both [independently written](implementations/clojure/README.md)
+and [adapted](implementations/clojure/adapted/README.md) frontends. Each
+passed 300 assertions, 400 frozen runs, 13,620 callbacks and 134 replays,
+with 339 excluded runs. Both matched 320 of 990 matrix cases. The two
+paths exercise different property macros and share the native Clojure engine.
+The [signed-endpoint campaign](properties/README.md#signed-endpoints)
+matched 96 generated runs, 51 independent replays and 51 changed predicates
+per worker across both Clojure, C++ and Python paths, Go, Ruby, Racket,
+Julia and Nim. Across all 165 families and 24 native paths, 14,935 sampled
+inputs matched and 8,825 were unsupported or returned errors. There were
+no differences on completed comparisons.
+
+The [unmodified Clojure binding](baselines/README.md#generated-property-sample)
+on JDK 25.0.5.1 attempted 340 matrix inputs across 57 families. It matched
+176 runs, differed on 137 and returned 27 errors. It skipped 650 inputs.
+Of 150 replay requests, 134 repeated the seeded search and 16 returned
+errors. Its separate frozen report reproduced byte for byte.

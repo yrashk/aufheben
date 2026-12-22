@@ -8,7 +8,7 @@ streams, integer sampling, rejection loop, scalar and pair reducers and blob cod
 Only the verifier and JSON-lines worker use data.json. The
 [original binding](https://github.com/aphyr/hegel-clj/tree/6da98b8c715140eab3d84114f5d5fed25f62abc5)
 by Kyle Kingsbury is EPL-2.0 or GPL-2.0-or-later with Classpath exception.
-This independent implementation targets its public API. See the
+This independent implementation targets its public API. The [adapted frontend](adapted/README.md) retains upstream macro code. See the
 [Hegel notice](LICENSE.hegel) for the engine algorithms and the separate
 [original baseline](../../baselines/reports/clojure.json) for Java-backed results.
 

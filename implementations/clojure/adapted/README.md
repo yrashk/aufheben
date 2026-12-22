@@ -1,0 +1,31 @@
+# Clojure frontend adaptation
+
+The adapted entry point runs upstream property macros on a Clojure engine.
+Only the separate upstream test environment loads dev.hegel or libhegel.
+Use one frontend per process. From the repository root run
+
+```sh
+sh implementations/clojure/adapted/test.sh
+implementations/clojure/adapted/worker.sh ../../fixtures
+```
+
+The first command checks both frontends, three selected upstream tests,
+the adapted classpath, passing and failing report capture, and exhaustion.
+The second runs the adapted verifier alone after dependency setup.
+Omit the fixture argument for JSON lines.
+
+For a REPL, start in `implementations/clojure` after the tests and run
+`java -cp 'adapted/src:src:build/deps/*' clojure.main`. The adapted sources
+must precede the shared sources.
+
+```clojure
+(require '[hegel-clj.core :as h] '[hegel-clj.generator :as g])
+(h/test! {:seed 42 :test-cases 32}
+  (h/let [x (g/long 126 127)]
+    (assert (< x 127))))
+```
+
+The native subset covers scalar draws, fixed vectors, selected settings,
+shrinking and replay. Stateful tests, target search, databases and the
+complete upstream generator catalog remain open. See the [local guide](../README.md)
+for shared engine limits.
