@@ -3,9 +3,40 @@ import std/[unicode,base64,strutils]
 const constants = staticRead("strings.json")
 let strings = parseJson(constants)
 
+proc scalarIntervals(p:JsonNode):seq[array[2,int]] =
+  var pieces:seq[array[2,int]]
+  if p.hasKey("alphabet"):
+    for c in p["alphabet"].str.runes: pieces.add([c.int,c.int])
+  elif p["kind"].str == "characters":
+    let limit = case p["codec"].str
+      of "ascii": 127
+      of "latin-1": 255
+      of "utf-8": 0x10ffff
+      else: raise newException(ValueError,"unknown codec")
+    let lo = p["min_codepoint"].asInt
+    let hi = min(limit,p["max_codepoint"].asInt)
+    let excluded = p["exclude_characters"].str.toRunes.mapIt(it.int).sorted
+    for pair in [[lo,min(hi,0xd7ff)],[max(lo,0xe000),hi]]:
+      var start = pair[0]
+      for x in excluded:
+        if x in start..pair[1]:
+          if x > start: pieces.add([start,x-1])
+          start = x+1
+      if start <= pair[1]: pieces.add([start,pair[1]])
+    for c in p["include_characters"].str.runes:
+      if c.int > limit or c.int in excluded: raise newException(ValueError,"invalid inclusion")
+      pieces.add([c.int,c.int])
+  else:
+    return @[[0,0xd7ff],[0xe000,0x10ffff]]
+  pieces.sort(proc(a,b:array[2,int]):int = cmp(a[0],b[0]))
+  for pair in pieces:
+    if result.len > 0 and result[^1][1]+1 >= pair[0]:
+      result[^1][1] = max(result[^1][1],pair[1])
+    else: result.add(pair)
+
 proc sized(tc:TestCase,p:JsonNode):JsonNode =
-  let a = p["minimum"].asInt
-  let b = p["maximum"].asInt
+  let a = if p["kind"].str == "characters": 1 else: p["minimum"].asInt
+  let b = if p["kind"].str == "characters": 1 else: p["maximum"].asInt
   let r = tc.rng
   let binary = p["kind"].str == "binary"
   let constraints = %*{"min_size":a,"max_size":b}
@@ -15,42 +46,34 @@ proc sized(tc:TestCase,p:JsonNode):JsonNode =
     if u == 0: return b
     min(b,a+int(ln(u)/ln(probability(a,b))))
   var pool:seq[string]
-  var order:seq[int]
+  let intervals = if binary: @[] else: scalarIntervals(p)
+  proc below(cp:int):int =
+    for pair in intervals: result += clamp(cp-pair[0],0,pair[1]-pair[0]+1)
+  let count = below(0x110000)
+  let first = below(48)
+  let stop = min(count,below(90)+1)
+  proc allowed(cp:int):bool = intervals.anyIt(cp in it[0]..it[1])
   proc scalar(i:int):string =
-    let code = if order.len > 0: order[i]
-               elif i < 43: 48+i
-               elif i < 91: 90-i
-               elif i < 0xd800: i
-               else: i+0x800
-    Rune(code).toUTF8
+    var j = if i < stop-first: i+first elif i < stop: stop-1-i else: i
+    for pair in intervals:
+      if j <= pair[1]-pair[0]: return Rune(pair[0]+j).toUTF8
+      j -= pair[1]-pair[0]+1
+    raise newException(ValueError,"invalid scalar index")
   if binary:
     pool.add(repeat('\0',a))
     if a == 0 and b > 0: pool.add("\0")
     if 1 in a..b: pool.add("\xff")
   else:
-    var chars:seq[int]
-    if not p.hasKey("alphabet"):
-      constraints["intervals"] = %*[[0,0xd7ff],[0xe000,0x10ffff]]
-    else:
-      chars = p["alphabet"].str.toRunes.mapIt(it.int).sorted.deduplicate(true)
-      if chars.len == 0:
-        if a > 0: raise newException(ValueError,"empty alphabet")
-        return %""
-      let intervals = newJArray()
-      for x in chars:
-        if intervals.len > 0 and intervals[^1][1].asInt == x-1:
-          intervals[^1].elems[1] = %x
-        else: intervals.add(%*[x,x])
-      constraints["intervals"] = intervals
-      let first = chars.lowerBound(48)
-      let stop = min(chars.len,chars.lowerBound(90)+1)
-      order = chars[first..<stop] & chars[0..<first].reversed & chars[stop..^1]
+    if count == 0:
+      if a > 0: raise newException(ValueError,"empty alphabet")
+      return %""
+    constraints["intervals"] = %intervals
     pool.add(repeat(scalar(0),a))
     if a == 0 and b > 0: pool.add("")
     for n in 1..2:
       if n in a..b: pool.add(repeat(scalar(0),n))
     for s in strings:
-      if s.str.runeLen in a..b and (chars.len == 0 or s.str.toRunes.allIt(it.int in chars)):
+      if s.str.runeLen in a..b and s.str.toRunes.allIt(allowed(it.int)):
         pool.add(s.str)
   var value = ""
   if r == nil: value = pool[0]
@@ -58,7 +81,7 @@ proc sized(tc:TestCase,p:JsonNode):JsonNode =
   elif binary:
     for i in 0..<length(): value.add(char((r.word shr 32) and 255))
   else:
-    let n = if order.len > 0: order.len else: 0x110000-0x800
+    let n = count
     var subset:seq[string]
     for i in 0..r.index(min(10,n)):
       let j = if n <= 256: r.index(n)

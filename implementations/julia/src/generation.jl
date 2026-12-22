@@ -100,7 +100,7 @@ function generatevalue!(tc,p)
     kind == "ipv6" && return ipv6!(tc,p)
     kind == "tree" && return tree!(tc,p)
     kind == "float" && return ["f64",string(bits(floatdraw!(tc,p)),base=16,pad=16)]
-    kind in ("text","binary") && return sized!(tc,p)
+    kind in ("text","binary","characters") && return sized!(tc,p)
     if kind == "integer"
         return int!(tc,p["lo"],p["hi"])
     elseif kind == "constant"

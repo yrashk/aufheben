@@ -58,3 +58,13 @@ proc unsignedIntegers*(lo = 0'u64, hi = high(uint64)):Generator[uint64] =
   if lo > hi: raise newException(ValueError,"empty unsigned range")
   let p = %*{"kind":"integer","lo":unsigned(lo),"hi":unsigned(hi)}
   result = proc(tc:TestCase):uint64 = tc.draw(p).asSeed
+
+proc characters*(codec="utf-8", minCodepoint=0, maxCodepoint=0x10ffff,
+                 includeCharacters="", excludeCharacters=""):Generator[string] =
+  ## Generate one Unicode scalar encoded as a UTF-8 string.
+  if minCodepoint < 0 or maxCodepoint > 0x10ffff or minCodepoint > maxCodepoint:
+    raise newException(ValueError,"invalid scalar bounds")
+  let spec = %*{"kind":"characters","codec":codec,"min_codepoint":minCodepoint,
+                "max_codepoint":maxCodepoint,"include_characters":includeCharacters,
+                "exclude_characters":excludeCharacters}
+  result = proc(tc:TestCase):string = tc.draw(spec).str

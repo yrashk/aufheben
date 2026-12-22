@@ -91,3 +91,11 @@ end
     @test A.blob(tape) == encoded
     @test A.choices(encoded) == tape
 end
+
+@testset "Scalar filters" begin
+    check(==("\0"), characters(max_codepoint=0))
+    check(x->x in ("a","😀"), characters(min_codepoint=97,max_codepoint=98,
+          include_characters="😀",exclude_characters="b"))
+    @test_throws ArgumentError characters(include_characters="a",exclude_characters="a")
+    @test_throws ArgumentError characters(codec="ascii",include_characters="😀")
+end

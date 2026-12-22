@@ -101,7 +101,7 @@ proc draw*(tc: TestCase, p: JsonNode): JsonNode =
   let kind = p["kind"].str
   tc.span(p.label):
     case kind
-    of "text","binary": result = tc.sized(p)
+    of "text","binary","characters": result = tc.sized(p)
     of "ipv4": result = tc.ipv4(p)
     of "uuid":
       if p["allow_nil"].getBool and tc.flag(0.1): return %repeat("0",32)

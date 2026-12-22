@@ -62,3 +62,13 @@ block dependentUnsigned:
 let pairTape = @[%true,%2,%true,%2,%false]
 let pairBlob = "AXicY2VgYGBkZOBiBNJMCAYDAAH9ACU="
 doAssert blob(pairTape) == pairBlob and choices(pairBlob) == pairTape
+
+characters(maxCodepoint=0).check(proc(x:string):bool = x == "\0")
+characters(minCodepoint=97,maxCodepoint=98,includeCharacters="😀",
+           excludeCharacters="b").check(proc(x:string):bool = x in ["a","😀"])
+for invalid in [characters(codec="ascii",includeCharacters="😀"),
+                characters(includeCharacters="a",excludeCharacters="a")]:
+  caught = false
+  try: discard invalid.sample(123)
+  except ValueError: caught = true
+  doAssert caught

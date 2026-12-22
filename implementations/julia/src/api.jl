@@ -53,3 +53,16 @@ function floats(lo::Real=-Inf,hi::Real=Inf; width::Int=64)
     p = Object("kind"=>"float","lo"=>Float64(lo),"hi"=>Float64(hi),"width"=>width)
     Generator(tc->floatdraw!(tc,p))
 end
+
+export characters
+"""Generate one scalar as a string, adding explicit inclusions outside the bounds."""
+function characters(;codec="utf-8", min_codepoint=0, max_codepoint=1114111,
+                    include_characters="", exclude_characters="")
+    0 <= min_codepoint <= max_codepoint <= 1114111 || throw(ArgumentError("invalid scalar bounds"))
+    codec in ("ascii","latin-1","utf-8") || throw(ArgumentError("unknown codec"))
+    p = Object("kind"=>"characters","codec"=>codec,"min_codepoint"=>min_codepoint,
+               "max_codepoint"=>max_codepoint,"include_characters"=>include_characters,
+               "exclude_characters"=>exclude_characters)
+    isempty(scalar_intervals(p)) && throw(ArgumentError("empty alphabet"))
+    Generator(tc->draw!(tc,p))
+end

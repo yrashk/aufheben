@@ -80,6 +80,15 @@ func (tc *testCase) draw(p object) any {
 			tc.abort(err)
 		}
 		return v
+	case "characters":
+		g := Characters().Codec(p["codec"].(string)).
+			MinCodepoint(rune(p["min_codepoint"].(int64))).MaxCodepoint(rune(p["max_codepoint"].(int64))).
+			IncludeCharacters(p["include_characters"].(string)).ExcludeCharacters(p["exclude_characters"].(string))
+		v, err := g.draw(tc)
+		if err != nil {
+			tc.abort(err)
+		}
+		return v
 	case "text", "binary":
 		var alphabet *string
 		if chars, ok := p["alphabet"].(string); ok {

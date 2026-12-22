@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"math"
-	"slices"
+
 	"strings"
 	"unicode/utf8"
 )
@@ -52,6 +52,21 @@ func Binary(a, b int) Generator[[]byte] {
 	})
 }
 func (tc *testCase) sized(binary bool, a, b int, alphabet *string) (string, error) {
+	var intervals scalarRanges
+	if !binary {
+		if alphabet == nil {
+			intervals = scalarRanges{{0, 0xd7ff}, {0xe000, utf8.MaxRune}}
+		} else {
+			for _, cp := range *alphabet {
+				intervals = append(intervals, [2]rune{cp, cp})
+			}
+			intervals = intervals.merged()
+		}
+	}
+	return tc.sampleSized(binary, a, b, intervals)
+}
+
+func (tc *testCase) sampleSized(binary bool, a, b int, intervals scalarRanges) (string, error) {
 	if a < 0 || b < a {
 		return "", errors.New("invalid size bounds")
 	}
@@ -67,20 +82,22 @@ func (tc *testCase) sized(binary bool, a, b int, alphabet *string) (string, erro
 		}
 		return min(b, a+int(math.Log(u)/math.Log(probability(a, b))))
 	}
-	var order []rune
+	count := intervals.below(utf8.MaxRune + 1)
+	first, stop := intervals.below('0'), min(count, intervals.below('Z')+1)
 	scalar := func(i int) rune {
-		if order != nil {
-			return order[i]
+		if i < stop-first {
+			i += first
+		} else if i < stop {
+			i = stop - 1 - i
 		}
-		switch {
-		case i < 43:
-			return rune(48 + i)
-		case i < 91:
-			return rune(90 - i)
-		case i < 0xd800:
-			return rune(i)
+		for _, pair := range intervals {
+			width := int(pair[1] - pair[0] + 1)
+			if i < width {
+				return pair[0] + rune(i)
+			}
+			i -= width
 		}
-		return rune(i + 0x800)
+		panic("invalid scalar index")
 	}
 	kind := "string"
 	var pool []string
@@ -94,36 +111,13 @@ func (tc *testCase) sized(binary bool, a, b int, alphabet *string) (string, erro
 			pool = append(pool, "\xff")
 		}
 	} else {
-		if alphabet == nil {
-			constraints["intervals"] = [][]int{{0, 0xd7ff}, {0xe000, 0x10ffff}}
-		} else {
-			chars := []rune(*alphabet)
-			slices.Sort(chars)
-			chars = slices.Compact(chars)
-			if len(chars) == 0 {
-				if a > 0 {
-					return "", errors.New("empty alphabet requires minimum zero")
-				}
-				return "", nil
+		if count == 0 {
+			if a > 0 {
+				return "", errors.New("empty alphabet requires minimum zero")
 			}
-			var intervals [][2]rune
-			for _, x := range chars {
-				if n := len(intervals); n > 0 && intervals[n-1][1]+1 == x {
-					intervals[n-1][1] = x
-				} else {
-					intervals = append(intervals, [2]rune{x, x})
-				}
-			}
-			constraints["intervals"] = intervals
-			first, _ := slices.BinarySearch(chars, '0')
-			stop, _ := slices.BinarySearch(chars, 'Z')
-			stop = min(len(chars), stop+1)
-			order = append(order, chars[first:stop]...)
-			for i := first - 1; i >= 0; i-- {
-				order = append(order, chars[i])
-			}
-			order = append(order, chars[stop:]...)
+			return "", nil
 		}
+		constraints["intervals"] = intervals
 		simplest := string(scalar(0))
 		pool = append(pool, strings.Repeat(simplest, a))
 		if a == 0 && b > 0 {
@@ -138,7 +132,7 @@ func (tc *testCase) sized(binary bool, a, b int, alphabet *string) (string, erro
 			if n := utf8.RuneCountInString(s); n < a || n > b {
 				continue
 			}
-			if alphabet != nil && strings.IndexFunc(s, func(c rune) bool { return !strings.ContainsRune(*alphabet, c) }) >= 0 {
+			if strings.IndexFunc(s, func(c rune) bool { return !intervals.contains(c) }) >= 0 {
 				continue
 			}
 			pool = append(pool, s)
@@ -157,10 +151,7 @@ func (tc *testCase) sized(binary bool, a, b int, alphabet *string) (string, erro
 		}
 		raw = string(data)
 	default:
-		n := len(order)
-		if order == nil {
-			n = 0x110000 - 0x800
-		}
+		n := count
 		subset := make([]rune, 1+r.index(min(10, n)))
 		for i := range subset {
 			var j int
