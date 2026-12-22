@@ -116,6 +116,24 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(trace[-2]["draws"], [1, 28])
         self.assertEqual(trace[-1]["draws"][:3], [28, 1, 0])
 
+    def test_replay_block_width(self):
+        import oracle
+        from mixed_campaign import payload
+        inputs = []
+        h.run(lambda tc: inputs.append(draw(tc, "replay-block-width", 131, True)),
+              seed=131, database=None, test_cases=64)
+        sizes = set()
+        for case in inputs:
+            p = case["program"]
+            r = oracle.record(p, case["seed"], case["budget"])
+            expected = p["lo"] if p["lo"] > 0 else p["hi"]
+            self.assertEqual(r["result"]["draws"], [expected])
+            body = payload(r["result"]["blob"])
+            sizes.add(len(body))
+            self.assertEqual(len(body), 10 + int.from_bytes(body[6:10], "little"))
+            self.assertEqual(int.from_bytes(body[10:], "little", signed=True), expected)
+        self.assertEqual(sizes, {47,48,49,64,65,75,127,128})
+
     def test_wide_offset_minimum_and_signed_bytes(self):
         import oracle
         from mixed_campaign import payload

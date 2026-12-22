@@ -892,5 +892,11 @@
     "group": "Scalar shrinking",
     "description": "Choose a narrow interval just beyond a power of two, up to 2⁵¹¹. Fail partway into the interval. Check that shrinking finds the closest failing value on either side of zero and preserves every signed byte during replay.",
     "reviewed": "a4ee52340926f42fff9738e4693421a54cdef4ab9da0f026fcb4303c8a1a5060"
+  },
+  {
+    "id": "replay-block-width",
+    "group": "Scalar shrinking",
+    "description": "Make every generated integer fail. Vary its signed width so the replay body lands just below, at or above 48 bytes, then test larger bodies through 128 bytes. Compare the exact compressed blob even when decompression gives identical choices.",
+    "reviewed": "13791eeb53c644b8d7e65a1d9b56b24592e84c9c340e9734142a5196823fe3ba"
   }
 ]
