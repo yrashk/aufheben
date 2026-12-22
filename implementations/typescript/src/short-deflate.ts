@@ -1,7 +1,72 @@
-// Node's bundled zlib can skip three-byte matches. For small tapes use
-// RFC 1951 fixed codes with a one-byte lazy longest-match search.
+// Single-block V1 writer following miniz_oxide 0.8.9 (LICENSE.miniz) and RFC 1951.
+import { deflateSync } from "node:zlib";
+const lengths = [
+  3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67,
+  83, 99, 115,
+];
+const distances = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97];
+const order = [
+  16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15,
+];
+type Token = [number, number, number];
+
+function widths(symbols: number[], minimum: number) {
+  const counts: number[] = Array(
+    Math.max(minimum, 1 + Math.max(...symbols)),
+  ).fill(0);
+  for (const x of symbols) counts[x]++;
+  const result = counts.map(() => 0);
+  const q = counts.flatMap((weight, serial) =>
+    weight ? [{ weight, serial, leaves: [serial] }] : [],
+  );
+  if (q.length === 1) result[q[0].serial] = 1;
+  for (let serial = counts.length; q.length > 1; serial++) {
+    q.sort((a, b) => a.weight - b.weight || a.serial - b.serial);
+    const [a, b] = q.splice(0, 2);
+    const leaves = a.leaves.concat(b.leaves);
+    for (const i of leaves) result[i]++;
+    q.push({ weight: a.weight + b.weight, serial, leaves });
+  }
+  return result;
+}
+
+function codes(sizes: number[]) {
+  const result = sizes.map(() => 0);
+  let next = 0;
+  for (let w = 1; w <= Math.max(...sizes); w++) {
+    next <<= 1;
+    sizes.forEach((v, i) => {
+      if (v === w) result[i] = next++;
+    });
+  }
+  return result;
+}
+
+function runs(sizes: number[]) {
+  const packed: Token[] = [];
+  for (let i = 0; i < sizes.length;) {
+    const start = i,
+      w = sizes[i];
+    while (sizes[i] === w) i++;
+    let n = i - start;
+    if (w) {
+      packed.push([w, 0, 0]);
+      n--;
+    }
+    while (n >= 3) {
+      const k = Math.min(n, w ? 6 : 138);
+      packed.push(
+        w ? [16, k - 3, 2] : k <= 10 ? [17, k - 3, 3] : [18, k - 11, 7],
+      );
+      n -= k;
+    }
+    while (n-- > 0) packed.push([w, 0, 0]);
+  }
+  return packed;
+}
+
 export function shortDeflate(data: Buffer) {
-  if (data.length > 64) throw RangeError("short deflate limit");
+  if (data.length > 128) throw RangeError("short deflate limit");
   const output = [0x78, 0x9c];
   let pending = 0,
     count = 0;
@@ -30,40 +95,63 @@ export function shortDeflate(data: Buffer) {
     }
     return { length, distance };
   }
-  function slot(
-    value: number,
-    bases: number[],
-    group: number,
-    offset: number,
-    width: number,
-  ) {
-    const index = bases.findLastIndex((base) => base <= value);
-    code(index + offset, width);
-    bits(value - bases[index], Math.max(0, Math.floor(index / group) - 1));
-  }
-  bits(3, 3);
+  const slot = (table: number[], n: number) =>
+    table.findLastIndex((x) => x <= n);
+  const items: Token[] = [];
   for (let i = 0; i < data.length;) {
-    const { length, distance } = match(i);
-    if (!distance || (length < 16 && match(i + 1).length > length)) {
-      const n = data[i++];
-      if (n < 144) code(48 + n, 8);
-      else code(256 + n, 9);
-    } else {
-      slot(
-        length,
-        [
-          3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51,
-          59,
-        ],
-        4,
-        1,
-        7,
-      );
-      slot(distance, [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49], 2, 0, 5);
-      i += length;
+    const { length: n, distance: d } = match(i);
+    if (!d || match(i + 1).length > n) items.push([data[i++], 0, 0]);
+    else {
+      items.push([257 + slot(lengths, n), n, d]);
+      i += n;
     }
   }
-  code(0, 7);
+  items.push([256, 0, 0]);
+  let lit: number[], dist: number[];
+  if (data.length < 48) {
+    bits(3, 3);
+    lit = Array.from({ length: 288 }, (_, i) =>
+      i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8,
+    );
+    dist = Array(32).fill(5);
+  } else {
+    lit = widths(
+      items.map(([v]) => v),
+      257,
+    );
+    dist = widths(
+      items.flatMap(([, , d]) => (d ? [slot(distances, d)] : [])),
+      1,
+    );
+    const packed = runs([...lit, ...dist]);
+    const sizes = widths(
+      packed.map(([v]) => v),
+      19,
+    );
+    if (Math.max(...sizes) > 7) return deflateSync(data, { level: 6 });
+    const table = codes(sizes);
+    const n = Math.max(4, 1 + order.findLastIndex((i) => sizes[i] > 0));
+    bits(5, 3);
+    bits(lit.length - 257, 5);
+    bits(dist.length - 1, 5);
+    bits(n - 4, 4);
+    for (const i of order.slice(0, n)) bits(sizes[i], 3);
+    for (const [v, x, w] of packed) {
+      code(table[v], sizes[v]);
+      bits(x, w);
+    }
+  }
+  const literals = codes(lit),
+    offsets = codes(dist);
+  for (const [v, n, d] of items) {
+    code(literals[v], lit[v]);
+    if (!d) continue;
+    const i = v - 257,
+      j = slot(distances, d);
+    bits(n - lengths[i], Math.max(0, (i >> 2) - 1));
+    code(offsets[j], dist[j]);
+    bits(d - distances[j], Math.max(0, (j >> 1) - 1));
+  }
   if (count) output.push(pending);
   let a = 1,
     b = 0;

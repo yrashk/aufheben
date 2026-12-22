@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 require "zlib"
+require_relative "short_deflate"
 require_relative "stream"
 
 module Hegel
@@ -34,7 +35,7 @@ module Hegel
         end
       end
       if compress && data.bytesize-1 <= (64 << 20)
-        packed = Zlib::Deflate.deflate(data.byteslice(1..), 6)
+        packed = ShortDeflate.encode(data.byteslice(1..))
         data = "\x01".b + packed if packed.bytesize < data.bytesize-1
       end
       [data].pack("m0")

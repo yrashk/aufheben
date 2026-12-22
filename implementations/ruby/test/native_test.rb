@@ -3,6 +3,16 @@ require "minitest/autorun"
 require_relative "../portable"
 
 class NativeTest < Minitest::Test
+  def test_short_blocks
+    assert_equal "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==", Hegel::Blob.encode([2**511+2])
+    (0..128).each do |n|
+      [1,3,7,19,37,71].each do |period|
+        raw = Array.new(n) { |i| i%period*131+254 }.pack("C*")
+        assert_equal raw, Zlib::Inflate.inflate(Hegel::ShortDeflate.encode(raw))
+      end
+    end
+  end
+
   def test_arbitrary_integer_bounds_and_replay
     engine = Hegel::Engine.new(test_cases: 160, seed: 4923) do |tc|
       n = tc.draw(Portable.integers(min_value: 0, max_value: 256))
