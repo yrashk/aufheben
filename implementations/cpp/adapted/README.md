@@ -23,7 +23,7 @@ int main() {
 ```
 
 The worker exercises boolean, weighted, integer, dependent, affine and
-float programs. Integer draws require signed or unsigned 64-bit bounds.
+float programs, plus tuples of scalar generators, constants and samples. Integer draws require signed or unsigned 64-bit bounds.
 The public API also includes compose, map, flat_map, filter, one_of,
 sampled_from and deferred. Reflection, full pretty printing, label reporting,
 collections, recursive generators and upstream test framework integration

@@ -52,32 +52,61 @@ template<class T> void integral(const hegel::TestCase& tc, const json& p, json& 
         (!p.contains("fail_through") || value <= bound(p.at("fail_through")))) throw Failure{};
 }
 
+bool unsigned_bounds(const json& p) {
+    Big lo = big_bound(p.at("lo")), hi = big_bound(p.at("hi"));
+    if (lo > hi || lo < INT64_MIN || hi > UINT64_MAX || (hi > INT64_MAX && lo < 0))
+        throw std::invalid_argument("unsupported integer bounds");
+    return hi > INT64_MAX;
+}
+
+void validate(const json& p, bool child = false) {
+    const auto& kind = p.at("kind");
+    if (kind == "tuple" && p.size()==2 && p.at("parts").is_array()) {
+        for (const auto& part : p.at("parts")) validate(part,true);
+    } else if ((kind == "integer" && (!child || p.size()==3)) ||
+               (kind == "affine" && (!child || p.size()==5)) ||
+               (kind == "dependent" && !child)) {
+        unsigned_bounds(p);
+    } else if (kind != "boolean" && kind != "weighted" && kind != "float" &&
+               kind != "constant" && kind != "sample") {
+        throw std::invalid_argument("unsupported program");
+    }
+}
+
+void draw_program(const hegel::TestCase& tc, const json& p, json& draws) {
+    const auto& kind = p.at("kind");
+    if (kind == "tuple") {
+        json values = json::array();
+        for (const auto& part : p.at("parts")) {
+            json item = json::array();
+            draw_program(tc,part,item);
+            values.push_back(std::move(item.at(0)));
+        }
+        draws.push_back(std::move(values));
+    } else if (kind == "constant") {
+        draws.push_back(tc.draw_silent(gs::just(p.at("value"))));
+    } else if (kind == "sample") {
+        draws.push_back(tc.draw_silent(gs::sampled_from(p.at("values").get<std::vector<json>>())));
+    } else if (kind == "float") {
+        draws.push_back(p.at("width") == 32 ? floating<float>(tc,p) : floating<double>(tc,p));
+    } else if (kind == "boolean" || kind == "weighted") {
+        draws.push_back(tc.draw(kind == "boolean" ? gs::booleans() :
+                                gs::weighted_booleans(p.at("p").get<double>())));
+    } else if (unsigned_bounds(p)) {
+        integral<uint64_t>(tc,p,draws);
+    } else {
+        integral<int64_t>(tc,p,draws);
+    }
+}
+
 json execute(const json& request) {
     using engine::detail::Status;
     const auto& p = request.at("program");
-    std::string kind = p.at("kind");
-    bool scalar = kind == "integer" || kind == "dependent" || kind == "affine";
-    if (!scalar && kind != "float" && kind != "boolean" && kind != "weighted")
-        throw std::invalid_argument("unsupported program");
-    bool large = false;
-    if (scalar) {
-        Big lo = big_bound(p.at("lo")), hi = big_bound(p.at("hi"));
-        large = hi > INT64_MAX;
-        if (lo > hi || lo < INT64_MIN || hi > UINT64_MAX || (large && lo < 0))
-            throw std::invalid_argument("unsupported integer bounds");
-    }
+    validate(p);
     json draws, trace = json::array(), result = {{"status","pass"}};
     auto property = [&](hegel::TestCase& tc) {
         draws = json::array();
-        if (scalar) {
-            if (large) integral<uint64_t>(tc,p,draws);
-            else integral<int64_t>(tc,p,draws);
-        } else if (kind == "float") {
-            draws.push_back(p.at("width") == 32 ? floating<float>(tc,p) : floating<double>(tc,p));
-        } else {
-            draws.push_back(tc.draw(kind == "boolean" ? gs::booleans() :
-                                    gs::weighted_booleans(p.at("p").get<double>())));
-        }
+        draw_program(tc,p,draws);
     };
     if (request.value("op","run") == "replay") {
         json event;
