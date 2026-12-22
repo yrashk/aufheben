@@ -16,14 +16,17 @@ function floatdraw!(tc,p)
     lo,hi = Float64(get(p,"lo",-Inf)),Float64(get(p,"hi",Inf))
     nanok = get(p,"allow_nan",lo == -Inf && hi == Inf)
     infok = get(p,"allow_infinity",lo == -Inf || hi == Inf)
-    snm = get(p,"snm",lo <= 0 <= hi ? tiny : normal)
-    simplest = if lo > 0
-        isfinite(lo) && ceil(lo) <= hi ? ceil(lo) : max(lo,snm)
-    elseif hi < 0
-        isfinite(hi) && floor(hi) >= lo ? floor(hi) : min(hi,-snm)
-    else
-        0.0
+    snm = get(p,"snm",lo < normal && hi > -normal ? tiny : normal)
+    function simplest_positive(a,b)
+        ceil(a) <= b && return ceil(a)
+        l,h = bits(a),bits(b)
+        while (h & mantissa) != 0 && (h & (h-1)) >= l
+            h &= h-1
+        end
+        frombits(h)
     end
+    simplest = lo > 0 ? simplest_positive(max(lo,snm),hi) :
+               hi < 0 ? -simplest_positive(max(-hi,snm),-lo) : 0.0
 
     function valid(x)
         isnan(x) && return nanok

@@ -351,6 +351,38 @@ all ten workers matched the [original 96](properties/reports/dependent-unsigned.
 and [128 fresh inputs](properties/reports/dependent-unsigned-holdout.json).
 See [reproduction commands](properties/DIFFERENTIAL.md#unsigned-dependent-bounds).
 
+## F24 Native engines chose the wrong first bounded float
+
+**Fixed in Aufheben.** At width 32, seed 6811497675620096208 and
+budget 2, draw from [1/64, 1/32]. The oracle starts at 1/32. All ten
+native workers started at 1/64. The [F# campaign](properties/reports/float-rank-before.json)
+reduced this example after 49 of 64 fractional intervals differed.
+
+The [Rust ranking function](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/float_index.rs#L85-L151)
+prefers an integer when available. For this interval it prefers the
+larger exponent. Within an exponent it compares fractional bits in
+reverse order. For example, 7.5 beats both 7.125 and 7.875. The ports
+had fallen back to the endpoint nearest zero. They now reflect negative
+intervals, then clear low mantissa bits from the upper magnitude while
+preserving the chosen exponent and lower bound. Ranking uses the binary64
+choice even when the returned value is binary32.
+
+## F25 Five workers excluded subnormals on one side of zero
+
+**Fixed in Aufheben.** Let t = 2⁻¹⁴⁹. Draw a width-32 float from
+[t, 2t] at seed 13857526930006449339 and budget 2. The oracle records
+t as the smallest nonzero magnitude and starts at 2t. Racket, Go,
+Nim, Julia and the direct Python worker recorded 2⁻¹²⁶ as the minimum,
+excluding the entire requested range. The Python frontend worker, Ruby,
+TypeScript, C# and F# recorded t correctly but still exhibited F24.
+
+The five workers enabled subnormals only for intervals containing zero.
+They now test for overlap with the region between the smallest negative
+and positive normal magnitudes. All 64 generated subnormal programs exposed
+this constraint error on those five paths. Comparing just the returned
+value can miss it. The [oracle tests](properties/test_oracle.py) check
+both signs, both widths and the raw constraints.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

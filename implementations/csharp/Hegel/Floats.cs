@@ -78,8 +78,15 @@ internal sealed class FloatSpec
         snm = (opts.Subnormal ?? admits) ? tiny : normal;
         if (opts.OpenMin) lo = Next(lo);
         if (opts.OpenMax) hi = -Next(-hi);
-        simplest = lo > 0 ? (Math.Ceiling(lo) <= hi ? Math.Ceiling(lo) : Math.Max(lo, snm)) :
-            hi < 0 ? (Math.Floor(hi) >= lo ? Math.Floor(hi) : Math.Min(hi, -snm)) : 0d;
+        static double SimplestPositive(double a, double b)
+        {
+            if (Math.Ceiling(a) <= b) return Math.Ceiling(a);
+            ulong l = DoubleToUInt64Bits(a), h = DoubleToUInt64Bits(b);
+            while ((h & Mask) != 0 && (h & (h - 1)) >= l) h &= h - 1;
+            return UInt64BitsToDouble(h);
+        }
+        simplest = lo > 0 ? SimplestPositive(Math.Max(lo, snm), hi) :
+            hi < 0 ? -SimplestPositive(Math.Max(-hi, snm), -lo) : 0d;
         if (!Valid(simplest) || (lo == 0 && hi == 0 && Bits(lo) < Bits(hi)) ||
             (opts.OpenMin && opts.Min == double.PositiveInfinity) || (opts.OpenMax && opts.Max == double.NegativeInfinity))
             throw new ArgumentOutOfRangeException(nameof(opts));

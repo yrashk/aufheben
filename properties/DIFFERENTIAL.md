@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 57 families. Sparse and exhausted use a
+The default campaign covers 59 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -505,3 +505,23 @@ boundaries and include /31 and /32. The oracle tests every prefix length
 from 0 to 32 and verifies that the one integer choice includes both the
 network and broadcast addresses, even when they coincide. The choice
 remains unforced for /32. See the [address campaign](reports/fsharp-addresses.json).
+
+### Bounded float ranking
+
+The float-subnormal family samples signed intervals of one to 32 multiples
+of the width's smallest positive value. The float-fraction family places
+dyadic bounds strictly between consecutive integers. Both vary width and
+exclude zero. The first callback probes the simplest choice. Later callbacks
+probe distribution fallbacks, raw choices and rounded values.
+
+From properties, regenerate a campaign and replay the saved witnesses with
+
+```sh
+python differential.py --family float-subnormal --family float-fraction --cases 96 --vary-budget --out /tmp/rank.json --worker racket ../implementations/racket/worker.rkt
+python recheck.py reports/float-rank-before.json reports/float-rank.json --worker 'racket ../implementations/racket/worker.rkt' --worker 'python -S ../implementations/python/worker.py'
+```
+
+See [F24 and F25](../FINDINGS.md#f24-native-engines-chose-the-wrong-first-bounded-float)
+for the two distinct causes. The [original F# run](reports/float-rank-before.json)
+contains 128 inputs and two reduced cases. The [Racket holdout](reports/float-rank.json)
+adds 192 fresh inputs.

@@ -204,6 +204,29 @@ class OracleProperties(unittest.TestCase):
         path = Path(__file__).parent / "reports/mixed-replay.json"
         self.assertEqual(mixed_replay.corpus(), json.loads(path.read_text()))
 
+    def test_bounded_float_rank(self):
+        for width, tiny in ((32, 2.0**-149), (64, 2.0**-1074)):
+            for sign in (-1, 1):
+                for a, b, expected in ((tiny, 2*tiny, 2*tiny), (2*tiny, 10*tiny, 8*tiny),
+                                       (1/64, 1/32, 1/32), (7.125, 7.875, 7.5)):
+                    lo, hi = sorted((sign*a, sign*b))
+                    p = dict(kind="float", width=width, lo=lo, hi=hi)
+                    node = oracle.record(p, 42, 2)["trace"][0]["choice_nodes"][0]
+                    self.assertEqual(node["value"], sign*expected)
+                    if a < 1e-30:
+                        self.assertEqual(node["constraints"]["smallest_nonzero_magnitude"], tiny)
+
+    def test_float_intervals_away_from_zero(self):
+        def prop(tc):
+            for family in ("float-subnormal", "float-fraction"):
+                p = program(tc, family)
+                x = tc.draw(oracle.generator(p))
+                self.assertTrue(p["lo"] <= x <= p["hi"])
+                self.assertNotEqual(x, 0)
+                if p["width"] == 32:
+                    self.assertEqual(x, struct.unpack(">f", struct.pack(">f", x))[0])
+        self.check(prop)
+
     def test_adjacent_float_values(self):
         def prop(tc):
             p = program(tc, "float-adjacent")

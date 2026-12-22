@@ -25,9 +25,18 @@
   (define low (exact->inexact (hash-ref p 'lo -inf.0)))
   (define high (exact->inexact (hash-ref p 'hi +inf.0)))
   (define open? (and (infinite? low) (infinite? high)))
-  (define snm (if (<= low 0 high) tiny normal))
-  (define simplest (cond [(positive? low) (if (<= (ceiling low) high) (ceiling low) low)]
-                         [(negative? high) (if (>= (floor high) low) (floor high) high)]
+  (define snm (if (and (< low normal) (> high (- normal))) tiny normal))
+  ;; Clear low fraction bits while staying in the highest eligible exponent.
+  (define (simplest-positive a b)
+    (if (<= (ceiling a) b)
+        (ceiling a)
+        (let loop ([h (bits b)])
+          (define next (bitwise-and h (sub1 h)))
+          (if (or (zero? (bitwise-and h mask)) (< next (bits a)))
+              (real-of h)
+              (loop next)))))
+  (define simplest (cond [(positive? low) (simplest-positive low high)]
+                         [(negative? high) (- (simplest-positive (- high) (- low)))]
                          [else 0.0]))
   (define constraints
     (hash 'min_value (wire low) 'max_value (wire high) 'allow_nan open?

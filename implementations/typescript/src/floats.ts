@@ -143,15 +143,18 @@ export function distribution(options: FloatOptions) {
   const high = excludeMax ? -successor(-max!) : (max ?? Infinity);
   if (low > high || (min === Infinity && excludeMin) || (max === -Infinity && excludeMax))
     throw RangeError("empty float interval");
+  function simplestPositive(a: number, b: number) {
+    if (Math.ceil(a) <= b) return Math.ceil(a);
+    const l = bits(a);
+    let h = bits(b);
+    while ((h & MASK) !== 0n && (h & (h - 1n)) >= l) h &= h - 1n;
+    return real(h);
+  }
   const simplest =
     low > 0
-      ? finite(low) && Math.ceil(low) <= high
-        ? Math.ceil(low)
-        : Math.max(low, snm)
+      ? simplestPositive(Math.max(low, snm), high)
       : high < 0
-        ? finite(high) && Math.floor(high) >= low
-          ? Math.floor(high)
-          : Math.min(high, -snm)
+        ? -simplestPositive(Math.max(-high, snm), -low)
         : 0;
   const constraints = {
     min_value: low,

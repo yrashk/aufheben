@@ -27,7 +27,7 @@ EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
-              "dependent-unsigned", "ipv4-boundaries")
+              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -43,6 +43,19 @@ def program(tc, family):
         b = 2**num(57, 62) + num(-3, 3)
         lo, hi = (a, b) if tc.draw(g.booleans()) else (-b, -a)
         return dict(kind="integer", lo=lo, hi=hi)
+    if family in ("float-subnormal", "float-fraction"):
+        width = tc.draw(g.sampled_from([32, 64]))
+        if family == "float-subnormal":
+            step = 2.0 ** (-149 if width == 32 else -1074)
+            base = 0
+        else:
+            step = 2.0 ** num(-16, -6)
+            base = num(0, 127)
+        a = num(1, 16)
+        lo, hi = base + a * step, base + num(a + 1, 32) * step
+        if tc.draw(g.booleans()):
+            lo, hi = -hi, -lo
+        return dict(kind="float", width=width, lo=lo, hi=hi)
     if family == "float-adjacent":
         # One to four ULPs above an exact power of two. Reflect the whole
         # interval to probe both rounding directions without rounding inputs.

@@ -40,9 +40,17 @@ module internal Floats =
         let snm = if defaultArg opts.Subnormal admits then tiny else normal
         let lo = if opts.OpenLow then next lower else lower
         let hi = if opts.OpenHigh then -(next -upper) else upper
+        let simplestPositive a b =
+            if ceil a <= b then ceil a
+            else
+                let l = bits a
+                let rec clear h =
+                    if h &&& mask = 0UL || (h &&& (h-1UL)) < l then real h
+                    else clear (h &&& (h-1UL))
+                clear (bits b)
         let simplest =
-            if lo>0. then (if ceil lo<=hi then ceil lo else max lo snm)
-            elif hi<0. then (if floor hi>=lo then floor hi else min hi -snm)
+            if lo>0. then simplestPositive (max lo snm) hi
+            elif hi<0. then -simplestPositive (max -hi snm) -lo
             else 0.
         let valid x =
             if Double.IsNaN x then allowNan

@@ -24,7 +24,7 @@ recording a fix and link the verification run.
 | Unique lists and sets | Integer elements, duplicate retries and interruptions | Other element types, custom equality |
 | Exhaustion | Assumptions and interrupted draws, filter health checks and suppression | Time and size limits |
 | Filter and flat map | Divisibility rejection and dependent flag counts | Arbitrary generator callbacks |
-| Floats | [1,000 generated inputs](properties/reports/floats.json), both widths, unbounded or paired integer endpoints, raw choices and returned bits | Exclusive endpoints, nested floats, shrinking |
+| Floats | [1,000 generated inputs](properties/reports/floats.json), both widths, unbounded, integer, [fractional and subnormal intervals](properties/reports/float-rank.json), raw choices and returned bits | Exclusive endpoints, nested floats, shrinking |
 
 ## Racket gate results
 
@@ -441,3 +441,14 @@ F# also matched 1,702 saved float inputs. All ten workers matched the
 [288 float programs](properties/reports/fsharp-floats.json) and
 [912 programs across 57 families](properties/reports/fsharp-all.json).
 These samples left narrow nonintegral intervals underexplored.
+
+### Float intervals excluding zero
+
+The default suite now has 59 families. On the
+[original inputs](properties/reports/float-rank-before.json), the ten
+workers at e5ea427 produced 1,090 differing comparisons across 128
+generated and two reduced cases. See [F24 and F25](FINDINGS.md#f24-native-engines-chose-the-wrong-first-bounded-float).
+After both fixes, all ten workers matched those traces and
+[192 fresh ones](properties/reports/float-rank.json). This covers
+finite dyadic bounds and narrow subnormal intervals at both widths.
+It does not establish general float shrinking or NaN payload equivalence.

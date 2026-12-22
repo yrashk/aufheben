@@ -24,11 +24,17 @@ proc drawFloat(tc:TestCase,p:JsonNode):JsonNode =
   let hi = p{"hi"}.getFloat(Inf)
   let nanOK = p{"allow_nan"}.getBool(lo == -Inf and hi == Inf)
   let infOK = p{"allow_infinity"}.getBool(lo == -Inf or hi == Inf)
-  let snm = p{"snm"}.getFloat(if lo <= 0 and hi >= 0: tiny else: normal)
+  let snm = p{"snm"}.getFloat(if lo < normal and hi > -normal: tiny else: normal)
+  proc simplestPositive(a,b:float):float =
+    if ceil(a) <= b: return ceil(a)
+    let l = bits(a)
+    var h = bits(b)
+    while (h and mantissa) != 0 and (h and (h-1)) >= l:
+      h = h and (h-1)
+    real(h)
   var simplest = 0.0
-  if lo > 0: simplest = if lo.finite and ceil(lo) <= hi: ceil(lo) else: max(lo,snm)
-  elif hi < 0: simplest = if hi.finite and floor(hi) >= lo: floor(hi) else: min(hi,-snm)
-
+  if lo > 0: simplest = simplestPositive(max(lo,snm),hi)
+  elif hi < 0: simplest = -simplestPositive(max(-hi,snm),-lo)
   proc valid(x:float):bool =
     if x.isNaN: return nanOK
     if not x.finite and not infOK: return false

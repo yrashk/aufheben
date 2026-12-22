@@ -22,6 +22,14 @@ module Hegel
       real(bits(x, @narrow) + (x < 0 ? -1 : 1), @narrow)
     end
 
+    def simplest_positive(a, b)
+      return a unless a.finite?
+      return a.ceil.to_f if a.ceil <= b
+      l, h = bits(a), bits(b)
+      h &= h - 1 while (h & MASK) != 0 && (h & (h - 1)) >= l
+      real(h)
+    end
+
     def initialize(width: 64, min_value: nil, max_value: nil, allow_nan: nil, allow_infinity: nil,
                    exclude_min: false, exclude_max: false, allow_subnormal: nil)
       raise Error, "unsupported float width" unless [32,64].include?(width)
@@ -49,9 +57,9 @@ module Hegel
         raise Error, "max_value < min_value"
       end
       @simplest = if @lo > 0
-                    @lo.finite? && @lo.ceil <= @hi ? @lo.ceil.to_f : [@lo, @snm].max
+                    simplest_positive([@lo, @snm].max, @hi)
                   elsif @hi < 0
-                    @hi.finite? && @hi.floor >= @lo ? @hi.floor.to_f : [@hi, -@snm].min
+                    -simplest_positive([-@hi, @snm].max, -@lo)
                   else
                     0.0
                   end

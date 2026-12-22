@@ -35,13 +35,19 @@ def draw_float(case, p):
     low, high = float(p.get("lo", -inf)), float(p.get("hi", inf))
     allow_nan = p.get("allow_nan", low == -inf and high == inf)
     allow_infinity = p.get("allow_infinity", low == -inf or high == inf)
-    snm = p.get("snm", tiny if low <= 0 <= high else normal)
-    if low > 0:
-        simplest = float(ceil(low)) if isfinite(low) and ceil(low) <= high else max(low, snm)
-    elif high < 0:
-        simplest = float(floor(high)) if isfinite(high) and floor(high) >= low else min(high, -snm)
-    else:
-        simplest = 0.0
+    snm = p.get("snm", tiny if low < normal and high > -normal else normal)
+
+    def simplest_positive(a, b):
+        if not isfinite(a) or ceil(a) <= b:
+            return float(ceil(a)) if isfinite(a) else a
+        # Reversed fractional bits prefer trailing zeros. Keep b's exponent.
+        l, h = bits(a), bits(b)
+        while h & MASK and (h & (h - 1)) >= l:
+            h &= h - 1
+        return real(h)
+
+    simplest = (simplest_positive(max(low, snm), high) if low > 0 else
+                -simplest_positive(max(-high, snm), -low) if high < 0 else 0.0)
 
     def valid(x):
         if isnan(x):

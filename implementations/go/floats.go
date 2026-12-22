@@ -163,21 +163,25 @@ func (tc *testCase) floating(p object) float64 {
 		inf = math.IsInf(lo, -1) || math.IsInf(hi, 1)
 	}
 	snm := normal
-	if lo <= 0 && hi >= 0 {
+	if lo < normal && hi > -normal {
 		snm = tiny
 	}
 	snm = floatValue(p["snm"], snm)
+	simplestPositive := func(a, b float64) float64 {
+		if math.Ceil(a) <= b {
+			return math.Ceil(a)
+		}
+		l, h := math.Float64bits(a), math.Float64bits(b)
+		for h&mantissa != 0 && h&(h-1) >= l {
+			h &= h - 1
+		}
+		return math.Float64frombits(h)
+	}
 	simplest := 0.0
 	if lo > 0 {
-		simplest = max(lo, snm)
-		if finite(lo) && math.Ceil(lo) <= hi {
-			simplest = math.Ceil(lo)
-		}
+		simplest = simplestPositive(max(lo, snm), hi)
 	} else if hi < 0 {
-		simplest = min(hi, -snm)
-		if finite(hi) && math.Floor(hi) >= lo {
-			simplest = math.Floor(hi)
-		}
+		simplest = -simplestPositive(max(-hi, snm), -lo)
 	}
 	valid := func(x float64) bool {
 		if math.IsNaN(x) {
