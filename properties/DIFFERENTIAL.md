@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 64 families. Sparse and exhausted use a
+The default campaign covers 65 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -571,4 +571,17 @@ adds 192 inputs. Run both signs together to check the order of probes.
 
 ```sh
 python recheck.py reports/{negative-window,offset-threshold}{,-before}.json --worker 'racket ../implementations/racket/worker.rkt' --worker ../implementations/cpp/build/check
+```
+
+### Negative failures across zero
+
+The crossing-window family varies the nonnegative endpoint independently
+of the negative failure interval, including zero and values just above
+and below equal magnitudes. This tests sign swaps and neighbor selection
+when the two sides have different lengths. See [F28 and F29](../FINDINGS.md#f28-mixed-sign-ranges-lost-the-sign-swap-attempt),
+the [original C++ report](reports/crossing-window-before.json) and the
+[Python holdout](reports/crossing-window.json). From properties run
+
+```sh
+python recheck.py reports/{crossing-window,negative-window,offset-threshold}{,-before}.json --worker 'racket ../implementations/racket/worker.rkt' --worker ../implementations/cpp/build/check
 ```

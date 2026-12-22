@@ -498,3 +498,14 @@ fixed, all eleven matched 512 generated and three reduced inputs across
 the positive and negative campaigns. That includes [192 new negative
 inputs](properties/reports/negative-window.json). These runs leave
 negative counterexamples in ranges spanning zero unverified.
+
+### Mixed-sign ranges and asymmetric endpoints
+
+The 65th family covers negative failure windows in ranges containing
+zero. C++ differed on 42 of the first 64 generated programs. See
+[F28 and F29](FINDINGS.md#f28-mixed-sign-ranges-lost-the-sign-swap-attempt).
+After the fixes, all eleven workers matched 832 generated inputs and
+five reduced examples across crossing-window, negative-window and
+offset-threshold. That includes the [256-input holdout](properties/reports/crossing-window.json).
+General disconnected failure sets, changing draw structure and large
+integer failure tapes still need independent campaigns.

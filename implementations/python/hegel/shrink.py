@@ -145,9 +145,16 @@ def shrink(p, trace, rng, evaluate=None, report=None):
         return best[i] == x or (lo <= x <= hi and attempt(best[:i]+(x,)+best[i+1:], mode))
 
     def by_index(i, delta, mode="inspect"):
-        j = (rank(best[i]) if lo else best[i]) + delta
-        if j >= 0:
-            replace(i, j if not lo else ((j+1)//2 if j % 2 else -(j//2)), mode)
+        # Interleave signs to the shorter endpoint, then use the longer tail.
+        paired = min(-lo, hi)
+        x = best[i]
+        j = (rank(x) if abs(x) <= paired else abs(x) + paired) + delta
+        if 0 <= j <= hi - lo:
+            if j <= 2*paired:
+                x = (j+1)//2 if j % 2 else -(j//2)
+            else:
+                x = j-paired if hi > -lo else paired-j
+            replace(i, x, mode)
 
     def lower_offset():
         nonlocal checkpoint
@@ -169,7 +176,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                         lower_offset()
                         return True
                     return False
-                minimize(lambda: best[i], lower, lambda v: replace(i, v))
+                minimize(lambda: abs(best[i]), lower, lambda v: replace(i, -v if best[i] < 0 else v))
             if old == best:
                 break
 
@@ -293,6 +300,8 @@ def shrink(p, trace, rng, evaluate=None, report=None):
             delete_and_group()
         for i in range(len(best)):
             replace(i, 0)
+            if best[i] < 0:
+                replace(i, -best[i])
         if lists and len(best) > 1:
             attempt(tuple(sorted(best)))
             chunks()
@@ -317,7 +326,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
             redistribute()
         for i in range(len(best)):
             by_index(i, 1, "probe")
-            replace(i, lo or hi, "probe")
+            replace(i, lo if -lo >= hi else hi, "probe")
         if lists and best and len(best) < p["maximum"]:
             r = rng.spawn()
             r.parameters()

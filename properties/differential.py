@@ -27,7 +27,7 @@ EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
-              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window")
+              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -101,6 +101,12 @@ def program(tc, family):
         radius = tc.draw(g.sampled_from([0, 1, 127, 128, 2**31, 2**53 + 1]))
         return dict(kind="list", minimum=minimum, maximum=minimum + extra,
                     lo=-radius, hi=radius)
+    if family == "crossing-window":
+        width = tc.draw(g.sampled_from([2, 7, 31, 127, 255, 256, 257, 1024]))
+        high = tc.draw(g.sampled_from([0, 1, width // 2, width - 1, width, width + 1, width * 2]))
+        near = num(1, width // 2)
+        return dict(kind="integer", lo=-width, hi=high, fail_at=-num(near, width),
+                    fail_through=-near)
     if family == "negative-window":
         base = num(1, 100)
         width = tc.draw(g.sampled_from([1, 7, 31, 127, 255, 256, 257, 1024]))

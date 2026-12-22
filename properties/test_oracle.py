@@ -34,6 +34,24 @@ class OracleProperties(unittest.TestCase):
             self.assertIsInstance(tc.draw(oracle.generator(p)), bool)
         self.check(prop)
 
+    def test_crossing_window(self):
+        cases = [
+            (-2, 2, 10913482489346013613, 3, [0, 2, 1, -1]),
+            (-7, 0, 10913482489346013612, 1, [0, -1, -7, -3, -4, -5, -6]),
+        ]
+        for lo, hi, seed, budget, expected in cases:
+            p = dict(kind="integer", lo=lo, hi=hi, fail_at=-2, fail_through=-1)
+            run = oracle.record(p, seed, budget)
+            self.assertEqual([e["draws"][0] for e in run["trace"] if e["phase"] == "shrink"],
+                             expected)
+            self.assertEqual(run["result"]["draws"], [-1])
+        def prop(tc):
+            p = program(tc, "crossing-window")
+            self.assertTrue(p["lo"] <= p["fail_at"] <= p["fail_through"] < 0 <= p["hi"])
+            value = tc.draw(g.integers(p["lo"], p["hi"]))
+            self.assertTrue(p["lo"] <= value <= p["hi"])
+        self.check(prop)
+
     def test_negative_windows(self):
         p = dict(kind="integer", lo=-8, hi=-1, fail_at=-1, fail_through=-1)
         run = oracle.record(p, 4813398660549407230, 2)

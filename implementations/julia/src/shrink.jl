@@ -142,9 +142,13 @@ function shrink!(p,trace,r)
         attempt(xs,mode)
     end
     function byindex(i,delta,mode=:inspect)
-        j = (lo == 0 ? best[i] : rank(best[i])) + delta
-        if j >= 0
-            replaceat(i,lo == 0 ? j : isodd(j) ? (j+1)÷2 : -(j÷2),mode)
+        paired = min(-Int128(lo),hi)
+        distance = abs(Int128(best[i]))
+        j = (distance <= paired ? rank(best[i]) : distance+paired) + delta
+        if 0 <= j <= Int128(hi)-lo
+            value = j <= 2*paired ? (isodd(j) ? (j+1)÷2 : -(j÷2)) :
+                                    (hi > -Int128(lo) ? j-paired : paired-j)
+            replaceat(i,Int(value),mode)
         end
     end
 
@@ -169,7 +173,7 @@ function shrink!(p,trace,r)
                     end
                     false
                 end
-                minimize!(() -> best[i],lower,v -> replaceat(i,v))
+                minimize!(() -> abs(best[i]),lower,v -> replaceat(i,best[i] < 0 ? -v : v))
             end
             old == best && break
         end
@@ -312,6 +316,7 @@ function shrink!(p,trace,r)
         lists && deletegroups!()
         for i in eachindex(best)
             replaceat(i,0)
+            best[i] < 0 && replaceat(i,-best[i])
         end
         if lists && length(best)>1
             attempt(sort(best))
@@ -339,7 +344,7 @@ function shrink!(p,trace,r)
         lists && !isempty(best) && redistribute!()
         for i in eachindex(best)
             byindex(i,1,:probe)
-            replaceat(i,lo == 0 ? hi : lo,:probe)
+            replaceat(i,hi > -Int128(lo) ? hi : lo,:probe)
         end
         if lists && 0 < length(best) < limit
             child = spawn!(r)

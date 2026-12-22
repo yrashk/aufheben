@@ -24,45 +24,47 @@ void search(Attempt attempt) {
 template<class Attempt>
 void minimize(Wide& best, Attempt attempt) {
     auto lower = [&](Wide x) { return attempt(x) || (x > 0 && attempt(-x)); };
+    auto magnitude = [&] { return best < 0 ? -best : best; };
     lower(0);
     lower(1);
-    if (best <= 0) return;
-    Wide start = best;
+    if (magnitude() <= 0) return;
+    Wide start = magnitude();
     int size = std::bit_width(uint64_t(start));
     search([&](Wide k) { return k < size && lower(start % (Wide(1) << (size-k))); });
-    Wide base = best;
+    Wide base = magnitude();
     if (base > 255) {
         lower(base >> (std::bit_width(uint64_t(base))-8));
         lower(base & 255);
     }
-    while (best > 0) {
-        Wide before = best;
+    while (magnitude() > 0) {
+        Wide before = magnitude();
         search([&](Wide k) { return k <= 64 && lower(before >> k); });
-        for (int d : {3,5,7,10}) if (best >= d) lower(best/d);
-        Wide n = best;
+        for (int d : {3,5,7,10}) if (magnitude() >= d) lower(magnitude()/d);
+        Wide n = magnitude();
         for (int d = 2; d <= 1000 && d*d <= n; ++d) {
             if (n % d) continue;
-            if (d > 7) lower(best/d);
+            if (d > 7) lower(magnitude()/d);
             while (n % d == 0) n /= d;
         }
-        if (n > 7) lower(best/n);
+        if (n > 7) lower(magnitude()/n);
         for (int radix : {10,2}) {
-            n = best;
+            n = magnitude();
             for (Wide power = radix; power < n && n%power == 0; power *= radix) {
                 if (n%(power*radix)) { lower(power); break; }
             }
         }
         for (int step : {2,1}) {
-            base = best;
+            base = magnitude();
             search([&](Wide k) { return base >= k*step && lower(base-k*step); });
         }
-        if (before == best) break;
+        if (before == magnitude()) break;
     }
-    if (best <= 0) return;
-    Wide distance = best;
+    if (magnitude() <= 0) return;
+    Wide distance = magnitude();
     int bits = std::bit_width(uint64_t(distance));
     for (int keep = 2, step = 1; bits > 8 && keep < bits; keep += step) {
-        if (attempt(distance >> (bits-keep))) break;
+        Wide prefix = distance >> (bits-keep);
+        if (attempt(best < 0 ? -prefix : prefix)) break;
         if (keep >= 8 && !(keep & (keep-1))) step = keep/2;
     }
 }
@@ -89,13 +91,20 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
         return true;
     };
     auto index = [&](int delta, Mode mode = Mode::inspect) {
-        Wide j = (lo == 0 ? best : rank(best)) + delta;
-        if (j >= 0) attempt(lo == 0 ? j : j%2 ? (j+1)/2 : -j/2,mode);
+        // Signs alternate until the shorter side is exhausted.
+        Wide paired = std::min(-lo,hi);
+        Wide distance = best < 0 ? -best : best;
+        Wide j = (distance <= paired ? rank(best) : distance+paired) + delta;
+        if (j < 0 || j > hi-lo) return;
+        Wide x = j <= 2*paired ? (j%2 ? (j+1)/2 : -j/2)
+                              : (hi > -lo ? j-paired : paired-j);
+        attempt(x,mode);
     };
     Wide original, previous;
     do {
         original = best;
         attempt(0);
+        if (best < 0) attempt(-best);
         do {
             previous = best;
             minimize(best,attempt);
@@ -111,7 +120,7 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
             }
         } while (previous != best);
         index(1, Mode::probe);
-        attempt(lo ? lo : hi, Mode::probe);
+        attempt(-lo >= hi ? lo : hi, Mode::probe);
         for (int i = 1; i <= 5; ++i) { index(i); index(-i); }
     } while (best != original);
     return restore(best);

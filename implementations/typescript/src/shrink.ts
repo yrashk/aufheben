@@ -91,19 +91,25 @@ export function shrink(
     return false;
   }
   function neighbor(delta: bigint, probe = false) {
-    const j = (lo === 0n ? best : rank(best)) + delta;
-    if (j >= 0n)
-      replace(lo === 0n ? j : j % 2n ? (j + 1n) / 2n : -(j / 2n), probe ? "probe" : "inspect");
+    const paired = -lo < hi ? -lo : hi;
+    const distance = best < 0n ? -best : best;
+    const j = (distance <= paired ? rank(best) : distance + paired) + delta;
+    if (j < 0n || j > hi - lo) return;
+    const x = j <= 2n * paired
+      ? (j % 2n ? (j + 1n) / 2n : -(j / 2n))
+      : (hi > -lo ? j - paired : paired - j);
+    replace(x, probe ? "probe" : "inspect");
   }
   for (;;) {
     const start = best;
     replace(0n);
+    if (best < 0n) replace(-best);
     for (;;) {
       const old = best;
       minimize(
-        () => best,
+        () => best < 0n ? -best : best,
         (v) => replace(v) || (v > 0n && replace(-v)),
-        (v) => replace(v),
+        (v) => replace(best < 0n ? -v : v),
       );
       if (best === old) break;
     }
@@ -119,7 +125,7 @@ export function shrink(
       if (old === best) break;
     }
     neighbor(1n, true);
-    replace(lo || hi, "probe");
+    replace(hi > -lo ? hi : lo, "probe");
     for (let i = 1n; i <= 5n; i++) {
       neighbor(i);
       neighbor(-i);

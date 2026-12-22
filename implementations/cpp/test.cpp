@@ -112,6 +112,18 @@ int main() {
                 assert(std::find(calls.begin(),calls.end(),-28) == calls.end());
         }
     }
+    std::vector<int> signed_calls;
+    try {
+        hegel::test([&](hegel::TestCase& tc) {
+            int x = tc.draw(gs::integers<int>({-2,2}));
+            signed_calls.push_back(x);
+            if (x < 0) throw Threshold{x};
+        }, {.test_cases = 3, .seed = 10913482489346013613ULL});
+        assert(false);
+    } catch (const Threshold& failure) {
+        assert(failure.value == -1);
+        assert((signed_calls == std::vector<int>{0,2,-2,-2,-2,-2,-2,-2,0,2,1,-1,-1}));
+    }
     int rejected = 0;
     auto impossible = [&](hegel::TestCase& tc) {
         ++rejected;

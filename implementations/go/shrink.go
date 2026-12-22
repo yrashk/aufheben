@@ -212,22 +212,32 @@ func (s *reducer) replace(i int, x int64, m mode) bool {
 	return s.attempt(xs, m)
 }
 func (s *reducer) byIndex(i int, d int64, m mode) {
-	j := s.best[i]
-	if s.lo != 0 {
-		j = int64(rank(j))
+	paired := min(uint64(-s.lo), uint64(s.hi))
+	distance := uint64(max(s.best[i], -s.best[i]))
+	j := distance + paired
+	if distance <= paired {
+		j = rank(s.best[i])
 	}
-	j += d
-	if j < 0 {
+	if d < 0 && j < uint64(-d) || d > 0 && j > math.MaxUint64-uint64(d) {
 		return
 	}
-	if s.lo != 0 {
-		if j%2 != 0 {
-			j = j/2 + 1
-		} else {
-			j = -j / 2
-		}
+	j += uint64(d)
+	if j > uint64(s.hi)-uint64(s.lo) {
+		return
 	}
-	s.replace(i, j, m)
+	var x int64
+	if j <= 2*paired {
+		if j%2 != 0 {
+			x = int64(j/2) + 1
+		} else {
+			x = -int64(j / 2)
+		}
+	} else if uint64(s.hi) > uint64(-s.lo) {
+		x = int64(j - paired)
+	} else {
+		x = -int64(j - paired)
+	}
+	s.replace(i, x, m)
 }
 func (s *reducer) offset() {
 	active := []int{}
@@ -258,13 +268,18 @@ func (s *reducer) binary() {
 	for {
 		old := s.best
 		for i := range s.best {
-			minimize(func() int64 { return s.best[i] }, func(x int64) bool {
+			minimize(func() int64 { return max(s.best[i], -s.best[i]) }, func(x int64) bool {
 				if s.replace(i, x, reduce) || (x > 0 && s.replace(i, -x, reduce)) {
 					s.offset()
 					return true
 				}
 				return false
-			}, func(x int64) bool { return s.replace(i, x, reduce) })
+			}, func(x int64) bool {
+				if s.best[i] < 0 {
+					x = -x
+				}
+				return s.replace(i, x, reduce)
+			})
 		}
 		if slices.Equal(old, s.best) {
 			return
@@ -500,6 +515,9 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 		}
 		for i := range s.best {
 			s.replace(i, 0, reduce)
+			if s.best[i] < 0 {
+				s.replace(i, -s.best[i], reduce)
+			}
 		}
 		if s.lists && len(s.best) > 1 {
 			xs := slices.Clone(s.best)
@@ -539,7 +557,7 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 		for i := range s.best {
 			s.byIndex(i, 1, probe)
 			x := s.lo
-			if x == 0 {
+			if uint64(s.hi) > uint64(-x) {
 				x = s.hi
 			}
 			s.replace(i, x, probe)

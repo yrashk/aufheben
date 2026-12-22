@@ -79,10 +79,10 @@ python differential.py --family threshold --family even --family window --family
 
 Shrinking assumes one deterministic integer choice and one failure class.
 The writer emits raw integer blobs. Compression, multiple failures,
-changing generator shape and negative failures in ranges spanning zero remain open.
+changing generator shape and general predicates remain open.
 
-The reducer also covers positive offsets and strictly negative failure
-windows. In both cases it measures distance from the closest valid value
+The reducer also covers positive offsets and negative failure
+windows, including ranges that cross zero. In these cases it measures distance from the closest valid value
 to zero. See [F26 and F27](../../FINDINGS.md#f26-scalar-reduction-started-from-zero-outside-the-interval)
 for minimized examples. The native tests exercise both signs through
 the public test function.

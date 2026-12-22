@@ -41,20 +41,20 @@ module Hegel
     def minimize(i)
       yield 0
       yield 1
-      n = @best[i]
+      n = @best[i].abs
       search { |k| k < n.bit_length && yield(n % (1 << (n.bit_length-k))) }
-      base = @best[i]
+      base = @best[i].abs
       if base > 255
         yield base >> (base.bit_length - 8)
         yield base & 255
       end
-      while @best[i] > 0
-        before = @best[i]
+      while @best[i].abs > 0
+        before = @best[i].abs
         search { |k| yield(before >> k) }
-        [3,5,7,10].each { |d| yield @best[i]/d if @best[i] >= d }
-        factors(@best[i]) { |d| yield @best[i]/d if d > 7 }
+        [3,5,7,10].each { |d| yield @best[i].abs/d if @best[i].abs >= d }
+        factors(@best[i].abs) { |d| yield @best[i].abs/d if d > 7 }
         [10,2].each do |radix|
-          n, power = @best[i], radix
+          n, power = @best[i].abs, radix
           while power < n && n % power == 0
             if n % (power * radix) != 0
               yield power
@@ -64,15 +64,16 @@ module Hegel
           end
         end
         [2,1].each do |step|
-          n = @best[i]
+          n = @best[i].abs
           search { |k| n >= k*step && yield(n - k*step) }
         end
-        break if before == @best[i]
+        break if before == @best[i].abs
       end
-      n = @best[i]
+      n = @best[i].abs
       keep, step = 2, 1
       while n.bit_length > 8 && keep < n.bit_length
-        break if replace(i, n >> (n.bit_length - keep))
+        prefix = n >> (n.bit_length - keep)
+        break if replace(i, @best[i].negative? ? -prefix : prefix)
         step = keep/2 if keep >= 8 && (keep & (keep-1)).zero?
         keep += step
       end
@@ -109,9 +110,15 @@ module Hegel
     end
 
     def neighbor(i, delta, mode = :inspect)
-      j = (@lo.zero? ? @best[i] : rank(@best[i])) + delta
-      return if j < 0
-      x = @lo.zero? ? j : j.odd? ? (j+1)/2 : -(j/2)
+      paired = [-@lo, @hi].min
+      distance = @best[i].abs
+      j = (distance <= paired ? rank(@best[i]) : distance + paired) + delta
+      return unless j.between?(0, @hi-@lo)
+      x = if j <= 2*paired
+            j.odd? ? (j+1)/2 : -(j/2)
+          else
+            @hi > -@lo ? j-paired : paired-j
+          end
       replace(i, x, mode)
     end
 
@@ -250,7 +257,7 @@ module Hegel
     def probe
       @best.each_index do |i|
         neighbor(i, 1, :probe)
-        replace(i, @lo.zero? ? @hi : @lo, :probe)
+        replace(i, @hi > -@lo ? @hi : @lo, :probe)
       end
       if @maximum && !@best.empty? && @best.size < @maximum
         r = @stream.spawn.parameters
@@ -272,7 +279,10 @@ module Hegel
         start = @best
         binary if early
         delete_and_group if @maximum
-        @best.each_index { |i| replace(i, 0) }
+        @best.each_index do |i|
+          replace(i, 0)
+          replace(i, -@best[i]) if @best[i].negative?
+        end
         if @best.size > 1
           attempt(@best.sort)
           chunks

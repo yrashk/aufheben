@@ -420,6 +420,37 @@ The final −35 alone would conceal the difference. The native implementations
 now reverse the distance calculation and skip the ascending bisection
 on strictly negative intervals. See [oracle tests](properties/test_oracle.py).
 
+## F28 Mixed-sign ranges lost the sign-swap attempt
+
+**Fixed in Aufheben.** Use bounds [−2, 2], fail on [−2, −1], seed
+10913482489346013613 and budget 3. Generation draws 0, 2, −2. Racket
+stopped there. The oracle confirms −2 five times, probes 0, 2, 1 and −1,
+then reports −1. C++ tried 1 immediately after 0. See the first
+[reduced example](properties/reports/crossing-window-before.json).
+
+The [Rust sign pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L143-L160)
+tries the positive counterpart before lowering the magnitude. A passing
+draw from generation can therefore recur in the shrink trace. The ports
+now try that counterpart when valid, reduce the absolute distance, and
+retain the sign for prefix attempts. Racket and the Python frontend now
+route negative mixed-sign failures through their scalar reducers.
+
+## F29 Bounded neighbors skipped the unpaired tail
+
+**Fixed in Aufheben.** Use bounds [−7, 0], fail on [−2, −1], seed
+10913482489346013612 and budget 1. The oracle starts at −2 and tries
+0, −1, −7, −3, −4, −5 and −6 during shrinking. C++ reached its final
+callback while the oracle still had −4 through −6 to try. The second
+[reduced case](properties/reports/crossing-window-before.json) records
+this discrepancy even though both final failures were −1.
+
+The [Rust integer index](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/choices.rs#L141-L195)
+alternates signs only while both values are in range. Beyond that point
+each index advances one step on the longer side. The original mapping
+left holes for unavailable values and used the lower endpoint as the last
+probe even when the positive side was longer. The ports now compute the
+paired span, then use consecutive indices in the remaining tail.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

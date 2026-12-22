@@ -122,9 +122,14 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
     attempt(xs,mode)
 
   proc byIndex(i,delta:int,mode="inspect") =
-    let j = (if lo == 0: best[i] else: rank(best[i]))+delta
-    if j >= 0:
-      replace(i, if lo == 0: j elif j mod 2 == 1: (j+1) div 2 else: -(j div 2),mode)
+    let paired = min(-lo,hi)
+    let distance = abs(best[i])
+    let j = (if distance <= paired: rank(best[i]) else: distance+paired)+delta
+    if j >= 0 and j <= hi-lo:
+      let x = if j > 2*paired: (if hi > -lo: j-paired else: paired-j)
+              elif j mod 2 == 1: (j+1) div 2
+              else: -(j div 2)
+      replace(i,x,mode)
 
   proc lowerOffset() =
     let active = toSeq(changed).filterIt(best[it] > 0)
@@ -147,7 +152,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
           if replace(i,v) or (v > 0 and replace(i,-v)):
             lowerOffset()
             return true
-        minimize(proc():int = best[i],lower,proc(v:int):bool = replace(i,v))
+        minimize(proc():int = abs(best[i]),lower,proc(v:int):bool = replace(i,if best[i] < 0: -v else: v))
       if old == best: break
 
   proc reduceGroup(places:seq[int]) =
@@ -256,7 +261,9 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
     let original = best[0..^1]
     if early: binary()
     if lists: deleteAndGroup()
-    for i in 0..<best.len: replace(i,0)
+    for i in 0..<best.len:
+      replace(i,0)
+      if best[i] < 0: replace(i,-best[i])
     if lists and best.len > 1:
       attempt(best.sorted)
       chunks()
@@ -277,7 +284,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
     if lists and best.len > 0: redistribute()
     for i in 0..<best.len:
       byIndex(i,1,"probe")
-      replace(i,if lo == 0: hi else: lo,"probe")
+      replace(i,if hi > -lo: hi else: lo,"probe")
     if lists and best.len in 1..<maximum:
       let r = rng.spawn
       var extended = best

@@ -80,9 +80,10 @@ module internal Scalar =
                 else false
         let lower x = replace false x || (x>0I && replace false -x)
         let neighbor delta probe =
-            let j = (if lo=0I then best else rank best) + delta
-            if j>=0I then
-                let x = if lo=0I then j else unrank j
+            let paired = min (-lo) hi
+            let j = (if abs best <= paired then rank best else abs best + paired) + delta
+            if j>=0I && j<=hi-lo then
+                let x = if j<=2I*paired then unrank j elif hi > -lo then j-paired else paired-j
                 if probe then replace true x |> ignore
                 elif x>=lo && x<=hi && seen.Add x then evaluate x false |> ignore
         let rec untilStable f =
@@ -91,14 +92,16 @@ module internal Scalar =
             if best <> old then untilStable f
         untilStable (fun () ->
             replace false 0I |> ignore
-            untilStable (fun () -> minimize (fun () -> best) lower (replace false))
+            if best < 0I then replace false (-best) |> ignore
+            untilStable (fun () -> minimize (fun () -> abs best) lower
+                                        (fun x -> replace false (if best < 0I then -x else x)))
             untilStable (fun () ->
                 let mutable a,b = 0I,(if reflected then 0I else best)
                 while b-a>1I do
                     let mid = (a+b)/2I
                     if replace false mid then b <- mid else a <- mid)
             neighbor 1I true
-            replace true (if lo=0I then hi else lo) |> ignore
+            replace true (if hi > -lo then hi else lo) |> ignore
             for d in 1I..5I do
                 neighbor d false
                 neighbor -d false)
