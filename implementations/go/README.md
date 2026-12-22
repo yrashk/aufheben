@@ -147,5 +147,13 @@ err := hegel.Run(func(tc hegel.TestCase) {
 This fails with draws `9, true, -1`. The [API tests](clones_test.go) also
 reproduce the pinned oracle's blob and check that changing the shape
 invalidates it. The [idle chain campaign](../../properties/README.md#idle-clone-chains)
-covers generation, confirmation and replay. Reduction of failures inside
-children remains open. The worker returns an error when that step is needed.
+covers generation, confirmation and replay. A chain ending in one integer
+also supports shrinking. For example, with seed 100 and budget ten, draw
+an integer from zero through ten inside two nested children. Fail on any
+positive value. Go finds four and reduces it to one in 111 callbacks,
+including 96 interrupted deletion attempts.
+
+The [unsigned boundary campaign](../../properties/README.md#unsigned-boundaries-in-cloned-streams)
+covers signed, unsigned and arbitrary-precision endpoints. The distance
+from the origin must fit a signed 64-bit search. Reducing siblings or
+a leaf containing a pair remains open.

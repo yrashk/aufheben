@@ -43,3 +43,12 @@ keeps children in their original choice slots. The portable observer
 reports direct draws in callback order with the pinned frontend's span
 labels. The [blob codec](blob.go) writes nested records recursively. Replay
 checks each consumed child against its own tape, including empty branches.
+
+## Shrinking nested integers
+
+The [scalar branch reducer](clone_scalar.go) uses the existing
+[integer passes](shrink.go) inside a chain of children. It retries the
+original callback for each new candidate. Removing a branch can interrupt
+the callback before an integer is drawn. These attempts retain the partial
+choice tree and bypass the cache of completed scalar probes. The public
+runner and the portable observer use the same scheduling code.

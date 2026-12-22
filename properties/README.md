@@ -1758,3 +1758,34 @@ python clone_replay.py /tmp/{go142,idle142}.json "${workers[@]}"
 python recheck.py reports/clone-{before,streams}.json --worker /tmp/go142 --replay --check-fixed
 python clone_replay.py reports/clone-{before,streams}.json --worker /tmp/go142
 ```
+
+### Unsigned boundaries in cloned streams
+
+`clone-unsigned-seam` places one integer inside one to four children.
+The range crosses 2⁶³ or 2⁶⁴. A failure window begins on the high side.
+When a failure is found, the [oracle test](test_clone_streams.py) checks
+that the minimum equals the start of that window and that the observed
+integer retains its decimal tag. The replay checks widen the range and
+then exclude the recorded value. Only the first edit should reproduce.
+
+The [earlier Go report](reports/go-clone-offset-before.json) contains
+64 programs each for `clone-shrink`, `clone-window` and
+`clone-offset-window` with varied budgets and seed `3101973447`.
+The last family exposed three confirmation failures. The smallest case
+has only one branch and three possible values.
+
+Run from this directory in Bash after initializing the six-worker array
+in [Interleaved clone schedules](#interleaved-clone-schedules).
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go test ./... &&
+  CGO_ENABLED=0 go build -o /tmp/gofix143 ./cmd/worker)
+workers+=(--worker /tmp/gofix143)
+python differential.py --family clone-unsigned-seam --cases 128 --seed 1847201301 \
+  --vary-budget --out /tmp/seam143.json --worker /tmp/gofix143
+python recheck.py reports/go-clone-offset-before.json /tmp/seam143.json \
+  --replay --check-fixed "${workers[@]}"
+python clone_replay.py reports/go-clone-offset-before.json /tmp/seam143.json "${workers[@]}"
+python recheck.py reports/clone-{shrink,window,before,streams}.json \
+  --worker /tmp/gofix143 --replay --check-fixed
+```

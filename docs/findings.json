@@ -973,6 +973,13 @@
       "title": "Go retried the count before finishing a duplicate pass",
       "case": "Fail only at length six. A six also appears inside the sequence, alongside two fours. Which group should the shrinker try next?",
       "body": "The [reduced case](properties/reports/go-counted-before.json) uses seed `2634055118910479523` and budget eight. The first value in each row is the count. Callback indices start at zero.\n\n| Callback | Rust | Earlier native Go |\n| --- | --- | --- |\n| 40 | `[6, 0, 6, 0, 4, 4, 0]` | Same |\n| 41 | `[6, 0, 6, 0, 0, 0, 0]` accepted | `[3, 0, 3, 0]` passed |\n| 42 | `[3, 0, 3, 0]` passed | `[4, 0, 4, 0, 4]` passed |\n\n**Cause.** The count and the inner six belong to one group. Visiting that group again after clearing another value created extra attempts before the two fours were cleared. Rust tries each group once per pass.\n\n**Resolution.** The [native Go reducer](implementations/go/counted.go) now skips later copies of the count during that pass. The [regression test](implementations/go/counted_test.go) checks 112 callbacks and the accepted tape at index 41. This was an Aufheben bug. The original Go binding was unchanged."
+    },
+    {
+      "id": "F140",
+      "category": "Clones",
+      "title": "Go lost an unsigned candidate while confirming a nested failure",
+      "case": "Create one child. Let it draw 2⁶³, 2⁶³ + 1 or 2⁶³ + 2. Fail only on the middle value.",
+      "body": "The [reduced witness](properties/reports/go-clone-offset-before.json) uses seed `10315424430853489748` and budget three. Hegel reduced three mismatches to this example in 6,556 attempts.\n\n| Step | Rust | Earlier native Go |\n| --- | --- | --- |\n| First failing draw | `9223372036854775809` | Same |\n| Confirm the failure | Same integer | `9223372036854775808` |\n| Outcome | Failure reproduced | Reported no reproduction |\n\n**Cause.** Go represented the distance from the lower bound as one. Adding the origin back produced a `*big.Int`. The unsigned draw path only handled machine integers, so it fell back to the lower bound. That value passed the property.\n\n**Resolution.** The [unsigned draw path](implementations/go/case.go) checks that the value fits before converting it to `uint64`. A [public callback test](implementations/go/clones_test.go) checks all 21 calls and replays the original blob. The [portable campaign](properties/README.md#unsigned-boundaries-in-cloned-streams) also crosses 2⁶⁴. This bug affected the native Go adaptation."
     }
   ]
 }

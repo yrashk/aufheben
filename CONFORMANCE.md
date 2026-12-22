@@ -2189,3 +2189,20 @@ The public Go tests check a pinned nested blob and isolate siblings over
 require shrinking failures in cloned streams. Across the 18 families
 requesting this step, 24 samples passed without encountering a failure.
 Those matches give no evidence about shrinking.
+
+### Go scalar child reduction
+
+The [unsigned boundary campaign](properties/README.md#unsigned-boundaries-in-cloned-streams)
+compared Go 1.26.12, Racket, Ruby, Nim, Julia and both Python paths.
+All seven matched 320 fresh programs and one reduction, with 214 independent
+failure replays and 214 changed predicates per worker. Each worker matched
+1,498 edited replays, including 214 widened ranges and 214 ranges excluding
+the recorded integer. Finding F140 records the unsigned conversion bug
+and its [reduced example](properties/reports/go-clone-offset-before.json).
+
+Go also matched 864 archived cases and three reductions, with 479 replays
+and 479 changed predicates. The public Go tests check both interruption
+counts and a replay beyond 2⁶³. The worker matched 891 of 960 programs.
+The remaining 69 cases require reduction of two siblings or a nested pair.
+The scalar search uses signed 64-bit distances from the nearest value
+to zero. A wide endpoint alone does not exceed that limit.
