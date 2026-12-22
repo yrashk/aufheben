@@ -133,7 +133,8 @@ let inverse u =
 let integer r lo hi =
   if Z.equal lo hi then lo else
   let span = Z.sub hi lo in
-  if Z.numbits span > 64 then invalid_arg "range wider than 64 bits";
+  if Z.numbits span > 128 || Z.lt lo (Z.neg (Z.shift_left Z.one 127)) || Z.geq hi (Z.shift_left Z.one 127) then
+    invalid_arg "range outside 128-bit sampler";
   let u = unit_float r in
   let within = List.filter (fun x -> Z.leq lo x && Z.leq x hi) in
   let a,b = pools in

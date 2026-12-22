@@ -1,0 +1,99 @@
+package hegel_tests
+
+import "core:testing"
+import h "../hegel"
+
+@(test)
+nested_thresholds :: proc(t: ^testing.T) {
+    h.test(t,proc(tc: ^h.Test_Case) {
+        threshold := h.draw(tc,h.integers(int,1,64))
+        prop :: proc(tc: ^h.Test_Case, boundary: ^int) {
+            if h.draw(tc,h.integers(int,0,128),"x") >= boundary^ {h.fail(tc,"threshold")}
+        }
+        r := h.run_with_data(&threshold,prop,quiet())
+        defer h.destroy_run_result(&r)
+        h.expect(tc,r.status==.Failed)
+        replay := h.run_with_data(&threshold,prop,{reproduce=r.failures[0].blob})
+        defer h.destroy_run_result(&replay)
+        h.expect(tc,replay.status==.Failed)
+        h.expect(tc,replay.failures[0].blob==r.failures[0].blob)
+        above := threshold+1
+        fixed := h.run_with_data(&above,prop,{reproduce=r.failures[0].blob})
+        defer h.destroy_run_result(&fixed)
+        h.expect(tc,fixed.status==.Passed)
+    },quiet(32))
+}
+
+@(test)
+large_tail :: proc(t: ^testing.T) {
+    x: u64
+    r := h.run_with_data(&x,proc(tc: ^h.Test_Case,x: ^u64) {
+        x^ = h.draw(tc,h.integers(u64,1<<63,(1<<63)+(1<<48)))
+    },{test_cases=1,seed=2997623593404310832})
+    defer h.destroy_run_result(&r)
+    testing.expect_value(t,x,u64(9223642459002996736))
+}
+
+@(test)
+no_valid_inputs :: proc(t: ^testing.T) {
+    calls := 0
+    r := h.run_with_data(&calls,proc(tc: ^h.Test_Case,n: ^int) {
+        n^ += 1
+        x := h.draw(tc,h.integers(int,1,1))
+        h.assume(tc,x%2==0)
+    },{test_cases=10,seed=1,suppress_health_checks=h.Health_Checks{.Filter_Too_Much}})
+    defer h.destroy_run_result(&r)
+    testing.expect_value(t,calls,459)
+    testing.expect_value(t,r.error,"Unsatisfiable")
+}
+
+@(test)
+wrong_tape_type :: proc(t: ^testing.T) {
+    r := h.run(proc(tc: ^h.Test_Case) {
+        h.draw(tc,h.booleans())
+        h.fail(tc,"boolean")
+    },quiet())
+    defer h.destroy_run_result(&r)
+    other := h.run(proc(tc: ^h.Test_Case) {
+        h.draw(tc,h.integers(int))
+    },{reproduce=r.failures[0].blob})
+    defer h.destroy_run_result(&other)
+    testing.expect_value(t,other.status,h.Run_Status.Error)
+}
+
+History :: struct {
+    values: [128]i128,
+    accepted: [128]bool,
+    count: int,
+}
+
+record :: proc(data: rawptr,phase: string,nodes: []h.Node,kind: h.Outcome_Kind,accepted: bool) {
+    history := (^History)(data)
+    history.values[history.count] = nodes[0].value.x
+    history.accepted[history.count] = accepted
+    history.count += 1
+}
+
+@(test)
+scalar_probes :: proc(t: ^testing.T) {
+    hist: History
+    s := h.Settings{seed=1,test_cases=1,observe=record,observer_data=&hist}
+    zero := h.run(proc(tc: ^h.Test_Case) {
+        if h.draw(tc,h.integers(int,0,2))<=1 {h.fail(tc,"zero")}
+    },s)
+    defer h.destroy_run_result(&zero)
+    testing.expect_value(t,hist.count,9)
+    testing.expect_value(t,hist.values[6],i128(0))
+    testing.expect(t,!hist.accepted[6])
+    testing.expect_value(t,hist.values[7],i128(2))
+    hist = {}
+    s.seed = 52
+    reflected := h.run(proc(tc: ^h.Test_Case) {
+        x := h.draw(tc,h.integers(int,-170,-1))
+        h.assume(tc,x%5==0)
+        if x<=-26 {h.fail(tc,"reflected")}
+    },s)
+    defer h.destroy_run_result(&reflected)
+    for x,i in ([3]i128{-35,-34,-3}) {testing.expect_value(t,hist.values[i+41],x)}
+    testing.expect_value(t,hist.values[hist.count-1],i128(-30))
+}

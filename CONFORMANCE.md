@@ -1404,3 +1404,21 @@ reductions](properties/README.md#scalar-probe-regressions) for the bounded
 integer and shifted divisibility families after the individual probe fix.
 The original Haskell and Rust adapters expose callback values and verdicts.
 The portable oracle supplies the finer-grained acceptance observations.
+
+### Odin scalar engine and signed integer tails
+
+[Native Odin](implementations/odin/README.md) matched 398 runs, 13,587
+callbacks and 134 explicit replays with 341 unsupported runs. All 28
+selected upstream tests and five local tests passed. The historical
+recheck matched 10,448 generated cases and six reductions, including
+the [F86 conversion witness](FINDINGS.md#f86-odin-narrowed-large-integral-samples-during-conversion).
+The [fresh campaign](properties/reports/odin-scalars.json) matched 1,536
+programs in 16 families. The separate original baseline still uses
+0.43.7. Its suppressed empty runs are covered in [F12](FINDINGS.md#f12-a-property-with-no-valid-examples-can-pass).
+
+The new [signed-wide-tail](properties/README.md#wide-integer-tails)
+family exposed a range guard in OCaml. All 96 programs now match on
+Odin and eight peers. The bounded and divisibility subset matched on
+all 19 worker paths. Counts include both Python paths. Wide coverage
+here concerns generation. General shrinking, arbitrary precision,
+collections, stateful tests, settings and API parity remain open.

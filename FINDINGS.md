@@ -236,6 +236,20 @@ and valid count before frontend mapping on each historical core. Distinguish
 suppression of a health check from the meaning of an empty run.
 Run `python battery.py elixir odin lean`.
 
+A smaller probe draws only 1, requires an even value, suppresses the
+filter health check and uses seed 1 with budget 10. The unmodified
+Odin worker on core 0.43.7 passed after 11 rejected callbacks. The
+unmodified Rust worker on 0.53.8 reported unsatisfiable after 459.
+The [pinned Odin test](https://github.com/deepankarsharma/hegel-odin/blob/19fa871022c614961d6f68794f0a13675f6a5086/tests/runner_test.odin#L165-L176)
+explicitly expects pass when every example is rejected. The
+[native regression](implementations/odin/tests/native_test.odin)
+targets the newer oracle. To repeat with the prepared baseline workers,
+send this line to each after its startup message.
+
+```json
+{"program":{"kind":"integer","lo":1,"hi":1,"even_only":true,"suppress_filter":true},"seed":1,"budget":10}
+```
+
 ## F13 Excessive filtering stops after different numbers of attempts
 
 **Version-dependent.** Repeat F12 with suppression off.
@@ -1735,6 +1749,42 @@ without immediately adopting it. The [oracle test](properties/test_differential.
 checks the three pass names. [Racket](implementations/racket/properties.rkt)
 and [Haskell](implementations/haskell/test/Spec.hs) check the same order.
 General shape-changing tapes remain open.
+
+## F86 Odin narrowed large integral samples during conversion
+
+**Fixed in the native Odin sampler.** Draw `2^63…2^63+2^48` at seed
+2997623593404310832 with budget 1. Rust 0.53.8 draws 9223642459002996736.
+Odin returned the lower bound 9223372036854775808. The [initial campaign](properties/reports/odin-scalars-before.json)
+found eight unsigned mismatches and reduced this case in 2,852 attempts.
+
+The sampled binary64 value was correct. On Linux x86-64 with Odin
+dev-2026-08-nightly 902106f, pass `9223621156740270080.0` as a runtime
+`f64` argument to `proc(x: f64) -> i128 { return i128(x) }`.
+The result was −9223372036854775808. The corresponding `u128` conversion
+returned 9223621156740270080. The compiler runtime's
+[conversion helpers](https://github.com/odin-lang/Odin/blob/902106f/base/runtime/internal_i128.odin#L95-L107)
+use 64-bit intermediates. Clamping the negative result to the positive
+interval concealed the overflow. The [sampler](implementations/odin/hegel/stream.odin)
+now reconstructs large integral magnitudes from the binary64 significand
+and exponent before applying the sign. The [new campaign](properties/reports/odin-scalars.json)
+exercises unsigned draws and both signs up to the signed 128-bit limits.
+This finding concerns our native port and toolchain.
+
+## F87 OCaml rejected wide intervals before sampling
+
+**Fixed in native OCaml.** Use seed 10077959795979912286, budget 31,
+and `−2^127…−2^126−1`. Rust 0.53.8 starts at the upper bound and next
+draws −96082847625226747254560893484490817536. Odin matched. OCaml
+reported `range wider than 64 bits` on the second callback, after
+the deterministic initial draw. The [wide-tail family](properties/reports/odin-scalars.json)
+hit this guard 27 times in 96 programs.
+
+The sampler already multiplies a 128-bit random index by a Zarith range
+size. A separate guard enforced the original 64-bit scope. It now checks
+signed 128-bit endpoints. The [native test](implementations/ocaml/native.ml)
+checks three exact values. All 96 histories then matched across the
+[eight peers](properties/README.md#wide-integer-tails) and Odin.
+General unbounded generation still requires a separate sampling path.
 
 ## Maintaining this file
 

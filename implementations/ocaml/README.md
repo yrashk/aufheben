@@ -19,7 +19,8 @@ let () =
 
 The [interface](hegel.mli) also exposes local extensions for choice nodes,
 failure blobs, unsigned seed bits and Zarith integers. Plain integer generation
-supports intervals with a span of at most 2⁶⁴−1 in the tested machine ranges.
+uses the signed 128-bit sampler for Zarith bounds. Wide positive and negative
+tails are exercised by the signed-wide-tail campaign.
 Replay accepts larger values. The JSON worker composes tuples and affine
 transforms over those primitives. It checks rejection limits and supports
 one explicit failure tape. Failures with one integer choice or a supported

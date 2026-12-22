@@ -111,6 +111,27 @@ class HarnessTests(unittest.TestCase):
                                          "binary_search_integer_towards_zero"])
         self.assertEqual(r["result"]["draws"], [-30])
 
+    def test_signed_wide_tail(self):
+        import oracle
+        import reference
+        inputs = []
+        h.run(lambda tc: inputs.append(draw(tc, "signed-wide-tail", 33, True)),
+              seed=37, database=None, test_cases=96)
+        ends = set()
+        for c in inputs:
+            p = c["program"]
+            lo, hi = p["lo"], p["hi"]
+            ends.add(lo if lo < 0 else hi)
+            r = oracle.record(p, c["seed"], c["budget"])
+            self.assertEqual(len(r["trace"]), c["budget"])
+            for e in r["trace"]:
+                x, = e["draws"]
+                self.assertTrue(lo <= x <= hi)
+                node, = e["choice_nodes"]
+                self.assertEqual(node["value"], reference.encode(x))
+                self.assertEqual(reference.encode(x), ["integer", str(x)])
+        self.assertTrue({-(1 << 127), (1 << 127)-1}.issubset(ends))
+
     def test_bounded_integral(self):
         import oracle
         inputs = []

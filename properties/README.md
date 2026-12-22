@@ -714,3 +714,33 @@ python recheck.py reports/bounded-integral-before.json reports/haskell-scalars{,
 The selected reports contain 576 generated programs and two reductions.
 For the original Haskell and Rust comparison run `python bounded.py`
 from baselines/ with both projects prepared.
+
+### Wide integer tails
+
+`signed-wide-tail` selects either sign, 64, 65, 80, 96, 112 or 127
+magnitude bits, and spans of 255, 256, 257, 2^(bits−16) or half the
+positive endpoint rounded down. This tests narrow uniform windows and
+inverse-CDF samples past the machine-word boundary. The semantic test
+checks draw bounds, choice values and decimal tags independently.
+
+After building the ports, reuse `pairs` from Fixed pair worker rechecks.
+From properties/ with the oracle environment active
+
+```bash
+w=$(cd ../implementations/haskell && cabal list-bin exe:check)
+odin=../implementations/odin/build/check
+more=(--worker ../implementations/elixir/worker.sh --worker ../implementations/erlang/worker.sh --worker "$w")
+python recheck.py reports/odin-scalars.json --family signed-wide-tail \
+  --worker 'python -S ../implementations/python/worker.py' \
+  --worker 'python -S ../implementations/python/frontend_worker.py' \
+  --worker 'racket ../implementations/racket/worker.rkt' \
+  --worker ../implementations/ocaml/_build/default/check.exe \
+  --worker ../implementations/clojure/worker.sh "${more[@]}"
+python recheck.py reports/odin-scalars.json --family bounded-integral --family shifted-divisible \
+  "${pairs[@]}" "${more[@]}" --worker "$odin"
+```
+
+All eight additional workers matched the 96 wide cases after [F87](../FINDINGS.md#f87-ocaml-rejected-wide-intervals-before-sampling).
+All 19 paths matched 192 bounded and shifted cases. See the
+[Odin verification commands](../implementations/odin/README.md#verification)
+for the fresh campaign, historical recheck and negative control.

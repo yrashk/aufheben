@@ -272,3 +272,16 @@ let () =
   match run_hegel_test ~settings property with
   | exception Pair ([0;5], _) -> assert (List.mem [1;0] !history)
   | () -> failwith "missed minimum-length failure"
+
+(* F87. The generation range is wider than a machine word. *)
+let () =
+  let settings = Settings.with_seed64 ~test_cases:3 (Int64.of_string "0u10077959795979912286") in
+  let lo = Z.neg (Z.shift_left Z.one 127) in
+  let hi = Z.pred (Z.neg (Z.shift_left Z.one 126)) in
+  let values = ref [] in
+  run_hegel_test ~settings (fun tc ->
+    values := draw tc (wide_integers ~lo ~hi) :: !values);
+  assert (List.rev_map Z.to_string !values = [
+    "-85070591730234615865843651857942052865";
+    "-96082847625226747254560893484490817536";
+    "-163125943942895219097636324559741255680"])
