@@ -157,3 +157,42 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
 .rollup .breakdown td{display:block}
 .rollup>summary small{display:block;margin:4px 0 0}
 }
+.profile{overflow-wrap:anywhere}
+.profile>.kicker,.reading aside a{text-decoration:none}
+.identity,.docbar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.identity{border-block:1px solid;padding:16px 0;font-size:15px}
+.identity a:first-of-type{margin-left:auto}
+.reading{display:grid;grid-template-columns:23% minmax(0,1fr);gap:6%;padding-top:36px}
+.reading aside{position:sticky;top:18px;align-self:start;max-height:92vh;overflow:auto}
+.reading aside>a{display:block;padding:12px 0;border-top:1px solid var(--line);font-weight:600}
+.reading aside details{padding-bottom:10px;font-size:14px}
+.reading aside summary{position:relative;color:var(--dim)}
+.reading aside summary:after{top:0;font-size:17px}
+.reading aside details a{display:block;padding:5px 10px}
+.reading .prose{padding:0;margin:0;min-width:0}
+.reading section{scroll-margin-top:20px;padding:0 0 30px}
+.reading section+section{border-top:1px solid;padding-top:24px}
+.reading h2{font-size:clamp(32px,4vw,54px);line-height:1.1}
+.reading h3{font-size:clamp(26px,3vw,36px);margin:32px 0 12px}
+.reading :is(h2,h3,h4):target{color:var(--red);scroll-margin-top:20px}
+.docbar{justify-content:space-between;font:13px var(--mono)}
+.workers{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
+.worker{flex:1 1 280px;min-width:0;padding:16px 20px;background:#edeade;font-size:16px}
+.worker>div{font:13px var(--mono)}
+.worker>b{display:inline-block;font:450 36px var(--serif);letter-spacing:-.04em;margin:14px 6px 12px 0}
+.worker details{border-top:1px solid var(--line)}
+.worker summary{position:relative;padding:8px 30px 8px 0;font-weight:600}
+.worker summary:after{top:6px;font-size:19px}
+.worker details a{display:inline-block;max-width:100%;margin:0 12px 6px 0;font:13px var(--mono)}
+.reading pre .s1,.reading pre .s2{color:#cce296}
+.matrix th a:hover,.rollup th a:hover{text-decoration:underline}
+@media(max-width:760px){
+.reading{display:block;padding-top:12px}
+.reading aside{display:flex;position:static;flex-wrap:wrap;gap:6px 16px;margin-bottom:24px}
+.reading aside>a{padding:0;border:0;font-size:14px;text-decoration:underline}
+.reading aside details{display:none}
+.identity a:first-of-type{margin:0}
+.identity{gap:6px 18px;font-size:14px}
+.worker{padding:12px}
+}
+.reading aside small{display:inline;font:inherit}

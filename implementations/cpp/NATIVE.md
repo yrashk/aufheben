@@ -18,7 +18,7 @@ The [inventory](../PORTS.md) records upstream dependencies and attribution.
 
 From the repository root, compare tracked source files to the pinned
 archive with `python3 implementations/provenance.py cpp --diff`.
-The [comparison guide](PORTS.md#comparing-source-files) explains which
+The [comparison guide](../PORTS.md#comparing-source-files) explains which
 paths are mapped and how to interpret the output.
 
 <a id="cpp-adapted"></a>
@@ -26,7 +26,7 @@ paths are mapped and how to interpret the output.
 
 **Native adaptation.** [Upstream frontend at d3a78cb7](https://github.com/hegeldev/hegel/tree/d3a78cb7d2339888c7e6e9fd1d6ce68dbf784ccf/frontends/cpp)
 · [native header](adapted/include/hegel/hegel.h) · [build and tests](adapted/README.md)
-· [MIT license](LICENSE.hegel). The original binding report above uses an older pin.
+· [MIT license](LICENSE.hegel). The [original binding report](../../baselines/reports/cpp.json) uses an older pin.
 
 Five headers are verbatim (config, repr, primitives, numeric and temporal types).
 The generator part of core.h retains upstream type erasure and uses scoped

@@ -67,3 +67,18 @@ Each worker and property contributes once. A trace difference takes
 priority over an unsupported input or error. Otherwise all inputs must
 match for a property to count as matched. A missing row is untested.
 The exact-input fraction uses only recorded runs, including partial matches.
+
+### Implementation pages
+
+Each row of `ports.json` generates `implementation-LANGUAGE[-PROJECT].html`.
+The build reads the implementation's README and NATIVE notes directly.
+For projects sharing a folder, use a level-two heading with the language
+and project name in NATIVE.md. Each page includes that project's notes
+and shared sections. A project subdirectory's README, if present, appears
+before the shared guide.
+
+Property totals and links come from the same worker report as the property
+guide. Both Python workers link to a single API page. The shared Ruby
+worker links to both Ruby API pages. Original binding results use the
+separately pinned baseline reports. The site tests check local links and
+fragments across the generated pages.

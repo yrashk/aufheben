@@ -44,7 +44,8 @@ def plate():
     return ''.join(parts)
 
 
-def page(file, title, body):
+def page(file, title, body, interactive=True):
+    script = '<script defer src="site.js"></script>' if interactive else ""
     nav = [('index.html#implementations','Implementations'), ('properties.html','Properties'),
            ('baselines.html','Baselines'), ('findings.html','Findings')]
     links = ''.join(f'<a href="{url}" class="{"here" if url == file else ""}">{label}</a>' for url,label in nav)
@@ -53,7 +54,7 @@ def page(file, title, body):
 <title>{title} · Aufheben</title>
 <meta name="description" content="An executable specification for Hegel. Explore native implementations, property generators and comparisons with original bindings.">
 <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
+<link rel="stylesheet" href="style.css">{script}</head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><a class="brand" href="index.html">{LOGO}Aufheben</a><nav>{links}</nav>
 <a class="github" href="{REPO}">GitHub ↗</a></header>
@@ -79,18 +80,166 @@ def name(p):
     return esc(p['language']) + (f' <small>{esc(p["project"])}</small>' if p['project'] else '')
 
 
+def colored(code, lang, attrs):
+    try:
+        lexer = get_lexer_by_name(lang)
+    except ClassNotFound:
+        return esc(code)
+    return highlight(code,lexer,FORMATTER)
+
+def profile_url(p):
+    return 'implementation-' + '-'.join(filter(None, (p['directory'], p['project']))) + '.html'
+
+
+def worker_key(p):
+    if p['directory'] == 'swift':
+        return p['project']
+    if p['directory'] == 'cpp' and p['project']:
+        return 'cpp-' + p['project']
+    return p['directory']
+
+
+def profile_links(data):
+    links = {}
+    for p in data:
+        links.setdefault(worker_key(p), []).append((profile_url(p), p['project']))
+    links['python-frontend'] = links['python']
+    return links
+
+
+def worker_link(label, key, links):
+    targets = links.get(key, [])
+    if len(targets) == 1:
+        return f'<a href="{targets[0][0]}">{label}</a>'
+    return label + ''.join(f' <a href="{url}"><small>{esc(project)}</small></a>'
+                           for url,project in targets)
+
+
+def render_guide(path, p, siblings, prefix):
+    md = MarkdownIt('commonmark', {'html': False, 'highlight': colored}).enable('table')
+    text = path.read_text()
+    text = re.sub(r'(?m)^<a id="[a-z0-9-]+"></a>$', "", text)
+    if prefix == 'native' and len(siblings) > 1:
+        # Show only the selected frontend's notes and shared sections.
+        sections = {f"## {s['language']} {s['project']}".lower(): s['project']
+                    for s in siblings if s['project']}
+        parts = re.split(r'(?m)(?=^## )', text)
+        if p['directory'] == 'cpp' and p['project']:
+            # The preamble and first provenance command describe the scratch API.
+            first = next(i for i,part in enumerate(parts) if part.startswith('## C++ adapted'))
+            text = ''.join(parts[first:]).removeprefix('#')
+        else:
+            text = ''.join(part for part in parts
+                           if sections.get(part.splitlines()[0].lower(), p['project']) == p['project'])
+    tokens = md.parse(text)
+    headings = []
+    slugs = Counter()
+    for i,token in enumerate(tokens):
+        if token.type in ('heading_open', 'heading_close'):
+            token.tag = 'h' + str(min(6, int(token.tag[1])+1))
+            if token.type == 'heading_open':
+                slug = re.sub(r'[^a-z0-9-]+', '-', tokens[i+1].content.lower()).strip('-')
+                anchor = f'{prefix}-{slug}' + (f'-{slugs[slug]}' if slugs[slug] else '')
+                slugs[slug] += 1
+                token.attrSet('id', anchor)
+                headings.append((anchor, tokens[i+1].content))
+        for child in token.children or []:
+            if child.type != 'link_open':
+                continue
+            url = child.attrGet('href')
+            if url.startswith('https://'):
+                continue
+            file, sep, fragment = url.partition('#')
+            target = (path.parent/file).resolve()
+            require(target.is_relative_to(ROOT) and target.exists(), f'Broken link in {path}: {url}')
+            folder = ROOT/'implementations'/p['directory']
+            if target == folder/'NATIVE.md':
+                href = '#native'
+            elif target == folder/'README.md' and not fragment:
+                href = '#guide'
+            elif target == folder/'adapted/README.md':
+                href = 'implementation-cpp-adapted.html#frontend'
+            else:
+                root = TREE if target.is_dir() else BLOB
+                href = f'{root}/{target.relative_to(ROOT)}{sep}{fragment}'
+            child.attrSet('href', href)
+    require(headings, f'Missing title in {path}')
+    return md.renderer.render(tokens,md.options,{}), headings
+
+
+def profile(p, data, report, items):
+    folder = ROOT/'implementations'/p['directory']
+    siblings = [s for s in data if s['directory'] == p['directory']]
+    title = esc(p['language'] + (' · ' + p['project'] if p['project'] else ''))
+    pages = [('native', 'Origin and changes', folder/'NATIVE.md')]
+    if p['project'] and (folder/p['project']/'README.md').is_file():
+        pages.append(('frontend', 'Frontend guide', folder/p['project']/'README.md'))
+    pages.append(('guide', 'Shared guide' if len(siblings)>1 else 'Implementation guide', folder/'README.md'))
+    menu = ['<a href="#sample">Property results</a>']
+    content = []
+    for key,label,path in pages:
+        html, headings = render_guide(path, p, siblings, key)
+        menu.append(f'<a href="#{key}">{label}</a>')
+        if len(headings)>1:
+            toc = ''.join(f'<a href="#{a}">{esc(t)}</a>' for a,t in headings[1:])
+            menu.append(f'<details><summary>Sections ({len(headings)-1})</summary>{toc}</details>')
+        content.append(f'''<section id="{key}"><div class="docbar"><span class="kicker">{label}</span>
+        <a href="{BLOB}/{path.relative_to(ROOT)}">{path.name} ↗</a></div>{html}</section>''')
+    baseline = ''
+    if 'report' in p:
+        r = p['report']
+        c = r['counts']
+        menu.append('<a href="#baseline">Original binding</a>')
+        baseline = f'''<section id="baseline"><div class="kicker">Original binding</div>
+        <h2>Upstream baseline</h2><p>With its own Rust core <code>{esc(r["identity"]["core"])}</code>,
+        the original binding matched {c["run_matches"]} of {c["runs"]} attempted runs
+        and {c["replay_matches"]} of {c["replays"]} replay checks.
+        This battery has a separate <a href="baselines.html">scope and method</a>.</p>
+        <a href="{BLOB}/baselines/reports/{p["baseline"]}.json">Original report ↗</a></section>'''
+    samples = []
+    for worker in ([worker_key(p),'python-frontend'] if p['directory']=='python' else [worker_key(p)]):
+        results = report['workers'].get(worker, {})
+        rev = report.get('revisions',{}).get(worker,report['revision'])
+        groups = [[] for _ in OUTCOMES]
+        for item in items:
+            family = item['id']
+            groups[outcome(results.get(family))].append(
+                f'<a href="properties.html#result-{worker}--{family}">{family}</a>')
+        caption = {'ruby':'Shared Ruby engine','python':'Python engine',
+                   'python-frontend':'Python frontend'}.get(worker,'Native worker')
+        breakdown = ''.join(f'<details><summary>{OUTCOMES[i]} · {len(groups[i])}</summary>{"".join(groups[i])}</details>'
+                            for i in (0,1,3,2) if groups[i])
+        revision = f'<a href="{REPO}/commit/{rev}">{rev[:8]} ↗</a>' if results else 'Untested'
+        samples.append(f'''<div class="worker"><div>{caption} · {revision}</div>
+        <b>{len(groups[2])} / {len(items)}</b> properties matched{breakdown}</div>''')
+    related = ''.join(f'<a href="{profile_url(s)}">Also see {name(s)} →</a>' for s in siblings if s != p)
+    source = folder/p['project'] if p['project'] else folder
+    page(profile_url(p), title, f'''<section class="sub profile">
+    <a class="kicker" href="index.html#implementations">01 / Implementations</a>
+    <h1>{title}<span>.</span></h1><div class="identity">
+    <span class="tag {"adapt" if p["origin"]=="Native adaptation" else "new"}">{esc(p["origin"])}</span>
+    {f'<span>Original bridge · {esc(p["bridge"])}</span>' if p["bridge"] else ''}
+    <a href="{TREE}/{source.relative_to(ROOT)}">Source on GitHub ↗</a>
+    <a href="{BLOB}/{(folder/p["entry"]).relative_to(ROOT)}">Entry point ↗</a></div>
+    <div class="reading"><aside>{''.join(menu)}{related}</aside>
+    <div class="prose"><section id="sample"><div class="kicker">Property results</div>
+    <div class="workers">{''.join(samples)}</div>
+    <p class="note">A match covers all {report["count"]} generated inputs for one property.
+    Incomplete runs include unsupported inputs and worker errors.
+    <a href="properties.html#results">Compare all workers →</a></p></section>
+    {''.join(content)}{baseline}</div></div></section>''', interactive=False)
+
+
 def home(data, items):
     rows = []
     for p in data:
-        folder = p['directory']
         origin = p['origin']
-        suffix = f"#{folder}-{p['project']}" if p['project'] else ''
-        path = folder + ('/adapted' if folder == 'cpp' and p['project'] else '')
+        url = profile_url(p)
         tag = 'adapt' if origin=='Native adaptation' else 'new'
         bridge = esc(p['bridge'] or '—')
-        rows.append(f'''<tr data-group="{origin}"><th scope="row"><a href="{TREE}/implementations/{path}">{name(p)}</a></th>
+        rows.append(f'''<tr data-group="{origin}"><th scope="row"><a href="{url}">{name(p)}</a></th>
         <td><span class="tag {tag}">{origin}</span></td><td class="bridge">{bridge}</td>
-        <td><a href="{BLOB}/implementations/{folder}/NATIVE.md{suffix}">Notes ↗</a></td></tr>''')
+        <td><a href="{url}#native">Notes →</a></td></tr>''')
     n = len({p['directory'] for p in data})
     page('index.html','An executable specification',f'''
     <section class="hero"><div><div class="kicker">Property-based testing</div>
@@ -106,7 +255,7 @@ def home(data, items):
     <p class="intro">A native adaptation retains code from an upstream binding. A frontend written from scratch can still follow an existing API or reuse its tests.
     Open the notes to see what changed.</p>
     {toolbar('implementations',['Native adaptation','From scratch'],len(rows))}
-    <table><thead><tr><th>Language</th><th>Frontend origin</th><th class="bridge">Original bridge</th><th>Source</th></tr></thead>
+    <table><thead><tr><th>Language</th><th>Frontend origin</th><th class="bridge">Original bridge</th><th>Guide</th></tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     <p class="note">Ruby and Swift each have two APIs. A dash marks a new language without a corresponding original binding. See the <a href="{BLOB}/CONFORMANCE.md">coverage matrix</a> for tested behavior and remaining gaps.</p></section>''')
 
@@ -118,8 +267,8 @@ def baselines(data):
             continue
         r = p['report']
         c = r['counts']
-        url = f"{BLOB}/baselines/reports/{p['baseline']}.json"
-        rows.append(f'''<tr data-group=""><th scope="row"><a href="{url}">{name(p)} ↗</a></th>
+        url = profile_url(p) + '#baseline'
+        rows.append(f'''<tr data-group=""><th scope="row"><a href="{url}">{name(p)} →</a></th>
         <td>{esc(r['identity']['core'])}</td><td>{c['run_matches']} / {c['runs']}</td>
         <td>{c['replay_matches']} / {c['replays']}</td></tr>''')
     page('baselines.html','Original bindings',f'''<section class="sub"><div class="kicker">03 / Comparison</div>
@@ -147,9 +296,7 @@ def matrix_data(data, ids):
     report = json.loads((ROOT/'properties/reports/matrix.json').read_text())
     labels = {}
     for p in data:
-        key = p['project'] if p['directory']=='swift' else p['directory']
-        if key == 'cpp' and p['project']:
-            key = 'cpp-' + p['project']
+        key = worker_key(p)
         labels[key] = name(p)
     labels['cpp'] = 'C++ <small>from scratch</small>'
     labels['ruby'] = 'Ruby <small>shared engine</small>'
@@ -238,8 +385,6 @@ def matrix(family, labels, report):
         if not row:
             status,fraction = OUTCOMES[rank], '—'
         else:
-            revision = report.get('revisions', {}).get(key, report['revision'])
-            label = f'<a href="{REPO}/commit/{revision}" title="Tested at {revision[:8]}">{label}</a>'
             fraction = f'{row["matched"]} / {report["count"]}'
             status = OUTCOMES[rank]
             if row['errors']:
@@ -263,7 +408,7 @@ def matrix(family, labels, report):
     summary = ' · '.join(f'{n} {kind}' for n,kind in zip(totals,('differ','incomplete','matched','untested')) if n)
     return f'''<details class="matrix"><summary>Implementation results <small>{summary}</small></summary>
     <p class="note">Same {report["count"]} generated inputs per worker.
-    Worker names link to tested revisions. Both C++ frontends share one engine.
+    Worker names open implementation guides with tested revisions. Both C++ frontends share one engine.
     Counts show exact trace matches. Open a difference for the input and first discrepancy.
     Callback numbers start at one. The raw call index starts at zero.</p>
     <table><thead><tr><th>Worker</th><th>Outcome</th><th>Matches</th><th>First issue</th></tr></thead>
@@ -272,6 +417,10 @@ def matrix(family, labels, report):
 
 def guide(items, branches, source, data):
     labels,report = matrix_data(data,{i['id'] for i in items})
+    links = profile_links(data)
+    labels = {key:worker_link(label,key,links) for key,label in labels.items()}
+    for p in data:
+        profile(p, data, report, items)
     rows = [row for worker in report['workers'].values() for row in worker.values()]
     matched, different, errors = (sum(row[field] for row in rows)
                                   for field in ('matched','differences','errors'))
@@ -318,13 +467,6 @@ def findings():
     require(len(ids) == len(entries) and ids == {f'F{i:02d}' for i in range(1, len(entries)+1)},
             'Duplicate or missing finding ID')
 
-    def colored(code, lang, attrs):
-        try:
-            lexer = get_lexer_by_name(lang)
-        except ClassNotFound:
-            return esc(code)
-        return highlight(code,lexer,FORMATTER)
-
     md = MarkdownIt('commonmark', {'html': False, 'highlight': colored}).enable('table')
 
     def render(text):
@@ -343,7 +485,12 @@ def findings():
                 else:
                     path = ROOT / url.partition('#')[0]
                     require(path.is_file() and path.resolve().is_relative_to(ROOT), f'Bad evidence link {url}')
-                    child.attrSet('href', BLOB+'/'+url)
+                    guide = re.fullmatch(r'implementations/([a-z]+)/README.md(?:#([a-z0-9-]+))?', url)
+                    if guide:
+                        anchor = 'guide' + (f'-{guide[2]}' if guide[2] else '')
+                        child.attrSet('href', f'implementation-{guide[1]}.html#{anchor}')
+                    else:
+                        child.attrSet('href', BLOB+'/'+url)
         return md.renderer.render(tokens,md.options,{})
 
     cards = []

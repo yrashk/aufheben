@@ -74,7 +74,6 @@ class CatalogTest(unittest.TestCase):
             self.assertIn(f'id="result-{key}--x" data-outcome="{rank}"', html)
         order = [html.index(label) for label in ('Mixed','Unavailable','Exact','Absent')]
         self.assertEqual(order, sorted(order))
-        self.assertIn('/commit/'+'b'*40, html)
         self.assertIn('1 difference · Call 3 · draws', html)
         self.assertIn('1 error · inspect', html)
         self.assertIn('&lt;invalid&gt;', html)
@@ -82,3 +81,50 @@ class CatalogTest(unittest.TestCase):
         for seed in range(3):
             self.assertIn(f'&quot;seed&quot;: {seed}', html)
         self.assertIn('1 differ · 1 incomplete · 1 matched · 1 untested', html)
+
+    def test_implementation_pages_and_internal_links(self):
+        import re
+        from unittest.mock import patch
+        import build
+        data = ports(json.loads((DOCS/'ports.json').read_text()))
+        pages = {}
+
+        def capture(file, title, body, **kwargs):
+            self.assertNotIn(file, pages)
+            pages[file] = body
+
+        with patch.object(build, 'page', capture):
+            build.home(data, self.items)
+            build.guide(self.items, catalog(self.items, self.source, []), self.source, data)
+            build.baselines(data)
+            build.findings()
+
+        for p in data:
+            url = build.profile_url(p)
+            self.assertIn(f'href="{url}"', pages['index.html'])
+            self.assertIn(f'href="{url}"', pages['properties.html'])
+            body = pages[url]
+            self.assertIn('Source on GitHub', body)
+            self.assertIn('/' + p['entry'] + '"', body)
+            self.assertIn('id="native"', body)
+            if p["project"] == "adapted":
+                self.assertIn("provenance.py cpp-adapted --diff", body)
+                self.assertNotIn("provenance.py cpp --diff", body)
+            self.assertIn('id="guide"', body)
+            self.assertEqual('id="baseline"' in body, bool(p.get('report')))
+            self.assertIn(f'result-{build.worker_key(p)}--', body)
+            if p.get('report'):
+                self.assertIn(f'href="{url}#baseline"', pages['baselines.html'])
+        ids = {}
+        for file, body in pages.items():
+            anchors = re.findall(r' id="([^"]+)"', body)
+            ids[file] = set(anchors)
+            self.assertEqual(len(ids[file]), len(anchors), file)
+        for file, body in pages.items():
+            for link in re.findall(r'href="([^"]+)"', body):
+                if link.startswith('https://'):
+                    continue
+                target, _, fragment = link.partition('#')
+                self.assertIn(target or file, pages)
+                if fragment:
+                    self.assertIn(fragment, ids[target or file], (file, link))

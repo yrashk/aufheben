@@ -18,7 +18,7 @@ The [inventory](../PORTS.md) records upstream dependencies and attribution.
 
 From the repository root, compare tracked source files to the pinned
 archive with `python3 implementations/provenance.py rust --diff`.
-The [comparison guide](PORTS.md#comparing-source-files) explains which
+The [comparison guide](../PORTS.md#comparing-source-files) explains which
 paths are mapped and how to interpret the output.
 
 The local `generators::big_integers` extension uses Dashu for arithmetic.

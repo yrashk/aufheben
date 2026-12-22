@@ -18,7 +18,7 @@ The [inventory](../PORTS.md) records upstream dependencies and attribution.
 
 From the repository root, compare tracked source files to the pinned
 archive with `python3 implementations/provenance.py csharp --diff`.
-The [comparison guide](PORTS.md#comparing-source-files) explains which
+The [comparison guide](../PORTS.md#comparing-source-files) explains which
 paths are mapped and how to interpret the output.
 
 ## Short replay bodies
