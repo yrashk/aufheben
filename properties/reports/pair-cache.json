@@ -1,0 +1,302 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "examples": [
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "minimum": 2,
+          "maximum": 2,
+          "lo": 0,
+          "hi": 5,
+          "fail_at": 1
+        },
+        "seed": 0,
+        "budget": 32
+      },
+      "callbacks": 21,
+      "initial": [
+        4,
+        1
+      ],
+      "accepted_callbacks": [],
+      "final": [
+        0,
+        1
+      ],
+      "prior_callbacks_with_final_pair": [
+        8
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "minimum": 2,
+          "maximum": 2,
+          "lo": 0,
+          "hi": 5,
+          "fail_at": 2
+        },
+        "seed": 0,
+        "budget": 32
+      },
+      "callbacks": 20,
+      "initial": [
+        4,
+        1
+      ],
+      "accepted_callbacks": [
+        11,
+        12
+      ],
+      "final": [
+        0,
+        2
+      ],
+      "prior_callbacks_with_final_pair": [
+        12
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "minimum": 2,
+          "maximum": 2,
+          "lo": 0,
+          "hi": 5,
+          "fail_at": 3
+        },
+        "seed": 0,
+        "budget": 32
+      },
+      "callbacks": 20,
+      "initial": [
+        4,
+        1
+      ],
+      "accepted_callbacks": [
+        11,
+        13
+      ],
+      "final": [
+        0,
+        3
+      ],
+      "prior_callbacks_with_final_pair": [
+        13
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "minimum": 2,
+          "maximum": 2,
+          "lo": 0,
+          "hi": 5,
+          "fail_at": 4
+        },
+        "seed": 0,
+        "budget": 32
+      },
+      "callbacks": 20,
+      "initial": [
+        4,
+        1
+      ],
+      "accepted_callbacks": [
+        11
+      ],
+      "final": [
+        0,
+        4
+      ],
+      "prior_callbacks_with_final_pair": [
+        11
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "minimum": 2,
+          "maximum": 2,
+          "lo": 0,
+          "hi": 5,
+          "fail_at": 5
+        },
+        "seed": 0,
+        "budget": 32
+      },
+      "callbacks": 25,
+      "initial": [
+        4,
+        1
+      ],
+      "accepted_callbacks": [
+        11,
+        18
+      ],
+      "final": [
+        0,
+        5
+      ],
+      "prior_callbacks_with_final_pair": [
+        18
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "minimum": 2,
+          "maximum": 2,
+          "lo": 0,
+          "hi": 5,
+          "fail_at": 6
+        },
+        "seed": 0,
+        "budget": 32
+      },
+      "callbacks": 35,
+      "initial": [
+        3,
+        4
+      ],
+      "accepted_callbacks": [
+        17,
+        22
+      ],
+      "final": [
+        1,
+        5
+      ],
+      "prior_callbacks_with_final_pair": [
+        22
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "minimum": 2,
+          "maximum": 2,
+          "lo": 0,
+          "hi": 5,
+          "fail_at": 7
+        },
+        "seed": 0,
+        "budget": 32
+      },
+      "callbacks": 38,
+      "initial": [
+        3,
+        4
+      ],
+      "accepted_callbacks": [
+        21
+      ],
+      "final": [
+        2,
+        5
+      ],
+      "prior_callbacks_with_final_pair": [
+        21
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "minimum": 2,
+          "maximum": 2,
+          "lo": 0,
+          "hi": 5,
+          "fail_at": 8
+        },
+        "seed": 0,
+        "budget": 32
+      },
+      "callbacks": 41,
+      "initial": [
+        5,
+        5
+      ],
+      "accepted_callbacks": [
+        19,
+        28
+      ],
+      "final": [
+        3,
+        5
+      ],
+      "prior_callbacks_with_final_pair": [
+        28
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "minimum": 2,
+          "maximum": 2,
+          "lo": 0,
+          "hi": 5,
+          "fail_at": 9
+        },
+        "seed": 0,
+        "budget": 32
+      },
+      "callbacks": 36,
+      "initial": [
+        5,
+        5
+      ],
+      "accepted_callbacks": [
+        23
+      ],
+      "final": [
+        4,
+        5
+      ],
+      "prior_callbacks_with_final_pair": [
+        23
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "minimum": 2,
+          "maximum": 2,
+          "lo": 0,
+          "hi": 5,
+          "fail_at": 10
+        },
+        "seed": 0,
+        "budget": 32
+      },
+      "callbacks": 36,
+      "initial": [
+        5,
+        5
+      ],
+      "accepted_callbacks": [],
+      "final": [
+        5,
+        5
+      ],
+      "prior_callbacks_with_final_pair": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    }
+  ]
+}

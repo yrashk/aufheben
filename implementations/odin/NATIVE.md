@@ -13,6 +13,21 @@ Adapted generators, runner and test case APIs now use an Odin engine. System mat
 
 **Scope.** Full test parity and multiple failures remain open.
 
+## Collections and mutation
+
+[collections.odin](hegel/collections.odin) retains the five typed factories
+from the [pinned source](https://github.com/deepankarsharma/hegel-odin/blob/19fa871022c614961d6f68794f0a13675f6a5086/hegel/collections.odin).
+The collection handle now points to per-case Odin state. Native draws
+record continuation choices, rejection counts and forced decisions.
+The list-size test retains its upstream body. The uniqueness test uses
+integer map keys because the text generator is still missing.
+
+[test_case.odin](hegel/test_case.odin) records span positions for the
+mutation engine. [pair.odin](hegel/pair.odin) uses the existing Odin
+scalar simplifier and follows the [Zig pair algorithm](../zig/src/shrink.zig).
+The [checker](check/collections.odin) composes the native primitives for
+nested programs and sampling by position. No foreign engine runs these draws.
+
 ## Inspect the implementation
 
 See [the local guide](README.md) for build commands, tests and current limits.

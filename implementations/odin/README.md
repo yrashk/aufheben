@@ -1,10 +1,10 @@
-# Native Odin scalar subset
+# Native Odin engine
 
 **Native adaptation.** This frontend retains upstream code and runs on a local engine.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
-Import `hegel` from this directory. The stream, property runner, scalar
-shrinker and tape codec run in Odin. The only system library calls for
+Import `hegel` from this directory. The stream, property runner, collection generators,
+shrinkers and tape codec run in Odin. The only system library calls for
 sampling and compression are to libm and zlib. The original
 [Odin baseline](../../baselines/reports/odin.json) retains its own Rust
 engine. See [F12](https://yrashk.com/aufheben/findings.html#F12)
@@ -44,9 +44,9 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 36 tests passed, including 28 selected original tests and eight
-local checks. The verifier compared 399 runs with 13,619 callbacks and
-replayed 134 blobs. It skipped 340 unsupported runs. Without path
+All 43 tests passed, including selected upstream tests and native
+regressions. The verifier compared 573 runs with 19,447 callbacks and
+replayed 134 blobs. It skipped 166 unsupported runs. Without path
 arguments the checker speaks the JSON-lines protocol.
 
 With the oracle environment active, use Bash
@@ -71,6 +71,58 @@ matched 21 raw and 43 compressed tapes with prefix and malformed controls.
 Deliberate forced-flag corruption produced nine differences and reduced
 the first to 0…5.
 
+## Collections and fixed pairs
+
+Use `lists`, `unique_lists`, `sets`, `maps` and `arrays` with typed
+generators. For example, this property shrinks to a pair with sum 12.
+
+```odin
+result := hegel.run(proc(tc: ^hegel.Test_Case) {
+    xs := hegel.draw(tc, hegel.lists(hegel.integers(int, 0, 9), 2, 2))
+    hegel.expect(tc, xs[0]+xs[1] < 12)
+}, {seed = 5, test_cases = 256})
+defer hegel.destroy_run_result(&result)
+```
+
+The worker samples permutations, subsequences and dictionary keys by
+position. Typed `maps` can draw arbitrary keys and retry duplicates.
+The two paths have different choice histories. Each variable collection
+records continuation decisions, including forced starts and stops.
+Fixed lengths omit these decisions. The engine groups spans by label,
+including empty spans, when copying values across nested generators.
+
+Sum reduction covers two integers with the same bounds, starting at zero
+and ending at most at the signed 64-bit maximum. Intermediate arithmetic
+uses i128. The reducer tries deletion, shared offsets, individual
+simplification and redistribution. It stops after 500 improvements.
+Lists with other lengths can replay a failure blob against a sum predicate
+when the running total fits signed i128.
+
+From `properties/`, with Bash and the pinned oracle environment, run
+
+```bash
+w=../implementations/odin/build/check
+python differential.py --family list --family list-boundaries --family list-saturation --family list-precision --family fixed-vector-copies --family flags --family palette --family product --family records --family permutation --family subsequence --family repeated-populations --family dict --family dict-capacity --family flatmap --family filter --family filter-boundaries --family discard --cases 48 --vary-budget --seed 1451791 --out /tmp/od179a.json --worker "$w"
+python differential.py --family nested --family nested-limits --family nested-alias-paths --family branch --family alias-branches --family mixed-records --family set --family unique --family unique-pressure --family unique-precision --cases 64 --vary-budget --seed 1451792 --out /tmp/od179b.json --worker "$w"
+python differential.py --family fixed-pair-sum --family fixed-pair-bytes --family fixed-pair-wide --cases 128 --vary-budget --seed 1451793 --out /tmp/opair179.json --worker "$w"
+python recheck.py reports/zig-pair-limit-before.json reports/{fixed-pair-before,fixed-pair-bytes,fixed-pair-fresh,fixed-pair-wide,fixed-pair,ocaml-pairs-small,ocaml-pairs}.json --worker "$w" --replay --check-fixed
+python recheck.py reports/{erlang-sum-before,elixir-list-before,elixir-deletion-before,sum-continuation-before,sum-required-triples-before,sum-pairs-before,sum-triplets-fresh,java-sums-fixed,java-sum-bytes,fixed-pair-wide}.json --replay-only --check-fixed --worker "$w"
+python pair_replay.py reports/fixed-pair-wide.json --worker "$w"
+python -S mixed_campaign.py --offline reports/prefix-integers.json --worker "$w"
+python mixed_campaign.py --integer-tapes --cases 128 --seed 1451794 --worker "$w"
+python recheck.py reports/pair-limit.json reports/pair-cache.json --replay --check-fixed --worker "$w"
+```
+
+All 1,504 new collection and 384 new pair programs matched.
+The [Swift collection campaigns](../swift/README.md#collections-and-filter-retries)
+supplied 2,052 additional inputs and six reductions. The historical
+pair reports supplied 1,600 programs and four reductions, including
+1,008 replays and 1,008 changed predicates. Strict list replay matched
+906 failures and 906 changed predicates, skipping 414 nonfailures.
+Fourteen wide failures yielded 42 prefix checks and 42 negative controls.
+The mixed-tape tests covered 64 saved and 128 fresh programs, including
+47 raw and 81 compressed fresh tapes.
+
 ## Scope
 
 The public API includes typed integers through i128 and u128, booleans,
@@ -78,13 +130,13 @@ mapping, filtering, sampling, composite generators, assertions and
 reproduction. The worker exercises signed 128-bit endpoints and a subset
 of unsigned generation. It assumes affine arithmetic fits i128. It
 supports mixed primitive tuples for generation and explicit replay.
-Homogeneous primitive tuples now support [copy mutation](../../properties/README.md#mapped-tuple-mutation).
+See the [copy mutation checks](../../properties/README.md#mapped-tuple-mutation).
 The `counted_integers` helper returns the count followed by its values.
 Count-based reduction covers empty minima through upper bound 32 and
 positive minima through ten. Dynamic DEFLATE blocks for 48–128 byte
 tapes follow [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
-General multi-choice shrinking, nested span transformations, floats,
-collections, arbitrary-size integers and full unsigned sampling parity
+General multi-choice shrinking, variable-length list reduction, floats,
+text, arbitrary-size integers and full unsigned sampling parity
 are open. Single integer shrinking groups failures by source location.
 Derandomization uses seed zero. Only generation, optional shrinking,
 filter health checks and explicit replay have engine support. Database
@@ -106,5 +158,16 @@ The worker draws two endpoints, then draws within their inclusive range.
 The [sampling campaign](../../properties/README.md#dependent-sampling-cutoff)
 matched 472 generated cases and one reduction, including changes to the
 interval during mutation. General dependent shrinking remains open.
-The frozen verifier completed 462 runs, 15,515 callbacks and 134 replays,
-with 277 runs skipped.
+
+## Mutation and shrink controls
+
+From `properties/` both deliberate corruptions should return a nonzero
+exit code. All 16 nested traces exposed the altered forced flag. Fifteen
+pair programs entered shrinking and all 15 exposed the altered acceptance
+decision. The other program produced no shrink callback to change.
+
+```bash
+w=../implementations/odin/build/check
+python differential.py --family nested --cases 16 --control --seed 1451795 --budget 11 --out /tmp/odneg179.json --worker "$w"
+python differential.py --family fixed-pair-sum --cases 16 --control --seed 1451796 --budget 64 --out /tmp/opneg179.json --worker "$w"
+```

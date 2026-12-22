@@ -2575,3 +2575,32 @@ seed 1451772, 96 varied-budget cases and the pinned hegeltest 0.6.1 and
 libhegel 0.53.8. Before the fix, 26 cases differed. Both Swift paths and
 the 18 other paths covering this family matched all 96 programs and the
 reduction. See [reproduction instructions](properties/README.md#nested-generator-spans).
+
+## Odin collections and fixed-pair history (F157)
+
+Odin dev-2026-08-nightly 902106f at c673f74 matched 587/1,002 programs
+and 97/167 complete families, adding 185 cases and 31 families. Its 43
+tests passed with memory tracking. The verifier matched 573 runs, 19,447
+callbacks and 134 replays, skipping 166 unsupported runs. The 30-path
+matrix has 19,849 matches, 10,211 unavailable or errored runs and zero
+differences among completed comparisons.
+
+The [Odin guide](implementations/odin/README.md#collections-and-fixed-pairs)
+records the commands, replay checks and bounds. Odin, Racket and both
+Swift paths matched 1,504 fresh collection programs each. To repeat
+after generating the two reports, run from `properties/` in Bash.
+
+```bash
+base=../implementations/swift
+python recheck.py /tmp/od179a.json /tmp/od179b.json --worker ../implementations/odin/build/check \
+  --worker "$base/nassersala/.build/debug/Check" --worker "$base/semantical/.build/debug/Check" \
+  --worker "racket ../implementations/racket/worker.rkt"
+```
+
+Against hegeltest 0.6.1 and libhegel 0.53.8, all 25 pair-capable paths
+matched [384 fresh pairs and ten cache witnesses](properties/README.md#fixed-pair-cache-observations).
+The Rust observer can return a previously probed final failure without a
+visible acceptance. The stronger history checks also passed 1,984 generated
+pairs, four reductions and nine shrink-limit witnesses on Odin. These
+supplemental comparisons do not change the scoring denominator.
+General list shrinking, wider sums and complete API parity remain open.

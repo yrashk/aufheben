@@ -2395,7 +2395,7 @@ target directory for both Rust builds. The two groups can run separately.
 ```bash
 python pair_limit.py >/tmp/pair-limit.json && cmp /tmp/pair-limit.json reports/pair-limit.json
 (cd ../implementations/go && go build -o /tmp/go174 ./cmd/worker)
-python recheck.py reports/pair-limit.json --replay --check-fixed \
+first=(--worker ../implementations/odin/build/check \
   --worker "racket ../implementations/racket/worker.rkt" \
   --worker "python -S ../implementations/python/worker.py" \
   --worker "python -S ../implementations/python/frontend_worker.py" \
@@ -2404,7 +2404,8 @@ python recheck.py reports/pair-limit.json --replay --check-fixed \
   --worker "ruby --disable-gems ../implementations/ruby/worker.rb" \
   --worker "ruby --disable-gems ../implementations/ruby/meganemura-adapted/worker.rb" \
   --worker "../implementations/nim/build/worker" \
-  --worker "julia --project=../implementations/julia ../implementations/julia/worker.jl"
+  --worker "julia --project=../implementations/julia ../implementations/julia/worker.jl")
+python recheck.py reports/pair-limit.json --replay --check-fixed "${first[@]}"
 b=../implementations;oc=$b/ocaml/_build/default;rust=/tmp/auf-native-rust/debug
 workers=(--worker "$b/erlang/worker.sh" --worker "$b/elixir/worker.sh" --worker "$b/elixir/adapted/worker.sh" --worker "$oc/check.exe" --worker "$oc/adapted/check.exe"
  --worker "$rust/check" --worker "$rust/check-adapted" --worker "$b/cpp/build/check" --worker "$b/cpp/build/adapted-worker"
@@ -2413,7 +2414,7 @@ workers=(--worker "$b/erlang/worker.sh" --worker "$b/elixir/worker.sh" --worker 
 python recheck.py reports/pair-limit.json --replay --check-fixed "${workers[@]}"
 ```
 
-Each of the 24 workers matched nine traces, nine independent failure
+Each of the 25 workers matched nine traces, nine independent failure
 replays and nine changed predicates. Five probes reach the cap. These
 supplement the six scored examples. They do not test elapsed-time limits
 or the separate guard for stalled searches.
@@ -2480,3 +2481,35 @@ done
 python recheck.py reports/swift-nested-before.json "${nested[@]}" \
   --worker "$hs" --worker "$b/sbcl/worker.sh"
 ```
+
+## Fixed pair cache observations
+
+[The F157 campaign](pair_cache.py) holds the seed, budget and bounds
+fixed while exercising all ten positive sum thresholds for a pair in
+0…5. Callback numbers in [the report](reports/pair-cache.json) start at
+one. For threshold one the initial failure is [4, 1]. The final pair
+[0, 1] first appeared at callback eight. There are no visible acceptances.
+For threshold ten there are also no visible acceptances, but the initial
+and final pair agree.
+
+The oracle now checks the order and verdicts of the confirmations,
+strict improvement on visible acceptances and the existence of a prior
+failing callback with the final pair. A cached failing probe can become
+the new best pair without another visible acceptance. This check applies
+to fixed nonnegative integer pairs with lower bound zero and a sum
+threshold, excluding divisibility or parity filters.
+
+Use the two Bash arrays from [the limit check](#fixed-pair-improvement-limit)
+before changing `workers` for any other test. From this directory run
+
+```bash
+python pair_cache.py >/tmp/pair-cache.json && cmp /tmp/pair-cache.json reports/pair-cache.json
+w=../implementations/odin/build/check
+python differential.py --family fixed-pair-sum --family fixed-pair-bytes --family fixed-pair-wide --cases 128 --vary-budget --seed 1451793 --out /tmp/opair179.json --worker "$w"
+python recheck.py reports/pair-cache.json /tmp/opair179.json --replay --check-fixed "${first[@]}" "${workers[@]}"
+```
+
+All 25 paths matched the ten witnesses and the 384 varied-budget cases.
+Each path replayed 196 failures and checked 196 changed predicates.
+The [negative controls](test_pair_limit.py) corrupt verdicts, confirmation
+choices, acceptance flags, final callbacks and the reported result.

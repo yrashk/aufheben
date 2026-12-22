@@ -1092,6 +1092,13 @@
       "title": "Swift grouped tuples with different component types for mutation",
       "case": "Draw a tuple containing an empty Boolean list, a pair of Booleans and another empty Boolean list. Use seed 635340061526619149 and budget 11.",
       "body": "**Fixed in both Swift adaptations.** Each empty list consumes zero choices, but its position still matters when the runner selects a repeated generator. The [nested campaign](properties/reports/swift-nested-before.json) found 26 mismatches in 96 programs. Hegel reduced them to a case with just two Boolean choices.\n\n| Callback 11 | Returned value |\n| --- | --- |\n| Rust reference | `[[], [false, false], []]` |\n| Earlier Swift collection code | `[[], [true, true], []]` |\n\nAt ten successful draws the runner can copy choices between repeated generators. Swift placed the outer tuple and the inner pair in one group. It also omitted the two empty list spans. That changed which mutation used the next random word.\n\nSwift now groups tuples, lists and branches by their component types. It keeps empty spans at distinct positions and counts identical spans under the same label once. The [native regression](implementations/swift/Tests/EngineTests/Engine.swift) checks the eleventh callback. This was a development bug in the shared Swift engine. The original upstream bindings were unchanged."
+    },
+    {
+      "id": "F157",
+      "category": "Shrinking",
+      "title": "A fixed pair can shrink without a visible acceptance",
+      "case": "Draw two integers from 0 through 5. Fail if their sum reaches 1. Use seed 0 and budget 32.",
+      "body": "**Reference behavior, reproduced on all 25 pair-capable paths.** Rust reports a smaller final pair even though every observed shrink callback has `accepted: false`.\n\n| Callback | Draw | Observation |\n| --- | --- | --- |\n| 2 | `[4, 1]` | First failure |\n| 3–7 | `[4, 1]` | Five confirmations |\n| 8 | `[0, 1]` | Failing probe, acceptance flag false |\n| 21 | `[0, 1]` | Final failure |\n\nThe engine can reuse a cached probe without calling the property again. The acceptance flag describes that callback. It cannot tell you whether the pair becomes the best failure later.\n\nThe [oracle](properties/oracle.py) now checks that every visible acceptance strictly improves the pair and that the final pair is a previously observed failure at least as small as the best visible one. The [ten thresholds](properties/reports/pair-cache.json) include both visible and silent improvements. The [negative controls](properties/test_pair_limit.py) also reject incorrect confirmations, impossible verdicts and inconsistent final results. See [F112](#F112) for a related counted draw."
     }
   ]
 }

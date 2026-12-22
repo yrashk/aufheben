@@ -231,6 +231,63 @@ def validate_sequence(p, run):
             raise ValueError("sequence fields disagree with choices")
 
 
+def validate_pair_history(p, run):
+    """Check fixed-pair failure history, allowing silent adoption of cached probes."""
+    if not (p["kind"] == "list" and p["minimum"] == p["maximum"] == 2
+            and p["lo"] == 0 and "fail_at" in p
+            and not p.get("even_only") and "multiple_of" not in p):
+        return
+    trace, result = run["trace"], run["result"]
+    best = None
+    failures = set()
+    confirmations = accepted = 0
+    for i, event in enumerate(trace):
+        phase, verdict = event["phase"], event["verdict"]
+        if best is None:
+            expected = "generate"
+        elif confirmations < 5:
+            expected = "unreported"
+        else:
+            expected = "final" if i == len(trace)-1 else "shrink"
+        if phase != expected:
+            raise ValueError("incorrect fixed-pair phase")
+        if verdict == "interrupted":
+            if phase != "shrink" or event.get("accepted") is not False:
+                raise ValueError("invalid interrupted pair attempt")
+            continue
+        pair = tuple(event["draws"][0])
+        fails = p["fail_at"] <= sum(pair) <= p.get("fail_through", sum(pair))
+        if verdict != ("fail" if fails else "pass"):
+            raise ValueError("fixed-pair verdict disagrees with sum")
+        if phase == "unreported":
+            if pair != best or event["choice_nodes"] is not None:
+                raise ValueError("fixed-pair confirmation changed")
+            confirmations += 1
+        elif phase == "generate" and fails:
+            best = pair
+        elif phase == "shrink":
+            if type(event.get("accepted")) is not bool:
+                raise ValueError("missing pair acceptance decision")
+            if event["accepted"]:
+                if not fails or pair >= best:
+                    raise ValueError("accepted pair did not improve")
+                accepted += 1
+                best = pair
+        elif phase == "final":
+            # An earlier failing probe may have been reused from cache
+            # without a second callback reporting its acceptance (F157).
+            if pair not in failures or pair > best:
+                raise ValueError("final pair is unseen or worse")
+        if fails:
+            failures.add(pair)
+    if best is None:
+        if result["status"] != "pass":
+            raise ValueError("unexpected fixed-pair result")
+    elif (trace[-1]["phase"] != "final" or result["status"] != "fail"
+          or result["draws"] != trace[-1]["draws"] or accepted > 500):
+        raise ValueError("invalid fixed-pair result or improvement count")
+
+
 def record(p, seed, budget=ref.OPTIONS["test_cases"]):
     if p["kind"] == "streams" and not p.get("shrink"):
         return ref.record(p, seed, budget=budget, phases=(h.Phase.generate,))
@@ -238,6 +295,7 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
         run = ref.record(p, seed, budget=budget)
         if p["kind"] in ("list", "sequence"):
             validate_sequence(p, run)
+            validate_pair_history(p, run)
         if p["kind"] == "tuple":
             validate_product(p["parts"], run, budget)
         if p["kind"] == "dependent":

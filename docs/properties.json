@@ -554,7 +554,7 @@
   {
     "id": "fixed-pair-sum",
     "group": "List shrinking",
-    "description": "Keep exactly two integer choices and shrink their sum without deleting either position.",
+    "description": "Shrink two integers while preserving a failing sum. Check confirmations, interrupted deletions, and strictly improving accepted pairs. The final pair may reuse an earlier failing probe.",
     "reviewed": "2598e754b342dce8a38fee3fb173adb8b8277c5f53e75953cf86aa939f38db94"
   },
   {
