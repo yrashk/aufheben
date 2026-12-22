@@ -1,13 +1,15 @@
 # C++ implementation notes
 
 
-**From scratch.** [Pinned hegeldev/hegel source](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/cpp) at `d5c3c7388768de8c039a46bc09edb44344ec438f` · [original binding report](../../baselines/reports/cpp.json)
+**From scratch.** Aufheben independently implements part of the API provided by [hegeldev/hegel at `d5c3c738`](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/cpp).
 
 The header implements the public generator subset directly. Integer sampling and reduction use local headers and GMP. No linked Hegel library is needed.
 
 **Source evidence.** Compare the pinned include tree with `include/hegel/`. API names follow the frontend. The local check program exercises callbacks and replay. See the [Hegel license](LICENSE.hegel).
 
-**Execution.** C ABI → [`include/hegel/hegel.h`](include/hegel/hegel.h) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/a8d9b4b5741b0c4469b1ba06c460eb9bd5fc2296).
+**Native entry point.** [`include/hegel/hegel.h`](include/hegel/hegel.h) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/a8d9b4b5741b0c4469b1ba06c460eb9bd5fc2296).
+
+**Upstream comparison.** We tested the unmodified binding separately. [Upstream test results](../../baselines/reports/cpp.json).
 
 **Scope.** The upstream type-erased generator interface and full test suite remain open.
 
@@ -26,7 +28,7 @@ paths are mapped and how to interpret the output.
 
 **Native adaptation.** [Upstream frontend at d3a78cb7](https://github.com/hegeldev/hegel/tree/d3a78cb7d2339888c7e6e9fd1d6ce68dbf784ccf/frontends/cpp)
 · [native header](adapted/include/hegel/hegel.h) · [build and tests](adapted/README.md)
-· [MIT license](LICENSE.hegel). The [original binding report](../../baselines/reports/cpp.json) uses an older pin.
+· [MIT license](LICENSE.hegel). The [separate upstream test results](../../baselines/reports/cpp.json) cover an older revision of the unmodified binding.
 
 Five headers are verbatim (config, repr, primitives, numeric and temporal types).
 The generator part of core.h retains upstream type erasure and uses scoped

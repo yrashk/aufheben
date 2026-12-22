@@ -1,13 +1,15 @@
 # OCaml implementation notes
 
 
-**From scratch.** [Pinned hegeldev/hegel source](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/ocaml) at `d5c3c7388768de8c039a46bc09edb44344ec438f` · [original binding report](../../baselines/reports/ocaml.json)
+**From scratch.** Aufheben independently implements part of the API provided by [hegeldev/hegel at `d5c3c738`](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/ocaml).
 
 Local OCaml modules provide the public subset, stream, reducer and tape. Zarith provides arbitrary-precision arithmetic. Camlzip handles decompression and fallback compression.
 
 **Source evidence.** The signature targets the original primitive API. Selected primitive examples in `check.ml` use a local exception helper. See the [Hegel license](LICENSE.hegel).
 
-**Execution.** libhegel FFI → [`hegel.ml`](hegel.ml) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/f1e51b9f15b0b1a730b75421c155003b923fd226).
+**Native entry point.** [`hegel.ml`](hegel.ml) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/f1e51b9f15b0b1a730b75421c155003b923fd226).
+
+**Upstream comparison.** We tested the unmodified binding separately. [Upstream test results](../../baselines/reports/ocaml.json).
 
 **Scope.** Source locations and labels are accepted but ignored.
 

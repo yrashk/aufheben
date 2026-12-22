@@ -1,13 +1,15 @@
 # Python implementation notes
 
 
-**Native adaptation.** [Pinned hegeldev/hegel source](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python) at `d5c3c7388768de8c039a46bc09edb44344ec438f` · [original binding report](../../baselines/reports/python.json)
+**Native adaptation.** This frontend retains code from [hegeldev/hegel at `d5c3c738`](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python) and uses a native engine.
 
 This port replaces the PyO3 extension with a Python module implementing the same bridge contract. The frontend runner and exports changed. The direct portable worker bypasses that runner, so the frontend worker is tested separately.
 
 **Source evidence.** `upstream-native.pyi` matches the original stub. Compare `hegel/runner.py` and `hegel/__init__.py`. The top-level test files are retained, excluding the separate Hypothesis port. See the [license](LICENSE) and [engine notice](LICENSE.hegel).
 
-**Execution.** PyO3 extension → [`hegel/_native.py`](hegel/_native.py) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/43c997cfc5e7941187ce9963f592a5bd6ab3a35e).
+**Native entry point.** [`hegel/_native.py`](hegel/_native.py) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/43c997cfc5e7941187ce9963f592a5bd6ab3a35e).
+
+**Upstream comparison.** We tested the unmodified binding separately. [Upstream test results](../../baselines/reports/python.json).
 
 **Scope.** Some settings are ignored. Database, targeting, stateful behavior and general shrinking remain incomplete.
 

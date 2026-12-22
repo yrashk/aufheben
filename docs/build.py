@@ -189,13 +189,14 @@ def profile(p, data, report, items):
     if 'report' in p:
         r = p['report']
         c = r['counts']
-        menu.append('<a href="#baseline">Original binding</a>')
-        baseline = f'''<section id="baseline"><div class="kicker">Original binding</div>
-        <h2>Upstream baseline</h2><p>With its own Rust core <code>{esc(r["identity"]["core"])}</code>,
-        the original binding matched {c["run_matches"]} of {c["runs"]} attempted runs
+        menu.append('<a href="#baseline">Upstream comparison</a>')
+        baseline = f'''<section id="baseline"><div class="kicker">Separate comparison</div>
+        <h2>Unmodified upstream binding</h2><p>These results apply only to the upstream binding at revision <code>{esc(r["revision"][:8])}</code>.
+        With Rust core <code>{esc(r["identity"]["core"])}</code>,
+        the upstream binding matched {c["run_matches"]} of {c["runs"]} attempted runs
         and {c["replay_matches"]} of {c["replays"]} replay checks.
         This battery has a separate <a href="baselines.html">scope and method</a>.</p>
-        <a href="{BLOB}/baselines/reports/{p["baseline"]}.json">Original report ↗</a></section>'''
+        <a href="{BLOB}/baselines/reports/{p["baseline"]}.json">Upstream test report ↗</a></section>'''
     samples = []
     for worker in ([worker_key(p),'python-frontend'] if p['directory']=='python' else [worker_key(p)]):
         results = report['workers'].get(worker, {})
@@ -218,7 +219,6 @@ def profile(p, data, report, items):
     <a class="kicker" href="index.html#implementations">01 / Implementations</a>
     <h1>{title}<span>.</span></h1><div class="identity">
     <span class="tag {"adapt" if p["origin"]=="Native adaptation" else "new"}">{esc(p["origin"])}</span>
-    {f'<span>Original bridge · {esc(p["bridge"])}</span>' if p["bridge"] else ''}
     <a href="{TREE}/{source.relative_to(ROOT)}">Source on GitHub ↗</a>
     <a href="{BLOB}/{(folder/p["entry"]).relative_to(ROOT)}">Entry point ↗</a></div>
     <div class="reading"><aside>{''.join(menu)}{related}</aside>
@@ -253,9 +253,9 @@ def home(data, items):
     <article><i>03</i><h3>Elevate</h3><p>Turn observed behavior into shared tests. Generate fresh programs and shrink any differences.</p></article></div>
     <section id="implementations"><div class="kicker">01 / Native engines</div><h2>Implementations</h2>
     <p class="intro">A native adaptation retains code from an upstream binding. A frontend written from scratch can still follow an existing API or reuse its tests.
-    Open the notes to see what changed.</p>
+    The bridge column describes how the upstream binding calls Rust. Aufheben runs each engine locally.</p>
     {toolbar('implementations',['Native adaptation','From scratch'],len(rows))}
-    <table><thead><tr><th>Language</th><th>Frontend origin</th><th class="bridge">Original bridge</th><th>Guide</th></tr></thead>
+    <table><thead><tr><th>Language</th><th>Frontend origin</th><th class="bridge">Upstream bridge</th><th>Guide</th></tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     <p class="note">Ruby and Swift each have two APIs. A dash marks a new language without a corresponding original binding. See the <a href="{BLOB}/CONFORMANCE.md">coverage matrix</a> for tested behavior and remaining gaps.</p></section>''')
 

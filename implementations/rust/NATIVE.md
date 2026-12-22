@@ -1,13 +1,15 @@
 # Rust implementation notes
 
 
-**From scratch.** [Pinned hegeldev/hegel source](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust) at `d5c3c7388768de8c039a46bc09edb44344ec438f` · [original binding report](../../baselines/reports/rust.json)
+**From scratch.** Aufheben independently implements part of the API provided by [hegeldev/hegel at `d5c3c738`](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust).
 
 The independent hegeltest package exports hegel. Its procedural macro, stream, reducer and blob codec run without the reference crate.
 
 **Source evidence.** Two distribution tests adapt upstream examples and omit database and health settings. Compare the two macro definitions to inspect the narrower signature. See the [Hegel license](LICENSE.hegel).
 
-**Execution.** hegeltest-c → [`src/lib.rs`](src/lib.rs) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/909795bc317e0760981ad83abe3cd6c7ad84c885).
+**Native entry point.** [`src/lib.rs`](src/lib.rs) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/909795bc317e0760981ad83abe3cd6c7ad84c885).
+
+**Upstream comparison.** We tested the unmodified binding separately. [Upstream test results](../../baselines/reports/rust.json).
 
 **Scope.** The attribute macro and public generator set are partial.
 

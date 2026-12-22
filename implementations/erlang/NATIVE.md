@@ -1,13 +1,15 @@
 # Erlang implementation notes
 
 
-**Native adaptation.** [Pinned ghuntley/hegel-erlang source](https://github.com/ghuntley/hegel-erlang/tree/44b4c8e109313f14733b06f2025e64f3c65a0bc9) at `44b4c8e109313f14733b06f2025e64f3c65a0bc9` · [original binding report](../../baselines/reports/erlang.json)
+**Native adaptation.** This frontend retains code from [ghuntley/hegel-erlang at `44b4c8e1`](https://github.com/ghuntley/hegel-erlang/tree/44b4c8e109313f14733b06f2025e64f3c65a0bc9) and uses a native engine.
 
 The facade and generator combinators were adapted to call OTP code for sampling, search and replay.
 
 **Source evidence.** `include/hegel.hrl` and `test/hegel_tests.erl` are identical. Compare `src/hegel.erl` and `src/hegel_gen.erl` to see the changed call sites. See the [license](LICENSE.hegel-erlang) and [engine notice](LICENSE.hegel).
 
-**Execution.** hegel_nif → [`src/hegel.erl`](src/hegel.erl) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/2851404e2a09530c99facbfb51aa117de56e7ad2).
+**Native entry point.** [`src/hegel.erl`](src/hegel.erl) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/2851404e2a09530c99facbfb51aa117de56e7ad2).
+
+**Upstream comparison.** We tested the unmodified binding separately. [Upstream test results](../../baselines/reports/erlang.json).
 
 **Scope.** Float, binary, text and event APIs remain incomplete.
 

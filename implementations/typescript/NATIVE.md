@@ -1,13 +1,15 @@
 # TypeScript implementation notes
 
 
-**Native adaptation.** [Pinned hegeldev/hegel source](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/typescript) at `d5c3c7388768de8c039a46bc09edb44344ec438f` · [original binding report](../../baselines/reports/typescript.json)
+**Native adaptation.** This frontend retains code from [hegeldev/hegel at `d5c3c738`](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/typescript) and uses a native engine.
 
 The frontend exports, generators and build configuration are adapted to run compiled TypeScript with Node built-ins. The stream, shrinking and replay modules are local.
 
 **Source evidence.** Eight original test files match byte-for-byte, including arrays, binary, integers and text. Compare the entry point and generators for the implementation changes. See the [Hegel license](LICENSE.hegel).
 
-**Execution.** Native library or Wasm → [`src/index.ts`](src/index.ts) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/f81e0cbf1ebd9174f33472364a9eaa5cef8a46d8).
+**Native entry point.** [`src/index.ts`](src/index.ts) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/f81e0cbf1ebd9174f33472364a9eaa5cef8a46d8).
+
+**Upstream comparison.** We tested the unmodified binding separately. [Upstream test results](../../baselines/reports/typescript.json).
 
 **Scope.** The portable worker exercises a subset of generator and runner behavior.
 

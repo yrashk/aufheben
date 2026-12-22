@@ -1,13 +1,15 @@
 # Go implementation notes
 
 
-**Native adaptation.** [Pinned hegeldev/hegel source](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/go) at `d5c3c7388768de8c039a46bc09edb44344ec438f` · [original binding report](../../baselines/reports/go.json)
+**Native adaptation.** This frontend retains code from [hegeldev/hegel at `d5c3c738`](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/go) and uses a native engine.
 
 The module retains its import path. Native state replaces the foreign TestCase handle, and the testing.T wrapper runs locally with CGO disabled.
 
 **Source evidence.** `collections.go`, `composite.go` and the composite, filter, maps and oneof test files are identical. Compare the combinators and labels separately. See the [license](LICENSE) and [engine notice](LICENSE.hegel).
 
-**Execution.** purego and cgo → [`runner.go`](runner.go) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/a00a4ab751823fa5fe36439317622696db816e87).
+**Native entry point.** [`runner.go`](runner.go) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/a00a4ab751823fa5fe36439317622696db816e87).
+
+**Upstream comparison.** We tested the unmodified binding separately. [Upstream test results](../../baselines/reports/go.json).
 
 **Scope.** CLI, FFI-specific and other upstream tests are outside the verified subset.
 

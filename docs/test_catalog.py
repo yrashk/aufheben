@@ -114,6 +114,11 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual('id="baseline"' in body, bool(p.get('report')))
             self.assertIn(f'result-{build.worker_key(p)}--', body)
             if p.get('report'):
+                self.assertIn('Unmodified upstream binding', body)
+                self.assertIn('Upstream comparison', body)
+                self.assertNotIn('original binding report', body.lower())
+                self.assertIn('independently implements' if p['origin'] == 'From scratch'
+                              else 'retains code from', body)
                 self.assertIn(f'href="{url}#baseline"', pages['baselines.html'])
         ids = {}
         for file, body in pages.items():

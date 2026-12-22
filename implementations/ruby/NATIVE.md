@@ -2,25 +2,29 @@
 
 ## Ruby meganemura
 
-**From scratch.** [Pinned meganemura/hegel-ruby source](https://github.com/meganemura/hegel-ruby/tree/cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c) at `cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c` · [original binding report](../../baselines/reports/meganemura.json)
+**From scratch.** Aufheben independently implements part of the API provided by [meganemura/hegel-ruby at `cdf4dccd`](https://github.com/meganemura/hegel-ruby/tree/cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c).
 
 The local entry point implements the API subset over the shared Ruby engine in `lib/`. Use one load path per process.
 
 **Source evidence.** Generator tests adapt examples from the original generator and conformance tests. A shared API name does not establish source reuse. See the [license](meganemura/LICENSE.txt) and [engine notice](LICENSE.hegel).
 
-**Execution.** Native extension → [`meganemura/lib/hegel.rb`](meganemura/lib/hegel.rb) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/95fc231ef096e978a7aa77ad399bcc159e3fda1c).
+**Native entry point.** [`meganemura/lib/hegel.rb`](meganemura/lib/hegel.rb) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/95fc231ef096e978a7aa77ad399bcc159e3fda1c).
+
+**Upstream comparison.** We tested the unmodified binding separately. [Upstream test results](../../baselines/reports/meganemura.json).
 
 **Scope.** Derandomization uses seed zero. Reporting and settings are partial.
 
 ## Ruby hiasinho
 
-**Native adaptation.** [Pinned hiasinho/hegel-ruby source](https://github.com/hiasinho/hegel-ruby/tree/35927a2f4bde5af2de485ad9b4495ba6da108e6d) at `35927a2f4bde5af2de485ad9b4495ba6da108e6d` · [original binding report](../../baselines/reports/hiasinho.json)
+**Native adaptation.** This frontend retains code from [hiasinho/hegel-ruby at `35927a2f`](https://github.com/hiasinho/hegel-ruby/tree/35927a2f4bde5af2de485ad9b4495ba6da108e6d) and uses a native engine.
 
 The earlier API has a separate Ruby facade over the same engine. Native::Error is a compatibility exception.
 
 **Source evidence.** The integers, arrays and test methods in lib/hegel.rb match the original. The public API and runner tests were adapted. The engine identity assertion now checks aufheben-ruby. See the [license](hiasinho/LICENSE) and [engine notice](LICENSE.hegel).
 
-**Execution.** Ruby FFI → [`hiasinho/lib/hegel.rb`](hiasinho/lib/hegel.rb) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/95fc231ef096e978a7aa77ad399bcc159e3fda1c).
+**Native entry point.** [`hiasinho/lib/hegel.rb`](hiasinho/lib/hegel.rb) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/95fc231ef096e978a7aa77ad399bcc159e3fda1c).
+
+**Upstream comparison.** We tested the unmodified binding separately. [Upstream test results](../../baselines/reports/hiasinho.json).
 
 **Scope.** The original uses libhegel 0.44.0. This port targets the shared oracle.
 
