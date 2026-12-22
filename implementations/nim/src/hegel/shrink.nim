@@ -162,14 +162,12 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
       for i in places: xs[i] = v
       attempt(xs)
     discard group(0)
-    while true:
-      let v = best[places[0]]
-      discard group(v div 2)
-      for step in [2,1]:
-        search(proc(k:int):bool = group(best[places[0]]-k*step))
-      if best[places[0]] == v: break
+    let base = best[places[0]]
+    search(proc(k:int):bool = group(base shr min(k,63)))
+    for step in [2,1]:
+      search(proc(k:int):bool = group(best[places[0]]-k*step))
 
-  proc deleteAndGroup() =
+  proc deleteSpans() =
     while true:
       let old = best[0..^1]
       var k = 0
@@ -178,6 +176,8 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
         attempt(best[0..<i] & best[i+1..^1])
         inc k
       if old == best: break
+
+  proc duplicates() =
     if best.len > 1:
       attempt(@[])
       while true:
@@ -214,7 +214,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
   proc chunks() =
     var ts = tape(best)
     let n = ts.len
-    for k in countdown(4,1):
+    for k in countdown(5,1):
       for i in 0..n-k: raw(ts[0..<i] & ts[i+k..^1])
     for k in countdown(n-1,1):
       for i in countdown(n-k-1,0):
@@ -236,48 +236,72 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
           i += k
       k = k div 2
 
-  proc pairPasses() =
+  proc coordinated() =
+    let n = best.len
+    proc two(i,x,j,y:int):bool {.discardable.} =
+      var xs = best
+      xs[i] = x
+      xs[j] = y
+      attempt(xs)
     while true:
       let start = best
-      var left = 0
-      var right = start[0]
-      while right-left > 1:
-        let mid = left+(right-left) div 2
-        let delta = start[0]-mid
-        if delta <= hi-start[1] and attempt(@[mid,start[1]+delta]):
-          right = mid
-        else: left = mid
+      for gap in 1..<min(8,n):
+        for i in countdown(n-gap-1,0):
+          let j = i+gap
+          let a = best[i]
+          let b = best[j]
+          if a <= hi-b and two(i,0,j,a+b): continue
+          var left = 0
+          var right = a
+          while right-left > 1:
+            let mid = left+(right-left) div 2
+            let delta = a-mid
+            if delta <= hi-b and two(i,mid,j,b+delta): right = mid
+            else: left = mid
       if start == best: break
-    let x = best[0]
-    let y = best[1]
-    search(proc(k:int):bool = k <= min(x,y) and attempt(@[x-k,y-k]))
-    let a = best[0]
-    let b = best[1]
-    let lower = @[0,a-1].deduplicate
-    for v in lower:
-      attempt(@[v,b])
-      attempt(@[v])
-    attempt(@[a])
-    attempt(@[a,0])
-    attempt(@[a,b-1])
-    for v in lower:
-      var improved = false
-      for k in [1,2,4]:
-        if k <= hi-b and attempt(@[v,b+k]):
-          improved = true
-          break
-      if improved: continue
-      var n = 1
-      while n <= min(128,hi):
-        attempt(@[v,n-1])
-        attempt(@[v,n])
-        n *= 2
-      attempt(@[v,hi])
+    for i in 0..<n:
+      for j in i+1..<min(n,i+4):
+        let x = best[i]
+        let y = best[j]
+        search(proc(k:int):bool = k <= min(x,y) and two(i,x-k,j,y-k))
+    if n < maximum and attempt(best[0..^2]): return
+    # Odd gaps lower an integer next to a continuation flag.
+    for gap in 1..3:
+      for i in 0..<n:
+        if gap == 1 and attempt(best[0..<i]): return
+        if best[i] == 0: continue
+        for v in @[0,best[i]-1].deduplicate:
+          if gap == 2:
+            if i+1 == n: continue
+            let b = best[i+1]
+            var improved = false
+            for k in [1,2,4]:
+              if k <= hi-b and two(i,v,i+1,b+k):
+                improved = true
+                break
+            if improved: continue
+            var k = 1
+            while k <= min(128,hi):
+              two(i,v,i+1,k-1)
+              two(i,v,i+1,k)
+              k *= 2
+            two(i,v,i+1,hi)
+          else:
+            var xs = best
+            xs[i] = v
+            if gap == 1: attempt(xs)
+            let size = i+(gap+1) div 2
+            if size < n and attempt(xs[0..<size]): return
+            if size == n and n < maximum:
+              for k in 0..<3: raw(tape(xs)[0..^2] & @[%true])
 
   proc redistribute() =
-    if maximum == 2 and best.len == 2 and best[0] > hi-best[1]:
-      pairPasses()
-      return
+    var remaining = hi
+    for value in best:
+      if value > remaining:
+        coordinated()
+        return
+      remaining -= value
     if best.len > 1:
       while true:
         let old = best[0..^1]
@@ -298,10 +322,20 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
     for i in 0..<best.len:
       if best[i] <= 10: replace(i,0,"inspect")
   var early = false
+  var groupsFirst = false
   while true:
     let original = best[0..^1]
     if early: binary()
-    if lists: deleteAndGroup()
+    if lists:
+      if groupsFirst:
+        duplicates()
+        deleteSpans()
+        if best.len < original.len: groupsFirst = false
+      else:
+        deleteSpans()
+        let beforeGroups = best
+        duplicates()
+        groupsFirst = original.len == best.len and beforeGroups != best
     for i in 0..<best.len:
       replace(i,0)
       if best[i] < 0: replace(i,-best[i])

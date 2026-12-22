@@ -182,17 +182,14 @@ function shrink!(p,trace,r)
     function reducegroup!(places)
         group(v) = v >= 0 && attempt([i in places ? v : x for (i,x) in enumerate(best)])
         group(0)
-        while true
-            v = best[first(places)]
-            group(v÷2)
-            for step in (2,1)
-                search!(k->group(best[first(places)]-k*step))
-            end
-            best[first(places)] == v && break
+        base = best[first(places)]
+        search!(k -> group(base >> k))
+        for step in (2,1)
+            search!(k -> group(best[first(places)]-k*step))
         end
     end
 
-    function deletegroups!()
+    function delete_spans!()
         while true
             local old = best
             k = 0
@@ -202,6 +199,9 @@ function shrink!(p,trace,r)
             end
             old == best && break
         end
+    end
+
+    function duplicates!()
         if length(best)>1
             attempt(Int[])
             while true
@@ -246,7 +246,7 @@ function shrink!(p,trace,r)
     function chunks!()
         ts = valuesof(best)
         n = length(ts)
-        for k in 4:-1:1, i in 1:n-k+1
+        for k in 5:-1:1, i in 1:n-k+1
             raw!(vcat(ts[1:i-1],ts[i+k:end]))
         end
         for k in n-1:-1:1, i in n-k:-1:1
@@ -276,46 +276,72 @@ function shrink!(p,trace,r)
             k ÷= 2
         end
     end
-    function pair_passes!()
+    function coordinated!()
+        n = length(best)
+        function two(i,x,j,y)
+            xs = copy(best)
+            xs[i],xs[j] = x,y
+            attempt(xs)
+        end
+        # Transfer weight between nearby integers and lower pairs together.
         while true
             local start = best
-            left, right = 0, start[1]
-            while right-left > 1
-                mid = left + (right-left) ÷ 2
-                delta = start[1]-mid
-                if delta <= hi-start[2] && attempt([mid,start[2]+delta])
-                    right = mid
-                else
-                    left = mid
+            for gap in 1:min(n-1,7), i in n-gap:-1:1
+                j = i+gap
+                a,b = best[i],best[j]
+                a <= hi-b && two(i,0,j,a+b) && continue
+                left,right = 0,a
+                while right-left > 1
+                    mid = left+(right-left)÷2
+                    delta = a-mid
+                    if delta <= hi-b && two(i,mid,j,b+delta)
+                        right = mid
+                    else
+                        left = mid
+                    end
                 end
             end
-            start == best && break
+            best == start && break
         end
-        x,y = best
-        search!(k -> k <= min(x,y) && attempt([x-k,y-k]))
-        a,b = best
-        lower = unique([0,a-1])
-        for v in lower
-            attempt([v,b])
-            attempt([v])
+        for i in 1:n, j in i+1:min(n,i+3)
+            x,y = best[i],best[j]
+            search!(k -> k <= min(x,y) && two(i,x-k,j,y-k))
         end
-        attempt([a])
-        attempt([a,0])
-        attempt([a,b-1])
-        for v in lower
-            any(k -> k <= hi-b && attempt([v,b+k]), (1,2,4)) && continue
-            n = 1
-            while n <= min(128,hi)
-                attempt([v,n-1])
-                attempt([v,n])
-                n *= 2
+        n < limit && attempt(best[1:end-1]) && return
+        # Gaps now include continuation flags.
+        for gap in 1:3, i in 1:n
+            gap == 1 && attempt(best[1:i-1]) && return
+            iszero(best[i]) && continue
+            for v in unique([0,best[i]-1])
+                if gap == 2
+                    i == n && continue
+                    b = best[i+1]
+                    any(k -> k <= hi-b && two(i,v,i+1,b+k), (1,2,4)) && continue
+                    k = 1
+                    while k <= min(128,hi)
+                        two(i,v,i+1,k-1)
+                        two(i,v,i+1,k)
+                        k *= 2
+                    end
+                    two(i,v,i+1,hi)
+                else
+                    xs = copy(best)
+                    xs[i] = v
+                    gap == 1 && attempt(xs)
+                    stop = i+gap÷2
+                    stop < n && attempt(xs[1:stop]) && return
+                    if stop == n < limit
+                        for _ in 1:3
+                            raw!(vcat(valuesof(xs)[1:end-1],Any[true]))
+                        end
+                    end
+                end
             end
-            attempt([v,hi])
         end
     end
     function redistribute!()
-        if length(best) == limit == 2 && best[1] > hi-best[2]
-            return pair_passes!()
+        if length(best) >= 2 && sum(Int128,best) > hi
+            return coordinated!()
         end
         if length(best)>1
             while true
@@ -350,10 +376,22 @@ function shrink!(p,trace,r)
         end
     end
     early = false
+    groups_first = false
     while true
         original = best
         early && binary!()
-        lists && deletegroups!()
+        if lists
+            if groups_first
+                duplicates!()
+                delete_spans!()
+                length(best) < length(original) && (groups_first = false)
+            else
+                delete_spans!()
+                before_groups = best
+                duplicates!()
+                groups_first = length(best) == length(original) && before_groups != best
+            end
+        end
         for i in eachindex(best)
             replaceat(i,0)
             best[i] < 0 && replaceat(i,-best[i])
