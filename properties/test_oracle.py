@@ -1,3 +1,4 @@
+import ipaddress
 import json
 import math
 import struct
@@ -18,6 +19,15 @@ class OracleProperties(unittest.TestCase):
         event["choice_nodes"][2]["constraints"]["max_value"] = 0
         with self.assertRaisesRegex(ValueError, "dynamic constraints"):
             oracle.validate_dependent(p, event)
+
+    def test_ipv4_network_membership(self):
+        def prop(tc):
+            prefix = tc.draw(g.integers(0, 32))
+            base = tc.draw(g.integers(0, 2**32-1)) & (2**32 - (1 << (32-prefix)))
+            addr = tc.draw(oracle.generator(dict(kind="ipv4", base=base, prefix=prefix)))
+            self.assertIn(addr, ipaddress.IPv4Network((base, prefix)))
+            self.assertEqual(oracle.portable(addr), str(addr))
+        self.check(prop)
 
     def test_float_width_and_bounds(self):
         def prop(tc):

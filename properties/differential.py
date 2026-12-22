@@ -18,13 +18,19 @@ EXTENDED = ("flags", "palette", "product", "branch", "records", "nested", "mappe
 VALUES = ("weighted", "binary", "text", "permutation", "subsequence", "dict",
           "unique", "set", "flatmap", "filter")
 FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exhausted", "discard",
-                                         "window", "divisible", "alphabet", "probability-edges", "float-bounds", "unicode", "tree", "integer-edges", "dependent-edges", "unsigned64")
+                                         "window", "divisible", "alphabet", "probability-edges", "float-bounds", "unicode", "tree", "integer-edges", "dependent-edges", "unsigned64", "ipv4")
 
 
 def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
+    if family == "ipv4":
+        if tc.draw(g.booleans()):
+            prefix = num(0, 32)
+            mask = 2**32 - (1 << (32 - prefix))
+            return dict(kind="ipv4", base=num(0, 2**32 - 1) & mask, prefix=prefix)
+        return dict(kind="ipv4")
     if family == "unsigned64":
         high = (1 << 64) - 1
         anchor = tc.draw(g.sampled_from([1 << 63, 10**19, high]))

@@ -84,15 +84,19 @@ class Case:
 
     def integer(self, lo, hi, dependent=False):
         with self.span("int"):
-            center = max(lo, min(hi, 0))
-            if len(self.nodes) < len(self.prefix):
-                v = self.prefix[len(self.nodes)]
-                if type(v) is not int or not lo <= v <= hi:
-                    v = center if dependent else center + (center < hi) - (center == hi > lo)
-            else:
-                v = self.r.integer(lo, hi) if self.r else center
-            self.nodes.append(int_node(lo, hi, v))
-            return v
+            return self.raw_integer(lo, hi, dependent)
+
+    def raw_integer(self, lo, hi, dependent=False):
+        """Internal choices have nodes but no standalone mutation span."""
+        center = max(lo, min(hi, 0))
+        if len(self.nodes) < len(self.prefix):
+            v = self.prefix[len(self.nodes)]
+            if type(v) is not int or not lo <= v <= hi:
+                v = center if dependent else center + (center < hi) - (center == hi > lo)
+        else:
+            v = self.r.integer(lo, hi) if self.r else center
+        self.nodes.append(int_node(lo, hi, v))
+        return v
 
     def boolean(self, q, forced=None, collection=False):
         if forced is not None:
@@ -182,6 +186,9 @@ class Case:
             return self._draw(p)
 
     def _draw(self, p):
+        if p["kind"] == "ipv4":
+            from .ipv4 import address
+            return str(address(self, p))
         kind = p["kind"]
         if kind == "float":
             return draw_float(self, p)

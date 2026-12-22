@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 41 families. Sparse and exhausted use a
+The default campaign covers 42 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -212,4 +212,21 @@ each returned integer with its node before JSON serialization.
 python unsigned64.py --check
 python differential.py --replay-all reports/unsigned64.json
 python differential.py --family unsigned64 --vary-budget --cases 250 --out fresh.json
+```
+
+## IPv4 addresses
+
+The IPv4 generator either chooses a network (prefix length 0 through 32)
+or draws an unrestricted address. Unrestricted draws select four octets
+or an offset within one of 24 special-purpose networks. These integer
+choices belong to the address span. Adding a separate mutation span per
+octet caused 53 differences in the first 240 cases. Hegel reduced one to
+seed 8973656808707837584 with an 11-call budget. The last draw must be
+`10.233.120.233`.
+
+```sh
+python differential.py --replay reports/ipv4-before.json
+python differential.py --replay-all reports/ipv4-before.json
+python differential.py --replay-all reports/ipv4.json
+python differential.py --family ipv4 --cases 400 --vary-budget --out fresh.json
 ```

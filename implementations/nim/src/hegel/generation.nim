@@ -76,6 +76,7 @@ proc intDraw(tc: TestCase, lo, hi: int, dependent = false): int =
 
 include sized
 include tree
+include ipv4
 import std/bitops
 include floats
 
@@ -86,6 +87,7 @@ proc draw*(tc: TestCase, p: JsonNode): JsonNode =
   tc.span(p.label):
     case kind
     of "text","binary": result = tc.sized(p)
+    of "ipv4": result = tc.ipv4(p)
     of "tree": result = tc.tree(p)
     of "float": result = tc.drawFloat(p)
     of "constant": result = p["value"]

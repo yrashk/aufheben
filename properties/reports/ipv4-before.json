@@ -1,0 +1,1983 @@
+{
+  "seed": 2712951059195490099,
+  "cases": 240,
+  "control": false,
+  "batches": [
+    {
+      "family": "ipv4",
+      "cases": 240,
+      "failures": 53,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "ipv4"
+            },
+            "seed": 8973652184866317791,
+            "budget": 32
+          },
+          "reduced": {
+            "program": {
+              "kind": "ipv4"
+            },
+            "seed": 8973656808707837584,
+            "budget": 11
+          },
+          "attempts": 101,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 10,
+            "field": ".choice_nodes[0].value",
+            "rust": 1,
+            "candidate": 0,
+            "rust_draws": [
+              "10.233.120.233"
+            ],
+            "candidate_draws": [
+              "16.176.127.176"
+            ]
+          },
+          "occurrences": 53
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837584,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837616,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973652184866317791,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973878321740906693,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967292,
+            "prefix": 30
+          },
+          "seed": 8973656808709321358,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 19
+          },
+          "seed": 8585591326008784144,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707836271,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808708025624,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707836271,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 4
+          },
+          "seed": 8973656808707837074,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837104,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837950,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 3
+          },
+          "seed": 8973656799820101725,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808706580848,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707817638,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 2
+          },
+          "seed": 8973656808680295101,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707845776,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656806363386103,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 3
+          },
+          "seed": 8973656808707844196,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2959031296,
+            "prefix": 23
+          },
+          "seed": 8973656808707282609,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 6
+          },
+          "seed": 8973656808707837603,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973664472169795951,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 1
+          },
+          "seed": 8973656808707837456,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808722506469,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 13
+          },
+          "seed": 8973637518878013111,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 11
+          },
+          "seed": 8973656808707837327,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837587,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 3
+          },
+          "seed": 8973656808707836664,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707689260,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 268435456,
+            "prefix": 5
+          },
+          "seed": 8973656808707837591,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707827500,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837863,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 6
+          },
+          "seed": 8973656808597238127,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707836560,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808683534024,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 8973656808707837433,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 13
+          },
+          "seed": 8973656808707626396,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837592,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 134217728,
+            "prefix": 9
+          },
+          "seed": 8973656808707837616,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 48,
+            "prefix": 28
+          },
+          "seed": 8973656808707836260,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 17
+          },
+          "seed": 8973656808707837355,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 3201024,
+            "prefix": 21
+          },
+          "seed": 8973656808707837476,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 2
+          },
+          "seed": 8973656808707837258,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 9151058455064614032,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 10
+          },
+          "seed": 8973656808707993290,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837156,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707619542,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707841028,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707838249,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707836157,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 8973656808707837587,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837336,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837648,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707795371,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707838319,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 15
+          },
+          "seed": 8973656808707841680,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837592,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4194304,
+            "prefix": 10
+          },
+          "seed": 8973656808707847186,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 2
+          },
+          "seed": 8973656808707837259,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707926350,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707841655,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837840,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 7
+          },
+          "seed": 8973656807781185581,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8038716477007192208,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 595169344,
+            "prefix": 26
+          },
+          "seed": 8973656808707837642,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808708055402,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 13
+          },
+          "seed": 8973656808707835081,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837584,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837568,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 5
+          },
+          "seed": 8973656808707837590,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656809134109039,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 8973656808707835536,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 1372160,
+            "prefix": 20
+          },
+          "seed": 8973656808707834782,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 9473087265001714030,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837592,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 1
+          },
+          "seed": 8973656808707837574,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707836271,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837717,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707727605,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 24
+          },
+          "seed": 8973656808707830127,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837861,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 6
+          },
+          "seed": 8973656808707839209,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 7
+          },
+          "seed": 8973656808707815976,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 17
+          },
+          "seed": 8973656808707836271,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707807297,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808714870995,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973653899293765999,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707836062,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837592,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 23
+          },
+          "seed": 8973656808707838319,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 4
+          },
+          "seed": 8973656808707810327,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837489,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707677268,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707799618,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 345856,
+            "prefix": 24
+          },
+          "seed": 8973656808707837203,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 6
+          },
+          "seed": 8973656808707837616,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837447,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 8973656808707837792,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 11
+          },
+          "seed": 8973656756021196640,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 19
+          },
+          "seed": 7051235427684217488,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 4
+          },
+          "seed": 8973656808707837551,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 14
+          },
+          "seed": 8973656809775907580,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2048,
+            "prefix": 27
+          },
+          "seed": 8973656808707837585,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837626,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 2
+          },
+          "seed": 8973656808707953681,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 6
+          },
+          "seed": 8973656808709008260,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 27968,
+            "prefix": 27
+          },
+          "seed": 8973656808712869704,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967264,
+            "prefix": 27
+          },
+          "seed": 9473087265001714030,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837558,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 18
+          },
+          "seed": 8973654916473908618,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837469,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 248,
+            "prefix": 29
+          },
+          "seed": 8973656808707838319,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 15
+          },
+          "seed": 8973656808707837589,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 7
+          },
+          "seed": 8973656808707382126,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 10
+          },
+          "seed": 8973656808698998609,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 236,
+            "prefix": 30
+          },
+          "seed": 8973656810611850541,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707822784,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 20
+          },
+          "seed": 8973656750992208560,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 84770304,
+            "prefix": 23
+          },
+          "seed": 8973656808707837707,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707836891,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837807,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837679,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 11
+          },
+          "seed": 8973654760661625247,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808528216766,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 369671552,
+            "prefix": 25
+          },
+          "seed": 8971405008894152336,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 193984,
+            "prefix": 26
+          },
+          "seed": 8973656808707837616,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 2
+          },
+          "seed": 8973656808707837693,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 14
+          },
+          "seed": 8973656808707837648,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 8
+          },
+          "seed": 8973656808707837456,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707834426,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837583,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 9473087265001714031,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 1306624,
+            "prefix": 20
+          },
+          "seed": 8973656808707844589,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 536870784,
+            "prefix": 25
+          },
+          "seed": 8973656808707617486,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8991513132035928728,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 11
+          },
+          "seed": 8973656808707837604,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 6
+          },
+          "seed": 8973656808707837072,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808717182846,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8974782708614680208,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 16384,
+            "prefix": 18
+          },
+          "seed": 8973656808707797359,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707841149,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707838319,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 13
+          },
+          "seed": 8973656808707837236,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973653899293765999,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 32,
+            "prefix": 32
+          },
+          "seed": 8973657381155239271,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 4
+          },
+          "seed": 8973656808707837616,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656806359337335,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707832963,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 432128,
+            "prefix": 21
+          },
+          "seed": 8973656808707837714,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808710072325,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 23
+          },
+          "seed": 8973656808707837553,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 21
+          },
+          "seed": 8973656808707835576,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707715086,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808015415033,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973659225057923165,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 7
+          },
+          "seed": 8973656808707787237,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 1611872,
+            "prefix": 28
+          },
+          "seed": 8973656808703378127,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707838319,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 39916800,
+            "prefix": 27
+          },
+          "seed": 8973656808707755295,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483584,
+            "prefix": 26
+          },
+          "seed": 8973656808709005556,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 2
+          },
+          "seed": 8973656842867684161,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 19
+          },
+          "seed": 8973656808707841757,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707835553,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4901802,
+            "prefix": 31
+          },
+          "seed": 8973656808707839891,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 524288,
+            "prefix": 13
+          },
+          "seed": 8973656808707836918,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656843067575953,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 11
+          },
+          "seed": 8973656808707837838,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 13
+          },
+          "seed": 8973656808707723057,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 20500928,
+            "prefix": 26
+          },
+          "seed": 8973656808707845302,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837422,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 64,
+            "prefix": 31
+          },
+          "seed": 8973656808707837622,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837148,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837295,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656843067575952,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 131072,
+            "prefix": 16
+          },
+          "seed": 8973656808707837585,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707835530,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707895825,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 428158,
+            "prefix": 31
+          },
+          "seed": 8096035904177832848,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 183,
+            "prefix": 32
+          },
+          "seed": 8973656808707836631,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 15259314,
+            "prefix": 31
+          },
+          "seed": 8973656818174140683,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656809134109039,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 1022,
+            "prefix": 31
+          },
+          "seed": 8973656854231265647,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837599,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 19
+          },
+          "seed": 8973656808707837586,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837180,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 2
+          },
+          "seed": 8973656808707830127,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837679,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 15
+          },
+          "seed": 8973656808707612741,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 2
+          },
+          "seed": 8973656808707837531,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4227858432,
+            "prefix": 6
+          },
+          "seed": 8973656806696135771,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707826291,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 2
+          },
+          "seed": 8973656808707837648,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 21875,
+            "prefix": 32
+          },
+          "seed": 8973656797951346749,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 114688,
+            "prefix": 19
+          },
+          "seed": 8973656808707837586,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6722662780257186159,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 12
+          },
+          "seed": 8973656813158758622,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 25
+          },
+          "seed": 8973656808707827244,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 8
+          },
+          "seed": 8973656808707837244,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 11714560,
+            "prefix": 18
+          },
+          "seed": 8973656808707753809,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 9
+          },
+          "seed": 8973656808707838219,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 469762048,
+            "prefix": 6
+          },
+          "seed": 8973656808707316977,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837599,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808858714378,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837584,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 21
+          },
+          "seed": 8973656808707836271,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 30,
+            "prefix": 31
+          },
+          "seed": 8973656808707837840,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808710066782,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 9
+          },
+          "seed": 8973656537364508713,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 20
+          },
+          "seed": 8973656808707837394,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 8973656808680457165,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 18
+          },
+          "seed": 8973656808693102268,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656853412234702,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 1064960,
+            "prefix": 25
+          },
+          "seed": 8973656847107686871,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837295,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973655772846176256,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 326430720,
+            "prefix": 21
+          },
+          "seed": 8973656808707836760,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 15
+          },
+          "seed": 8973656808707837591,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 12
+          },
+          "seed": 8973656808756197096,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656773761988744,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707309718,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 105545728,
+            "prefix": 17
+          },
+          "seed": 8973656808652965859,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 4
+          },
+          "seed": 8973666307503113545,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 18
+          },
+          "seed": 8973656808707837393,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707836271,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973643885159171900,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707840935,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707837613,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707801324,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 5
+          },
+          "seed": 8973656808710468860,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707594345,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 25
+          },
+          "seed": 8973656808707741945,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 8192,
+            "prefix": 23
+          },
+          "seed": 8973656808707837599,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 16
+          },
+          "seed": 8972693926906035915,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808707722558,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 6
+          },
+          "seed": 8973656808707837489,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 2
+          },
+          "seed": 8973656808707837612,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656800709399348,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 16
+          },
+          "seed": 8973656808707840462,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656808703002588,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 8973656813809650330,
+          "budget": 64
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

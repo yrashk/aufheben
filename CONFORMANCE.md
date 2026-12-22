@@ -153,3 +153,17 @@ and [1,640 fresh programs](properties/reports/go-41.json) passed. See
 [the Go test record](implementations/go/README.md) for public API coverage,
 adapted tests, settings limits and the distinction between portable
 shrinking and callback shrinking.
+
+All five languages, including both Python workers, passed the 1,640
+Go campaign inputs. Go's negative control detected all eight altered
+forced flags.
+
+## IPv4 generation
+
+Family 42 checks unrestricted and network-constrained addresses. The
+[initial Python campaign](properties/reports/ipv4-before.json) caught
+a mutation-span discrepancy in 53 cases. All six worker paths passed
+the 240 original and [400 fresh cases](properties/reports/ipv4.json)
+after the fix. Nine frozen runs include /31 and /32 networks. The suite
+now covers 710 runs, 24,293 calls and 196 failure replays. See
+[the minimized witness](properties/DIFFERENTIAL.md#ipv4-addresses).

@@ -124,3 +124,6 @@
                      (+ (leaves (car x) (add1 depth)) (leaves (cadr x) (add1 depth)))]
                     [else +inf.0]))
             (<= (leaves v 0) 7)))
+
+(property 'ipv4-host-bounds (hash 'kind "ipv4" 'base #xfffffffe 'prefix 31)
+          (lambda (ip) (or (equal? ip "255.255.255.254") (equal? ip "255.255.255.255"))))

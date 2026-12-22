@@ -2,6 +2,7 @@
 import argparse
 import base64
 import json
+import ipaddress
 from pathlib import Path
 import struct
 
@@ -39,12 +40,18 @@ PROGRAMS = [
     dict(kind="dict", values=["a", "b", "c", "d"], minimum=1, maximum=4),
     dict(kind="flatmap", lo=0, hi=5),
     dict(kind="filter", lo=-50, hi=50, divisor=3),
+    dict(kind="ipv4"),
+    dict(kind="ipv4", base=0xfffffffe, prefix=31),
+    dict(kind="ipv4", base=0xc0000201, prefix=32),
 ]
 
 
 def generator(p):
     kind = p["kind"]
     sizes = dict(min_size=p.get("minimum", 0), max_size=p.get("maximum"))
+    if kind == "ipv4":
+        network = ipaddress.IPv4Network((p["base"], p["prefix"])) if "base" in p else None
+        return g.ip_addresses(v=4, network=network)
     if kind == "weighted":
         return g.weighted_booleans(p["p"])
     if kind == "binary":
@@ -75,6 +82,8 @@ def generator(p):
 
 
 def portable(x):
+    if isinstance(x, ipaddress.IPv4Address):
+        return str(x)
     if isinstance(x, float):
         return ["f64", struct.pack(">d", x).hex()]
     if isinstance(x, bytes):

@@ -43,6 +43,8 @@ func (tc *testCase) draw(p object) any {
 	switch k {
 	case "float":
 		return []string{"f64", fmt.Sprintf("%016x", math.Float64bits(tc.floating(p)))}
+	case "ipv4":
+		return tc.ipv4(p).String()
 	case "tree":
 		leaf := genFunc[any](func(tc TestCase) (any, error) {
 			return tc.native().integer(p["lo"].(int64), p["hi"].(int64), false), nil
