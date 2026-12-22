@@ -1,0 +1,84 @@
+# Native port inventory
+
+The engine baseline is [Aufheben d85d2c7](https://github.com/yrashk/aufheben/tree/d85d2c7).
+Preserve the API of each linked source revision and compare engine behavior
+with libhegel 0.53.8. Record version conflicts separately. All rows start
+at inventory only. No upstream test suite has passed until its results
+are linked. Test paths are relative to the linked frontend or repository.
+
+## Official projects
+
+Pinned to [hegeldev/hegel d5c3c738](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends)
+at the Python 0.6.1 tag. MIT, copyright 2026 Antithesis, LLC
+(Go notice names Antithesis). Retain the applicable frontend license
+and [engine notice](racket/LICENSE.hegel) for adapted code.
+
+| Project | API examples | Reference dependency | Toolchain and upstream tests |
+| --- | --- | --- | --- |
+| [Rust][rust] | `#[hegel::test]`, generators, test cases | hegeltest-c crate 0.53.8 | Cargo, macros, src and tests/ |
+| [Python][python] | `@hegel.test`, run, tc.draw, observe, stateful | PyO3 hegel._native | Python, pytest tests/, maturin for upstream |
+| [Go][go] | hegel.Test, Draw, Lists, stateful | internal/libhegel, purego and cgo | Go modules, go test ./... |
+| [C++][cpp] | HEGEL_TEST, tc.draw, gs::vectors | linked C ABI | CMake, tests/ |
+| [TypeScript][typescript] | hegel.test, tc.draw | native library or Wasm | npm, TypeScript, Vitest tests/ |
+| [Java][java] | @HegelTest, dev.hegel.lowlevel.Libhegel | native backend providers including JNA | Maven, JUnit, hegel/src/test/ and shared/ |
+| [OCaml][ocaml] | draw, integers, PPX | libhegel shared library | dune runtest, test/ and ppx/ |
+| [C#][csharp] | HegelTest, TestCase.Draw, Generators | NativeMethods and LibraryLoader | .NET 8+, xUnit tests/Hegel.Tests/ |
+| [F#][csharp] | Hegel.test, Hegel.run, Gen, gen builder | Hegel.FSharp via C# TestCase | .NET, tests/Hegel.FSharp.Tests/ |
+
+## Community projects
+
+Attribution follows the source notice or package author. Preserve all
+applicable notices when adapting files. Use independent implementations
+for APIs where source reuse would impose incompatible terms.
+
+| Project | Attribution and license | API examples | Reference dependency | Toolchain and upstream tests |
+| --- | --- | --- | --- | --- |
+| [Clojure][aphyr] | Kyle Kingsbury, EPL-2.0 or GPL-2.0-or-later with Classpath exception | hegel-clj.core/test!, let, generator | dev.hegel/hegel 0.11.1 on JVM | Leiningen, test/ |
+| [Elixir][mvkvc] | Marko Vukovic, MIT | Hegel.test!, TestCase.draw!, Generators | Rustler NIF | Mix, ExUnit test/ |
+| [Erlang][ghuntley] | Hegel contributors, MIT | hegel:check, hegel.hrl macros, BEAM facades | native/hegel_nif | rebar3, EUnit test/, packages/ |
+| [Haskell][MercuryTechnologies] | jkachmar, MPL-2.0 | Hegel.Gen, monadic draws, rules | C FFI via pkg-config hegel | GHC, Cabal tests/ |
+| [Lean][alok] | Alok Singh, MIT | @[hegel_test], Property, generators | C bridge, engine-lock 0.43.1 | Lean 4.37.1, Lake Tests/ |
+| [Odin][deepankarsharma] | deepankarsharma/hegel-odin, Apache-2.0 | hegel.test, Test_Case | static libhegel 0.43.7 | Odin tests/ and integration_test/ |
+| [Ruby, meganemura][meganemura] | meganemura, MIT and NOTICE-libhegel.txt | Hegel.test, tc.draw, RSpec, Minitest, stateful | packaged native engine | Ruby 3.4+, Bundler, Rake test/, sig/ |
+| [Ruby, hiasinho][hiasinho] | Hegel Ruby contributors, MIT | Hegel.test, arrays, assumptions, Minitest | ffi, libhegel 0.44.0 | CRuby, Bundler, Rake test/ |
+| [Swift, nassersala][nassersala] | Nasser Ali Alzahrani, MIT | forAll, tc.draw, .propertyTesting | CHegel.xcframework 0.43.1 | SwiftPM 6.0, Tests/ and Conformance/ |
+| [Swift, Semantical][Semantical] | Semantical, MIT | @Test(.hegel), draw, state-machine macros | CHegel 0.53.3 artifact bundle | SwiftPM 6.4, Tests/ |
+
+The [retirement notice](https://github.com/hiasinho/hegel-ruby/tree/bce8097b26631d4f063ab22f6c45d5f8d3c1577d)
+replaces the hiasinho sources at HEAD. The table links the last implementation
+before retirement. Keep the two Ruby and two Swift API targets distinct.
+
+## New packages
+
+| Language | Intended toolchain | Status |
+| --- | --- | --- |
+| Julia | Project.toml, Pkg.test, Test | Planned |
+| Nim | Nimble, unittest | Planned |
+
+## Promotion criteria
+
+For each package, record API coverage and upstream tests, dependencies,
+compiler versions and licensing. Run the [shared protocol](../properties/README.md),
+a standalone native verifier with blob replay, self-hosted properties,
+negative controls, historical inputs and fresh generated programs. Retain
+minimized disagreements. Document missing behavior alongside test counts.
+Racket is the [first tested baseline](../CONFORMANCE.md).
+
+[rust]: https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust
+[python]: https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python
+[go]: https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/go
+[cpp]: https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/cpp
+[typescript]: https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/typescript
+[java]: https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/java
+[ocaml]: https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/ocaml
+[csharp]: https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/csharp
+[aphyr]: https://github.com/aphyr/hegel-clj/tree/6da98b8c715140eab3d84114f5d5fed25f62abc5
+[mvkvc]: https://github.com/mvkvc/hegel-elixir/tree/82706da487e508097b87bebd283b0daf02149ecb
+[ghuntley]: https://github.com/ghuntley/hegel-erlang/tree/44b4c8e109313f14733b06f2025e64f3c65a0bc9
+[MercuryTechnologies]: https://github.com/MercuryTechnologies/zizek/tree/603eec1c70f4f6e1e445cdf0847c6723fd63997e
+[alok]: https://github.com/alok/hegel-lean/tree/541e32b510be1ac99050ac752e857ca4d4d4c59b
+[deepankarsharma]: https://github.com/deepankarsharma/hegel-odin/tree/19fa871022c614961d6f68794f0a13675f6a5086
+[meganemura]: https://github.com/meganemura/hegel-ruby/tree/cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c
+[hiasinho]: https://github.com/hiasinho/hegel-ruby/tree/35927a2f4bde5af2de485ad9b4495ba6da108e6d
+[nassersala]: https://github.com/nassersala/hegel-swift/tree/4aa279f81b67a4905a75ab9f6ebad1b86577b302
+[Semantical]: https://github.com/Semantical/hegel-swift/tree/5ae3a97bbaa1829662be08beed6f4b5761a20b3f
