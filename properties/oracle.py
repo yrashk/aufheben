@@ -8,6 +8,7 @@ from pathlib import Path
 import struct
 
 import reference as ref
+from conformance import difference
 from reference import g, h
 
 FILE = Path(__file__).resolve().parents[1] / "fixtures" / "oracle" / "values.json"
@@ -129,11 +130,56 @@ def validate_dependent(p, event):
         raise ValueError("incorrect dynamic constraints")
 
 
+def validate_product(parts, run, budget):
+    """Reconstruct a passing flat tuple directly from the observable tape."""
+    if any(p["kind"] not in {"constant", "boolean", "sample", "integer", "affine"} for p in parts):
+        return
+    count = sum(p["kind"] != "constant" for p in parts)
+    if len(run["trace"]) != (budget if count else 1) or run["result"] != {"status": "pass"}:
+        raise ValueError("incorrect product termination")
+    for event in run["trace"]:
+        nodes = event["choice_nodes"]
+        if event["phase"] != "generate" or event["verdict"] != "pass" or len(nodes) != count:
+            raise ValueError("incorrect product choice count or phase")
+        choices = iter(nodes)
+        fields = []
+        for p in parts:
+            kind = p["kind"]
+            if kind == "constant":
+                fields.append(p["value"])
+                continue
+            node = next(choices)
+            x = node["value"]
+            if kind == "boolean":
+                if type(x) is not bool:
+                    raise ValueError("incorrect product boolean")
+                expected = dict(type="boolean", value=x, was_forced=False, constraints=dict(p=0.5))
+            else:
+                if isinstance(x, list) and len(x) == 2 and x[0] == "integer":
+                    x = int(x[1])
+                lo, hi = (0, len(p["values"])-1) if kind == "sample" else (p["lo"], p["hi"])
+                if type(x) is not int or not lo <= x <= hi:
+                    raise ValueError("product choice outside bounds")
+                expected = dict(type="integer", value=x, was_forced=False,
+                                constraints=dict(min_value=lo, max_value=hi, weights=None, shrink_towards=0))
+                if kind == "affine":
+                    x = p["scale"] * x + p["offset"]
+                elif kind == "sample":
+                    x = p["values"][x]
+            if difference(ref.encode(expected), node):
+                raise ValueError("incorrect product choice encoding or constraints")
+            fields.append(x)
+        if difference(ref.encode([fields]), ref.encode(event["draws"])):
+            raise ValueError("product fields disagree with choices")
+
+
 def record(p, seed, budget=ref.OPTIONS["test_cases"]):
     if p["kind"] == "streams" and not p.get("shrink"):
         return ref.record(p, seed, budget=budget, phases=(h.Phase.generate,))
     if p["kind"] not in VALUE_KINDS:
         run = ref.record(p, seed, budget=budget)
+        if p["kind"] == "tuple":
+            validate_product(p["parts"], run, budget)
         if p["kind"] == "dependent":
             for event in run["trace"]:
                 validate_dependent(p, event)

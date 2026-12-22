@@ -30,3 +30,11 @@ miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
 48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+
+## Tuple mutation
+
+The generator wrappers record the start and end of each draw. The engine
+groups repeated labels by entry order, including empty spans for constants.
+The stream copies only single choices whose constraints agree. The native
+`sampled_from/1` extension and tuple tests are local additions. The upstream
+header and six upstream tests remain unchanged.

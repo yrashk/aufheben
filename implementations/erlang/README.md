@@ -34,11 +34,11 @@ exhaustion. Explicit seeds take precedence over HEGEL_SEED.
 
 Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
 as errors, run EUnit and check the corpus without Python or Rust.
-All six upstream hegel_tests and five local tests passed. The local suite
+All six upstream hegel_tests and nine local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
-The verifier matched 461 runs with 15,483 callbacks and 134 independent
-replays. It skipped 278 unsupported runs.
+The verifier matched 466 runs with 15,644 callbacks and 134 independent
+replays. It skipped 273 unsupported runs.
 
 From properties/ with Bash and the pinned oracle environment
 
@@ -60,9 +60,9 @@ forced-flag control detected nine mismatches and reduced the first to 0…5.
 ## Scope
 
 The portable run adapter covers boolean, weighted boolean, integer and
-affine generators. Tuples have separate replay coverage. Exact shrinking
+affine generators, constants, samples and flat scalar tuples. Exact shrinking
 is limited to one integer. Multi-choice failures receive confirmation and
-final replay. List, map, tuple, bind, frequency and filter combinators can
+final replay. List, map, bind, frequency and filter combinators can
 generate values but lack general reduction and portable mutation coverage.
 This engine follows the pinned oracle search, including the behavior in
 [F80](https://yrashk.com/aufheben/findings.html#F80).
@@ -81,3 +81,12 @@ Explicit replay rejects incompatible values. See the
 and [F141](https://yrashk.com/aufheben/findings.html#F141).
 This coverage concerns generation. General shrinking of dependent
 failures remains open.
+
+### Mixed scalar tuples
+
+The [mixed tuple campaign](../../properties/README.md#erlang-mixed-tuples)
+checks mutation across constants, booleans, integers, samples and mapped
+integers. The local `hegel_gen:sampled_from/1` extension draws a zero-based
+index, then returns the corresponding element. The original `sample/2`
+continues to run a generator repeatedly. The worker encodes native tuples
+as JSON arrays. Mutation of groups containing multiple choices remains open.

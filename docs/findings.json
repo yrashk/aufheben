@@ -1022,6 +1022,13 @@
       "title": "Zig repeated draws after an empty choice tape",
       "case": "Draw two constant zeros with seed 3326683750980294958 and budget 2.",
       "body": "**Fixed in the native Zig engine.** The [reduced program](properties/reports/zig-product-before.json) produced the same values on the first callback in both engines.\n\n| Engine | Callbacks | Choice nodes per callback |\n| --- | ---: | ---: |\n| Reference Rust | 1 | 0 |\n| Initial Zig tuple runner | 2 | 0 |\n\nThe budget is an upper bound. After a successful callback with no choices, generation stops. A sample from a one-element list also gives a predictable result, but records an integer choice and continues. The [native regression](implementations/zig/src/hegel.zig) checks both cases. Seven of 384 generated programs exposed the original mismatch."
+    },
+    {
+      "id": "F147",
+      "category": "Generation",
+      "title": "Erlang skipped mutations of repeated booleans",
+      "case": "Draw two booleans with seed 3326683751766406156 and budget 11.",
+      "body": "**Fixed in native Erlang.** In the [first campaign](properties/reports/erlang-product-before.json), 17 of 64 mixed tuples diverged. Hegel reduced a tuple with mapped integers and a sample to just two booleans.\n\n| Engine | Callback 11 |\n| --- | --- |\n| Reference Rust | `[false, false]` |\n| Initial Erlang tuple worker | `[true, false]` |\n\nErlang treated all-integer tapes as a single group and ignored other tapes during mutation. It now records which choices each generator consumed, selects a repeated label, and checks constraints before copying. The [native tests](implementations/erlang/test/scalar_tests.erl) check the reduced seed and sample indices. Multi-choice spans still require separate mutation support."
     }
   ]
 }

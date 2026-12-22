@@ -2150,3 +2150,39 @@ python recheck.py /tmp/z162.json reports/zig-product-before.json --family produc
 ```
 
 All 14 worker paths matched 576 product programs and one reduction each.
+
+## Erlang mixed tuples
+
+Run `./test.sh` in [implementations/erlang](../implementations/erlang/README.md)
+with OTP 28.5.0.9. From this directory, using the oracle environment,
+Racket and the built Elixir adaptation, run
+
+```bash
+w=../implementations/erlang/worker.sh
+python differential.py --family product --family affine-copies --family tuple-copies \
+  --family dependent-pool --family weighted --family bigint --family signed-endpoints \
+  --family wide-residue --cases 96 --vary-budget --seed 17891372003 \
+  --out /tmp/er164.json --worker "$w"
+python recheck.py /tmp/er164.json reports/{erlang,zig,elixir,ocaml}-product-before.json \
+  reports/tuple-copies-before.json --replay --check-fixed --worker "$w" \
+  --worker "racket ../implementations/racket/worker.rkt" --worker ../implementations/elixir/adapted/worker.sh
+# Expected failure on the 13 altered traces.
+python differential.py --family product --cases 32 --vary-budget --seed 39652019 \
+  --control --out /tmp/ec164.json --worker "$w"
+```
+
+The [initial report](reports/erlang-product-before.json) records 17
+differences in 64 varied-budget product inputs with seed 791731002.
+After the fix all 768 fresh inputs matched. Each worker matched 1,536
+generated cases and six reductions with 138 independent replays and
+138 changed predicates.
+
+For passing flat scalar tuples, `oracle.validate_product` now reconstructs
+fields directly from the tape. It verifies the choice count, order, types,
+bounds, forced flags, integer tags and the single callback for a tuple
+with no choices. Deliberate corruptions are tested in `test_oracle.py`.
+
+With this validation enabled, repeat the 14-worker command in the preceding
+section with `reports/erlang-product-before.json` added to the report list
+and `--worker "$b/erlang/worker.sh"` appended. Keep the Zig worker in that
+command. All 15 workers matched 640 generated cases and two reductions.

@@ -15,6 +15,35 @@ from oracle import g, h
 
 
 class OracleProperties(unittest.TestCase):
+    def test_product_tape_semantics(self):
+        from copy import deepcopy
+        parts = [dict(kind="constant", value=3), dict(kind="boolean"),
+                 dict(kind="sample", values=["only"]),
+                 dict(kind="affine", lo=2**64, hi=2**64+5, scale=-2, offset=7)]
+        run = oracle.record(dict(kind="tuple", parts=parts), 17, 12)
+        for path, value in [
+            (("draws",), [(3, 0, "only", run["trace"][0]["draws"][0][-1])]),
+            (("choice_nodes", 1, "value"), 1),
+            (("choice_nodes", 2, "constraints", "min_value"), 2**64),
+            (("choice_nodes", 2, "was_forced"), True),
+            (("choice_nodes", 2, "value"), 2**64),
+        ]:
+            altered = deepcopy(run)
+            target = altered["trace"][0]
+            for key in path[:-1]:
+                target = target[key]
+            target[path[-1]] = value
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                oracle.validate_product(parts, altered, 12)
+
+    def test_empty_product_tape_termination(self):
+        parts = [dict(kind="constant", value=0)] * 2
+        run = oracle.record(dict(kind="tuple", parts=parts), 7, 12)
+        self.assertEqual(len(run["trace"]), 1)
+        run["trace"] *= 12
+        with self.assertRaisesRegex(ValueError, "termination"):
+            oracle.validate_product(parts, run, 12)
+
     def test_fixed_pair_sum(self):
         def prop(tc):
             p = program(tc, "fixed-pair-sum")

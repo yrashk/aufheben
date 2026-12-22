@@ -2403,3 +2403,15 @@ were unsupported or errored. No completed comparisons differed.
 The [cross-language run](properties/README.md#zig-mixed-tuples-and-empty-tapes)
 matched 576 product programs and one reduction across 14 worker paths.
 Zig still lacks general multi-choice shrinking and nested generators.
+
+## Erlang tuple mutation and oracle validation
+
+[Erlang on OTP 28.5.0.9](implementations/erlang/README.md) now matches
+55 complete families (330 inputs). The matrix gained five product matches,
+bringing the totals to 18,373 exact matches, 11,687 unsupported or errored
+inputs and zero differences among completed traces.
+
+[Independent tuple validation](properties/README.md#erlang-mixed-tuples)
+checked the field order, scalar constraints, transformations and stopping
+rule on 640 generated inputs and two reductions across 15 worker paths.
+Multi-choice mutation and general shrinking remain open for Erlang.

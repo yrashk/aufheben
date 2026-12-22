@@ -584,7 +584,7 @@
   {
     "id": "product",
     "group": "Composition and recursion",
-    "description": "Construct a tuple of independently generated fields. Check that every field consumes choices in declaration order.",
+    "description": "Reconstruct each field in order from the choice tape. Constants consume no choices, samples use zero-based indices and affine maps transform the underlying integer. A tuple of only constants stops after one successful callback.",
     "reviewed": "854a964cbeadb34ddaca7e5150e12433239802f9a68c529302ec84122a2f0c4d"
   },
   {
