@@ -155,5 +155,30 @@ including 96 interrupted deletion attempts.
 
 The [unsigned boundary campaign](../../properties/README.md#unsigned-boundaries-in-cloned-streams)
 covers signed, unsigned and arbitrary-precision endpoints. The distance
-from the origin must fit a signed 64-bit search. Reducing siblings or
-a leaf containing a pair remains open.
+from the origin must fit a signed 64-bit search. A leaf containing two draws
+still needs its own reduction schedule.
+
+## Two sibling integers
+
+Create both children before drawing from either one. Each child may have
+its own range. The reducer visits children in creation order and runs the
+callback in the order you wrote it.
+
+```go
+err := hegel.Run(func(tc hegel.TestCase) {
+    left, right := hegel.Clone(tc), hegel.Clone(tc)
+    g := hegel.Integers(0, 10)
+    y := hegel.Draw(right, g)
+    x := hegel.Draw(left, g)
+    if x+y >= 7 {
+        tc.Fail()
+    }
+}, hegel.WithSeed(100), hegel.WithTestCases(10))
+```
+
+This finds a failure and minimizes it to `left = 3`, `right = 4`.
+Swapping the two draws produces the same replay blob. The
+[sibling checks](../../properties/README.md#sibling-integer-boundaries)
+also exercise opposite signs and arbitrary-precision endpoints. Drawing
+from the first child before creating the second, more than two children,
+and multiple draws per child remain outside the sibling reduction claim.

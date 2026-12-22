@@ -1789,3 +1789,30 @@ python clone_replay.py reports/go-clone-offset-before.json /tmp/seam143.json "${
 python recheck.py reports/clone-{shrink,window,before,streams}.json \
   --worker /tmp/gofix143 --replay --check-fixed
 ```
+
+### Sibling integer boundaries
+
+`clone-sibling-seams` creates two children before either draws. One range
+crosses 2⁶³ or 2⁶⁴ and the other crosses the negative of that boundary.
+The sum falls within a machine word. Each draw keeps its own bounds when
+the [semantic test](test_clone_streams.py) reverses the order. It checks
+verdicts and acceptance flags at every callback, compares choice trees
+and reversed draws for complete callbacks, and requires identical failure
+blobs. An interruption can leave different partial draws in each order.
+
+Run from this directory in Bash with the six-worker array from
+[Interleaved clone schedules](#interleaved-clone-schedules).
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go test ./... &&
+  CGO_ENABLED=0 go build -o /tmp/go144 ./cmd/worker)
+workers+=(--worker /tmp/go144)
+python differential.py --family clone-siblings --family clone-sibling-window \
+  --family clone-sibling-bounds --family clone-sibling-offsets --cases 64 \
+  --seed 8021935520 --vary-budget --out /tmp/go144.json --worker /tmp/go144
+python differential.py --family clone-sibling-seams --cases 128 --seed 617103394 \
+  --vary-budget --out /tmp/seam144.json --worker /tmp/go144
+python recheck.py /tmp/{go144,seam144}.json --replay --check-fixed "${workers[@]}"
+python clone_replay.py /tmp/{go144,seam144}.json "${workers[@]}"
+python recheck.py reports/clone-sibl*.json --worker /tmp/go144 --replay --check-fixed
+```

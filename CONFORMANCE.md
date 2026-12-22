@@ -2206,3 +2206,18 @@ counts and a replay beyond 2⁶³. The worker matched 891 of 960 programs.
 The remaining 69 cases require reduction of two siblings or a nested pair.
 The scalar search uses signed 64-bit distances from the nearest value
 to zero. A wide endpoint alone does not exceed that limit.
+
+### Go sibling streams
+
+The [sibling boundary campaign](properties/README.md#sibling-integer-boundaries)
+compared Go 1.26.12, Racket, Ruby, Nim, Julia and both Python paths.
+All seven matched 384 fresh programs, 272 independent replays and 272
+changed predicates each. The 1,978 replay edits per worker include 272
+rescheduled callbacks and 173 pairs of widened and excluding ranges.
+Go matched another 960 archived programs, two reductions, 667 failure
+replays and 667 negative controls.
+
+The public Go API test creates two children before either draws. Both
+orders matched 98 callbacks including 71 interruptions and reproduced
+the same blob. The matrix matched 913 of 966 cases for Go. All 53
+remaining cases require reduction of two draws in a single child.

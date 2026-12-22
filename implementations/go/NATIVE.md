@@ -52,3 +52,13 @@ original callback for each new candidate. Removing a branch can interrupt
 the callback before an integer is drawn. These attempts retain the partial
 choice tree and bypass the cache of completed scalar probes. The public
 runner and the portable observer use the same scheduling code.
+
+## Sibling reduction
+
+The [sibling reducer](clone_siblings.go) applies the scalar passes to one
+child at a time. Each trial invokes the original callback with both child
+records. The cache key contains both integers in creation order, so a
+candidate seen with a different sibling still runs. An incomplete tape
+can interrupt the callback before either draw or after one draw. The
+[public tests](clones_test.go) exercise both schedules and a changed
+predicate against the same pinned blob.
