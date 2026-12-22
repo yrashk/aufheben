@@ -49,3 +49,28 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(html.count('class="evidence"'), sum(
                 bool(worker.get(family, {}).get(key))
                 for worker in report['workers'].values() for key in ('errors', 'differences')))
+
+    def test_mixed_outcomes_keep_both_witnesses_and_sort_issues_first(self):
+        from build import matrix
+        labels = dict(a='Exact', b='Absent', c='Unavailable', d='Mixed')
+        report = dict(count=3, revision='a'*40, revisions={'d':'b'*40},
+                      inputs=[dict(family='x', seed=i) for i in range(3)],
+                      workers={
+                          'a': {'x': dict(matched=3, differences=0, errors=0)},
+                          'c': {'x': dict(matched=0, differences=0, errors=3,
+                                          error=dict(index=2, message='unsupported'))},
+                          'd': {'x': dict(matched=1, differences=1, errors=1,
+                                          difference=dict(index=0, category='trace', call=2,
+                                                          field='.draws', oracle=7, actual=9),
+                                          error=dict(index=1, message='<invalid>'))}})
+        html = matrix('x', labels, report)
+        order = [html.index(label) for label in ('Mixed','Unavailable','Exact','Absent')]
+        self.assertEqual(order, sorted(order))
+        self.assertIn('/commit/'+'b'*40, html)
+        self.assertIn('1 difference · Call 3 · draws', html)
+        self.assertIn('1 error · inspect', html)
+        self.assertIn('&lt;invalid&gt;', html)
+        self.assertEqual(html.count('class="evidence"'), 3)
+        for seed in range(3):
+            self.assertIn(f'&quot;seed&quot;: {seed}', html)
+        self.assertIn('1 differ · 1 incomplete · 1 matched · 1 untested', html)

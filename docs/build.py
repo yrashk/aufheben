@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import textwrap
+from collections import Counter
 from html import escape as esc
 from pathlib import Path
 
@@ -160,6 +161,10 @@ def matrix_data(data, ids):
     require(all(re.fullmatch('[0-9a-f]{40}', rev) for rev in [report['revision'], *revisions.values()]),
             'Invalid matrix revision')
     inputs = report['inputs']
+    counts_by_family = Counter(case['family'] for case in inputs)
+    require(report['count'] > 0 and set(counts_by_family) == ids and
+            all(n == report['count'] for n in counts_by_family.values()),
+            'Matrix inputs must cover every property at the stated sample size')
     for key, worker in report['workers'].items():
         require(set(worker) <= ids, f'Stale property ID in {key}')
         for family,row in worker.items():
@@ -169,7 +174,7 @@ def matrix_data(data, ids):
                 require(bool(count)==(field in row), f'Missing evidence for {key}/{family}')
                 if count:
                     idx = row[field]['index']
-                    require(idx >= 0 and inputs[idx]['family']==family, f'Wrong witness for {key}/{family}')
+                    require(0 <= idx < len(inputs) and inputs[idx]['family']==family, f'Wrong witness for {key}/{family}')
     return labels,report
 
 
@@ -199,14 +204,17 @@ def matrix(family, labels, report):
                 error = row['error']
                 status = 'Unsupported' if 'unsupported' in error['message'].lower() else 'Worker error'
                 rank = 1
-                info = witness(report,error,f'{row["errors"]} errors · inspect')
+                noun = 'error' if row['errors'] == 1 else 'errors'
+                info = witness(report,error,f'{row["errors"]} {noun} · inspect')
             if row['differences']:
                 status,rank = 'Differs',0
                 diff = row['difference']
                 title = diff['category']
                 if 'call' in diff:
                     title = f'Call {diff["call"]+1} · {diff["field"].lstrip(".")}'
-                info = witness(report,diff,title)+info
+                count = row['differences']
+                noun = 'difference' if count == 1 else 'differences'
+                info = witness(report,diff,f'{count} {noun} · {title}')+info
         totals[rank] += 1
         rows.append((rank, key, f'''<tr><th scope="row">{label}</th>
         <td class="status s{rank}">{status}</td><td>{fraction}</td><td>{info}</td></tr>'''))
