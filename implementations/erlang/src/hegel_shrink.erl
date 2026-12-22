@@ -40,7 +40,16 @@ integer(L,H,X,Test) ->
         schedule([fun() -> Reduce(0) end,
                   fun() -> Get() < 0 andalso Reduce(-Get()) end,
                   fun() -> minimize(Get,Mag,Reduce) end,
-                  Binary,Binary,
+                  Binary,
+                  fun() ->
+                      Before = Get(), Binary(),
+                      {Best,Seen} = get(R),
+                      Y = if Best > 0 -> Best-1; true -> Best+1 end,
+                      case Before == Best andalso Best /= 0 andalso not is_map_key(Y,Seen) of
+                          true -> put(R,{Best,Seen#{Y => Test(Origin+Sign*Y,false)}});
+                          false -> ok
+                      end
+                  end,
                   fun() -> Neighbor(Get(),1), Try(if High > -Low -> High; true -> Low end,true) end,
                   {once,fun() ->
                       A = Get(),

@@ -96,7 +96,7 @@ internal sealed class Engine(Action<TestCase> body, Settings settings, Action<Ou
             {
                 bool coarse = bounds.min_value == 0 && (I)tape[0] <= 10;
                 tape = [Scalar.Reduce((I)tape[0], bounds, (x, eligible) =>
-                    Evaluate([x], eligible && !(coarse && x == 0), false) && eligible)];
+                    Evaluate([x], eligible && !(coarse && x == 0), false))];
             }
         }
         return Replay(Blob.Encode(tape));

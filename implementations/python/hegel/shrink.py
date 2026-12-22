@@ -414,6 +414,14 @@ def shrink(p, trace, rng, evaluate=None, report=None):
             if old == best:
                 break
 
+    def individual():
+        bisect()
+        # A stalled bisection inspects the next value toward the origin
+        # for shape changes, caching the outcome without adopting it.
+        x = best[0]
+        if x:
+            replace(0, x - (1 if x > 0 else -1), "inspect")
+
     def mutate_scalar():
         anchor = best[0]
         for delta in range(1, 6):
@@ -428,7 +436,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
         # Bind deletion and individual minimization both bisect. The cache
         # hides repeated candidates until another pass comes between them.
         passes = [lambda: replace(0, 0), lambda: best[0] < 0 and replace(0, -best[0]),
-                  binary, bisect, bisect, shorten_scalar, mutate_scalar]
+                  binary, bisect, individual, shorten_scalar, mutate_scalar]
         while True:
             improved, idle = [], []
             for step in passes:

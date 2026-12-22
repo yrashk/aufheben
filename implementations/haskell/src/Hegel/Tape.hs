@@ -1,0 +1,60 @@
+module Hegel.Tape (Value(..), encode, decode) where
+
+import Codec.Compression.Zlib qualified as Z
+import Control.Exception
+import Control.Monad
+import Data.Binary.Get
+import Data.Binary.Put
+import Data.Bits
+import Data.ByteString qualified as B
+import Data.ByteString.Base64 qualified as Base64
+import Data.ByteString.Lazy qualified as L
+import Hegel.Stream (width)
+
+data Value = Number !Integer | Flag !Bool deriving (Eq,Show)
+
+encode :: [Value] -> B.ByteString
+encode values = Base64.encode $ L.toStrict $
+  if L.length packed < L.length raw then L.cons 1 packed else L.cons 0 raw
+  where
+    raw = runPut (putWord32le (fromIntegral (length values)) >> mapM_ item values)
+    packed = Z.compress raw
+    item (Flag b) = putWord8 1 >> putWord8 (if b then 1 else 0)
+    item (Number x) = do
+      let n = width x `div` 8 + 1
+      putWord8 0 >> putWord8 10 >> putWord32le (fromIntegral n)
+      mapM_ (putWord8 . fromInteger . shiftR x) [0,8..8*n-1]
+
+decode :: B.ByteString -> IO (Maybe [Value])
+decode input | B.length input > 2*limit = pure Nothing
+decode input = case Base64.decode input >>= maybe (Left "empty") Right . B.uncons of
+  Right (0,b) -> parse (L.fromStrict b)
+  Right (1,b) -> parse (Z.decompress (L.fromStrict b))
+  _ -> pure Nothing
+  where
+    parse stream = do
+      raw <- evaluate (L.toStrict (L.take (fromIntegral limit+1) stream))
+      if B.length raw > limit then pure Nothing else
+        case runGetOrFail tape (L.fromStrict raw) of
+          Left _ -> pure Nothing
+          Right (_,_,xs) -> pure (Just xs)
+    tape = do
+      count <- fromIntegral <$> getWord32le
+      when (count > limit `div` 2) (fail "oversized tape")
+      replicateM count item
+    item = getWord8 >>= \case
+      1 -> Flag . (/=0) <$> getWord8
+      0 -> do
+        tag <- getWord8
+        n <- case tag of
+          10 -> fromIntegral <$> getWord32le
+          t | t < 10 -> pure (bit (fromIntegral t `mod` 5))
+          _ -> fail "bad integer tag"
+        when (n > limit) (fail "oversized integer")
+        b <- getByteString n
+        let x = B.foldr (\w acc -> shiftL acc 8 + fromIntegral w) 0 b
+            signed = tag == 10 || tag < 5
+        pure $ Number $ if signed && n > 0 && testBit x (8*n-1) then x-bit (8*n) else x
+      _ -> fail "unsupported choice"
+limit :: Int
+limit = 16*1024*1024

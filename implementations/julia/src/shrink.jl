@@ -435,13 +435,18 @@ function shrink!(p,trace,r)
                 byindex(1,-d,:probe,anchor)
             end
         end
+        function individual!()
+            bisect!()
+            x = first(best)
+            x != 0 && replaceat(1,x-sign(x),:inspect)
+        end
         function shorten!()
             byindex(1,1,:probe)
             replaceat(1,hi > -Int128(lo) ? hi : lo,:probe)
         end
         # Bind deletion and individual minimization bisect independently.
         passes = Function[() -> replaceat(1,0), () -> best[1]<0 && replaceat(1,-best[1]),
-                          binary!, bisect!, bisect!, shorten!, mutate!]
+                          binary!, bisect!, individual!, shorten!, mutate!]
         while true
             improved, idle = Function[], Function[]
             for step in passes

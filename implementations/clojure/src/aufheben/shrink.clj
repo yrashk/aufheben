@@ -103,7 +103,13 @@
       ;; Successful passes move to the front of the next sweep.
       (loop [passes [#(smaller 0N) #(when (neg? @best) (smaller (- @best)))
                      #(minimize (fn [] @best) magnitude smaller)
-                     binary binary
+                     binary
+                     #(let [old @best]
+                        (binary)
+                        (when (= old @best)
+                          (let [y (- old (compare old 0))]
+                            (when-not (contains? @seen y)
+                              (vswap! seen assoc y (evaluate (decode y) false))))))
                      #(do (neighbor @best 1) (attempt true (if (> high (- low)) high low)))
                      mutate]]
         (let [groups (group-by run passes)]

@@ -813,7 +813,14 @@ func (s *reducer) scalar() {
 				s.replace(0, -s.best[0], reduce)
 			}
 		},
-		s.binary, s.bisect, s.bisect,
+		s.binary, s.bisect, func() {
+			s.bisect()
+			if x := s.best[0]; x > 0 {
+				s.replace(0, x-1, inspect)
+			} else if x < 0 {
+				s.replace(0, x+1, inspect)
+			}
+		},
 		func() {
 			s.byIndex(0, 1, probe)
 			x := s.lo

@@ -124,7 +124,11 @@ export function shrink(
       (v) => replace(best < 0n ? -v : v),
     ),
     // Bind deletion and individual minimization both use this search.
-    bisect, bisect,
+    bisect, () => {
+      const before = best;
+      bisect();
+      if (before === best && best !== 0n) replace(best > 0n ? best - 1n : best + 1n, "inspect");
+    },
     () => {
       neighbor(1n, best);
       replace(hi > -lo ? hi : lo, "probe");

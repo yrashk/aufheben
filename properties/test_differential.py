@@ -95,6 +95,22 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual(passes[0], "try_trivial_spans" if accepted else "reduce_each_alternative")
             self.assertEqual(r["result"]["draws"], [lo])
 
+    def test_reflected_individual_pass(self):
+        import oracle
+        p = dict(kind="integer", lo=-170, hi=-1, multiple_of=5,
+                 fail_at=-170, fail_through=-26, suppress_filter=True)
+        phases = []
+        def observe(o):
+            if isinstance(o, h.TestCaseObservation) and o.metadata.shrink:
+                phases.append(o.metadata.shrink["pass"])
+        with h.observe(observe):
+            r = oracle.record(p, 52, 1)
+        self.assertEqual(r["trace"][0]["draws"], [-170])
+        self.assertEqual([e["draws"][0] for e in r["trace"][41:44]], [-35, -34, -3])
+        self.assertEqual(phases[35:38], ["mutate_and_shrink", "minimize_individual_choices",
+                                         "binary_search_integer_towards_zero"])
+        self.assertEqual(r["result"]["draws"], [-30])
+
     def test_bounded_integral(self):
         import oracle
         inputs = []

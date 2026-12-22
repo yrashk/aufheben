@@ -1,0 +1,183 @@
+module Main where
+
+import Control.Exception
+import Control.Monad
+import Control.Monad.IO.Class
+import Data.Aeson qualified as J
+import Data.Aeson ((.=))
+import Data.Aeson.Encoding qualified as E
+import Data.Foldable (toList)
+import Data.Aeson.KeyMap qualified as KM
+import Data.ByteString.Lazy.Char8 qualified as B
+import Data.Function
+import Data.IORef
+import Data.List.NonEmpty qualified as NE
+import Data.Text qualified as T
+import Hegel qualified as H
+import Hegel.Gen qualified as G
+import Hegel.Runner qualified as R
+import System.Directory
+import System.Environment
+import System.FilePath
+import System.IO
+
+get :: J.FromJSON a => J.Object -> J.Key -> a -> a
+get o k fallback = case KM.lookup k o of
+  Nothing -> fallback
+  Just v -> case J.fromJSON v of
+    J.Success x -> x
+    J.Error e -> error e
+
+num :: J.Object -> J.Key -> Integer
+num o k = case get o k J.Null of
+  J.Array a -> case foldr (:) [] a of
+    [J.String "integer",J.String s] -> read (T.unpack s)
+    _ -> error "bad integer"
+  _ -> get o k 0
+
+wire :: Integer -> J.Value
+wire x | abs x >= 9223372036854775808 = J.toJSON ["integer", T.pack (show x)]
+       | otherwise = J.toJSON x
+
+node :: R.Node -> J.Value
+node (R.IntNode l h x) = J.object ["type" .= J.String "integer","value" .= wire x,
+    "was_forced" .= False,"constraints" .= J.object ["min_value" .= wire l,"max_value" .= wire h,
+    "shrink_towards" .= (0::Int),"weights" .= J.Null]]
+node (R.BoolNode p x) = J.object ["type" .= J.String "boolean","value" .= x,
+    "was_forced" .= (p == 0 || p == 1),"constraints" .= J.object ["p" .= p]]
+
+kind :: J.Object -> T.Text
+kind p = get p "kind" ""
+
+bounded :: (Bounded a, Integral a) => G.IntegralBuilder a -> Integer -> Integer -> G.Gen Integer
+bounded builder l h = toInteger <$> (builder & G.min (fromInteger l) & G.max (fromInteger h) & G.build)
+
+ints :: Integer -> Integer -> G.Gen Integer
+ints l h
+  | l >= 0 && h <= 255 = bounded G.word8 l h
+  | l >= -128 && h <= 127 = bounded G.int8 l h
+  | l >= 0 && h <= 65535 = bounded G.word16 l h
+  | l >= -32768 && h <= 32767 = bounded G.int16 l h
+  | l >= 0 && h <= 4294967295 = bounded G.word32 l h
+  | l >= -2147483648 && h <= 2147483647 = bounded G.int32 l h
+  | l >= 0 && h <= 18446744073709551615 = bounded G.word64 l h
+  | l >= -9223372036854775808 && h <= 9223372036854775807 = bounded G.int64 l h
+  | otherwise = G.integer l h
+
+generator :: J.Object -> G.Gen (J.Value,Integer)
+generator p = case kind p of
+  "integer" -> single <$> gen
+  "affine" -> (\x -> single (x*n "scale"+n "offset")) <$> gen
+  "boolean" -> flag 0.5
+  "weighted" -> flag (get p "p" 0.5)
+  "tuple" -> (\xs -> (J.toJSON (map fst xs),0)) <$> traverse generator (get p "parts" ([]::[J.Object]))
+  _ -> error "unsupported program"
+  where
+    n = num p
+    single x = (wire x,x)
+    gen = ints (n "lo") (n "hi")
+    flag q = (\x -> (J.Bool x,0)) <$> (G.bool & G.weighted q & G.build)
+
+run :: J.Object -> IO J.Value
+run req = do
+  let p = get req "program" KM.empty
+      n = num p
+      replay = get req "op" ("run"::T.Text) == "replay"
+      s = H.def{H.testCases=Just (get req "budget" 32),H.seed=Just (H.SeedFixed (fromInteger (num req "seed"))),
+                H.suppressHealthCheck=Just [H.FilterTooMuch | get p "suppress_filter" False],H.printBlob=Just True}
+  ref <- newIORef []
+  draws <- newIORef []
+  let body = do
+        liftIO $ writeIORef draws []
+        (v,x) <- H.forAll (generator p)
+        liftIO $ writeIORef draws [v]
+        H.assume (not (get p "even_only" False) || even x)
+        H.assume (not (KM.member "multiple_of" p) || rem x (n "multiple_of") == 0)
+        let fails | KM.member "fail_at" p = x >= n "fail_at" && (not (KM.member "fail_through" p) || x <= n "fail_through")
+                  | otherwise = replay
+        H.assert (not fails) "counterexample"
+      observe phase nodes status accepted = do
+        xs <- readIORef draws
+        let verdict = case status of
+              R.Pass -> "pass"
+              R.Fail -> "fail"
+              R.Interrupted -> "interrupted"
+              R.Rejected -> "reject"
+            event = J.object $ ["phase" .= phase,"draws" .= xs,"verdict" .= J.String verdict,
+                     "choice_nodes" .= if phase == "unreported" then J.Null else J.toJSON (map node nodes)]
+                     ++ ["accepted" .= accepted | phase == "shrink"]
+        modifyIORef' ref (event:)
+  r <- if replay then R.replayBlob observe (get req "blob" "") body else R.checkWith observe s body
+  history <- readIORef ref
+  final <- readIORef draws
+  let answer result = pure $ J.object ["trace" .= reverse history, "result" .= J.object result]
+  case r.result of
+    H.Ok -> answer ["status" .= J.String "pass"]
+    H.Aborted (H.UnhealthyInput check) -> answer ["status" .= J.String "health_check","check" .= check]
+    H.GaveUp _ -> answer ["status" .= J.String "unsatisfiable"]
+    H.Failures fs | f <- NE.head fs, H.Captured e <- f.failureEvidence, e.message == "user error (counterexample)",
+                    Just t <- f.failureReplayToken -> do
+      let blob = last (T.splitOn ":" (H.encodeReplayToken t))
+      if replay then pure (J.object ["event" .= NE.head (NE.fromList history),"blob" .= blob])
+                else answer ["status" .= J.String "fail","blob" .= blob,"draws" .= final]
+    _ -> fail (show r)
+
+files :: FilePath -> IO [FilePath]
+files dir = do
+  names <- listDirectory dir
+  fmap concat $ forM names $ \name -> do
+    let path = dir </> name
+    sub <- doesDirectoryExist path
+    if sub then files path else pure [path | takeExtension path == ".json"]
+
+verify :: FilePath -> IO ()
+verify dir = do
+  paths <- files dir
+  rows <- fmap concat $ forM paths $ \path -> do
+    doc <- J.eitherDecodeFileStrict path >>= either fail pure
+    let budget = get (get doc "settings" KM.empty) "test_cases" (32::Int)
+    forM (get doc "runs" ([]::[J.Object])) $ \row -> do
+      let p = get row "program" KM.empty
+          trace = get row "trace" ([]::[J.Value])
+          result = get row "result" KM.empty
+          check expected actual = unless (expected == actual) $
+            fail (show (path,p,num row "seed") ++ take 300 (show actual))
+      if kind p `notElem` ["boolean","weighted","integer","affine"] then pure (0,0,0,1)
+      else do
+        check (J.object ["trace" .= trace,"result" .= result]) =<<
+          run (KM.insert "budget" (J.toJSON (get row "budget" budget)) row)
+        count <- case KM.lookup "blob" result of
+          Nothing -> pure 0
+          Just blob -> do
+            check (J.object ["event" .= last trace,"blob" .= blob]) =<<
+              run (KM.insert "op" (J.String "replay") (KM.insert "blob" blob row))
+            pure 1
+        pure (1,length trace,count,0)
+  let totals = foldr (\(a,b,c,d) (w,x,y,z) -> (a+w,b+x,c+y,d+z)) (0,0,0,0) rows :: (Int,Int,Int,Int)
+  print totals
+  case totals of (0,_,_,_) -> fail "empty corpus"; _ -> pure ()
+
+-- Preserve floating probability tokens even at p=0 and p=1.
+encode :: J.Value -> J.Encoding
+encode (J.Object o) = E.pairs (foldMap field (KM.toList o))
+  where
+    field ("p", J.Number n) = E.pair "p" (E.double (realToFrac n))
+    field (k,v) = E.pair k (encode v)
+encode (J.Array xs) = E.list encode (toList xs)
+encode v = J.toEncoding v
+
+main :: IO ()
+main = getArgs >>= \case
+  [dir] -> verify dir
+  [] -> hSetBuffering stdout LineBuffering >> loop
+  _ -> fail "usage: check [fixture directory]"
+  where
+    loop = isEOF >>= flip unless (do
+      line <- getLine
+      let process = do
+            req <- either fail pure (J.eitherDecode (B.pack line))
+            result <- run req
+            evaluate (B.toStrict (E.encodingToLazyByteString (encode result)))
+      out <- process `catch` \(e::SomeException) -> pure (B.toStrict (J.encode (J.object ["error" .= displayException e])))
+      B.putStrLn (B.fromStrict out)
+      loop)

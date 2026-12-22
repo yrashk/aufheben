@@ -90,7 +90,7 @@ let integer lo hi initial evaluate =
     else
       let lower = lt (rank x) (rank !best) in
       if not lower && mode = Reduce then false else
-      let eligible = lower in
+      let eligible = lower && mode <> Inspect in
       let fails = match Hashtbl.find_opt seen x with
         | Some result -> result
         | None ->
@@ -130,7 +130,10 @@ let integer lo hi initial evaluate =
     false, (fun () -> if not reflected then bisect zero !best);
     (* Bind deletion and individual minimization independently bisect.
        The cache hides the second pass until scheduling separates them. *)
-    false, (fun () -> if not reflected then bisect zero !best);
+    false, (fun () ->
+      let before = !best in
+      if not reflected then bisect zero !best;
+      if equal before !best then ignore (replace Inspect (!best - of_int (sign !best))));
     false, (fun () -> by_index !best one;
       ignore (replace Probe (if gt high (neg low) then high else low)));
     true, mutation

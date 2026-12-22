@@ -60,7 +60,15 @@ defmodule Hegel.Shrink do
         fn -> if current.() < 0, do: reduce.(-current.()) end,
         fn -> minimize(current, magnitude, reduce) end,
         binary,
-        binary,
+        fn ->
+          before = current.()
+          binary.()
+          {best, seen} = Process.get(ref)
+          y = if best > 0, do: best - 1, else: best + 1
+          if before == best and best != 0 and not Map.has_key?(seen, y) do
+            Process.put(ref, {best, Map.put(seen, y, evaluate.(origin + sign * y, false))})
+          end
+        end,
         fn ->
           neighbor.(current.(), 1)
           attempt.(if(high > -low, do: high, else: low), true)

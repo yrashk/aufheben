@@ -755,6 +755,12 @@ could still expose differences between math libraries.
 From `properties/` after the Java build, run
 `python differential.py --replay reports/java-integers-before.json --worker ../implementations/java/worker.sh`.
 
+The native Haskell port initially reproduced the same callback 29
+difference with GHC 9.12.2 and `logBase 2`. Calling the system log2
+function directly in [Hegel.Stream](implementations/haskell/src/Hegel/Stream.hs)
+cleared that regression and both reduced Java cases. The separate
+exponential issue is documented in [F84](#f84-the-platform-exponential-shifted-a-wide-haskell-integer-by-eight).
+
 ## F42 Four native workers reject bounds below signed 64-bit minimum
 
 **Open coverage gap.** In the [first seam campaign](properties/reports/java-integers-before.json)
@@ -1666,6 +1672,69 @@ example it inserts nine empty callbacks after 0 and nine after 2, similar
 to [F80](#f80-nine-empty-callbacks-on-a-two-value-integer-range). Both
 replayed all 139 blobs exactly. Those adapters cannot establish acceptance
 metadata. Run `python bounded.py` from baselines/ with both originals prepared.
+
+## F82 Haskell serialized probability endpoints as integer tokens
+
+**Fixed in the native worker.** With seed 7652108164471356125 and budget
+1, draw a weighted boolean with probability 0. Both the Rust oracle and
+Haskell drew false and marked the choice forced. Rust reported `p: 0.0`.
+The initial Haskell adapter emitted `p: 0`. Decoding an Aeson Value for
+the offline comparison hid the lexical distinction. The Python driver
+compares the numeric types on the wire and caught 27 differences in the
+[first campaign](properties/reports/haskell-scalars-before.json).
+The [worker](implementations/haskell/test/Main.hs) now encodes probability
+fields as Double even when integral. The seeded draw algorithm was unchanged.
+
+## F83 Haskell rounded an already integral tail sample a second time
+
+**Fixed in the native sampler.** Draw in
+`[-144115188075855872, -2251799813685248]` with seed 5988766288984018548
+and budget 8. On callback 8 Rust drew −7289662261634493 and the initial
+Haskell engine drew −7289662261634494. At this magnitude the spacing
+between consecutive doubles is one. Subtracting 0.5 before truncating
+rounded the exact odd integer to the adjacent even integer. The sampler
+now splits the integral and fractional parts before deciding whether
+to round away from zero. The [first report](properties/reports/haskell-scalars-before.json)
+contains 17 tail differences. [Native tests](implementations/haskell/test/Spec.hs)
+retain the reduced case and the distinct F84 example.
+
+## F84 The platform exponential shifted a wide Haskell integer by eight
+
+**Fixed in the native sampler.** Seed 14876075230990966752 and budget 8
+with bounds `[-4611686018427387904, -9007199254740992]` gave
+−53823880805467624 in Rust and −53823880805467632 in Haskell on
+callback 7. This survived the rounding fix in F83 and a direct call
+to the system expm1. One binary64 step here spans eight integers.
+The [second campaign](properties/reports/haskell-scalars-second.json)
+reduced the case. As in [F57](#f57-platform-rounding-changed-native-rust-integer-draws),
+the exponential implementation matters. Adopting the SunPro positive
+tail calculation used by Aufheben Python cleared both campaigns' 192
+integer-tail cases and their two reduced examples.
+
+## F85 A reflected interval exposed a missing individual shrink probe
+
+**Fixed in the native scalar engines.** At seed 52 and budget 1 draw in
+`-170…-1`, require a multiple of five, and fail on `-170…-26`.
+The initial draw is −170. Rust 0.53.8 tries −35, −34, −3 in that
+order. The previous scalar schedule tried −3 immediately after −35.
+Both still found −30 and emitted `AAEAAAAACgEAAADi`.
+
+The [third Haskell campaign](properties/reports/haskell-scalars-third.json)
+first found this near −2^53. Hegel's five-minute limit stopped reduction
+after 8,779 attempts. The saved reduction differs at zero-based callback
+74, where Rust tries −32759 and Haskell tried −32696. The seed 52 case
+above independently isolates the same transition with smaller values.
+
+A productive mutation moves ahead of individual minimization on the next
+sweep. When bisection stalls, [the Rust pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/deletion.rs#L180)
+also inspects the neighbor toward the simplest value for a change in
+shape. Earlier passes usually already cached that neighbor. Treating
+the individual pass as a second bisection loses this callback when the
+order changes. The scalar implementations now inspect the neighbor
+without immediately adopting it. The [oracle test](properties/test_differential.py)
+checks the three pass names. [Racket](implementations/racket/properties.rkt)
+and [Haskell](implementations/haskell/test/Spec.hs) check the same order.
+General shape-changing tapes remain open.
 
 ## Maintaining this file
 

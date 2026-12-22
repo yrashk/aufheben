@@ -389,13 +389,18 @@ module Hegel
           neighbor(0, -d, :probe, anchor)
         end
       end
+      individual = lambda do
+        bisect
+        x = @best.first
+        replace(0, x - (x <=> 0), :inspect) unless x.zero?
+      end
       shorten = lambda do
         neighbor(0, 1, :probe)
         replace(0, @hi > -@lo ? @hi : @lo, :probe)
       end
       # Bind deletion and individual minimization both bisect.
       passes = [-> { replace(0, 0) }, -> { replace(0, -@best.first) if @best.first.negative? },
-                method(:binary), method(:bisect), method(:bisect), shorten, mutate]
+                method(:binary), method(:bisect), individual, shorten, mutate]
       loop do
         improved, idle = passes.partition do |step|
           before = @best

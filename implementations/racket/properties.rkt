@@ -292,3 +292,25 @@
                (equal? (hash-ref (list-ref trace 20) 'draws) '((1 0)))
                (equal? (last trace) (replay p (hash-ref result 'blob))))
     (error 'continuation "unexpected probe at cap ~a" cap)))
+
+;; A zero shape probe can be reused later without a second callback.
+(for ([seed '(0 4)] [initial '(10 11)] [accepted '(#f #t)])
+  (define p (hash-set (integers 0 12) 'fail_at 0))
+  (define-values (trace result) (run p seed 1))
+  (define probe (list-ref trace 6))
+  (unless (and (equal? (hash-ref (car trace) 'draws) (list initial))
+               (equal? (hash-ref probe 'draws) '(0))
+               (equal? (hash-ref probe 'accepted) accepted)
+               (equal? (hash-ref result 'draws) '(0)))
+    (error 'coarse "unexpected acceptance after ~a" initial)))
+
+;; A successful mutation can promote it ahead of the individual pass.
+(let ()
+  (define p (hash 'kind "integer" 'lo -170 'hi -1 'multiple_of 5
+                  'fail_at -170 'fail_through -26 'suppress_filter #t))
+  (define-values (trace result) (run p 52 1))
+  (unless (and (equal? (map (lambda (e) (car (hash-ref e 'draws))) (take (drop trace 41) 3))
+                       '(-35 -34 -3))
+               (equal? (hash-ref result 'draws) '(-30))
+               (equal? (last trace) (replay p (hash-ref result 'blob))))
+    (error 'individual "unexpected reflected shrink order")))

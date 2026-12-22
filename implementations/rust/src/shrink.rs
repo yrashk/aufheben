@@ -126,7 +126,13 @@ impl<F: FnMut(i128, bool) -> bool> Reducer<F> {
                         }
                         Magnitude => self.minimize(),
                         // These passes can be separated by a productive mutation.
-                        Bind | Individual => self.bisect(),
+                        Bind => self.bisect(),
+                        Individual => {
+                            self.bisect();
+                            if self.best == old {
+                                self.replace(old - old.signum(), Inspect);
+                            }
+                        }
                         Shorten => {
                             self.by_index(old, 1);
                             self.replace(if self.hi > -self.lo { self.hi } else { self.lo }, Probe);

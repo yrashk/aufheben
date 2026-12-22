@@ -1,0 +1,30 @@
+cabal-version: 3.0
+name: zizek
+version: 0.1.0.0
+license: MPL-2.0
+license-file: LICENSE
+extra-source-files: LICENSE.hegel, LICENSE.expm1, README.md
+synopsis: Aufheben native Haskell scalar property testing
+common defaults
+  default-language: GHC2021
+  default-extensions: OverloadedStrings, OverloadedRecordDot, LambdaCase, DerivingStrategies
+  ghc-options: -Wall
+  build-depends: base >=4.18 && <5, bytestring, containers, text, mtl
+library
+  import: defaults
+  hs-source-dirs: src
+  exposed-modules: Hegel, Hegel.Gen, Hegel.Settings, Hegel.Phase, Hegel.Seed, Hegel.Replay, Hegel.Report, Hegel.Property, Hegel.Runner
+  other-modules: Hegel.Internal.Replay, Hegel.Stream, Hegel.Shrink, Hegel.Tape, Hegel.Internal
+  build-depends: binary, base64-bytestring, zlib, random, data-default-class
+executable check
+  import: defaults
+  hs-source-dirs: test
+  main-is: Main.hs
+  build-depends: zizek, aeson, directory, filepath
+test-suite unit
+  import: defaults
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: Spec.hs
+  other-modules: BasicProperties, TestSupport
+  build-depends: zizek, data-default-class, hspec

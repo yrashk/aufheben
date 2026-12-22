@@ -694,3 +694,23 @@ unaccepted. The stored pre-fix Erlang report includes the reduction.
 python differential.py --family bounded-integral --cases 192 --seed 3113824350015238801 --vary-budget --out /tmp/bounded.json --worker ../implementations/erlang/worker.sh
 python recheck.py reports/bounded-integral-before.json "${pairs[@]}" --worker ../implementations/elixir/worker.sh --worker ../implementations/erlang/worker.sh
 ```
+
+### Scalar probe regressions
+
+The [Haskell campaigns](../implementations/haskell/README.md) add
+bounded typed generators, strict floating probability tokens, and
+integer tail and reflected shrink regressions. The third campaign
+contains a time-limited reduction. The seed 52 check in
+`test_differential.py` isolates its pass ordering in a smaller range.
+
+```bash
+# After building the ports, reuse pairs from Fixed pair worker rechecks.
+w=$(cd ../implementations/haskell && cabal list-bin exe:check)
+python recheck.py reports/bounded-integral-before.json reports/haskell-scalars{,-third}.json \
+  --family bounded-integral --family shifted-divisible "${pairs[@]}" \
+  --worker ../implementations/elixir/worker.sh --worker ../implementations/erlang/worker.sh --worker "$w"
+```
+
+The selected reports contain 576 generated programs and two reductions.
+For the original Haskell and Rust comparison run `python bounded.py`
+from baselines/ with both projects prepared.

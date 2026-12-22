@@ -69,12 +69,16 @@ module internal Scalar =
             else lo-origin,hi-origin,initial-origin
         let evaluate x eligible = evaluate (restore x) eligible
         let mutable best = initial
-        let seen = HashSet<bigint>([initial])
+        let seen = Dictionary<bigint,bool>()
+        seen[initial] <- true
+        let fails x eligible =
+            if not (seen.ContainsKey x) then seen[x] <- evaluate x eligible
+            seen[x]
         let replace probe x =
             if x = best then true
             else
                 let better = rank x < rank best
-                if x >= lo && x <= hi && (better || probe) && seen.Add x && evaluate x better then
+                if x >= lo && x <= hi && (better || probe) && fails x better && better then
                     best <- x
                     true
                 else false
@@ -117,7 +121,9 @@ module internal Scalar =
             (fun () -> if best < 0I then replace false (-best) |> ignore)
             (fun () -> untilStable magnitude)
             (fun () -> untilStable bisect)
-            (fun () -> untilStable bisect)
+            (fun () ->
+                untilStable bisect
+                fails (best - bigint best.Sign) false |> ignore)
             shorten
             mutate
         ]

@@ -1,0 +1,94 @@
+module Main where
+
+import BasicProperties qualified
+import Control.Monad
+import Control.Monad.IO.Class
+import Data.Function
+import Data.Int
+import Data.IORef
+import Hegel.Runner qualified as R
+import Data.List.NonEmpty qualified as NE
+import Data.Text qualified as T
+import Data.Word
+import Hegel qualified as H
+import Hegel.Gen qualified as G
+import Test.Hspec
+import TestSupport
+
+main :: IO ()
+main = hspec $ do
+  describe "Zizek basic properties" BasicProperties.spec
+  describe "Native scalar behavior" $ do
+    let s = H.def{H.seed=Just (H.SeedFixed 19), H.testCases=Just 64}
+        threshold t = do
+          x <- H.forAll (G.integer 0 255)
+          H.assume (even x)
+          H.assert (x < t) "threshold"
+        requireFailure r = case H.result r of
+          H.Failures fs -> pure (NE.head fs)
+          _ -> fail (show r)
+    it "shrinks and round-trips generated thresholds" $ H.check_ s $ do
+      t <- H.forAll (G.integer 1 50)
+      liftIO $ do
+        r <- H.check s (threshold t)
+        f <- requireFailure r
+        let expected = [T.pack (show (t + mod t 2))]
+        map noteText (failureNotes r.result) `shouldBe` expected
+        Just token <- pure f.failureReplayToken
+        let text = H.encodeReplayToken token
+        H.decodeReplayToken text `shouldBe` Right token
+        again <- H.replay s token (threshold t)
+        map noteText (failureNotes again.result) `shouldBe` expected
+        stale <- requireFailure =<< H.replay s token (threshold 256)
+        case stale.failureEvidence of
+          H.Diverged (H.ReplayDivergence H.DidNotReproduce) -> pure ()
+          _ -> expectationFailure (show stale)
+    it "rejects malformed and incompatible replay tokens" $ do
+      forM_ ["hegel-replay:other:61:AAAA","hegel-replay:aufheben-haskell-0.1:61:bad!"] $ \txt -> do
+        Right tok <- pure (H.decodeReplayToken txt)
+        f <- requireFailure =<< H.replay s tok (threshold 10)
+        case f.failureEvidence of
+          H.Diverged _ -> pure ()
+          _ -> expectationFailure (show f)
+    it "uses the full bounded range for each type" $ H.check_ s $ do
+      a <- H.forAll (G.int8 & G.min 126 & G.build)
+      b <- H.forAll (G.word8 & G.min 254 & G.build)
+      c <- H.forAll (G.int64 & G.max (minBound+1) & G.build)
+      d <- H.forAll (G.word64 & G.min (maxBound-1) & G.build)
+      H.assert (a >= 126 && b >= 254 && c <= (minBound::Int64)+1 && d >= (maxBound::Word64)-1) "bounds"
+    it "distinguishes health checks and exhaustion" $ do
+      let body = H.forAll (G.build G.bool) >> H.discard
+      H.Aborted (H.UnhealthyInput _) <- H.result <$> H.check s body
+      H.GaveUp _ <- H.result <$> H.check s{H.suppressHealthCheck=Just [H.FilterTooMuch]} body
+      pure ()
+    it "observes the coarse probe separately from cached adoption" $ do
+      forM_ [(0,10,False),(4,11,True)] $ \(seed,initial,accepted) -> do
+        events <- newIORef []
+        let observe phase xs _ ok = modifyIORef' events ((phase,xs,ok):)
+        r <- R.checkWith observe s{H.seed=Just (H.SeedFixed seed),H.testCases=Just 1} $ do
+          _ <- H.forAll (G.integer 0 12)
+          H.assert False "always fails"
+        history <- reverse <$> readIORef events
+        take 1 history `shouldBe` [("generate",[R.IntNode 0 12 initial],False)]
+        take 1 (drop 6 history) `shouldBe` [("shrink",[R.IntNode 0 12 0],accepted)]
+        map noteText (failureNotes r.result) `shouldBe` ["0"]
+    it "preserves large inverse-CDF values exactly" $ do
+      forM_ [(-144115188075855872,-2251799813685248,5988766288984018548,7,-7289662261634493),
+             (-4611686018427387904,-9007199254740992,14876075230990966752,6,-53823880805467624)] $
+        \(lo,hi,seed,index,expected) -> do
+          draws <- newIORef []
+          H.check_ s{H.seed=Just (H.SeedFixed seed),H.testCases=Just 8} $ do
+            x <- H.forAll (G.integer lo hi)
+            liftIO $ modifyIORef' draws (x:)
+          xs <- reverse <$> readIORef draws
+          xs !! index `shouldBe` expected
+    it "checks the neighbor before the next magnitude pass" $ do
+      events <- newIORef []
+      let observe _ xs _ _ = modifyIORef' events (xs:)
+      r <- R.checkWith observe s{H.seed=Just (H.SeedFixed 52),H.testCases=Just 1} $ do
+        x <- H.forAll (G.integer (-170) (-1))
+        H.assume (rem x 5 == 0)
+        H.assert (x > -26) "reflected"
+      history <- reverse <$> readIORef events
+      take 3 (drop 41 history) `shouldBe` [[R.IntNode (-170) (-1) x] | x <- [-35,-34,-3]]
+      map noteText (failureNotes r.result) `shouldBe` ["-30"]

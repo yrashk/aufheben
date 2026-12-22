@@ -14,7 +14,7 @@ final class IntegerShrink {
     private final IntegerChoice initial;
     private final BigInteger origin, lo, hi;
     private final boolean reflected;
-    private final Set<BigInteger> seen = new HashSet<>();
+    private final Map<BigInteger,Boolean> seen = new HashMap<>();
     private BigInteger best;
     private long valid, invalid, interesting = 1;
 
@@ -32,7 +32,7 @@ final class IntegerShrink {
         lo = reflected ? ZERO : initial.lo().subtract(origin);
         hi = reflected ? origin.subtract(initial.lo()) : initial.hi().subtract(origin);
         best = reflected ? origin.subtract(initial.value()) : initial.value().subtract(origin);
-        seen.add(best);
+        seen.put(best,true);
     }
 
     private record Trial(TestCase tc, Throwable failure) {}
@@ -78,11 +78,11 @@ final class IntegerShrink {
         if (x.equals(best)) return true;
         if (x.compareTo(lo)<0 || x.compareTo(hi)>0) return false;
         boolean better = rank(x).compareTo(rank(best))<0;
-        if (!better && mode==Mode.REDUCE || !seen.add(x)) return false;
+        if (!better && mode==Mode.REDUCE) return false;
         boolean eligible = better && mode!=Mode.INSPECT;
         boolean coarse = initial.lo().signum()==0 && initial.value().compareTo(BigInteger.TEN)<=0 && x.signum()==0;
-        var trial = evaluate(x,"shrink",eligible && !coarse);
-        if (!eligible || trial.failure()==null) return false;
+        boolean fails = seen.computeIfAbsent(x, v -> evaluate(v,"shrink",eligible && !coarse).failure()!=null);
+        if (!eligible || !fails) return false;
         best = x;
         return true;
     }
@@ -187,7 +187,11 @@ final class IntegerShrink {
             () -> { if (best.signum()<0) replace(best.negate(),Mode.REDUCE); },
             () -> minimize(() -> best.abs(),this::lower,
                        x -> replace(best.signum()<0 ? x.negate() : x,Mode.REDUCE)),
-            bisect, bisect, () -> {
+            bisect, () -> {
+                BigInteger before = best;
+                bisect.run();
+                if (best.equals(before)) replace(best.subtract(valueOf(best.signum())),Mode.INSPECT);
+            }, () -> {
                 neighbor(1,best);
                 replace(lo.negate().compareTo(hi)>=0 ? lo : hi,Mode.PROBE);
             }, mutate);

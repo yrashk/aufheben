@@ -1384,3 +1384,23 @@ programs across 15 families. All 17 worker paths matched the same 192
 [F80](FINDINGS.md#f80-nine-empty-callbacks-on-a-two-value-integer-range)
 records the original binding comparison. Multi-choice shrinking, mutation,
 non-scalar parity, broader settings and Antithesis integration remain open.
+
+### Haskell scalar engine and individual shrink probes
+
+[Native Haskell](implementations/haskell/README.md) on GHC 9.12.2
+matched 398 runs, 13,587 callbacks and 134 independent replays. It
+skipped 341 runs. All three original BasicProperties examples and
+seven local tests passed. The [unmodified baseline](baselines/reports/bounded.json)
+keeps its own 0.48.0 dependency. Both originals replayed 139 failures.
+The native engine targets the 0.53.8 oracle and has a separate versioned
+replay envelope. Its [fresh 16-family campaign](properties/reports/haskell-scalars.json)
+matched 1,536 programs. [F81–F85](FINDINGS.md#f81-a-zero-probe-can-become-the-minimum-without-an-accepted-callback)
+cover scalar probes, serialization and tail rounding. General multi-draw
+search, precise origin tracking, settings, stateful and concurrent
+properties and full Zizek API parity remain open.
+
+All 18 native worker paths matched [576 generated programs and two
+reductions](properties/README.md#scalar-probe-regressions) for the bounded
+integer and shifted divisibility families after the individual probe fix.
+The original Haskell and Rust adapters expose callback values and verdicts.
+The portable oracle supplies the finer-grained acceptance observations.

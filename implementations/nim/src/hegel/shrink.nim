@@ -381,12 +381,16 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
     proc shorten() =
       byIndex(0,1,"probe")
       replace(0,if hi > -lo: hi else: lo,"probe")
+    proc individual() =
+      bisect()
+      let x = best[0]
+      if x != 0: discard replace(0, (if x > 0: x-1 else: x+1), "inspect")
     proc zero() = discard replace(0,0)
     proc flip() =
       if best[0] < 0: replace(0,-best[0])
     # Bind deletion and individual minimization bisect independently.
     type Step = proc() {.closure.}
-    var passes: seq[Step] = @[zero,flip,binary,bisect,bisect,shorten,mutate]
+    var passes: seq[Step] = @[zero,flip,binary,bisect,individual,shorten,mutate]
     while true:
       var improved, idle: seq[Step]
       for step in passes:

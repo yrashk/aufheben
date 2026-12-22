@@ -119,7 +119,11 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
         {[&] { attempt(0); }},
         {[&] { if (best < 0) attempt(-best); }},
         {[&] { minimize([&] { return best; },attempt); }},
-        {bisect}, {bisect},
+        {bisect}, {[&] {
+            Wide before = best;
+            bisect();
+            if (before == best && best != 0) attempt(best > 0 ? best-1 : best+1, Mode::inspect);
+        }},
         {[&] {
             index(1,best);
             attempt(-lo >= hi ? lo : hi, Mode::probe);

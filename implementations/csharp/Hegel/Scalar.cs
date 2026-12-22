@@ -79,13 +79,14 @@ internal static class Scalar
         initial = reflected ? origin - initial : initial - origin;
         I best = initial, lo = reflected ? 0 : bounds.min_value - origin;
         I hi = reflected ? origin - bounds.min_value : bounds.max_value - origin;
-        HashSet<I> seen = [initial];
+        Dictionary<I,bool> seen = new() { [initial] = true };
         bool Replace(I x, bool probe = false)
         {
             if (x == best) return true;
             bool better = Rank(x) < Rank(best);
-            if (x < lo || x > hi || (!better && !probe) || !seen.Add(x)) return false;
-            if (!evaluate(Restore(x), better)) return false;
+            if (x < lo || x > hi || (!better && !probe)) return false;
+            if (!seen.TryGetValue(x, out bool fails)) seen[x] = fails = evaluate(Restore(x), better);
+            if (!better || !fails) return false;
             best = x;
             return true;
         }
@@ -117,7 +118,12 @@ internal static class Scalar
             () => Replace(0),
             () => { if (best < 0) Replace(-best); },
             () => Minimize(() => I.Abs(best), Lower, x => Replace(best < 0 ? -x : x)),
-            Bisect, Bisect,
+            Bisect, () => {
+                I before = best;
+                Bisect();
+                I x = best - best.Sign;
+                if (best == before && !seen.ContainsKey(x)) seen[x] = evaluate(Restore(x), false);
+            },
             () => { Neighbor(1, best); Replace(hi > -lo ? hi : lo, true); },
             Mutate
         ];
