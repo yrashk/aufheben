@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 63 families. Sparse and exhausted use a
+The default campaign covers 64 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -559,4 +559,16 @@ and [192 fresh inputs](reports/offset-threshold.json). Reproduce from properties
 
 ```sh
 python recheck.py reports/offset-threshold-before.json reports/offset-threshold.json --worker 'racket ../implementations/racket/worker.rkt' --worker ../implementations/cpp/build/check
+```
+
+### Negative windows
+
+The negative-window family puts the entire interval below zero. The
+window can include the upper endpoint or stop short of it. The
+[original campaign](reports/negative-window-before.json) includes a
+one-value failure window. The [holdout](reports/negative-window.json)
+adds 192 inputs. Run both signs together to check the order of probes.
+
+```sh
+python recheck.py reports/{negative-window,offset-threshold}{,-before}.json --worker 'racket ../implementations/racket/worker.rkt' --worker ../implementations/cpp/build/check
 ```

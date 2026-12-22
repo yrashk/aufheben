@@ -401,6 +401,25 @@ restore the value for the predicate, trace and tape. Racket and the
 Python frontend now enter the reducer when zero is out of range.
 The wire constraint shrink_towards stays zero.
 
+## F27 Negative failure windows skipped or reordered probes
+
+**Fixed in Aufheben.** Draw from [−8, −1] with seed 4813398660549407230,
+budget 2 and fail only at −1. After confirming the failure, the oracle
+tries −2, −8, −3, −4, −5 and −6. C++, C#, F#, Go, Julia, Nim, Ruby,
+TypeScript and direct Python tried −8 first. Racket stopped after the
+first callback. The Python frontend tried −2 during confirmation.
+See the [reduced example](properties/reports/negative-window-before.json).
+
+For these intervals, the [Rust reducer](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L196-L215)
+measures distance down from the upper bound. One pass is directional.
+[Individual choice bisection](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/deletion.rs#L161-L190)
+searches upward from the simplest value, so it adds no probes below that
+value. Reflecting the entire positive algorithm would add a spurious −28
+for seed 42, budget 64, bounds [−100, −10] and failure window [−70, −35].
+The final −35 alone would conceal the difference. The native implementations
+now reverse the distance calculation and skip the ascending bisection
+on strictly negative intervals. See [oracle tests](properties/test_oracle.py).
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

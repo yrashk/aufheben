@@ -124,7 +124,7 @@ Use `compare.rkt` on `../../fixtures/oracle/floats.json` for exact replay.
 
 Exact agreement is established for the recorded programs and seeds. This is
 a subset of libhegel. The shrinking schedule specializes in positive integer
-thresholds and short, nonnegative list-sum failures. Other user predicates
+thresholds, strictly negative windows and short, nonnegative list-sum failures. Other user predicates
 can report an initial failure without shrinking. Use pure predicates.
 The engine does not implement all upstream generators, arbitrary precision
 sampling distributions, compressed blobs, multiple failures, target search,

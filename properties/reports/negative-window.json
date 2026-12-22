@@ -1,0 +1,2129 @@
+{
+  "seed": 11802460729279277048,
+  "cases": 192,
+  "control": false,
+  "batches": [
+    {
+      "family": "negative-window",
+      "cases": 192,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -2,
+            "hi": -1,
+            "fail_at": -1,
+            "fail_through": -1
+          },
+          "seed": 3578446217581915448,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -353,
+            "hi": -98,
+            "fail_at": -242,
+            "fail_through": -110
+          },
+          "seed": 3578446217577062705,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -264,
+            "hi": -9,
+            "fail_at": -201,
+            "fail_through": -87
+          },
+          "seed": 3578446217411639426,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -16,
+            "hi": -9,
+            "fail_at": -12,
+            "fail_through": -9
+          },
+          "seed": 3578446217581913503,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -119,
+            "hi": -88,
+            "fail_at": -118,
+            "fail_through": -95
+          },
+          "seed": 3578446217581915791,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -194,
+            "hi": -67,
+            "fail_at": -130,
+            "fail_through": -106
+          },
+          "seed": 3578446217581915449,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -127,
+            "hi": -96,
+            "fail_at": -102,
+            "fail_through": -98
+          },
+          "seed": 3578446217584518233,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -282,
+            "hi": -26,
+            "fail_at": -196,
+            "fail_through": -34
+          },
+          "seed": 3578446217529654773,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -184,
+            "hi": -57,
+            "fail_at": -169,
+            "fail_through": -85
+          },
+          "seed": 14868297856127636167,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -63,
+            "hi": -32,
+            "fail_at": -63,
+            "fail_through": -35
+          },
+          "seed": 3578446217581907899,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -183,
+            "hi": -56,
+            "fail_at": -77,
+            "fail_through": -72
+          },
+          "seed": 3578446219495384154,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -35,
+            "hi": -4,
+            "fail_at": -10,
+            "fail_through": -7
+          },
+          "seed": 3578446217581878600,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -130,
+            "hi": -3,
+            "fail_at": -62,
+            "fail_through": -25
+          },
+          "seed": 3578446217581919810,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1091,
+            "hi": -67,
+            "fail_at": -431,
+            "fail_through": -228
+          },
+          "seed": 3578446316303253219,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -278,
+            "hi": -23,
+            "fail_at": -253,
+            "fail_through": -39
+          },
+          "seed": 3578446217596177462,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -331,
+            "hi": -74,
+            "fail_at": -263,
+            "fail_through": -103
+          },
+          "seed": 3578446217581914424,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -50,
+            "hi": -49,
+            "fail_at": -49,
+            "fail_through": -49
+          },
+          "seed": 3578445451744835381,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -72,
+            "hi": -65,
+            "fail_at": -68,
+            "fail_through": -67
+          },
+          "seed": 3578446217581779209,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -2,
+            "hi": -1,
+            "fail_at": -1,
+            "fail_through": -1
+          },
+          "seed": 3578446217581914322,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -73,
+            "hi": -72,
+            "fail_at": -73,
+            "fail_through": -72
+          },
+          "seed": 3578446217581905168,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -122,
+            "hi": -91,
+            "fail_at": -100,
+            "fail_through": -100
+          },
+          "seed": 3578442836914007002,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1124,
+            "hi": -100,
+            "fail_at": -471,
+            "fail_through": -362
+          },
+          "seed": 3578446217581915451,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -96,
+            "hi": -95,
+            "fail_at": -95,
+            "fail_through": -95
+          },
+          "seed": 10650093064099636536,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1074,
+            "hi": -50,
+            "fail_at": -85,
+            "fail_through": -52
+          },
+          "seed": 3578446217581915432,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -271,
+            "hi": -15,
+            "fail_at": -197,
+            "fail_through": -41
+          },
+          "seed": 3578446217581915449,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -333,
+            "hi": -77,
+            "fail_at": -205,
+            "fail_through": -130
+          },
+          "seed": 3578446217581915632,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -261,
+            "hi": -6,
+            "fail_at": -157,
+            "fail_through": -95
+          },
+          "seed": 3578446217581925487,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -280,
+            "hi": -23,
+            "fail_at": -278,
+            "fail_through": -86
+          },
+          "seed": 3578446217581914660,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -8,
+            "hi": -1,
+            "fail_at": -6,
+            "fail_through": -3
+          },
+          "seed": 3578446217581915450,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -95,
+            "hi": -64,
+            "fail_at": -78,
+            "fail_through": -78
+          },
+          "seed": 3578446217581678524,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -314,
+            "hi": -59,
+            "fail_at": -244,
+            "fail_through": -60
+          },
+          "seed": 3578446217581913642,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -319,
+            "hi": -64,
+            "fail_at": -268,
+            "fail_through": -84
+          },
+          "seed": 3578446217581916299,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -68,
+            "hi": -61,
+            "fail_at": -62,
+            "fail_through": -62
+          },
+          "seed": 3578446217581915960,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -303,
+            "hi": -48,
+            "fail_at": -294,
+            "fail_through": -168
+          },
+          "seed": 3578446217581920231,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -268,
+            "hi": -13,
+            "fail_at": -142,
+            "fail_through": -18
+          },
+          "seed": 3578446217581915274,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -75,
+            "hi": -44,
+            "fail_at": -56,
+            "fail_through": -54
+          },
+          "seed": 3578446217581915463,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -85,
+            "hi": -54,
+            "fail_at": -71,
+            "fail_through": -63
+          },
+          "seed": 3578446217581914746,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -30,
+            "hi": -29,
+            "fail_at": -30,
+            "fail_through": -29
+          },
+          "seed": 3578446217581915847,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -76,
+            "hi": -69,
+            "fail_at": -74,
+            "fail_through": -70
+          },
+          "seed": 3578446217581915581,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -64,
+            "hi": -33,
+            "fail_at": -63,
+            "fail_through": -36
+          },
+          "seed": 3578446217577724238,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -32,
+            "hi": -31,
+            "fail_at": -32,
+            "fail_through": -31
+          },
+          "seed": 3578446217579269068,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -320,
+            "hi": -64,
+            "fail_at": -177,
+            "fail_through": -122
+          },
+          "seed": 3578446217581915555,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -30,
+            "hi": -23,
+            "fail_at": -29,
+            "fail_through": -26
+          },
+          "seed": 3578446217575264008,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -287,
+            "hi": -31,
+            "fail_at": -117,
+            "fail_through": -59
+          },
+          "seed": 3578446221185875392,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -107,
+            "hi": -100,
+            "fail_at": -106,
+            "fail_through": -102
+          },
+          "seed": 3578446217581915335,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -322,
+            "hi": -67,
+            "fail_at": -164,
+            "fail_through": -105
+          },
+          "seed": 3578446217442221228,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -347,
+            "hi": -91,
+            "fail_at": -340,
+            "fail_through": -194
+          },
+          "seed": 3578446217581913765,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -319,
+            "hi": -63,
+            "fail_at": -180,
+            "fail_through": -154
+          },
+          "seed": 3578446217581915440,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -130,
+            "hi": -3,
+            "fail_at": -125,
+            "fail_through": -46
+          },
+          "seed": 3578446217584012207,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -15,
+            "hi": -14,
+            "fail_at": -14,
+            "fail_through": -14
+          },
+          "seed": 3578446217581726697,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -154,
+            "hi": -27,
+            "fail_at": -134,
+            "fail_through": -28
+          },
+          "seed": 3578446217581915447,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -352,
+            "hi": -95,
+            "fail_at": -252,
+            "fail_through": -165
+          },
+          "seed": 3578446217581226716,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -319,
+            "hi": -63,
+            "fail_at": -241,
+            "fail_through": -107
+          },
+          "seed": 3578446217581916159,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -4,
+            "hi": -3,
+            "fail_at": -3,
+            "fail_through": -3
+          },
+          "seed": 3578446217581915335,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -106,
+            "hi": -99,
+            "fail_at": -105,
+            "fail_through": -100
+          },
+          "seed": 3578446217581915399,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1076,
+            "hi": -52,
+            "fail_at": -84,
+            "fail_through": -56
+          },
+          "seed": 3578446217568443229,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -63,
+            "hi": -56,
+            "fail_at": -61,
+            "fail_through": -58
+          },
+          "seed": 3578446217581912792,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -306,
+            "hi": -50,
+            "fail_at": -264,
+            "fail_through": -164
+          },
+          "seed": 3578446217581915449,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -317,
+            "hi": -60,
+            "fail_at": -132,
+            "fail_through": -129
+          },
+          "seed": 3578446217581913400,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1035,
+            "hi": -11,
+            "fail_at": -581,
+            "fail_through": -424
+          },
+          "seed": 3578446217581727374,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -48,
+            "hi": -17,
+            "fail_at": -31,
+            "fail_through": -23
+          },
+          "seed": 3578446265028359014,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1039,
+            "hi": -15,
+            "fail_at": -46,
+            "fail_through": -23
+          },
+          "seed": 3578446217581915576,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -44,
+            "hi": -43,
+            "fail_at": -43,
+            "fail_through": -43
+          },
+          "seed": 3578446217581915247,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -36,
+            "hi": -5,
+            "fail_at": -17,
+            "fail_through": -10
+          },
+          "seed": 3578446217581907256,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -197,
+            "hi": -70,
+            "fail_at": -140,
+            "fail_through": -75
+          },
+          "seed": 3578446217581911675,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -40,
+            "hi": -39,
+            "fail_at": -40,
+            "fail_through": -39
+          },
+          "seed": 3578446217581915414,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -22,
+            "hi": -15,
+            "fail_at": -22,
+            "fail_through": -18
+          },
+          "seed": 3578446087485306983,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -78,
+            "hi": -71,
+            "fail_at": -74,
+            "fail_through": -73
+          },
+          "seed": 3578446217499379960,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -47,
+            "hi": -40,
+            "fail_at": -42,
+            "fail_through": -41
+          },
+          "seed": 3578446217581915657,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -13,
+            "hi": -12,
+            "fail_at": -12,
+            "fail_through": -12
+          },
+          "seed": 3578446217581915960,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -197,
+            "hi": -70,
+            "fail_at": -163,
+            "fail_through": -101
+          },
+          "seed": 3578446217581915399,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -131,
+            "hi": -100,
+            "fail_at": -128,
+            "fail_through": -112
+          },
+          "seed": 3578446217581915455,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -175,
+            "hi": -48,
+            "fail_at": -173,
+            "fail_through": -65
+          },
+          "seed": 3578446217581913090,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -113,
+            "hi": -82,
+            "fail_at": -94,
+            "fail_through": -91
+          },
+          "seed": 3578446217289705664,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1117,
+            "hi": -93,
+            "fail_at": -661,
+            "fail_through": -483
+          },
+          "seed": 3578446217581916026,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -28,
+            "hi": -27,
+            "fail_at": -28,
+            "fail_through": -27
+          },
+          "seed": 3578446217210504808,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -46,
+            "hi": -15,
+            "fail_at": -34,
+            "fail_through": -30
+          },
+          "seed": 3578446217102987577,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -47,
+            "hi": -16,
+            "fail_at": -34,
+            "fail_through": -23
+          },
+          "seed": 3578446217581915449,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -314,
+            "hi": -57,
+            "fail_at": -122,
+            "fail_through": -93
+          },
+          "seed": 3578446217581915931,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -71,
+            "hi": -70,
+            "fail_at": -71,
+            "fail_through": -70
+          },
+          "seed": 3578446250631614295,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -347,
+            "hi": -90,
+            "fail_at": -261,
+            "fail_through": -140
+          },
+          "seed": 3578446222711352897,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -281,
+            "hi": -24,
+            "fail_at": -279,
+            "fail_through": -151
+          },
+          "seed": 3578446217581915512,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -31,
+            "hi": -30,
+            "fail_at": -31,
+            "fail_through": -30
+          },
+          "seed": 3578446217581915447,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -158,
+            "hi": -31,
+            "fail_at": -111,
+            "fail_through": -90
+          },
+          "seed": 3578446217581915922,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -303,
+            "hi": -48,
+            "fail_at": -49,
+            "fail_through": -48
+          },
+          "seed": 3578446217581898243,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -145,
+            "hi": -18,
+            "fail_at": -86,
+            "fail_through": -33
+          },
+          "seed": 3578446217581892295,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1087,
+            "hi": -63,
+            "fail_at": -646,
+            "fail_through": -361
+          },
+          "seed": 3578446217581915449,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -182,
+            "hi": -55,
+            "fail_at": -143,
+            "fail_through": -91
+          },
+          "seed": 3578446217581915919,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -142,
+            "hi": -15,
+            "fail_at": -96,
+            "fail_through": -66
+          },
+          "seed": 3578446217581833523,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -336,
+            "hi": -80,
+            "fail_at": -248,
+            "fail_through": -199
+          },
+          "seed": 3578446217581549918,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -32,
+            "hi": -1,
+            "fail_at": -27,
+            "fail_through": -10
+          },
+          "seed": 3577873277874488664,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -37,
+            "hi": -30,
+            "fail_at": -37,
+            "fail_through": -32
+          },
+          "seed": 3578446217578803318,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -5,
+            "hi": -4,
+            "fail_at": -4,
+            "fail_through": -4
+          },
+          "seed": 3578446217581835594,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -298,
+            "hi": -42,
+            "fail_at": -63,
+            "fail_through": -48
+          },
+          "seed": 3578446217581915447,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -256,
+            "hi": -1,
+            "fail_at": -193,
+            "fail_through": -16
+          },
+          "seed": 3578446217581907256,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -167,
+            "hi": -40,
+            "fail_at": -96,
+            "fail_through": -62
+          },
+          "seed": 3578446217581912775,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -62,
+            "hi": -55,
+            "fail_at": -58,
+            "fail_through": -56
+          },
+          "seed": 3578446218258588579,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1096,
+            "hi": -72,
+            "fail_at": -328,
+            "fail_through": -327
+          },
+          "seed": 3578446217581915432,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -3,
+            "hi": -2,
+            "fail_at": -2,
+            "fail_through": -2
+          },
+          "seed": 3578446217581862762,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1104,
+            "hi": -80,
+            "fail_at": -591,
+            "fail_through": -408
+          },
+          "seed": 3578446217581915335,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -311,
+            "hi": -56,
+            "fail_at": -180,
+            "fail_through": -163
+          },
+          "seed": 3578446217581894542,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -128,
+            "hi": -1,
+            "fail_at": -47,
+            "fail_through": -44
+          },
+          "seed": 3578418145306484498,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -342,
+            "hi": -85,
+            "fail_at": -332,
+            "fail_through": -198
+          },
+          "seed": 3578449527419386327,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -165,
+            "hi": -38,
+            "fail_at": -130,
+            "fail_through": -95
+          },
+          "seed": 4344152109242684103,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1050,
+            "hi": -26,
+            "fail_at": -322,
+            "fail_through": -34
+          },
+          "seed": 3578446217581713124,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -97,
+            "hi": -90,
+            "fail_at": -94,
+            "fail_through": -93
+          },
+          "seed": 3578446217581912775,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -298,
+            "hi": -41,
+            "fail_at": -219,
+            "fail_through": -59
+          },
+          "seed": 3578446217581922743,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -319,
+            "hi": -62,
+            "fail_at": -295,
+            "fail_through": -145
+          },
+          "seed": 3578446217581915576,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -70,
+            "hi": -63,
+            "fail_at": -68,
+            "fail_through": -65
+          },
+          "seed": 3578446217581915431,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -161,
+            "hi": -34,
+            "fail_at": -98,
+            "fail_through": -74
+          },
+          "seed": 3578446217571781554,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -15,
+            "hi": -8,
+            "fail_at": -13,
+            "fail_through": -8
+          },
+          "seed": 3578446217915524308,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -15,
+            "hi": -8,
+            "fail_at": -9,
+            "fail_through": -9
+          },
+          "seed": 13505753105528558279,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -14,
+            "hi": -13,
+            "fail_at": -13,
+            "fail_through": -13
+          },
+          "seed": 3578446218695578311,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1031,
+            "hi": -7,
+            "fail_at": -1031,
+            "fail_through": -443
+          },
+          "seed": 3578452941120925325,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -276,
+            "hi": -21,
+            "fail_at": -272,
+            "fail_through": -36
+          },
+          "seed": 3578446217581247463,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1088,
+            "hi": -64,
+            "fail_at": -882,
+            "fail_through": -399
+          },
+          "seed": 3578444962124534232,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1073,
+            "hi": -49,
+            "fail_at": -724,
+            "fail_through": -561
+          },
+          "seed": 3578446217581915448,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1108,
+            "hi": -84,
+            "fail_at": -595,
+            "fail_through": -168
+          },
+          "seed": 3578446217581915576,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -9,
+            "hi": -2,
+            "fail_at": -7,
+            "fail_through": -3
+          },
+          "seed": 3578446217581915214,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -38,
+            "hi": -31,
+            "fail_at": -36,
+            "fail_through": -33
+          },
+          "seed": 3577673410207732056,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -96,
+            "hi": -95,
+            "fail_at": -95,
+            "fail_through": -95
+          },
+          "seed": 3578446217581906531,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -17,
+            "hi": -10,
+            "fail_at": -13,
+            "fail_through": -10
+          },
+          "seed": 3578446217574492995,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -135,
+            "hi": -8,
+            "fail_at": -16,
+            "fail_through": -12
+          },
+          "seed": 5644925819272860359,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1065,
+            "hi": -41,
+            "fail_at": -1050,
+            "fail_through": -553
+          },
+          "seed": 3578446217581896014,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1029,
+            "hi": -5,
+            "fail_at": -543,
+            "fail_through": -261
+          },
+          "seed": 3578451834159535128,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -345,
+            "hi": -88,
+            "fail_at": -228,
+            "fail_through": -93
+          },
+          "seed": 3578446217581915605,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -95,
+            "hi": -88,
+            "fail_at": -89,
+            "fail_through": -88
+          },
+          "seed": 3578446217581915517,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -269,
+            "hi": -13,
+            "fail_at": -246,
+            "fail_through": -102
+          },
+          "seed": 3578446217581915709,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -80,
+            "hi": -79,
+            "fail_at": -80,
+            "fail_through": -79
+          },
+          "seed": 3578446217581886529,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -354,
+            "hi": -98,
+            "fail_at": -313,
+            "fail_through": -108
+          },
+          "seed": 3578446219395529399,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -6,
+            "hi": -5,
+            "fail_at": -5,
+            "fail_through": -5
+          },
+          "seed": 3578450497736828824,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -57,
+            "hi": -50,
+            "fail_at": -53,
+            "fail_through": -53
+          },
+          "seed": 3578446218728462529,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -37,
+            "hi": -6,
+            "fail_at": -31,
+            "fail_through": -12
+          },
+          "seed": 3578446218057073323,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -95,
+            "hi": -64,
+            "fail_at": -88,
+            "fail_through": -73
+          },
+          "seed": 3549443763935253504,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -168,
+            "hi": -41,
+            "fail_at": -134,
+            "fail_through": -77
+          },
+          "seed": 5644925819272860359,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -299,
+            "hi": -44,
+            "fail_at": -279,
+            "fail_through": -106
+          },
+          "seed": 3578446230907248238,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -107,
+            "hi": -76,
+            "fail_at": -88,
+            "fail_through": -82
+          },
+          "seed": 3578446217581915449,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -48,
+            "hi": -47,
+            "fail_at": -47,
+            "fail_through": -47
+          },
+          "seed": 3578446217947068766,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -290,
+            "hi": -35,
+            "fail_at": -93,
+            "fail_through": -74
+          },
+          "seed": 3578446217581918690,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -107,
+            "hi": -100,
+            "fail_at": -103,
+            "fail_through": -103
+          },
+          "seed": 3578446217581915512,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -319,
+            "hi": -64,
+            "fail_at": -277,
+            "fail_through": -87
+          },
+          "seed": 3578446531007290980,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -70,
+            "hi": -63,
+            "fail_at": -70,
+            "fail_through": -64
+          },
+          "seed": 3578446217581915335,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -75,
+            "hi": -68,
+            "fail_at": -70,
+            "fail_through": -70
+          },
+          "seed": 3578446327014366133,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -347,
+            "hi": -92,
+            "fail_at": -205,
+            "fail_through": -156
+          },
+          "seed": 3578446217581914823,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -212,
+            "hi": -85,
+            "fail_at": -201,
+            "fail_through": -138
+          },
+          "seed": 3578446217576839527,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -304,
+            "hi": -48,
+            "fail_at": -123,
+            "fail_through": -51
+          },
+          "seed": 3578446217581952771,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -35,
+            "hi": -4,
+            "fail_at": -18,
+            "fail_through": -17
+          },
+          "seed": 3578446217581912324,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -16,
+            "hi": -9,
+            "fail_at": -14,
+            "fail_through": -11
+          },
+          "seed": 3578446217582796916,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -325,
+            "hi": -68,
+            "fail_at": -269,
+            "fail_through": -83
+          },
+          "seed": 3578446217581915335,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -137,
+            "hi": -10,
+            "fail_at": -101,
+            "fail_through": -32
+          },
+          "seed": 3578446217581946845,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -297,
+            "hi": -41,
+            "fail_at": -176,
+            "fail_through": -130
+          },
+          "seed": 3578446218695578311,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -258,
+            "hi": -2,
+            "fail_at": -128,
+            "fail_through": -24
+          },
+          "seed": 3578446217587890999,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -277,
+            "hi": -20,
+            "fail_at": -191,
+            "fail_through": -148
+          },
+          "seed": 3578446217581915463,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -195,
+            "hi": -68,
+            "fail_at": -130,
+            "fail_through": -130
+          },
+          "seed": 3578446217581840927,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -263,
+            "hi": -6,
+            "fail_at": -205,
+            "fail_through": -75
+          },
+          "seed": 3578446217686213916,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -44,
+            "hi": -13,
+            "fail_at": -20,
+            "fail_through": -17
+          },
+          "seed": 3578446217581915583,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1111,
+            "hi": -87,
+            "fail_at": -396,
+            "fail_through": -231
+          },
+          "seed": 3578446217579893447,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -41,
+            "hi": -34,
+            "fail_at": -36,
+            "fail_through": -36
+          },
+          "seed": 3578446217581137687,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -263,
+            "hi": -8,
+            "fail_at": -135,
+            "fail_through": -53
+          },
+          "seed": 3578446236354608196,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -312,
+            "hi": -55,
+            "fail_at": -237,
+            "fail_through": -157
+          },
+          "seed": 3578446219806467245,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -86,
+            "hi": -79,
+            "fail_at": -83,
+            "fail_through": -82
+          },
+          "seed": 3578446217581803571,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -264,
+            "hi": -7,
+            "fail_at": -237,
+            "fail_through": -22
+          },
+          "seed": 3578446217581912456,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1028,
+            "hi": -4,
+            "fail_at": -502,
+            "fail_through": -55
+          },
+          "seed": 3578446217581915954,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1108,
+            "hi": -84,
+            "fail_at": -886,
+            "fail_through": -391
+          },
+          "seed": 3578446217581915192,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1030,
+            "hi": -6,
+            "fail_at": -807,
+            "fail_through": -325
+          },
+          "seed": 3578446217581915221,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -327,
+            "hi": -72,
+            "fail_at": -130,
+            "fail_through": -108
+          },
+          "seed": 3578446217581915598,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -280,
+            "hi": -23,
+            "fail_at": -169,
+            "fail_through": -98
+          },
+          "seed": 3578446217581915192,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -305,
+            "hi": -48,
+            "fail_at": -129,
+            "fail_through": -129
+          },
+          "seed": 3578446217581915175,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -45,
+            "hi": -44,
+            "fail_at": -45,
+            "fail_through": -44
+          },
+          "seed": 3578446217525762592,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -259,
+            "hi": -3,
+            "fail_at": -249,
+            "fail_through": -116
+          },
+          "seed": 3578446217581914136,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -93,
+            "hi": -62,
+            "fail_at": -83,
+            "fail_through": -66
+          },
+          "seed": 3578446217515321353,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -129,
+            "hi": -2,
+            "fail_at": -70,
+            "fail_through": -23
+          },
+          "seed": 3871571012927670136,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -262,
+            "hi": -5,
+            "fail_at": -114,
+            "fail_through": -70
+          },
+          "seed": 3578446217580562317,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -38,
+            "hi": -7,
+            "fail_at": -35,
+            "fail_through": -10
+          },
+          "seed": 3578446217555038578,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1035,
+            "hi": -11,
+            "fail_at": -523,
+            "fail_through": -212
+          },
+          "seed": 3578446217581915432,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -278,
+            "hi": -23,
+            "fail_at": -160,
+            "fail_through": -29
+          },
+          "seed": 3578446217581915214,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1100,
+            "hi": -76,
+            "fail_at": -1100,
+            "fail_through": -132
+          },
+          "seed": 3578454051784745532,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1026,
+            "hi": -2,
+            "fail_at": -44,
+            "fail_through": -10
+          },
+          "seed": 3578446217581892295,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -68,
+            "hi": -37,
+            "fail_at": -47,
+            "fail_through": -41
+          },
+          "seed": 3578446217582003955,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -280,
+            "hi": -24,
+            "fail_at": -88,
+            "fail_through": -55
+          },
+          "seed": 3578446217581896843,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -87,
+            "hi": -80,
+            "fail_at": -83,
+            "fail_through": -82
+          },
+          "seed": 3578446217581915924,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -14,
+            "hi": -13,
+            "fail_at": -13,
+            "fail_through": -13
+          },
+          "seed": 3578446217581915396,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -313,
+            "hi": -57,
+            "fail_at": -137,
+            "fail_through": -121
+          },
+          "seed": 3578446217581952606,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -260,
+            "hi": -5,
+            "fail_at": -166,
+            "fail_through": -84
+          },
+          "seed": 3578446217581915449,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -258,
+            "hi": -2,
+            "fail_at": -116,
+            "fail_through": -114
+          },
+          "seed": 3578446217581153043,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -1027,
+            "hi": -3,
+            "fail_at": -4,
+            "fail_through": -3
+          },
+          "seed": 3578446217599848143,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -341,
+            "hi": -86,
+            "fail_at": -305,
+            "fail_through": -118
+          },
+          "seed": 3578446217581416854,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -73,
+            "hi": -42,
+            "fail_at": -45,
+            "fail_through": -45
+          },
+          "seed": 3578446217581915510,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -122,
+            "hi": -91,
+            "fail_at": -114,
+            "fail_through": -97
+          },
+          "seed": 3578446217581916871,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -340,
+            "hi": -85,
+            "fail_at": -190,
+            "fail_through": -143
+          },
+          "seed": 3578446217581940736,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -55,
+            "hi": -48,
+            "fail_at": -54,
+            "fail_through": -48
+          },
+          "seed": 3578446217889954180,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -305,
+            "hi": -48,
+            "fail_at": -54,
+            "fail_through": -48
+          },
+          "seed": 3578446217889954180,
+          "budget": 33
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

@@ -94,6 +94,24 @@ int main() {
             expect<Threshold>([&] { hegel::test(body, {}, {blob}); });
         }
     }, {.test_cases = 64, .seed = 729});
+    // Positive and reflected coordinates must translate back to actual
+    // values before the user callback sees a candidate.
+    for (int sign : {-1,1}) {
+        std::vector<int> calls;
+        try {
+            hegel::test([&](hegel::TestCase& tc) {
+                int x = tc.draw(gs::integers<int>({sign < 0 ? -100 : 10, sign < 0 ? -10 : 100}));
+                calls.push_back(x);
+                if (35 <= sign*x && sign*x <= 70) throw Threshold{x};
+            }, {.test_cases = 64, .seed = 42});
+            assert(false);
+        } catch (const Threshold& failure) {
+            assert(failure.value == sign*35);
+            assert(calls.back() == failure.value);
+            if (sign < 0)
+                assert(std::find(calls.begin(),calls.end(),-28) == calls.end());
+        }
+    }
     int rejected = 0;
     auto impossible = [&](hegel::TestCase& tc) {
         ++rejected;

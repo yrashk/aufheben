@@ -84,9 +84,12 @@ def shrink(p, trace, rng, evaluate=None, report=None):
     lo, hi = p["lo"], p["hi"]
     best = tuple(n["value"] for n in trace[-1]["choice_nodes"] if n["type"] == "integer")
     # Reduce distances from the closest allowed value to zero.
-    origin = max(lo, 0) if not lists else 0
-    lo, hi = lo - origin, hi - origin
-    best = tuple(x - origin for x in best)
+    reflected = not lists and hi < 0
+    origin = hi if reflected else max(lo, 0) if not lists else 0
+    def restore(x):
+        return origin - x if reflected else origin + x
+    lo, hi = (0, hi - lo) if reflected else (lo - origin, hi - origin)
+    best = tuple(origin - x if reflected else x - origin for x in best)
     checkpoint = best
     changed = set()
     seen = {best}
@@ -94,7 +97,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
 
     def nodes(xs):
         if not lists:
-            return [int_node(lo + origin, hi + origin, xs[0] + origin)]
+            return [int_node(p["lo"], p["hi"], restore(xs[0]))]
         out = []
         for x in xs:
             out.extend((bool_node(True, q, False), int_node(lo, hi, x)))
@@ -104,9 +107,9 @@ def shrink(p, trace, rng, evaluate=None, report=None):
         if lists:
             draws = [list(xs)]
         elif p["kind"] == "affine":
-            draws = [p["offset"] + p["scale"] * (xs[0] + origin)]
+            draws = [p["offset"] + p["scale"] * restore(xs[0])]
         else:
-            draws = [xs[0] + origin]
+            draws = [restore(xs[0])]
         status = cached or (evaluate(nodes(xs), phase) if evaluate else verdict(p, draws))
         return dict(phase=phase, draws=draws, verdict=status,
                     choice_nodes=None if phase == "unreported" else nodes(xs))
@@ -300,7 +303,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
         while True:
             old = best
             for i in range(len(best)):
-                a, b = 0, best[i]
+                a, b = 0, 0 if reflected else best[i]
                 while b-a > 1:
                     mid = (a+b)//2
                     if replace(i, mid):

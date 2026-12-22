@@ -27,7 +27,7 @@ EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
-              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold")
+              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -101,6 +101,12 @@ def program(tc, family):
         radius = tc.draw(g.sampled_from([0, 1, 127, 128, 2**31, 2**53 + 1]))
         return dict(kind="list", minimum=minimum, maximum=minimum + extra,
                     lo=-radius, hi=radius)
+    if family == "negative-window":
+        base = num(1, 100)
+        width = tc.draw(g.sampled_from([1, 7, 31, 127, 255, 256, 257, 1024]))
+        distance = num(0, width // 2)
+        return dict(kind="integer", lo=-base-width, hi=-base, fail_at=-base-num(distance, width),
+                    fail_through=-base-distance)
     if family == "offset-threshold":
         base = num(1, 200)
         width = tc.draw(g.sampled_from([1, 2, 7, 31, 127, 255, 256, 257, 1024]))

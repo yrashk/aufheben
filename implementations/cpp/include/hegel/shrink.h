@@ -70,10 +70,12 @@ void minimize(Wide& best, Attempt attempt) {
 enum class Mode { reduce, probe, inspect };
 template<class Evaluate>
 Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
-    const Wide origin = std::max(Wide(0),lo);
-    lo -= origin;
-    hi -= origin;
-    best -= origin;
+    const Wide origin = std::clamp(Wide(0),lo,hi);
+    const bool reflected = hi < 0;
+    auto restore = [&](Wide distance) { return origin + (reflected ? -distance : distance); };
+    best = reflected ? origin-best : best-origin;
+    hi = reflected ? origin-lo : hi-origin;
+    lo = reflected ? 0 : lo-origin;
     std::map<Wide,bool> failures{{best,true}};
     auto attempt = [&](Wide x, Mode mode = Mode::reduce) {
         if (x == best) return true;
@@ -81,7 +83,7 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
         if (x < lo || x > hi || (!better && mode == Mode::reduce)) return false;
         bool eligible = better && mode != Mode::inspect;
         auto [it, fresh] = failures.try_emplace(x, false);
-        if (fresh) it->second = evaluate(x+origin,eligible);
+        if (fresh) it->second = evaluate(restore(x),eligible);
         if (!eligible || !it->second) return false;
         best = x;
         return true;
@@ -100,7 +102,8 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
         } while (previous != best);
         do {
             previous = best;
-            Wide a = 0, b = best;
+            // The reference's ascending bisection has no probes below its target.
+            Wide a = 0, b = reflected ? 0 : best;
             while (b-a > 1) {
                 Wide mid = (a+b)/2;
                 if (attempt(mid)) b = mid;
@@ -111,7 +114,7 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
         attempt(lo ? lo : hi, Mode::probe);
         for (int i = 1; i <= 5; ++i) { index(i); index(-i); }
     } while (best != original);
-    return best+origin;
+    return restore(best);
 }
 
 inline std::string integer_blob(Wide x) {

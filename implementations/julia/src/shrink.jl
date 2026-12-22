@@ -87,9 +87,11 @@ function shrink!(p,trace,r)
     limit = get(p,"maximum",0)
     q = probability(get(p,"minimum",0),limit)
     best = Int[n["value"] for n in last(trace)["choice_nodes"] if n["type"] == "integer"]
-    origin = lists ? 0 : max(0, lo)
-    lo,hi = lo-origin,hi-origin
-    best .-= origin
+    reflected = !lists && hi < 0
+    origin = lists ? 0 : clamp(0,lo,hi)
+    restore(x) = reflected ? origin-x : origin+x
+    lo,hi = reflected ? (0,hi-lo) : (lo-origin,hi-origin)
+    best = reflected ? origin .- best : best .- origin
     checkpoint = best
     changed,seen = Set{Int}(),Set([best])
 
@@ -97,14 +99,14 @@ function shrink!(p,trace,r)
         ns = Object[]
         for x in xs
             lists && push!(ns,boolnode(q,true,false))
-            push!(ns,intnode(lo+origin,hi+origin,x+origin))
+            push!(ns,intnode(p["lo"],p["hi"],restore(x)))
         end
         lists && push!(ns,boolnode(q,false,length(xs)==limit))
         ns
     end
     valuesof(xs) = Any[n["value"] for n in nodes(xs)]
     function event(xs,phase)
-        draws = lists ? [xs] : p["kind"] == "affine" ? [p["offset"]+p["scale"]*(xs[1]+origin)] : [xs[1]+origin]
+        draws = lists ? [xs] : p["kind"] == "affine" ? [p["offset"]+p["scale"]*restore(xs[1])] : [restore(xs[1])]
         Object("phase"=>phase,"draws"=>draws,"verdict"=>verdict(p,draws),
                "choice_nodes"=>(phase == "unreported" ? nothing : nodes(xs)))
     end
@@ -321,7 +323,7 @@ function shrink!(p,trace,r)
         while true
             old = best
             for i in eachindex(best)
-                a,b = 0,best[i]
+                a,b = 0,(reflected ? 0 : best[i])
                 while b-a > 1
                     mid = a+(b-a)÷2
                     if replaceat(i,mid)

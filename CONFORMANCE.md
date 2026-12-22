@@ -488,3 +488,13 @@ examples. Before the fix there were 512 differences across 64 generated
 and two reduced programs. After the fix all eleven matched those traces
 and [192 fresh ones](properties/reports/offset-threshold.json). The 63rd
 family covers bounded positive intervals and threshold failures.
+
+### Strictly negative failure windows
+
+The 64th family probes negative-only intervals and bounded failure
+windows. Across the eleven workers the original 64 generated inputs
+and one reduced witness produced 496 differences. With [F27](FINDINGS.md#f27-negative-failure-windows-skipped-or-reordered-probes)
+fixed, all eleven matched 512 generated and three reduced inputs across
+the positive and negative campaigns. That includes [192 new negative
+inputs](properties/reports/negative-window.json). These runs leave
+negative counterexamples in ranges spanning zero unverified.

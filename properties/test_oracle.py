@@ -34,6 +34,22 @@ class OracleProperties(unittest.TestCase):
             self.assertIsInstance(tc.draw(oracle.generator(p)), bool)
         self.check(prop)
 
+    def test_negative_windows(self):
+        p = dict(kind="integer", lo=-8, hi=-1, fail_at=-1, fail_through=-1)
+        run = oracle.record(p, 4813398660549407230, 2)
+        self.assertEqual([e["draws"][0] for e in run["trace"] if e["phase"] == "shrink"],
+                         [-2, -8, -3, -4, -5, -6])
+        p.update(lo=-100, hi=-10, fail_at=-70, fail_through=-35)
+        run = oracle.record(p, 42, 64)
+        self.assertEqual(run["result"]["draws"], [-35])
+        self.assertNotIn([-28], [e["draws"] for e in run["trace"] if e["phase"] == "shrink"])
+        def prop(tc):
+            p = program(tc, "negative-window")
+            self.assertTrue(p["lo"] <= p["fail_at"] <= p["fail_through"] <= p["hi"] < 0)
+            x = tc.draw(g.integers(p["lo"], p["hi"]))
+            self.assertTrue(0 <= p["hi"] - x <= p["hi"] - p["lo"])
+        self.check(prop)
+
     def test_offset_threshold(self):
         p = dict(kind="integer", lo=1, hi=8, fail_at=1)
         run = oracle.record(p, 7785142659680437999, 1)

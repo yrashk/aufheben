@@ -14,7 +14,7 @@ type reducer struct {
 	p                object
 	trace            []object
 	r                *stream
-	lists            bool
+	lists, reflected bool
 	lo, hi, origin   int64
 	limit            int
 	q                float64
@@ -125,9 +125,15 @@ func better(xs, ys []int64) bool {
 	}
 	return slices.CompareFunc(xs, ys, func(x, y int64) int { return cmp.Compare(rank(x), rank(y)) }) < 0
 }
+func (s *reducer) restore(x int64) int64 {
+	if s.reflected {
+		return s.origin - x
+	}
+	return s.origin + x
+}
 func (s *reducer) nodes(xs []int64) []node {
 	if !s.lists {
-		return []node{intNode(s.lo+s.origin, s.hi+s.origin, xs[0]+s.origin)}
+		return []node{intNode(s.p["lo"].(int64), s.p["hi"].(int64), s.restore(xs[0]))}
 	}
 	ns := make([]node, 0, 2*len(xs)+1)
 	for _, x := range xs {
@@ -141,7 +147,7 @@ func (s *reducer) tape(xs []int64) []any {
 		if s.lists {
 			ts = append(ts, true)
 		}
-		ts = append(ts, x+s.origin)
+		ts = append(ts, s.restore(x))
 	}
 	if s.lists {
 		ts = append(ts, false)
@@ -151,12 +157,12 @@ func (s *reducer) tape(xs []int64) []any {
 func (s *reducer) event(xs []int64, phase string) object {
 	draws := make([]any, len(xs))
 	for i, x := range xs {
-		draws[i] = x + s.origin
+		draws[i] = s.restore(x)
 	}
 	if s.lists {
 		draws = []any{draws}
 	} else if s.p["kind"] == "affine" {
-		draws[0] = s.p["offset"].(int64) + s.p["scale"].(int64)*(xs[0]+s.origin)
+		draws[0] = s.p["offset"].(int64) + s.p["scale"].(int64)*s.restore(xs[0])
 	}
 	var ns []node
 	if phase != "unreported" {
@@ -461,7 +467,12 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 			s.best = append(s.best, n.Value.(int64))
 		}
 	}
-	if !s.lists && s.lo > 0 {
+	if !s.lists && s.hi < 0 {
+		s.reflected = true
+		s.origin = s.hi
+		s.best[0] = s.origin - s.best[0]
+		s.lo, s.hi = 0, s.hi-s.lo
+	} else if !s.lists && s.lo > 0 {
 		s.origin = s.lo
 		s.best[0] -= s.origin
 		s.lo, s.hi = 0, s.hi-s.origin
@@ -504,6 +515,9 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 		for {
 			old := s.best
 			for i := range s.best {
+				if s.reflected {
+					break
+				}
 				a, b := int64(0), s.best[i]
 				for b-a > 1 {
 					m := a + (b-a)/2

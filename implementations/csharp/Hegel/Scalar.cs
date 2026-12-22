@@ -73,16 +73,19 @@ internal static class Scalar
 
     public static I Reduce(I initial, Bounds bounds, Func<I, bool, bool> evaluate)
     {
-        I origin = I.Max(0, bounds.min_value);
-        initial -= origin;
-        I best = initial, lo = bounds.min_value - origin, hi = bounds.max_value - origin;
+        bool reflected = bounds.max_value < 0;
+        I origin = I.Clamp(0, bounds.min_value, bounds.max_value);
+        I Restore(I x) => reflected ? origin - x : origin + x;
+        initial = reflected ? origin - initial : initial - origin;
+        I best = initial, lo = reflected ? 0 : bounds.min_value - origin;
+        I hi = reflected ? origin - bounds.min_value : bounds.max_value - origin;
         HashSet<I> seen = [initial];
         bool Replace(I x, bool probe = false)
         {
             if (x == best) return true;
             bool better = Rank(x) < Rank(best);
             if (x < lo || x > hi || (!better && !probe) || !seen.Add(x)) return false;
-            if (!evaluate(x + origin, better)) return false;
+            if (!evaluate(Restore(x), better)) return false;
             best = x;
             return true;
         }
@@ -93,7 +96,7 @@ internal static class Scalar
             if (j < 0) return;
             I x = lo.IsZero ? j : Unrank(j);
             if (probe) Replace(x, true);
-            else if (x >= lo && x <= hi && seen.Add(x)) evaluate(x + origin, false);
+            else if (x >= lo && x <= hi && seen.Add(x)) evaluate(Restore(x), false);
         }
         while (true)
         {
@@ -109,7 +112,7 @@ internal static class Scalar
             do
             {
                 previous = best;
-                I a = 0, b = best;
+                I a = 0, b = reflected ? 0 : best;
                 while (b - a > 1)
                 {
                     I mid = (a + b) / 2;
@@ -119,7 +122,7 @@ internal static class Scalar
             Neighbor(1, true);
             Replace(lo.IsZero ? hi : lo, true);
             for (int d = 1; d <= 5; d++) { Neighbor(d, false); Neighbor(-d, false); }
-            if (original == best) return best + origin;
+            if (original == best) return Restore(best);
         }
     }
 }

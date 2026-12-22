@@ -69,10 +69,12 @@ export function shrink(
   hi: bigint,
   evaluate: (x: bigint, eligible: boolean) => boolean,
 ) {
-  const origin = lo > 0n ? lo : 0n;
-  lo -= origin;
-  hi -= origin;
-  initial -= origin;
+  const reflected = hi < 0n;
+  const origin = reflected ? hi : lo > 0n ? lo : 0n;
+  const restore = (x: bigint) => reflected ? origin - x : origin + x;
+  initial = reflected ? origin - initial : initial - origin;
+  hi = reflected ? hi - lo : hi - origin;
+  lo = reflected ? 0n : lo - origin;
   const outcomes = new Map([[initial, true]]);
   let best = initial;
   function replace(x: bigint, mode: "reduce" | "probe" | "inspect" = "reduce") {
@@ -81,7 +83,7 @@ export function shrink(
     const better = rank(x) < rank(best);
     if (!better && mode === "reduce") return false;
     const eligible = better && mode !== "inspect";
-    if (!outcomes.has(x)) outcomes.set(x, evaluate(x + origin, eligible));
+    if (!outcomes.has(x)) outcomes.set(x, evaluate(restore(x), eligible));
     if (eligible && outcomes.get(x)) {
       best = x;
       return true;
@@ -108,7 +110,7 @@ export function shrink(
     for (;;) {
       const old = best;
       let a = 0n,
-        b = best;
+        b = reflected ? 0n : best;
       while (b - a > 1n) {
         const mid = (a + b) / 2n;
         if (replace(mid)) b = mid;
@@ -122,6 +124,6 @@ export function shrink(
       neighbor(i);
       neighbor(-i);
     }
-    if (best === start) return best + origin;
+    if (best === start) return restore(best);
   }
 }
