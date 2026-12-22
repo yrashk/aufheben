@@ -76,6 +76,20 @@ private def probes : IO Unit := do
   let incomplete ← replay short counted
   ensure (incomplete.status == .overrun) "explicit replay invented a suffix"
 
+  for minimum in [:11] do
+    let prop : Property Unit := do
+      let xs ← draw (Gen.countedIntegers 10 true)
+      last.set xs.toList
+      assertThat (xs[0]! < minimum) "count"
+    let found ← check "count" prop {seed := some 1, maxExamples := 128}
+    let some bug := found.failures[0]? | throw (IO.userError "missed count")
+    ensure ((← last.get) == minimum :: List.replicate minimum 0) "wrong count minimum"
+    if minimum == 6 then
+      ensure (bug.blob == "AXicjcWxCQAADAJB00Rw/4EVXMAv/oiky75gwArCAFs=") "dynamic encoding"
+    ensure ((← replay bug.blob prop).status == .failed) "missing count replay"
+    let fixed ← replay bug.blob (do let _ ← draw (Gen.countedIntegers 10 true))
+    ensure (fixed.status == .passed) "fixed count still failed"
+
   let sized : Property Unit := do
     let values ← draw (Gen.sizedArray (Gen.nat 0) 30)
     last.set (values.size :: values.toList)

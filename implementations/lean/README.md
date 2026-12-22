@@ -56,7 +56,7 @@ and the difference between mutation and explicit replay.
 The target is the portable 0.53.8 behavior. The original frontend pins
 0.43.1. Supported paths include arbitrary-precision bounded integers,
 probability-weighted Booleans, affine maps, scalar tuples, counted sequences,
-assumptions and single-integer shrinking. Replay limits include 16 MiB of
+assumptions, scalar reduction and counted integer reduction. Replay limits include 16 MiB of
 raw data, 2^20 choices and 65,536 bytes per integer.
 
 General multi-choice shrinking, arbitrary span labels, mixed-group
@@ -73,3 +73,13 @@ from [Alok Singh's MIT-licensed binding](https://github.com/alok/hegel-lean/tree
 Hegel/Replay.lean, Hegel/Diff.lean, Hegel/Report/Types.lean and both files
 in Tests/ are preserved from that revision. See [LICENSE](LICENSE),
 [Hegel's notice](LICENSE.hegel) and the [expm1 notice](LICENSE.expm1).
+
+### Counted sequences
+
+`Gen.countedIntegers hi sized` draws a length followed by that many
+integers. With `sized`, the element bound is the upper count divided by
+the positive length, rounded down. The reducer targets count predicates
+with positive minima through ten and empty minima tested through an
+upper count of 32. An explicit replay never fills missing choices.
+Short dynamic DEFLATE blocks (48–128 bytes before compression) follow
+[miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.

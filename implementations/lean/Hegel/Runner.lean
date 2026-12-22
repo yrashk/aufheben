@@ -1,3 +1,4 @@
+import Hegel.Counted
 import Hegel.Gen
 import Hegel.Shrink
 import Hegel.Report.Types
@@ -95,6 +96,7 @@ structure Event where
   result : CaseResult
   nodes : Array Node
   accepted : Bool := false
+  counted : Option (Nat × Bool) := none
   deriving Inhabited
 
 abbrev Observer := Event → IO Unit
@@ -115,6 +117,7 @@ private def execute (prop : Property Unit) (settings : Settings) (phase : String
     | .error _ => {status := .error, message := "Unexpected recursion control"}
   let event : Event := {
     phase, result, nodes := (← session.get).nodes
+    counted := (← session.get).counted
     accepted := result.status == .failed && accept == some result.origin }
   observe event
   return event
@@ -128,14 +131,25 @@ def replay (blob : String) (property : Property Unit) (settings : Settings := {}
   return (← replayObserved blob property settings (fun _ => pure ())).result
 
 private def finish (name : String) (prop : Property Unit) (opts : Settings)
-    (initial : Event) (observe : Observer) : IO Report := do
+    (initial : Event) (observe : Observer) (root : Root) : IO Report := do
   let mut tape := initial.nodes.map Node.value
   let origin := initial.result.origin
   let flaky : Report := {name, outcome := .nondeterministic, message := "Flaky"}
   for _ in [:5] do
     let e ← execute prop opts "unreported" observe none (some tape)
     if e.result.replayReason origin |>.isSome then return flaky
-  if opts.phases.contains .shrink && initial.nodes.size == 1 then
+  if opts.phases.contains .shrink && initial.counted.isSome then
+    let (hi,sized) := initial.counted.get!
+    let xs := tape.filterMap fun
+      | .integer x => some x.toNat
+      | _ => none
+    if xs.size == tape.size && xs.size == xs[0]?.getD 0 + 1 then
+      let best ← Counted.reduce xs hi sized root fun ys eligible => do
+        let e ← execute prop opts "shrink" observe none (some (ys.map fun x => .integer (Int.ofNat x)))
+          (if eligible then some origin else none)
+        return (e.result.replayReason origin).isNone
+      tape := best.map fun x => .integer (Int.ofNat x)
+  else if opts.phases.contains .shrink && initial.nodes.size == 1 then
     if let .integer x lo hi := initial.nodes[0]! then
       let n ← Shrink.reduce x lo hi fun v eligible => do
         let e ← execute prop opts "shrink" observe none (some #[.integer v])
@@ -216,7 +230,7 @@ private def generate (name : String) (prop : Property Unit) (opts : Settings)
     | .passed =>
       valid := valid+1
       if e.nodes.isEmpty then break
-    | .failed => return ← finish name prop opts e observe
+    | .failed => return ← finish name prop opts e observe root
     | .discarded =>
       invalid := invalid+1
       if !suppress && valid < 10 && invalid >= 50 then return error "FilterTooMuch"

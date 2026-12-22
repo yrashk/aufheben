@@ -1,3 +1,4 @@
+import Hegel.ShortDeflate
 import Hegel.Stream
 
 namespace Hegel.Internal
@@ -78,7 +79,9 @@ def encode (values : Tape) : String := Id.run do
       for _ in [:size] do
         raw := raw.push (n%256).toNat.toUInt8
         n := n / 256
-  let compressed := zlib raw false raw.size.toUSize
+  let compressed := match ShortDeflate.compress raw with
+    | some block => block
+    | none => zlib raw false raw.size.toUSize
   if compressed.size > 0 && compressed.size < raw.size then
     return base64 (ByteArray.mk #[1] ++ compressed)
   return base64 (ByteArray.mk #[0] ++ raw)

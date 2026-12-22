@@ -81,11 +81,7 @@ private def generator (p : Json) : Option (Gen Json) := do
   if text p "kind" == "counted" then
     let hi ← number (getVal p "hi")
     guard (number (getVal p "lo") == some 0 && hi >= 0 && hi <= 1024)
-    return do
-      let n ← Gen.nat 0 hi.toNat
-      let bound := if flag p "sized" then hi.toNat / max n 1 else hi.toNat
-      let xs ← Gen.array (Gen.nat 0 bound) n n
-      return toJson (n :: xs.toList)
+    return toJson <$> Gen.countedIntegers hi.toNat (flag p "sized")
   if text p "kind" != "tuple" then return ← scalar p
   let .arr xs := getVal p "parts" | none
   let gs ← xs.mapM scalar
@@ -122,8 +118,12 @@ private def run (req : Json) (defaultBudget := 32) : IO Json := do
     suppressHealthCheck := if flag p "suppress_filter" then #[.filterTooMuch] else #[] }
   let draws ← IO.mkRef Json.null
   let events ← IO.mkRef #[]
-  let observe := fun e => do
-    let values ← draws.get
+  let observe := fun (e : Event) => do
+    let mut values ← draws.get
+    if e.result.status == .overrun && e.counted.isSome then
+      values := .arr (e.nodes.filterMap fun
+        | .integer x .. => some (wire x)
+        | _ => none)
     events.modify fun xs => xs.push (eventJson values e)
   let prop := body p g (op == "replay") draws
   if op == "replay" then

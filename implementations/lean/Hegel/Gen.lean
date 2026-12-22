@@ -78,6 +78,7 @@ structure Session where
   rng : Option Stream
   tape : Option Tape
   nodes : Array Node := #[]
+  counted : Option (Nat × Bool) := none
   deriving Inhabited
 -- A generated mutation supplies a prefix and a fresh child stream.
 -- Explicit replay and shrinking have a strict tape and no stream.
@@ -230,6 +231,16 @@ def int (lo hi : Int) : Gen Int := ofRun fun ref => do
   return x
 
 def nat (min max : Nat) : Gen Nat := Int.toNat <$> int min max
+
+/-- Return the length followed by that many integers, optionally sharing a size budget. -/
+def countedIntegers (hi : Nat) (sized := false) : Gen (Array Nat) := ofRun fun ref => do
+  if hi > 1024 then throw (.error "Count upper bound exceeds 1024")
+  if (← ref.get).nodes.isEmpty then ref.modify fun s => {s with counted := some (hi,sized)}
+  let n ← (nat 0 hi).run ref
+  let bound := if sized then hi / max 1 n else hi
+  let mut xs := #[n]
+  for _ in [:n] do xs := xs.push (← (nat 0 bound).run ref)
+  return xs
 
 /-- A generated finite index carries a kernel-checked bound proof. -/
 def fin (n : Nat) (_positive : 0 < n) : Gen (Fin n) := do
