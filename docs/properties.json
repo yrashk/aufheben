@@ -940,5 +940,11 @@
     "group": "Counted sequences",
     "description": "Shrink a failing count to zero, then explore longer sequences. A continuation can draw up to 16 fresh elements. Compare complete and interrupted callbacks on either side of that limit, including filters and element bounds that change with the count.",
     "reviewed": "dd51f3b00fe3010b776389ed322c1b84cedd110c97edb04ba28e5668e188ef27"
+  },
+  {
+    "id": "counted-exact-length",
+    "group": "Counted sequences",
+    "description": "Fail only at one length between three and ten. Keep that length in the range of possible element values. When the length also appears in the sequence, check the order in which the shrinker tries shorter lengths and clears repeated elements. A divisor decides which shorter attempts are rejected.",
+    "reviewed": "f4035857ca4e7f33bc3d95f22481dd9ef0dfedbade3989f13d186820ae2e0a7f"
   }
 ]

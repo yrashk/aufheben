@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures", "clone-shrink", "clone-window", "clone-siblings", "clone-sibling-window", "clone-pair", "clone-pair-nested", "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits", "clone-sibling-bounds", "clone-pair-primitive", "counted-filter", "counted-zero", "counted-one", "counted-two", "counted-filter-window", "counted-three", "counted-three-wide", "counted-four", "counted-five", "counted-six", "counted-seven", "counted-eight", "counted-nine", "counted-ten", "tuple-copies", "clone-cancellation", "wide-offset-failure", "replay-block-width", "replay-block-pattern", "wide-residue", "clone-interleaved", "clone-offset-window", "clone-sibling-offsets", "clone-pair-limit-window", "counted-continuation")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures", "clone-shrink", "clone-window", "clone-siblings", "clone-sibling-window", "clone-pair", "clone-pair-nested", "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits", "clone-sibling-bounds", "clone-pair-primitive", "counted-filter", "counted-zero", "counted-one", "counted-two", "counted-filter-window", "counted-three", "counted-three-wide", "counted-four", "counted-five", "counted-six", "counted-seven", "counted-eight", "counted-nine", "counted-ten", "tuple-copies", "clone-cancellation", "wide-offset-failure", "replay-block-width", "replay-block-pattern", "wide-residue", "clone-interleaved", "clone-offset-window", "clone-sibling-offsets", "clone-pair-limit-window", "counted-continuation", "counted-exact-length")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -253,6 +253,14 @@ def program(tc, family):
         hi = num(threshold, 10)
         return dict(kind="counted", lo=0, hi=hi, sized=tc.draw(g.booleans()),
                     fail_at=threshold, fail_through=num(threshold, hi))
+    if family == "counted-exact-length":
+        # Keep the count eligible as an element. An exact failure window
+        # forces shortened probes to pass or be rejected by a divisor.
+        count = num(3, 10)
+        factors = [i for i in range(1, count+1) if count % i == 0]
+        return dict(kind="counted", lo=0, hi=num(count, 10), sized=False,
+                    multiple_of=tc.draw(g.sampled_from(factors)),
+                    fail_at=count, fail_through=count)
     if family == "counted-continuation":
         # A longer neighbor can draw sixteen fresh values before it overruns.
         # Rejections also consume randomness, even when zero always fails.

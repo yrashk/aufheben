@@ -20,6 +20,8 @@ type node struct {
 }
 type testCase struct {
 	rng         *stream
+	counted     *countSpec
+	drawLimit   int
 	nodes       []node
 	prefix      []any
 	groups      [][]span

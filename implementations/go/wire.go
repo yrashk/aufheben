@@ -129,6 +129,23 @@ func ExecuteProgram(line []byte) (out []byte) {
 	case nil, "run":
 		result = program(p, unsigned(req["seed"]), int(req["budget"].(int64)))
 	case "replay":
+		if p["kind"] == "counted" {
+			tape, err := choices(req["blob"].(string))
+			if err != nil {
+				panic(err)
+			}
+			tc := newCase(nil, tape)
+			event := tc.event(p, "final")
+			if event["verdict"] != "fail" || !tc.matchesReplay(tape) {
+				panic(errDidNotReproduce)
+			}
+			encoded, err := blob(tc.tape())
+			if err != nil {
+				panic(err)
+			}
+			result = object{"event": event, "blob": encoded}
+			break
+		}
 		if p["kind"] != "tuple" && p["kind"] != "list" && p["kind"] != "integer" && p["kind"] != "affine" {
 			panic("unsupported replay")
 		}

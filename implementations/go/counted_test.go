@@ -1,0 +1,50 @@
+package hegel
+
+import (
+	"errors"
+	"slices"
+	"testing"
+)
+
+func TestCountedPublic(t *testing.T) {
+	for minimum, want := range map[int]int{0: 33, 1: 368, 2: 380, 3: 390, 7: 81, 10: 103} {
+		calls := 0
+		var last []int
+		body := func(tc TestCase) {
+			calls++
+			last = DrawCounted(tc, 10, true)
+			tc.Assume(len(last)%max(1, minimum) == 0)
+			if len(last) >= minimum {
+				tc.Fail()
+			}
+		}
+		err := Run(body, WithSeed(42), WithTestCases(32))
+		if !errors.Is(err, errPropTestFailed) || calls != want || !slices.Equal(last, make([]int, minimum)) {
+			t.Fatalf("minimum %d: %v after %d calls: %v", minimum, err, calls, last)
+		}
+		encoded, err := blob(countTape(countZeros(minimum)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := Run(body, WithReplay(encoded)); !errors.Is(err, errPropTestFailed) || calls != want+1 {
+			t.Fatalf("failure replay: %v", err)
+		}
+		if err := Run(func(tc TestCase) { DrawCounted(tc, 10, true) }, WithReplay(encoded)); !errors.Is(err, errDidNotReproduce) {
+			t.Fatalf("changed predicate: %v", err)
+		}
+	}
+}
+
+// A six in the suffix shares the count's duplicate group. Reprocessing
+// that group before the fours adds an extra, rejected count-three probe.
+func TestCountGroupOrder(t *testing.T) {
+	p := object{"kind": "counted", "lo": int64(0), "hi": int64(6), "fail_at": int64(6)}
+	trace := program(p, 2634055118910479523, 8)["trace"].([]object)
+	if len(trace) != 112 {
+		t.Fatalf("got %d callbacks", len(trace))
+	}
+	e := trace[41]
+	if e["accepted"] != true || !slices.Equal(countValues(e["draws"].([]any)), []int{6, 0, 6, 0, 0, 0, 0}) {
+		t.Fatalf("unexpected probe: %v", e)
+	}
+}

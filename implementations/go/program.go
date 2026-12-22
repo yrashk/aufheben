@@ -245,7 +245,12 @@ func verdict(p object, draws []any) string {
 func (tc *testCase) event(p object, phase string) object {
 	draws := []any{}
 	err := tc.invoke(func(TestCase) {
-		if p["kind"] == "dependent" {
+		if p["kind"] == "counted" {
+			if p["lo"] != int64(0) {
+				panic("unsupported count minimum")
+			}
+			DrawCounted(tc, int(p["hi"].(int64)), p["sized"] == true)
+		} else if p["kind"] == "dependent" {
 			if high, ok := p["hi"].(uint64); ok {
 				low := unsigned(p["lo"])
 				a, b := tc.unsignedDraw(low, high), tc.unsignedDraw(low, high)
@@ -259,6 +264,9 @@ func (tc *testCase) event(p object, phase string) object {
 			draws = append(draws, tc.draw(p))
 		}
 	})
+	if p["kind"] == "counted" {
+		draws = tc.tape()
+	}
 	status := "interrupted"
 	if err == nil {
 		status = verdict(p, draws)
@@ -350,7 +358,11 @@ func program(p object, seed uint64, budget int) object {
 		}
 	}
 	if result["status"] == "fail" {
-		trace, result = shrink(p, trace, r)
+		if p["kind"] == "counted" {
+			trace, result = shrinkCounted(p, trace, r)
+		} else {
+			trace, result = shrink(p, trace, r)
+		}
 	}
 	return object{"trace": trace, "result": result}
 }

@@ -118,6 +118,10 @@ func runNative(fn testBody, o runOptions) error {
 			if _, e := blob(tc.tape()); e != nil {
 				return fmt.Errorf("%w: %s", errPropTestFailed, err)
 			}
+			if tc.counted != nil && len(tc.nodes) == 1+int(tc.nodes[0].Value.(int64)) {
+				best := tc.counted.reduce(tc.tape(), r, func(trial *testCase, phase string, eligible bool) bool { return failed(trial.invoke(fn)) })
+				return report(fn, best, o, true)
+			}
 			return report(fn, minimizeCallback(fn, tc), o, true)
 		default:
 			return fmt.Errorf("%w: %w", errRunFailed, err)

@@ -72,6 +72,28 @@ class HarnessTests(unittest.TestCase):
                 failures += 1
         self.assertGreater(failures, 0)
 
+    def test_counted_group_order(self):
+        import json
+        import oracle
+        from counted_replay import validate_history
+        from pathlib import Path
+        path = Path(__file__).parent / "reports/go-counted-before.json"
+        batches = json.loads(path.read_text())["batches"]
+        findings = {b["family"]: b["findings"][0] for b in batches if b["findings"]}
+        self.assertEqual(set(findings), {"counted-six", "counted-ten"})
+        for family, finding in findings.items():
+            case = finding["reduced"]
+            p = case["program"]
+            run = oracle.record(p, case["seed"], case["budget"])
+            validate_history(p, run)
+            delta = finding["difference"]
+            event = run["trace"][delta["call"]]
+            self.assertTrue(event["accepted"])
+            self.assertEqual(event["draws"], delta["rust_draws"])
+            if family == "counted-six":
+                self.assertEqual(event["draws"], [6, 0, 6, 0, 0, 0, 0])
+                self.assertEqual(run["trace"][42]["draws"], [3, 0, 3, 0])
+
     def test_counted_coarse_probe_does_not_change_duplicate_pass(self):
         import json
         import oracle
