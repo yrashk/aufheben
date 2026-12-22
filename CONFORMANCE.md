@@ -11,6 +11,24 @@ example, a comparison against Rust or another binding, and analysis of the
 likely cause and remaining uncertainty. Retain the original witness when
 recording a fix and link the verification run.
 
+For every port, reproduce the fixtures against pinned Hegel, run the
+[shared protocol checks](properties/README.md), run native replay and
+self-hosted properties without the oracle, and repeat independent
+differential campaigns. Retain minimized failures and review all remaining
+gaps before claiming coverage. Finite agreement gives no guarantee on
+unseen programs or features in the open column.
+
+## Porting work
+
+See the [source inventory](implementations/PORTS.md) for the official Rust, Python, Go, C++, TypeScript, Java, OCaml, C#
+and F# APIs and the community Clojure, Elixir, Erlang, Haskell, Lean, Odin,
+Ruby and Swift bindings. Track both Ruby and both Swift projects separately.
+Record upstream revision, license, attribution, API and test coverage for
+each. Keep ports here under `implementations/`. Preserve compatible public
+APIs and implement the engine in each host language, including independent
+Rust code for the Rust frontend. Add idiomatic Julia and Nim implementations.
+Keep the shared specification and witnesses portable across all ports.
+
 ## Racket coverage
 
 | Programs | Evidence | Scope still open |
@@ -29,7 +47,7 @@ recording a fix and link the verification run.
 
 ## Racket gate results
 
-The covered subset is ready to serve as a baseline for independent ports.
+These historical results describe the initial 33-family campaign.
 The standalone suite matched 651 runs, 22,706 calls and 196 failure
 replays. The [broad campaign](properties/reports/broad.json) covered 31
 families with 1,550 fresh inputs. The [predicate campaign](properties/reports/predicates.json)
@@ -38,24 +56,6 @@ differences. The historical audit replayed 3,224 inputs and 12 witnesses.
 All 100 inputs from the [divisibility regression](properties/reports/divisible-before.json)
 also passed after the fix. The negative controls detected an altered
 forced flag and shrank a deliberately false property to 10.
-
-For every port, reproduce the fixtures against pinned Hegel, run the
-[shared protocol checks](properties/README.md), run native replay and
-self-hosted properties without the oracle, and repeat independent
-differential campaigns. Retain minimized failures and review all remaining
-gaps before claiming coverage. Finite agreement gives no guarantee on
-unseen programs or features in the open column.
-
-## Porting work
-
-See the [source inventory](implementations/PORTS.md) for the official Rust, Python, Go, C++, TypeScript, Java, OCaml, C#
-and F# APIs and the community Clojure, Elixir, Erlang, Haskell, Lean, Odin,
-Ruby and Swift bindings. Track both Ruby and both Swift projects separately.
-Record upstream revision, license, attribution, API and test coverage for
-each. Keep ports here under `implementations/`. Preserve compatible public
-APIs and implement the engine in each host language, including independent
-Rust code for the Rust frontend. Add idiomatic Julia and Nim implementations.
-Keep the shared specification and witnesses portable across all ports.
 
 ## Continuing coverage
 

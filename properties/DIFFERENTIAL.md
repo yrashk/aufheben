@@ -5,17 +5,22 @@ The first campaign found 32 mismatches in 320 generated cases. The original
 
 ## Run a fresh campaign
 
-From the properties directory, activate the Python environment described in README.md
-and put Racket on PATH. The tests use hegeltest 0.6.1 and libhegel 0.53.8.
+From the properties directory, activate the Python environment described
+in README.md. The oracle uses hegeltest 0.6.1 and libhegel 0.53.8.
+Choose a worker from the [implementation list](../README.md#native-implementations).
+Pass its command last. For example, using the standalone Python worker:
 
 ```sh
-python differential.py --cases 64 --out campaign.json
-python differential.py --seed 5268510601018053739 --cases 64 --out repeat.json
-python differential.py --family sum --family list --cases 100 --out lists.json
+python differential.py --cases 64 --out campaign.json --worker python -S ../implementations/python/worker.py
+python differential.py --seed 5268510601018053739 --cases 64 --out repeat.json --worker python -S ../implementations/python/worker.py
+python differential.py --family sum --family list --cases 100 --out lists.json --worker python -S ../implementations/python/worker.py
 ```
 
-The first command picks a fresh 64-bit campaign seed. The second repeats
-the last campaign. The third targets two families. Each family gets the
+Historical commands without `--worker` use Racket for reproducibility.
+Only the pinned oracle supplies expected results.
+
+The first command picks a fresh 64-bit campaign seed. The second fixes
+the seed for repeatability. The third targets two families. Each family gets the
 specified number of cases. A nonzero exit reports differences or a harness
 error. Hegel can spend several minutes shrinking a failure. The report is
 updated after each completed family. Use a new output path to keep old data.
@@ -26,14 +31,14 @@ draws across campaigns. Hegel shrinks the underlying draw, so a reduced
 case can still have a numerically large seed. Python reads report integers
 exactly. Use the tagged v2 export for cross-language fixture exchange.
 
-The programs vary within eight families. These include booleans, bounded
+The original campaign varied programs within eight families. These include booleans, bounded
 and wide integers, dependent bounds, fixed and variable integer lists,
 integer thresholds with and without an even-only assumption, and list-sum
 thresholds. The sum program uses elements from 0 to an upper bound of 1–10,
 a length cap of 1–6 and a threshold from 1 to that upper bound. The inner
 budget remains 32. This grammar does not generate arbitrary user functions.
 
-The reference and candidate run independently. The Racket worker receives
+The reference and candidate run independently. The selected worker receives
 only a program, seed and budget. The Python comparator checks JSON types,
 ordered events, complete choice metadata, shrink decisions, final draws and
 failure blobs. Identical inputs are memoized within a campaign. This tests

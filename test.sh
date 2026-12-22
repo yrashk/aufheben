@@ -1,11 +1,8 @@
 #!/bin/sh
+# Keep the caller's directory so relative worker paths resolve as written.
 set -eu
-case "$0" in */*) cd "${0%/*}" ;; esac
-for corpus in fixtures/*.json; do
-    racket implementations/racket/verify.rkt "$corpus"
-    racket implementations/racket/compare.rkt "$corpus"
-done
-for corpus in fixtures/oracle/*.json properties/fixtures/clone-*.json; do
-    racket implementations/racket/compare.rkt "$corpus"
-done
-racket implementations/racket/properties.rkt
+if [ "$#" -eq 0 ]; then
+    echo 'Usage: sh test.sh COMMAND [ARG ...]  (see README.md for worker commands)' >&2
+    exit 2
+fi
+exec python3 -S "$(dirname "$0")/properties/conformance.py" --worker "$@"

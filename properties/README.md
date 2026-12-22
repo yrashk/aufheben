@@ -4,8 +4,8 @@ A worker reads one UTF-8 JSON object per line and flushes one JSON response
 per request. It must reset engine state between requests. Keep stdout for
 the protocol. Each generation request contains only `program`, `seed` and `budget`.
 The response contains `trace` and `result`. See
-[the Racket adapter](../implementations/racket/worker.rkt) and the
-[fixture format](../implementations/racket/README.md). Preserve JSON types
+[the shared fixture format](../fixtures/README.md) and
+[worker examples](../README.md#check-an-implementation). Preserve JSON types
 and integer precision. The harness checks draws, individual choice nodes,
 partial draws, verdicts, phases, shrink acceptance, final results and blobs.
 

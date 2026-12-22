@@ -1,10 +1,10 @@
 # Native port inventory
 
-The engine baseline is [Aufheben d85d2c7](https://github.com/yrashk/aufheben/tree/d85d2c7).
-Preserve the API of each linked source revision and compare engine behavior
-with libhegel 0.53.8. Record version conflicts separately. See the [Python progress log](python/README.md). Other rows start
-at inventory only. No upstream test suite has passed until its results
-are linked. Test paths are relative to the linked frontend or repository.
+Every native implementation targets the [shared conformance checks](../CONFORMANCE.md)
+against libhegel 0.53.8. Preserve the API of each linked source revision
+and record version conflicts separately. The [implementation list](../README.md#native-implementations)
+links each port's progress and test results. Test paths below are relative
+to the linked frontend or repository.
 
 ## Official projects
 
