@@ -1,0 +1,53 @@
+{
+  "core": "0.53.8",
+  "identities": {
+    "rust": {
+      "binding": "0.54.8",
+      "core": "0.53.8"
+    },
+    "ocaml": {
+      "binding": "0.28.3",
+      "compiler": "5.3.0"
+    }
+  },
+  "witness": {
+    "case": {
+      "budget": 1,
+      "program": {
+        "fail_at": 1,
+        "hi": 1,
+        "kind": "list",
+        "lo": 0,
+        "maximum": 3,
+        "minimum": 0
+      },
+      "seed": 0
+    },
+    "original": [
+      ".trace[9].draws[0][0]",
+      1,
+      0
+    ],
+    "mapped": [
+      ".trace[9].draws[0][0]",
+      1,
+      0
+    ],
+    "grouped": null
+  },
+  "counts": {
+    "fixtures": {
+      "compared": 94,
+      "raw_matches": 65,
+      "mapped_matches": 65,
+      "grouped_matches": 94
+    },
+    "fresh": {
+      "compared": 93,
+      "raw_matches": 56,
+      "mapped_matches": 56,
+      "grouped_matches": 93,
+      "skipped_seed": 3
+    }
+  }
+}

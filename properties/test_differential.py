@@ -57,6 +57,17 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(attempts[-5], ("minimize_individual_choices", 6))
         self.assertEqual(attempts[-4:], [("mutate_and_shrink", d) for d in (11, 12, 5, 14)])
 
+    def test_wide_pair_bounds(self):
+        programs = []
+        h.run(lambda tc: programs.append(draw(tc, "fixed-pair-wide", 7)["program"]),
+              seed=7, database=None, test_cases=64)
+        for p in programs:
+            self.assertEqual((p["minimum"], p["maximum"], p["lo"]), (2, 2, 0))
+            self.assertLessEqual(1, p["fail_at"])
+            self.assertLessEqual(p["fail_at"], 2*p["hi"])
+            self.assertLess(2*p["hi"], 2**62)
+        self.assertTrue(any(int(float(p["hi"])) != p["hi"] for p in programs))
+
     def test_type_and_missing_field(self):
         self.assertIsNotNone(difference(True, 1))
         self.assertIsNotNone(difference(1, 1.0))

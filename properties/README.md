@@ -464,3 +464,18 @@ the same worker array as for the OCaml integer boundaries above.
 python differential.py --family shifted-divisible --cases 96 --vary-budget --seed 77754557384904214 --out /tmp/shifted-verified.json --worker "$w"
 python recheck.py reports/{shifted-divisible,shifted-divisible-order-before,shifted-divisible-verified}.json "${workers[@]}"
 ```
+
+### Wide fixed pairs
+
+The [fixed-pair-wide campaign](reports/fixed-pair-wide.json) includes
+bounds and thresholds around 2⁵³ and up to 2⁶⁰. Both the sum and its
+threshold fit a signed 63-bit OCaml integer. Using binary64 to transport
+them can change the result. Use the five workers in [fixed pair replay](#fixed-pair-replay)
+and the OCaml executable.
+
+```bash
+workers+=(--worker ../implementations/ocaml/_build/default/check.exe)
+python differential.py --family fixed-pair-wide --seed 935308182282217640 --cases 96 --vary-budget --out /tmp/fixed-pair-wide.json --worker ../implementations/ocaml/_build/default/check.exe
+python recheck.py reports/{ocaml-pairs,ocaml-pairs-small,fixed-pair-wide}.json "${workers[@]}"
+python pair_replay.py reports/fixed-pair-wide.json "${workers[@]}"
+```

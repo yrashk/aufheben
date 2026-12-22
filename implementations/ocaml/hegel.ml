@@ -20,6 +20,7 @@ type test_case = {
   rng : Stream.t option;
   mutable tape : Tape.value list option;
   mutable nodes : choice list;
+  mutable pair : bool;
   mutable closed : bool;
 }
 type printable
@@ -73,6 +74,14 @@ module Generators = struct
   let integers ?(min_value=min_int) ?(max_value=max_int) () =
     let gen = wide_integers ~lo:(Z.of_int min_value) ~hi:(Z.of_int max_value) in
     fun tc -> Z.to_int (gen tc)
+
+  let lists gen ?(min_size=0) ?max_size ?(unique=false) () tc =
+    if unique || min_size < 0 || max_size <> Some min_size then
+      raise (Usage_error "only fixed-size nonunique lists are supported");
+    let pair = min_size = 2 && tc.nodes = [] in
+    let result = List.init min_size (fun _ -> gen tc) in
+    if pair then tc.pair <- true;
+    result
 end
 
 let draw ?label:(_ : string option) ?loc:(_ : Lexing.position option) tc gen =
@@ -82,14 +91,14 @@ let assume tc ok = ensure_open tc; if not ok then raise Reject
 
 let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
   let make ?(eligible=false) phase rng tape =
-    { rng; tape; nodes=[]; closed=false; phase; eligible }
+    { rng; tape; nodes=[]; pair=false; closed=false; phase; eligible }
   in
   let invoke tc =
     Fun.protect ~finally:(fun () -> tc.closed <- true) (fun () -> body tc)
   in
-  let minimize lo hi initial =
-    let replay phase value eligible =
-      let tc = make ~eligible phase None (Some [Tape.Number value]) in
+  let minimize initial reduce =
+    let replay phase values eligible =
+      let tc = make ~eligible phase None (Some (List.map (fun x -> Tape.Number x) values)) in
       match invoke tc with
       | () -> None
       | exception (Reject | Did_not_reproduce) -> None
@@ -102,10 +111,16 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
       | Some failure -> failure
     in
     for _ = 1 to 5 do ignore (confirm Unreported initial) done;
-    let best = Shrink.integer lo hi initial (fun x eligible ->
+    let best = reduce (fun x eligible ->
       Option.is_some (replay Shrink x eligible)) in
     let error, trace = confirm Final best in
     Printexc.raise_with_backtrace error trace
+  in
+  let pair_values tc =
+    match choices tc with
+    | [Integer (lo,hi,a);Integer (l,h,b)]
+      when tc.pair && Z.equal lo Z.zero && Z.equal l lo && Z.equal h hi -> Some (hi,a,b)
+    | _ -> None
   in
   match failure_blobs with
   | [blob] ->
@@ -115,13 +130,33 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
   | _::_ -> invalid_arg "multiple blobs unsupported"
   | [] ->
     let root = Stream.create settings.seed in
+    let seen = Hashtbl.create 64 and pending = ref None in
+    (* Copy either list element over its sibling. Each selection consumes
+       a word even for a singleton set. Only new tapes spawn a callback. *)
+    let rec mutation () =
+      match !pending with
+      | Some (a,b,n) when n > 0 ->
+        pending := Some (a,b,n-1);
+        for _ = 1 to 3 do ignore (Stream.word root) done;
+        let x = if Stream.word root < 0L then a else b in
+        if Hashtbl.mem seen (x,x) then mutation ()
+        else Some [Tape.Number x; Tape.Number x]
+      | _ -> pending := None; None
+    in
     let rec loop valid rejected =
       if valid < settings.test_cases then
+        let prefix = mutation () in
         let rng = if valid+rejected = 0 && settings.test_cases > 1 then None
           else Some (Stream.spawn root) in
-        let tc = make Generate rng None in
+        let tc = make Generate rng prefix in
         match invoke tc with
-        | () -> if tc.nodes <> [] then loop (valid+1) rejected
+        | () ->
+          (match pair_values tc with
+           | Some (_,a,b) ->
+             Hashtbl.replace seen (a,b) ();
+             if prefix = None && valid >= 9 then pending := Some (a,b,5)
+           | None -> ());
+          if tc.nodes <> [] then loop (valid+1) rejected
         | exception Reject ->
           let rejected = rejected+1 in
           if not settings.suppress_filter && valid < 10 && rejected >= 50 then
@@ -130,7 +165,12 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
           else loop valid rejected
         | exception (Usage_error _ | Out_of_memory | Stack_overflow | Sys.Break as exn) -> raise exn
         | exception exn ->
-          match tc.nodes with
-          | [Integer (lo,hi,x)] -> minimize lo hi x
+          match tc.nodes, pair_values tc with
+          | [Integer (lo,hi,x)], _ ->
+            minimize [x] (fun evaluate ->
+              [Shrink.integer lo hi x (fun n eligible -> evaluate [n] eligible)])
+          | _, Some (hi,a,b) ->
+            minimize [a;b] (fun evaluate ->
+              let x,y = Shrink.pair hi (a,b) evaluate in [x;y])
           | _ -> raise exn
     in loop 0 0

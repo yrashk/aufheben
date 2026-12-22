@@ -110,7 +110,18 @@ The [direct Rust comparison](reports/ocaml-vs-rust.json) reproduces the same
 29 differences as the oracle. Each first difference occurs during list
 shrinking. All 29 runs end with the same last failing callback as the
 oracle, although 17 differ in callback count. Checking only the final
-counterexample would have missed every one. The cause remains open.
+counterexample would have missed every one. The [element span control](reports/ocaml-spans.json) explains the
+difference. The original leaf and identity-map variant both matched
+65/94 fixture and 56/93 fresh histories. Wrapping just the element in
+an OCaml composite matched all 187. See [F06](../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths).
+The ordinary baseline still draws the original integer directly.
+
+After preparing both workers, run the following commands from this directory.
+
+```bash
+python ocaml_spans.py --cache /tmp/battery --out /tmp/ocaml-spans.json
+(cd ../properties && python differential.py --family sum --cases 96 --vary-budget --seed 12428717533604807109 --out /tmp/ocaml-span-sums.json --worker racket ../implementations/racket/worker.rkt)
+```
 
 ## Findings with older cores
 
@@ -259,3 +270,13 @@ blobs replayed by original Rust. The Rust adapter does not expose shrink
 acceptance metadata. With Python 0.6.1 and Rust 0.54.8 on libhegel 0.53.8
 all 480 generated programs and three reductions matched (25,896 callbacks,
 425 additional failure replays). See the [recorded counts](reports/shifted.json).
+
+### Fixed integer pairs
+
+Run `python pairs.py --cache /tmp/battery --out /tmp/pairs.json` in the
+pinned environment with both original workers prepared. The [report](reports/pairs.json)
+compares every callback's draws and verdict plus final status against Python
+0.6.1 on libhegel 0.53.8. Rust 0.54.8 matched 448 runs. OCaml 0.28.3
+matched 319 runs, skipping 129 seeds outside its public range. Both
+replayed all 252 Python failure blobs. Replay uses seed zero when the
+recorded seed is unavailable through the OCaml settings API.

@@ -25,6 +25,11 @@ let rec scalar tc p =
   let field = get p in
   match field "kind" with
   | `String "tuple" -> `List (List.map (scalar tc) (to_list (field "parts")))
+  | `String "list" ->
+    let gen = Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi")) in
+    let xs = draw tc (Generators.lists gen ~min_size:(to_int (field "minimum"))
+                       ~max_size:(to_int (field "maximum")) ()) in
+    `List (List.map encode xs)
   | `String "boolean" -> `Bool (draw tc (Generators.booleans ()))
   | `String "weighted" -> `Bool (draw tc (Generators.booleans ~p:(to_number (field "p")) ()))
   | `String ("integer" | "affine") ->
@@ -44,13 +49,24 @@ let run req =
   in
   let history = ref [] in
   let body tc =
-    let x = scalar tc (get req "program") in
+    let x = try scalar tc (get req "program") with
+      | Did_not_reproduce when phase tc = Shrink ->
+        history := `Assoc ["draws",`List []; "choice_nodes",`List (List.map node (choices tc));
+          "phase",`String "shrink"; "verdict",`String "interrupted";
+          "accepted",`Bool false] :: !history;
+        raise Did_not_reproduce
+    in
+    let score () =
+      if field "kind" = `String "list" then
+        List.fold_left (fun total v -> Z.add total (num v)) Z.zero (to_list x)
+      else num x
+    in
     let multiple n = Z.equal (Z.rem (num x) n) Z.zero in
     let reject = (field "even_only" = `Bool true && not (multiple (Z.of_int 2))) ||
       (field "multiple_of" <> `Null && not (multiple (num (field "multiple_of")))) in
     let fail = if field "fail_at" = `Null then replay else
-      Z.geq (num x) (num (field "fail_at")) &&
-      (field "fail_through" = `Null || Z.leq (num x) (num (field "fail_through"))) in
+      Z.geq (score ()) (num (field "fail_at")) &&
+      (field "fail_through" = `Null || Z.leq (score ()) (num (field "fail_through"))) in
     let verdict = if reject then "reject" else if fail then "fail" else "pass" in
     let name = match phase tc with
       | Generate -> "generate" | Shrink -> "shrink"
@@ -90,7 +106,9 @@ let verify path =
     List.iter (fun item ->
       let p = get item "program" and trace = get item "trace" and result = get item "result" in
       let simple = match get p "kind" with
-        | `String ("boolean"|"weighted"|"integer"|"affine") -> true | _ -> false in
+        | `String ("boolean"|"weighted"|"integer"|"affine") -> true
+        | `String "list" -> get p "minimum" = `Int 2 && get p "maximum" = `Int 2 && get p "lo" = `Int 0
+        | _ -> false in
       let check expected actual =
         if not (J.equal expected actual) then failwith (file ^ " " ^ J.to_string p ^ " " ^
           J.to_string (get item "seed") ^ " " ^ J.to_string actual)

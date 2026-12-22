@@ -164,3 +164,42 @@ let () =
     assert (blob = "AAEAAAAACgIAAAD+fw==");
     assert (List.take 3 !attempts = [32774;32773;32766])
   | () -> failwith "expected mutation to improve the original failure"
+
+exception Pair of int list * string
+
+let fixed_pair hi =
+  lists (integers ~min_value:0 ~max_value:hi ()) ~min_size:2 ~max_size:2 ()
+
+let () =
+  let settings = Settings.with_seed64 ~test_cases:11 5877597224025531635L in
+  let generated = ref [] in
+  let property tc =
+    let xs = draw tc (fixed_pair 1) in
+    if phase tc = Generate then generated := xs :: !generated;
+    if xs = [1;1] then raise (Pair (xs, failure_blob tc))
+  in
+  match run_hegel_test ~settings property with
+  | exception Pair ([1;1], blob) ->
+    assert (List.length !generated = 11);
+    assert (List.take 2 !generated = [[1;1];[1;0]]);
+    (match run_hegel_test ~failure_blobs:[blob] property with
+     | exception Pair ([1;1], same) -> assert (same = blob)
+     | () -> failwith "pair replay passed")
+  | () -> failwith "missed pair mutation"
+
+let () =
+  for seed = 0 to 31 do
+    let threshold = 1 + seed mod 11 in
+    let settings = Settings.create ~seed ~test_cases:64 () in
+    let property tc =
+      let xs = draw tc (fixed_pair 11) in
+      if List.fold_left (+) 0 xs >= threshold then raise (Pair (xs, failure_blob tc))
+    in
+    match run_hegel_test ~settings property with
+    | exception Pair (xs, blob) ->
+      assert (xs = [0;threshold]);
+      (match run_hegel_test ~failure_blobs:[blob] property with
+       | exception Pair (ys, _) -> assert (xs = ys)
+       | () -> failwith "lost minimum")
+    | () -> failwith "expected pair failure"
+  done

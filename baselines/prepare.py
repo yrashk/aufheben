@@ -217,7 +217,8 @@ def prepare(name, cache):
             subprocess.run(
                 ["dune", "build", "--profile", "release", "baseline.exe"], cwd=project, check=True
             )
-            shutil.copy(project / "_build/default/baseline.exe", cache / "ocaml-baseline")
+            # Dune outputs are read-only. Replace the previous cache entry atomically.
+            (project / "_build/default/baseline.exe").replace(cache / "ocaml-baseline")
             return
         if name == "haskell":
             source.rename(base / "zizek")

@@ -1193,3 +1193,29 @@ The unmodified [Rust and Python bindings](baselines/README.md#shifted-failure-wi
 matched on 25,896 callbacks and 425 additional replays. The native
 scheduler changes apply to one integer choice. Multi-choice mutation,
 branch switches and random continuation still require separate checks.
+
+### OCaml fixed pairs
+
+The OCaml worker matched 768 earlier pair inputs and three reductions.
+It also matched 448 new inputs alongside Rust, Racket, Go and both Python
+workers. These cover [small and byte-sized pairs](properties/reports/ocaml-pairs.json),
+[additional small bounds](properties/reports/ocaml-pairs-small.json) and
+[wide pairs](properties/README.md#wide-fixed-pairs). On the 14 wide-pair
+failures each worker matched 42 positive replay variants and rejected
+42 negative controls. OCaml also matched 141 positive and 141 negative
+replays for the historical byte-boundary program set. The 398 complete
+standalone fixture histories and 134 explicit replays still pass.
+
+The [original binding comparison](baselines/reports/pairs.json) covered
+the same 448 inputs on unmodified Rust and 319 on OCaml. The other 129
+seeds exceed OCaml's signed machine range. Both replayed all 252 failures.
+
+### Original OCaml element grouping
+
+[F06](FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths) now
+has an isolated grouping control. Adding a composite span in the original
+OCaml test program brought 65/94 histories to 94/94 and 56/93 [new
+histories](properties/reports/ocaml-span-sums.json) to 93/93. Rust and
+Python agreed throughout. An identity map made no change. Ordinary OCaml
+baseline counts still report the original 29 differences. Variable-size
+list shrinking remains outside the native OCaml implementation.

@@ -69,7 +69,7 @@ let minimize current magnitude prefix =
         probe (keep+step) step
   in if width > 8 then probe 2 1
 
-type mode = Reduce | Probe
+type mode = Reduce | Probe | Inspect
 
 (* Normalize to signed distance from the simplest permitted integer. *)
 let integer lo hi initial evaluate =
@@ -146,3 +146,130 @@ let integer lo hi initial evaluate =
   in
   schedule passes;
   decode !best
+
+(* Fixed pairs carry no list continuation bits. Work on the two raw
+   integer choices, including truncated attempts that interrupt the draw. *)
+let pair hi initial evaluate =
+  let open Z in
+  let best = ref initial and checkpoint = ref initial in
+  let first = ref false and second = ref false in
+  let seen = Hashtbl.create 64 in
+  Hashtbl.add seen initial true;
+  let attempt mode ((x,y) as candidate) =
+    let a,b = !best in
+    let better = lt x a || (equal x a && lt y b) in
+    if sign x < 0 || sign y < 0 || gt x hi || gt y hi || (not better && mode = Reduce)
+    then false else
+    let eligible = better && mode <> Inspect in
+    let failed = match Hashtbl.find_opt seen candidate with
+      | Some result -> result
+      | None ->
+        let result = evaluate [x;y] eligible in
+        Hashtbl.add seen candidate result; result
+    in
+    if eligible && failed then (
+      best := candidate;
+      first := !first || not (equal x (fst !checkpoint));
+      second := !second || not (equal y (snd !checkpoint));
+      true)
+    else false
+  in
+  let get i = if i = 0 then fst !best else snd !best in
+  let replace i mode n =
+    equal n (get i) ||
+    attempt mode (if i = 0 then n,snd !best else fst !best,n)
+  in
+  let lower () =
+    let a,b = !best in
+    search (fun k -> leq k (min a b) && attempt Reduce (a-k,b-k))
+  in
+  let offset () =
+    if !first && !second && sign (get 0)>0 && sign (get 1)>0 then (
+      lower (); first := false; second := false; checkpoint := !best)
+  in
+  let rec repeat f =
+    let old = !best in
+    f ();
+    if old <> !best then repeat f
+  in
+  let duplicates () =
+    let a,b = !best in
+    if equal a b && sign a > 0 then (
+      ignore (attempt Reduce (zero,zero));
+      search (fun k ->
+        let v = shift_right a (to_int k) in attempt Reduce (v,v));
+      List.iter (fun step ->
+        search (fun k ->
+          let v = get 0 - step*k in attempt Reduce (v,v))) [~$2;one])
+  in
+  let binary () =
+    repeat (fun () ->
+      for i = 0 to 1 do
+        let magnitude x =
+          let ok = replace i Reduce x in
+          if ok then offset ();
+          ok
+        in
+        minimize (fun () -> get i) magnitude (replace i Reduce)
+      done)
+  in
+  let rec bisect left right test =
+    if gt (right-left) one then
+      let mid = shift_right (left+right) 1 in
+      if test mid then bisect left mid test else bisect mid right test
+  in
+  let redistribute () =
+    repeat (fun () ->
+      let a,b = !best in
+      if not (attempt Reduce (zero,a+b)) then
+        bisect zero a (fun m -> attempt Reduce (m,b+a-m)));
+    lower ();
+    let a,b = !best in
+    if sign a > 0 then
+      List.iter (fun v ->
+        ignore (attempt Reduce (v,b));
+        if not (List.exists (fun k -> attempt Reduce (v,b+k)) [one;~$2;~$4]) then (
+          let rec bump k =
+            if leq k (min hi ~$128) then (
+              ignore (attempt Reduce (v,pred k));
+              ignore (attempt Reduce (v,k));
+              bump (k+k))
+          in bump one;
+          ignore (attempt Reduce (v,hi)))) [zero;pred a]
+  in
+  for i = 0 to 1 do
+    if leq (get i) ~$10 then ignore (replace i Inspect zero)
+  done;
+  ignore (attempt Reduce (zero,zero));
+  let rec sweep early =
+    let original = !best in
+    if early then binary ();
+    repeat duplicates;
+    let zeros () = for i = 0 to 1 do ignore (replace i Reduce zero) done in
+    zeros ();
+    let a,b = !best in
+    if attempt Reduce (b,a) then zeros ();
+    let tail = get 1 in
+    if not (Hashtbl.to_seq_keys seen |> Seq.exists (fun (x,_) -> equal x tail)) then (
+      for _ = 1 to 2 do ignore (evaluate [tail] false) done);
+    let before = !best in
+    if not early then binary ();
+    let promote = before <> !best in
+    for i = 0 to 1 do bisect zero (get i) (replace i Reduce) done;
+    offset ();
+    redistribute ();
+    for i = 0 to 1 do
+      ignore (replace i Probe (succ (get i)));
+      ignore (replace i Probe hi)
+    done;
+    for i = 0 to 1 do
+      let anchor = get i in
+      for d = 1 to 5 do
+        ignore (replace i Probe (anchor + of_int d));
+        ignore (replace i Probe (anchor - of_int d))
+      done
+    done;
+    if original <> !best then sweep promote
+  in
+  sweep false;
+  !best

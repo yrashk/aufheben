@@ -114,17 +114,40 @@ return and JavaScript boundary before blaming the engine or the runtime.
 
 ## F06 OCaml and Rust take different shrink paths
 
-**Open, same core 0.53.8.** Seed 0, budget 1. Generate zero to three
-integers in 0…1 and fail when their sum is positive. On callback 10
-OCaml passes with `[0]` while Rust fails with `[1]`. Both finish in 15 calls.
+**Explained by element span grouping on core 0.53.8.** Seed 0, budget 1.
+Generate zero to three integers in 0…1 and fail when their sum is positive.
+On callback 10 OCaml passes with `[0]` while Rust fails with `[1]`. Both
+finish in 15 calls. The [reduced witness](baselines/reports/ocaml-vs-rust-reduced.json)
+fits both APIs. The [OCaml baseline](baselines/reports/ocaml.json) and direct Rust comparison agree.
+All [29 differences](baselines/reports/ocaml-vs-rust.json)
+occur during list shrinking. All reach the same last failing draw, but
+17 differ in callback count.
 
-The [OCaml baseline](baselines/reports/ocaml.json) and Rust comparison agree.
-All [29 differences](baselines/reports/ocaml-vs-rust.json) occur during
-list shrinking. All reach the same last failing draw, but 17 differ in
-callback count. The [reduced witness](baselines/reports/ocaml-vs-rust-reduced.json)
-fits both integer APIs. Compare collection boundaries and failure identities
-before the first divergent shrink. Neither high seeds nor final values
-explain this example.
+The shrinker groups related choices into spans. Its [deletion pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/spans.rs#L68-L117)
+walks those spans by position. Rust [wraps each inner draw](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust/src/test_case.rs#L512-L547).
+OCaml [groups the whole list and draws a primitive leaf directly](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/ocaml/lib/generators/generators_core.ml.in#L623-L666).
+This changes which deletion the shrinker tries after accepting a shorter
+list. In the reduced case, Python's original observation stream identifies
+the failing `[1]` as a `delete_spans` attempt. The passing `[0]` follows
+two calls later in `try_trivial_spans`.
+
+The [controlled comparison](baselines/reports/ocaml-spans.json) uses
+unmodified OCaml 0.28.3, Rust 0.54.8 and Python 0.6.1. Only the OCaml
+test program varies. An identity map is a useful negative control because
+[OCaml fuses it into a primitive](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/ocaml/lib/generators/generators_core.ml.in#L796-L829).
+A composite that draws the same integer adds an element span.
+
+| OCaml element generator | Fixture histories matching Rust | Fresh histories matching Rust |
+| --- | ---: | ---: |
+| Original integer | 65/94 | 56/93 |
+| Identity map | 65/94 | 56/93 |
+| Composite around the same integer | 94/94 | 93/93 |
+
+Rust matched the Python oracle throughout. Three further fresh seeds did
+not fit OCaml settings. The [separate fixed-pair checks](baselines/reports/pairs.json)
+matched without the wrapper. Keep the ordinary baseline intact. The
+composite is an experimental control, and the grouping difference alone
+does not establish an upstream contract violation.
 
 Run `python battery.py ocaml rust`. To reduce a peer report again, use
 `python reduce.py ocaml`. The reducer writes its reduced report.

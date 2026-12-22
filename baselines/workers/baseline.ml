@@ -43,7 +43,14 @@ let check req =
         let c = draw tc (integers ~min_value:(min a b) ~max_value:(max a b) ()) in
         [`Int a; `Int b; `Int c], a
       | "list" ->
-        let xs = draw tc (lists (ints ()) ~min_size:(n "minimum") ~max_size:(n "maximum") ()) in
+        (* F06 control. Leaf maps are fused. A composite adds a grouping span. *)
+        let raw = ints () in
+        let elements = if flag req "group_elements"
+          then with_printer (Generators.printer raw) (composite (fun child -> draw_silent child raw))
+          else if flag req "map_elements"
+          then with_printer (Generators.printer raw) (map Fun.id raw)
+          else raw in
+        let xs = draw tc (lists elements ~min_size:(n "minimum") ~max_size:(n "maximum") ()) in
         [`List (List.map (fun x -> `Int x) xs)], List.fold_left (+) 0 xs
       | kind -> invalid_arg kind
     in

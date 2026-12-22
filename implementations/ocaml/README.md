@@ -1,4 +1,4 @@
-# Native OCaml scalar subset
+# Native OCaml scalar and fixed-list subset
 
 This implementation of [Hegel's OCaml API](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/ocaml)
 runs in OCaml. The engine owns its stream, generation, rejection loop and
@@ -22,14 +22,15 @@ failure blobs, unsigned seed bits and Zarith integers. Plain integer generation
 supports intervals with a span of at most 2⁶⁴−1 in the tested machine ranges.
 Replay accepts larger values. The JSON worker composes tuples and affine
 transforms over those primitives. It checks rejection limits and supports
-one explicit failure tape. Failures with one integer choice enter five confirmation calls, then
+one explicit failure tape. Failures with one integer choice or a supported
+fixed pair enter five confirmation calls, then
 shrink by rerunning the callback and propagating the final exception.
 Other failures still propagate immediately. The runner does not yet
-separate distinct exception origins. There is no list generation, PPX,
-database, or stateful API
-yet. Labels and source locations are accepted but ignored. The original
+separate distinct exception origins. Variable-length and unique lists,
+PPX, databases and stateful tests are unsupported.
+Labels and source locations are accepted but ignored. The original
 binding's [list shrink discrepancy](../../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths)
-remains open.
+is explained by how it groups primitive elements.
 
 ## Verification
 
@@ -73,3 +74,27 @@ python recheck.py reports/{shifted-divisible,ocaml-shifted-divisible-second}.jso
 
 The [native tests](native.ml) check five confirmations, exact attempts,
 an unstable predicate, rejection during shrinking and replay of the minimum.
+
+### Fixed integer pairs
+
+`Generators.lists (integers ~min_value:0 ~max_value:11 ()) ~min_size:2 ~max_size:2 ()`
+draws two choices with no continuation bits. The runner mutates a passing
+pair by copying an element over its sibling. It tracks previously seen
+pairs and consumes the selection words even when skipping a cached result.
+The shrinker coordinates equal values, common offsets and redistribution.
+A short tape during a shrink attempt interrupts the callback. Explicit
+replay still permits a failing callback to consume a prefix.
+
+Generation and explicit replay support fixed nonunique lengths. Mutation
+and coordinated shrinking cover pairs of integers with the same 0-based
+bounds. The tests check a mutation at callback 11 and minima for 32 seeds.
+The standalone fixture count stays at 398 complete histories because
+the fixed-pair programs live in separate differential reports.
+
+```bash
+# From properties/
+python recheck.py reports/fixed-pair*.json --worker "$w"
+python pair_replay.py reports/fixed-pair-wide.json --worker "$w"
+python differential.py --family fixed-pair-sum --family fixed-pair-bytes --cases 128 --vary-budget --seed 11836408641853531 --out /tmp/ocaml-pairs.json --worker "$w"
+python differential.py --family fixed-pair-sum --cases 96 --vary-budget --seed 9644678180999588014 --out /tmp/ocaml-pairs-small.json --worker "$w"
+```

@@ -1,0 +1,31 @@
+{
+  "ocaml": {
+    "identity": {
+      "binding": "0.28.3",
+      "compiler": "5.3.0"
+    },
+    "core": "0.53.8",
+    "counts": {
+      "outside_ocaml_seed": 129,
+      "replays": 252,
+      "matching_replays": 252,
+      "runs": 319,
+      "matching_runs": 319
+    },
+    "differences": []
+  },
+  "rust": {
+    "identity": {
+      "binding": "0.54.8",
+      "core": "0.53.8"
+    },
+    "core": "0.53.8",
+    "counts": {
+      "runs": 448,
+      "matching_runs": 448,
+      "replays": 252,
+      "matching_replays": 252
+    },
+    "differences": []
+  }
+}

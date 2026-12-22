@@ -18,6 +18,8 @@ exception Did_not_reproduce
 module Generators : sig
   val booleans : ?p:float -> unit -> (bool, printable) generator
   val integers : ?min_value:int -> ?max_value:int -> unit -> (int, printable) generator
+  val lists : ('a, printable) generator -> ?min_size:int -> ?max_size:int ->
+    ?unique:bool -> unit -> ('a list, printable) generator
   val wide_integers : lo:Z.t -> hi:Z.t -> (Z.t, printable) generator
 end
 
