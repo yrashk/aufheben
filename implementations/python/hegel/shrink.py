@@ -149,10 +149,10 @@ def shrink(p, trace, rng, evaluate=None, report=None):
     def replace(i, x, mode="reduce"):
         return best[i] == x or (lo <= x <= hi and attempt(best[:i]+(x,)+best[i+1:], mode))
 
-    def by_index(i, delta, mode="inspect"):
+    def by_index(i, delta, mode="inspect", anchor=None):
         # Interleave signs to the shorter endpoint, then use the longer tail.
         paired = min(-lo, hi)
-        x = best[i]
+        x = best[i] if anchor is None else anchor
         j = (rank(x) if abs(x) <= paired else abs(x) + paired) + delta
         if 0 <= j <= hi - lo:
             if j <= 2*paired:
@@ -372,6 +372,47 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                     for _ in range(3):
                         raw(tape(lowered)[:-1]+[True])
 
+    def bisect():
+        while True:
+            old = best
+            for i in range(len(best)):
+                a, b = 0, 0 if reflected else best[i]
+                while b-a > 1:
+                    mid = (a+b)//2
+                    if replace(i, mid):
+                        b = mid
+                    else:
+                        a = mid
+            if old == best:
+                break
+
+    def mutate_scalar():
+        anchor = best[0]
+        for delta in range(1, 6):
+            by_index(0, delta, "probe", anchor)
+            by_index(0, -delta, "probe", anchor)
+
+    def shorten_scalar():
+        by_index(0, 1, "probe")
+        replace(0, lo if -lo >= hi else hi, "probe")
+
+    def scalar_passes():
+        # Bind deletion and individual minimization both bisect. The cache
+        # hides repeated candidates until another pass comes between them.
+        passes = [lambda: replace(0, 0), lambda: best[0] < 0 and replace(0, -best[0]),
+                  binary, bisect, bisect, shorten_scalar, mutate_scalar]
+        while True:
+            improved, idle = [], []
+            for step in passes:
+                previous = best
+                step()
+                (idle if previous == best else improved).append(step)
+            if not improved:
+                return
+            passes = improved + idle
+
+    if not lists:
+        scalar_passes()
     if lists:
         for i in range(len(best)):
             if best[i] <= 10:
@@ -380,7 +421,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
     if fixed_pair:
         attempt((0, 0))
     structural = [duplicates] if fixed_pair else [delete_spans, duplicates]
-    while True:
+    while lists:
         original = best
         if early:
             binary()
@@ -411,18 +452,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
         if not early:
             binary()
         early = len(original) == len(best) > 1 and before != best
-        while True:
-            old = best
-            for i in range(len(best)):
-                a, b = 0, 0 if reflected else best[i]
-                while b-a > 1:
-                    mid = (a+b)//2
-                    if replace(i, mid):
-                        b = mid
-                    else:
-                        a = mid
-            if old == best:
-                break
+        bisect()
         lower_offset()
         if lists and best:
             redistribute()

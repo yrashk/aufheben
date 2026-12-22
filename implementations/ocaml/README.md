@@ -22,8 +22,11 @@ failure blobs, unsigned seed bits and Zarith integers. Plain integer generation
 supports intervals with a span of at most 2⁶⁴−1 in the tested machine ranges.
 Replay accepts larger values. The JSON worker composes tuples and affine
 transforms over those primitives. It checks rejection limits and supports
-one explicit failure tape. Fresh failures currently propagate immediately.
-There is no native shrinking, list generation, PPX, database, or stateful API
+one explicit failure tape. Failures with one integer choice enter five confirmation calls, then
+shrink by rerunning the callback and propagating the final exception.
+Other failures still propagate immediately. The runner does not yet
+separate distinct exception origins. There is no list generation, PPX,
+database, or stateful API
 yet. Labels and source locations are accepted but ignored. The original
 binding's [list shrink discrepancy](../../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths)
 remains open.
@@ -55,6 +58,18 @@ python differential.py --control --family integer --cases 16 --vary-budget --see
 ```
 
 The standalone verifier counts complete histories and final failure replays
-separately. The skipped count includes runs for which only the replay was
-checked. The self-hosted test captures and replays 256 integer/Boolean pairs,
+separately. All 134 replayed failures also have complete histories. The self-hosted test captures and replays 256 integer/Boolean pairs,
 checks both values and choice metadata, and rejects incompatible tapes.
+
+### Scalar shrinking
+
+```bash
+# From properties/
+sf=(--family threshold --family even --family window --family divisible --family divisible-window --family sparse-threshold --family unsigned-threshold --family offset-threshold --family negative-window --family crossing-window --family mapped --family mapped-even --family descending-map --family mapped-window --family shifted-window)
+python recheck.py reports/{ocaml-shrink,rust-shrink,shifted-window,crossing-window-before,crossing-window,descending-map,divisible-before,java-mapped-window,negative-window-before,negative-window,offset-threshold-before,offset-threshold,sparse-threshold,unsigned-threshold-before,unsigned-threshold}.json "${sf[@]}" --worker "$w"
+python differential.py "${sf[@]}" --cases 80 --vary-budget --seed 35641362895133481 --out /tmp/ocaml-shrink.json --worker "$w"
+python recheck.py reports/{shifted-divisible,ocaml-shifted-divisible-second}.json --worker "$w"
+```
+
+The [native tests](native.ml) check five confirmations, exact attempts,
+an unstable predicate, rejection during shrinking and replay of the minimum.

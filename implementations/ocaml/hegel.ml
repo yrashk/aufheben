@@ -13,7 +13,10 @@ module Settings = struct
 end
 
 type choice = Boolean of float * bool | Integer of Z.t * Z.t * Z.t
+type phase = Generate | Unreported | Shrink | Final
 type test_case = {
+  phase : phase;
+  eligible : bool;
   rng : Stream.t option;
   mutable tape : Tape.value list option;
   mutable nodes : choice list;
@@ -21,12 +24,15 @@ type test_case = {
 }
 type printable
 type ('a,'p) generator = test_case -> 'a
+exception Unstable_failure
 exception Usage_error of string
 exception Reject
 exception Unsatisfiable
 exception Filter_too_much
 exception Did_not_reproduce
 
+let phase tc = tc.phase
+let eligible tc = tc.eligible
 let choices tc = List.rev tc.nodes
 let failure_blob tc =
   Tape.encode (List.rev_map (function
@@ -75,14 +81,36 @@ let draw_silent tc gen = draw tc gen
 let assume tc ok = ensure_open tc; if not ok then raise Reject
 
 let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
-  let invoke rng tape =
-    let tc = { rng; tape; nodes=[]; closed=false } in
+  let make ?(eligible=false) phase rng tape =
+    { rng; tape; nodes=[]; closed=false; phase; eligible }
+  in
+  let invoke tc =
     Fun.protect ~finally:(fun () -> tc.closed <- true) (fun () -> body tc)
+  in
+  let minimize lo hi initial =
+    let replay phase value eligible =
+      let tc = make ~eligible phase None (Some [Tape.Number value]) in
+      match invoke tc with
+      | () -> None
+      | exception (Reject | Did_not_reproduce) -> None
+      | exception (Out_of_memory | Stack_overflow | Sys.Break as exn) -> raise exn
+      | exception exn ->
+        if tc.tape = Some [] then Some (exn, Printexc.get_raw_backtrace ()) else None
+    in
+    let confirm phase x = match replay phase x false with
+      | None -> raise Unstable_failure
+      | Some failure -> failure
+    in
+    for _ = 1 to 5 do ignore (confirm Unreported initial) done;
+    let best = Shrink.integer lo hi initial (fun x eligible ->
+      Option.is_some (replay Shrink x eligible)) in
+    let error, trace = confirm Final best in
+    Printexc.raise_with_backtrace error trace
   in
   match failure_blobs with
   | [blob] ->
     let tape = try Tape.decode blob with _ -> raise Did_not_reproduce in
-    (try invoke None (Some tape) with Reject -> raise Did_not_reproduce);
+    (try invoke (make Final None (Some tape)) with Reject -> raise Did_not_reproduce);
     raise Did_not_reproduce
   | _::_ -> invalid_arg "multiple blobs unsupported"
   | [] ->
@@ -91,12 +119,18 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
       if valid < settings.test_cases then
         let rng = if valid+rejected = 0 && settings.test_cases > 1 then None
           else Some (Stream.spawn root) in
-        match invoke rng None with
-        | () -> loop (valid+1) rejected
+        let tc = make Generate rng None in
+        match invoke tc with
+        | () -> if tc.nodes <> [] then loop (valid+1) rejected
         | exception Reject ->
           let rejected = rejected+1 in
           if not settings.suppress_filter && valid < 10 && rejected >= 50 then
             raise Filter_too_much;
           if rejected > 458 + 100*valid then (if valid = 0 then raise Unsatisfiable)
           else loop valid rejected
+        | exception (Usage_error _ | Out_of_memory | Stack_overflow | Sys.Break as exn) -> raise exn
+        | exception exn ->
+          match tc.nodes with
+          | [Integer (lo,hi,x)] -> minimize lo hi x
+          | _ -> raise exn
     in loop 0 0

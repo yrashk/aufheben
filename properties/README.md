@@ -440,3 +440,19 @@ Use the [prefix replay worker array](#replay-every-tuple-prefix) including Rust.
 workers+=(--worker ../implementations/ocaml/_build/default/check.exe)
 python recheck.py reports/integer-int63.json "${workers[@]}"
 ```
+
+### Shifted divisibility
+
+[The original report](reports/shifted-divisible.json) preserves a reduced
+failure on the initial native OCaml reducer. This property draws a range
+around a positive or negative power of two, a divisor and a failure window
+containing a multiple. Suppress the early filter check and vary the budget.
+This tests whether a mutation can cross a run of rejected choices and still
+be accepted. Compare candidate order, acceptance and the final blob.
+
+```bash
+w=../implementations/ocaml/_build/default/check.exe
+python differential.py --family shifted-divisible --cases 128 --vary-budget --seed 3462594792023740148 --out /tmp/shifted.json --worker "$w"
+python differential.py --family shifted-divisible --cases 256 --vary-budget --seed 6817715409010453212 --out /tmp/shifted-second.json --worker "$w"
+python recheck.py reports/{shifted-divisible,ocaml-shifted-divisible-second,ocaml-shrink}.json --worker "$w"
+```

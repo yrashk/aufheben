@@ -1299,6 +1299,35 @@ attempts. All three native workers then matched the pinned core on those
 pins the affected callback. A [fresh run](properties/reports/ocaml-scalars.json)
 matched all 96 additional tail cases.
 
+## F69. A smaller failing neighbor was ignored during shrinking
+
+**Native reducer bug.** The [reduced program](properties/reports/shifted-divisible.json)
+draws 32762..32793, rejects nonmultiples of three, suppresses the filter
+health check and fails on 32764..32769. Use seed `9573317098187249366`
+and budget 8. Hegel reduced 19 occurrences in 128 inputs to this case
+after 14,858 attempts.
+
+The original Python 0.6.1 over libhegel 0.53.8 and the initial native
+OCaml and Go implementations all encountered 32769 and then 32766.
+At zero-based callback 51 the reference accepted 32766. Both native
+paths marked the same failure ineligible and kept 32769. That changes
+the replay payload from `AAEAAAAACgIAAAD+fw==` to `AAEAAAAACgMAAAABgAA=`.
+The same category affected all 13 pre-OCaml worker paths on those 19 inputs.
+
+The core's [mutation pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/mutation.rs#L51-L99)
+builds up to ten neighbors from a snapshot. Each candidate can improve
+the live best. In this example the next two new draws are 32773 and
+32774, still relative to 32769. Native code had treated this entire
+pass as observation only. [Oracle test](properties/test_differential.py).
+
+The [scheduler](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/scheduling.rs#L157-L246)
+moves successful passes first in stable order. A successful mutation
+yields after one sweep. Bind deletion and individual minimization both
+bisect the same scalar. Ordinarily their attempts hit the same cache,
+but a mutation between them makes the second bisection observable.
+See the [campaign results](CONFORMANCE.md#shifted-divisibility-and-ocaml-shrinking)
+for verified ports and remaining work.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

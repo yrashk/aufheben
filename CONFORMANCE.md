@@ -1169,3 +1169,20 @@ over 15 families. The [signed 63-bit campaign](properties/reports/integer-int63.
 matched 128 additional inputs on all 14 workers, including both Python
 paths. These are portable worker tests. The original binding's narrower
 public seed and integer limits still apply.
+
+### Shifted divisibility and OCaml shrinking
+
+[Native OCaml](implementations/ocaml/README.md#scalar-shrinking) now matches
+398 complete fixture runs (13,587 callbacks), 134 explicit replays and
+skips 341 histories. All 134 replays also passed as complete histories.
+The scalar reducer matched 3,992 generated entries and eight reductions,
+including [1,200 new inputs](properties/reports/ocaml-shrink.json)
+over 15 families. Counts overlap earlier reports.
+
+[F69](FINDINGS.md#f69-a-smaller-failing-neighbor-was-ignored-during-shrinking)
+exposed 19 disagreements per worker on the [new family](properties/README.md#shifted-divisibility)
+before the fixes. OCaml, Racket, Rust and both Python workers matched
+1,584 generated entries and one reduction each. This combines the 1,200
+inputs above, the [128 original programs](properties/reports/ocaml-shifted-divisible.json)
+and [256 more programs](properties/reports/ocaml-shifted-divisible-second.json).
+The remaining nine worker paths need the same scheduling checks.

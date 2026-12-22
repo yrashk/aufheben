@@ -97,3 +97,54 @@ let () =
   test_roundtrip ();
   test_negative ();
   test_tail ()
+
+exception Minimum of int * string
+
+let test_schedule () =
+  let attempts = ref [] and confirmations = ref [] in
+  let settings = Settings.create ~seed:1 ~test_cases:32 () in
+  let property tc =
+    let n = draw tc (integers ~min_value:(-20) ~max_value:20 ()) in
+    (match phase tc with
+     | Generate | Final -> ()
+     | Unreported -> confirmations := n :: !confirmations
+     | Shrink -> attempts := (n, eligible tc && n >= 1) :: !attempts);
+    if n >= 1 then raise (Minimum (n, failure_blob tc))
+  in
+  match run_hegel_test ~settings property with
+  | exception Minimum (1, blob) ->
+    assert (blob = "AAEAAAAACgEAAAAB");
+    assert (!confirmations = [2;2;2;2;2]);
+    assert (List.rev !attempts =
+      [0,false; 1,true; -1,false; -20,false; -2,false; 3,false; -3,false]);
+    (match run_hegel_test ~failure_blobs:[blob] property with
+     | exception Minimum (1, same) -> assert (same = blob)
+     | () -> failwith "expected replayed minimum")
+  | () -> failwith "expected minimum"
+
+let test_unstable () =
+  let property tc =
+    ignore (draw tc (integers ()));
+    if phase tc = Generate then failwith "one-shot failure"
+  in
+  match run_hegel_test property with
+  | exception Unstable_failure -> ()
+  | () -> failwith "missed unstable callback"
+
+let test_rejected_candidates () =
+  let settings = Settings.create ~seed:17 ~test_cases:128 () in
+  let rejected = ref false in
+  let property tc =
+    let n = draw tc (integers ~min_value:0 ~max_value:255 ()) in
+    if phase tc = Shrink && n mod 2 <> 0 then rejected := true;
+    assume tc (n mod 2 = 0);
+    if n >= 9 then raise (Minimum (n, failure_blob tc))
+  in
+  match run_hegel_test ~settings property with
+  | exception Minimum (10, _) -> assert !rejected
+  | () -> failwith "expected even failure"
+
+let () =
+  test_schedule ();
+  test_unstable ();
+  test_rejected_candidates ()

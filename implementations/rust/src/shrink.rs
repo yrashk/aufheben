@@ -61,12 +61,12 @@ impl<F: FnMut(i128, bool) -> bool> Reducer<F> {
     fn magnitude(&mut self, x: i128) -> bool {
         self.replace(x, Reduce) || (x > 0 && self.replace(-x, Reduce))
     }
-    fn by_index(&mut self, d: i128, mode: Mode) {
+    fn by_index(&mut self, anchor: i128, d: i128) {
         // Interleave signs up to the nearer bound, then use the longer side.
         let paired = (-self.lo).min(self.hi);
-        let distance = self.best.abs();
+        let distance = anchor.abs();
         let j = if distance <= paired {
-            rank(self.best)
+            rank(anchor)
         } else {
             distance + paired
         } + d;
@@ -80,48 +80,80 @@ impl<F: FnMut(i128, bool) -> bool> Reducer<F> {
         } else {
             paired - j
         };
-        self.replace(x, mode);
+        self.replace(x, Probe);
+    }
+    fn bisect(&mut self) {
+        if self.reflected {
+            return;
+        }
+        let (mut a, mut b) = (0, self.best);
+        while b - a > 1 {
+            let m = a + (b - a) / 2;
+            if self.replace(m, Reduce) {
+                b = m;
+            } else {
+                a = m;
+            }
+        }
     }
     fn run(&mut self) {
+        use Pass::*;
+        enum Pass {
+            Zero,
+            Sign,
+            Magnitude,
+            Bind,
+            Individual,
+            Shorten,
+            Mutate,
+        }
+        let mut passes = vec![Zero, Sign, Magnitude, Bind, Individual, Shorten, Mutate];
         loop {
-            let original = self.best;
-            self.replace(0, Reduce);
-            if self.best < 0 {
-                self.replace(-self.best, Reduce);
-            }
-            loop {
-                let old = self.best;
-                self.minimize();
-                if self.best == old {
-                    break;
-                }
-            }
-            if !self.reflected {
+            let mut improved = Vec::new();
+            let mut idle = Vec::new();
+            for pass in passes {
+                let before = self.best;
                 loop {
-                    let (mut a, mut b) = (0, self.best);
                     let old = self.best;
-                    while b - a > 1 {
-                        let m = a + (b - a) / 2;
-                        if self.replace(m, Reduce) {
-                            b = m;
-                        } else {
-                            a = m;
+                    match pass {
+                        Zero => {
+                            self.replace(0, Reduce);
+                        }
+                        Sign => {
+                            if old < 0 {
+                                self.replace(-old, Reduce);
+                            }
+                        }
+                        Magnitude => self.minimize(),
+                        // These passes can be separated by a productive mutation.
+                        Bind | Individual => self.bisect(),
+                        Shorten => {
+                            self.by_index(old, 1);
+                            self.replace(if self.hi > -self.lo { self.hi } else { self.lo }, Probe);
+                        }
+                        Mutate => {
+                            for d in 1..=5 {
+                                self.by_index(old, d);
+                                self.by_index(old, -d);
+                            }
+                            break;
                         }
                     }
                     if self.best == old {
                         break;
                     }
                 }
+                if self.best == before {
+                    idle.push(pass);
+                } else {
+                    improved.push(pass);
+                }
             }
-            self.by_index(1, Probe);
-            self.replace(if self.hi > -self.lo { self.hi } else { self.lo }, Probe);
-            for d in 1..=5 {
-                self.by_index(d, Inspect);
-                self.by_index(-d, Inspect);
+            if improved.is_empty() {
+                return;
             }
-            if self.best == original {
-                break;
-            }
+            improved.extend(idle);
+            passes = improved;
         }
     }
 }

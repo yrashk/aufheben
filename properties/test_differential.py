@@ -27,6 +27,18 @@ class HarnessTests(unittest.TestCase):
             pivots.add(pivot)
         self.assertEqual(pivots, {-2**62, 2**62})
 
+    def test_shifted_divisibility_mutation(self):
+        import oracle
+        p = dict(kind="integer", lo=32762, hi=32793, multiple_of=3,
+                 fail_at=32764, fail_through=32769, suppress_filter=True)
+        run = oracle.record(p, 9573317098187249366, 8)
+        self.assertEqual(run["result"]["draws"], [32766])
+        self.assertEqual(run["trace"][40]["draws"], [32769])
+        accepted = [(i, e["draws"]) for i, e in enumerate(run["trace"]) if e.get("accepted")]
+        self.assertEqual(accepted, [(51, [32766])])
+        # The two remaining positive offsets use the original anchor.
+        self.assertEqual([e["draws"][0] for e in run["trace"][52:]], [32773, 32774, 32766])
+
     def test_type_and_missing_field(self):
         self.assertIsNotNone(difference(True, 1))
         self.assertIsNotNone(difference(1, 1.0))

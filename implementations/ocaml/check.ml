@@ -52,8 +52,15 @@ let run req =
       Z.geq (num x) (num (field "fail_at")) &&
       (field "fail_through" = `Null || Z.leq (num x) (num (field "fail_through"))) in
     let verdict = if reject then "reject" else if fail then "fail" else "pass" in
-    let event = `Assoc ["draws",`List [x]; "choice_nodes",`List (List.map node (choices tc));
-      "phase",`String (if replay then "final" else "generate"); "verdict",`String verdict] in
+    let name = match phase tc with
+      | Generate -> "generate" | Shrink -> "shrink"
+      | Unreported -> "unreported" | Final -> "final"
+    in
+    let nodes = if phase tc = Unreported then `Null else `List (List.map node (choices tc)) in
+    let extra = if phase tc = Shrink then
+        ["accepted",`Bool (eligible tc && fail && not reject)] else [] in
+    let event = `Assoc (["draws",`List [x]; "choice_nodes",nodes;
+      "phase",`String name; "verdict",`String verdict] @ extra) in
     history := event :: !history;
     assume tc (not reject);
     if fail then raise (Failed (failure_blob tc))
@@ -71,7 +78,10 @@ let run req =
   | exception Unsatisfiable -> result ["status",`String "unsatisfiable"]
   | exception Failed blob when replay ->
     `Assoc ["event",List.hd !history; "blob",`String blob]
-  | exception Failed _ -> invalid_arg "shrinking unsupported"
+  | exception Failed blob ->
+    let last = List.hd !history in
+    if get last "phase" <> `String "final" then invalid_arg "unsupported shrink";
+    result ["status",`String "fail"; "draws",get last "draws"; "blob",`String blob]
 
 let verify path =
   let runs = ref 0 and skipped = ref 0 and calls = ref 0 and replays = ref 0 in
@@ -88,8 +98,9 @@ let verify path =
       if simple && get result "status" = `String "fail" then (
         let reply = run (`Assoc ["op",`String "replay"; "program",p; "blob",get result "blob"]) in
         check (List.hd (List.rev (to_list trace))) (get reply "event");
+        check (get result "blob") (get reply "blob");
         incr replays);
-      if simple && get result "status" <> `String "fail" then (
+      if simple then (
         let budget = match get item "budget" with
           | `Null -> get (get corpus "settings") "test_cases" | x -> x in
         let reply = run (`Assoc ["program",p; "seed",get item "seed"; "budget",budget]) in

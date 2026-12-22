@@ -191,8 +191,7 @@
     (let loop ([vs best])
       (define next (append vs (list (integer-draw r weights lo hi))))
       (if (and (< (length next) cap) (coin r prob)) (loop next) (try next 'continuation))))
-  (define (by-index i delta [mode 'inspect])
-    (define v (list-ref best i))
+  (define (by-index i delta [mode 'inspect] [v (list-ref best i)])
     (define paired (min (- lo) hi))
     (define j (+ delta (if (<= (abs v) paired) (rank v) (+ (abs v) paired))))
     (when (<= 0 j (- hi lo))
@@ -301,8 +300,38 @@
             [(= gap 3)
              (cond [(< (+ i 2) n) (prefix (take xs (+ i 2)))]
                    [(and room? (= (+ i 2) n)) (extend-prefix xs)])])))))
+  (define (bisect-pass)
+    (let repeat ()
+      (define checkpoint best)
+      (for ([i (length best)])
+        (let bisect ([a 0] [b (if reflected? 0 (list-ref best i))])
+          (when (> (- b a) 1)
+            (define mid (quotient (+ a b) 2))
+            (if (replace i mid) (bisect a mid) (bisect mid b)))))
+      (unless (equal? checkpoint best) (repeat))))
+  (define (scalar-sweep)
+    (define (mutation)
+      ;; The candidate list stays anchored to the original choice even
+      ;; when an earlier neighbor becomes the new minimum.
+      (define anchor (car best))
+      (for* ([delta (in-range 1 6)] [sign '(1 -1)])
+        (by-index 0 (* sign delta) 'probe anchor)))
+    (define (shorten)
+      (by-index 0 1 'probe)
+      (replace 0 (if (> hi (- lo)) hi lo) 'probe))
+    ;; Bind deletion and individual minimization each bisect. Their
+    ;; attempts coincide until another successful pass separates them.
+    (let schedule ([passes (list (lambda () (replace 0 0))
+                                (lambda () (when (negative? (car best)) (replace 0 (- (car best)))))
+                                binary-pass bisect-pass bisect-pass shorten mutation)])
+      (define-values (improved idle)
+        (partition (lambda (pass)
+                     (define before best)
+                     (pass)
+                     (not (equal? before best))) passes))
+      (unless (null? improved) (schedule (append improved idle)))))
   (define groups-first? #f)
-  (let sweep ([early-search? #f])
+  (define (sweep early-search?)
     (define original best)
     ;; A productive pass precedes previously idle passes on the next
     ;; sweep. Deletions take priority over value-only improvements.
@@ -354,14 +383,7 @@
     ;; Bind deletion bisects each integer before redistribution.
     ;; Each accepted bisection changes the starting point of the
     ;; next pass. A sparse predicate can improve more than once here.
-    (let repeat ()
-      (define checkpoint best)
-      (for ([i (length best)])
-        (let bisect ([a 0] [b (if reflected? 0 (list-ref best i))])
-          (when (> (- b a) 1)
-            (define mid (quotient (+ a b) 2))
-            (if (replace i mid) (bisect a mid) (bisect mid b)))))
-      (unless (equal? checkpoint best) (repeat)))
+    (bisect-pass)
     (lower-common-offset)
     (define multi? (and list-mode? (> (length best) 1) (> (apply + best) hi)))
     (when multi? (coordinated))
@@ -391,6 +413,7 @@
     (for* ([i (length best)] [delta (in-range 1 6)] [sign '(1 -1)])
       (by-index i (* sign delta)))
     (unless (equal? original best) (sweep promote?)))
+  (if list-mode? (sweep #f) (scalar-sweep))
   (values (append generated
                   (for/list ([i 5]) (evaluate p initial "unreported"))
                   (reverse log) (list (evaluate p (draws best) "final")))

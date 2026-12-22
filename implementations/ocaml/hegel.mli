@@ -8,6 +8,8 @@ type test_case
 type printable
 type ('a, 'p) generator
 type choice = Boolean of float * bool | Integer of Z.t * Z.t * Z.t
+type phase = Generate | Unreported | Shrink | Final
+exception Unstable_failure
 exception Usage_error of string
 exception Unsatisfiable
 exception Filter_too_much
@@ -25,3 +27,5 @@ val assume : test_case -> bool -> unit
 val choices : test_case -> choice list
 val failure_blob : test_case -> string
 val run_hegel_test : ?settings:Settings.t -> ?failure_blobs:string list -> (test_case -> unit) -> unit
+val phase : test_case -> phase
+val eligible : test_case -> bool
