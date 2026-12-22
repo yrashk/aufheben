@@ -4,6 +4,7 @@ from math import log
 import struct
 
 from .constants import STRINGS
+from .floats import draw_float
 from .randomness import Stream
 from .wire import choices
 
@@ -162,6 +163,8 @@ class Case:
 
     def _draw(self, p):
         kind = p["kind"]
+        if kind == "float":
+            return draw_float(self, p)
         if kind == "constant":
             return p["value"]
         if kind == "integer":
@@ -230,6 +233,8 @@ class Case:
             else:
                 draws = [self.draw(p)]
             status = verdict(p, draws)
+            if p["kind"] == "float":
+                draws = [["f64", struct.pack(">d", draws[0]).hex()]]
         except Interrupted:
             draws, status = [], "interrupted"
         return dict(phase=phase, draws=draws, verdict=status, choice_nodes=self.nodes)

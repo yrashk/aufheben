@@ -30,8 +30,6 @@ class Conformance(unittest.TestCase):
         for path in sorted((Path(__file__).resolve().parents[2] / "fixtures").rglob("*.json")):
             corpus = json.loads(path.read_text())
             for i, run in enumerate(corpus["runs"]):
-                if run["program"]["kind"] == "float":
-                    continue
                 with self.subTest(path=path.name, index=i):
                     program, seed = decode(run["program"]), decode(run["seed"])
                     trace, result = run_program(program, seed, run.get("budget", corpus["settings"]["test_cases"]))
@@ -40,4 +38,4 @@ class Conformance(unittest.TestCase):
                     if "blob" in result:
                         self.assertEqual(encode(replay(program, result["blob"])), run["trace"][-1])
                     count += 1
-        self.assertGreaterEqual(count, 649)
+        self.assertGreaterEqual(count, 669)

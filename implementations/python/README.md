@@ -1,8 +1,8 @@
 # Native Python port
 
-Work in progress. The engine matches 649 frozen runs including 196 failure replays.
-Floating-point generation and the public frontend are
-still pending. The engine uses the standard library. Its algorithms are
+Work in progress. The engine matches 669 frozen runs including 196 failure replays.
+The 35-family [fresh campaign](../../properties/reports/python-first.json) matched all 875 inputs.
+The public frontend is still pending. The engine uses the standard library. Its algorithms are
 adapted from Aufheben's Racket implementation and the MIT-licensed Hegel
 reference (see LICENSE.hegel). It does not load the reference package.
 
