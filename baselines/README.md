@@ -107,6 +107,21 @@ Run `python run.py nassersala --peer` for [a comparison with Lean](reports/nasse
 on 0.43.1. They agree on 516 of 580 seeded traces and all 198 replays.
 All 64 disagreements are list programs.
 
+### Reduce a discrepancy
+
+Run `python reduce.py erlang` or `python reduce.py nassersala` after the
+corresponding peer comparison. The reducer preserves a first difference in
+list length and equal terminal statuses. It tries removing the predicate,
+then smaller budgets, seeds, bounds and thresholds, and reruns the result.
+These are local minima under the implemented reductions.
+
+* [Erlang and Odin](reports/erlang-vs-odin-reduced.json) disagree on the very
+  first draw with seed 0 and a budget of one. A list of zeroes of length
+  zero or one produces `[0]` in Erlang and `[]` in Odin. Both pass.
+* [Nassersala and Lean](reports/nassersala-vs-lean-reduced.json) both fail
+  with seed 0 and a budget of one. Their sixth callbacks differ when drawing
+  up to two zeroes or ones and failing on a positive sum.
+
 ## Reproduce on Linux x86-64
 
 Run inside this directory. Python 3.12 in a fresh virtual environment works.

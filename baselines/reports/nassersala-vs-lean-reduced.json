@@ -1,0 +1,54 @@
+{
+  "core": "0.43.1",
+  "original": {
+    "budget": 32,
+    "program": {
+      "fail_at": 7,
+      "hi": 9,
+      "kind": "list",
+      "lo": 0,
+      "maximum": 6,
+      "minimum": 0
+    },
+    "seed": 2
+  },
+  "reduced": {
+    "budget": 1,
+    "program": {
+      "fail_at": 1,
+      "hi": 1,
+      "kind": "list",
+      "lo": 0,
+      "maximum": 2,
+      "minimum": 0
+    },
+    "seed": 0
+  },
+  "field": ".trace[5].draws[0].length",
+  "lengths": {
+    "nassersala": 2,
+    "lean": 0
+  },
+  "events": {
+    "nassersala": {
+      "draws": [
+        [
+          0,
+          0
+        ]
+      ],
+      "verdict": "pass"
+    },
+    "lean": {
+      "draws": [
+        []
+      ],
+      "verdict": "pass"
+    }
+  },
+  "status": "fail",
+  "calls": {
+    "nassersala": 101,
+    "lean": 110
+  }
+}
