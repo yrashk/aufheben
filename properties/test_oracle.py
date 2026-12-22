@@ -1,0 +1,77 @@
+import json
+import math
+import struct
+import unittest
+
+import oracle
+from oracle import g, h
+
+
+class OracleProperties(unittest.TestCase):
+    def check(self, prop):
+        h.run(prop, seed=91342, test_cases=100, database=None)
+
+    def test_float_width_and_bounds(self):
+        def prop(tc):
+            width = tc.draw(g.sampled_from([32, 64]))
+            a = tc.draw(g.integers(-10000, 0))
+            b = tc.draw(g.integers(0, 10000))
+            x = tc.draw(g.floats(a, b, width=width))
+            self.assertTrue(math.isfinite(x) and a <= x <= b)
+            if width == 32:
+                self.assertEqual(x, struct.unpack(">f", struct.pack(">f", x))[0])
+        self.check(prop)
+
+    def test_bits(self):
+        for bits in ("8000000000000000", "0000000000000001", "7ff0000000000000",
+                     "fff0000000000000", "7ff8000000001234"):
+            n, = struct.unpack(">d", bytes.fromhex(bits))
+            self.assertEqual(oracle.portable(n), ["f64", bits])
+
+    def test_sequences(self):
+        def prop(tc):
+            a = tc.draw(g.integers(0, 8))
+            b = tc.draw(g.integers(a, 20))
+            alphabet = "aβ🙂\u0301\x00"
+            s = tc.draw(g.text(alphabet, min_size=a, max_size=b))
+            self.assertTrue(a <= len(s) <= b and set(s) <= set(alphabet))
+            data = tc.draw(g.binary(min_size=a, max_size=b))
+            self.assertIs(type(data), bytes)
+            self.assertTrue(a <= len(data) <= b)
+        self.check(prop)
+
+    def test_order_and_uniqueness(self):
+        def prop(tc):
+            n = tc.draw(g.integers(1, 20))
+            domain = list(range(n))
+            perm = tc.draw(g.permutations(domain))
+            self.assertEqual(sorted(perm), domain)
+            sub = tc.draw(g.subsequences(domain))
+            self.assertEqual(sub, sorted(set(sub)))
+            self.assertTrue(set(sub) <= set(domain))
+            xs = tc.draw(g.lists(g.integers(0, n - 1), max_size=n, unique=True))
+            self.assertEqual(len(xs), len(set(xs)))
+        self.check(prop)
+
+    def test_collections(self):
+        def prop(tc):
+            n = tc.draw(g.integers(1, 6))
+            keys = g.integers(0, 12)
+            for x in (tc.draw(g.sets(keys, min_size=n, max_size=8)),
+                      tc.draw(g.dicts(keys, g.booleans(), min_size=n, max_size=8))):
+                self.assertTrue(n <= len(x) <= 8 and set(x) <= set(range(13)))
+                if isinstance(x, dict):
+                    self.assertTrue(all(type(v) is bool for v in x.values()))
+        self.check(prop)
+
+    def test_bind_and_filter(self):
+        def prop(tc):
+            n, flags = tc.draw(oracle.generator(dict(kind="flatmap", lo=0, hi=8)))
+            self.assertEqual(n, len(flags))
+            d = tc.draw(g.integers(2, 13))
+            x = tc.draw(oracle.generator(dict(kind="filter", lo=-50, hi=50, divisor=d)))
+            self.assertNotEqual(x % d, 0)
+        self.check(prop)
+
+    def test_corpus(self):
+        self.assertEqual(oracle.corpus(), json.loads(oracle.FILE.read_text()))

@@ -35,12 +35,34 @@ class Counterexample(Exception):
     pass
 
 
+def compile_generator(p):
+    kind = p["kind"]
+    if kind == "integer":
+        return g.integers(p["lo"], p["hi"])
+    if kind == "boolean":
+        return g.booleans()
+    if kind == "constant":
+        return g.just(p["value"])
+    if kind == "sample":
+        return g.sampled_from(p["values"])
+    if kind == "affine":
+        return g.integers(p["lo"], p["hi"]).map(lambda x: p["scale"] * x + p["offset"])
+    if kind == "sequence":
+        return g.lists(compile_generator(p["element"]), min_size=p["minimum"], max_size=p["maximum"])
+    if kind in ("tuple", "branch"):
+        constructor = g.tuples if kind == "tuple" else g.one_of
+        return constructor(*(compile_generator(part) for part in p["parts"]))
+    raise ValueError(p)
+
+
 def draw(tc, p, draws):
     def take(gen):
         value = tc.draw(gen)
         draws.append(value)
         return value
 
+    if p["kind"] in ("sequence", "tuple", "branch", "sample", "affine", "constant"):
+        return take(compile_generator(p))
     if p["kind"] == "boolean":
         return take(g.booleans())
     ints = g.integers(p["lo"], p["hi"])
@@ -54,7 +76,7 @@ def draw(tc, p, draws):
     raise ValueError(p)
 
 
-def record(p, seed, blob=None):
+def record(p, seed, blob=None, *, generator=None):
     trace = []
     errors = []
     final_blob = None
@@ -63,7 +85,11 @@ def record(p, seed, blob=None):
         # Observability arguments can round 64-bit ints. Keep actual Python values.
         event = dict(draws=[], verdict="interrupted", phase="unreported", choice_nodes=None)
         trace.append(event)
-        value = draw(tc, p, event["draws"])
+        if generator is None:
+            value = draw(tc, p, event["draws"])
+        else:
+            value = tc.draw(generator)
+            event["draws"].append(value)
         if p.get("even_only") and value % 2:
             event["verdict"] = "reject"
             tc.assume(False)
@@ -115,7 +141,7 @@ def corpus(seeds=SEEDS):
 def encode(value):
     if type(value) is int and abs(value) >= 2**63:
         return ["integer", str(value)]
-    if isinstance(value, list):
+    if isinstance(value, (list, tuple)):
         return [encode(item) for item in value]
     if isinstance(value, dict):
         return {key: encode(item) for key, item in value.items()}

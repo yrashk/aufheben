@@ -1,0 +1,96 @@
+"""Characterization beyond the subset implemented by Racket."""
+import argparse
+import base64
+import json
+from pathlib import Path
+import struct
+
+import reference as ref
+from reference import g, h
+
+FILE = Path(__file__).resolve().parents[1] / "fixtures" / "oracle" / "values.json"
+PROGRAMS = [
+    dict(kind="binary", minimum=0, maximum=12),
+    dict(kind="binary", minimum=3, maximum=3),
+    dict(kind="text", alphabet="aβ🙂\u0301\x00", minimum=1, maximum=8),
+    dict(kind="text", alphabet="01", minimum=0, maximum=12),
+    dict(kind="float", width=64),
+    dict(kind="float", width=32),
+    dict(kind="float", width=64, lo=-100, hi=100),
+    dict(kind="permutation", values=list(range(7))),
+    dict(kind="subsequence", values=list(range(9)), minimum=1, maximum=6),
+    dict(kind="unique", lo=-8, hi=8, minimum=2, maximum=7),
+    dict(kind="set", lo=-9, hi=8, minimum=1, maximum=6),
+    dict(kind="dict", values=["a", "b", "c", "d"], minimum=1, maximum=4),
+    dict(kind="flatmap", lo=0, hi=5),
+    dict(kind="filter", lo=-50, hi=50, divisor=3),
+]
+
+
+def generator(p):
+    kind = p["kind"]
+    sizes = dict(min_size=p.get("minimum", 0), max_size=p.get("maximum"))
+    if kind == "binary":
+        return g.binary(**sizes)
+    if kind == "text":
+        return g.text(p["alphabet"], **sizes)
+    if kind == "float":
+        return g.floats(p.get("lo"), p.get("hi"), width=p["width"])
+    if kind == "permutation":
+        return g.permutations(p["values"])
+    if kind == "subsequence":
+        return g.subsequences(p["values"], **sizes)
+    if kind == "dict":
+        return g.dicts(g.sampled_from(p["values"]), g.booleans(), **sizes)
+    ints = g.integers(p["lo"], p["hi"])
+    if kind == "unique":
+        return g.lists(ints, unique=True, **sizes)
+    if kind == "set":
+        return g.sets(ints, **sizes)
+    if kind == "filter":
+        return ints.filter(lambda x: x % p["divisor"] != 0)
+    if kind == "flatmap":
+        return ints.flat_map(lambda n: g.lists(g.booleans(), min_size=n, max_size=n)
+                            .map(lambda flags: (n, flags)))
+    raise ValueError(p)
+
+
+def portable(x):
+    if isinstance(x, float):
+        return ["f64", struct.pack(">d", x).hex()]
+    if isinstance(x, bytes):
+        return ["bytes", base64.b64encode(x).decode("ascii")]
+    if isinstance(x, set):
+        return ["set", sorted(x)]
+    if isinstance(x, (tuple, list)):
+        return [portable(v) for v in x]
+    if isinstance(x, dict):
+        return {k: portable(v) for k, v in x.items()}
+    return x
+
+
+def corpus():
+    data = ref.corpus(seeds=())
+    data["schema"] = "oracle-values-1"
+    for p in PROGRAMS:
+        for seed in (0, 42, 2**64 - 1):
+            run = ref.record(p, seed, generator=generator(p))
+            for event in run["trace"]:
+                event["draws"] = portable(event["draws"])
+            data["runs"].append(run)
+    return ref.encode(data)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    data = corpus()
+    encoded = (json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
+    if args.check:
+        if FILE.read_bytes() != encoded:
+            raise SystemExit("oracle fixture drift")
+    else:
+        FILE.parent.mkdir(exist_ok=True)
+        FILE.write_bytes(encoded)
+    print(len(data["runs"]), "runs,", sum(len(r["trace"]) for r in data["runs"]), "calls")

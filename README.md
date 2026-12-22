@@ -56,3 +56,10 @@ shrinking and historical results.
 
 The Python recorder requires the pinned reference wheel. The Racket engine
 reads no fixtures and calls no reference code.
+
+## Extending the oracle
+
+[Reference-only traces](fixtures/oracle/) cover floats, bytes, Unicode,
+permutations, subsequences, unique lists, sets, dictionaries, dependent
+generators and filtering. These are targets for future implementations.
+From `properties/`, run `python oracle.py --check` to verify the pinned oracle.
