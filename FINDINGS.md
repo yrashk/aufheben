@@ -2638,6 +2638,49 @@ The [original binding comparison](baselines/reports/rust-counted.json)
 covers draws, verdicts and status. The five native paths additionally
 compare choice nodes, acceptance flags and replay tapes against Python.
 
+## F126 Six elements change the replay block
+
+The [reduced case](properties/reports/counted-six-before.json) uses
+seed 2634055112676151102 and budget 64. Draw a count and that many
+elements, all integers in 0..6. Fail at count six. Racket originally
+rejected the shrink operation in 19 of 32 cases. After extending all
+five paths, Julia and Nim matched the minimum `[6,0,0,0,0,0,0]` but
+differed on every one of the 193 failure strings.
+
+| Encoder | Replay string |
+| --- | --- |
+| libhegel 0.53.8 via Python 0.6.1, Racket and both native Python paths | `AXicjcWxCQAADAJB00Rw/4EVXMAv/oiky75gwArCAFs=` |
+| Julia and Nim using system zlib | `AXicY2cAAi5GIMEGoRiIoAAKwgBb` |
+
+Both inflate to the same 53 bytes and reproduce the failure. With five
+elements the body is 46 bytes. The extra integer crosses the 48-byte
+threshold where miniz_oxide uses dynamic Huffman codes. System zlib
+selected fixed codes and produced a shorter valid stream. Exact replay
+strings expose that decision even when every callback agrees.
+
+[Julia](implementations/julia/src/short_deflate.jl) and
+[Nim](implementations/nim/src/hegel/short_deflate.nim) now implement
+the short-block encoder described in F98. Both test the five- and
+six-element strings and decode the alternate stream. Longer bodies
+above 128 bytes and exceptional code tables still use system zlib.
+
+## F127 Seven changes the count search order
+
+Use seed 0, budget 16 and a count in 0..7. Draw that many integers
+bounded by the floor quotient of seven by the count. Fail at seven.
+After reaching seven zero elements, libhegel 0.53.8 via Python tries
+complete shorter all-zero counts in order `6,3,2,5,4`. Extending the
+native Python reducer's size guard alone gives `6,2,3,4,5`. The first
+difference is callback 42. Six gives `5,2,3,4` on both.
+
+The reference integer pass masks off the high bit of seven, leaving
+three. Division by three then gives two. Subtraction by two gives
+five. Four appears later during mutation. At eight the corresponding
+order is `7,4,2,6,5,3`. A loop over ascending shorter counts cannot
+model those pass boundaries. The [oracle test](properties/test_counted_replay.py)
+retains all three orders. Native history support stays capped at six
+until the integer search and subsequent mutations match.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

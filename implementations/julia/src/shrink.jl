@@ -578,7 +578,7 @@ function shrink_counted!(p,trace,rng)
     blank(k) = [k; zeros(Int,k)]
     m = 0
     if !(empty || single || pair)
-        for k in 3:min(n,5)
+        for k in 3:min(n,6)
             if verdict(p,blank(k)) == "fail"
                 m = k
                 break

@@ -43,7 +43,7 @@ class HarnessTests(unittest.TestCase):
 
     def test_counted_positive_minimum(self):
         for count, family in enumerate(("counted-one", "counted-two", "counted-three-wide",
-                                        "counted-four", "counted-five"), 1):
+                                        "counted-four", "counted-five", "counted-six"), 1):
             with self.subTest(family=family):
                 self.check_minimum(count, family)
 

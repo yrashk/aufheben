@@ -1,3 +1,4 @@
+import ./short_deflate
 ## The wire format tags magnitudes at least 2^63 as decimal strings.
 import std/[json, strutils, base64, unicode, options, math]
 import bigints
@@ -97,6 +98,10 @@ proc blob*(tape: seq[JsonNode]): string =
       for i in 0..<width:
         let octet = toInt[uint8]((mag shr (8*i)) and initBigInt(255)).get
         data.add(char(if negative: not octet else: octet))
+  if data.len-1 <= 128:
+    let compressed = shortDeflate(data[1..^1])
+    if compressed.len > 0:
+      return encode(if compressed.len < data.len-1: "\1" & compressed else: data)
   # Only need enough room to tell whether the compressed form wins.
   if data.len-1 <= maxBody:
     var packed = newString(data.len)

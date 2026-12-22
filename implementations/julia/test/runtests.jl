@@ -228,12 +228,23 @@ end
         @test A.replay(wide,out["result"]["blob"]) == last(out["trace"])
         @test count(e -> e["verdict"] == "interrupted" && first(e["draws"]) == 4,out["trace"]) == fours
     end
-    for (minimum,calls) in ((4,120),(5,127))
+    for (minimum,calls) in ((4,120),(5,127),(6,134))
         p = A.Object("kind"=>"counted","lo"=>0,"hi"=>9,"fail_at"=>minimum)
         out = A.runprogram(p,0,32)
         @test length(out["trace"]) == calls
         @test out["result"]["draws"] == [minimum;zeros(Int,minimum)]
         @test A.replay(p,out["result"]["blob"]) == last(out["trace"])
     end
-    @test_throws ArgumentError A.runprogram(merge(three,A.Object("hi"=>6,"multiple_of"=>6)),16,1)
+    @test_throws ArgumentError A.runprogram(merge(three,A.Object("hi"=>7,"multiple_of"=>7)),16,1)
+end
+
+@testset "Short replay block boundary" begin
+    for (n,expected) in [(5,"AXicY2MAAi5GIMEKoRjwUQAH/wBO"),
+                         (6,"AXicjcWxCQAADAJB00Rw/4EVXMAv/oiky75gwArCAFs=")]
+        tape = vcat(n,zeros(Int,n))
+        @test A.blob(tape) == expected
+        @test A.choices(expected) == tape
+    end
+    # A different compression stream can replay the same seven choices.
+    @test A.choices("AXicY2cAAi5GIMEGoRiIoAAKwgBb") == vcat(6,zeros(Int,6))
 end

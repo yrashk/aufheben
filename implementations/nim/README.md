@@ -87,7 +87,7 @@ cover prefix extension, repair after a copied count, malformed replay
 and self-hosted range and verdict properties. The worker also
 [shrinks empty-sequence failures](../../properties/README.md#shrinking-counted-draws-to-zero).
 Tests cover [one- and two-element minima](../../properties/README.md#shrinking-counted-draws-to-two)
-and [minima through five](../../properties/README.md#four-and-five-element-counted-minima)
+and [minima through six](../../properties/README.md#six-element-counted-minima)
 with count limits up to ten. To check the historical mutations from
 `properties/`, build the workers and run
 
@@ -99,3 +99,8 @@ python recheck.py reports/lean-{counted-before,counted,sized}.json \
 
 See the [filtered campaign](../../properties/README.md#filtered-counted-draws)
 for the rejection and health check comparisons.
+
+Short replay bodies up to 128 bytes use a native single-block encoder
+following miniz_oxide 0.8.9 ([license](LICENSE.miniz)). Longer bodies
+and exceptional Huffman tables use zlib, which may produce different
+strings for the same choices. See [F126](../../FINDINGS.md#f126-six-elements-change-the-replay-block).

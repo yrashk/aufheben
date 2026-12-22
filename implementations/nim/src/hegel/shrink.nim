@@ -499,7 +499,7 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
   proc blank(k: int): seq[int] = @[k] & newSeq[int](k)
   var m = 0
   if not (empty or single or pair):
-    for k in 3..min(n,5):
+    for k in 3..min(n,6):
       if verdict(p,%blank(k)) == "fail":
         m = k
         break

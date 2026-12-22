@@ -1,3 +1,4 @@
+include("short_deflate.jl")
 canonical(n::Integer) = typemin(Int) <= n <= typemax(Int) ? Int(n) :
     typemin(Int128) <= n <= typemax(Int128) ? Int128(n) : BigInt(n)
 
@@ -76,6 +77,12 @@ function blob(xs)
         end
     end
     data = take!(io)
+    if length(data)-1 <= 128
+        block = ShortDeflate.compress(@view data[2:end])
+        if block !== nothing
+            return base64encode(length(block)<length(data)-1 ? vcat(0x01,block) : data)
+        end
+    end
     if length(data)-1 <= MAX_BODY
         packed = similar(data)
         packed[1] = 0x01

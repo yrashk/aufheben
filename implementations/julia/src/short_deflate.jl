@@ -1,0 +1,150 @@
+# Single DEFLATE block for short V1 tapes, following miniz_oxide 0.8.9.
+# See LICENSE.miniz and RFC 1951 §3.2. Symbols are zero-based.
+module ShortDeflate
+
+const LENGTHS = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115]
+const DISTANCES = [1,2,3,4,5,7,9,13,17,25,33,49,65,97]
+const ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]
+
+function widths(symbols, minimum)
+    counts = zeros(Int, max(minimum, maximum(symbols; init=-1)+1))
+    for v in symbols
+        counts[v+1] += 1
+    end
+    # Equal weights use symbol order, then creation order.
+    queue = [(w,i,[i]) for (i,w) in enumerate(counts) if w>0]
+    sizes = zeros(Int,length(counts))
+    length(queue)==1 && (sizes[queue[1][2]]=1)
+    serial = length(counts)
+    while length(queue)>1
+        sort!(queue; by=x->(x[1],x[2]))
+        a,_,left = popfirst!(queue)
+        b,_,right = popfirst!(queue)
+        group = vcat(left,right)
+        sizes[group] .+= 1
+        serial += 1
+        push!(queue,(a+b,serial,group))
+    end
+    sizes
+end
+
+function codes(sizes)
+    table = fill((0,0),length(sizes))
+    code = prev = 0
+    for i in sortperm(sizes)
+        w = sizes[i]
+        w==0 && continue
+        code <<= w-prev
+        table[i] = (bitreverse(code) >>> (8*sizeof(Int)-w), w)
+        code += 1
+        prev = w
+    end
+    table
+end
+
+function runs(sizes)
+    packed = NTuple{3,Int}[]
+    i = 1
+    while i<=length(sizes)
+        w = sizes[i]
+        start = i
+        while i<=length(sizes) && sizes[i]==w
+            i += 1
+        end
+        n = i-start
+        if w>0
+            push!(packed,(w,0,0))
+            n -= 1
+        end
+        while n>=3
+            k = min(n,w>0 ? 6 : 138)
+            push!(packed,w>0 ? (16,k-3,2) : k<=10 ? (17,k-3,3) : (18,k-11,7))
+            n -= k
+        end
+        append!(packed,fill((w,0,0),n))
+    end
+    packed
+end
+
+function longest(data,i)
+    best,dist = 2,0
+    # Position one is the empty-chain sentinel in the reference matcher.
+    for j in i-1:-1:2
+        n = 0
+        while i+n<=length(data) && data[i+n]==data[j+n]
+            n += 1
+        end
+        n>best && ((best,dist)=(n,i-j))
+    end
+    best,dist
+end
+
+function compress(data)
+    items = NTuple{3,Int}[]
+    i = 1
+    while i<=length(data)
+        n,d = longest(data,i)
+        if d==0 || longest(data,i+1)[1]>n
+            push!(items,(Int(data[i]),0,0))
+            i += 1
+        else
+            push!(items,(256+searchsortedlast(LENGTHS,n),n,d))
+            i += n
+        end
+    end
+    push!(items,(256,0,0))
+    out = UInt8[0x78,0x9c]
+    bits = used = 0
+    function emit(v,w)
+        bits |= v << used
+        used += w
+        while used>=8
+            push!(out,bits & 255)
+            bits >>= 8
+            used -= 8
+        end
+    end
+    if length(data)<48
+        emit(3,3)
+        lit = vcat(fill(8,144),fill(9,112),fill(7,24),fill(8,8))
+        dist = fill(5,32)
+    else
+        lit = widths(first.(items),257)
+        dist = widths([searchsortedlast(DISTANCES,d)-1 for (_,_,d) in items if d>0],1)
+        packed = runs(vcat(lit,dist))
+        sizes = widths(first.(packed),19)
+        maximum(sizes)>7 && return nothing
+        table = codes(sizes)
+        count = max(4,findlast(v->sizes[v+1]>0,ORDER))
+        emit(5,3)
+        emit(length(lit)-257,5)
+        emit(length(dist)-1,5)
+        emit(count-4,4)
+        for v in ORDER[1:count]
+            emit(sizes[v+1],3)
+        end
+        for (v,x,w) in packed
+            emit(table[v+1]...)
+            emit(x,w)
+        end
+    end
+    literals,distances = codes(lit),codes(dist)
+    for (v,n,d) in items
+        emit(literals[v+1]...)
+        if d>0
+            j = v-256
+            emit(n-LENGTHS[j],max(0,(j-1)÷4-1))
+            j = searchsortedlast(DISTANCES,d)
+            emit(distances[j]...)
+            emit(d-DISTANCES[j],max(0,(j-1)÷2-1))
+        end
+    end
+    used>0 && push!(out,bits)
+    a,b = 1,0
+    for x in data
+        a = (a+x)%65521
+        b = (b+a)%65521
+    end
+    append!(out,UInt8[b>>8,b&255,a>>8,a&255])
+end
+end

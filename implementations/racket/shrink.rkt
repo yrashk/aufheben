@@ -256,7 +256,7 @@
           [(equal? (verdict p '(1 0)) "fail") (shrink-one p rng initial probe) '(1 0)]
           [(equal? (verdict p '(2 0 0)) "fail") (shrink-two p rng initial probe) '(2 0 0)]
           [else
-           (define size (for/first ([k (in-range 3 (add1 (min 5 (car initial))))]
+           (define size (for/first ([k (in-range 3 (add1 (min 6 (car initial))))]
                                     #:when (equal? (verdict p (cons k (make-list k 0))) "fail")) k))
            (unless size (error 'shrink-counted "unsupported counted minimum"))
            (shrink-many p rng initial probe size)

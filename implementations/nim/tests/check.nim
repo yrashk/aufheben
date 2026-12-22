@@ -230,15 +230,24 @@ block countedFilterWindow:
     for e in outp["trace"]:
       if e["verdict"].str == "interrupted" and e["draws"][0].asInt == 4: inc partial
     doAssert partial == fours
-  for (minimum,calls) in [(4,120),(5,127)]:
+  for (minimum,calls) in [(4,120),(5,127),(6,134)]:
     let longCase = %*{"kind":"counted","lo":0,"hi":9,"fail_at":minimum}
     let run = generate(longCase,seeded(0),32)
     doAssert run["trace"].len == calls
     doAssert run["result"]["draws"] == %(@[minimum] & newSeq[int](minimum))
     doAssert replay(longCase,run["result"]["blob"].str) == run["trace"][^1]
-  three["hi"] = %6
-  three["multiple_of"] = %6
+  three["hi"] = %7
+  three["multiple_of"] = %7
   var unsupported = false
   try: discard generate(three,seeded(16),1)
   except ValueError: unsupported = true
   doAssert unsupported
+
+block shortReplayBoundary:
+  for (n,expected) in [(5,"AXicY2MAAi5GIMEKoRjwUQAH/wBO"),
+                       (6,"AXicjcWxCQAADAJB00Rw/4EVXMAv/oiky75gwArCAFs=")]:
+    var tape = @[%n]
+    for _ in 1..n: tape.add(%0)
+    doAssert blob(tape) == expected
+    doAssert choices(expected) == tape
+    if n == 6: doAssert choices("AXicY2cAAi5GIMEGoRiIoAAKwgBb") == tape

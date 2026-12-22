@@ -1,4 +1,4 @@
-"""Reduction of a counted integer sequence with a minimum count of up to five."""
+"""Reduction of a counted integer sequence with a minimum count of up to six."""
 from .engine import int_node, verdict
 from .wire import blob
 
@@ -8,7 +8,7 @@ def shrink_counted(p, trace, rng):
     initial = trace[-1]["draws"]
     n = initial[0]
     empty = verdict(p, [0]) == "fail"
-    size = next((k for k in range(1, min(n, 5)+1) if verdict(p, [k] + [0]*k) == "fail"), None)
+    size = next((k for k in range(1, min(n, 6)+1) if verdict(p, [k] + [0]*k) == "fail"), None)
     if p["lo"] != 0 or (not empty and (hi > 10 or size is None)):
         raise ValueError("unsupported counted predicate")
 

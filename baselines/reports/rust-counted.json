@@ -6,11 +6,11 @@
     },
     "core": "0.53.8",
     "counts": {
-      "runs": 4484,
-      "callbacks": 268378,
-      "matching_runs": 4484,
-      "replays": 2835,
-      "matching_replays": 2835
+      "runs": 4789,
+      "callbacks": 285456,
+      "matching_runs": 4789,
+      "replays": 3028,
+      "matching_replays": 3028
     },
     "differences": [],
     "reports": [
@@ -48,7 +48,10 @@
       "counted-bound-shift",
       "counted-long-before",
       "counted-long",
-      "counted-long-single"
+      "counted-long-single",
+      "counted-six-before",
+      "counted-six",
+      "counted-six-single"
     ],
     "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f",
     "oracle": "hegeltest 0.6.1",
@@ -287,8 +290,29 @@
         "matching_runs": 224,
         "replays": 87,
         "matching_replays": 87
+      },
+      "counted-six-before": {
+        "runs": 33,
+        "callbacks": 1840,
+        "matching_runs": 33,
+        "replays": 20,
+        "matching_replays": 20
+      },
+      "counted-six": {
+        "runs": 160,
+        "callbacks": 11367,
+        "matching_runs": 160,
+        "replays": 126,
+        "matching_replays": 126
+      },
+      "counted-six-single": {
+        "runs": 112,
+        "callbacks": 3871,
+        "matching_runs": 112,
+        "replays": 47,
+        "matching_replays": 47
       }
     },
-    "corpus_sha256": "3cd5a2e1fee19cfb3e384975e219d2ad30a327e257025081a31d6be66c2dbb8c"
+    "corpus_sha256": "c65d48352b29024a3a00850b4bcc836887d726ff9c6fb85416ba2b79e1ce94f1"
   }
 }

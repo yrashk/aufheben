@@ -6,6 +6,26 @@ from counted_replay import check, expected, oracle_check, raw, validate_history,
 
 
 class CountedReplay(unittest.TestCase):
+    def test_count_search_order(self):
+        import reference as ref
+        # After the minimum has all-zero elements, keep complete, shorter
+        # all-zero probes. This includes late mutations after integer search.
+        for size, order in [(6, [5, 2, 3, 4]), (7, [6, 3, 2, 5, 4]),
+                            (8, [7, 4, 2, 6, 5, 3])]:
+            with self.subTest(size=size):
+                p = dict(kind="counted", lo=0, hi=size, fail_at=size, sized=True)
+                run = ref.record(p, 0, budget=16)
+                validate_history(p, run)
+                trace = run["trace"]
+                start = next(i for i, e in enumerate(trace)
+                             if e["draws"] == [size] + [0]*size)
+                counts = []
+                for event in trace[start+1:]:
+                    n, *xs = event["draws"]
+                    if n < size and xs == [0]*n:
+                        counts.append(n)
+                self.assertEqual(counts, order)
+
     def test_five_element_redistribution(self):
         import reference as ref
         p = dict(kind="counted", lo=0, hi=5, fail_at=5, fail_through=5)

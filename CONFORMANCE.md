@@ -23,7 +23,7 @@ recording a fix and link the verification run.
 | Permutations, subsequences, dictionaries | Frozen and differential | Keys beyond finite string domains, values beyond flags |
 | Unique lists and sets | Integer elements, duplicate retries and interruptions | Other element types, custom equality |
 | Exhaustion | Assumptions and interrupted draws, filter health checks and suppression | Time and size limits |
-| Counted integer sequences | [Empty minima through bound 32](#counted-failure-histories-with-an-empty-minimum), [positive minima through five](#counted-minima-of-four-and-five) at bounds through ten, divisibility filters and explicit replay | Larger minima, wider bounds, element-dependent predicates |
+| Counted integer sequences | [Empty minima through bound 32](#counted-failure-histories-with-an-empty-minimum), [positive minima through six](#counted-minimum-of-six) at bounds through ten, divisibility filters and explicit replay | Larger minima, wider bounds, element-dependent predicates |
 | Filter and flat map | Divisibility rejection and dependent flag counts | Arbitrary generator callbacks |
 | Floats | [1,000 generated inputs](properties/reports/floats.json), both widths, unbounded, integer, [fractional and subnormal intervals](properties/reports/float-rank.json), raw choices and returned bits | Exclusive endpoints, repeated nested floats, shrinking |
 
@@ -1848,3 +1848,24 @@ matched 4,484 programs, 268,378 callbacks and 2,835 replays on draws,
 verdicts and status. Positive minima above five, count limits above
 ten for positive minima, other predicate shapes and the remaining
 native ports still need full history comparisons.
+
+### Counted minimum of six
+
+Family 140 extends positive counted minima to six under the existing
+limit of ten. The [initial run](properties/reports/counted-six-before.json)
+found 19 unsupported Racket histories in 32 cases. Including one
+reduction, [varied budgets](properties/reports/counted-six.json) and
+[single-case budgets](properties/reports/counted-six-single.json),
+the six-element suite has 305 histories, 17,078 callbacks and 193
+failures. The native Julia and Nim encoders each differed on 193
+replay strings before the [short-block fix](FINDINGS.md#f126-six-elements-change-the-replay-block).
+
+[Rechecking four through six](properties/README.md#six-element-counted-minima)
+matched 896 generated histories and three reductions on Racket, Julia,
+Nim and both native Python paths against libhegel 0.53.8. Each path
+also matched 550 independent replays and 550 changed predicates.
+The [unmodified Rust and Python baselines](baselines/reports/rust-counted.json)
+matched 4,789 counted runs, 285,456 callbacks and 3,028 replays on
+draws, verdicts and status. [F127](FINDINGS.md#f127-seven-changes-the-count-search-order)
+records the open search-order gap above six. Wider bounds, other
+predicates and the remaining ports still need trace comparisons.

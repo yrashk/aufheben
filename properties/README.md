@@ -851,7 +851,7 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 139 default families include `clone-streams` and `clone-failures`.
+The 140 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step begins with an operation and
@@ -1240,3 +1240,28 @@ and compares its full callback trace with each worker. It also checks
 the edited tapes. To isolate one threshold, replace `--all-histories`
 with `--history-minimum 4` or another saved threshold. Offline mode
 checks replay only. See [F125](../FINDINGS.md#f125-redistribution-visits-intermediate-counts).
+
+### Six-element counted minima
+
+`counted-six` draws a count from zero through a generated limit of
+6..10. Elements use the same limit or its floor quotient by the
+positive count. An optional divisibility filter rejects counts outside
+multiples of six. The failure window always includes six. From
+`properties/`, use the five-worker array above.
+
+```bash
+python differential.py --family counted-six --seed 2095778011 \
+  --vary-budget --cases 160 --out /tmp/six.json
+python differential.py --family counted-six --seed 9351445612 \
+  --budget 1 --cases 112 --out /tmp/six-single.json \
+  --worker python -S ../implementations/python/frontend_worker.py
+python recheck.py reports/counted-six*.json reports/counted-long*.json \
+  --replay --check-fixed "${workers[@]}"
+python -m unittest test_counted_replay
+```
+
+The [original campaign](reports/counted-six-before.json) used seed
+836155309, 32 cases and varied budgets. Its reduced input also exposes
+[F126](../FINDINGS.md#f126-six-elements-change-the-replay-block).
+The oracle test checks later count probes at seven and eight even
+though native support ends at six.

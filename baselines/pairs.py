@@ -26,7 +26,8 @@ SUITES = {
                 "counted-three-before", "counted-three", "counted-three-single",
                 "counted-three-starts",
                 "counted-three-wide-before", "counted-three-wide", "counted-three-wide-single",
-                "counted-bound-shift", "counted-long-before", "counted-long", "counted-long-single"),
+                "counted-bound-shift", "counted-long-before", "counted-long", "counted-long-single",
+                "counted-six-before", "counted-six", "counted-six-single"),
     "streams": (
         "clone-before", "clone-streams", "clone-shrink", "clone-window",
         "clone-siblings", "clone-sibling-window", "clone-sibling-bounds-before",
