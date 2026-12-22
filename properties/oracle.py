@@ -18,6 +18,8 @@ PROGRAMS = [
     dict(kind="float", width=64),
     dict(kind="float", width=32),
     dict(kind="float", width=64, lo=-100, hi=100),
+    dict(kind="float", width=32, lo=1, hi=100),
+    dict(kind="float", width=64, lo=-100, hi=-1),
     dict(kind="permutation", values=list(range(7))),
     dict(kind="subsequence", values=list(range(9)), minimum=1, maximum=6),
     dict(kind="unique", lo=-8, hi=8, minimum=2, maximum=7),
@@ -78,6 +80,11 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
     run = ref.record(p, seed, budget=budget, generator=generator(p))
     for event in run["trace"]:
         event["draws"] = portable(event["draws"])
+        # Some JSON readers normalize -0.0. Use the exceptional float
+        # tag so both the raw sign and the returned sign survive replay.
+        for node in event["choice_nodes"] or []:
+            if node["type"] == "float" and node["value"] == 0.0 and struct.pack(">d", node["value"])[0]:
+                node["value"] = ["float", 1 << 63]
     return run
 
 
@@ -87,7 +94,9 @@ def corpus(*, floats=False):
     for p in PROGRAMS:
         if (p["kind"] == "float") != floats:
             continue
-        for seed in (0, 42, 2**64 - 1):
+        # Seed 2 exercises +infinity and a noncanonical NaN payload.
+        seeds = (0, 2, 42, 2**64 - 1) if floats else (0, 42, 2**64 - 1)
+        for seed in seeds:
             data["runs"].append(record(p, seed))
     return ref.encode(data)
 

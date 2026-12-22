@@ -23,7 +23,7 @@ The following checks can also run separately.
   zero-based run and call, including the program, seed and both events.
   Both commands accept a JSON filename, e.g. `racket compare.rkt ../../fixtures/extra.json`.
 * `racket properties.rkt` needs no fixtures. It uses the engine to generate
-  100 cases for each of seven properties, covering dependent bounds, booleans,
+  100 cases for each property, covering dependent bounds, booleans,
   list lengths and elements, tagged integers and blob round trips, singletons,
   deterministic runs, rejection, shrinking and replay. A deliberately false
   property must shrink to the integer 10.
@@ -111,6 +111,14 @@ draw. Shrink callbacks also supply accepted. The reference performs five
 unreported confirmations per failure. These have null choice_nodes because
 no callback fires. An empty array would indicate an observed empty tape.
 The final failure includes its minimized draws and base64 reproduction blob.
+
+## Floating-point generation
+
+The standalone float programs use width 32 or 64 and either no endpoints
+or two small integer endpoints. The raw choice is binary64. A width-32 draw
+can return a different value after narrowing, including remapping finite
+overflow into the binary32 range. The engine records both representations.
+Use `compare.rkt` on `../../fixtures/oracle/floats.json` for exact replay.
 
 ## Scope
 

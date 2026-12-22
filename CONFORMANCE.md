@@ -18,11 +18,11 @@ flags, verdicts, phases, final result and replay blob where present.
 | Permutations, subsequences, dictionaries | Frozen and differential | Keys beyond finite string domains, values beyond flags |
 | Unique lists and sets | Integer elements, duplicate retries and interruptions | Other element types, custom equality |
 | Filter and flat map | Divisibility rejection and dependent flag counts | Arbitrary generator callbacks |
-| Floats | Oracle only, 32 and 64 bits | Native generation and bitwise comparison |
+| Floats | [1,000 generated inputs](properties/reports/floats.json), both widths, unbounded or paired integer endpoints, raw choices and returned bits | One-sided and fractional bounds, nested floats, shrinking |
 
 ## When to start porting
 
-1. Close the native float gap, exercise exhaustion and
+1. Exercise exhaustion and
    expand failure, rejection and replay coverage.
 2. Run the standalone corpus, self-hosted properties and deliberately broken
    controls. Reproduce the fixtures against pinned Hegel. Replay historical

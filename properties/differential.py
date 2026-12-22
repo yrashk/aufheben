@@ -16,13 +16,23 @@ ORIGINAL = ("boolean", "integer", "wide", "dependent", "list", "threshold", "eve
 EXTENDED = ("flags", "palette", "product", "branch", "records", "nested", "mapped", "mapped-even")
 VALUES = ("weighted", "binary", "text", "permutation", "subsequence", "dict",
           "unique", "set", "flatmap", "filter")
-FAMILIES = ORIGINAL + EXTENDED + VALUES
+FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64")
 
 
 def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
+    if family in ("float32", "float64"):
+        p = dict(kind="float", width=int(family[-2:]))
+        mode = num(0, 3)
+        if mode == 1:
+            p.update(lo=num(-10000, 0), hi=num(0, 10000))
+        elif mode == 2:
+            p.update(lo=num(1, 100), hi=num(101, 10000))
+        elif mode == 3:
+            p.update(lo=num(-10000, -101), hi=num(-100, -1))
+        return p
     if family == "weighted":
         return dict(kind=family, p=num(0, 1000) / 1000)
     if family in ("binary", "text"):

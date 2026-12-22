@@ -28,6 +28,22 @@ class OracleProperties(unittest.TestCase):
             n, = struct.unpack(">d", bytes.fromhex(bits))
             self.assertEqual(oracle.portable(n), ["f64", bits])
 
+    def test_raw_exceptional_choices(self):
+        for width in (32, 64):
+            found = set()
+            for seed in (0, 2, 42, 2**64 - 1):
+                run = oracle.record(dict(kind="float", width=width), seed)
+                for event in run["trace"]:
+                    node, = event["choice_nodes"]
+                    raw = node["value"]
+                    if isinstance(raw, list):
+                        tag, bits = raw
+                        self.assertEqual(tag, "float")
+                        self.assertEqual(event["draws"], [["f64", f"{bits:016x}"]])
+                        found.add(bits)
+            self.assertTrue({0x8000000000000000, 0x7ff0000000000000,
+                             0xfff0000000000000, 0x7fff257d70174927} <= found)
+
     def test_sequences(self):
         def prop(tc):
             a = tc.draw(g.integers(0, 8))

@@ -84,3 +84,15 @@
           (lambda (v) (not (zero? (modulo v 3)))))
 (property 'flatmap (hash 'kind "flatmap" 'lo 0 'hi 10)
           (lambda (v) (and (= (car v) (length (cadr v))) (andmap boolean? (cadr v)))))
+
+;; Verify finite bounds and binary32 representability independently of
+;; the primitive sampler. The portable result always contains binary64 bits.
+(for ([width '(32 64)])
+  (property (format "float~a" width)
+            (hash 'kind "float" 'width width 'lo -100 'hi 100)
+            (lambda (tagged)
+              (define bs (integer->integer-bytes (string->number (cadr tagged) 16) 8 #f #t))
+              (define x (floating-point-bytes->real bs #t))
+              (and (equal? (car tagged) "f64") (<= -100 x 100)
+                   (equal? x (floating-point-bytes->real
+                              (real->floating-point-bytes x (/ width 8) #t) #t))))))

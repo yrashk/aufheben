@@ -1,9 +1,9 @@
 #lang racket/base
-(require racket/list "random.rkt" "engine.rkt" "atoms.rkt")
+(require racket/list "random.rkt" "engine.rkt" "atoms.rkt" "floats.rkt")
 (provide composed? generate-composite)
 
 (define (composed? p)
-  (member (hash-ref p 'kind) '("constant" "sample" "branch" "tuple" "sequence" "weighted" "binary" "text"
+  (member (hash-ref p 'kind) '("constant" "sample" "branch" "tuple" "sequence" "float" "weighted" "binary" "text"
                                "permutation" "subsequence" "unique" "set" "dict" "flatmap" "filter")))
 
 ;; Labels express structural equality between spans. The actual numeric
@@ -21,7 +21,7 @@
     unique))
 
 (define (execute p r [prefix '()])
-  (define params (and r (parameters r)))
+  (define params (and r (parameters r (equal? (hash-ref p (quote kind)) "float"))))
   (define position 0)
   (define tape '())
   (define spans '())
@@ -73,6 +73,7 @@
     (wrap (label spec)
           (lambda ()
             (case (hash-ref spec 'kind)
+              [("float") (draw-float spec r params choose)]
               [("text" "binary") (draw-sized spec r choose)]
               [("weighted")
                (define q (hash-ref spec (quote p)))

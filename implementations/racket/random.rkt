@@ -45,10 +45,11 @@
                   (if (or (< u (- 1.0 (* 0.0331 x x x x)))
                           (< (log u) (+ (* 0.5 x x) (* d (+ (- 1 v) (log v))))))
                       (* d v) (loop))]))]))
-(define (parameters r)
+(define (parameters r [floats? #f])
   (define weights (for/list ([a '(0.08 0.8 0.12 2.2)]) (gamma r a)))
   ;; Even integer-only cases draw the float parameters.
-  (for ([i (in-range 17)]) (gamma r (cond [(= i 16) 4.0] [(<= 9 i 13) 0.125] [else 0.25])))
+  (define floats (for/list ([i (in-range 17)]) (gamma r (cond [(= i 16) 4.0] [(<= 9 i 13) 0.125] [else 0.25]))))
+  (when floats? (set! weights floats))
   (define sum (apply + weights))
   (map (lambda (w) (/ w sum)) weights))
 

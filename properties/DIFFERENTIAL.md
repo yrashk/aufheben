@@ -121,3 +121,15 @@ replay and export. Older inputs use the pinned default of 32.
 `python budgets.py --check` reconstructs one frozen example per budget
 from the committed campaign. Use Racket's compare.rkt for these mixed
 corpora, which use the oracle-values-1 schema with per-run overrides.
+
+## Floating-point traces
+
+Run `python differential.py --family float32 --family float64 --cases 500 --out fresh.json`.
+Each program has either no bounds or a generated pair of integer bounds.
+The raw choice uses a JSON float for ordinary finite numbers. The recorder
+extends Hegel's nonfinite tag `["float", bits]` to negative zero, since
+some readers discard the sign. Large unsigned bit patterns use the usual
+integer wrapper. The returned draw is `["f64", hex]` with 16 digits,
+including for binary32 results promoted to Python floats. Compare the two
+fields independently. A finite binary64 choice can overflow binary32 and
+trigger a second mapping based on its mantissa.

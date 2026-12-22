@@ -61,8 +61,8 @@ reads no fixtures and calls no reference code.
 
 The [value campaign](properties/reports/values.json) compares ten families
 against Racket. All 1,000 generated programs and seeds matched. The standalone
-suite checks another 45 frozen runs, including interrupted draws. Float
-traces remain reference-only. From `properties/`, run `python oracle.py --check`
+suite checks another 45 frozen runs, including interrupted draws. The [float campaign](properties/reports/floats.json) adds 1,000 comparisons
+across both widths, with 20 frozen runs covering exceptional values. From `properties/`, run `python oracle.py --check`
 to verify both corpora against the pinned oracle.
 
 See the [coverage matrix and porting gate](CONFORMANCE.md).
