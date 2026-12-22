@@ -1,0 +1,293 @@
+{
+  "seed": 2345,
+  "cases": 24,
+  "control": true,
+  "batches": [
+    {
+      "family": "threshold",
+      "cases": 24,
+      "failures": 21,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "integer",
+              "lo": -39,
+              "hi": 39,
+              "fail_at": 34,
+              "even_only": false
+            },
+            "seed": 1663341875487339998
+          },
+          "reduced": {
+            "program": {
+              "kind": "integer",
+              "lo": -5,
+              "hi": 5,
+              "fail_at": 1,
+              "even_only": false
+            },
+            "seed": 1663341875487339922
+          },
+          "attempts": 3435,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 0,
+            "field": ".choice_nodes[0].was_forced",
+            "rust": false,
+            "racket": true,
+            "rust_draws": [
+              0
+            ],
+            "racket_draws": [
+              0
+            ]
+          },
+          "occurrences": 21
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -2,
+            "hi": 2,
+            "fail_at": 1,
+            "even_only": false
+          },
+          "seed": 1663341875487339922
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -3,
+            "hi": 3,
+            "fail_at": 2,
+            "even_only": false
+          },
+          "seed": 1663341875488082693
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -39,
+            "hi": 39,
+            "fail_at": 34,
+            "even_only": false
+          },
+          "seed": 1663341875487339998
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -44,
+            "hi": 44,
+            "fail_at": 27,
+            "even_only": false
+          },
+          "seed": 1663341875072340038
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -6,
+            "hi": 6,
+            "fail_at": 4,
+            "even_only": false
+          },
+          "seed": 1663242522860623618
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -44,
+            "hi": 44,
+            "fail_at": 32,
+            "even_only": false
+          },
+          "seed": 1663341875487338940
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -53,
+            "hi": 53,
+            "fail_at": 16,
+            "even_only": false
+          },
+          "seed": 1663341875491797039
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -109,
+            "hi": 109,
+            "fail_at": 77,
+            "even_only": false
+          },
+          "seed": 1663341895313430664
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -45,
+            "hi": 45,
+            "fail_at": 3,
+            "even_only": false
+          },
+          "seed": 1663341875487336388
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -78,
+            "hi": 78,
+            "fail_at": 26,
+            "even_only": false
+          },
+          "seed": 1663341875485491904
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -6,
+            "hi": 6,
+            "fail_at": 6,
+            "even_only": false
+          },
+          "seed": 1663341873013665412
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -78,
+            "hi": 78,
+            "fail_at": 17,
+            "even_only": false
+          },
+          "seed": 1662479898829625134
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -16,
+            "hi": 16,
+            "fail_at": 1,
+            "even_only": false
+          },
+          "seed": 1663341875487367515
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -32,
+            "hi": 32,
+            "fail_at": 32,
+            "even_only": false
+          },
+          "seed": 1663341875487339117
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -103,
+            "hi": 103,
+            "fail_at": 71,
+            "even_only": false
+          },
+          "seed": 7560030161367435885
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -114,
+            "hi": 114,
+            "fail_at": 14,
+            "even_only": false
+          },
+          "seed": 1663341875487335938
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -107,
+            "hi": 107,
+            "fail_at": 42,
+            "even_only": false
+          },
+          "seed": 1663341875487318296
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -80,
+            "hi": 80,
+            "fail_at": 63,
+            "even_only": false
+          },
+          "seed": 1663341875487077778
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -2,
+            "hi": 2,
+            "fail_at": 1,
+            "even_only": false
+          },
+          "seed": 1663341875470072097
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -32,
+            "hi": 32,
+            "fail_at": 29,
+            "even_only": false
+          },
+          "seed": 1663341875487434765
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -16,
+            "hi": 16,
+            "fail_at": 16,
+            "even_only": false
+          },
+          "seed": 1663341875487339629
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -56,
+            "hi": 56,
+            "fail_at": 45,
+            "even_only": false
+          },
+          "seed": 1663341875487339881
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -32,
+            "hi": 32,
+            "fail_at": 28,
+            "even_only": false
+          },
+          "seed": 1663341874103717765
+        },
+        {
+          "program": {
+            "kind": "integer",
+            "lo": -32,
+            "hi": 32,
+            "fail_at": 28,
+            "even_only": false
+          },
+          "seed": 1663341990454175014
+        }
+      ]
+    }
+  ]
+}

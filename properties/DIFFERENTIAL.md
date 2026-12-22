@@ -1,0 +1,96 @@
+# Testing beyond the original fixtures
+
+The first campaign found 32 mismatches in 320 generated cases. The original
+522-run suite had passed because its nine programs did not cover these paths.
+
+## Run a fresh campaign
+
+From the properties directory, activate the Python environment described in README.md
+and put Racket on PATH. The tests use hegeltest 0.6.1 and libhegel 0.53.8.
+
+```sh
+python differential.py --cases 64 --out campaign.json
+python differential.py --seed 5268510601018053739 --cases 64 --out repeat.json
+python differential.py --family sum --family list --cases 100 --out lists.json
+```
+
+The first command picks a fresh 64-bit campaign seed. The second repeats
+the last campaign. The third targets two families. Each family gets the
+specified number of cases. A nonzero exit reports differences or a harness
+error. Hegel can spend several minutes shrinking a failure. The report is
+updated after each completed family. Use a new output path to keep old data.
+
+The outer Hegel run constructs concrete programs and 64-bit seed draws.
+A per-family XOR mask derived from the campaign seed spreads frequent edge
+draws across campaigns. Hegel shrinks the underlying draw, so a reduced
+case can still have a numerically large seed. Python reads report integers
+exactly. Use the tagged v2 export for cross-language fixture exchange.
+
+The programs vary within eight families. These include booleans, bounded
+and wide integers, dependent bounds, fixed and variable integer lists,
+integer thresholds with and without an even-only assumption, and list-sum
+thresholds. The sum program uses elements from 0 to an upper bound of 1–10,
+a length cap of 1–6 and a threshold from 1 to that upper bound. The inner
+budget remains 32. This grammar does not generate arbitrary user functions.
+
+The reference and candidate run independently. The Racket worker receives
+only a program, seed and budget. The Python comparator checks JSON types,
+ordered events, complete choice metadata, shrink decisions, final draws and
+failure blobs. Identical inputs are memoized within a campaign. This tests
+equivalence for deterministic runs and does not measure flakiness.
+
+When a batch differs, the harness reruns the outer generator separately
+for each first-difference category in that family. Hegel shrinks the program
+parameters and seed draw while preserving that category. Each finding gives
+the first failing input, a reduced witness, the first divergent field and
+its values. A category can cover several underlying causes. Witnesses are
+representatives and are not guaranteed globally minimal.
+
+## Evidence and regression checks
+
+| Report in reports/ | Generated | Mismatches at discovery | Reduced witnesses |
+|---|---:|---:|---:|
+| baseline.json | 320 | 32 | 7 |
+| validation.json | 600 | 1 | 1 |
+| holdout.json | 800 | 3 | 2 |
+| final-check.json | 480 | 0 | 0 |
+| independent.json | 512 | 2 | 2 |
+| unseen.json | 512 | 0 | 0 |
+
+These are historical observations from successive revisions. Only unseen.json
+was generated after the final engine correction. It covered 469 distinct seeds.
+Across the six batches, 2,937 distinct seeds were disjoint from the old fixture
+seeds, with no overlap between batches. The corrected engine matched every
+saved input and witness. reports/audit.json counts 3,208 distinct comparisons
+after deduplication across the inputs and witnesses.
+
+* The fixed list containing just zero requires one integer node. The old
+  engine inserted continuation booleans. Empty fixed lists now stop after
+  the first execution.
+* For a failing integer in [-14,14] with threshold 13, Rust tried 5 when
+  Racket tried 9. Integer minimization now repeats productive passes and
+  tests prime factors. List shrinking respects forced end markers, tracks
+  changed positions, and bisects before redistributing values.
+* For [1,1,1] with a failing sum of 3, Rust tried [1,0,0] before [1].
+  The duplicate reducer now tries leaving out each member of a stalled group.
+* At a bound of 2^62, a rounded logarithm affected large draws. The sampler
+  now extracts the binary exponent before computing the mantissa logarithm.
+
+```sh
+python differential.py --replay reports/baseline.json --export reduced.json
+python differential.py --replay-all reports/unseen.json
+python audit.py
+sh ../test.sh
+```
+
+The audit reruns all historical inputs and reduced witnesses. It writes
+reports/audit.json and refreshes regressions.json only on a clean comparison.
+The standalone Racket suite checks the original two corpora and these reduced
+cases. The negative control below should exit with status 1. It corrupts a
+forced flag in the comparator copy when the integer upper bound is at least 5.
+The recorded example reduced from upper bound 39 and threshold 34 to upper
+bound 5 and threshold 1. This synthetic report is excluded from the audit.
+
+```sh
+python differential.py --control --family threshold --seed 2345 --cases 24 --out injected.json
+```

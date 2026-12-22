@@ -1,0 +1,34 @@
+import unittest
+
+from differential import compare, difference, draw, h
+
+
+class HarnessTests(unittest.TestCase):
+    def test_type_and_missing_field(self):
+        self.assertIsNotNone(difference(True, 1))
+        self.assertIsNotNone(difference(1, 1.0))
+        self.assertIsNotNone(difference({"accepted": False}, {}))
+
+    def test_first_difference(self):
+        event = dict(phase="shrink", draws=[3], choice_nodes=[dict(value=3)])
+        wrong = dict(event, choice_nodes=[dict(value=4)])
+        expected = dict(trace=[event, event], result={"status": "fail"})
+        actual = dict(trace=[event, wrong], result={"status": "pass"})
+        diff = compare(expected, actual)
+        self.assertEqual((diff["call"], diff["field"]), (1, ".choice_nodes[0].value"))
+        actual["trace"].pop()
+        self.assertEqual(compare(expected, actual)["category"], "length")
+        actual["trace"].append(event)
+        self.assertEqual(compare(expected, actual)["category"], "result.status")
+
+    def test_reproducible_generation(self):
+        def generate():
+            cases = []
+            h.run(lambda tc: cases.append(draw(tc, "list", 11)), seed=11,
+                  phases=[h.Phase.generate], test_cases=20, database=None)
+            return cases
+
+        first = generate()
+        self.assertEqual(first, generate())
+        self.assertGreater(len({x["seed"] for x in first}), 1)
+        self.assertGreater(len({x["program"]["maximum"] for x in first}), 1)

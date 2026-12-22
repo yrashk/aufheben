@@ -1,0 +1,96 @@
+import json
+import unittest
+from unittest.mock import patch
+
+import hegel as h
+from hegel import generators as g
+
+import reference as ref
+
+
+class Properties(unittest.TestCase):
+    def check(self, property_fn):
+        h.run(property_fn, seed=2026, test_cases=100, database=None)
+
+    def test_dependent_bounds(self):
+        def prop(tc):
+            a = tc.draw(g.integers(-(2**63), 2**63 - 1))
+            b = tc.draw(g.integers(-(2**63), 2**63 - 1))
+            lo, hi = sorted((a, b))
+            x = tc.draw(g.integers(lo, hi))
+            self.assertIs(type(x), int)
+            self.assertTrue(lo <= x <= hi)
+            self.assertEqual(tc.draw(g.integers(a, a)), a)
+        self.check(prop)
+
+    def test_lists_and_booleans(self):
+        def prop(tc):
+            size = tc.draw(g.integers(0, 10))
+            flags = tc.draw(g.lists(g.booleans(), min_size=size, max_size=size + 3))
+            self.assertTrue(size <= len(flags) <= size + 3)
+            self.assertTrue(all(type(flag) is bool for flag in flags))
+        self.check(prop)
+
+    def test_seeded_runs(self):
+        def prop(tc):
+            seed = tc.draw(g.integers(0, 2**64 - 1))
+            p = tc.draw(g.sampled_from(ref.PROGRAMS))
+            run = ref.record(p, seed)
+            self.assertEqual(run, ref.record(p, seed))
+            self.check_result(run)
+        self.check(prop)
+
+    def test_threshold_shrinking(self):
+        def prop(tc):
+            threshold = tc.draw(g.integers(1, 32))
+            seed = tc.draw(g.integers(0, 2**64 - 1))
+            p = dict(kind="integer", lo=0, hi=64, fail_at=threshold)
+            run = ref.record(p, seed)
+            if run["result"]["status"] == "fail":
+                self.assertEqual(run["result"]["draws"], [threshold])
+                self.check_result(run)
+        self.check(prop)
+
+    def check_result(self, run):
+        p, result = run["program"], run["result"]
+        failures = [e for e in run["trace"] if e["verdict"] == "fail"]
+        if not failures:
+            self.assertEqual(result, {"status": "pass"})
+            return
+        self.assertEqual(result["status"], "fail")
+        self.assertEqual(result["draws"], failures[-1]["draws"])
+        self.assertTrue(result["blob"])
+        replay = ref.record(p, 0, result["blob"])
+        self.assertEqual(replay["result"]["draws"], result["draws"])
+
+    def test_corpus(self):
+        runs = json.loads(ref.FILE.read_text())["runs"]
+        self.assertEqual(len(runs), len(ref.PROGRAMS) * len(ref.SEEDS))
+        for run in runs:
+            self.check_result(run)
+            p = run["program"]
+            if "fail_at" in p:
+                expected = [7] if p["kind"] == "list" else 10
+                self.assertEqual(run["result"]["draws"], [expected])
+            if p["kind"] == "boolean":
+                self.assertEqual({e["draws"][0] for e in run["trace"]}, {False, True})
+            if p.get("even_only"):
+                self.assertIn("reject", {e["verdict"] for e in run["trace"]})
+
+    def test_lossless_observations(self):
+        for n in (-(2**63), -(2**63) - 1, 2**63 - 1, 2**63 + 1, 2**100):
+            p = dict(kind="integer", lo=n, hi=n)
+            run = ref.record(p, 2**64 - 1)
+            event = run["trace"][0]
+            expected = ["integer", str(n)] if abs(n) >= 2**63 else n
+            self.assertEqual(event["draws"], [n])
+            self.assertEqual(event["choice_nodes"][0]["value"], expected)
+            self.assertEqual(ref.encode(event)["draws"], [expected])
+            self.assertEqual(ref.encode(run)["seed"], ["integer", str(2**64 - 1)])
+
+    def test_drift(self):
+        with patch.object(ref, "FILE") as file, patch("sys.argv", ["reference.py", "--check"]):
+            file.read_bytes.return_value = b"{}"
+            with self.assertRaisesRegex(SystemExit, "drift"):
+                ref.main()
+            file.write_bytes.assert_not_called()
