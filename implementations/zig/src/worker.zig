@@ -34,11 +34,27 @@ fn number(v: J) !f64 {
     };
 }
 
-fn parseProgram(v: J) !h.Program {
+fn parseProgram(a: Allocator, v: J) anyerror!h.Program {
     const kind = std.meta.stringToEnum(h.Kind, try str(get(v, "kind"))) orelse return error.Unsupported;
     var p = h.Program{ .kind = kind };
     if (kind == .weighted) p.p = try number(get(v, "p"));
-    if (!p.isBool()) p.bounds = .{ .lo = try int(get(v, "lo")), .hi = try int(get(v, "hi")) };
+    if (kind == .tuple) {
+        const parts = get(v, "parts");
+        if (parts != .array or parts.array.items.len > h.capacity) return error.Unsupported;
+        const children = try a.alloc(h.Program, parts.array.items.len);
+        for (parts.array.items, children) |raw, *leaf| {
+            const tag = try str(get(raw, "kind"));
+            if (eq(tag, "tuple") or eq(tag, "dependent")) return error.Unsupported;
+            leaf.* = try parseProgram(a, raw);
+        }
+        p.parts = children;
+    } else if (kind == .constant) {
+        p.offset = try int(get(v, "value"));
+    } else if (kind == .sample) {
+        const values = get(v, "values");
+        if (values != .array or values.array.items.len == 0) return error.InvalidProgram;
+        p.bounds.hi = @intCast(values.array.items.len - 1);
+    } else if (!p.isBool()) p.bounds = .{ .lo = try int(get(v, "lo")), .hi = try int(get(v, "hi")) };
     if (kind == .affine) {
         p.scale = try int(get(v, "scale"));
         p.offset = try int(get(v, "offset"));
@@ -65,13 +81,24 @@ fn num(x: i128) Num {
 const Trace = struct {
     out: std.ArrayList(u8),
     p: h.Program,
+    raw: J,
     count: usize = 0,
     fn draws(self: *Trace, e: h.Event) !void {
         const w = self.out.writer();
-        if (self.p.isBool()) return std.json.stringify(.{e.draws[0] != 0}, .{}, w);
-        var xs: [3]Num = undefined;
-        for (0..e.count) |i| xs[i] = num(e.draws[i]);
-        try std.json.stringify(xs[0..e.count], .{}, w);
+        if (self.p.kind == .tuple) try w.writeByte('[');
+        try w.writeByte('[');
+        for (0..e.count) |i| {
+            if (i != 0) try w.writeByte(',');
+            const leaf = self.p.part(i);
+            if (leaf.isBool()) {
+                try std.json.stringify(e.draws[i] != 0, .{}, w);
+            } else if (leaf.kind == .sample) {
+                const raw = if (self.p.kind == .tuple) get(self.raw, "parts").array.items[i] else self.raw;
+                try std.json.stringify(get(raw, "values").array.items[@intCast(e.values[i])], .{}, w);
+            } else try std.json.stringify(num(e.draws[i]), .{}, w);
+        }
+        try w.writeByte(']');
+        if (self.p.kind == .tuple) try w.writeByte(']');
     }
     fn observe(ctx: ?*anyopaque, e: h.Event) !void {
         const self: *Trace = @ptrCast(@alignCast(ctx.?));
@@ -84,10 +111,14 @@ const Trace = struct {
         try w.writeAll(",\"choice_nodes\":");
         if (e.phase == .unreported) return w.writeAll("null}");
         try w.writeByte('[');
+        var first = true;
         for (0..e.count) |i| {
-            if (i != 0) try w.writeByte(',');
-            if (self.p.isBool()) {
-                try std.json.stringify(.{ .type = "boolean", .value = e.values[i] != 0, .was_forced = self.p.p == 0 or self.p.p == 1, .constraints = .{ .p = self.p.p } }, .{}, w);
+            const leaf = self.p.part(i);
+            if (leaf.kind == .constant) continue;
+            if (!first) try w.writeByte(',');
+            first = false;
+            if (leaf.isBool()) {
+                try std.json.stringify(.{ .type = "boolean", .value = e.values[i] != 0, .was_forced = leaf.p == 0 or leaf.p == 1, .constraints = .{ .p = leaf.p } }, .{}, w);
             } else {
                 try std.json.stringify(.{ .type = "integer", .value = num(e.values[i]), .was_forced = false, .constraints = .{ .min_value = num(e.bounds[i].lo), .max_value = num(e.bounds[i].hi), .weights = null, .shrink_towards = 0 } }, .{}, w);
             }
@@ -96,18 +127,18 @@ const Trace = struct {
     }
 };
 fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
-    const p = try parseProgram(get(req, "program"));
-    var trace = Trace{ .out = std.ArrayList(u8).init(a), .p = p };
+    const p = try parseProgram(a, get(req, "program"));
+    var trace = Trace{ .out = std.ArrayList(u8).init(a), .p = p, .raw = get(req, "program") };
     const w = trace.out.writer();
     var settings = h.Settings{ .seed = 0, .budget = default_budget, .observe = Trace.observe, .context = &trace };
     if (get(req, "op") != .null and !eq(try str(get(req, "op")), "run")) {
-        if (!eq(try str(get(req, "op")), "replay") or p.isBool() or p.kind == .dependent) return error.Unsupported;
+        if (!eq(try str(get(req, "op")), "replay") or (p.kind != .integer and p.kind != .affine)) return error.Unsupported;
         const blob = try str(get(req, "blob"));
         const x = try tape.decode(blob);
         try w.writeAll("{\"event\":");
         var replay = p;
         if (p.fail_at == null) replay.fail_at = std.math.minInt(i128);
-        _ = try h.replay(replay, settings, .{ x, 0, 0 });
+        _ = try h.replay(replay, settings, h.scalar(x));
         try w.print(",\"blob\":\"{s}\"}}", .{blob});
         return trace.out.items;
     }
