@@ -1,0 +1,88 @@
+{
+  "clojure": {
+    "counts": {
+      "replay": 143,
+      "replay.trace.length": 2,
+      "replay.trace[].draws[]": 141,
+      "replay_equals_search": 143,
+      "run": 161,
+      "run.trace[].draws.length": 143,
+      "run_match": 18
+    },
+    "identity": {
+      "core": "0.51.0",
+      "java": "25.0.5.1",
+      "runtime": "1.12.6"
+    },
+    "revision": "6da98b8c715140eab3d84114f5d5fed25f62abc5",
+    "witnesses": {
+      "replay.trace.length": {
+        "actual": 18,
+        "field": ".trace.length",
+        "oracle": 1,
+        "request": {
+          "blob": "AAEAAAAACgUAAAAAAACAAA==",
+          "budget": 1,
+          "program": {
+            "even_only": false,
+            "fail_at": 2147483648,
+            "fail_through": 2147483648,
+            "hi": 2147483649,
+            "kind": "integer",
+            "lo": 2147483647
+          },
+          "seed": 17816704553623318382
+        }
+      },
+      "replay.trace[].draws[]": {
+        "actual": -2147483393,
+        "field": ".trace[0].draws[0]",
+        "oracle": -2147483427,
+        "request": {
+          "blob": "AAEAAAAACgQAAADdAACA",
+          "budget": 11,
+          "program": {
+            "even_only": false,
+            "fail_at": -2147483648,
+            "fail_through": -2147483427,
+            "hi": -2147483393,
+            "kind": "integer",
+            "lo": -2147483649
+          },
+          "seed": 17816704553623318318
+        }
+      },
+      "run.trace[].draws.length": {
+        "actual": 0,
+        "field": ".trace[7].draws.length",
+        "oracle": 1,
+        "request": {
+          "budget": 1,
+          "program": {
+            "even_only": false,
+            "fail_at": 2147483648,
+            "fail_through": 2147483648,
+            "hi": 2147483649,
+            "kind": "integer",
+            "lo": 2147483647
+          },
+          "seed": 17816704553623318382
+        }
+      }
+    }
+  },
+  "rust": {
+    "counts": {
+      "replay": 143,
+      "replay_match": 143,
+      "run": 161,
+      "run_match": 161
+    },
+    "identity": {
+      "binding": "0.54.8",
+      "core": "0.53.8"
+    },
+    "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f",
+    "witnesses": {}
+  }
+}

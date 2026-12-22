@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -55,6 +55,18 @@ def program(tc, family):
         if tc.draw(g.booleans()):
             lo, hi = -hi, -lo
         return dict(kind="integer", lo=lo, hi=hi)
+    if family == "int32-window":
+        # Force a change of host representation when a draw crosses the
+        # signed int boundary. Include windows straddling both endpoints.
+        pivot = 2**31
+        span = tc.draw(g.sampled_from([2, 7, 127, 128, 255, 256, 257, 4096, 65537]))
+        lo = pivot - num(1, span - 1)
+        hi = lo + span
+        left, right = num(lo + 1, pivot), num(pivot, hi - 1)
+        if tc.draw(g.booleans()):
+            lo, hi, left, right = -hi, -lo, -right, -left
+        return dict(kind="integer", lo=lo, hi=hi, fail_at=left, fail_through=right,
+                    even_only=tc.draw(g.booleans()))
     if family == "integer-int63":
         # OCaml int and Yojson Intlit change representation at these seams.
         # Cross either boundary and probe both sides of the small-pool cutoff.

@@ -313,3 +313,19 @@ with grouped elements matched all 98 histories with representable seeds
 and skipped 255. The first two campaigns covered only two representable
 seeds, so the third used a different salt to expand that comparison.
 Both bindings matched 345 replays on core 0.53.8.
+
+### Signed 32-bit windows
+
+After preparing Rust and Clojure, run with JDK 25 on PATH.
+
+```bash
+python int32.py > /tmp/int32-baseline.json
+diff -u reports/int32.json /tmp/int32-baseline.json
+```
+
+The [report](reports/int32.json) covers 160 generated cases and the
+[F76 bisection example](../FINDINGS.md#f76-native-clojure-skipped-the-upper-half-of-a-shrink-interval).
+Original Rust matched 161 searches and 143 replays. Original Clojure
+matched the 18 nonfailing runs. All 143 replay traces equal the full
+search trace for the same seed. [F75](../FINDINGS.md#f75-clojure-replay-can-start-at-the-correct-value-by-chance)
+shows how the first callback can conceal the missing replay setting.

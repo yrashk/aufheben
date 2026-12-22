@@ -27,6 +27,33 @@ class HarnessTests(unittest.TestCase):
                          [("reduced", 3), ("generated", 1), ("generated", 2)])
         self.assertEqual(list(cases(report, None))[-1], ("generated", 4))
 
+    def test_int32_windows(self):
+        import oracle
+        inputs = []
+        h.run(lambda tc: inputs.append(draw(tc, "int32-window", 17, True)),
+              seed=17, database=None, test_cases=48)
+        pivots = set()
+        failed = set()
+        for case in inputs:
+            p = case["program"]
+            pivot = 2**31 if p["hi"] > 0 else -2**31
+            pivots.add(pivot)
+            self.assertLess(p["lo"], p["fail_at"])
+            self.assertLessEqual(p["fail_at"], pivot)
+            self.assertLessEqual(pivot, p["fail_through"])
+            self.assertLess(p["fail_through"], p["hi"])
+            run = oracle.record(p, case["seed"], case["budget"])
+            for event in run["trace"]:
+                x, = event["draws"]
+                self.assertTrue(p["lo"] <= x <= p["hi"])
+                verdict = ("reject" if p["even_only"] and x % 2 else
+                           "fail" if p["fail_at"] <= x <= p["fail_through"] else "pass")
+                self.assertEqual(event["verdict"], verdict)
+                if verdict == "fail":
+                    failed.add(pivot)
+        self.assertEqual(pivots, {-2**31, 2**31})
+        self.assertEqual(failed, pivots)
+
     def test_int63_boundaries(self):
         programs = []
         h.run(lambda tc: programs.append(draw(tc, "integer-int63", 3)["program"]),

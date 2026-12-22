@@ -1496,6 +1496,48 @@ The [binding comparison](baselines/reports/continuation.json) checks
 callback draws and verdicts on the generated programs. Exact node counts
 come from the recorder. See the [recheck instructions](properties/README.md#list-extension-budget).
 
+## F75 Clojure replay can start at the correct value by chance
+
+**Original binding bug, second witness for [F02](#f02-clojure-ignores-reproduce-failure).**
+Draw from 2147483647…2147483649 and fail only at 2147483648. Use seed
+17816704553623318382, budget 1 and blob `AAEAAAAACgUAAAAAAACAAA==`.
+
+| Path | First draw | Replay callbacks |
+| --- | ---: | ---: |
+| Original Rust 0.54.8, core 0.53.8 | 2147483648 | 1 |
+| Original Clojure 6da98b8c, core 0.51.0 | 2147483648 | 18 |
+| Native Clojure | 2147483648 | 1 |
+
+The first draw already fails. This masks the missing setting if a test
+compares only the first value or the minimum. In the [boundary battery](baselines/reports/int32.json),
+all 143 original Clojure replays repeated their entire seeded search.
+Two agreed with Rust through the first callback. The other 141 differed
+immediately. The original Rust replay matched the oracle in all 143 cases.
+The separate empty draw on callback eight of this seeded example falls
+under [F14](#f14-successful-blob-replay-can-hide-different-seeded-searches).
+
+Run `python int32.py` from `baselines/` after preparing Rust and Clojure.
+The [native settings tests](implementations/clojure/test/aufheben/properties.clj)
+also cover the [F03 keyword](#f03-clojure-rejects-documented-health-check-keywords)
+and the difference between stopping at 50 and 459 rejected attempts.
+
+## F76 Native Clojure skipped the upper half of a shrink interval
+
+**Fixed during development.** With seed 2416530330386448247 and budget 31,
+draw from 0…256 and fail at 256. The [fixture](fixtures/oracle/unsigned-threshold.json)
+and original Rust with core 0.53.8 try 192 after 64. The first Clojure
+implementation went straight to 253. Both finished at 256 with blob
+`AAEAAAAACgIAAAAAAQ==`.
+
+When the midpoint 128 passed, the search revisited smaller cached values.
+A search over reduction distances increases the distance on success.
+Bisection over candidate values instead lowers the upper bound on success.
+Reversing the predicate for the latter restores the probes at 192, 224,
+240, 248 and 252. The [probe-order test](implementations/clojure/test/aufheben/properties.clj)
+checks all 22 attempts, including the final neighbor probes. The
+[original Rust comparison](baselines/int32.py) includes this case alongside
+the 160 generated windows.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

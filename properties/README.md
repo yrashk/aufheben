@@ -574,3 +574,20 @@ python differential.py --family sum-continuation --cases 96 --seed 9430729210084
 # Use the workers array from Required list elements or repeat --worker per port.
 python recheck.py reports/sum-continuation*.json "${workers[@]}"
 ```
+
+### Signed 32-bit windows
+
+`int32-window` places a bounded failure window around either signed 32-bit
+transition. Spans include 255, 256 and 257. Both endpoints remain outside
+the window, and optional parity filtering leaves the pivot eligible.
+The semantic test checks both signs, every draw and its verdict. The
+[new inputs](reports/clojure-int32.json) include fresh seeds and varied budgets.
+
+```bash
+w=../implementations/clojure/worker.sh
+python differential.py --family int32-window --cases 160 --vary-budget --seed 12733984061421979366 --out /tmp/int32.json --worker "$w"
+python recheck.py reports/clojure-int32.json --worker "$w" --worker 'racket ../implementations/racket/worker.rkt'
+```
+
+See the [Clojure setup and rechecks](../implementations/clojure/README.md)
+and [original replay comparison](../baselines/reports/int32.json).

@@ -1292,3 +1292,23 @@ The tested shape is one variable-length list of integers in 0…1 with
 minimum size one or two. A general probe budget must count choices across
 nested generators. The eight-element limit here follows from this shape's
 two choices per extra element and does not generalize to arbitrary draws.
+
+### Native Clojure and signed 32-bit windows
+
+[Native Clojure](implementations/clojure/README.md) on Clojure 1.12.6 and
+OpenJDK 21.0.13 matches 398 scalar fixture runs, 13,587 callbacks and
+134 independent blob replays. It skips 341 programs. Tested behavior includes
+exact choice constraints, probability endpoints, wide integers, rejection,
+health checks, exhaustion, affine windows, integer shrinking and final replay.
+Mixed scalar replay passed 64 tapes. The [fresh scalar campaign](properties/reports/clojure-scalars.json)
+covers 832 programs across 13 families. The combined replay of fresh and
+historical campaigns includes 5,456 generated and one reduced input.
+See [F76](FINDINGS.md#f76-native-clojure-skipped-the-upper-half-of-a-shrink-interval)
+for a fixed search-order error. General shrinking, collections, floats,
+text, stateful tests and full frontend compatibility remain open.
+
+The new [signed boundary campaign](properties/reports/clojure-int32.json)
+matched all 160 inputs across 15 worker paths including Clojure, Racket,
+Rust, OCaml, Java, Go, Nim, Julia, C++, TypeScript, Ruby, C#, F# and both
+Python paths. The [unmodified originals](baselines/reports/int32.json)
+were checked separately against callback projections, including the F76 case.

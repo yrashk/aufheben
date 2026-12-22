@@ -57,6 +57,23 @@ class Battery(unittest.TestCase):
             if not link.startswith(("https://", "#")):
                 self.assertTrue((ROOT / link.split("#")[0]).is_file(), link)
 
+    def test_int32_replay_checks_the_entire_trace(self):
+        data = json.loads((HERE / "reports/int32.json").read_text())
+        for name in ("rust", "clojure"):
+            self.assertEqual(data[name]["revision"], PINS[name])
+            self.assertEqual(data[name]["identity"]["core"], version(name))
+            self.assertEqual(data[name]["counts"]["run"], 161)
+            self.assertEqual(data[name]["counts"]["replay"], 143)
+        rust = data["rust"]["counts"]
+        self.assertEqual(rust["run_match"], rust["run"])
+        self.assertEqual(rust["replay_match"], rust["replay"])
+        clj = data["clojure"]["counts"]
+        self.assertEqual(clj["replay_equals_search"], clj["replay"])
+        self.assertEqual(clj["replay.trace.length"], 2)
+        self.assertEqual(clj["replay.trace[].draws[]"], 141)
+        self.assertEqual(clj["run.trace[].draws.length"], 143)
+        self.assertIn("## F75 ", (ROOT / "FINDINGS.md").read_text())
+
     def test_checks_more_than_counts(self):
         report = dict(
             identity=dict(runtime="1", core="0.53.8"),
