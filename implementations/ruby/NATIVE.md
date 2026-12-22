@@ -57,3 +57,11 @@ level and retries the remaining passes after an improvement. Incomplete
 tapes re-enter the callback, including attempts that delete the same
 child repeatedly. [Both Ruby APIs](test/branch_api_test.rb) infer this
 behavior from the choices. Their public keyword lists are unchanged.
+
+## Sibling reduction
+
+The [sibling reducer](lib/siblings.rb) caches complete ordered pairs and
+calls the original property on interrupted attempts. It reuses the
+[scalar passes](lib/shrink.rb) on one child at a time. The [test case](lib/choices.rb)
+tracks whether the property began drawing before it created both branches.
+Only two root children with one integer each enter this reducer.

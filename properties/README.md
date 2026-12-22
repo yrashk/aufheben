@@ -1608,3 +1608,28 @@ python recheck.py reports/clone-{shrink,window}.json \
   /tmp/{wide137,ruby137,ruby136,inter136,cancel136}.json --replay --check-fixed \
   --worker "ruby --disable-gems $b/ruby/worker.rb"
 ```
+
+### Opposite sibling offsets
+
+The two branch bounds in `clone-sibling-offsets` have opposite signs, up
+to 2²⁵⁶ in magnitude plus a small offset. Sign assignment and draw order
+vary independently. The [semantic test](test_clone_streams.py) swaps
+whole draw instructions, preserving the bound on each stream, and checks
+the final sum, reversed callback values and identical tape. The
+[deletion witness](https://yrashk.com/aufheben/findings.html#F106)
+exercises the prefix cache with distinct ranges.
+
+From this directory, use the six-worker array in
+[interleaved clone schedules](#interleaved-clone-schedules).
+
+```bash
+python differential.py --family clone-siblings --family clone-sibling-window \
+  --family clone-sibling-bounds --vary-budget --cases 64 --seed 8632194891 \
+  --out /tmp/ruby138.json --worker ruby --disable-gems "$b/ruby/worker.rb"
+python differential.py --family clone-sibling-offsets --vary-budget --cases 128 \
+  --seed 63120129107 --out /tmp/wide138.json --worker ruby --disable-gems "$b/ruby/worker.rb"
+python recheck.py /tmp/{ruby138,wide138}.json --replay --check-fixed "${workers[@]}"
+python clone_replay.py /tmp/{ruby138,wide138}.json "${workers[@]}"
+python recheck.py reports/clone-{siblings,sibling-window,sibling-bounds-before,sibling-ranges}.json \
+  --replay --check-fixed --worker "ruby --disable-gems $b/ruby/worker.rb"
+```

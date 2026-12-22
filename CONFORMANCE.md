@@ -2091,3 +2091,20 @@ The public test suite caught and [resolved a keyword change](https://yrashk.com/
 Both APIs exercised the 118-call reduction and one-call replay. The frozen
 corpus remained at 739 runs, 25,261 callbacks and 198 replays. Sibling
 shrinking and reduction of multiple choices within one clone remain open.
+
+### Sibling integer reduction in Ruby
+
+Ruby 3.4.6 matched 960 historical programs and two reductions, with
+667 successful replays and 667 changed predicates. The [new checks](properties/README.md#opposite-sibling-offsets)
+matched on Ruby, Racket, Nim, Julia and both Python paths. Each path ran
+320 fresh programs, 219 independent failure replays, 219 predicate changes
+and 1,554 schedule, type, exhaustion and bound edits. Each Ruby public API
+also checked that reversing draw order kept the same blob and the same
+111 calls, then reproduced the failure in one call.
+
+With the two additional frozen clone files, the Ruby verifier now matches
+754 runs and 25,905 calls with 211 independent replays. It skips nine cases
+requiring reduction of two integer draws from a single child. Larger sibling
+groups, dynamic branch creation and concurrent schedules remain open.
+The wide campaign measures the shared worker. The hiasinho generator still
+enforces its original signed 64-bit bounds.

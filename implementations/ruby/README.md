@@ -162,10 +162,35 @@ takes 118 calls to reach and confirm four. Replaying the resulting blob
 takes one callback. The hiasinho API retains its signed 64-bit bounds.
 The shared engine can use wider bounds in the portable worker.
 
-The worker honors generation-only schedules. It declines shrinking for
-sibling branches and multiple choices inside a branch. Public callbacks
-with those shapes use generation-only confirmation and replay. See the
+The worker honors generation-only schedules. Multiple choices inside a
+single branch still use generation-only confirmation and replay in public
+callbacks. The worker declines explicit reduction for those shapes. See the
 [nested shrink checks](../../properties/README.md#nested-scalar-shrinking).
 Count-dependent integer generation supports fixed and scaled
 element bounds. Filtered counted failures and counted reduction remain open.
 See the [interleaving campaign](../../properties/README.md#interleaved-clone-schedules).
+
+## Sibling reduction
+
+Create both children before drawing one integer from each. The reducer
+tries dropping and emptying branches, then shrinks each value in creation
+order. For example, with the hiasinho API,
+
+```ruby
+require "hegel"
+Hegel.test(seed: 1, test_cases: 1) do |tc|
+  left, right = tc.branch, tc.branch
+  gen = Hegel.integers(min_value: 0, max_value: 100)
+  y = right.draw(gen)
+  x = left.draw(gen)
+  raise "sum reached four" if x + y >= 4
+end
+```
+
+The example deliberately fails. In callback order the final draws are
+`[4, 0]`. Drawing left first gives `[0, 4]` and the same replay blob.
+Both public APIs check both orders in [the API tests](test/branch_api_test.rb).
+The [standalone verifier](verify.rb) includes the two frozen clone corpora.
+It reports nine skips for pairs drawn from a single child. See the
+[wide sibling campaign](../../properties/README.md#opposite-sibling-offsets)
+for additional bounds checked through the shared engine.
