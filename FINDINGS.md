@@ -2530,11 +2530,11 @@ engine already declined this predicate. The [saved results](properties/reports/f
 include the final verdict separately from the result.
 
 The two-element reducer assumed that a threshold of two guaranteed
-a failing pair. All four engines now report an unsupported minimum
-for this example. This prevents a false failure while leaving the
-three-element history open. The [semantic check](properties/counted_replay.py)
+a failing pair. At c710593 the engines began declining the unsupported
+minimum. The [three-element reducer](properties/README.md#three-element-counted-minima)
+now matches all 31 calls and the final blob on all five paths. The [semantic check](properties/counted_replay.py)
 requires the final event to fail and agree with the reported choices.
-The Python public frontend uses a separate fallback, discussed in F122.
+F122 covers the earlier Python frontend fallback.
 
 ## F122 The observed blob could point at an earlier failure
 
@@ -2553,8 +2553,32 @@ blob. The native frontend now publishes the final observation. Its
 that blob and checks the exception arguments. Both tapes can fail,
 so a successful replay alone cannot detect this error. The
 [regression](properties/test_counted_replay.py) also compares decoded
-choices. The final blob now matches, while 27 versus 31 callbacks
-remains an open history discrepancy.
+choices. The subsequent three-element reducer also matched all 31
+callbacks for F121. The fallback test retains a wider bound of four
+where only the returned minimum and its replay are checked.
+
+## F123 A generation prefix does not suppress a shrink probe
+
+Draw n in 0..3 and n integers in 0..3. Fail at n = 3 with budget 32.
+Python 0.6.1 on libhegel 0.53.8 starts shrinking `[3,1,3,0]` at both
+seeds 9 and 10. Both finish at `[3,0,0,0]`. The [oracle regression](properties/test_counted_replay.py)
+isolates a difference during chunk deletion.
+
+| Seed | Earlier completed tape | Deletion attempts |
+| --- | --- | --- |
+| 9 | `[2,0,2]` during shrinking | `[2,0,0]` |
+| 10 | `[2,0,1]` during generation | `[2,0]` interrupted, then `[2,0,0]` |
+
+The count requires two elements. A completed shrink attempt starting
+with `[2,0]` lets the shrinker predict that stopping there will overrun.
+A generation callback with that prefix does not have the same effect.
+The native reducers now keep this cache local to shrinking. Across
+[the campaigns and all starting triples](properties/README.md#three-element-counted-minima),
+89 histories contained the interrupted deletion. The
+[original Rust frontend](baselines/reports/rust-counted.json) agreed
+with Python on callback draws, verdicts and status in those campaigns.
+The [initial Racket report](properties/reports/counted-three-before.json)
+records 29 unsupported histories in 32 programs before this reducer.
 
 ## Maintaining this file
 

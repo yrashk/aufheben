@@ -575,8 +575,61 @@ function shrink_counted!(p,trace,rng)
     empty = verdict(p,[0]) == "fail"
     single = !empty && verdict(p,[1,0]) == "fail"
     pair = !empty && !single && verdict(p,[2,0,0]) == "fail"
-    if p["lo"] != 0 || (!empty && (hi > 10 || !(single || pair)))
+    triple = hi == 3 && n == 3 && !(empty || single || pair)
+    if p["lo"] != 0 || (!empty && (hi > 10 || !(single || pair || triple)))
         throw(ArgumentError("unsupported counted minimum"))
+    end
+    if triple
+        visited_tapes = Set{Tuple}([Tuple(initial)])
+        function fresh(xs,accepted=false)
+            Tuple(xs) in visited_tapes && return
+            push!(visited_tapes,Tuple(xs))
+            probe(xs,accepted)
+        end
+        probe([0])
+        for k in 1:2
+            fresh([k;initial[2:k+1]])
+            for _ in 1:3
+                child = spawn!(rng)
+                xs = [k; [integer!(child,0,bound(k)) for _ in 1:k]]
+                push!(visited_tapes,Tuple(xs))
+                probe(xs)
+            end
+        end
+        for i in 2:4
+            fresh(setindex!(copy(initial),0,i))
+        end
+        # Try the count group again after reducing an equal pair of elements.
+        tail = initial[2:4]
+        while true
+            if 3 in tail
+                for k in 1:2
+                    fresh([k; [x == 3 ? k : x for x in tail[1:k]]])
+                end
+            end
+            duplicate = findfirst(x -> x != 0 && count(==(x),tail) > 1,tail)
+            isnothing(duplicate) && break
+            tail = replace(tail,tail[duplicate]=>0)
+            fresh([3;tail],true)
+        end
+        all(>(0),tail) && fresh([3,0,0,last(tail)],true)
+        fresh([3,0,0,0],true)
+        # Skip a truncated deletion if a completed tape predicts overrun.
+        any(xs -> xs[1] == 2 && xs[2] == 0,visited_tapes) || fresh([2,0])
+        fresh([2,0,0])
+        fresh([1,0])
+        bound(3) >= 2 && fresh([1,2])
+        for i in 2:3
+            fresh(setindex!([2,0,0],1,i))
+        end
+        for i in 2:3, v in 2:bound(3)
+            fresh(setindex!([2,0,0],v,i))
+        end
+        for vs in ((1,bound(3)),2:bound(3)-1), i in 2:4, v in vs
+            fresh(setindex!([3,0,0,0],v,i))
+        end
+        push!(trace,event!(Case(nothing,Any[3,0,0,0]),p,"final"))
+        return Object("status"=>"fail","draws"=>[3,0,0,0],"blob"=>blob([3,0,0,0]))
     end
     if pair
         a,b = initial[2:3]

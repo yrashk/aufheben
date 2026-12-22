@@ -215,5 +215,10 @@ end
     @test out["result"]["draws"] == [2,0,0]
     @test A.replay(p,out["result"]["blob"]) == last(out["trace"])
     @test A.runprogram(merge(p,A.Object("fail_through"=>1)),0,1)["result"]["status"] == "pass"
-    @test_throws ArgumentError A.runprogram(merge(p,A.Object("hi"=>3,"multiple_of"=>3,"fail_at"=>2)),0,1)
+    three = merge(p,A.Object("hi"=>3,"multiple_of"=>3,"fail_at"=>2))
+    out = A.runprogram(three,0,1)
+    @test length(out["trace"]) == 31
+    @test out["result"]["draws"] == [3,0,0,0]
+    @test A.replay(three,out["result"]["blob"]) == last(out["trace"])
+    @test_throws ArgumentError A.runprogram(merge(three,A.Object("hi"=>4)),0,1)
 end

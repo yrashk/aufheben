@@ -618,8 +618,8 @@ class Run:
         return best
 
     def try_counted_branch(self, callback, case, original, rng, tape):
-        """Try a minimum with up to two elements. Only the callback can confirm the shape."""
-        from .counted import reductions, neighbors, one_element, two_elements
+        """Try a minimum with up to three elements. Only the callback can confirm the shape."""
+        from .counted import reductions, neighbors, one_element, two_elements, three_elements
         from .errors import Flaky
         from .wire import blob
 
@@ -641,7 +641,7 @@ class Run:
                 raise Flaky("The original failure did not reproduce")
             return probe, outcome, failed
 
-        def try_two(hi, second):
+        def try_longer(hi, second):
             # The one-element prefix passed. Discover the
             # two-element bounds by running the callback.
             class ShapeChanged(Exception):
@@ -653,24 +653,41 @@ class Run:
                     raise ShapeChanged
                 return constraints["max_value"]
 
-            def pair_probe(xs, allowance, accept):
+            def probe(xs, allowance, accept):
                 test, _, reproduced = attempt(xs, "shrink", allowance, accept)
                 actual = node_values(test.nodes)
                 if len(actual) < 2 or actual[:len(xs)] != xs:
                     raise ShapeChanged
-                if xs[0] == 1 and (len(actual) != 2 or reproduced):
-                    raise ShapeChanged
                 second[xs[0]] = test.nodes[1]["constraints"]
-                if xs[0] == 2 and (len(actual) != 3 or
-                        ((accept or xs == [2, 0, 0]) and not reproduced)):
+                if xs[0] < minimum and reproduced:
+                    raise ShapeChanged
+                if xs[0] == minimum and (len(actual) != minimum+1 or
+                        ((accept or not any(xs[1:])) and not reproduced)):
                     raise ShapeChanged
                 return actual
 
+            minimum = 2
+            shorter = [[1, tape[1]]]
             try:
-                two_elements(tape, hi, limit, pair_probe)
+                shorter.extend(probe([1], 16, False) for _ in range(3))
+                if tape[0] > 2:
+                    prefix = [2, *tape[1:3]]
+                    test, _, matched = attempt(prefix, "shrink", accept=True)
+                    if node_values(test.nodes) != prefix:
+                        return None
+                    shorter.append(prefix)
+                    second[2] = test.nodes[1]["constraints"]
+                    if not matched:
+                        if hi != 3 or tape[0] != 3:
+                            return None
+                        minimum = 3
+                if minimum == 3:
+                    three_elements(tape, limit, probe, shorter)
+                else:
+                    two_elements(tape, hi, limit, probe, shorter)
             except ShapeChanged:
                 return None
-            final, outcome, _ = attempt([2, 0, 0], "final")
+            final, outcome, _ = attempt([minimum] + [0]*minimum, "final")
             return outcome.exception, blob(node_values(final.nodes))
 
         for _ in range(5):
@@ -693,7 +710,7 @@ class Run:
                         second[prefix[0]] = trial.nodes[1]["constraints"]
                     if prefix[0] == 1 and not extra and (adopt or prefix[1] == 0):
                         if adopt and not matched and node_values(trial.nodes) == prefix:
-                            return try_two(hi, second)
+                            return try_longer(hi, second)
                         if not matched or node_values(trial.nodes) != prefix:
                             return None
                 final, outcome, _ = attempt([1, 0], "final")

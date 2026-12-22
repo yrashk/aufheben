@@ -216,6 +216,11 @@ block countedFilterWindow:
   p["fail_through"] = %1
   doAssert generate(p,seeded(0),1)["result"]["status"].str == "pass"
   let three = %*{"kind":"counted","lo":0,"hi":3,"fail_at":2,"multiple_of":3}
+  let triple = generate(three,seeded(0),1)
+  doAssert triple["trace"].len == 31
+  doAssert triple["result"]["draws"] == %*[3,0,0,0]
+  doAssert replay(three,triple["result"]["blob"].str) == triple["trace"][^1]
+  three["hi"] = %4
   var unsupported = false
   try: discard generate(three,seeded(0),1)
   except ValueError: unsupported = true

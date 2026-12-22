@@ -851,7 +851,7 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 135 default families include `clone-streams` and `clone-failures`.
+The 136 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step begins with an operation and
@@ -1158,3 +1158,32 @@ between the final failure and decoded blob. It also asks the live oracle
 to reject each changed-predicate replay. The separate [boundary witnesses](reports/filtered-minimum-before.json)
 include a minimum of three outside this family's supported history
 range. See [F120–F122](../FINDINGS.md#f120-a-filter-can-remove-the-lower-endpoint-or-the-entire-window).
+
+### Three-element counted minima
+
+The `counted-three` family draws n in 0..3, then n integers in 0..3
+or 0..floor(3/max(1,n)). Only three fails. Shorter positive counts
+either pass or are rejected by a divisibility filter. The worker sees
+both the declared failure window and the filter.
+
+From `properties/`, use the five-worker array above.
+
+```bash
+python differential.py --family counted-three --seed 2691051783 --cases 320 \
+  --vary-budget --out /tmp/three.json
+python differential.py --family counted-three --seed 9916507286 --cases 192 \
+  --budget 1 --out /tmp/three-single.json \
+  --worker python -S ../implementations/python/frontend_worker.py
+python counted_starts.py --seed 76158992356 --out /tmp/starts.json
+cmp /tmp/starts.json reports/counted-three-starts.json
+python recheck.py reports/counted-three*.json reports/filtered-minimum-before.json \
+  --replay --check-fixed "${workers[@]}"
+python -m unittest test_counted_replay
+```
+
+[Seed selection](counted_starts.py) uses the pinned oracle with only
+generation enabled and stops when every initial failing triple has
+appeared once per bound rule. The 64 fixed-bound and eight count-dependent
+starts are then rerun with shrinking enabled. This exhausts the possible
+starting triples under those bounds. It does not exhaust random suffixes,
+seeds, budgets or predicates. See [F123](../FINDINGS.md#f123-a-generation-prefix-does-not-suppress-a-shrink-probe).

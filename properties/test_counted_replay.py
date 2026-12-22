@@ -6,6 +6,38 @@ from counted_replay import check, expected, oracle_check, raw, validate_history,
 
 
 class CountedReplay(unittest.TestCase):
+    def test_every_three_element_start(self):
+        from itertools import product
+        import reference as ref
+        path = Path(__file__).parent / "reports/counted-three-starts.json"
+        batch, = json.loads(path.read_text())["batches"]
+        remaining = {(sized, *xs) for sized in (False, True)
+                     for xs in product(range(2 if sized else 4), repeat=3)}
+        for case in batch["inputs"]:
+            p = case["program"]
+            run = ref.record(p, case["seed"], budget=case["budget"])
+            validate_history(p, run)
+            first = run["trace"][0]
+            self.assertEqual(first["verdict"], "fail")
+            n, *xs = first["draws"]
+            self.assertEqual(n, 3)
+            remaining.remove((p["sized"], *xs))
+            self.assertEqual(run["result"]["draws"], [3, 0, 0, 0])
+        self.assertFalse(remaining)
+
+    def test_generation_prefix_does_not_suppress_deletion(self):
+        import reference as ref
+        p = dict(kind="counted", lo=0, hi=3, fail_at=3)
+        for seed in (9, 10):
+            run = ref.record(p, seed, budget=32)
+            validate_history(p, run)
+            generated = [e["draws"] for e in run["trace"] if e["phase"] == "generate"]
+            shrink = [e["draws"] for e in run["trace"] if e["phase"] == "shrink"]
+            self.assertEqual(generated[-1], [3, 1, 3, 0])
+            self.assertEqual([2, 0, 1] in generated, seed == 10)
+            self.assertEqual([2, 0, 2] in shrink[:9], seed == 9)
+            self.assertEqual([2, 0] in shrink, seed == 10)
+
     def test_filtered_minima_and_stale_blobs(self):
         import reference as ref
         path = Path(__file__).parent / "reports/filtered-minimum-before.json"

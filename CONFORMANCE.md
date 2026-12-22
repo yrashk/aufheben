@@ -1766,7 +1766,30 @@ The [original binding baseline](baselines/reports/rust-counted.json)
 also includes three separate boundary examples. Its totals are 2,918
 programs, 173,327 callbacks and 1,788 replays. Native full-history
 coverage for this family stops at minimum two with bounds through ten.
-For the minimum-three example, four paths report an unsupported reducer.
-Native Python's public API reproduces the correct final tape with a
-different history. See [commands](properties/README.md#count-filters-and-failure-windows)
+At c710593 four paths declined the minimum-three example and the Python
+public API reproduced the final tape with a different history. The next
+campaign closes that specific gap. See [commands](properties/README.md#count-filters-and-failure-windows)
 and [F120–F122](FINDINGS.md#f120-a-filter-can-remove-the-lower-endpoint-or-the-entire-window).
+
+### Counted failure histories with a three-element minimum
+
+The 136th family covers a maximum count of three and fixed or
+count-dependent element bounds. Both smaller positive counts pass
+or both are filtered out. Across the [initial campaign](properties/reports/counted-three-before.json),
+[varied budgets](properties/reports/counted-three.json) and
+[single-case budgets](properties/reports/counted-three-single.json),
+the oracle reached 70 of 72 possible starting triples. The separate
+[seed search](properties/reports/counted-three-starts.json) supplies all
+72 independently. See the [commands and scope](properties/README.md#three-element-counted-minima).
+
+Racket, Julia, Nim and both Python paths each matched 616 generated
+inputs plus one reduction, 14,472 callbacks, 457 failure replays and
+457 changed predicates. There were 5,286 rejections and 89 interrupted
+deletions. The three [boundary witnesses](properties/reports/filtered-minimum-before.json)
+also matched independently, including all 31 calls and the final tape
+for F121. The five paths also passed the 2,336 earlier counted histories
+and 1,594 replays. The [original Rust comparison](baselines/reports/rust-counted.json)
+now covers 3,535 programs, 187,799 callbacks and 2,245 replays.
+See [F123](FINDINGS.md#f123-a-generation-prefix-does-not-suppress-a-shrink-probe)
+for a cache distinction. Higher count limits for this minimum,
+larger minima and arbitrary predicates remain open.

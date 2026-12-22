@@ -22,7 +22,9 @@ SUITES = {
                 "counted-one-before", "counted-one", "counted-one-single",
                 "counted-two-before", "counted-two-cache-before", "counted-two-fresh", "counted-two-single",
                 "filtered-minimum-before", "counted-filter-window-before",
-                "counted-filter-window", "counted-filter-window-single"),
+                "counted-filter-window", "counted-filter-window-single",
+                "counted-three-before", "counted-three", "counted-three-single",
+                "counted-three-starts"),
     "streams": (
         "clone-before", "clone-streams", "clone-shrink", "clone-window",
         "clone-siblings", "clone-sibling-window", "clone-sibling-bounds-before",

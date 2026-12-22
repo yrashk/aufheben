@@ -496,8 +496,64 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
   let empty = verdict(p,%*[0]) == "fail"
   let single = not empty and verdict(p,%*[1,0]) == "fail"
   let pair = not empty and not single and verdict(p,%*[2,0,0]) == "fail"
-  if p["lo"].asInt != 0 or (not empty and (hi > 10 or not (single or pair))):
+  let triple = hi == 3 and n == 3 and not (empty or single or pair)
+  if p["lo"].asInt != 0 or (not empty and (hi > 10 or not (single or pair or triple))):
     raise newException(ValueError, "unsupported counted minimum")
+  if triple:
+    var tapes = toHashSet([initial])
+    proc fresh(xs: seq[int], accepted = false) =
+      if xs in tapes: return
+      tapes.incl(xs)
+      probe(xs,accepted)
+    probe(@[0])
+    for k in 1..2:
+      fresh(@[k] & initial[1..k])
+      for _ in 1..3:
+        let child = rng.spawn
+        var xs = @[k]
+        for _ in 1..k: xs.add(child.integer(0,bound(k)))
+        tapes.incl(xs)
+        probe(xs)
+    for i in 1..3:
+      var xs = initial
+      xs[i] = 0
+      fresh(xs)
+    # Retry the count group after reducing a duplicate among the elements.
+    var tail = initial[1..3]
+    while true:
+      if 3 in tail:
+        for k in 1..2:
+          fresh(@[k] & tail[0..<k].mapIt(if it == 3: k else: it))
+      var duplicate = 0
+      for x in tail:
+        if x != 0 and tail.countIt(it == x) > 1: duplicate = x
+      if duplicate == 0: break
+      tail = tail.mapIt(if it == duplicate: 0 else: it)
+      fresh(@[3] & tail,true)
+    if 0 notin tail: fresh(@[3,0,0,tail[^1]],true)
+    fresh(@[3,0,0,0],true)
+    # Completed prefixes predict an overrun during chunk deletion.
+    if not tapes.anyIt(it[0] == 2 and it[1] == 0): fresh(@[2,0])
+    fresh(@[2,0,0])
+    fresh(@[1,0])
+    if bound(3) >= 2: fresh(@[1,2])
+    for i in 1..2:
+      var xs = @[2,0,0]
+      xs[i] = 1
+      fresh(xs)
+    for i in 1..2:
+      for v in 2..bound(3):
+        var xs = @[2,0,0]
+        xs[i] = v
+        fresh(xs)
+    for vs in [@[1,bound(3)],toSeq(2..<bound(3))]:
+      for i in 1..3:
+        for v in vs:
+          var xs = @[3,0,0,0]
+          xs[i] = v
+          fresh(xs)
+    trace.add(initCase(nil,@[%3,%0,%0,%0]).event(p,"final"))
+    return %*{"status":"fail","draws":[3,0,0,0],"blob":blob(@[%3,%0,%0,%0])}
   if pair:
     let a = initial[1]
     let b = initial[2]

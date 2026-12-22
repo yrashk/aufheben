@@ -14,6 +14,12 @@ from differential import h, oracle, ref
 
 
 def cases(report, families):
+    if "examples" in report:
+        for example in report["examples"]:
+            case = example["case"]
+            if not families or case["program"]["kind"] in families:
+                yield "witness", case
+        return
     for batch in report["batches"]:
         if families and batch["family"] not in families:
             continue
@@ -121,7 +127,9 @@ def main():
             parser.error("no eligible failures for changed-predicate controls")
         print(f"{controls} changed predicates per worker")
     reduced = sum(origin == "reduced" for origin, _ in inputs)
-    print(f"{len(inputs)-reduced} generated, {reduced} reduced, {len(workers)} workers, "
+    witnesses = sum(origin == "witness" for origin, _ in inputs)
+    label = f"{witnesses} witnesses, " if witnesses else ""
+    print(f"{len(inputs)-reduced-witnesses} generated, {reduced} reduced, {label}{len(workers)} workers, "
           f"{failures} differences")
     return int(bool(failures))
 

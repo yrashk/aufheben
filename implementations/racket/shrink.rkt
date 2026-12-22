@@ -204,6 +204,50 @@
       (for* ([i '(1 2)] [x (in-range 1 (add1 (min 5 (limit 2))))])
         (element i x)))))
 
+;; Count and elements bounded by three. Keep complete tapes in the cache,
+;; including the three random continuations for each smaller branch.
+(define (shrink-three p rng initial probe)
+  (define (limit k) (if (hash-ref p 'sized #f) (quotient 3 k) 3))
+  (define seen (make-hash (list (cons initial #t))))
+  (define (fresh xs [accepted? #f])
+    (unless (hash-has-key? seen xs)
+      (hash-set! seen xs #t)
+      (probe xs accepted?)))
+  (probe '(0))
+  (for ([k '(1 2)])
+    (fresh (cons k (take (cdr initial) k)))
+    (for ([_ 3])
+      (define child (spawn rng))
+      (define params (parameters child))
+      (define xs (cons k (for/list ([_ k]) (integer-draw child params 0 (limit k)))))
+      (hash-set! seen xs #t)
+      (probe xs)))
+  (for ([i '(1 2 3)]) (fresh (list-set initial i 0)))
+  ;; A group containing the count must be tried as a shorter sequence.
+  ;; Revisit it after shrinking equal elements separately.
+  (let duplicates ([tail (cdr initial)])
+    (when (member 3 tail)
+      (for ([n '(1 2)])
+        (fresh (cons n (for/list ([x (take tail n)]) (if (= x 3) n x))))))
+    (define dup (check-duplicates (filter positive? tail)))
+    (cond [dup
+           (define next (for/list ([x tail]) (if (= x dup) 0 x)))
+           (fresh (cons 3 next) #t)
+           (duplicates next)]
+          [(andmap positive? tail) (fresh (list 3 0 0 (last tail)) #t)]))
+  (fresh '(3 0 0 0) #t)
+  ;; A completed prefix predicts the overrun during chunk deletion.
+  (unless (for/or ([xs (in-hash-keys seen)]) (and (= (car xs) 2) (zero? (cadr xs))))
+    (fresh '(2 0)))
+  (fresh '(2 0 0))
+  (fresh '(1 0))
+  (when (>= (limit 3) 2) (fresh '(1 2)))
+  (for ([i '(1 2)]) (fresh (list-set '(2 0 0) i 1)))
+  (for* ([i '(1 2)] [x (in-range 2 (add1 (limit 3)))])
+    (fresh (list-set '(2 0 0) i x)))
+  (for* ([vs (list (list 1 (limit 3)) (range 2 (limit 3)))] [i '(1 2 3)] [x vs])
+    (fresh (list-set '(3 0 0 0) i x))))
+
 (define (shrink-counted p rng generated initial)
   (define log (make-list 5 (evaluate p initial "unreported")))
   (define (probe xs [accepted? #f])
@@ -214,6 +258,7 @@
     (cond [(equal? (verdict p '(0)) "fail") (shrink-zero p rng initial probe) '(0)]
           [(equal? (verdict p '(1 0)) "fail") (shrink-one p rng initial probe) '(1 0)]
           [(equal? (verdict p '(2 0 0)) "fail") (shrink-two p rng initial probe) '(2 0 0)]
+          [(= (hash-ref p 'hi) 3) (shrink-three p rng initial probe) '(3 0 0 0)]
           [else (error 'shrink-counted "unsupported counted minimum")]))
   (values (append generated (reverse log) (list (evaluate p minimum "final")))
           (hash 'status "fail" 'draws minimum 'blob (failure-blob minimum))))

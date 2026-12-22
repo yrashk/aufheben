@@ -62,10 +62,17 @@ class NativeProperties(unittest.TestCase):
         self.assertEqual(attempts[8:13], [[1, 1], [1, 1], [1, 3], [1, 3], [2, 1, 0]])
 
     def test_counted_filtered_fallback_blob(self):
+        for hi in (3, 4):
+            with self.subTest(hi=hi):
+                self.check_filtered_blob(hi)
+
+    def check_filtered_blob(self, hi):
         events = []
+        attempts = []
 
         def prop(tc):
-            gen = g.integers(0, 3)
+            attempts.append(None)
+            gen = g.integers(0, hi)
             n = tc.draw(gen)
             xs = [tc.draw(gen) for _ in range(n)]
             tc.assume(n % 3 == 0)
@@ -76,6 +83,8 @@ class NativeProperties(unittest.TestCase):
             hegel.run(prop, seed=0, test_cases=1, database=None,
                       observability_phases=[hegel.Phase.generate, hegel.Phase.shrink])
         self.assertEqual(failure.exception.args, ([0, 0, 0],))
+        if hi == 3:
+            self.assertEqual(len(attempts), 31)
         final = [e for e in events if e.type == "test_case"][-1].metadata
         self.assertIsNone(final.phase)
         self.assertEqual(final.reproduction_blob, blob([3, 0, 0, 0]))
@@ -83,7 +92,7 @@ class NativeProperties(unittest.TestCase):
             hegel.run(prop, database=None, reproduce_blob=final.reproduction_blob)
         self.assertEqual(replayed.exception.args, failure.exception.args)
 
-    def test_counted_pass_at_two_falls_back(self):
+    def test_counted_pass_at_two(self):
         def prop(tc):
             gen = g.integers(0, 3)
             xs = [tc.draw(gen) for _ in range(tc.draw(gen))]

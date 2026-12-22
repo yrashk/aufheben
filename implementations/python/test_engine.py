@@ -15,8 +15,13 @@ class Conformance(unittest.TestCase):
         self.assertEqual(result["draws"], [2, 0, 0])
         self.assertEqual(trace[-1], replay(p, result["blob"]))
         self.assertEqual(run_program(dict(p, fail_through=1), 0, 1)[1]["status"], "pass")
+        three = dict(p, hi=3, multiple_of=3, fail_at=2)
+        trace, result = run_program(three, 0, 1)
+        self.assertEqual(len(trace), 31)
+        self.assertEqual(result["draws"], [3, 0, 0, 0])
+        self.assertEqual(trace[-1], replay(three, result["blob"]))
         with self.assertRaises(ValueError):
-            run_program(dict(p, hi=3, multiple_of=3, fail_at=2), 0, 1)
+            run_program(dict(three, hi=4), 0, 1)
 
     def test_counted_replay_consumes_only_valid_prefix(self):
         for hi in range(2, 33):

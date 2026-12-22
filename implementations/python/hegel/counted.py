@@ -1,4 +1,4 @@
-"""Reduction of a counted integer sequence with a minimum count of zero, one or two."""
+"""Reduction of a counted integer sequence with a minimum count of up to three."""
 from .engine import int_node, verdict
 from .wire import blob
 
@@ -10,7 +10,8 @@ def shrink_counted(p, trace, rng):
     empty = verdict(p, [0]) == "fail"
     single = not empty and hi <= 10 and verdict(p, [1, 0]) == "fail"
     pair = not (empty or single) and hi <= 10 and verdict(p, [2, 0, 0]) == "fail"
-    if p["lo"] != 0 or not (empty or single or pair):
+    triple = hi == 3 and n == 3 and not (empty or single or pair)
+    if p["lo"] != 0 or not (empty or single or pair or triple):
         raise ValueError("unsupported counted predicate")
 
     def event(xs, phase, accepted=False):
@@ -40,10 +41,17 @@ def shrink_counted(p, trace, rng):
             event(xs, "shrink", accepted)
             return xs
 
-        if pair:
-            probe([1, initial[1]], 0, False)
-            two_elements(initial, hi, limit, probe)
-            best = [2, 0, 0]
+        if pair or triple:
+            shorter = [probe([1, initial[1]], 0, False)]
+            shorter.extend(probe([1], 16, False) for _ in range(3))
+            if n > 2:
+                shorter.append(probe([2, *initial[1:3]], 0, pair))
+            if triple:
+                three_elements(initial, limit, probe, shorter)
+                best = [3, 0, 0, 0]
+            else:
+                two_elements(initial, hi, limit, probe, shorter)
+                best = [2, 0, 0]
         else:
             for xs, extra, accepted in one_element(initial, hi, lambda k: p.get("sized")):
                 probe(xs, extra, accepted)
@@ -134,15 +142,10 @@ def one_element(initial, hi, diverges):
                     yield [1, x], 0, False
 
 
-def two_elements(initial, hi, limit, probe):
+def two_elements(initial, hi, limit, probe, prior):
     """Minimize a count with two surviving elements, including passing branches."""
     n, a, b = initial[:3]
-    seen = {a}
-    for _ in range(3):
-        seen.add(probe([1], 16, False)[1])
-
-    if n > 2:
-        probe([2, a, b], 0, True)
+    seen = {xs[1] for xs in prior if xs[0] == 1}
     if a:
         probe([2, 0, b], 0, False)
     if b:
@@ -187,3 +190,59 @@ def two_elements(initial, hi, limit, probe):
             for i in range(2):
                 for x in range(1, min(5, limit(2))+1):
                     element(i, x, 0)
+
+
+def three_elements(initial, limit, probe, shorter):
+    """Count and elements bounded by three. Counts one and two did not fail."""
+    seen = {tuple(initial), *map(tuple, shorter)}
+    for _ in range(3):
+        seen.add(tuple(probe([2], 16, False)))
+
+    def attempt(xs, accepted=False):
+        key = tuple(xs)
+        if key not in seen:
+            seen.add(key)
+            probe(xs, 0, accepted)
+
+    for i in range(1, 4):
+        attempt(initial[:i] + [0] + initial[i+1:])
+
+    # Each equal-value group is tried together, including the count.
+    # Revisit the count group after simplifying a different duplicate.
+    best = initial
+    for _ in range(2):
+        if 3 in best[1:]:
+            for n in (1, 2):
+                attempt([n if x == 3 else x for x in best[:n+1]])
+        duplicate = next((x for x in best[1:] if x and best[1:].count(x) > 1), None)
+        if duplicate is None:
+            break
+        best = [3] + [0 if x == duplicate else x for x in best[1:]]
+        attempt(best, True)
+    if all(best):
+        attempt([3, 0, 0, best[3]], True)
+    attempt([3, 0, 0, 0], True)
+
+    # Chunk deletion can expose an incomplete prefix. Previously completed
+    # prefixes let the shrinker predict that overrun without a callback.
+    if not any(xs[:2] == (2, 0) for xs in seen):
+        attempt([2, 0])
+    attempt([2, 0, 0])
+    attempt([1, 0])
+    if limit(3) >= 2:
+        attempt([1, 2])
+    for i in (1, 2):
+        xs = [2, 0, 0]
+        xs[i] = 1
+        attempt(xs)
+    for i in (1, 2):
+        for x in range(2, limit(3)+1):
+            xs = [2, 0, 0]
+            xs[i] = x
+            attempt(xs)
+    for values in ((1, limit(3)), range(2, limit(3))):
+        for i in range(1, 4):
+            for x in values:
+                xs = [3, 0, 0, 0]
+                xs[i] = x
+                attempt(xs)
