@@ -245,6 +245,15 @@ int main() {
     Validation_IntegersMinGreaterThanMax();
     Validation_IntegersMinEqualMaxDoesNotThrow();
 
+    auto alias = gs::one_of<int>({gs::just(7), gs::integers<int>({7,7}),
+                                  gs::sampled_from(std::vector<int>{7,7})});
+    auto pairs = gs::vectors(gs::tuples(alias,alias), {1,4});
+    hegel::test([&](hegel::TestCase& tc) {
+        auto rows = tc.draw(pairs);
+        assert(!rows.empty() && rows.size() <= 4);
+        for (auto [a,b] : rows) assert(a == 7 && b == 7);
+    }, {.test_cases=64,.seed=784363408});
+
     auto g = gs::integers<int>({-100,100});
     hegel::test([&](hegel::TestCase& tc) {
         int x = tc.draw("even",g.filter([](int n){return n%2==0;}));

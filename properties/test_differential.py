@@ -5,6 +5,37 @@ from differential import compare, difference, draw, h
 
 
 class HarnessTests(unittest.TestCase):
+    def test_nested_alias_paths(self):
+        import oracle
+        cases = []
+        h.run(lambda tc: cases.append(draw(tc, "nested-alias-paths", 18645, budget=12)),
+              seed=18645, test_cases=32, database=None)
+        shapes, paths = set(), set()
+        for case in cases:
+            p = case["program"]
+            options = p["element"]["parts"][1]["element"]["parts"]
+            x = options[0]["value"]
+            for event in oracle.record(p, case["seed"], case["budget"])["trace"]:
+                rows, = event["draws"]
+                self.assertTrue(1 <= len(rows) <= p["maximum"])
+                nodes = iter(n["value"] for n in event["choice_nodes"])
+                for row in rows:
+                    self.assertIs(next(nodes), True)
+                    shape = next(nodes)
+                    shapes.add(shape)
+                    self.assertIsInstance(row, (tuple, list)[shape])
+                    self.assertEqual(list(row), [x, x])
+                    for _ in row:
+                        path = next(nodes)
+                        paths.add(path)
+                        if path == 1:
+                            self.assertEqual(next(nodes), x)
+                        elif path == 2:
+                            self.assertIn(next(nodes), range(len(options[2]["values"])))
+                self.assertEqual(list(nodes), [False])
+        self.assertEqual(shapes, {0, 1})
+        self.assertEqual(paths, {0, 1, 2})
+
     def test_unique_precision_and_retries(self):
         import oracle
         cases = []

@@ -13,15 +13,29 @@ namespace gs = hegel::generators;
 namespace {
 struct Failure {};
 
-template<class T> json floating(const hegel::TestCase& tc, const json& p) {
+template<class T> auto float_generator(const json& p) {
     gs::FloatsParams<T> options{};
     if (p.contains("lo")) options.min_value = p.at("lo").get<T>();
     if (p.contains("hi")) options.max_value = p.at("hi").get<T>();
-    double x = tc.draw(gs::floats<T>(options));
+    return gs::floats<T>(options);
+}
+
+json encode_drawn_float(const hegel::TestCase& tc, double x) {
     if (std::isnan(x)) x = std::get<engine::FloatChoice>(tc.state().choices().back()).value;
     std::ostringstream bits;
     bits << std::hex << std::setw(16) << std::setfill('0') << std::bit_cast<uint64_t>(x);
     return json::array({"f64",bits.str()});
+}
+
+template<class G> auto affine(G gen, const json& p) {
+    auto scale=bound(p.at("scale")), offset=bound(p.at("offset"));
+    return gen.map([=](auto raw) {
+        Wide x;
+        if (__builtin_mul_overflow(Wide(raw),scale,&x) ||
+            __builtin_add_overflow(x,offset,&x) || x<INT64_MIN || x>INT64_MAX)
+            throw std::overflow_error("unsupported affine range");
+        return int64_t(x);
+    });
 }
 
 template<class T> void integral(const hegel::TestCase& tc, const json& p, json& draws) {
@@ -34,14 +48,7 @@ template<class T> void integral(const hegel::TestCase& tc, const json& p, json& 
     }
     Wide value;
     if (p.at("kind") == "affine") {
-        value = tc.draw(ints.map([&](T raw) {
-            Wide mapped;
-            if (__builtin_mul_overflow(Wide(raw),bound(p.at("scale")),&mapped) ||
-                __builtin_add_overflow(mapped,bound(p.at("offset")),&mapped) ||
-                mapped < INT64_MIN || mapped > INT64_MAX)
-                throw std::overflow_error("unsupported affine range");
-            return int64_t(mapped);
-        }));
+        value = tc.draw(affine(ints,p));
     } else value = tc.draw(ints);
     draws = json::array({encode(value)});
     if (p.value("even_only",false)) tc.assume(value % 2 == 0);
@@ -114,7 +121,9 @@ void draw_collection(const hegel::TestCase& tc,const json& p,json& draws) {
 void validate(const json& p, bool child = false) {
     const auto& kind = p.at("kind");
     if (!child && collection_program(kind)) return;
-    if (kind == "tuple" && p.size()==2 && p.at("parts").is_array()) {
+    if (kind=="sequence" && p.size()==4) {
+        validate(p.at("element"),true);
+    } else if ((kind=="tuple" || kind=="branch") && p.size()==2 && p.at("parts").is_array()) {
         for (const auto& part : p.at("parts")) validate(part,true);
     } else if ((kind == "integer" && (!child || p.size()==3)) ||
                (kind == "affine" && (!child || p.size()==5)) ||
@@ -126,24 +135,77 @@ void validate(const json& p, bool child = false) {
     }
 }
 
+// Project typed generators onto the wire format without introducing a
+// map span. Only the generator itself should participate in mutations.
+using Handle = gs::AnyGenerator<json>;
+class WireGenerator final : public gs::IGenerator<json> {
+    uint64_t id;
+    std::function<json(const hegel::TestCase&)> draw;
+public:
+    WireGenerator(uint64_t label, std::function<json(const hegel::TestCase&)> f)
+        : id(label), draw(std::move(f)) {}
+    uint64_t label() const override { return id; }
+    json do_draw(const hegel::TestCase& tc) const override { return draw(tc); }
+};
+
+template<class G> Handle project(G gen) {
+    return new WireGenerator(gen.label(), [gen](const hegel::TestCase& tc) -> json {
+        using T=typename G::value_type;
+        if constexpr (std::is_same_v<T,Big>) return encode_big(gen.do_draw(tc));
+        else if constexpr (std::is_floating_point_v<T>) return encode_drawn_float(tc,gen.do_draw(tc));
+        else if constexpr (std::is_integral_v<T> && !std::is_same_v<T,bool>)
+            return encode(gen.do_draw(tc));
+        else return gen.do_draw(tc);
+    });
+}
+
+template<class T> Handle compiled_integer(const json& p) {
+    auto gen=gs::integers<T>({T(bound(p.at("lo"))),T(bound(p.at("hi")))});
+    if (p.at("kind")=="integer") return project(gen);
+    return project(affine(gen,p));
+}
+
+Handle compile(const json& p) {
+    const auto& kind=p.at("kind");
+    if (kind=="sequence") {
+        auto elements=compile(p.at("element"));
+        return project(gs::vectors(elements,{number(p.at("minimum")),number(p.at("maximum"))}));
+    }
+    if (kind=="branch" || kind=="tuple") {
+        std::vector<Handle> parts;
+        for (const auto& part:p.at("parts")) parts.push_back(compile(part));
+        if (kind=="branch") return gs::one_of<json>(std::move(parts));
+        // The wire tuple has runtime arity. Preserve the adapted tuples()
+        // label and draw each member through its public generator handle.
+        namespace hi=hegel::internal;
+        std::vector<uint64_t> labels{hi::label(hi::LabelName::Tuples)};
+        for (const auto& part:parts) labels.push_back(part.label());
+        return new WireGenerator(hi::combine_labels(labels),[parts=std::move(parts)](const hegel::TestCase& tc) {
+            auto result=json::array();
+            for (const auto& part:parts) result.push_back(tc.draw_silent(part));
+            return result;
+        });
+    }
+    if (kind=="sample") return gs::sampled_from(p.at("values").get<std::vector<json>>());
+    if (kind=="constant") return gs::just(p.at("value"));
+    if (kind=="boolean") return project(gs::booleans());
+    if (kind=="weighted") return project(gs::weighted_booleans(p.at("p").get<double>()));
+    if (kind=="float") return p.at("width")==32 ? project(float_generator<float>(p))
+                                                : project(float_generator<double>(p));
+    if (needs_big(p)) return project(gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi"))));
+    return unsigned_bounds(p) ? compiled_integer<uint64_t>(p) : compiled_integer<int64_t>(p);
+}
+
 void draw_program(const hegel::TestCase& tc, const json& p, json& draws) {
     const auto& kind = p.at("kind");
     if (collection_program(kind)) {
         draw_collection(tc,p,draws);
-    } else if (kind == "tuple") {
-        json values = json::array();
-        for (const auto& part : p.at("parts")) {
-            json item = json::array();
-            draw_program(tc,part,item);
-            values.push_back(std::move(item.at(0)));
-        }
-        draws.push_back(std::move(values));
     } else if (kind == "constant") {
         draws.push_back(tc.draw_silent(gs::just(p.at("value"))));
     } else if (kind == "sample") {
         draws.push_back(tc.draw_silent(gs::sampled_from(p.at("values").get<std::vector<json>>())));
     } else if (kind == "float") {
-        draws.push_back(p.at("width") == 32 ? floating<float>(tc,p) : floating<double>(tc,p));
+        draws.push_back(tc.draw_silent(compile(p)));
     } else if (kind == "boolean" || kind == "weighted") {
         draws.push_back(tc.draw(kind == "boolean" ? gs::booleans() :
                                 gs::weighted_booleans(p.at("p").get<double>())));
@@ -169,10 +231,14 @@ json execute(const json& request) {
     using engine::detail::Status;
     const auto& p = request.at("program");
     validate(p);
+    std::optional<Handle> composite;
+    if (p.at("kind")=="tuple" || p.at("kind")=="branch" || p.at("kind")=="sequence")
+        composite=compile(p);
     json draws, trace = json::array(), result = {{"status","pass"}};
     auto property = [&](hegel::TestCase& tc) {
         draws = json::array();
-        draw_program(tc,p,draws);
+        if (composite) draws.push_back(tc.draw_silent(*composite));
+        else draw_program(tc,p,draws);
     };
     if (request.value("op","run") == "replay") {
         json event;
@@ -215,10 +281,11 @@ json execute(const json& request) {
 // Verify the supported frozen subset without using Python or libhegel.
 // Reject unknown kinds even when the test directory contains valid cases.
 bool in_scope(const json& p) {
-    static const std::set<std::string> excluded={"uuid","text","sequence","binary",
-        "ipv4","tree","ipv6","branch","dict"};
+    static const std::set<std::string> excluded={"uuid","text","binary",
+        "ipv4","tree","ipv6","dict"};
     if (excluded.contains(p.at("kind").get<std::string>())) return false;
-    if (p.at("kind")=="tuple") {
+    if (p.at("kind")=="sequence") return in_scope(p.at("element"));
+    if (p.at("kind")=="tuple" || p.at("kind")=="branch") {
         for (const auto& part : p.at("parts")) if (!in_scope(part)) return false;
     }
     return true;  // execute() rejects any unrecognized program.

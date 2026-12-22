@@ -976,5 +976,11 @@
     "group": "Collections",
     "description": "Fill a unique vector or set with every integer in a small range near ±2⁵³, ±2⁵⁴ or ±2⁶⁰. Adjacent integers can round to the same floating-point value. Check that duplicates are retried and every completed collection retains all distinct integers.",
     "reviewed": "82074dc37840aaec81dac26e09f81b519d3fdb75e05f0040b56bb0b3b41f2875"
+  },
+  {
+    "id": "nested-alias-paths",
+    "group": "Composition and recursion",
+    "description": "Build a list of identical pairs. Each pair can come from a tuple or a fixed-length list, and each value can come from a constant, a single-point range or repeated samples. Check every choice even when all paths return the same values.",
+    "reviewed": "d4a22d721ad1804701ab38dea39adc2e767a2ae1bfd4655daece083d1b2003d3"
   }
 ]
