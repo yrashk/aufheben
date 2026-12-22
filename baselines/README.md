@@ -9,6 +9,7 @@ projects](../implementations/PORTS.md).
 | --- | --- | --- | --- | --- |
 | Python 0.6.1 | 0.53.8 | 739 / 739 | 198 / 198 | [full](reports/python.json) |
 | Go | 0.53.8 | 383 / 581 | 198 / 198 | [callbacks](reports/go.json) |
+| Java JNA | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/java.json) |
 | TypeScript | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/typescript.json) |
 | meganemura Ruby 0.5.11 | 0.53.8 | 586 / 586 | 198 / 198 | [callbacks](reports/meganemura.json) |
 | hiasinho Ruby 0.1.0 | 0.44.0 | 188 / 495 | 190 / 190 | [cross-version callbacks](reports/hiasinho.json) |
@@ -18,6 +19,13 @@ extension. It shares the fixture producer, so it detects drift but cannot
 independently validate the recorder. It compares the complete stored trace
 and result including choice nodes, phases and failure blobs. Explicit Python
 blob replay exposes one unreported failure without choice nodes or a new blob.
+
+Run `python -I observation.py` for an [independent precision probe](reports/python-observation.json).
+It exits nonzero for three rounded arguments. At 2⁶³ + 1 the callback and
+choice node retain 9223372036854775809, while Python's
+[`_to_jsonable`](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python/python/hegel/_observability.py#L56)
+converts the argument to a float equal to 2⁶³. The main recorder reads the
+callback directly, so perfect fixture matches cannot reveal this loss.
 
 Other workers compare chronological callback draws, verdicts and final status.
 They exercise integers, dependent bounds, lists, affine maps and plain and
@@ -38,7 +46,7 @@ frontend bug. Check the adapter and compare with a same-version core first.
 ## Reproduce on Linux x86-64
 
 Run inside this directory. Python 3.12 in a fresh virtual environment works.
-The other adapters use Go 1.26.12, Node 24 with npm, Ruby 3.4 with ffi, and curl.
+The other adapters use Go 1.26.12, Java 21, Node 24 with npm, Ruby 3.4 with ffi, and curl.
 Select any subset of the names for preparation. The default cache is
 `~/.cache/aufheben/baselines`. Use the same `--cache PATH` for both commands
 if overriding it. Preparation verifies SHA-256 pins, extracts into scratch
@@ -49,8 +57,8 @@ python -m pip install hegeltest==0.6.1
 python -m unittest test_baseline
 python run.py python
 gem install ffi -v 1.17.4
-CGO_ENABLED=0 python prepare.py go typescript meganemura hiasinho
-for name in go typescript meganemura hiasinho; do
+CGO_ENABLED=0 python prepare.py go java typescript meganemura hiasinho
+for name in go java typescript meganemura hiasinho; do
   python run.py "$name"
 done
 ```

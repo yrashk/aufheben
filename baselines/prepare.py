@@ -4,13 +4,14 @@ import hashlib
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 
 HERE = Path(__file__).resolve().parent
 DEFAULT = Path.home() / ".cache/aufheben/baselines"
 PIN = "d5c3c7388768de8c039a46bc09edb44344ec438f"
-PINS = dict(python="hegeltest==0.6.1", go=PIN, typescript=PIN,
+PINS = dict(python="hegeltest==0.6.1", go=PIN, java=PIN, typescript=PIN,
             meganemura="cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c",
             hiasinho="35927a2f4bde5af2de485ad9b4495ba6da108e6d")
 ARCHIVES = {
@@ -45,6 +46,33 @@ def fetch(path, url, digest):
     verify(path, digest)
 
 
+JARS = {
+    "org/eclipse/jdt/ecj/3.40.0/ecj-3.40.0": "05cc22a24e7982970f63a405fc6c820bc80b806f27f3c5a6236fc475f8f7152b",
+    "com/google/code/gson/gson/2.13.2/gson-2.13.2": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0",
+    "net/java/dev/jna/jna/5.17.0/jna-5.17.0": "b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0",
+    "org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4":
+        "b016ef6b1c3454d6d7c2c88ce081dabf289699686af6622d6e4e2e1b54b4a2fc",
+}
+
+
+def build_java(source, work, cache):
+    for artifact, digest in JARS.items():
+        jar = cache / (Path(artifact).name + ".jar")
+        fetch(jar, f"https://repo.maven.apache.org/maven2/{artifact}.jar", digest)
+        work.mkdir(exist_ok=True)
+        shutil.copy(jar, work)
+    generated = work.parent / "generated"
+    subprocess.run([sys.executable, source / "scripts/engine.py", "build-info", "--out", generated],
+                   check=True)
+    files = [HERE / "workers/Baseline.java", *generated.rglob("*.java")]
+    for module in ("shared", "hegel-lowlevel", "hegel-jna"):
+        files.extend((source / module / "src/main/java").rglob("*.java"))
+    compiler, *deps = sorted(work.glob("*.jar"))
+    subprocess.run(["java", "-jar", compiler, "-21", "-proc:none", "-nowarn",
+                    "-cp", ":".join(map(str, deps)), "-d", work, *files], check=True)
+    shutil.copytree(source / "hegel-jna/src/main/resources", work, dirs_exist_ok=True)
+
+
 def prepare(name, cache):
     filename, release, sha = CORES[version(name)]
     fetch(cache / filename, f"https://github.com/hegeldev/{release}/libhegel-linux-amd64.so", sha)
@@ -69,7 +97,10 @@ def prepare(name, cache):
             subprocess.run(["go", "build", "-buildvcs=false", "-mod=mod", "-o",
                             cache / "go-baseline", "."], cwd=work, check=True)
             return
-        if name == "typescript":
+        if name == "java":
+            work = base / "java"
+            build_java(source / "frontends/java", work, cache)
+        elif name == "typescript":
             work = base / "ts"
             work.mkdir()
             upstream = source / "frontends/typescript"

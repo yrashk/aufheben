@@ -53,6 +53,8 @@ def command(name, cache):
     verify(core, sha)
     os.environ["HEGEL_LIBRARY_PATH" if name == "hiasinho" else "HEGEL_LIBHEGEL_PATH"] = str(core)
     source = cache / f"{name}-{PINS[name]}"
+    if name == "java":
+        return ["java", "-cp", f"{source}:{source}/*", "Baseline"]
     if name == "go":
         return [cache / "go-baseline"]
     if name == "typescript":

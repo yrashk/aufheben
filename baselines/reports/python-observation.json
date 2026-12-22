@@ -1,0 +1,44 @@
+[
+  {
+    "choice": 9223372036854775807,
+    "argument": 9223372036854775807,
+    "argument_type": "int",
+    "numeric_match": true
+  },
+  {
+    "choice": [
+      "integer",
+      "9223372036854775808"
+    ],
+    "argument": 9.223372036854776e+18,
+    "argument_type": "float",
+    "numeric_match": true
+  },
+  {
+    "choice": [
+      "integer",
+      "9223372036854775809"
+    ],
+    "argument": 9.223372036854776e+18,
+    "argument_type": "float",
+    "numeric_match": false
+  },
+  {
+    "choice": [
+      "integer",
+      "-9223372036854775809"
+    ],
+    "argument": -9.223372036854776e+18,
+    "argument_type": "float",
+    "numeric_match": false
+  },
+  {
+    "choice": [
+      "integer",
+      "18446744073709551615"
+    ],
+    "argument": 1.8446744073709552e+19,
+    "argument_type": "float",
+    "numeric_match": false
+  }
+]
