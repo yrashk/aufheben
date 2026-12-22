@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 77 families. Sparse and exhausted use a
+The default campaign covers 78 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -808,3 +808,23 @@ worker=../implementations/cpp/build/check
 python differential.py --family mixed-records --cases 96 --vary-budget --seed 9572983769571193887 --out /tmp/mixed.json --worker "$worker"
 python recheck.py reports/cpp-composition.json reports/cpp-mixed-records.json --worker "$worker"
 ```
+
+### Recursive limits
+
+`tree-limits` combines shallow trees with unreachable leaf targets
+and deeper trees with one to eight permitted leaves. The integer
+intervals exclude zero and sometimes contain just one value. The
+semantic property walks the result and checks each leaf, arity, depth
+and total leaf count. The [192-program campaign](reports/cpp-recursive.json)
+also exercises the two earlier tree families. All eleven workers matched.
+
+```sh
+worker=../implementations/cpp/build/check
+python differential.py --family tree --family tree-budgets --family tree-limits --vary-budget --cases 64 --seed 14793730479754384194 --out /tmp/trees.json --worker "$worker"
+python differential.py --cases 12 --vary-budget --seed 16325451709597702009 --out /tmp/all.json --worker "$worker"
+python recheck.py reports/cpp-recursive.json reports/cpp-78.json --worker "$worker"
+```
+
+The second command reproduced the [78-family campaign](reports/cpp-78.json)
+at the revision adding `tree-limits`. Use the saved report to keep this
+set of 936 programs fixed as new families join the default run.

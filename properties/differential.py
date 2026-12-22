@@ -28,7 +28,7 @@ EXPERIMENTAL = ("bigint",)
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
-              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records")
+              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -229,6 +229,16 @@ def program(tc, family):
         if mode != 1:
             p["hi"] = start + num(4, 512) / 4
         return p
+    if family == "tree-limits":
+        # Cross a shallow depth with unreachable leaf counts, or force
+        # frequent retries in deep trees. The leaf interval excludes zero.
+        depth, leaves = tc.draw(g.sampled_from([
+            (0, 65), (1, 127), (2, 64), (3, 31), (10, 1), (12, 2), (16, 4), (12, 8)]))
+        low = num(1, 100)
+        high = low + num(0, 3)
+        if tc.draw(g.booleans()):
+            low, high = -high, -low
+        return dict(kind="tree", depth=depth, leaves=leaves, lo=low, hi=high)
     if family == "tree-budgets":
         # Cross the leaf budget with deeper trees and narrow, collision-prone leaves.
         return dict(kind="tree", depth=num(6, 9), leaves=num(1, 32), lo=num(-2, 0), hi=num(0, 2))

@@ -659,3 +659,21 @@ The six remaining cases are recursive trees. The 77th default family
 [tests repeated mixed records](properties/DIFFERENTIAL.md#mixed-records).
 All eleven paths matched [96 mixed records](properties/reports/cpp-mixed-records.json)
 and [336 composition controls](properties/reports/cpp-composition.json).
+
+### C++ recursive draws and full frozen corpus
+
+The C++20 verifier matched all 739 runs, 25,261 calls and 198 failure
+replays. It now fails on unsupported fixture kinds. The native suite
+also replays a minimized tree and both mixed float, binary and text
+blobs. GCC 14.2 undefined behavior sanitization passed. C++ matched
+5,664 generated inputs and one reduced witness across 31 reports for
+composition and trees.
+
+The [78th default family](properties/DIFFERENTIAL.md#recursive-limits)
+tests shallow depth caps, tight leaf budgets and nonzero leaf intervals.
+All eleven paths matched 192 tree programs and [936 fresh cases across
+all 78 default families](properties/reports/cpp-78.json). The latter
+used 12 varied-budget programs per family. The campaigns overlap with
+the 31-report check. These results cover binary trees and the portable
+program language. Shrinking recursive failures, other branch arities,
+public frontend compatibility and broader engine behavior remain open.

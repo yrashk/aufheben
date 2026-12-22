@@ -60,6 +60,8 @@ bool supported(const json& p) {
     if (k == "list" && p.contains("fail_at"))
         return p.size() == 6 && p.at("lo") == 0 && p.at("minimum") == 0 && bound(p.at("fail_at")) > 0;
     if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
+    if (k=="tree") return p.size()==5 && number(p.at("leaves"))>0 &&
+        bound(p.at("hi")) <= INT64_MAX;
     if (k=="sequence" || k=="branch" || k=="tuple" || k=="sample" || k=="constant")
         return composable(p);
     if (k == "permutation" || k == "dict" || k == "subsequence")
@@ -283,6 +285,14 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     json output;
     std::optional<hegel::Labeled<json>> composed;
     if (composable(p)) composed = compile(p);
+    if (p.at("kind")=="tree") {
+        auto leaf = compile({{"kind","integer"},{"lo",p.at("lo")},{"hi",p.at("hi")}});
+        composed = gs::recursive(leaf,[](auto child) {
+            return gs::tuples(child,child).map([](auto pair) {
+                return json::array({std::get<0>(pair),std::get<1>(pair)});
+            });
+        },{number(p.at("depth")),number(p.at("leaves"))});
+    }
     auto body = [&](hegel::TestCase& tc) {
         auto& k = p.at("kind");
         if (composed) {
@@ -372,7 +382,7 @@ void replay_vector(const json& p, const json& result) {
 json run(const json& program, uint64_t seed, uint64_t budget) {
     const auto& kind = program.at("kind");
     if (!supported(program)) throw std::invalid_argument("unsupported program");
-    if (kind == "tuple" || kind == "branch" || kind == "sample" || kind == "constant" ||
+    if (kind == "tree" || kind == "tuple" || kind == "branch" || kind == "sample" || kind == "constant" ||
         kind == "permutation" || kind == "subsequence" || kind == "dict" || kind == "filter" || kind == "flatmap" ||
         kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
         return vector_run(program,seed,budget);
@@ -497,7 +507,7 @@ void replay_integer(const json& p, const json& result) {
 }
 
 void verify(const fs::path& root) {
-    size_t runs = 0, calls = 0, skipped = 0, replays = 0;
+    size_t runs = 0, calls = 0, replays = 0;
     for (auto& entry : fs::recursive_directory_iterator(root)) {
         if (entry.path().extension() != ".json") continue;
         auto corpus = json::parse(std::ifstream(entry.path()));
@@ -511,10 +521,8 @@ void verify(const fs::path& root) {
                 replay_vector(p,item.at("result"));
                 ++replays;
             }
-            if (!supported(p)) {
-                ++skipped;
-                continue;
-            }
+            if (!supported(p))
+                throw std::runtime_error(entry.path().string() + " unsupported program " + p.dump());
             auto actual = run(p, number(item.at("seed")),
                               item.value("budget", number(corpus.at("settings").at("test_cases"))));
             if (actual.at("trace") != item.at("trace") || actual.at("result") != item.at("result"))
@@ -524,14 +532,19 @@ void verify(const fs::path& root) {
         }
     }
     if (!runs) throw std::runtime_error("no matching fixtures");
-    std::cout << runs << " runs, " << calls << " calls, " << skipped << " traces skipped, "
+    std::cout << runs << " runs, " << calls << " calls, "
               << replays << " failure replays\n";
 }
 
 int main(int argc, char** argv) {
     if (argc == 2) {
-        verify(argv[1]);
-        return 0;
+        try {
+            verify(argv[1]);
+            return 0;
+        } catch (const std::exception& error) {
+            std::cerr << error.what() << '\n';
+            return 1;
+        }
     }
     for (std::string line; std::getline(std::cin,line);) {
         try {

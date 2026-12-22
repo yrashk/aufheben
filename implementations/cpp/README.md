@@ -251,3 +251,21 @@ labeled C++ generators. The engine groups spans by opening order and
 copies an entire range of choices when proposing a mutation. The
 adapter compares observable choices and results. General heterogeneous
 public generator overloads and shrinking nested failures remain open.
+
+### Recursive generators and replay
+
+`gs::recursive(leaf, branch, {.max_depth=4,.max_leaves=8})` supplies
+the branch builder with a generator for another subtree. For instance,
+`gs::tuples(child,child).map(combine)` constructs a binary branch. The
+engine budgets leaves across the whole draw, tracks completed branches
+and retains choice nodes when it retries a tree. The portable comparison
+covers binary branches with integer leaves. Other arities need separate
+oracle programs.
+
+The native verifier now requires every fixture kind to be supported.
+It matched 739 runs, 25,261 callbacks and 198 failure replays. Tests
+include a Rust failure for a binary tree, both [mixed failure tapes](../../properties/reports/mixed-replay.json)
+and negative controls for unknown kinds, incorrect traces and incompatible
+blobs. The generator tests also passed GCC 14.2 undefined behavior
+sanitization. These checks cover replay of the minimized failures.
+General shrinking of recursive and mixed-type values remains open.

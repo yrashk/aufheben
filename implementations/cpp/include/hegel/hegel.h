@@ -15,6 +15,7 @@
 #include <numbers>
 #include <numeric>
 #include <tuple>
+#include <memory>
 #include <optional>
 #include <random>
 #include <stdexcept>
@@ -404,6 +405,7 @@ struct StringChoice {
 };
 using Choice = std::variant<BooleanChoice,IntegerChoice,BinaryChoice,StringChoice,FloatChoice>;
 namespace detail {
+class TreeBudget;
 using Span = std::pair<size_t,size_t>;
 using SpanGroup = std::vector<Span>;
 }
@@ -415,6 +417,7 @@ template<class T> struct Labeled {
     }
 };
 class TestCase {
+    friend class detail::TreeBudget;
     std::optional<detail::Stream> stream;
     const detail::Tape* tape;
     bool partial;
@@ -648,6 +651,7 @@ private:
 };
 
 #include "composition.h"
+#include "recursive.h"
 
 inline Generator<std::string> generators::text(const TextParams& params) {
     using namespace detail;

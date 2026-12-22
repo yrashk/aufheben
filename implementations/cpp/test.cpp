@@ -159,6 +159,58 @@ int main() {
     grouped.draw(gs::vectors(pair,{2,2}));
     assert((grouped.span_groups().front() == hegel::detail::SpanGroup{{0,2},{2,4}}));
 
+    struct Shape { unsigned depth, leaves, sum; };
+    auto shapes = [](uint64_t depth,uint64_t leaves) {
+        auto base = gs::integers<unsigned>({2,7}).map([](unsigned x){return Shape{0,1,x};});
+        return gs::recursive(base,[](auto child){
+            return gs::tuples(child,child).map([](auto pair){
+                auto [left,right] = pair;
+                return Shape{1+std::max(left.depth,right.depth),
+                             left.leaves+right.leaves,left.sum+right.sum};
+            });
+        },{depth,leaves});
+    };
+    expect<std::invalid_argument>([&] { shapes(1,0); });
+    hegel::test([&](hegel::TestCase& tc) {
+        auto depth=tc.draw(gs::integers<unsigned>({0,10}));
+        auto leaves=tc.draw(gs::integers<unsigned>({1,32}));
+        auto shape=tc.draw(shapes(depth,leaves));
+        assert(shape.depth <= depth && shape.leaves >= 1 && shape.leaves <= leaves);
+        assert(shape.sum >= 2*shape.leaves && shape.sum <= 7*shape.leaves);
+    }, {.test_cases=256,.seed=117});
+    // Rust 0.53.8, seed 1, budget 1, fail on any binary branch.
+    const std::string tree_blob="AXicY2dgYGBkYGRkZGDgAmIGJiQGAAJzACg=";
+    expect<Failure>([&] {
+        hegel::test([&](hegel::TestCase& tc) {
+            auto shape=tc.draw(shapes(4,8));
+            assert(shape.depth==1 && shape.leaves==2 && shape.sum==4);
+            throw Failure{};
+        }, {}, {tree_blob});
+    });
+    expect<std::invalid_argument>([&] {
+        hegel::test([&](hegel::TestCase& tc){ tc.draw(shapes(0,8)); }, {}, {tree_blob});
+    });
+
+    // Raw and compressed Rust failures from properties/mixed_replay.py.
+    for (size_t n : {1,32}) {
+        auto mixed = gs::tuples(gs::floats<float>({.min_value=.5f,.max_value=1.5f}),
+                                gs::binary({n,n}),
+                                gs::text({.min_size=n,.max_size=n,.alphabet="🙂"}));
+        std::string blob = n==1 ? "AAMAAAACAAAAAAAA8D8DAQAAAAAEAQAAAEL2AQA=" :
+            "AXicxcoxDQAwCADBb6mQOiHBvxgmZgIGGLnktxfg0lzlM3s1WZzVEvEfKJw=";
+        expect<Failure>([&] {
+            hegel::test([&](hegel::TestCase& tc) {
+                auto [x,data,text] = tc.draw(mixed);
+                assert(x==1 && data==std::vector<uint8_t>(n,0));
+                assert(text==hegel::detail::utf8(std::u32string(n,U'🙂')));
+                throw Failure{};
+            }, {}, {blob});
+        });
+        expect<std::invalid_argument>([&] {
+            hegel::test([&](hegel::TestCase& tc){ tc.draw(gs::binary({n,n})); }, {}, {blob});
+        });
+    }
+
     // Exercise byte boundaries and independence of captured observations.
     expect<std::invalid_argument>([] { gs::binary({.min_size=10,.max_size=5}); });
     hegel::test([](hegel::TestCase& tc) {

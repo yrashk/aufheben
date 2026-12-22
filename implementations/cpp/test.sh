@@ -12,3 +12,18 @@ fi
 echo "aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63  $json_dir/json.hpp" | sha256sum -c -
 "${CXX:-g++}" $flags -I"$json_dir" check.cpp -lz -o build/check
 build/check ../../fixtures
+
+# Reject both skipped kinds and incorrect traces without needing Python.
+negative=$(mktemp -d)
+trap 'rm -f "$negative/case.json" "$negative/error"; rmdir "$negative"' EXIT
+for kind in unknown boolean; do
+    printf '{"settings":{"test_cases":1},"runs":[{"seed":0,"program":{"kind":"%s"},"trace":[],"result":{"status":"pass"}}]}\n' "$kind" > "$negative/case.json"
+    if build/check "$negative" 2>"$negative/error"; then
+        echo "verifier accepted invalid $kind fixture" >&2
+        exit 1
+    fi
+    case $kind in
+        unknown) grep -q 'unsupported program' "$negative/error" ;;
+        boolean) grep -q 'mismatch' "$negative/error" ;;
+    esac
+done

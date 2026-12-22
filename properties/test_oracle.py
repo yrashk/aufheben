@@ -526,6 +526,23 @@ class OracleProperties(unittest.TestCase):
             self.assertLessEqual(check(tree, 0), leaves)
         self.check(prop)
 
+    def test_recursive_limits(self):
+        def prop(tc):
+            p = program(tc, "tree-limits")
+            stack = [(tc.draw(oracle.generator(p)), 0)]
+            count = 0
+            while stack:
+                node, depth = stack.pop()
+                self.assertLessEqual(depth, p["depth"])
+                if type(node) is int:
+                    count += 1
+                    self.assertTrue(p["lo"] <= node <= p["hi"])
+                else:
+                    self.assertEqual(len(node), 2)
+                    stack.extend((part, depth+1) for part in node)
+            self.assertTrue(1 <= count <= min(2**p["depth"], p["leaves"]))
+        self.check(prop)
+
     def test_bits(self):
         for bits in ("8000000000000000", "0000000000000001", "7ff0000000000000",
                      "fff0000000000000", "7ff8000000001234"):
