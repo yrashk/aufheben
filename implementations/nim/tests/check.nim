@@ -2,16 +2,13 @@ import std/[os,json,strutils,unicode]
 import aufheben, hegel/[stream,wire,generation]
 
 let root = currentSourcePath.parentDir.parentDir.parentDir.parentDir / "fixtures"
-var matched, calls, blobs, skipped = 0
+var matched, calls, blobs = 0
 for path in walkDirRec(root):
   if not path.endsWith(".json"): continue
   let corpus = parseFile(path)
   doAssert corpus["schema"] in [%2, %"oracle-values-1"] and corpus["runs"].len > 0
   for run in corpus["runs"]:
     let p = run["program"]
-    if p["kind"].str in ["float"]:
-      inc skipped
-      continue
     let budget = run{"budget"}.getInt(corpus["settings"]["test_cases"].asInt)
     let actual = generate(p,seeded(run["seed"].asSeed),budget)
     for key in ["trace","result"]:
@@ -24,7 +21,7 @@ for path in walkDirRec(root):
       doAssert blob(choices(encoded)) == encoded
       inc blobs
 doAssert matched > 0 and blobs > 0
-echo matched, " runs, ", calls, " calls, ", blobs, " failure replays, ", skipped, " skipped"
+echo matched, " runs, ", calls, " calls, ", blobs, " failure replays"
 
 integers().check(proc(x:int):bool =
   number(x).asInt == x and choices(blob(@[number(x)])) == @[number(x)], cases=1024)
@@ -44,3 +41,6 @@ for bad in ["",blob(@[%11]),blob(@[%true]),blob(@[%1,%2])]:
   doAssert caught
 text(3,12).check(proc(s:string):bool = s.runeLen in 3..12 and validateUtf8(s) == -1)
 binary(7,7).check(proc(s:seq[byte]):bool = s.len == 7)
+for width in [32,64]:
+  floats(-1.0,1.0,width).check(proc(x:float):bool =
+    x >= -1.0 and x <= 1.0 and (width == 64 or float(float32(x)) == x))

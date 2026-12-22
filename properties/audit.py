@@ -1,5 +1,8 @@
 """Replay the historical campaigns against the current engine and pinned oracle."""
+import argparse
+from pathlib import Path
 import json
+from conformance import DEFAULT_WORKER
 import subprocess
 from differential import ROOT, Campaign, ORIGINAL, ref
 
@@ -8,13 +11,19 @@ NAMES = ("baseline", "validation", "holdout", "final-check", "independent", "uns
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--worker", nargs=argparse.REMAINDER, default=DEFAULT_WORKER)
+    args = parser.parse_args()
+    if args.worker != DEFAULT_WORKER and not args.out:
+        parser.error("use --out before --worker to keep the Racket audit separate")
     corpus = ref.corpus(seeds=())
     summaries = []
     original_seeds = set(ref.SEEDS + ref.EXTRA_SEEDS)
     previous = set(original_seeds)
     mismatches = 0
     programs = set()
-    with subprocess.Popen(["racket", str(ROOT.parent / "implementations" / "racket" / "worker.rkt")], stdin=subprocess.PIPE,
+    with subprocess.Popen(args.worker, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, text=True) as worker:
         campaign = Campaign(worker)
         for name in NAMES:
@@ -47,9 +56,11 @@ def main():
                   "remaining mismatches", flush=True)
     result = dict(reports=summaries, distinct_programs=len(programs),
                   fresh_seeds=len(previous - original_seeds), unique_comparisons=len(campaign.cache))
-    (REPORTS / "audit.json").write_text(json.dumps(result, indent=2) + "\n")
+    (args.out or REPORTS / "audit.json").write_text(json.dumps(result, indent=2) + "\n")
     if mismatches:
         raise SystemExit(1)
+    if args.out:
+        return
     (ROOT.parent / "fixtures" / "regressions.json").write_text(
         json.dumps(ref.encode(corpus), sort_keys=True, indent=2) + "\n")
 

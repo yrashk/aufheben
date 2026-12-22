@@ -1,5 +1,5 @@
 ## Typed generators and deterministic single-case draws.
-import std/[json,base64]
+import std/[json,base64,strutils]
 import hegel/[generation, stream, wire]
 
 type
@@ -43,3 +43,13 @@ proc binary*(minimum=0, maximum=64):Generator[seq[byte]] =
   let spec = %*{"kind":"binary","minimum":minimum,"maximum":maximum}
   result = proc(tc:TestCase):seq[byte] =
     for c in decode(tc.draw(spec)[1].str): result.add(byte(c))
+
+proc floats*(lo = -Inf, hi = Inf, width = 64):Generator[float] =
+  ## A width of 32 returns a binary32 value promoted to binary64.
+  if width notin [32,64] or not (lo <= hi) or lo == Inf or hi == -Inf:
+    raise newException(ValueError,"invalid bounds or float width")
+  let spec = %*{"kind":"float","width":width}
+  if lo != -Inf: spec["lo"] = %lo
+  if hi != Inf: spec["hi"] = %hi
+  result = proc(tc:TestCase):float =
+    cast[float](fromHex[uint64](tc.draw(spec)[1].str))

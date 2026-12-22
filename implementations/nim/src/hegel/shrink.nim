@@ -1,5 +1,4 @@
 # Included by generation.nim. Scalar and nonnegative list sum shrink passes.
-import std/bitops
 
 proc search(attempt: proc(k:int):bool) =
   var k = 1

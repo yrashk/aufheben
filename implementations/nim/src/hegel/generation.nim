@@ -76,6 +76,8 @@ proc intDraw(tc: TestCase, lo, hi: int, dependent = false): int =
 
 include sized
 include tree
+import std/bitops
+include floats
 
 proc draw*(tc: TestCase, p: JsonNode): JsonNode =
   template lo: int = p["lo"].asInt
@@ -85,6 +87,7 @@ proc draw*(tc: TestCase, p: JsonNode): JsonNode =
     case kind
     of "text","binary": result = tc.sized(p)
     of "tree": result = tc.tree(p)
+    of "float": result = tc.drawFloat(p)
     of "constant": result = p["value"]
     of "integer": result = number(tc.integer(lo,hi))
     of "boolean","weighted":

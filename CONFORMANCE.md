@@ -105,3 +105,14 @@ into the high word. The [reduced regression](fixtures/oracle/unicode-index.json)
 uses strings of length zero or one. All four worker paths passed the
 original campaign and [400 fresh inputs](properties/reports/unicode-index.json)
 after the fix. The suite now has 692 runs and 23,926 calls.
+
+## Native Nim gate
+
+Nim 2.2.4 matched all 692 frozen runs, 23,926 calls and 196 actual failure
+replays. Its [audit](properties/reports/nim-audit.json) covers 3,224
+historical inputs and 12 reduced witnesses. The [39-family campaign](properties/reports/nim-39.json)
+generated 1,248 fresh inputs with variable budgets. Nim, Racket and both
+Python paths agreed with the oracle throughout. A negative control
+detected all eight injected forced-flag changes. See [the Nim guide](implementations/nim/README.md)
+for reproduction and limits. In particular, the typed callback API still
+needs general shrinking, replay and rejection handling.

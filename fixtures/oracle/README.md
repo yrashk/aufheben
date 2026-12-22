@@ -1,8 +1,11 @@
-# Reference-only traces
+# Portable oracle traces
 
-These programs are tested against the Python frontend and bundled Rust core.
-They are separate from the Racket conformance gate. From properties/ run
-`python oracle.py --check` to compare against the frozen file.
+These programs are recorded through the Python frontend and bundled Rust core.
+The standalone Racket, Python and Nim verifiers include this directory. From
+properties/ run `python oracle.py --check` for values and floats, and
+`python budgets.py --check` and `python outcomes.py --check` for the corresponding
+files. See [the campaigns](../../properties/DIFFERENTIAL.md) for the two
+reduced integer and Unicode index regressions.
 
 The oracle-values-1 envelope follows the v2 run format with typed top-level
 draws. Float draws use ["f64", hex] with 16 big-endian hex digits, including
