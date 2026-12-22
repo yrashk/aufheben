@@ -15,6 +15,7 @@ export enum HealthCheck {
 }
 export interface Settings {
   suppressHealthCheck?: HealthCheck[];
+  derandomize?: boolean;
   database?: typeof Database.disabled;
   seed?: number | bigint | null;
   testCases?: number;
@@ -80,6 +81,41 @@ export class TestCase {
   }
   reject(): never {
     throw new Rejected();
+  }
+  targetSize(limit: number) {
+    return this.span("raw-integer", () => {
+      const hi = BigInt(limit),
+        n = hi - 1n;
+      const prefix = this.tape?.[this.nodes.length];
+      let value = 2n;
+      if (prefix !== undefined) {
+        if (typeof prefix === "bigint" && prefix >= 2n && prefix <= hi) value = prefix;
+        else if (!this.rng) throw new InvalidReplay("invalid recursion target");
+        else value = hi < 3n ? hi : 3n;
+      } else if (this.rng) {
+        const x = this.rng.word() * n,
+          m = 1n << 64n;
+        value += (x + (x % m > m - n ? (this.rng.word() * n) >> 64n : 0n)) >> 64n;
+      } else if (this.tape) throw new InvalidReplay("missing recursion target");
+      this.nodes.push({
+        type: "integer",
+        value,
+        was_forced: false,
+        constraints: { min_value: 2n, max_value: hi, weights: null, shrink_towards: 0 },
+      });
+      return Number(value);
+    });
+  }
+  reprice(suggested: boolean, forced: boolean) {
+    return this.span("raw-boolean", () => {
+      const prefix = this.tape?.[this.nodes.length];
+      if (this.tape && !this.rng && (typeof prefix !== "boolean" || (forced && prefix)))
+        throw new InvalidReplay("invalid recursion retry");
+      const value =
+        !forced && (prefix !== undefined ? prefix !== false : this.rng !== null && suggested);
+      this.nodes.push({ type: "boolean", value, was_forced: forced, constraints: { p: 0.5 } });
+      return value;
+    });
   }
   interrupt(): never {
     throw new Interrupted();
@@ -177,7 +213,7 @@ export function execute(
 ) {
   const budget = settings.testCases ?? 100;
   if (!Number.isSafeInteger(budget) || budget < 0) throw new RangeError("invalid testCases");
-  const seed = settings.seed ?? randomBytes(8).readBigUInt64LE();
+  const seed = settings.seed ?? (settings.derandomize ? 0n : randomBytes(8).readBigUInt64LE());
   if (typeof seed === "number" && !Number.isSafeInteger(seed))
     throw new RangeError("use bigint for large seeds");
   const stream = Stream.seeded(BigInt(seed));

@@ -72,3 +72,13 @@ General multi-choice shrinking, failure identity, arbitrary nested mutation,
 async and browser APIs, most generators, stateful tests, persistent databases,
 observability and the rest of the settings surface remain open. The scalar
 reducer is validated for positive thresholds on ranges containing zero.
+
+## Address and recursive generator update
+
+The suite now passes 85 tests. The additional selections include the
+upstream address generators, five IPv6 formatting cases with a byte adapter
+and six recursive generator tests. The portable verifier now matches 679
+runs and 23,402 calls with 198 blob replays. It skips 60 float, text and
+byte runs. Replay reports/typescript-addresses.json and reports/typescript-trees.json
+using the worker command above. The local derandomize option currently
+uses seed zero. Recursive failure shrinking is still open.

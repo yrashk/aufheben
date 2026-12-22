@@ -1,6 +1,10 @@
+import { ipv4, ipv6 } from "./addresses.js";
 import { execute, replay, type TestCase } from "./index.js";
 import * as gs from "./generators.js";
 type Program =
+  | { kind: "tree"; lo: bigint; hi: bigint; depth: number; leaves: number }
+  | { kind: "ipv4"; base?: number; prefix?: number }
+  | { kind: "ipv6"; mixed: boolean }
   | { kind: "tuple" | "branch"; parts: Program[] }
   | { kind: "sequence"; element: Program; minimum: number; maximum: number }
   | { kind: "constant"; value: unknown }
@@ -35,6 +39,20 @@ function compile(p: Program): gs.Generator<unknown> {
     maxSize: p.maximum,
   });
   switch (p.kind) {
+    case "tree":
+      return gs.recursive<unknown>(bounds(p), (child) => gs.tuples(child, child), {
+        maxDepth: p.depth,
+        maxLeaves: p.leaves,
+      });
+    case "ipv4":
+      return p.base === undefined
+        ? gs.ipAddresses({ version: 4 })
+        : { doDraw: (tc) => ipv4(tc, p.base, p.prefix) };
+    case "ipv6":
+      return {
+        doDraw: (tc) =>
+          p.mixed && tc.integer(0n, 1n) === 0n ? ipv4(tc) : ipv6(tc).toString(16).padStart(32, "0"),
+      };
     case "constant":
       return gs.just(p.value);
     case "boolean":
@@ -111,6 +129,7 @@ function compile(p: Program): gs.Generator<unknown> {
   }
 }
 export function supported(p: Program): boolean {
+  if (p.kind === "tree" || p.kind === "ipv4" || p.kind === "ipv6") return true;
   if (p.kind === "tuple" || p.kind === "branch") return p.parts.every(supported);
   if (p.kind === "sequence") return supported(p.element);
   if (

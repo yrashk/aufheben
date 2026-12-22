@@ -251,3 +251,14 @@ matched 3,224 inputs and 12 reduced witnesses, accounting for 3,208 unique
 comparisons after caching. The remaining 81 runs cover IP addresses, trees,
 text, bytes and floats. Schema labels, TypeScript-specific transformations
 and callback semantics need further independent public API tests.
+
+## TypeScript addresses and recursion
+
+The native TypeScript verifier matched 679 runs, 23,402 calls and all
+198 raw failure replays. The remaining 60 cases cover floats, text and
+bytes. Fresh [address](properties/reports/typescript-addresses.json)
+and [tree](properties/reports/typescript-trees.json) comparisons each
+matched 250 inputs. Public IPv6 formatting is checked independently of
+the packed portable format. Recursive callbacks have depth and leaf
+budgets, with retry and branching probabilities based on observed arity.
+Tree shrinking and general recursive callback equivalence remain open.

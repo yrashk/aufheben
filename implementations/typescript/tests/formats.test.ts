@@ -27,3 +27,33 @@ describe("gs.uuids()", () => {
     expect(() => gs.uuids({ version: 9 as 1 })).toThrow("version must be between 1 and 5");
   });
 });
+
+describe("gs.ipAddresses()", () => {
+  test("gs.ipAddresses({ version: 4 }) generates valid IPv4", () =>
+    hegel.test(
+      (tc) => {
+        const ip = tc.draw(gs.ipAddresses({ version: 4 }));
+        expect(ip).toMatch(/^\d+\.\d+\.\d+\.\d+$/);
+      },
+      { testCases: 10 },
+    ));
+
+  test("gs.ipAddresses({ version: 6 }) generates valid IPv6", () =>
+    hegel.test(
+      (tc) => {
+        const ip = tc.draw(gs.ipAddresses({ version: 6 }));
+        expect(typeof ip).toBe("string");
+        expect(ip).toContain(":");
+      },
+      { testCases: 10 },
+    ));
+
+  test("ipAddresses generates either IPv4 or IPv6", () =>
+    hegel.test(
+      (tc) => {
+        const ip = tc.draw(gs.ipAddresses());
+        expect(typeof ip).toBe("string");
+      },
+      { testCases: 10 },
+    ));
+});

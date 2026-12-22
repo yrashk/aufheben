@@ -1,4 +1,6 @@
+import { formatIPv6, ipv4, ipv6 } from "./addresses.js";
 import type { Generator, TestCase } from "./index.js";
+import { recursiveValue } from "./recursive.js";
 import { mask } from "./stream.js";
 class BasicGenerator<T> implements Generator<T> {
   readonly schema: Record<string, unknown>;
@@ -180,4 +182,46 @@ export function subsequences<T>(
       picked.push(...left.splice(tc.index(left.length), 1));
     return picked.sort((a, b) => a - b).map((i) => values[i]);
   });
+}
+export interface IpAddressOptions {
+  version?: 4 | 6;
+}
+export function ipAddresses({ version }: IpAddressOptions = {}): BasicGenerator<string> {
+  const v4 = new BasicGenerator({ type: "ip_address", version: 4 }, (tc) => ipv4(tc));
+  const v6 = new BasicGenerator({ type: "ip_address", version: 6 }, (tc) => formatIPv6(ipv6(tc)));
+  return version === 4 ? v4 : version === 6 ? v6 : oneOf(v4, v6);
+}
+
+export interface RecursiveOptions {
+  maxDepth?: number;
+  maxLeaves?: number;
+}
+export function recursive<T>(
+  leaf: Generator<T>,
+  extend: (child: BasicGenerator<T>) => Generator<T>,
+  { maxDepth = 32, maxLeaves = 100 }: RecursiveOptions = {},
+) {
+  for (const [name, x, min] of [
+    ["maxDepth", maxDepth, 0],
+    ["maxLeaves", maxLeaves, 1],
+  ] as const) {
+    if (!Number.isSafeInteger(x) || x < min)
+      throw Error(name + " must be an integer >= " + min + ", got " + x);
+  }
+  const schema = { type: "recursive" };
+  return new BasicGenerator<T>(schema, (tc) =>
+    recursiveValue(
+      tc,
+      leaf,
+      (next) => {
+        const child = new BasicGenerator<T>(schema, next);
+        return tc.draw(extend(child));
+      },
+      maxDepth,
+      maxLeaves,
+    ),
+  );
+}
+export function composite<T>(fn: (tc: TestCase) => T) {
+  return new BasicGenerator({ type: "composite" }, fn);
 }
