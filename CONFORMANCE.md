@@ -2462,3 +2462,8 @@ for replay evidence and the interrupted deletion regression.
 Including the preceding Zig results, the 30-path matrix has 18,837
 matches, 11,223 unsupported or errored inputs and zero completed
 differences. These counts cover the pinned six inputs per family.
+
+The [interrupted list cross-check](properties/README.md#interrupted-list-cross-check)
+matched 112 generated inputs, four reductions, 113 replays and 113
+changed predicates on each of 21 worker paths. Deliberately deleting
+one repeated interruption was detected on all 16 control programs.

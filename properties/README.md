@@ -2340,3 +2340,41 @@ The tested scope is one list of integers from zero to a shared upper
 bound with minimum size zero through two. Sum predicates require up to
 four nonzero elements. General multi-list and nested shrinking, larger
 required minima and arbitrary predicates still need separate evidence.
+
+## Interrupted list cross-check
+
+The [deletion control](reports/interrupted-list-control.json) changed all
+16 programs. Removing one repeated interruption produced 15 first
+differences in the choice nodes and one in the acceptance flag. The
+rechecker takes only the inputs and reductions from this report. It runs
+the workers normally and regenerates the expected traces without corruption.
+
+From this directory, build the workers per their guides. Use Bash with the
+oracle environment. These commands use a shared Cargo target directory for
+the two Rust builds.
+
+```bash
+b=../implementations
+oc=$b/ocaml/_build/default
+rust=/tmp/auf-native-rust
+cargo build --locked --manifest-path "$b/rust/Cargo.toml" --target-dir "$rust" --bin check
+cargo build --locked --manifest-path "$b/rust/adapted/Cargo.toml" --target-dir "$rust" --bin check-adapted
+(cd "$b/go" && go build -o /tmp/go162 ./cmd/worker)
+workers=(--worker "$b/erlang/worker.sh" --worker "$b/elixir/worker.sh" --worker "$b/elixir/adapted/worker.sh"
+  --worker "$oc/check.exe" --worker "$oc/adapted/check.exe"
+  --worker "$rust/debug/check" --worker "$rust/debug/check-adapted"
+  --worker "$b/cpp/build/check" --worker "$b/cpp/build/adapted-worker"
+  --worker "ruby --disable-gems $b/ruby/worker.rb" --worker "ruby --disable-gems $b/ruby/meganemura-adapted/worker.rb"
+  --worker "racket $b/racket/worker.rkt" --worker "python -S $b/python/worker.py" --worker "python -S $b/python/frontend_worker.py"
+  --worker "$b/nim/build/worker" --worker /tmp/go162 --worker "julia --project=$b/julia $b/julia/worker.jl"
+  --worker "$b/java/worker.sh" --worker "node $b/typescript/dist/worker.js"
+  --worker "dotnet $b/csharp/Check/bin/Release/net8.0/Check.dll"
+  --worker "dotnet $b/fsharp/Check/bin/Release/net8.0/Check.dll")
+python recheck.py reports/{interrupted-list-control,elixir-deletion-before}.json \
+  --family sum-min-two --family sum-continuation --replay --check-fixed "${workers[@]}"
+```
+
+All 21 paths matched 112 generated programs and four reductions. Each
+path also replayed 113 failure tapes and stopped reporting the original
+failure for 113 changed predicates. Some paths share an engine. This
+check counts worker paths and covers just these two property families.
