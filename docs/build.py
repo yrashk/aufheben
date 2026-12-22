@@ -140,7 +140,78 @@ def excerpt(lines, block, label):
     <pre tabindex="0"><code>{code}</code></pre>'''
 
 
-def guide(items, branches, source):
+def matrix_data(data, ids):
+    report = json.loads((ROOT/'properties/reports/matrix.json').read_text())
+    labels = {}
+    for p in data:
+        key = p['project'] if p['directory']=='swift' else p['directory']
+        labels[key] = name(p)
+    labels['ruby'] = 'Ruby <small>shared engine</small>'
+    labels['python'] = 'Python <small>engine</small>'
+    labels['python-frontend'] = 'Python <small>frontend</small>'
+    require(set(report['workers']) <= labels.keys(), 'Unlisted matrix worker')
+    inputs = report['inputs']
+    for key, worker in report['workers'].items():
+        require(set(worker) <= ids, f'Stale property ID in {key}')
+        for family,row in worker.items():
+            counts = [row[k] for k in ('matched','differences','errors')]
+            require(min(counts)>=0 and sum(counts)==report['count'], f'Bad counts for {key}/{family}')
+            for count,field in zip(counts[1:], ('difference','error')):
+                require(bool(count)==(field in row), f'Missing evidence for {key}/{family}')
+                if count:
+                    idx = row[field]['index']
+                    require(idx >= 0 and inputs[idx]['family']==family, f'Wrong witness for {key}/{family}')
+    return labels,report
+
+
+def witness(report, evidence, title):
+    case = report['inputs'][evidence['index']]
+    request = {k:v for k,v in case.items() if k!='family'}
+    details = {k:v for k,v in evidence.items() if k!='index'}
+    return f'''<details class="evidence"><summary>{esc(title)}</summary>
+    <b>Worker input</b><pre>{esc(json.dumps(request,ensure_ascii=False,indent=2))}</pre>
+    <b>First observation</b><pre>{esc(json.dumps(details,ensure_ascii=False,indent=2))}</pre></details>'''
+
+
+def matrix(family, labels, report):
+    rows = []
+    totals = [0,0,0,0]
+    for key, label in labels.items():
+        row = report['workers'].get(key,{}).get(family)
+        info = ''
+        if not row:
+            status,rank,fraction = 'Untested', 3, '—'
+        else:
+            fraction = f'{row["matched"]} / {report["count"]}'
+            status,rank = 'Matched', 2
+            if row['errors']:
+                error = row['error']
+                status = 'Unsupported' if 'unsupported' in error['message'].lower() else 'Worker error'
+                rank = 1
+                info = witness(report,error,f'{row["errors"]} errors · inspect')
+            if row['differences']:
+                status,rank = 'Differs',0
+                diff = row['difference']
+                title = diff['category']
+                if 'call' in diff:
+                    title = f'Call {diff["call"]+1} · {diff["field"].lstrip(".")}'
+                info = witness(report,diff,title)+info
+        totals[rank] += 1
+        rows.append((rank, key, f'''<tr><th scope="row">{label}</th>
+        <td class="status s{rank}">{status}</td><td>{fraction}</td><td>{info}</td></tr>'''))
+    table = ''.join(html for _,_,html in sorted(rows))
+    summary = ' · '.join(f'{n} {kind}' for n,kind in zip(totals,('differ','incomplete','matched','untested')) if n)
+    return f'''<details class="matrix"><summary>Implementation results <small>{summary}</small></summary>
+    <p class="note">Same {report["count"]} generated inputs per worker at
+    <a href="{REPO}/commit/{report["revision"]}">{report["revision"][:8]}</a>.
+    Counts show exact trace matches. Open a difference for the input and first discrepancy.
+    Callback numbers start at one. The raw call index starts at zero.</p>
+    <table><thead><tr><th>Worker</th><th>Outcome</th><th>Matches</th><th>First issue</th></tr></thead>
+    <tbody>{table}</tbody></table></details>'''
+
+
+def guide(items, branches, source, data):
+    labels,report = matrix_data(data,{i['id'] for i in items})
     lines = source.splitlines(keepends=True)
     cards = []
     for item in items:
@@ -152,6 +223,7 @@ def guide(items, branches, source):
         <summary><span class="topic">{label}</span><strong>{key}</strong>
         <span class="desc">{esc(item["description"])}</span></summary>
         <div class="excerpt"><a class="perma" href="#{key}">Link to this property #</a>
+        {matrix(key,labels,report)}
         {excerpt(lines,block,'Program generator')}
         {f'<details class="helpers"><summary>Shared helpers</summary>{extra}</details>' if helpers else ''}
         </div></details>''')
@@ -160,7 +232,9 @@ def guide(items, branches, source):
     <p class="intro">Open a property to read the Python that generates its test programs.
     Each ID is also a <code>--family</code> argument. The suite has {len(differential.FAMILIES)} default families and {len(differential.EXPERIMENTAL)} opt-in families.</p>
     <p class="note">For the same program, seed and budget, the <a href="{BLOB}/properties/conformance.py">shared comparison</a> checks choices, rejections, shrink attempts and final results against the <a href="{BLOB}/properties/oracle.py">oracle</a>.
-    A listed property does not imply every port passes it.</p>
+    The <a href="{BLOB}/properties/reports/matrix.json">comparison sample</a> measures these inputs only.
+    An error means the worker could not provide a comparable trace. The Ruby APIs share one engine worker.
+    <a href="{BLOB}/properties/README.md#property-matrix">Method and limits ↗</a></p>
     {toolbar('properties', sorted({i['group'] for i in items}), len(cards))}
     <div class="cards">{''.join(cards)}</div></section>''')
 
@@ -235,7 +309,7 @@ def main():
     for asset in ('site.js','style.css'):
         shutil.copyfile(DOCS/asset, SITE/asset)
     home(data,items)
-    guide(items,branches,source)
+    guide(items,branches,source,data)
     baselines(data)
     findings()
     print(f"Published locally to {SITE}: {len(data)} APIs, {len(items)} properties, {sum('report' in p for p in data)} baselines")

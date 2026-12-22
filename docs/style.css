@@ -107,3 +107,25 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
 .prose td{vertical-align:top}
 .prose :not(pre)>code{background:#e6e1d3;padding:1px 3px;border-radius:3px}
 @media(max-width:560px){.prose{padding:8px 10px 14px;font-size:16px}.prose td,.prose th{font-size:14px}}
+.matrix{padding:0 0 14px}
+.matrix>summary{font:600 18px var(--sans);position:relative;padding:12px 40px 12px 12px;background:#e5e2d7}
+.matrix>summary:after{top:8px}
+.matrix>summary small{margin-left:16px;font-weight:400}
+.matrix td,.matrix th{padding:9px 6px;font:14px var(--sans);text-align:left;vertical-align:top}
+.matrix th[scope]{font-weight:600;font-size:16px;letter-spacing:0}
+.matrix .status{font-weight:bold}
+.s2{color:#00604b}.s0{color:#a13014}.s1{color:#784c0e}
+.evidence>summary{text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.evidence>summary:after{display:none}
+.evidence pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;padding:8px}
+.matrix table{table-layout:fixed}
+.matrix th:last-child{width:40%}
+@media(max-width:650px){
+.matrix>summary small{display:block;margin:4px 0 0}
+.matrix thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+.matrix table,.matrix tbody{display:block}
+.matrix tr{display:grid;grid-template-columns:1fr auto auto;border-top:1px solid var(--line);padding:6px 0}
+.matrix td,.matrix th[scope]{border:none;font-size:13px;padding:3px}
+.matrix td:last-child{grid-column:1/-1}
+.matrix td:empty{display:none}
+}

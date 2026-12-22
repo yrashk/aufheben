@@ -1279,3 +1279,33 @@ python differential.py "${families[@]}" --seed 7500971837 --budget 1 --cases 64 
   --out /tmp/upper-single.json --worker python -S ../implementations/python/frontend_worker.py
 python recheck.py reports/counted-{six,upper}*.json --replay --check-fixed "${workers[@]}"
 ```
+
+## Property matrix
+
+The [published table](https://yrashk.com/aufheben/properties.html#counted-seven)
+uses [one shared sample](reports/matrix.json) from hegeltest 0.6.1 and
+libhegel 0.53.8. Each family gets six programs with varied budgets,
+using seed 8019339572 and the same family salts as differential.py.
+To reproduce a subset from this directory, run
+
+```sh
+python matrix.py --out /tmp/matrix.json \
+  --worker python 'python -S ../implementations/python/worker.py' \
+  --worker racket 'racket ../implementations/racket/worker.rkt'
+```
+
+Use one `--worker ID COMMAND` for each built worker. IDs match the directory,
+except `python-frontend` for the public runner and `nassersala` and
+`semantical` for Swift. Ruby uses one shared portable interpreter.
+Workers receive a program, seed and budget. The comparison covers full traces
+and results, including failure blobs. Separate explicit replay checks, self-hosted
+properties and the original binding baselines are outside this table.
+
+Each worker row reports matched inputs, unequal traces and error responses
+separately. Indices refer to the zero-based inputs array. To send one directly
+to a worker, remove the family key. Only an explicit unsupported response is
+labeled unsupported. Other errors may indicate a missing feature or a bug.
+A difference is a witness to investigate, never an automatic attribution of
+fault. Missing rows are untested. The Pages job rebuilds the tables from the
+checked-in sample. It does not install every language runtime or rerun the
+sample on each push. The source revision on the table dates the evidence.
