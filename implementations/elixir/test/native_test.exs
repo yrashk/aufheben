@@ -3,6 +3,45 @@ defmodule Hegel.NativeTest do
   import Bitwise
   alias Hegel.{Generators, TestCase, Tape, Failure, EngineError}
   @opts [seed: 459_291_287_244, test_cases: 128, print_blob: false]
+
+  test "tuple mutation selects repeated boolean spans after ten valid cases" do
+    pair = Generators.tuple([Generators.boolean(), Generators.boolean()])
+    observe = fn e -> send(self(), {:pair, e.draws}) end
+
+    assert :ok =
+             Hegel.test!(fn tc -> TestCase.draw!(tc, pair) end,
+               seed: 3_326_683_751_069_852_454,
+               test_cases: 11,
+               observe: observe
+             )
+
+    rows =
+      for _ <- 1..11 do
+        assert_received {:pair, values}
+        values
+      end
+
+    assert List.last(rows) == [{true, false}]
+  end
+
+  test "tuple parsing preserves sampled and mapped positions" do
+    pair =
+      Generators.tuple([
+        Generators.sampled_from([:a, :b]),
+        Hegel.Generator.map(Generators.integer(min_value: 1, max_value: 3), &(&1 * 3)),
+        Generators.constant(:done)
+      ])
+
+    assert :ok =
+             Hegel.test!(
+               fn tc ->
+                 {key, n, :done} = TestCase.draw!(tc, pair)
+                 assert key in [:a, :b] and n in [3, 6, 9]
+               end,
+               @opts
+             )
+  end
+
   test "dependent bounds change during generation but replay stays strict" do
     body = fn tc ->
       bit = Generators.integer(min_value: 0, max_value: 1)
@@ -13,25 +52,31 @@ defmodule Hegel.NativeTest do
     end
 
     observe = fn e -> send(self(), {:draws, e.draws}) end
-    assert :ok = Hegel.test!(body, seed: 15_755_400_384_264_957_320, test_cases: 11, observe: observe)
-    rows = for _ <- 1..11 do
-      assert_receive {:draws, xs}
-      xs
-    end
+
+    assert :ok =
+             Hegel.test!(body, seed: 15_755_400_384_264_957_320, test_cases: 11, observe: observe)
+
+    rows =
+      for _ <- 1..11 do
+        assert_receive {:draws, xs}
+        xs
+      end
+
     assert Enum.drop(rows, 9) == [[1, 0, 0], [1, 1, 1]]
+
     assert_raise EngineError, "incompatible failure blob", fn ->
       Hegel.replay_blob!(body, Tape.encode([0, 0, 1]))
     end
   end
 
   test "short compressed replay bodies" do
-    assert Tape.encode([(1 <<< 511)+2]) == "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw=="
-    for n <- 0..128, period <- [1,3,7,19,37,71] do
-      data = for i <- 1..n//1, into: <<>>, do: <<(rem(i,period)*131+254)>>
+    assert Tape.encode([(1 <<< 511) + 2]) == "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw=="
+
+    for n <- 0..128, period <- [1, 3, 7, 19, 37, 71] do
+      data = for i <- 1..n//1, into: <<>>, do: <<rem(i, period) * 131 + 254>>
       assert :zlib.uncompress(Hegel.ShortDeflate.pack(data)) == data
     end
   end
-
 
   test "self-hosted intervals, deterministic subruns and lossless integer tapes" do
     Hegel.test!(

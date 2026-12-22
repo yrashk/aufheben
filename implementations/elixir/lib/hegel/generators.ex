@@ -3,6 +3,16 @@ defmodule Hegel.Generator do
   def basic(g), do: g.basic
   def draw!(g, tc), do: g.draw.(tc)
 
+  def map(%{basic: %{schema: %{type: :integer} = schema, parse: parse}}, f) do
+    schema = Map.put(schema, :labels, [:mapped | Map.get(schema, :labels, [:integer, :int])])
+    transform = fn x -> f.(parse.(x)) end
+
+    %__MODULE__{
+      basic: %{schema: schema, parse: transform},
+      draw: fn tc -> transform.(Hegel.TestCase.generate_raw!(tc, schema)) end
+    }
+  end
+
   def map(g, f) do
     basic = if g.basic, do: %{g.basic | parse: fn x -> f.(g.basic.parse.(x)) end}
     %__MODULE__{draw: fn tc -> f.(draw!(g, tc)) end, basic: basic}
@@ -42,8 +52,26 @@ defmodule Hegel.Generators do
   def boolean(p) when is_number(p) and p >= 0 and p <= 1, do: basic(%{type: :boolean, p: p * 1.0})
   def boolean(_), do: raise(ArgumentError, "invalid probability")
   def composite(f) when is_function(f, 1), do: %Generator{draw: f}
-  def constant(value), do: composite(fn _ -> value end)
+  def constant(value), do: basic(%{type: :constant, value: value})
   def just(value), do: constant(value)
+
+  def sampled_from([]), do: raise(ArgumentError, "empty sample")
+
+  def sampled_from(values) when is_list(values) do
+    schema = %{
+      type: :integer,
+      labels: [:sample, :int],
+      min_value: 0,
+      max_value: length(values) - 1
+    }
+
+    parse = &Enum.fetch!(values, &1)
+
+    %Generator{
+      basic: %{schema: schema, parse: parse},
+      draw: fn tc -> parse.(TestCase.generate_raw!(tc, schema)) end
+    }
+  end
 
   def tuple(gs),
     do: composite(fn tc -> Enum.map(gs, &Generator.draw!(&1, tc)) |> List.to_tuple() end)

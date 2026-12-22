@@ -51,9 +51,9 @@ defmodule Hegel do
     end
   end
 
-  defp propose(root, seen, {nodes, n}) when n > 0 do
-    {candidate, root} = Stream.copy_pair(root, nodes)
-    more = {nodes, n - 1}
+  defp propose(root, seen, {nodes, groups, n}) when n > 0 and groups != [] do
+    {candidate, root} = Stream.copy_pair(root, nodes, groups)
+    more = {nodes, groups, n - 1}
 
     if is_nil(candidate) or MapSet.member?(seen, candidate),
       do: propose(root, seen, more),
@@ -61,9 +61,6 @@ defmodule Hegel do
   end
 
   defp propose(root, _, _), do: {nil, root, nil}
-
-  defp integer_group?([_, _ | _] = nodes), do: Enum.all?(nodes, &(&1.type == "integer"))
-  defp integer_group?(_), do: false
 
   defp generate(%{budget: n}, _, n, _, _, _), do: :ok
 
@@ -79,12 +76,8 @@ defmodule Hegel do
         :ok
 
       "pass" ->
-        if integer_group?(r.nodes) do
-          more = if valid >= 9 and is_nil(prefix), do: {r.nodes, 5}, else: more
-          generate(config, root, valid + 1, invalid, MapSet.put(seen, r.values), more)
-        else
-          generate(config, root, valid + 1, invalid, seen, more)
-        end
+        pending = if valid >= 9 and is_nil(prefix), do: {r.nodes, r.groups, 5}, else: more
+        generate(config, root, valid + 1, invalid, MapSet.put(seen, r.values), pending)
 
       "reject" ->
         cond do
@@ -111,7 +104,16 @@ defmodule Hegel do
 
   defp invoke(config, phase, rng, tape, eligible, ref \\ make_ref()) do
     tc = %TestCase{ref: ref, run_ref: config.run, is_last_run: phase == "final"}
-    Process.put(ref, %{nodes: [], draws: [], notes: [], rng: rng, tape: tape})
+
+    Process.put(ref, %{
+      nodes: [],
+      spans: [],
+      position: 0,
+      draws: [],
+      notes: [],
+      rng: rng,
+      tape: tape
+    })
 
     {verdict, error, stack} =
       try do
@@ -154,6 +156,7 @@ defmodule Hegel do
     %{
       verdict: verdict,
       nodes: nodes,
+      groups: TestCase.groups(s.spans),
       values: Enum.map(nodes, & &1.value),
       draws: draws,
       notes: Enum.reverse(s.notes),

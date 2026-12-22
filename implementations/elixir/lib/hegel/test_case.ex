@@ -1,5 +1,6 @@
 defmodule Hegel.TestCase do
   alias Hegel.Stream
+  @type t :: %__MODULE__{}
   defstruct [:ref, :run_ref, is_last_run: false]
 
   defp state(tc), do: Process.get(tc.ref) || raise(ArgumentError, "inactive test case")
@@ -31,7 +32,39 @@ defmodule Hegel.TestCase do
     :ok
   end
 
-  def generate_raw!(tc, %{type: :integer, min_value: lo, max_value: hi}) do
+  # Keep generator and primitive groups distinct, in first-open order.
+  # Constants occupy an empty span at the current position.
+  @doc false
+  def groups(spans) do
+    ordered = Enum.reverse(spans)
+    labels = ordered |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
+    members = Enum.group_by(ordered, &elem(&1, 0), &elem(&1, 1))
+    for label <- labels, indices = Enum.uniq(members[label]), length(indices) > 1, do: indices
+  end
+
+  defp mark(tc, labels, empty \\ false) do
+    s = state(tc)
+    i = if empty, do: {:empty, s.position}, else: s.position
+    spans = Enum.reduce(labels, s.spans, fn label, acc -> [{label, i} | acc] end)
+    Process.put(tc.ref, %{s | spans: spans})
+  end
+
+  def generate_raw!(tc, %{type: :constant, value: value}) do
+    mark(tc, [:constant], true)
+    value
+  end
+
+  def generate_raw!(tc, %{type: :tuple, elements: elements}),
+    do: Enum.map(elements, &generate_raw!(tc, &1))
+
+  def generate_raw!(tc, %{type: :one_of, generators: sources}) do
+    index = generate_raw!(tc, %{type: :integer, min_value: 0, max_value: length(sources) - 1})
+    {index, generate_raw!(tc, Enum.fetch!(sources, index))}
+  end
+
+  def generate_raw!(tc, %{type: :integer, min_value: lo, max_value: hi} = schema) do
+    mark(tc, Map.get(schema, :labels, [:integer, :int]))
+
     choice(
       tc,
       "integer",
@@ -43,6 +76,7 @@ defmodule Hegel.TestCase do
   end
 
   def generate_raw!(tc, %{type: :boolean, p: p}) do
+    mark(tc, [:boolean, :bool])
     forced = p == 0 or p == 1
 
     choice(
@@ -55,6 +89,8 @@ defmodule Hegel.TestCase do
     )
   end
 
+  def generate_raw!(tc, %{type: :boolean}), do: generate_raw!(tc, %{type: :boolean, p: 0.5})
+
   defp choice(tc, kind, constraints, forced, generate, valid) do
     s = state(tc)
 
@@ -66,11 +102,14 @@ defmodule Hegel.TestCase do
       end
 
     # A generated prefix may change the interval of a later draw. Replay stays strict.
-    x = if s.tape != nil and s.rng != nil and kind == "integer" and not valid.(x),
-      do: generate.(nil), else: x
+    x =
+      if s.tape != nil and s.rng != nil and kind == "integer" and not valid.(x),
+        do: generate.(nil),
+        else: x
+
     if not valid.(x), do: throw({:hegel, :stop_test})
     node = %{type: kind, value: x, constraints: constraints, was_forced: forced}
-    Process.put(tc.ref, %{s | nodes: [node | s.nodes], tape: tape})
+    Process.put(tc.ref, %{s | nodes: [node | s.nodes], position: s.position + 1, tape: tape})
     x
   end
 end
