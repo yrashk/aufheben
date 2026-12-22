@@ -16,7 +16,9 @@ from reference import encode
 
 SUITES = {
     "counted": ("counted-replay", "counted-replay-shrunk", "counted-filter", "count-filter-fresh",
-                "lean-count-filter-before", "odin-count-filter-before", "swift-count-filter-before"),
+                "lean-count-filter-before", "odin-count-filter-before", "swift-count-filter-before",
+                "counted-zero-before", "counted-zero-frontend-before", "counted-zero-cache-before",
+                "counted-zero-range", "counted-zero-random", "counted-zero-fresh"),
     "streams": (
         "clone-before", "clone-streams", "clone-shrink", "clone-window",
         "clone-siblings", "clone-sibling-window", "clone-sibling-bounds-before",
@@ -36,7 +38,7 @@ SUITES = {
 def inputs(source):
     if "batches" in source:
         for _, case in cases(source, None):
-            yield case
+            yield dict(case, budget=case.get("budget", ref.OPTIONS["test_cases"]))
     else:
         for run in source["runs"]:
             yield dict(program=run["program"], seed=run["seed"], budget=source["budget"])

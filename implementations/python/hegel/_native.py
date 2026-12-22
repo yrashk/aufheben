@@ -144,6 +144,7 @@ class TestCase(Case):
         self.phase = "generate"
         self.collections = []
         self.strict_prefix = False
+        self.choice_limit = None
         self.replaying = False
         self.recursive = False
 
@@ -158,6 +159,8 @@ class TestCase(Case):
         return child
 
     def record_node(self, node):
+        if self.choice_limit is not None and len(self.nodes) >= self.choice_limit:
+            raise StopTest
         if self.replaying:
             from .engine import key
             i = len(self.nodes)
@@ -450,6 +453,14 @@ class Run:
                         supported = True
                 if options["phases"] & PHASE_SHRINK and self.is_integer_list(case):
                     return self.shrink_choices(callback, case, outcome, rng, lists=True)
+                if (options["phases"] & PHASE_SHRINK and tape and not case.collections
+                        and all(type(v) is int and v >= 0 for v in tape)
+                        and tape[0] == len(tape)-1
+                        and all(n["type"] == "integer" and n["constraints"]["min_value"] == 0
+                                for n in case.nodes)):
+                    empty = self.try_empty_branch(callback, case, outcome, rng, tape)
+                    if empty is not None:
+                        return empty
                 if (options["phases"] & PHASE_SHRINK and len(tape) == 1
                         and type(tape[0]) is int):
                     return self.shrink_choices(callback, case, outcome, rng)
@@ -605,6 +616,49 @@ class Run:
                         queue.append(path + (node["value"]+1,))
                 path += (node["value"],)
         return best
+
+    def try_empty_branch(self, callback, case, original, rng, tape):
+        """Try a one-choice minimum. Only the callback can confirm the shape."""
+        from .counted import reductions, neighbors
+        from .errors import Flaky
+        from .wire import blob
+
+        def attempt(xs, phase, extend=False, accept=False):
+            probe = TestCase(rng.spawn() if extend else None, xs)
+            probe.strict_prefix = not extend
+            probe.choice_limit = len(xs) + 16 if extend else len(xs)
+            probe.phase = None if phase == "final" else "shrink"
+            if phase != "unreported" and (not probe.phase or
+                    self.settings.options["observability_phases"] & PHASE_SHRINK):
+                probe.listeners = ObservationListener.current()
+                probe.start = getattr(case, "start", time.time())
+                probe.property = getattr(case, "property", "<unknown>")
+            outcome = callback(probe)
+            failed = outcome.exception is not None and outcome.origin == original.origin
+            if phase == "shrink" and probe.listeners:
+                probe.emit_observation(accept and failed)
+            if phase != "shrink" and not failed:
+                raise Flaky("The original failure did not reproduce")
+            return probe, outcome, failed
+
+        for _ in range(5):
+            attempt(tape, "unreported")
+        for xs, accept in reductions(tape):
+            probe, _, failed = attempt(xs, "shrink", accept=accept)
+            if (accept or xs == [0]) and (not failed or node_values(probe.nodes) != xs):
+                return None
+
+        # A scalar and an empty sequence both start with [0]. Observe
+        # which probes finish before de-duplicating subsequent attempts.
+        complete = set()
+        for value, extend in neighbors(tape[0], case.nodes[0]["constraints"]["max_value"]):
+            if not extend and value in complete:
+                continue
+            _, outcome, _ = attempt([value], "shrink", extend=extend)
+            if outcome.status != STATUS_OVERRUN:
+                complete.add(value)
+        final, outcome, _ = attempt([0], "final")
+        return outcome.exception, blob(node_values(final.nodes))
 
     def reduce_tape(self, callback, case, outcome):
         """Fallback for user-defined predicates with multiple discrete draws.

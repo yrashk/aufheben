@@ -84,8 +84,9 @@ The portable worker supports a zero-based count followed by that many
 integers, optionally narrowing the element range with the count.
 It checks divisibility after consuming all draws. The native tests
 cover prefix extension, repair after a copied count, malformed replay
-and self-hosted range and verdict properties. Counted failure shrinking
-is still unsupported. To check the historical mutations from
+and self-hosted range and verdict properties. The worker also
+[shrinks empty-sequence failures](../../properties/README.md#shrinking-counted-draws-to-zero).
+Positive count thresholds still require a more general reducer. To check the historical mutations from
 `properties/`, build the workers and run
 
 ```bash

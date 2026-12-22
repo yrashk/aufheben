@@ -6,6 +6,24 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_counted_shrink_uses_fresh_continuations(self):
+        attempts = []
+
+        def prop(tc):
+            xs = []
+            attempts.append(xs)
+            gen = g.integers(0, 11)
+            xs.append(tc.draw(gen))
+            for _ in range(xs[0]):
+                xs.append(tc.draw(gen))
+            raise ValueError(xs)
+
+        with self.assertRaises(ValueError) as failure:
+            hegel.run(prop, seed=3662056935109227436, test_cases=1, database=None)
+        self.assertEqual(failure.exception.args, ([0],))
+        self.assertEqual(len(attempts), 69)
+        self.assertEqual([xs for xs in attempts if xs[0] == 1], [[1, 3], [1, 8]])
+
     def test_clone_threads_and_reproduction(self):
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=2) as pool:

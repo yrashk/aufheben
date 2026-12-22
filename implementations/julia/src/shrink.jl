@@ -554,3 +554,54 @@ function shrink!(p,trace,r)
     push!(trace,final)
     Object("status"=>"fail","draws"=>final["draws"],"blob"=>blob(valuesof(best)))
 end
+
+# Shrink a counted sequence whose empty case still fails.
+function shrink_empty!(p,trace,rng)
+    initial = last(trace)["draws"]
+    n,hi = first(initial),p["hi"]
+    bound(k) = get(p,"sized",false) ? hi ÷ max(k,1) : hi
+    function probe(xs,accepted=false)
+        nodes = [intnode(0,i == 1 ? hi : bound(first(xs)),x) for (i,x) in enumerate(xs)]
+        status = length(xs) == first(xs)+1 ? verdict(p,xs) : "interrupted"
+        push!(trace,Object("phase"=>"shrink","accepted"=>accepted,"draws"=>xs,
+                           "choice_nodes"=>nodes,"verdict"=>status))
+    end
+    for _ in 1:5
+        push!(trace,Object("phase"=>"unreported","draws"=>initial,
+                           "choice_nodes"=>nothing,"verdict"=>"fail"))
+    end
+    if n > 10
+        # The coarse pass tests small elements, then the duplicate pass
+        # simplifies equal choices together in first-occurrence order.
+        for (i,x) in enumerate(initial)
+            if 0 < x <= 10
+                candidate = copy(initial)
+                candidate[i] = 0
+                probe(candidate)
+            end
+        end
+        best = initial
+        for x in unique(initial)
+            (x == 0 || count(==(x),initial) < 2) && continue
+            x == n && break
+            best = replace(best,x=>0)
+            probe(best,true)
+        end
+        probe([0],true)
+    elseif n > 0
+        probe([0])
+    end
+    for _ in 1:(n > 10 ? 2 : 1)
+        # Size probes can extend the suffix. Neighbor probes cannot.
+        for k in unique([1,hi])
+            1 <= k <= hi || continue
+            child = spawn!(rng)
+            probe([k; [integer!(child,0,bound(k)) for _ in 1:min(k,16)]])
+        end
+        for _ in 1:6, k in 2:min(5,hi-1)
+            k != n && probe([k])
+        end
+    end
+    push!(trace,event!(Case(nothing,Any[0]),p,"final"))
+    Object("status"=>"fail","draws"=>[0],"blob"=>blob([0]))
+end

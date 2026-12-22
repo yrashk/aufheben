@@ -1689,3 +1689,21 @@ and offline. The original Rust and Python bindings also matched on
 [579 runs](baselines/reports/rust-counted.json). See F110–F112 in the
 [findings register](FINDINGS.md). The native checks establish replay
 of the resulting failures. Exact native counted shrink histories remain open.
+
+### Counted failure histories with an empty minimum
+
+The 132nd family adds [random starts](properties/reports/counted-zero-random.json),
+[default budgets](properties/reports/counted-zero-range.json) and a
+[fresh Python campaign](properties/reports/counted-zero-fresh.json).
+Including the three pre-fix campaigns and their reductions, Racket,
+Julia, Nim and both native Python paths each matched 936 generated
+programs plus three reductions, 20,405 callbacks, 13,663 interruptions
+and 646 actual replays. In 66 failing runs the initial count exceeded
+the coarse pass cutoff of 10. See [commands](properties/README.md#shrinking-counted-draws-to-zero)
+and [F113–F115](FINDINGS.md#f113-an-empty-sequence-still-has-a-count-choice).
+
+The [original Rust comparison](baselines/reports/rust-counted.json)
+now covers 1,518 counted programs, 50,387 callbacks and 838 replays.
+Native shrink history coverage here is limited to zero-based counts
+through 32 with a failure window including zero. Positive thresholds,
+other dynamic shapes and other ports still need independent checks.

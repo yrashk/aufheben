@@ -41,6 +41,25 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(witness["case"]["program"]["fail_at"], reference.encode(2**127-1))
         self.assertIn("1 differences", result.stdout)
 
+    def test_counted_empty_branch(self):
+        import oracle
+        for hi, status in [(16, "fail"), (17, "interrupted")]:
+            p = dict(kind="counted", lo=0, hi=hi, fail_at=0)
+            run = oracle.record(p, 0, 1)
+            self.assertEqual(run["result"]["draws"], [0])
+            probes = [e for e in run["trace"] if e["phase"] == "shrink" and e["draws"][0] == hi]
+            self.assertEqual(len(probes), 2)
+            self.assertNotEqual(probes[0]["draws"], probes[1]["draws"])
+            for probe in probes:
+                self.assertEqual(probe["verdict"], status)
+                self.assertEqual(len(probe["choice_nodes"]), 17)
+        for hi in (10, 11):
+            p = dict(kind="counted", lo=0, hi=hi, fail_at=0)
+            trace = oracle.record(p, 16, 1)["trace"]
+            self.assertEqual(trace[0]["draws"][0], hi)
+            empty, = [e for e in trace if e["phase"] == "shrink" and e["draws"] == [0]]
+            self.assertEqual(empty["accepted"], hi > 10)
+
     def test_counted_mutations(self):
         import oracle
         for family in ("counted-draws", "sized-draws", "counted-filter"):

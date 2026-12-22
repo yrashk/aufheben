@@ -851,7 +851,7 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 131 default families include `clone-streams` and `clone-failures`.
+The 132 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step begins with an operation and
@@ -1045,3 +1045,32 @@ changed counts, bounds, filters, cleared and changed predicates, truncated
 tapes, wrong types and unused suffixes. The offline check uses the stored
 programs and blobs without importing Hegel. Each invocation includes
 three [removed predicate controls](reports/removed-predicate-before.json).
+
+### Shrinking counted draws to zero
+
+The `counted-zero` family draws n in 0..hi and then n integers,
+optionally limiting each element to floor(hi/max(1,n)). A failure
+window includes zero. With budget greater than one the first simple
+example already fails. Use `--budget 1` to start with a random count.
+This option also fixes the inner budget while reducing mismatches.
+A campaign without either budget flag retains the usual default.
+
+```bash
+python differential.py --family counted-zero --cases 384 --seed 725976342790 \
+  --budget 1 --out /tmp/counted-random.json
+python differential.py --family counted-zero --cases 256 --seed 510041175 \
+  --budget 1 --out /tmp/counted-fresh.json \
+  --worker python -S ../implementations/python/frontend_worker.py
+python recheck.py reports/counted-zero-*.json --replay \
+  --worker 'racket ../implementations/racket/worker.rkt' \
+  --worker 'python -S ../implementations/python/worker.py' \
+  --worker 'python -S ../implementations/python/frontend_worker.py' \
+  --worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl' \
+  --worker ../implementations/nim/build/worker
+```
+
+The [findings](../FINDINGS.md#f113-an-empty-sequence-still-has-a-count-choice)
+explain the original failures. The checks include interrupted draws,
+the 16-choice continuation limit, fresh suffixes after an improvement
+and actual replay of the final failure. Positive count thresholds still
+have separate [replay coverage](#counted-failure-replay).

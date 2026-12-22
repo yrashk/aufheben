@@ -173,3 +173,17 @@ end
         end
     end
 end
+
+@testset "Empty counted minima" begin
+    for hi in (16,17)
+        p = A.Object("kind"=>"counted","lo"=>0,"hi"=>hi,"fail_at"=>0)
+        out = A.runprogram(p,0,1)
+        @test out["result"]["draws"] == [0]
+        @test A.replay(p,out["result"]["blob"]) == last(out["trace"])
+        probes = filter(e -> e["phase"] == "shrink" && e["draws"][1] == hi, out["trace"])
+        @test length(probes) == 2
+        @test probes[1]["draws"] != probes[2]["draws"]
+        @test all(e -> length(e["choice_nodes"]) == 17 &&
+                  e["verdict"] == (hi == 16 ? "fail" : "interrupted"), probes)
+    end
+end

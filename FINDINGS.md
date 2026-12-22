@@ -2365,6 +2365,60 @@ Python on draws, verdicts and status. Only the Python oracle measured
 the acceptance flags. The [regression](properties/test_counted_replay.py)
 checks the flag and final minimum separately.
 
+## F113 An empty sequence still has a count choice
+
+Use a count drawn from 0..0, budget 1 and seed 3662056925809801735.
+Fail when the count is zero. Rust 0.53.8 through Python 0.6.1 calls the
+property seven times. Generation returns `[0]`, five confirmations
+have no choice observations and the final failure contains the one
+integer choice. The original native Racket path stopped after the
+generation event. The [first campaign](properties/reports/counted-zero-before.json)
+found 47 differing histories among 48 programs.
+
+Zero is already minimal, but the failure still needs confirmation and a
+reproduction blob. Racket now runs that lifecycle. At seed 16 and budget
+1, increasing the maximum from 10 to 11 produces counts 10 and 11
+respectively. The failing zero probe is marked unaccepted at 10 and
+accepted at 11. The [coarse pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/coarse.rs#L40)
+checks potential branch selectors only through 10. See F81 and F112
+for other examples of the distinction between a probe and an improvement.
+
+## F114 A one-choice minimum can require a longer callback on the next probe
+
+Draw a count in 0..1 followed by that many integers from the same
+range. Fail only on zero. With seed 3662056926523084848 and budget 1,
+both engines found `[0]`. At callback 6 Rust drew `[1,1]`. The native
+Python frontend attempted `[1]` and ran out of choices. The
+[initial frontend campaign](properties/reports/counted-zero-frontend-before.json)
+found 36 differences among 40 programs.
+
+A scalar and an empty sequence can have identical failure tapes. The
+frontend now runs the callback with room for a random continuation
+during size probes. With seed 0, budget 1 and an unconditional count
+failure, probing the maximum 16 completes with 17 choices. Probing 17
+interrupts after the same 17 choices. Neighbor probes have no extra
+space. Unfinished attempts can recur for six unsuccessful stochastic
+passes. See the [regression](properties/test_differential.py) and
+[upstream scheduler](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/scheduling.rs).
+
+## F115 A fresh continuation must bypass the completed-prefix cache
+
+Use 0..11 for count and elements, seed 3662056935109227436,
+budget 1 and fail on all counts. Rust starts at 11, reaches zero
+during the main loop and tries `[1,3]` at callback 16. The improvement
+starts another sweep. At callback 42 Rust draws `[1,8]` while the
+first Python frontend fix skipped that callback and attempted `[2]`.
+The [reduced report](properties/reports/counted-zero-cache-before.json)
+preserves five differing runs among 80.
+
+The prefix 1 determines the length but leaves the element random.
+The frontend now distinguishes probes with a new random suffix from
+ordinary repeated prefixes. Its [self-hosted test](implementations/python/test_frontend.py)
+checks both values and all 69 calls. The [fresh campaign](properties/reports/counted-zero-fresh.json)
+matched on 256 programs. The [original Rust comparison](baselines/reports/rust-counted.json)
+checks draws, verdicts and status for all three findings. The Python
+oracle also checks choice nodes and acceptance flags for the native paths.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

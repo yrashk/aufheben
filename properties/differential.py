@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures", "clone-shrink", "clone-window", "clone-siblings", "clone-sibling-window", "clone-pair", "clone-pair-nested", "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits", "clone-sibling-bounds", "clone-pair-primitive", "counted-filter")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures", "clone-shrink", "clone-window", "clone-siblings", "clone-sibling-window", "clone-pair", "clone-pair-nested", "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits", "clone-sibling-bounds", "clone-pair-primitive", "counted-filter", "counted-zero")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -160,6 +160,10 @@ def program(tc, family):
         if family == "clone-failures":
             p["fail_at"] = num(0, hi)
         return p
+    if family == "counted-zero":
+        hi = num(0, 32)
+        return dict(kind="counted", lo=0, hi=hi, sized=tc.draw(g.booleans()),
+                    fail_at=0, fail_through=num(0, hi))
     if family == "counted-filter":
         hi = num(2, 32)
         return dict(kind="counted", lo=0, hi=hi, sized=tc.draw(g.booleans()),
@@ -817,10 +821,12 @@ def program(tc, family):
 BUDGETS = (1, 2, 3, 8, 9, 10, 11, 12, 31, 32, 33, 64)
 
 
-def draw(tc, family, salt, vary_budget=False):
+def draw(tc, family, salt, vary_budget=False, budget=None):
     # Salt edge-biased draws to avoid repeatedly testing seed 0 across campaigns.
     case = dict(program=program(tc, family), seed=tc.draw(g.integers(0, 2**64 - 1)) ^ salt)
-    if vary_budget:
+    if budget is not None:
+        case["budget"] = budget
+    elif vary_budget:
         case["budget"] = tc.draw(g.sampled_from(BUDGETS))
     return case
 
@@ -852,14 +858,14 @@ class Divergence(Exception):
     pass
 
 
-def exercise(campaign, family, salt, count, vary_budget=False):
+def exercise(campaign, family, salt, count, vary_budget=False, budget=None):
     cases = []
     groups = {}
     settings = dict(seed=salt, test_cases=count, database=None, print_blob=False,
                     suppress_health_check=[h.HealthCheck.too_slow])
 
     def collect(tc):
-        case = draw(tc, family, salt, vary_budget)
+        case = draw(tc, family, salt, vary_budget, budget)
         cases.append(case)
         mismatch = campaign.check(case)
         if mismatch:
@@ -875,7 +881,7 @@ def exercise(campaign, family, salt, count, vary_budget=False):
         def prop(tc):
             nonlocal attempts
             attempts += 1
-            case = draw(tc, family, salt, vary_budget)
+            case = draw(tc, family, salt, vary_budget, budget)
             mismatch = campaign.check(case)
             if mismatch and mismatch["category"] == category:
                 raise Divergence(case)
@@ -899,7 +905,9 @@ def main():
     parser.add_argument("--family", choices=FAMILIES + EXPERIMENTAL, action="append")
     parser.add_argument("--extended", action="store_true", help="only new generator families")
     parser.add_argument("--out", type=Path, default=Path("campaign.json"))
-    parser.add_argument("--vary-budget", action="store_true",
+    budgets = parser.add_mutually_exclusive_group()
+    budgets.add_argument("--budget", type=int, help="fix the inner case budget, including during reduction")
+    budgets.add_argument("--vary-budget", action="store_true",
                         help="generate an inner case count per program")
     parser.add_argument("--worker", nargs=argparse.REMAINDER, default=DEFAULT_WORKER,
                         help="worker command and arguments, must come last")
@@ -913,6 +921,8 @@ def main():
         raise RuntimeError("wrong oracle versions")
     if not (0 <= args.seed < 2**64) or args.cases < 1:
         parser.error("expected u64 seed and positive case count")
+    if args.budget is not None and (args.budget < 1 or args.replay or args.replay_all):
+        parser.error("--budget requires a positive budget on a new campaign")
     if args.export and not (args.replay or args.replay_all):
         parser.error("--export requires replay")
     if not (args.replay or args.replay_all):
@@ -959,7 +969,7 @@ def main():
             return int(bool(mismatches))
         for family in args.family or (EXTENDED if args.extended else FAMILIES):
             salt = (args.seed + SALT_ORDER.index(family) * 0x9e3779b97f4a7c15) % 2**64
-            batch = exercise(campaign, family, salt, args.cases, args.vary_budget)
+            batch = exercise(campaign, family, salt, args.cases, args.vary_budget, args.budget)
             report["batches"].append(batch)
             args.out.write_text(json.dumps(report, indent=2) + "\n")
             print(family, batch["failures"], "/", batch["cases"], "mismatches", flush=True)

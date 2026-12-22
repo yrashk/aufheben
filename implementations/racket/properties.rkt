@@ -419,3 +419,13 @@
             (and (equal? (hash-ref e 'draws) (list 1 hi))
                  (equal? (hash-ref e 'verdict) "fail")
                  (equal? (nodes->choices (hash-ref e 'choice_nodes)) (list 1 hi)))))
+
+(property 'empty-counted-failure seeds
+          (lambda (seed)
+            (define p (hash 'kind "counted" 'lo 0 'hi 32 'sized (odd? seed) 'fail_at 0))
+            (define-values (events result) (run p seed 1))
+            (and (equal? (hash-ref result 'draws) '(0))
+                 (equal? (last events) (replay p (hash-ref result 'blob)))
+                 (for/and ([e events] #:when (equal? (hash-ref e 'verdict) "interrupted"))
+                   (define xs (hash-ref e 'draws))
+                   (and (<= (length xs) 17) (< (length (cdr xs)) (car xs)))))))

@@ -475,3 +475,49 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
   let final = sample(best,"final")
   trace.add(final)
   %*{"status":"fail","draws":final["draws"],"blob":blob(tape(best))}
+
+proc shrinkEmpty(p, trace: JsonNode, rng: Stream): JsonNode =
+  let initial = trace[^1]["draws"].elems.mapIt(it.asInt)
+  let n = initial[0]
+  let hi = p["hi"].asInt
+  proc bound(k: int): int =
+    if p{"sized"}.getBool: hi div max(k,1) else: hi
+  proc probe(xs: seq[int], accepted = false) =
+    let nodes = newJArray()
+    for i,x in xs:
+      nodes.add(intNode(0, if i == 0: hi else: bound(xs[0]), x))
+    let status = if xs.len == xs[0]+1: verdict(p,%xs) else: "interrupted"
+    trace.add(%*{"phase":"shrink","accepted":accepted,"draws":xs,
+                 "choice_nodes":nodes,"verdict":status})
+  for _ in 1..5:
+    trace.add(%*{"phase":"unreported","draws":initial,
+                 "choice_nodes":nil,"verdict":"fail"})
+  if n > 10:
+    # Probe small elements first, then zero each duplicate group.
+    for i,x in initial:
+      if x in 1..10:
+        var candidate = initial
+        candidate[i] = 0
+        probe(candidate)
+    var best = initial
+    for x in initial.deduplicate:
+      if x == 0 or initial.count(x) < 2: continue
+      if x == n: break
+      for v in best.mitems:
+        if v == x: v = 0
+      probe(best,true)
+    probe(@[0],true)
+  elif n > 0: probe(@[0])
+  for sweep in 1..(if n > 10: 2 else: 1):
+    for k in @[1,hi].deduplicate:
+      if k notin 1..hi: continue
+      let child = rng.spawn
+      var xs = @[k]
+      for _ in 1..min(k,16): xs.add(child.integer(0,bound(k)))
+      probe(xs)
+    # No continuation budget on these six stochastic passes.
+    for _ in 1..6:
+      for k in 2..min(5,hi-1):
+        if k != n: probe(@[k])
+  trace.add(initCase(nil,@[%0]).event(p,"final"))
+  %*{"status":"fail","draws":[0],"blob":blob(@[%0])}

@@ -171,3 +171,17 @@ block counted:
         if e["draws"][i].asInt notin 0..(hi div max(1,n)): return false
       if e["verdict"].str != (if n mod 3 == 0: "pass" else: "reject"): return false
     true, seed=48, cases=32)
+
+block countedShrink:
+  for hi in [16,17]:
+    let p = %*{"kind":"counted","lo":0,"hi":hi,"fail_at":0}
+    let output = generate(p,seeded(0),1)
+    doAssert output["result"]["draws"] == %*[0]
+    doAssert replay(p,output["result"]["blob"].str) == output["trace"][^1]
+    var probes: seq[JsonNode]
+    for e in output["trace"]:
+      if e["phase"].str == "shrink" and e["draws"][0].asInt == hi:
+        probes.add(e["draws"])
+        doAssert e["choice_nodes"].len == 17
+        doAssert e["verdict"].str == (if hi == 16: "fail" else: "interrupted")
+    doAssert probes.len == 2 and probes[0] != probes[1]

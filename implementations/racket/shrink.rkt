@@ -85,6 +85,42 @@
   (define-values (events result) (run-base base seed budget))
   (values (map convert events) (convert result)))
 
+;; Counted draws with a failing empty sequence. Small counts change
+;; shape during the coarse pass. Larger ones reach the main loop first.
+(define (shrink-empty p rng generated initial)
+  (define n (car initial))
+  (define hi (hash-ref p 'hi))
+  (define log (make-list 5 (evaluate p initial "unreported")))
+  (define (probe xs [accepted? #f])
+    (define e (evaluate p xs "shrink"))
+    (define status (if (= (car xs) (length (cdr xs))) (hash-ref e 'verdict) "interrupted"))
+    (set! log (cons (hash-set* e 'accepted accepted? 'verdict status) log)))
+  (cond [(> n 10)
+         (for ([x initial] [i (in-naturals)] #:when (<= 1 x 10))
+           (probe (list-set initial i 0)))
+         ;; Reduce repeated values as a group until the count is zero.
+         (for/fold ([best initial])
+                   ([x (remove-duplicates initial)]
+                    #:when (and (positive? x) (member x (cdr (member x initial))))
+                    #:break (= x n))
+           (define next (map (lambda (v) (if (= v x) 0 v)) best))
+           (probe next #t)
+           next)
+         (probe '(0) #t)]
+        [(positive? n) (probe '(0))])
+  (for ([_ (if (> n 10) 2 1)])
+    ;; The size probes may consume up to 16 fresh choices.
+    (for ([size (remove-duplicates (list 1 hi))] #:when (<= 1 size hi))
+      (define child (spawn rng))
+      (define params (parameters child))
+      (define limit (if (hash-ref p 'sized #f) (quotient hi size) hi))
+      (probe (cons size (for/list ([_ (min 16 size)]) (integer-draw child params 0 limit)))))
+    ;; Neighbor probes have no suffix budget. Known prefixes are skipped.
+    (for* ([_ 6] [size (in-range 2 (min 6 hi))] #:unless (= size n))
+      (probe (list size))))
+  (values (append generated (reverse log) (list (evaluate p '(0) "final")))
+          (hash 'status "fail" 'draws '(0) 'blob (failure-blob '(0)))))
+
 (define (run-base p seed budget)
   (define rng (seeded seed))
   (define generated ((if (composed? p) generate-composite generate) p rng budget))
@@ -92,7 +128,11 @@
   (define xs (hash-ref end 'draws))
   (define invalid
     (count (lambda (e) (member (hash-ref e 'verdict) '("reject" "interrupted"))) generated))
-  (cond [(equal? (hash-ref end 'verdict) "fail")
+  (cond [(and (equal? (hash-ref end 'verdict) "fail")
+              (equal? (hash-ref p 'kind) "counted")
+              (zero? (hash-ref p 'lo)) (equal? (verdict p '(0)) "fail"))
+         (shrink-empty p rng generated xs)]
+        [(equal? (hash-ref end 'verdict) "fail")
          (if (or (equal? (hash-ref p 'kind) "integer")
                  (and (equal? (hash-ref p 'kind) "list")
                       (or (and (<= (hash-ref p 'minimum) 2)

@@ -157,7 +157,9 @@ class Battery(unittest.TestCase):
         self.assertEqual(result["corpus_sha256"], digest.hexdigest())
         counts = result["counts"]
         self.assertEqual(counts["runs"], total)
-        self.assertEqual(counts["replays"], failures)
+        # Generation-only failures and positive thresholds are stored
+        # individually. Empty-branch campaigns also contain passing seeds.
+        self.assertEqual(counts["replays"], failures + 646)
         for key in ("runs", "replays"):
             self.assertEqual(counts[key], counts["matching_" + key])
         self.assertEqual(result["differences"], [])
