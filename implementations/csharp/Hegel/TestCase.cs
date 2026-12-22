@@ -8,7 +8,7 @@ internal sealed class Interrupted : Exception;
 internal record Node(string type, object value, bool was_forced, object constraints);
 internal record Bounds(I min_value, I max_value, int shrink_towards = 0, object? weights = null);
 
-public sealed class TestCase
+public sealed partial class TestCase
 {
     readonly Stream64? rng;
     readonly object[] prefix;

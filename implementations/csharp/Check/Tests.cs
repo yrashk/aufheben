@@ -90,6 +90,12 @@ internal static class Tests
         All(Generators.IpAddresses().V4(),x => System.Net.IPAddress.Parse(x).GetAddressBytes().Length == 4);
         All(Generators.IpAddresses().V6(),x => System.Net.IPAddress.Parse(x).GetAddressBytes().Length == 16);
         Require(IpAddressGenerator.FormatV6(System.Net.IPAddress.Parse("::ffff:192.0.2.1").GetAddressBytes()) == "::ffff:c000:201");
+        var trees = Generators.Recursive(Generators.Just(1), child => Generators.Tuples(child,child).Map(pair => pair.Item1 + pair.Item2));
+        All(trees.MaxDepth(0), n => n == 1);
+        All(trees.MaxDepth(1), n => n is 1 or 2);
+        All(trees.MaxLeaves(3), n => n >= 1 && n <= 3);
+        Throws<ArgumentOutOfRangeException>(() => trees.MaxDepth(-1));
+        Throws<ArgumentOutOfRangeException>(() => trees.MaxLeaves(0));
         TestCase? retained = null;
         Property.Test(tc => retained = tc, settings);
         Throws<HegelException>(() => retained!.Draw(Generators.Integers()));

@@ -47,6 +47,10 @@ internal static class Program
         BigIntegerGenerator Ints() => new(Number(p["lo"]), Number(p["hi"]));
         switch (kind)
         {
+            case "tree":
+                return Generators.Recursive(Box(Ints()), child => new Generator<object>("tuple:recursive,recursive",
+                    tc => new object[] { child.Generate(tc), child.Generate(tc) }))
+                    .MaxDepth((int)p["depth"]!).MaxLeaves((int)p["leaves"]!);
             case "ipv4":
                 return p["base"] == null ? Box(Generators.IpAddresses().V4()) :
                     new("ipv4",tc => Addresses.IPv4(tc, Number(p["base"]), (int)p["prefix"]!));
@@ -192,7 +196,7 @@ internal static class Program
                 int budget = (int)(example["budget"] ?? corpus["settings"]!["test_cases"]!);
                 J actual;
                 try { actual = Run(example, budget); }
-                catch (NotSupportedException ex) when (ex.Message is "float" or "text" or "binary" or "tree")
+                catch (NotSupportedException ex) when (ex.Message is "float" or "text" or "binary")
                 {
                     skipped[ex.Message] = skipped.GetValueOrDefault(ex.Message) + 1;
                     continue;

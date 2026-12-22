@@ -83,3 +83,12 @@ reduced 11-callback example. Rechecking that report together with the
 Ruby address report matched 216 generated inputs and four witnesses.
 The [fresh run](../../properties/reports/csharp-addresses.json) adds
 240 matching inputs.
+
+## Recursion
+
+Generators.Recursive supports MaxDepth and MaxLeaves. Each draw tracks
+branch arity and retries over-budget trees. The native tests adapt the
+depth, size and invalid budget checks in CombinatorTests.cs. Replaying
+the two Ruby-era tree campaigns matched 164 inputs. A [fresh tree run](../../properties/reports/csharp-tree.json)
+matched 128 more. These comparisons exercise binary integer trees.
+Recursive shrinking and arbitrary user-defined branching need further testing.

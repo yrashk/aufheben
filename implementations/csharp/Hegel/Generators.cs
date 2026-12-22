@@ -94,7 +94,7 @@ public sealed class ListGenerator<T>(Generator<T> element, int min, int max, Fun
     public ListGenerator<T> UniqueBy(Func<T, object?> f) => new(element, min, max, f);
 }
 
-public static class Generators
+public static partial class Generators
 {
     public static UuidGenerator Uuids() => new(null);
     public static IpAddressGenerator IpAddresses() => new(null);

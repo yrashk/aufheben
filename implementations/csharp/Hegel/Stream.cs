@@ -25,6 +25,15 @@ internal sealed class Stream64(ulong a, ulong b, ulong c, ulong d)
         return result;
     }
 
+    public ulong Between(ulong lo, ulong hi)
+    {
+        ulong count = hi - lo + 1;
+        if (count == 0) return Word();
+        UInt128 product = (UInt128)Word() * count;
+        if ((ulong)product > unchecked(0UL - count)) product += ((UInt128)Word() * count) >> 64;
+        return lo + (ulong)(product >> 64);
+    }
+
     public Stream64 Spawn() => new(Word(), Word(), Word(), Word());
     double Unit() => (Word() >> 11) / 9007199254740992.0;
     public int Index(int n)
