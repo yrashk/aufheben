@@ -1,6 +1,14 @@
 import { execute, replay, type TestCase } from "./index.js";
 import * as gs from "./generators.js";
 type Program =
+  | { kind: "tuple" | "branch"; parts: Program[] }
+  | { kind: "sequence"; element: Program; minimum: number; maximum: number }
+  | { kind: "constant"; value: unknown }
+  | { kind: "sample" | "permutation"; values: unknown[] }
+  | { kind: "subsequence" | "dict"; values: string[]; minimum: number; maximum: number }
+  | { kind: "dependent" | "flatmap"; lo: bigint; hi: bigint }
+  | { kind: "unique" | "set"; lo: bigint; hi: bigint; minimum: number; maximum: number }
+  | { kind: "filter"; lo: bigint; hi: bigint; divisor: number; suppress_filter?: boolean }
   | { kind: "boolean" }
   | { kind: "list"; lo: bigint; hi: bigint; minimum: number; maximum: number; fail_at?: bigint }
   | {
@@ -19,29 +27,107 @@ type Program =
   | { kind: "uuid"; version: 0 | 1 | 2 | 3 | 4 | 5; allow_nil: boolean };
 type Request = { seed: bigint; budget?: number; program: Program };
 
-function draw(tc: TestCase, p: Program) {
+function compile(p: Program): gs.Generator<unknown> {
+  const bounds = (p: { lo: bigint; hi: bigint }) =>
+    gs.bigIntegers({ minValue: p.lo, maxValue: p.hi });
+  const sizes = (p: { minimum: number; maximum: number }) => ({
+    minSize: p.minimum,
+    maxSize: p.maximum,
+  });
   switch (p.kind) {
-    case "list":
-      return tc.draw(
-        gs.arrays(gs.bigIntegers({ minValue: p.lo, maxValue: p.hi }), {
-          minSize: p.minimum,
-          maxSize: p.maximum,
-        }),
-      );
-    case "affine":
-      return p.scale! * tc.draw(gs.bigIntegers({ minValue: p.lo, maxValue: p.hi })) + p.offset!;
-    case "integer":
-      return tc.draw(gs.bigIntegers({ minValue: p.lo, maxValue: p.hi }));
-    case "weighted":
-      return tc.draw(gs.weightedBooleans(p.p));
+    case "constant":
+      return gs.just(p.value);
     case "boolean":
-      return tc.draw(gs.booleans());
+      return gs.booleans();
+    case "weighted":
+      return gs.weightedBooleans(p.p);
+    case "integer":
+      return bounds(p);
+    case "affine":
+      return {
+        schema: { type: "affine" },
+        doDraw: (tc) => p.scale! * tc.draw(bounds(p)) + p.offset!,
+      };
+    case "sample":
+      return gs.sampledFrom(p.values);
+    case "branch":
+      return gs.oneOf(...p.parts.map(compile));
+    case "tuple":
+      return gs.tuples(...p.parts.map(compile));
+    case "sequence":
+      return gs.arrays(compile(p.element), sizes(p));
+    case "list":
+      return gs.arrays(bounds(p), sizes(p));
+    case "unique":
+      return gs.arrays(bounds(p), { ...sizes(p), unique: true });
+    case "set":
+      return gs
+        .sets(bounds(p), sizes(p))
+        .map((xs) => ["set", [...xs].sort((a, b) => Number(a - b))]);
+    case "filter":
+      return bounds(p).filter((x) => x % BigInt(p.divisor) !== 0n);
+    case "flatmap":
+      return bounds(p).flatMap((n) =>
+        gs.arrays(gs.booleans(), { minSize: Number(n), maxSize: Number(n) }).map((xs) => [n, xs]),
+      );
+    case "permutation":
+      return gs.permutations(p.values);
+    case "subsequence":
+      return gs.subsequences(p.values, sizes(p));
+    case "dict":
+      return {
+        schema: { type: "dict" },
+        doDraw(tc) {
+          const left = p.values.slice(),
+            entries: [string, boolean][] = [];
+          while (left.length && tc.more(p.minimum, p.maximum, entries.length)) {
+            const [key] = left.splice(tc.index(left.length), 1);
+            entries.push([key, tc.draw(gs.booleans())]);
+          }
+          return Object.fromEntries(entries);
+        },
+      };
+    case "dependent":
+      return {
+        doDraw(tc) {
+          const source = bounds(p),
+            a = tc.draw(source),
+            b = tc.draw(source);
+          const [lo, hi] = a < b ? [a, b] : [b, a];
+          const c = tc.draw({
+            schema: { type: "integer" },
+            doDraw: (t) => t.integer(lo, hi, true),
+          });
+          return [a, b, c];
+        },
+      };
     case "uuid":
-      if (p.allow_nil && tc.boolean(0.1)) return "0".repeat(32);
-      return tc.draw(gs.uuids({ version: p.version || undefined })).replaceAll("-", "");
+      return {
+        doDraw(tc) {
+          if (p.allow_nil && tc.boolean(0.1)) return "0".repeat(32);
+          return tc.draw(gs.uuids({ version: p.version || undefined })).replaceAll("-", "");
+        },
+      };
   }
 }
-export function supported(p: Program) {
+export function supported(p: Program): boolean {
+  if (p.kind === "tuple" || p.kind === "branch") return p.parts.every(supported);
+  if (p.kind === "sequence") return supported(p.element);
+  if (
+    [
+      "constant",
+      "sample",
+      "permutation",
+      "subsequence",
+      "dict",
+      "dependent",
+      "flatmap",
+      "filter",
+      "unique",
+      "set",
+    ].includes(p.kind)
+  )
+    return true;
   if (p.kind === "list") return p.fail_at === undefined || (p.minimum === 0 && p.lo === 0n);
   if (p.kind === "integer" || p.kind === "affine") {
     const allowed = [
@@ -67,8 +153,9 @@ export function supported(p: Program) {
 }
 const failure = Symbol("property failure");
 function property(p: Program, record: (value: unknown) => void) {
+  const gen = compile(p);
   return (tc: TestCase) => {
-    const x = draw(tc, p);
+    const x = tc.draw(gen);
     record(x);
     if (
       p.kind === "list" &&
@@ -87,7 +174,7 @@ function property(p: Program, record: (value: unknown) => void) {
 export function replayEvent(program: Program, blob: string) {
   let draws: unknown[] = [];
   const out = replay(
-    property(program, (x) => (draws = [x])),
+    property(program, (x) => (draws = program.kind === "dependent" && Array.isArray(x) ? x : [x])),
     blob,
   );
   if (out.error !== failure) throw out.error;
@@ -98,7 +185,7 @@ export function run({ seed, budget = 32, program }: Request) {
   const trace: unknown[] = [];
   let draws: unknown[] = [];
   const result = execute(
-    property(program, (x) => (draws = [x])),
+    property(program, (x) => (draws = program.kind === "dependent" && Array.isArray(x) ? x : [x])),
     { seed, testCases: budget },
     (out, phase, accepted) => {
       if (out.verdict === "fail" && out.error !== failure) throw out.error;

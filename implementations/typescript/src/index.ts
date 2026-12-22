@@ -10,10 +10,25 @@ export interface Generator<T> {
   doDraw(tc: TestCase): T;
 }
 export const Database = { disabled: { kind: "disabled" } } as const;
+export enum HealthCheck {
+  FilterTooMuch = "filter_too_much",
+}
 export interface Settings {
+  suppressHealthCheck?: HealthCheck[];
   database?: typeof Database.disabled;
   seed?: number | bigint | null;
   testCases?: number;
+}
+class Interrupted extends Error {}
+function label(schema: Record<string, unknown> | undefined): string {
+  if (!schema) return "custom";
+  const kind = String(schema.type);
+  if (kind === "list") return kind + "(" + label(schema.elements as Record<string, unknown>) + ")";
+  if (kind === "tuple" || kind === "one_of") {
+    const children = (schema.elements ?? schema.generators) as Record<string, unknown>[];
+    return kind + "(" + children.map(label).join(",") + ")";
+  }
+  return kind;
 }
 class Rejected extends Error {}
 class InvalidReplay extends Error {}
@@ -28,7 +43,7 @@ type Node =
 export class TestCase {
   listMax?: number;
   readonly spans = new Map<string, Span[]>();
-  private span<T>(label: string, fn: () => T) {
+  span<T>(label: string, fn: () => T) {
     const group = this.spans.get(label) ?? [];
     this.spans.set(label, group);
     const slot: Span = [this.nodes.length, 0];
@@ -54,7 +69,7 @@ export class TestCase {
     )
       this.listMax = Number(generator.schema?.max_size);
     if (!kind) return generator.doDraw(this);
-    return this.span(String(kind), () =>
+    return this.span(label(generator.schema), () =>
       kind === "integer" || kind === "boolean"
         ? this.span("raw-" + kind, () => generator.doDraw(this))
         : generator.doDraw(this),
@@ -66,7 +81,13 @@ export class TestCase {
   reject(): never {
     throw new Rejected();
   }
-  integer(lo: bigint, hi: bigint) {
+  interrupt(): never {
+    throw new Interrupted();
+  }
+  index(length: number) {
+    return this.span("raw-integer", () => Number(this.integer(0n, BigInt(length - 1))));
+  }
+  integer(lo: bigint, hi: bigint, dependent = false) {
     let value =
       this.tape && (!this.rng || this.nodes.length < this.tape.length)
         ? this.tape[this.nodes.length]
@@ -79,7 +100,7 @@ export class TestCase {
               : 0n;
     if (this.rng && this.tape && (typeof value !== "bigint" || value < lo || value > hi)) {
       const center = lo > 0n ? lo : hi < 0n ? hi : 0n;
-      value = center < hi ? center + 1n : center > lo ? center - 1n : center;
+      value = dependent ? center : center < hi ? center + 1n : center > lo ? center - 1n : center;
     }
     if (typeof value !== "bigint" || value < lo || value > hi)
       throw new InvalidReplay("invalid integer choice");
@@ -130,6 +151,7 @@ function invoke(fn: Property, rng: Stream | null, tape?: Choice[], partial = fal
     fn(tc);
     result = { tc, verdict: "pass" };
   } catch (error) {
+    if (error instanceof Interrupted) return { tc, verdict: "interrupted" };
     if (error instanceof InvalidReplay && partial && tc.nodes.length === tape?.length)
       return { tc, verdict: "interrupted" };
     if (error instanceof InvalidReplay) throw error;
@@ -216,7 +238,7 @@ export function execute(
       observe?.(final, "final");
       return { status: "fail", blob, error: final.error } as const;
     }
-    if (outcome.verdict === "reject") {
+    if (outcome.verdict === "reject" || outcome.verdict === "interrupted") {
       invalid++;
       if (valid < 10 && invalid >= 50 && !suppressFilter)
         return { status: "health_check", check: "filter_too_much" } as const;
@@ -230,10 +252,15 @@ export function execute(
   return { status: "pass" } as const;
 }
 export function test(fn: Property, settings: Settings = {}) {
-  const result = execute(fn, settings);
+  const result = execute(
+    fn,
+    settings,
+    undefined,
+    settings.suppressHealthCheck?.includes(HealthCheck.FilterTooMuch),
+  );
   if (result.status === "fail") throw result.error;
   if (result.status !== "pass")
-    throw Error(result.status === "health_check" ? result.check : result.status);
+    throw Error(result.status === "health_check" ? "FilterTooMuch" : "Unsatisfiable");
 }
 export class Hegel {
   private options: Settings = {};

@@ -240,3 +240,14 @@ replayed. The 195 remaining runs are generation and exhaustion cases.
 The native list reducer covers nonnegative integer lists starting at size
 zero, including partial choice sequences and continuation probes. General
 nested collection shrinking and custom equality remain open.
+
+## Composition and equivalent results
+
+All seven paths matched [850 fresh programs in 17 families](properties/reports/typescript-composition.json).
+The 47th shared family tests indistinguishable branch results with distinct
+selection paths. TypeScript matched 658 frozen runs and 22,730 calls,
+including 198 failure replays. Its [historical audit](properties/reports/typescript-audit.json)
+matched 3,224 inputs and 12 reduced witnesses, accounting for 3,208 unique
+comparisons after caching. The remaining 81 runs cover IP addresses, trees,
+text, bytes and floats. Schema labels, TypeScript-specific transformations
+and callback semantics need further independent public API tests.

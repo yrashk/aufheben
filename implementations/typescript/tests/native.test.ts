@@ -119,3 +119,22 @@ test("fixed and variable array choices respect their size bounds", () => {
     { seed: 23n, testCases: 100 },
   );
 });
+test("equal results retain distinct selection paths", () => {
+  const gen = gs.oneOf(
+    gs.just(3),
+    gs.integers({ minValue: 3, maxValue: 3 }),
+    gs.sampledFrom([3, 3, 3]),
+  );
+  const seen = new Set<bigint>();
+  hegel.test(
+    (tc) => {
+      expect(tc.draw(gen)).toBe(3);
+      const [selector, ...rest] = tc.nodes;
+      seen.add(selector.value);
+      expect(rest.length).toBe(selector.value === 0n ? 0 : 1);
+      if (selector.value === 1n) expect(rest[0].value).toBe(3n);
+    },
+    { seed: 42n, testCases: 32 },
+  );
+  expect(seen).toEqual(new Set([0n, 1n, 2n]));
+});

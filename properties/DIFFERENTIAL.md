@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 46 families. Sparse and exhausted use a
+The default campaign covers 47 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -319,4 +319,18 @@ decisions were forced by the size bounds.
 python -m unittest test_reference.Properties.test_list_choice_layout
 python differential.py --replay-all reports/typescript-lists.json
 python differential.py --family list --family list-boundaries --family sum --vary-budget --cases 150 --out fresh.json
+```
+
+## Identical results from different branches
+
+The alias-branches family builds a sequence whose elements can come
+from a constant, a singleton integer or a sample of repeated values.
+Every branch returns the same value. The selector and any following
+integer or sample index must remain visible in the choice tape, even
+when mutation changes the selected path without changing the result.
+
+```sh
+python -m unittest test_reference.Properties.test_identical_results_have_distinct_choice_paths
+python differential.py --replay-all reports/typescript-composition.json
+python differential.py --family alias-branches --cases 100 --vary-budget --out fresh.json
 ```

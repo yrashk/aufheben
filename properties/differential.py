@@ -24,7 +24,7 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
 # Some ports still have fixed-width integer bounds.
 EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
-ADDITIONAL = ("unsigned-threshold", "list-boundaries")
+ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -174,6 +174,12 @@ def program(tc, family):
     def product():
         return dict(kind="tuple", parts=[leaf() for _ in range(num(2, 5))])
 
+    if family == "alias-branches":
+        # Several distinct choice paths must all return the same value.
+        x = num(-5, 5)
+        options = [dict(kind="constant", value=x), dict(kind="integer", lo=x, hi=x),
+                   dict(kind="sample", values=[x] * num(1, 5))]
+        return sequence(dict(kind="branch", parts=options))
     if family == "flags":
         return sequence(dict(kind="boolean"))
     if family == "palette":

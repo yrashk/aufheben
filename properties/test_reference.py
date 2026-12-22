@@ -31,6 +31,32 @@ class Properties(unittest.TestCase):
             self.assertTrue(all(type(flag) is bool for flag in flags))
         self.check(prop)
 
+    def test_identical_results_have_distinct_choice_paths(self):
+        def prop(tc):
+            value = tc.draw(g.integers(-5, 5))
+            count = tc.draw(g.integers(1, 5))
+            p = dict(kind="branch", parts=[
+                dict(kind="constant", value=value),
+                dict(kind="integer", lo=value, hi=value),
+                dict(kind="sample", values=[value] * count),
+            ])
+            seen = set()
+            for event in ref.record(p, 42)["trace"]:
+                self.assertEqual(event["draws"], [value])
+                selector, *rest = event["choice_nodes"]
+                index = selector["value"]
+                seen.add(index)
+                if index == 0:
+                    self.assertEqual(rest, [])
+                else:
+                    node, = rest
+                    lo, hi = (value, value) if index == 1 else (0, count - 1)
+                    self.assertEqual(node["constraints"]["min_value"], lo)
+                    self.assertEqual(node["constraints"]["max_value"], hi)
+                    self.assertTrue(lo <= node["value"] <= hi)
+            self.assertEqual(seen, {0, 1, 2})
+        self.check(prop)
+
     def test_list_choice_layout(self):
         def prop(tc):
             minimum = tc.draw(g.integers(0, 16))

@@ -10,16 +10,17 @@ class BasicGenerator<T> implements Generator<T> {
   map<U>(transform: (x: T) => U): BasicGenerator<U> {
     return new BasicGenerator(this.schema, (tc) => transform(this.doDraw(tc)));
   }
-  filter(predicate: (x: T) => boolean): Generator<T> {
-    return {
-      doDraw: (tc) => {
-        for (let i = 0; i < 3; i++) {
-          const x = tc.draw(this);
-          if (predicate(x)) return x;
-        }
-        return tc.reject();
-      },
-    };
+  flatMap<U>(next: (x: T) => Generator<U>) {
+    return new BasicGenerator({ type: "flatmap" }, (tc) => tc.draw(next(tc.draw(this))));
+  }
+  filter(predicate: (x: T) => boolean) {
+    return new BasicGenerator({ type: "filter" }, (tc) => {
+      for (let i = 0; i < 3; i++) {
+        const x = tc.span("attempt", () => tc.draw(this));
+        if (predicate(x)) return x;
+      }
+      return tc.interrupt();
+    });
   }
   asBasic() {
     return this;
@@ -115,7 +116,7 @@ export function arrays<T>(
       let rejected = 0;
       for (;;) {
         const stop = rejected > Math.max(3, 2 * values.length);
-        if (stop && values.length < min) tc.reject();
+        if (stop && values.length < min) tc.interrupt();
         if (!tc.more(min, max, values.length, stop)) return values;
         const x = tc.draw(element);
         const ids = keys.map((k) => k(x));
@@ -128,4 +129,55 @@ export function arrays<T>(
       }
     },
   );
+}
+export type { Generator };
+export function just<T>(value: T) {
+  return new BasicGenerator({ type: "constant" }, () => value);
+}
+export function none() {
+  return just(null);
+}
+export function sampledFrom<T>(elements: readonly T[]) {
+  if (!elements.length) throw Error("sampledFrom requires at least one element");
+  return new BasicGenerator({ type: "sample" }, (tc) => elements[tc.index(elements.length)]);
+}
+export function oneOf<T>(...generators: Generator<T>[]) {
+  if (!generators.length) throw Error("oneOf requires at least one generator");
+  return new BasicGenerator({ type: "one_of", generators: generators.map((g) => g.schema) }, (tc) =>
+    tc.draw(generators[tc.index(generators.length)]),
+  );
+}
+export function tuples<T extends unknown[]>(...elements: { [K in keyof T]: Generator<T[K]> }) {
+  return new BasicGenerator(
+    { type: "tuple", elements: elements.map((g) => g.schema) },
+    (tc) => elements.map((g) => tc.draw(g)) as T,
+  );
+}
+export function sets<T>(
+  element: Generator<T>,
+  options: Omit<ArrayOptions<T>, "unique" | "uniqueBy"> = {},
+) {
+  return arrays(element, { ...options, unique: true }).map((xs) => new Set(xs));
+}
+export function permutations<T>(values: readonly T[]) {
+  return new BasicGenerator({ type: "permutation" }, (tc) => {
+    const left = [...values],
+      result: T[] = [];
+    while (left.length) result.push(...left.splice(tc.index(left.length), 1));
+    return result;
+  });
+}
+export function subsequences<T>(
+  values: readonly T[],
+  { minSize = 0, maxSize = values.length } = {},
+) {
+  if (minSize < 0 || minSize > maxSize || maxSize > values.length)
+    throw Error("invalid subsequence size");
+  return new BasicGenerator({ type: "subsequence" }, (tc) => {
+    const left = values.map((_, i) => i),
+      picked: number[] = [];
+    while (left.length && tc.more(minSize, maxSize, picked.length))
+      picked.push(...left.splice(tc.index(left.length), 1));
+    return picked.sort((a, b) => a - b).map((i) => values[i]);
+  });
 }

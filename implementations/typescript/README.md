@@ -29,24 +29,30 @@ npm test
 node dist/verify.js
 cd ../../properties
 worker=../implementations/typescript/dist/worker.js
-for name in typescript-primitives unsigned64 uuid bigint-before bigint typescript-shrink typescript-lists unsigned-threshold-before unsigned-threshold; do
+for name in typescript-primitives unsigned64 uuid bigint-before bigint typescript-shrink typescript-lists typescript-composition unsigned-threshold-before unsigned-threshold; do
   python differential.py --replay-all reports/$name.json --worker node "$worker"
 done
+python audit.py --out /tmp/typescript-audit.json --worker node "$worker"
 python differential.py --family bigint --cases 600 --vary-budget --out /tmp/fresh.json --worker node "$worker"
 python differential.py --family integer --cases 12 --vary-budget --seed 4628297716282153373 --control --out /tmp/control.json --worker node "$worker"
 ```
 
-All 42 selected upstream tests passed, comprising the arrays, booleans and integers
-files and the UUID block from formats.test.ts. Nine local tests cover
+All 61 selected upstream tests passed. The selection includes the arrays,
+booleans, integers, just and sampled-from files, the UUID block from formats,
+the first tuple block, map, filter and the first flatMap test. Ten local tests cover
 generated intervals, reduced regressions, wire precision, scalar shrinking,
 raw failure replay and negative controls. The final command deliberately
 fails on nine altered forced flags.
 
-The standalone verifier matched 544 runs and 18,768 calls, including
-198 independent replays of oracle blobs. It explicitly skipped 195 runs.
+The standalone verifier matched 658 runs and 22,730 calls, including
+198 independent replays of oracle blobs. It explicitly skipped 81 runs.
 The worker supports integer and affine thresholds, failure windows,
 divisibility assumptions, rejection budgets, filter health checks,
-booleans, weighted booleans, UUIDs, integer lists and list sums. Public UUIDs have hyphens. The
+booleans, weighted booleans, UUIDs, integer lists and list sums.
+Composition includes dependent integer bounds, tuples, branches, sampled
+values, nested sequences, permutations, subsequences, finite dictionaries,
+unique lists, sets, flat maps and filters. The portable dictionary program
+does not yet expose the TypeScript maps API. Public UUIDs have hyphens. The
 portable worker removes them and implements Python's optional nil branch.
 
 The synchronous runner supports tc.assume, tc.reject and scalar integer

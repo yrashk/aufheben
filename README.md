@@ -69,7 +69,7 @@ across both widths, with 20 frozen runs covering exceptional values. From `prope
 to verify the value and float corpora against the pinned oracle.
 
 The [coverage matrix and porting gate](CONFORMANCE.md) records results
-for 46 shared families, an opt-in large-integer campaign and remaining gaps. The [worker protocol](properties/README.md)
+for 47 shared families, an opt-in large-integer campaign and remaining gaps. The [worker protocol](properties/README.md)
 lets new implementations run the same frozen and generated comparisons.
 
 ## Current conformance work
