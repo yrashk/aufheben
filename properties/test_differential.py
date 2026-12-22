@@ -57,6 +57,17 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(attempts[-5], ("minimize_individual_choices", 6))
         self.assertEqual(attempts[-4:], [("mutate_and_shrink", d) for d in (11, 12, 5, 14)])
 
+    def test_multi_element_minima(self):
+        import oracle
+        for seed, budget, hi, n, threshold in [
+                (4840416558516898675, 1, 7, 2, 8),
+                (16876471439365264537, 1, 127, 2, 128),
+                (0, 64, 3, 4, 10)]:
+            p = dict(kind="list", lo=0, hi=hi, minimum=0, maximum=n, fail_at=threshold)
+            xs, = oracle.record(p, seed, budget)["result"]["draws"]
+            self.assertEqual(sum(xs), threshold)
+            self.assertEqual(xs, [threshold-(n-1)*hi] + [hi]*(n-1))
+
     def test_saturated_mutations(self):
         import oracle
         p = dict(kind="list", minimum=2, maximum=5, lo=0, hi=0)

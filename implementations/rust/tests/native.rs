@@ -339,3 +339,30 @@ fn vector_minima_replay() {
         assert!(wrong.downcast_ref::<Vec<u64>>().is_none());
     }
 }
+
+#[test]
+fn coordinated_vector_minima() {
+    for (seed, budget, hi, max, threshold, minimum) in [
+        (4840416558516898675, 1, 7, 2, 8, vec![1, 7]),
+        (16876471439365264537, 1, 127, 2, 128, vec![1, 127]),
+        (0, 64, 3, 4, 10, vec![1, 3, 3, 3]),
+    ] {
+        let property = |tc: TestCase| {
+            let xs = tc.draw(gs::vecs(gs::integers::<u64>().max_value(hi)).max_size(max));
+            if xs.iter().sum::<u64>() >= threshold {
+                resume_unwind(Box::new((xs, tc.failure_blob())))
+            }
+        };
+        let err = catch_unwind(|| {
+            Hegel::new(property)
+                .settings(Settings::new().test_cases(budget).seed(Some(seed)))
+                .run()
+        })
+        .unwrap_err();
+        let witness = err.downcast_ref::<(Vec<u64>, String)>().unwrap();
+        assert_eq!(witness.0, minimum);
+        let replay =
+            catch_unwind(|| Hegel::new(property).reproduce_failure(&witness.1).run()).unwrap_err();
+        assert_eq!(replay.downcast_ref(), Some(witness));
+    }
+}

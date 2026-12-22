@@ -280,3 +280,16 @@ compares every callback's draws and verdict plus final status against Python
 matched 319 runs, skipping 129 seeds outside its public range. Both
 replayed all 252 Python failure blobs. Replay uses seed zero when the
 recorded seed is unavailable through the OCaml settings API.
+
+### Variable lists requiring several elements
+
+Run `python pairs.py --variable --cache /tmp/battery --out /tmp/multi.json`
+after preparing the Rust and OCaml adapters. The [recorded run](reports/multi.json)
+compares [352 generated programs](../properties/README.md#multi-element-sums)
+against pinned Python. The original OCaml test program uses the composite
+element control from [F06](../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths).
+It matched 225 runs. The other 127 seeds do not fit its signed machine
+integer. Original Rust matched all 352 runs. Both reproduced 136 failures,
+including replays independent of the original seed. The comparison checks
+callback draws, verdicts and status. Omit `--variable` to repeat the
+original fixed pair campaign.

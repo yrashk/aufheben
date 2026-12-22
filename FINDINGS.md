@@ -1401,6 +1401,33 @@ All 14 native workers now reproduce the original histories, ending
 at 32733 and 32652 respectively. The [post-fix report](properties/reports/ocaml-shifted-divisible-second.json)
 uses the same 256 generated inputs.
 
+## F71. Native Rust and OCaml stopped at a balanced pair
+
+**Fixed in Aufheben.** Use seed 4840416558516898675, budget 1, zero to
+two integers from 0…7 and fail at sum ≥ 8. Both native ports at
+`aa4364a` stopped at `[4,4]`. The pinned Python 0.6.1 and original Rust
+0.54.8 on core 0.53.8 accept `[2,6]` on callback 30 and finish at
+`[1,7]`. The seed exceeds the original OCaml machine range.
+
+A second [reduced witness](properties/reports/rust-multi-before.json)
+uses seed 16876471439365264537, budget 1, maximum 127 and threshold 128.
+The earlier native ports returned `[19,109]`. Python, original Rust and
+original OCaml 0.28.3 all reached `[1,127]`. The signed seed with the
+same bits fits OCaml. Both examples use a variable list capped at two,
+so the tape includes continuation flags even at the final minimum.
+
+The first implementation tried transferring the whole left value to
+the right. That exceeds the element bound whenever the sum requires
+both slots. The [core redistribution pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L363-L413)
+bisects the transfer. Both native reducers now try partial transfers,
+joint reductions and increases to nearby choices. Even unsuccessful
+prefix attempts matter. For threshold 4 and bound 2 the minimum stayed
+`[2,2]`, but the old ports omitted a passing `[0]` attempt.
+
+[Reproduction and controls](properties/README.md#multi-element-sums)
+include fresh pair, triple and four-element thresholds. Both native test
+suites assert the two minima above and replay their failure blobs.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

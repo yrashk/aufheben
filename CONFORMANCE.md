@@ -1242,5 +1242,19 @@ It matched 1,440 historical list and pair inputs and three reductions.
 All 14 native worker paths matched [288 fresh inputs](properties/reports/rust-lists.json)
 covering repeated mutation candidates and single-element sum minima.
 The [negative control](properties/README.md#duplicate-vector-mutations)
-caught all eight deliberately missing forced flags. The vector reducer
-does not yet claim thresholds requiring multiple elements.
+caught all eight deliberately missing forced flags.
+
+### Coordinated list reductions in native Rust and OCaml
+
+Both ports matched 1,796 earlier variable-list sum inputs, eight reductions
+and 864 list generation and single-element threshold inputs. The correction
+in [F71](FINDINGS.md#f71-native-rust-and-ocaml-stopped-at-a-balanced-pair)
+covers partial transfers, joint reductions, prefixes and neighbor increases.
+Both ports still pass 523 complete fixture runs and 198 explicit replays.
+
+All 14 native worker paths matched the [352 fresh cases](properties/README.md#multi-element-sums).
+Original Rust matched all 352 callback histories, and original OCaml matched
+225 using grouped elements. Both matched all 136 replays in the
+[separate baseline](baselines/reports/multi.json). This covers specific
+nonnegative sum predicates with two through four required elements.
+More general predicates and arbitrary nested span layouts remain open.

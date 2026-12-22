@@ -109,7 +109,8 @@ in portable traces. The worker defaults to that convention. See
 [F06](../../FINDINGS.md#f06-ocaml-and-rust-take-different-shrink-paths).
 
 The tested variable-length shrink scope is one list with minimum zero,
-integer bounds 0…hi and a sum threshold in 1…hi. Larger thresholds,
+integer bounds 0…hi and a sum threshold. [Coordinated reductions](../../properties/README.md#multi-element-sums)
+cover minima requiring up to four elements. Longer minima,
 multiple interacting lists, nested draws and other predicates remain
 unverified. The native tests exercise both paths at callback 10 and
 check minima and blob replay for 32 seeds. The verifier covers 523 runs,

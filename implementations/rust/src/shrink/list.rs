@@ -234,6 +234,85 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
             k /= 2;
         }
     }
+    fn two(&mut self, i: usize, x: i128, j: usize, y: i128) -> bool {
+        if y > self.hi {
+            return false;
+        }
+        let mut xs = self.best.clone();
+        xs[i] = x;
+        xs[j] = y;
+        self.attempt(xs, Reduce)
+    }
+    fn lowered(x: i128) -> impl Iterator<Item = i128> {
+        (x > 0)
+            .then_some(0)
+            .into_iter()
+            .chain((x > 1).then_some(x - 1))
+    }
+    fn coordinated(&mut self) {
+        let n = self.best.len();
+        for i in 0..n {
+            for j in i + 1..n.min(i + 4) {
+                let (a, b) = (self.best[i], self.best[j]);
+                search(|k| k <= a.min(b) && self.two(i, a - k, j, b - k));
+            }
+        }
+        if n < self.max && self.attempt(self.best[..n - 1].to_vec(), Reduce) {
+            return;
+        }
+        // Reducing a value can make the rest of the tape unnecessary.
+        for i in 0..n {
+            if self.attempt(self.best[..i].to_vec(), Reduce) {
+                return;
+            }
+            for v in Self::lowered(self.best[i]) {
+                self.replace(i, v, Reduce);
+                let mut prefix = self.best[..=i].to_vec();
+                prefix[i] = v;
+                if self.attempt(prefix.clone(), Reduce) && self.best.len() < n {
+                    return;
+                }
+                if i + 1 == n {
+                    self.partial(&prefix);
+                }
+            }
+        }
+        // Try small increases before the power-of-two boundary probes.
+        for i in 0..n - 1 {
+            let b = self.best[i + 1];
+            for v in Self::lowered(self.best[i]) {
+                if [1, 2, 4].into_iter().any(|k| self.two(i, v, i + 1, b + k)) {
+                    continue;
+                }
+                let mut k = 1;
+                while k <= self.hi.min(128) {
+                    self.two(i, v, i + 1, k - 1);
+                    self.two(i, v, i + 1, k);
+                    k *= 2;
+                }
+                self.two(i, v, i + 1, self.hi);
+            }
+        }
+        for i in 0..n - 2 {
+            for v in Self::lowered(self.best[i]) {
+                let mut xs = self.best[..i + 2].to_vec();
+                xs[i] = v;
+                if self.attempt(xs, Reduce) {
+                    return;
+                }
+            }
+        }
+        if n < self.max {
+            let mut xs = self.best.clone();
+            let a = xs[n - 2];
+            xs[n - 2] = 0;
+            self.partial(&xs);
+            if a > 1 {
+                xs[n - 2] = a - 1;
+                self.partial(&xs);
+            }
+        }
+    }
     fn redistribute(&mut self) {
         let n = self.best.len();
         if n > 1 {
@@ -241,17 +320,29 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
                 let old = self.best.clone();
                 for gap in 1..n.min(8) {
                     for i in (0..n - gap).rev() {
-                        let mut xs = self.best.clone();
-                        xs[i + gap] += xs[i];
-                        xs[i] = 0;
-                        if xs[i + gap] <= self.hi {
-                            self.attempt(xs, Reduce);
+                        let j = i + gap;
+                        let total = self.best[i] + self.best[j];
+                        let (mut a, mut b) = (0, self.best[i]);
+                        if self.two(i, 0, j, total) {
+                            continue;
+                        }
+                        while b - a > 1 {
+                            let mid = (a + b) / 2;
+                            if self.two(i, mid, j, total - mid) {
+                                b = mid;
+                            } else {
+                                a = mid;
+                            }
                         }
                     }
                 }
                 if self.best == old {
                     break;
                 }
+            }
+            if self.best.iter().sum::<i128>() > self.hi {
+                self.coordinated();
+                return;
             }
             if n < self.max {
                 self.attempt(self.best[..n - 1].to_vec(), Reduce);
@@ -274,8 +365,11 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
         let mut xs = self.best.clone();
         *xs.last_mut().unwrap() = x;
         self.attempt(xs.clone(), Reduce);
+        self.partial(&xs);
+    }
+    fn partial(&mut self, xs: &[i128]) {
         if xs.len() < self.max {
-            let mut partial = tape(&xs, true);
+            let mut partial = tape(xs, true);
             *partial.last_mut().unwrap() = Value::Flag(true);
             if !self
                 .seen

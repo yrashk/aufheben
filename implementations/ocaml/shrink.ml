@@ -409,27 +409,81 @@ let list root maximum q grouped hi initial evaluate =
       let m = Z.shift_right (Z.add a b) 1 in
       if lower m then bisect a m lower else bisect m b lower
   in
+  let two i x j y =
+    Z.leq y hi && attempt (set (set !best i x) j y)
+  in
+  let targets x =
+    if Z.gt x Z.one then [Z.zero;Z.pred x] else [Z.zero]
+  in
+  let partial xs =
+    let n = List.length xs in
+    if n < maximum then (
+      let tape = set (slots xs) (2*n) Z.one in
+      for _ = 1 to 3 do raw tape done)
+  in
+  let coordinated n =
+    let exception Shortened in
+    let truncate xs = if attempt xs && size () < n then raise Shortened in
+    let lower i f = let x = get i in if Z.sign x > 0 then List.iter f (targets x) in
+    try
+      for i = 0 to n-1 do
+        for j = i+1 to min (n-1) (i+3) do
+          let a = get i and b = get j in
+          search (fun k -> Z.leq k (Z.min a b) && two i (Z.sub a k) j (Z.sub b k))
+        done
+      done;
+      if n < maximum then truncate (List.take (n-1) !best);
+      for i = 0 to n-1 do
+        truncate (List.take i !best);
+        lower i (fun x ->
+          ignore (replace i Reduce x);
+          let prefix = List.take i !best @ [x] in
+          truncate prefix;
+          if i = n-1 then partial prefix)
+      done;
+      (* A continuation flag separates two consecutive integer choices. *)
+      for i = 0 to n-2 do
+        let b = get (i+1) in
+        lower i (fun x ->
+          let bump = two i x (i+1) in
+          if not (List.exists (fun k -> bump (Z.add b (Z.of_int k))) [1;2;4]) then (
+            let rec powers k =
+              if Z.leq k (Z.min hi (Z.of_int 128)) then (
+                ignore (bump (Z.pred k));
+                ignore (bump k);
+                powers (Z.add k k))
+            in
+            powers Z.one;
+            ignore (bump hi)))
+      done;
+      for i = 0 to n-3 do
+        lower i (fun x -> truncate (List.take i !best @ [x;get (i+1)]))
+      done;
+      if n < maximum then
+        List.iter (fun x -> partial (set !best (n-2) x)) (targets (get (n-2)))
+    with Shortened -> ()
+  in
   let redistribute () =
-    if size () > 1 then (
-      repeat (fun () ->
-        (* Exhaust wider gaps before revisiting adjacent values. *)
-        for gap = 1 to min 7 (size () - 1) do
-          for i = size () - gap - 1 downto 0 do
-            let j = i+gap in
-            let total = Z.add (get i) (get j) in
-            if Z.leq total hi then try_list (set (set !best i Z.zero) j total)
-          done
-        done);
-      if size () < maximum then try_list (List.take (size () - 1) !best));
-    for k = 1 to size () - 1 do try_list (List.take k !best) done;
-    let last = size () - 1 in
-    List.iter (fun x ->
-      if Z.sign x >= 0 then (
+    let n = size () in
+    repeat (fun () ->
+      (* Exhaust wider gaps before revisiting adjacent values. *)
+      for gap = 1 to min 7 (n-1) do
+        for i = n-gap-1 downto 0 do
+          let j = i+gap in
+          let total = Z.add (get i) (get j) in
+          let transfer x = two i x j (Z.sub total x) in
+          if not (transfer Z.zero) then bisect Z.zero (get i) transfer
+        done
+      done);
+    if n > 1 && Z.gt (List.fold_left Z.add Z.zero !best) hi then coordinated n
+    else (
+      if n > 1 && n < maximum then try_list (List.take (n-1) !best);
+      for k = 1 to size () - 1 do try_list (List.take k !best) done;
+      let last = size () - 1 in
+      List.iter (fun x ->
         let lowered = set !best last x in
         try_list lowered;
-        if size () < maximum then
-          for _ = 1 to 3 do raw (set (slots lowered) (2*size ()) Z.one) done))
-      (List.sort_uniq Z.compare [Z.zero; Z.pred (get last)])
+        partial lowered) (targets (get last)))
   in
   let structural = ref [delete;duplicates] in
   let rec sweep early =

@@ -239,3 +239,22 @@ let () =
        | () -> failwith "lost variable-list minimum")
     | () -> failwith "expected list failure"
   done
+
+let () =
+  List.iter (fun (seed, test_cases, hi, max_size, threshold, minimum) ->
+    let settings = Settings.with_seed64 ~test_cases (Int64.of_string ("0u" ^ seed)) in
+    let property tc =
+      let xs = draw tc (lists (integers ~min_value:0 ~max_value:hi ())
+        ~group_elements:true ~max_size ()) in
+      if List.fold_left (+) 0 xs >= threshold then raise (Pair (xs, failure_blob tc))
+    in
+    match run_hegel_test ~settings property with
+    | exception Pair (xs, blob) ->
+      assert (xs = minimum);
+      (match run_hegel_test ~failure_blobs:[blob] property with
+       | exception Pair (ys, same) -> assert (xs = ys && blob = same)
+       | () -> failwith "lost coordinated minimum")
+    | () -> failwith "expected coordinated failure")
+    ["4840416558516898675",1,7,2,8,[1;7];
+     "16876471439365264537",1,127,2,128,[1;127];
+     "0",64,3,4,10,[1;3;3;3]]

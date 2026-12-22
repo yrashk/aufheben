@@ -514,3 +514,26 @@ python differential.py --family list-saturation --family sum-span --family sum -
 python recheck.py reports/rust-lists.json --worker "$w"
 python differential.py --control --family list-saturation --cases 8 --vary-budget --seed 135317544 --out /tmp/rust-list-control.json --worker "$w"
 ```
+
+### Multi-element sums
+
+`sum-required-four` uses four slots, element bounds 0…hi, hi from
+one to five and a threshold greater than 3 × hi. No shorter list can
+fail. In the [96 generated programs](reports/rust-four.json), 26 failed
+and 70 completed without finding a failure. The [other 256 programs](reports/rust-multi.json)
+include two- and three-element minima and byte boundaries. See
+[F71](../FINDINGS.md#f71-native-rust-and-ocaml-stopped-at-a-balanced-pair)
+for an earlier counterexample. With the Rust worker from `aa4364a`,
+the same four families in the same order, 24 cases each and seed
+374375403724213 produced [31 discrepancies](reports/rust-multi-before.json).
+Both corrected ports passed all 96 inputs and six reduced witnesses.
+
+```bash
+w=../implementations/rust/target/debug/check
+oc=../implementations/ocaml/_build/default/check.exe
+sums=(--family sum-pairs --family sum-wide-pairs --family sum-byte-boundaries --family sum-required-triples)
+python differential.py "${sums[@]}" --cases 64 --vary-budget --seed 217765419870504 --out /tmp/rust-multi.json --worker "$w"
+python differential.py --family sum-required-four --cases 96 --vary-budget --seed 9353091230248041 --out /tmp/rust-four.json --worker "$w"
+python recheck.py reports/{rust-multi-before,rust-multi,rust-four}.json --worker "$w" --worker "$oc"
+python recheck.py reports/{sum-pairs*,sum-required-triples*,sum-wide-pairs,java-sum-bytes,sum-triplets*}.json --worker "$w" --worker "$oc"
+```

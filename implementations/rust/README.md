@@ -49,11 +49,12 @@ valid cases. See [fixed-pair commands](../../properties/README.md#fixed-pair-sum
 Use `gs::vecs(elements).min_size(a).max_size(b)` with an explicit maximum
 for bounded vectors. The [vector reducer](src/shrink/list.rs) handles
 one integer vector with minimum size zero, element bounds 0…hi and a sum
-threshold in 1…hi. It replays interrupted cuts, ranks deletion and duplicate
+threshold. Tested cases include minima requiring up to four elements. It replays interrupted cuts, ranks deletion and duplicate
 passes by their success and probes longer vectors on fresh child streams.
 The [tests](tests/native.rs) check 32 minima and exact replay, incompatible
 forced flags and stream advancement when all mutations are duplicates.
-Larger thresholds and interacting vectors remain outside the tested scope.
+See [F71](../../FINDINGS.md#f71-native-rust-and-ocaml-stopped-at-a-balanced-pair)
+for the coordinated reductions. Interacting vectors remain outside the tested scope.
 See the [vector campaigns](../../properties/README.md#duplicate-vector-mutations).
 
 Other multi-choice and Boolean failures may propagate immediately. General mutation,
