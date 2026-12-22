@@ -994,6 +994,20 @@
       "title": "Elixir missed mutations in tuples of booleans",
       "case": "Draw two booleans as a tuple with seed 3326683751069852454 and budget 11.",
       "body": "**Fixed in both native Elixir frontends.** On callback 11 Rust drew `[true, false]`. Elixir drew `[false, false]`. Both were legal tuples.\n\nThe [first campaign](properties/reports/elixir-product-before.json) found 20 differences in 128 generated programs. Hegel removed the leading integer from the first example and lowered its budget to 11. The Elixir engine only attempted copies when all choices were integers. After ten valid cases, Rust could also select repeated boolean spans.\n\nThe [native runner](implementations/elixir/lib/hegel.ex) now tracks scalar groups in the order they first appear, with separate labels for mapped, sampled and primitive choices. Both Elixir frontends and Racket matched the [recheck](properties/README.md#elixir-mixed-tuples). This evidence concerns generation. General nested shrinking remains open."
+    },
+    {
+      "id": "F143",
+      "category": "Generation",
+      "title": "SBCL rounded wide integer draws differently",
+      "case": "Draw an integer from −2⁶² to −2⁵¹ with seed 16633419129765897195 and budget 8.",
+      "body": "**Fixed on SBCL 2.5.2.** On callback 4 the reference drew `-274137075841485792` and SBCL drew `-274137075841499424`. The seed and interval were identical.\n\nThe [initial report](properties/reports/sbcl-tails-before.json) contains four integer-tail differences and one dependent unsigned difference. The cumulative distribution uses a base-two logarithm. SBCL’s general two-argument logarithm rounded an intermediate differently. Inverting the distribution magnified that small change.\n\nThe [sampler](implementations/sbcl/random.lisp) now calls SBCL’s direct double-precision base-two logarithm. Racket and SBCL both matched the reference on all 64 inputs and two reductions. This function is specific to SBCL."
+    },
+    {
+      "id": "F144",
+      "category": "Replay",
+      "title": "Zig and SBCL encoded the right choices into different failure blobs",
+      "case": "Fail only at −2⁶³ in the two-value interval starting there. Use seed 6596078925197153421 and budget 8.",
+      "body": "**Fixed for the recorded examples.** The initial Zig worker emitted raw bytes where Rust chose compression. The [reduced Zig example](implementations/zig/signed-endpoints-before.json) had identical final draws.\n\n| Encoder | Failure blob |\n| --- | --- |\n| Rust | `AXicY2QAAi4OBjhoAAABhgCU` |\n| Initial Zig | `AAEAAAAACggAAAAAAAAAAAAAgA==` |\n\nThe [SBCL examples](properties/reports/sbcl-blocks-before.json) show a second way to disagree. With a singleton at 2²⁹⁶, seed 1606053305897165165 and budget 1, both engines compressed the choices. Their DEFLATE block types differed. Inflating both bodies yielded identical bytes.\n\nZig now handles short fixed-code blocks. SBCL selects between fixed and dynamic codes for short bodies. The oracle compares exact encoded results as well as independently replaying the failure. Longer bodies still need separate coverage."
     }
   ]
 }

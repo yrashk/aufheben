@@ -53,8 +53,11 @@ before retirement. Keep the two Ruby and two Swift API targets distinct.
 
 | Language | Intended toolchain | Status |
 | --- | --- | --- |
+| Common Lisp (SBCL) | SBCL 2.5.2 | [Native subset](sbcl/README.md), portable worker and verifier |
 | Julia | Project.toml, Test, Julia 1.11.9 | [Native subset](julia/README.md), portable worker, raw replay and verifier |
 | Nim | Nimble, Nim 2.2.4 | [Native subset](nim/README.md), typed generators, portable worker, raw replay and verifier |
+| Racket | Racket 8.16 CS | [Native subset](racket/README.md), portable worker, replay and verifier |
+| Zig | Zig 0.14.1 | [Native subset](zig/README.md), portable worker and verifier |
 
 ## Promotion criteria
 

@@ -2362,3 +2362,22 @@ The [campaign](properties/README.md#elixir-mixed-tuples) includes an
 independent Racket comparison and an injected choice error. See
 [F142](https://yrashk.com/aufheben/findings.html#F142). Arbitrary
 multi-choice shrinking and full nested span semantics remain open.
+
+### Zig and Common Lisp (SBCL)
+
+Two from-scratch implementations run their own engines and expose separate
+standalone verifiers. The [cross-check](properties/README.md#zig-and-common-lisp-scalar-campaigns)
+compares the same generated and reduced programs with Racket. Each worker
+matched all 1,533 comparisons and all 258 failure replays and rejected
+the corresponding changed-predicate controls.
+
+| Implementation | Frozen runs | Callbacks | Replays | Skipped | Fully matched families / 167 | Exact inputs / 1,002 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Common Lisp, SBCL 2.5.2](implementations/sbcl/README.md) | 466 | 15,644 | 134 | 273 | 55 | 330 |
+| [Zig 0.14.1](implementations/zig/README.md) | 461 | 15,483 | 134 | 278 | 45 | 277 |
+
+The matrix now has 28 worker paths, 17,462 exact matches, 10,594 unsupported
+or errored inputs and zero completed differences. The 19 original binding
+reports are unchanged. Zig accepts signed i128 bounds and SBCL supports
+larger integers. Both still lack general multi-choice shrinking and many
+generator families.

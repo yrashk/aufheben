@@ -57,7 +57,9 @@ sh test.sh racket implementations/racket/worker.rkt
 ```
 
 For a language-only check, use the standalone verifier in the implementation's
-directory. The [coverage matrix](CONFORMANCE.md) records which behaviors have
+directory. The [Common Lisp (SBCL)](implementations/sbcl/README.md) and
+[Zig](implementations/zig/README.md) guides include commands for their
+supported subsets and report skipped cases. The [coverage matrix](CONFORMANCE.md) records which behaviors have
 been tested on each path. Matching a finite corpus leaves room for differences
 on unseen programs.
 

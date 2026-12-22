@@ -2028,3 +2028,50 @@ python differential.py --family product --cases 16 --vary-budget --seed 37209917
 All three workers matched 2,264 generated cases and two reductions.
 The control detected nine altered traces in 16 programs. Short runs and
 empty choice sequences do not receive the alteration.
+
+### Zig and Common Lisp scalar campaigns
+
+Use Zig 0.14.1, SBCL 2.5.2, Racket 8.16 CS and the pinned oracle environment.
+Build the [Zig worker](../implementations/zig/README.md) and run the
+[SBCL checks](../implementations/sbcl/README.md) first. From this directory
+in Bash, generate 896 varied-budget programs independently of both new
+workers, then add the original and reduced regressions.
+
+```bash
+families=()
+for name in boolean weighted probability-neighbors probability-half probability-mantissa \
+  dependent dependent-span dependent-compact dependent-pool dependent-edges dependent-unsigned \
+  integer integer-edges integer-tails integer-landmarks signed-endpoints unsigned64 mapped \
+  mapped-even threshold even exhausted sparse window divisible shifted-divisible mapped-window \
+  unsigned-threshold; do
+  families+=(--family "$name")
+done
+python differential.py "${families[@]}" --cases 32 --vary-budget --seed 374892521425 \
+  --out /tmp/pair155.json --worker racket ../implementations/racket/worker.rkt
+zig=../implementations/zig/zig-out/bin/worker
+sbcl=../implementations/sbcl/worker.sh
+racket="racket ../implementations/racket/worker.rkt"
+python recheck.py /tmp/pair155.json reports/dependent-compact-before.json \
+  reports/sbcl-tails-before.json reports/zig-wide-before.json \
+  ../implementations/zig/signed-endpoints-before.json --replay --check-fixed \
+  --worker "$zig" --worker "$sbcl" --worker "$racket"
+python recheck.py reports/sbcl-blocks-before.json --replay --check-fixed \
+  --worker "$sbcl" --worker "$racket"
+python matrix.py --out /tmp/matrix155ports.json --worker zig "$zig" --worker sbcl "$sbcl"
+```
+
+Each worker matched 1,528 generated inputs and five reductions, with
+258 replays and 258 changed predicates. These counts include repeated
+inputs from earlier reports. The three extra SBCL compression witnesses
+exceed Zig's integer range. SBCL and Racket matched all three including
+replay and changed predicates.
+
+The [SBCL report](reports/sbcl-tails-before.json) uses the same fresh
+seed with just dependent-unsigned and integer-tails. Five comparisons
+differed before the base-two logarithm fix. The [Zig report](reports/zig-wide-before.json)
+used seed 129504788, 96 cases each of integer-tails, integer-landmarks,
+dependent-span, dependent-unsigned and signed-wide-tail with varied budgets.
+The initial guard rejected 24 inputs at signed 128-bit limits. The worker
+now uses wider intermediate arithmetic and checks floating-point values
+before conversion. See [F143](https://yrashk.com/aufheben/findings.html#F143)
+and [F144](https://yrashk.com/aufheben/findings.html#F144).

@@ -43,6 +43,14 @@
     "baseline": null
   },
   {
+    "language": "Common Lisp (SBCL)",
+    "directory": "sbcl",
+    "project": null,
+    "origin": "From scratch",
+    "entry": "hegel.lisp",
+    "baseline": null
+  },
+  {
     "language": "Elixir",
     "directory": "elixir",
     "project": null,
@@ -225,5 +233,13 @@
     "entry": "src/index.ts",
     "baseline": "typescript",
     "upstream_bridge": "Native library or Wasm"
+  },
+  {
+    "language": "Zig",
+    "directory": "zig",
+    "project": null,
+    "origin": "From scratch",
+    "entry": "src/hegel.zig",
+    "baseline": null
   }
 ]
