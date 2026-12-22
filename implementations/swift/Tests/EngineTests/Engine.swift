@@ -76,3 +76,18 @@ private enum Bug: Error { case threshold }
     }
     #expect(history.last == [-22,-11])
 }
+
+@Test func extensionIsOnlyForMutations() throws {
+    var last = [Int128]()
+    func counted(_ tc: Draws) throws {
+        let n = try tc.integer(0...2)
+        last = [n]
+        for _ in 0..<Int(n) { last.append(try tc.integer(0...2)) }
+    }
+    _ = try check(.init(seed: 4,budget: 11),counted)
+    #expect(last == [2,2,1])
+    let short = Tape.encode([.integer(2),.integer(2)])
+    #expect(throws: EngineError.invalidTape) {
+        try check(.init(seed: 4,reproduce: short),counted)
+    }
+}

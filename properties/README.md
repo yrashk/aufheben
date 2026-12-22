@@ -767,3 +767,34 @@ The corrected Odin engine matched 128 fresh cases. The combined recheck
 matched 544 generated cases and two reductions on seven paths. The
 two initial reports deliberately repeat the same 64 inputs at different
 stages of the fix. Three Swift paths share the same native engine.
+
+## Dynamic counts and signed 128-bit transitions
+
+The default set now includes 113 families. In `counted-draws`, draw n
+from 0..hi then n independent integers from the same interval. In
+`sized-draws`, use 0..floor(hi/max(1,n)) for the elements. Record the
+count and elements as separate draws. `integer-i128-seam` crosses the
+signed width boundary in both directions. `i128-failure` requires the
+final failure to occupy 17 signed bytes.
+
+With the pinned Python environment and a built Lean checker, run from here
+
+```bash
+w=../implementations/lean/.lake/build/bin/checker
+campaign() {
+  python differential.py --family "$1" --cases "$2" --vary-budget --seed "$3" --out "/tmp/$1.json" --worker "$w"
+}
+campaign counted-draws 192 24113573061882
+campaign sized-draws 192 211039278436
+campaign integer-i128-seam 192 808367005190293173
+campaign i128-failure 128 672002179590010172
+python recheck.py reports/lean-{wide-failures,seam,scalars}.json --family integer-i128-seam --family i128-failure --family mapped-window --family bounded-integral --family shifted-divisible --replay --worker "$w"
+python recheck.py reports/lean-{counted,counted-before,sized}.json --worker "$w" --worker 'racket ../implementations/racket/worker.rkt'
+```
+
+Repeat `--worker` to compare more engines. With `--replay` every oracle
+failure gets an independent replay request. The worker must return the
+final event and the tape it consumed. Different compression is allowed.
+A selection with no failures cannot establish replay coverage and exits
+with an error. The [Lean port](../implementations/lean/README.md) lists
+the historical and negative controls.

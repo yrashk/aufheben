@@ -1824,6 +1824,98 @@ visible example. The [seven-worker check](properties/README.md#mapped-tuple-muta
 also covers both minimized examples. Heterogeneous groups, nested spans
 and general structure-changing mutations remain open.
 
+## F90 The original Lean binding and its Rust core agree across the signed 128-bit boundary
+
+Draw once from `[2^127 - 1, 2^127]` with seed 0. Alok Singh's
+[original Lean frontend](implementations/PORTS.md) and a direct call to
+Rust 0.43.1 both pick the lower endpoint. The 0.53.8 oracle and native Lean
+pick the upper endpoint. Changing the seed to 4726720857829179283 and failing
+at the upper endpoint makes the original fail and the oracle pass.
+
+The [baseline report](baselines/reports/lean-seam.json) records 185 different
+draw histories in 192 generation programs. In a separate 128-program failure
+search, seven outcomes changed. Original Lean still replayed all 125 oracle
+failures. Seeded discovery and explicit reproduction measure different things.
+
+The [direct control](baselines/workers/lean_seam.c) calls
+`hegel_generate_integer_big` with 17-byte signed bounds and reads only the
+returned integer bytes. Lean uses variable-width bounds and reads the
+sign-filled buffer. The control agreed with Lean on 3,371 callbacks across
+the generation programs and seed-zero probe. This isolates a core version
+difference for those histories. The controls do not locate the first
+upstream change or establish why each individual failure search differed.
+
+## F91 Scalar failures could run but could not replay through three workers
+
+Send this line to the JSON worker, using the first F90 program with a threshold.
+
+```json
+{"op":"replay","program":{"kind":"integer","lo":["integer","170141183460469231731687303715884105727"],"hi":["integer","170141183460469231731687303715884105728"],"fail_at":["integer","170141183460469231731687303715884105728"]},"blob":"AXicY2QAAi5BBgzQwAAAA3cAnQ=="}
+```
+
+The 0.53.8 oracle, native Lean, Haskell, Elixir, Erlang and Clojure
+reconstructed the upper endpoint and failed. Native Racket and both native
+Python workers rejected all 125 [wide failures](properties/reports/lean-wide-failures.json)
+at dispatch with `expected tuple or list`. Their corpus verifiers already
+had scalar replay support.
+
+The workers now admit scalar integer and affine programs. The new
+[replay check](properties/recheck.py) sends each failure independently and
+checks the final event and decompressed choice bytes. All eight workers
+matched on 608 programs and 334 replays each. A changed verdict or tape
+fails the check even if the other one matches.
+
+## F92 A mutation can demand more choices than its source consumed
+
+Draw n in 0..2 and then n integers in 0..2. At seed 4 and budget 11,
+Rust 0.53.8, Racket and both native Python paths end with `[1,2]`, then
+`[2,2,1]`. Copying 2 over the count leaves a prefix of two values.
+The third value comes from the new callback's random stream.
+
+Native Lean stopped with an overrun, Swift raised `invalidTape` and Odin
+reported an interrupted callback with two nodes and empty draws while
+the run passed. The [initial campaign](properties/reports/lean-counted-before.json)
+found 40 errors in 128 Lean runs. Reduction kept the same behavior at
+seed 15460622701009622362 and budget 12. The shorter seed-4 case is in
+the native tests. These engines now extend generated prefixes and still
+reject an incomplete explicit tape. The [fresh campaign](properties/reports/lean-counted.json)
+adds 192 programs.
+
+## F93 A copied count can invalidate an existing element
+
+The original Lean `reverseTwice` property intermittently failed on the
+native engine before it could check the list. Reproduce the generator by
+drawing n in 0..30 followed by n integers in 0..floor(30/max(1,n)).
+At seed 64, budget 11, the tenth callback draws `[1,28]`. The next
+starts with `[28,1,0]` on Rust 0.53.8. Once the count becomes 28,
+the copied element 28 is outside 0..1. Merely extending a short prefix
+as in F92 still leaves the invalid element.
+
+The native Lean generator now repairs the out-of-range mutation before
+drawing the remaining suffix. The tested zero-based positive-width ranges
+use 1 for that element. Explicit Lean replay still overruns on the same
+invalid value. Native Racket and Python agree on the
+[192 sized programs](properties/reports/lean-sized.json). General bounds,
+arbitrary span labels and switches between choice types need separate checks.
+
+## F94 Nine more workers rejected independent scalar replay
+
+The [Lean scalar report](properties/reports/lean-scalars.json) includes
+this failure from the bounded-integral family.
+
+```json
+{"op":"replay","program":{"kind":"integer","lo":2147483645,"hi":2147483647,"fail_at":2147483647,"fail_through":2147483647},"blob":"AAEAAAAACgQAAAD///9/"}
+```
+
+Rust 0.53.8 reconstructs 2147483647 and fails. The 23 native worker
+paths matched the 192 generation histories from bounded-integral and
+shifted-divisible. Adding independent replay exposed 147 dispatch errors
+per worker in Nim, C++, Julia, Go, TypeScript, Ruby, C#, F# and Java.
+The other 14 paths matched. The failing workers restricted the operation
+to lists and tuples even where the corpus verifier handled integer blobs.
+This is a protocol coverage gap. Generation with the same seed cannot
+test the separate path that reads a caller-provided failure.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

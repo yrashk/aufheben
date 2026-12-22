@@ -73,7 +73,7 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 7 | 399 | 13,619 | 134 | 340 |
+| Shared engine | 8 | 399 | 13,619 | 134 | 340 |
 | Nassersala | 5 original + 1 local | 394 | 13,572 | 134 | 345 |
 | Semantical | 6 original + 3 local | 399 | 13,619 | 134 | 340 |
 

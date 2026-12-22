@@ -92,6 +92,10 @@ public struct Harness {
         case "boolean": break
         case "weighted":
             guard let prob = p["p"].double, (0...1).contains(prob) else { throw Problem.malformed }
+        case "counted":
+            guard p["lo"].number == 0, let hi = p["hi"].number, (0...1024).contains(hi) else {
+                throw Problem.malformed
+            }
         case "tuple":
             guard let parts = p["parts"].list else { throw Problem.malformed }
             for part in parts { try validate(part) }
@@ -101,6 +105,11 @@ public struct Harness {
 
     private func draw(_ p: JSON, _ tc: Draws) throws -> JSON {
         switch p["kind"].text {
+        case "counted":
+            let range: ClosedRange<Int128> = 0...p["hi"].number!
+            let n = try integer(tc,range)
+            let hi = p["sized"] == .bool(true) ? range.upperBound / max(n,1) : range.upperBound
+            return .array([.wire(n)] + (try (0..<Int(n)).map { _ in .wire(try integer(tc,0...hi)) }))
         case "tuple": return .array(try p["parts"].list!.map { try draw($0,tc) })
         case "boolean","weighted": return .bool(try boolean(tc,p["p"].double ?? 0.5))
         default:
@@ -132,7 +141,7 @@ public struct Harness {
             let failure = try check(opts,observe: observe) { tc in
                 draws = .array([])
                 let value = try draw(p,tc)
-                draws = .array([value])
+                draws = p["kind"].text == "counted" ? value : .array([value])
                 if let x = value.number {
                     if p["even_only"] == .bool(true) { try tc.assume(x%2 == 0) }
                     if let k = p["multiple_of"].number, k != 0 && k != -1 { try tc.assume(x%k == 0) }

@@ -37,7 +37,7 @@ for APIs where source reuse would impose incompatible terms.
 | [Elixir][mvkvc] | Marko Vukovic, MIT | Hegel.test!, TestCase.draw!, Generators | Rustler NIF | [Native scalar subset](elixir/README.md), Mix, 26 selected upstream ExUnit tests |
 | [Erlang][ghuntley] | Hegel contributors, MIT | hegel:check, hegel.hrl macros, BEAM facades | native/hegel_nif | [Native scalar subset](erlang/README.md), OTP 28, six upstream EUnit tests |
 | [Haskell][MercuryTechnologies] | jkachmar, MPL-2.0 | Hegel.Gen, monadic draws, rules | C FFI via pkg-config hegel | [Native scalar subset](haskell/README.md), GHC 9.12, Cabal, upstream BasicProperties |
-| [Lean][alok] | Alok Singh, MIT | @[hegel_test], Property, generators | C bridge, engine-lock 0.43.1 | Lean 4.37.1, Lake Tests/ |
+| [Lean][alok] | Alok Singh, MIT | @[hegel_test], Property, generators | C bridge, engine-lock 0.43.1 | [Native scalar subset](lean/README.md), Lean 4.37.1, Lake Tests/ |
 | [Odin][deepankarsharma] | deepankarsharma/hegel-odin, Apache-2.0 | hegel.test, Test_Case | static libhegel 0.43.7 | [Native scalar subset](odin/README.md), dev-2026-08, upstream tests/ and integration_test/ |
 | [Ruby, meganemura][meganemura] | meganemura, MIT and NOTICE-libhegel.txt | Hegel.test, tc.draw, RSpec, Minitest, stateful | packaged native engine | [Native subset](ruby/README.md), Ruby 3.4+, Bundler, Rake test/, sig/ |
 | [Ruby, hiasinho][hiasinho] | Hegel Ruby contributors, MIT | Hegel.test, arrays, assumptions, Minitest | ffi, libhegel 0.44.0 | [Native subset](ruby/README.md), CRuby, Bundler, Rake test/ |

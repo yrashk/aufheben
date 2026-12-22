@@ -44,12 +44,16 @@ class Battery(unittest.TestCase):
             "run/affine/.trace[].draws[]": "F15",
             "run/integer/.trace[].draws[]": "F15",
             "run/dependent/.trace[].draws[]": "F16",
+            "run.trace[].draws[]": "F90",
+            "run.status": "F90",
         }
         for path in (HERE / "reports").glob("*.json"):
             report = json.loads(path.read_text())
             if isinstance(report, dict) and report.get("witnesses"):
                 self.assertIn(f"(baselines/reports/{path.name})", findings, path.name)
-                for category in report["witnesses"]:
+                categories = set(report["witnesses"])
+                categories.update(report.get("failure_campaign", {}).get("witnesses", {}))
+                for category in categories:
                     self.assertIn(category, reviewed, f"Review {path.name} in FINDINGS.md")
                     for entry in reviewed[category].split():
                         self.assertIn(f"\n## {entry} ", findings)

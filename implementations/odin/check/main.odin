@@ -87,7 +87,18 @@ property :: proc(tc: ^h.Test_Case,d: ^Data) {
     p := d.p
     d.draws = "[]"
     x: i128
-    if p["kind"].(string)=="tuple" {
+    if p["kind"].(string)=="counted" {
+        g := h.integers(int,0,int(num(p["hi"])))
+        n := h.draw(tc,g)
+        if p["sized"].(bool) or_else false {
+            g = h.integers(int,0,int(num(p["hi"]))/max(n,1))
+        }
+        values := strings.builder_make()
+        fmt.sbprintf(&values,"[%d",n)
+        for _ in 0..<n {fmt.sbprintf(&values,",%d",h.draw(tc,g))}
+        strings.write_byte(&values,']')
+        d.draws = strings.clone(strings.to_string(values),d.allocator)
+    } else if p["kind"].(string)=="tuple" {
         values := strings.builder_make()
         strings.write_string(&values,"[[")
         for part,i in p["parts"].(j.Array) {
@@ -164,6 +175,9 @@ supported :: proc(p: j.Object) -> bool {
         }
         if hh && ("fail_at" in p || p["kind"].(string)=="affine") {return false}
         return hh ? u128(lo)<=u128(hi) : lo<=hi
+    case "counted":
+        hi,high,ok := number(p["hi"])
+        return num(p["lo"])==0 && ok && !high && hi>=0 && hi<=1024
     case "tuple":
         for part in (p["parts"].(j.Array) or_else j.Array{}) {
             if !supported(part.(j.Object)) {return false}

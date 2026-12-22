@@ -23,14 +23,18 @@ def replay_failure(p, encoded):
                              min_size=p["minimum"], max_size=p["maximum"])
     elif p["kind"] == "tuple":
         gen = generator(p)
+    elif p["kind"] in ("integer", "affine"):
+        gen = oracle.ref.compile_generator(p)
     else:
-        raise ValueError("expected tuple or list")
+        raise ValueError("expected tuple, list, integer or affine")
 
     def prop(tc):
         value = tc.draw(gen)
-        if p["kind"] == "list":
-            total = sum(value)
-            if not p["fail_at"] <= total <= p.get("fail_through", total):
+        if p["kind"] != "tuple":
+            total = sum(value) if p["kind"] == "list" else value
+            if (p.get("even_only") and total % 2) or total % p.get("multiple_of", 1):
+                return
+            if "fail_at" not in p or not p["fail_at"] <= total <= p.get("fail_through", total):
                 return
         raise oracle.ref.Counterexample(value, tc._handle.nodes)
 

@@ -5,6 +5,74 @@ from differential import compare, difference, draw, h
 
 
 class HarnessTests(unittest.TestCase):
+    def test_counted_mutations(self):
+        import oracle
+        for family in ("counted-draws", "sized-draws"):
+            inputs = []
+            h.run(lambda tc: inputs.append(draw(tc, family, 33, True)),
+                  seed=47, database=None, test_cases=48)
+            for c in inputs:
+                p = c["program"]
+                for e in oracle.record(p, c["seed"], c["budget"])["trace"]:
+                    n, *xs = e["draws"]
+                    self.assertEqual(n, len(xs))
+                    hi = p["hi"] // max(n, 1) if p.get("sized") else p["hi"]
+                    self.assertTrue(all(0 <= x <= hi for x in xs))
+                    self.assertEqual([v["value"] for v in e["choice_nodes"]], e["draws"])
+                    self.assertEqual([v["constraints"]["max_value"] for v in e["choice_nodes"]],
+                                     [p["hi"]] + [hi] * n)
+        p = dict(kind="counted", lo=0, hi=2)
+        self.assertEqual([e["draws"] for e in oracle.record(p, 4, 11)["trace"][-2:]],
+                         [[1, 2], [2, 2, 1]])
+        p.update(hi=30, sized=True)
+        trace = oracle.record(p, 64, 11)["trace"]
+        self.assertEqual(trace[-2]["draws"], [1, 28])
+        self.assertEqual(trace[-1]["draws"][:3], [28, 1, 0])
+
+    def test_wide_signed_seam(self):
+        import oracle
+        import reference
+        from mixed_campaign import payload
+        signs = set()
+        for family in ("integer-i128-seam", "i128-failure"):
+            inputs = []
+            h.run(lambda tc: inputs.append(draw(tc, family, 33, True)),
+                  seed=41, database=None, test_cases=48)
+            for c in inputs:
+                p = c["program"]
+                r = oracle.record(p, c["seed"], c["budget"])
+                for e in r["trace"]:
+                    if e["choice_nodes"]:
+                        x, = e["draws"]
+                        self.assertTrue(p["lo"] <= x <= p["hi"])
+                        self.assertEqual(e["choice_nodes"][0]["value"], reference.encode(x))
+                if r["result"]["status"] == "fail":
+                    x, = r["result"]["draws"]
+                    signs.add(x < 0)
+                    self.assertTrue(p["fail_at"] <= x <= p.get("fail_through", p["hi"]))
+                    self.assertFalse(-(1 << 127) <= x < (1 << 127))
+                    self.assertEqual(payload(r["result"]["blob"]),
+                                     bytes([1,0,0,0,0,10,17,0,0,0]) +
+                                     x.to_bytes(17, "little", signed=True))
+        self.assertEqual(signs, {True, False})
+
+    def test_replay_requires_event_and_tape(self):
+        import base64
+        import oracle
+        from recheck import replay_difference, tape_payload
+        p = dict(kind="integer", lo=2**127-1, hi=2**127, fail_at=2**127)
+        r = oracle.record(p, 0, 1)
+        raw = bytes([0]) + tape_payload(r["result"]["blob"])
+        response = dict(event=r["trace"][-1], blob=base64.b64encode(raw).decode())
+        self.assertIsNone(replay_difference(r, response))
+        for change, category in [
+            (dict(error="unsupported"), "error"),
+            (dict(event=dict(response["event"], verdict="pass")), "event"),
+            (dict(blob="AQAAAA=="), "invalid-blob"),
+            (dict(blob=base64.b64encode(raw[:-1]).decode()), "tape"),
+        ]:
+            self.assertEqual(replay_difference(r, response | change)["category"], "replay:" + category)
+
     def test_list_probe_boundary(self):
         import oracle
         for maximum in (9, 10):

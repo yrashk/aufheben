@@ -285,7 +285,13 @@ class Case:
 
     def event(self, p, phase="generate"):
         try:
-            if p["kind"] == "dependent":
+            if p["kind"] == "counted":
+                ints = dict(p, kind="integer")
+                n = self.draw(ints)
+                if p.get("sized"):
+                    ints["hi"] //= max(n, 1)
+                draws = [n] + [self.draw(ints) for _ in range(n)]
+            elif p["kind"] == "dependent":
                 a, b = (self.draw(dict(p, kind="integer")) for _ in range(2))
                 with self.span("integer"):
                     c = self.integer(min(a,b), max(a,b), dependent=True)

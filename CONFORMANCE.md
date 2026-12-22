@@ -1449,3 +1449,16 @@ precision, floats, text, collections and stateful behavior remain open.
 Odin verifier to 399 runs, 13,619 callbacks and 134 replays. All 34 Odin
 tests passed. [F88 and F89](FINDINGS.md#f88-odin-applied-the-outer-tuple-parameters-to-each-field)
 separate a worker mapping error from engine mutation behavior.
+
+## Lean, mutation and independent replay
+
+| Surface | Verified against 0.53.8 | Open scope |
+|---|---|---|
+| [Lean](implementations/lean/README.md) | 399 frozen runs, 13,619 calls, 134 replays. [18 families](properties/reports/lean-scalars.json) at seed 4098742992934103917, 96 varied budgets each | 340 unsupported frozen cases, general shrink passes, richer generators and full settings |
+| Signed 128-bit transitions and scalar replay | Lean, Racket, both Python paths, Haskell, Erlang, Elixir and Clojure matched 608 programs and 334 independent failure replays each | Other numeric domains and original engine version differences in F90 |
+| Count-dependent draws | Lean, Racket, both Python paths, Odin, shared Swift and both Swift APIs matched 512 generated and one reduced case | Heterogeneous mutations and shrinking variable shapes |
+| Bounded integers and shifted divisibility | 23 worker paths matched 192 generated runs | Independent scalar replay tracked in F94 |
+
+See [the regression notes](FINDINGS.md) and [commands](properties/README.md).
+Worker paths include multiple APIs and shared engines. Passing these
+campaigns does not imply full API or trace conformance.

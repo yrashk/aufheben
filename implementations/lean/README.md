@@ -1,0 +1,72 @@
+# Native Hegel subset for Lean
+
+Lean 4.37.1 and Lake, tested on Linux x86-64 with zlib development headers.
+The generator, random streams, mutation, shrinking, replay, reporting and
+worker are written in Lean. The C adapter only passes buffers to zlib.
+No Rust engine or reference package is needed to build or run the library.
+
+```lean
+import Hegel
+open Hegel Hegel.Property
+
+def small : Property Unit := do
+  let n ← forAll (Gen.int 0 100)
+  assertThat (n < 12) "threshold"
+
+def main : IO Unit := do
+  let r ← check "small" small {seed := some 7, maxExamples := 100}
+  if let some failure := r.failures[0]? then
+    let evidence ← replay failure.blob small
+    IO.println (reprStr evidence.annotations)
+```
+
+## Checks
+
+```bash
+lake test
+lake build checker
+.lake/build/bin/checker ../../fixtures/*.json ../../fixtures/oracle/*.json
+cd ../../properties
+w=../implementations/lean/.lake/build/bin/checker
+python recheck.py reports/lean-{scalars,seam,wide-failures,counted-before,counted,sized}.json --replay --worker "$w"
+python recheck.py reports/{swift-scalars,odin-scalars-before,haskell-scalars-third,bounded-integral-before,odin-affine-before,odin-affine-mapped}.json --worker "$w"
+python -S mixed_campaign.py --offline reports/prefix-integers.json --worker "$w"
+python differential.py --control --family integer --cases 16 --seed 372099174 --out /tmp/control.json --worker "$w"
+```
+
+The checker reads JSON lines without file arguments. Frozen verification
+matched 399 runs, 13,619 callbacks and 134 actual failure replays, skipping
+340 unsupported runs. The six Lean reports matched 2,560 generated cases,
+one reduction and 464 independent replays. Historical reports matched on 4,928 generated and
+five reduced cases. The prefix campaign covers 64 raw, compressed and
+malformed inputs. The last command deliberately perturbs results and
+detected nine differences. The [campaign notes](../../properties/README.md)
+give fresh seeds and the [findings](../../FINDINGS.md) cover F90–F93.
+
+The native tests exercise registered properties, replay tokens, 32 nested
+threshold searches with changed predicates, 64 wide signed tape round trips,
+health checks, rejected inputs, reflection, zero probes, dynamic bounds
+and the difference between mutation and explicit replay.
+
+## Scope
+
+The target is the portable 0.53.8 behavior. The original frontend pins
+0.43.1. Supported paths include arbitrary-precision bounded integers,
+probability-weighted Booleans, affine maps, scalar tuples, counted sequences,
+assumptions and single-integer shrinking. Replay limits include 16 MiB of
+raw data, 2^20 choices and 65,536 bytes per integer.
+
+General multi-choice shrinking, arbitrary span labels, mixed-group
+mutations, rich recursive generators, float and text choices, databases,
+multiple failures and target search remain open. Variable-size collections
+and the settings and reporting surfaces are partial. Some settings are
+rejected and some fields are metadata only. Derandomization without a
+seed uses zero. The generator span wrapper currently runs its body directly.
+
+## Attribution
+
+Adapted the generator, arbitrary instances, settings, property and test APIs
+from [Alok Singh's MIT-licensed binding](https://github.com/alok/hegel-lean/tree/541e32b510be1ac99050ac752e857ca4d4d4c59b).
+Hegel/Replay.lean, Hegel/Diff.lean, Hegel/Report/Types.lean and both files
+in Tests/ are preserved from that revision. See [LICENSE](LICENSE),
+[Hegel's notice](LICENSE.hegel) and the [expm1 notice](LICENSE.expm1).

@@ -112,3 +112,17 @@ mapped_pair :: proc(t: ^testing.T) {
     testing.expect_value(t,pair.a,-22)
     testing.expect_value(t,pair.b,-11)
 }
+
+@(test)
+extending_a_mutation :: proc(t: ^testing.T) {
+    last: [3]int
+    r := h.run_with_data(&last,proc(tc: ^h.Test_Case,xs: ^[3]int) {
+        gen := h.integers(int,0,2)
+        xs^ = {}
+        xs[0] = h.draw(tc,gen)
+        for i in 0..<xs[0] {xs[i+1]=h.draw(tc,gen)}
+    },{seed=4,test_cases=11})
+    defer h.destroy_run_result(&r)
+    testing.expect_value(t,r.status,h.Run_Status.Passed)
+    testing.expect_value(t,last,[3]int{2,2,1})
+}

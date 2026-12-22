@@ -5,8 +5,10 @@ import json
 from pathlib import Path
 import shlex
 import subprocess
+import zlib
 
-from conformance import compare, request
+from conformance import compare, difference, request
+from mixed_campaign import payload as tape_payload
 from differential import h, oracle, ref
 
 
@@ -20,11 +22,29 @@ def cases(report, families):
             yield "generated", case
 
 
+def replay_difference(expected, response):
+    """An independent callback must consume the same choice tape."""
+    if "error" in response:
+        return dict(category="replay:error", error=response["error"])
+    diff = difference(expected["trace"][-1], response.get("event"))
+    if diff:
+        field, rust, candidate = diff
+        return dict(category="replay:event", field=field, rust=rust, candidate=candidate)
+    try:
+        actual = tape_payload(response["blob"])
+    except (ValueError, KeyError, TypeError, IndexError, zlib.error):
+        return dict(category="replay:invalid-blob")
+    if actual != tape_payload(expected["result"]["blob"]):
+        return dict(category="replay:tape", candidate=response["blob"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reports", nargs="+", type=Path)
     parser.add_argument("--family", action="append")
     parser.add_argument("--worker", action="append", required=True, help="quoted command, repeatable")
+    parser.add_argument("--replay", action="store_true",
+                        help="also replay every oracle failure and compare the consumed tape")
     args = parser.parse_args()
     versions = h.__version__, h._native.version()
     if versions != ("0.6.1", "0.53.8"):
@@ -37,7 +57,7 @@ def main():
         inputs.extend(cases(report, args.family))
     if not inputs:
         parser.error("no selected inputs")
-    failures = 0
+    failures = replays = 0
     with ExitStack() as stack:
         workers = []
         for command in args.worker:
@@ -49,16 +69,30 @@ def main():
             run = oracle.record(case["program"], case["seed"], budget)
             expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
             payload = ref.encode(dict(case, budget=budget))
+            replay = args.replay and expected["result"]["status"] == "fail"
+            if replay:
+                replays += 1
             for command, worker in workers:
                 diff = compare(expected, request(worker, payload))
                 if diff:
                     print(json.dumps(dict(worker=command, origin=origin, case=case, difference=diff)),
                           flush=True)
                     failures += 1
+                if replay:
+                    req = dict(op="replay", program=payload["program"], blob=expected["result"]["blob"])
+                    diff = replay_difference(expected, request(worker, req))
+                    if diff:
+                        print(json.dumps(dict(worker=command, origin=origin, case=req, difference=diff)),
+                              flush=True)
+                        failures += 1
         for command, worker in workers:
             worker.stdin.close()
             if worker.wait():
                 raise RuntimeError(f"worker failed: {command}")
+    if args.replay:
+        if not replays:
+            parser.error("no failing inputs to replay")
+        print(f"{replays} independent replays per worker")
     reduced = sum(origin == "reduced" for origin, _ in inputs)
     print(f"{len(inputs)-reduced} generated, {reduced} reduced, {len(workers)} workers, "
           f"{failures} differences")

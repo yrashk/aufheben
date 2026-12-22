@@ -24,11 +24,15 @@ next_value :: proc(tc: ^Test_Case) -> Value {
 integer_choice :: proc(tc: ^Test_Case,lo,hi: i128,unsigned := false) -> i128 {
     s := tc._case
     x := unsigned ? lo : clamp(i128(0),lo,hi)
-    if s.replay {
+    if s.replay && (s.stream==nil || len(s.nodes)<len(s.tape)) {
         v := next_value(tc)
         x = v.x
         valid := unsigned ? u128(lo)<=u128(x) && u128(x)<=u128(hi) : lo<=x && x<=hi
-        if v.flag || !valid || v.high != (unsigned && x<0) {abort(tc,.Overrun)}
+        if v.flag || v.high != (unsigned && x<0) {abort(tc,.Overrun)}
+        if !valid {
+            if s.stream==nil || lo!=0 || hi<1 {abort(tc,.Overrun)}
+            x = 1
+        }
     } else if s.stream!=nil {
         x = integer_sample(s.stream,lo,hi,unsigned)
     }
@@ -39,7 +43,7 @@ integer_choice :: proc(tc: ^Test_Case,lo,hi: i128,unsigned := false) -> i128 {
 boolean_choice :: proc(tc: ^Test_Case,p: f64) -> bool {
     s := tc._case
     x := p==1
-    if s.replay {
+    if s.replay && (s.stream==nil || len(s.nodes)<len(s.tape)) {
         v := next_value(tc)
         if !v.flag || (p==0 || p==1) && (v.x==1)!=x {abort(tc,.Overrun)}
         x = v.x==1
@@ -183,6 +187,7 @@ run_state :: proc(rs: ^Run_State,settings: Settings,allocator: runtime.Allocator
         #partial switch trial.kind {
         case .Passed: if trial.empty {return}; valid += 1
         case .Failed: finish(&e,trial.nodes); return
+        case .Overrun: run_error(&e,"Generation overrun"); return
         case .Rejected:
             invalid += 1
             if !suppressed && valid<10 && invalid>=50 {run_error(&e,"FilterTooMuch"); return}

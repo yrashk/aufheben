@@ -55,10 +55,13 @@ public final class Draws {
 
     public func integer(_ range: ClosedRange<Int128>) throws -> Int128 {
         let x: Int128
-        if let tape {
-            guard nodes.count < tape.count, case let .integer(n) = tape[nodes.count],
-                  range.contains(n) else { throw EngineError.invalidTape }
-            x = n
+        if let tape, stream == nil || nodes.count < tape.count {
+            guard nodes.count < tape.count, case let .integer(n) = tape[nodes.count] else {
+                throw EngineError.invalidTape
+            }
+            if range.contains(n) { x = n }
+            else if stream != nil && range.lowerBound == 0 && range.upperBound >= 1 { x = 1 }
+            else { throw EngineError.invalidTape }
         } else {
             x = stream?.integer(range) ?? max(range.lowerBound,min(0,range.upperBound))
         }
@@ -69,7 +72,7 @@ public final class Draws {
     public func boolean(_ p: Double = 0.5) throws -> Bool {
         guard (0...1).contains(p) else { throw EngineError.invalidSettings }
         let x: Bool
-        if let tape {
+        if let tape, stream == nil || nodes.count < tape.count {
             guard nodes.count < tape.count, case let .boolean(b) = tape[nodes.count],
                   (p != 0 || !b) && (p != 1 || b) else { throw EngineError.invalidTape }
             x = b

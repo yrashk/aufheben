@@ -65,6 +65,9 @@ shrinking and historical results.
 - [F#](implementations/fsharp/) covers all frozen runs, including floats, Unicode, recursive trees and failure replay.
 - [C++](implementations/cpp/) matches the frozen corpus, including recursive trees, mixed records and failure replay.
 - [Java](implementations/java/) supports Boolean and integer generators, nested collections, recursive trees, tuples, UUIDs, IP addresses, binary arrays, Unicode text, integer and list shrinking, and replay on Java 21.
+- [Lean](implementations/lean/) covers arbitrary-precision integer choices, counted draws, registered properties and scalar shrinking.
+- [Odin](implementations/odin/) and [both Swift APIs](implementations/swift/) support scalar generation and replay.
+- The [port inventory](implementations/PORTS.md) links the other frontends and their current limits.
 
 The Python recorder requires the pinned reference wheel. The Racket engine
 reads no fixtures and calls no reference code.
@@ -78,7 +81,7 @@ across both widths, with 20 frozen runs covering exceptional values. From `prope
 to verify the value and float corpora against the pinned oracle.
 
 The [coverage matrix and porting gate](CONFORMANCE.md) records results
-for 90 default families, opt-in large-integer campaigns and remaining gaps. The [worker protocol](properties/README.md)
+for 113 default families, opt-in large-integer campaigns and remaining gaps. The [worker protocol](properties/README.md)
 lets new implementations run the same frozen and generated comparisons.
 
 ## Current conformance work

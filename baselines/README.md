@@ -347,3 +347,17 @@ core 0.43.7 and agreed on all searches and replays. Elixir’s 89 explicit
 replays each repeated the final event. [F79](../FINDINGS.md#f79-the-first-difference-at-the-beam-integer-boundary-occurs-after-generation)
 compares callback histories and distinguishes this reporting convention
 from integer precision.
+
+### Lean wide integer control
+
+With Lean 4.37.1, the pinned Python oracle and a C compiler, from this directory
+
+```bash
+python prepare.py lean nassersala --cache /tmp/battery
+python lean_seam.py --cache /tmp/battery | cmp - reports/lean-seam.json
+```
+
+The original Lean binding uses Rust 0.43.1. The direct control uses the
+same static library and a checksum-verified C header from the pinned
+Nassersala archive. [F90](../FINDINGS.md) separates version-dependent
+generation from failure replay.

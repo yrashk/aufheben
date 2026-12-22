@@ -13,10 +13,15 @@
   (define extra (min (max a 5) (/ (- b a) 2)))
   (if (= extra (- b a)) 0.99 (- 1.0 (/ 1.0 (+ 2 extra)))))
 (define (bounds a b) (hash 'lo (min a b) 'hi (max a b)))
+(define (element-bounds p n)
+  (if (hash-ref p 'sized #f)
+      (hash-set p 'hi (quotient (hash-ref p 'hi) (max n 1))) p))
 (define (nodes p xs)
   (case (hash-ref p 'kind)
     [("boolean") (list (bool-node (car xs) 0.5 #f))]
     [("integer") (list (int-node p (car xs)))]
+    [("counted") (define elem (element-bounds p (car xs)))
+                 (cons (int-node p (car xs)) (map (lambda (x) (int-node elem x)) (cdr xs)))]
     [("dependent") (list (int-node p (car xs)) (int-node p (cadr xs))
                          (int-node (bounds (car xs) (cadr xs)) (caddr xs)))]
     [("list")
@@ -49,6 +54,10 @@
   (case (hash-ref p 'kind)
     [("boolean") (list (and r (< (unit r) 0.5)))]
     [("integer") (list (int p))]
+    [("counted")
+     (define n (int p))
+     (define elem (element-bounds p n))
+     (cons n (for/list ([i n]) (int elem)))]
     [("dependent")
      (define a (int p))
      (define b (int p))
@@ -88,6 +97,7 @@
                       (and (pair? log) (equal? "fail" (hash-ref (car log) 'verdict)))))
   (define (mutate xs)
     (define collection? (list? (car xs)))
+    (define counted? (equal? (hash-ref p 'kind) "counted"))
     (define vs (if collection? (car xs) xs))
     (define n (length vs))
     (when (> n 1)
@@ -96,18 +106,34 @@
         (define a (index rng n))
         (define b0 (index rng (sub1 n)))
         (define b (if (>= b0 a) (add1 b0) b0))
-        (when (or collection? (< (max a b) 2)
+        (when (if counted?
+                  (or (positive? (min a b)) (= (car vs) 1) (not (hash-ref p 'sized #f)))
+                  (or collection? (< (max a b) 2)
                   (and (= (min (car vs) (cadr vs)) (hash-ref p 'lo))
-                       (= (max (car vs) (cadr vs)) (hash-ref p 'hi))))
+                       (= (max (car vs) (cadr vs)) (hash-ref p 'hi)))))
           (define donor (if (bitwise-bit-set? (rng) 63) (min a b) (max a b)))
           (define replacement (list-set vs (- (+ a b) donor) (list-ref vs donor)))
           (define proposal (if collection? (list replacement) replacement))
           (unless (hash-has-key? seen proposal)
-            (spawn rng)
-            (emit (if collection? proposal
-                      (let ([x (car proposal)] [y (cadr proposal)] [z (caddr proposal)])
-                        (if (<= (min x y) z (max x y)) proposal
-                            (list x y (max (min x y) (min 0 (max x y)))))))))))))
+            (define r (spawn rng))
+            (emit
+             (cond
+               [collection? proposal]
+               [counted?
+                (define needed (add1 (car proposal)))
+                (define params (parameters r))
+                (define hi (hash-ref (element-bounds p (car proposal)) 'hi))
+                (cons (car proposal)
+                      (for/list ([k (in-range 1 needed)])
+                        (cond [(>= k n) (integer-draw r params 0 hi)]
+                              [(> (list-ref proposal k) hi) (min 1 hi)]
+                              [else (list-ref proposal k)])))]
+               [else
+                (define x (car proposal))
+                (define y (cadr proposal))
+                (define z (caddr proposal))
+                (if (<= (min x y) z (max x y)) proposal
+                    (list x y (max (min x y) (min 0 (max x y)))))])))))))
   (when (> budget 1) (emit (sample p #f)))
   (let loop ()
     (unless (done?)

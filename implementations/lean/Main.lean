@@ -1,0 +1,199 @@
+import Hegel
+import Lean.Data.Json
+
+open Lean Hegel Hegel.Property Hegel.Internal
+
+private def getVal (p : Json) (key : String) := p.getObjValD key
+private def text (p : Json) (key : String) := ((getVal p key).getStr?).toOption.getD ""
+private def flag (p : Json) (key : String) := getVal p key == .bool true
+
+private def number (j : Json) : Option Int := do
+  if let .ok n := j.getInt? then return n
+  let .arr #[.str "integer",.str digits] := j | none
+  digits.toInt?
+
+private def wire (i : Int) : Json :=
+  if i.natAbs >= 2^63 then .arr #[.str "integer",.str (toString i)] else toJson i
+
+-- Round the input decimal once, including halfway values and subnormals.
+private def probability (j : Json) : Option Float := do
+  let .num ⟨m,e⟩ := j | none
+  guard (m >= 0 && e <= 2048)
+  let n := m.toNat
+  let d := 10^e
+  guard (n <= d)
+  if n == 0 then return 0
+  let offset := d.log2-n.log2
+  let k := min 1074 (52 + offset + if (n <<< offset) < d then 1 else 0)
+  let q := (n <<< k) / d
+  let r := (n <<< k) % d
+  let rounded := q + if 2*r > d || (2*r == d && q%2 == 1) then 1 else 0
+  return (rounded.toUInt64.toFloat).scaleB (-Int.ofNat k)
+
+private def decimal (p : Float) : Json := Id.run do
+  if p == 0 then return .num 0
+  let bits := p.toBits.toNat
+  let exp := bits >>> 52
+  let m := bits % 2^52 + if exp == 0 then 0 else 2^52
+  let e := 1075 - max 1 exp
+  let digits := m * 5^e
+  let cut := min e ((toString digits).length - 18)
+  let ten := 10^cut
+  return .num ⟨Int.ofNat ((digits+ten/2)/ten),e-cut⟩
+
+private def nodeJson : Node → Json
+  | .integer x lo hi => Json.mkObj [
+      ("type",.str "integer"),("value",wire x),("was_forced",.bool false),
+      ("constraints",Json.mkObj [("min_value",wire lo),("max_value",wire hi),
+        ("shrink_towards",toJson 0),("weights",.null)])]
+  | .continuation x p forced => Json.mkObj [("type",.str "boolean"),("value",.bool x),
+      ("was_forced",.bool forced),("constraints",Json.mkObj [("p",decimal p)])]
+  | .boolean x p => Json.mkObj [
+      ("type",.str "boolean"),("value",.bool x),("was_forced",.bool (p == 0 || p == 1)),
+      ("constraints",Json.mkObj [("p",decimal p)])]
+
+private def eventJson (draws : Json) (e : Event) : Json :=
+  let verdict := match e.result.status with
+    | .passed => "pass" | .failed => "fail" | .discarded => "reject" | _ => "interrupted"
+  let nodes := if e.phase == "unreported" then Json.null else .arr (e.nodes.map nodeJson)
+  Json.mkObj <| [("phase",.str e.phase),("draws",draws),("verdict",.str verdict),
+                 ("choice_nodes",nodes)] ++
+    (if e.phase == "shrink" then [("accepted",.bool e.accepted)] else [])
+
+private def scalar (p : Json) : Option (Gen Json) := do
+  match text p "kind" with
+  | "boolean" => return toJson <$> Gen.bool
+  | "weighted" =>
+    let prob ← probability (getVal p "p")
+    return toJson <$> Gen.bool prob
+  | "integer" | "affine" =>
+    let lo ← number (getVal p "lo")
+    let hi ← number (getVal p "hi")
+    guard (lo <= hi)
+    let ints := Gen.int lo hi
+    if text p "kind" == "integer" then return wire <$> ints
+    let a ← number (getVal p "scale")
+    let b ← number (getVal p "offset")
+    return (fun x => wire (a*x+b)) <$> ints
+  | _ => none
+
+private def generator (p : Json) : Option (Gen Json) := do
+  if text p "kind" == "counted" then
+    let hi ← number (getVal p "hi")
+    guard (number (getVal p "lo") == some 0 && hi >= 0 && hi <= 1024)
+    return do
+      let n ← Gen.nat 0 hi.toNat
+      let bound := if flag p "sized" then hi.toNat / max n 1 else hi.toNat
+      let xs ← Gen.array (Gen.nat 0 bound) n n
+      return toJson (n :: xs.toList)
+  if text p "kind" != "tuple" then return ← scalar p
+  let .arr xs := getVal p "parts" | none
+  let gs ← xs.mapM scalar
+  return do
+    let vals ← gs.mapM fun g => g
+    return .arr vals
+
+private def body (p : Json) (g : Gen Json) (reproducing : Bool)
+    (draws : IO.Ref Json) : Property Unit := do
+  draws.set (.arr #[])
+  let value ← draw g
+  draws.set (if text p "kind" == "counted" then value else .arr #[value])
+  if let some x := number value then
+    if flag p "even_only" then assume (x%2 == 0)
+    if let some k := number (getVal p "multiple_of") then assume (x%k == 0)
+    if let some lo := number (getVal p "fail_at") then
+      let hi := (number (getVal p "fail_through")).getD x
+      if lo <= x && x <= hi then Hegel.Property.failure "counterexample"
+      return
+  if reproducing then Hegel.Property.failure "counterexample"
+
+private def err (message : String) := Json.mkObj [("error",.str message)]
+
+private def run (req : Json) (defaultBudget := 32) : IO Json := do
+  let p := getVal req "program"
+  let some g := generator p | return err "unsupported"
+  let op := text req "op"
+  unless ["","run","replay"].contains op do return err "unsupported operation"
+  let seed := ((number (getVal req "seed")).getD 0).toNat
+  let budget := ((getVal req "budget").getNat?).toOption.getD defaultBudget
+  let settings : Settings := {
+    seed := some seed.toUInt64, maxExamples := budget.toUInt64
+    suppressHealthCheck := if flag p "suppress_filter" then #[.filterTooMuch] else #[] }
+  let draws ← IO.mkRef Json.null
+  let events ← IO.mkRef #[]
+  let observe := fun e => do
+    let values ← draws.get
+    events.modify fun xs => xs.push (eventJson values e)
+  let prop := body p g (op == "replay") draws
+  if op == "replay" then
+    let e ← replayObserved (text req "blob") prop settings observe
+    if e.result.status != .failed then return err "replay mismatch"
+    return Json.mkObj [("event",(← events.get)[0]!),("blob",.str (encode (e.nodes.map Node.value)))]
+  let report ← checkObserved "portable" prop settings observe
+  let mut result := Json.mkObj [("status",.str "pass")]
+  if let some f := report.failures[0]? then
+    result := Json.mkObj [("status",.str "fail"),("blob",.str f.blob),("draws",← draws.get)]
+  else if report.message == "FilterTooMuch" then
+    result := Json.mkObj [("status",.str "health_check"),("check",.str "filter_too_much")]
+  else if report.message == "Unsatisfiable" then
+    result := Json.mkObj [("status",.str "unsatisfiable")]
+  else if !report.isSuccess then return err report.message
+  return Json.mkObj [("trace",.arr (← events.get)),("result",result)]
+
+private def render (j : Json) : String :=
+  ((j.compress.replace "\"p\":0}" "\"p\":0.0}").replace "\"p\":1}" "\"p\":1.0}")
+
+-- Compare decimal representations by the exact binary64 values they round to.
+private def normalize (e : Json) : Json := Id.run do
+  let .arr nodes := getVal e "choice_nodes" | return e
+  let out := nodes.map fun node => Id.run do
+    let c := getVal node "constraints"
+    let some p := probability (getVal c "p") | return node
+    return node.setObjVal! "constraints" (c.setObjVal! "p" (toJson p.toBits.toNat))
+  return e.setObjVal! "choice_nodes" (.arr out)
+
+private def verify (paths : List String) : IO Unit := do
+  let mut runs := 0
+  let mut calls := 0
+  let mut replays := 0
+  let mut skipped := 0
+  for path in paths do
+    let doc ← IO.ofExcept (Json.parse (← IO.FS.readFile path))
+    let rows ← IO.ofExcept (doc.getObjValAs? (Array Json) "runs")
+    let budget := ((getVal (getVal doc "settings") "test_cases").getNat?).toOption.getD 32
+    for row in rows, i in [:rows.size] do
+      let p := getVal row "program"
+      if (generator p).isNone then
+        skipped := skipped+1
+        continue
+      let actual ← IO.ofExcept (Json.parse (render (← run row budget)))
+      let trace ← IO.ofExcept (row.getObjValAs? (Array Json) "trace")
+      let found ← IO.ofExcept (actual.getObjValAs? (Array Json) "trace")
+      let result := getVal row "result"
+      for a in trace, b in found, k in [:trace.size] do
+        if normalize a != normalize b then
+          throw (IO.userError s!"{path} row {i} call {k}: expected {a.compress}, got {b.compress}")
+      if trace.size != found.size || result != getVal actual "result" then
+        throw (IO.userError s!"{path} row {i} result or callback count mismatch")
+      runs := runs+1
+      calls := calls+trace.size
+      if let .str blob := getVal result "blob" then
+        let r ← run (Json.mkObj [("op",.str "replay"),("blob",.str blob),("program",p)])
+        if normalize (getVal r "event") != normalize trace.back! || text r "blob" != blob then
+          throw (IO.userError s!"{path} row {i} replay mismatch")
+        replays := replays+1
+  if runs == 0 then throw (IO.userError "No supported cases")
+  IO.println s!"{runs} runs, {calls} callbacks, {replays} replays, {skipped} unsupported"
+
+def main (args : List String) : IO Unit := do
+  if !args.isEmpty then return ← verify args
+  let stdin ← IO.getStdin
+  let stdout ← IO.getStdout
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    try
+      let req ← IO.ofExcept (Json.parse line)
+      stdout.putStrLn (render (← run req))
+    catch ex => stdout.putStrLn (err (toString ex)).compress
+    stdout.flush

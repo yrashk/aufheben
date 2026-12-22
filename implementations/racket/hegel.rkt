@@ -54,6 +54,7 @@
              (if (eq? #f (car rest)) '(#f)
                  (list* (car rest) (cadr rest) (loop (cddr rest))))))]
       [("dependent") (take recorded 3)]
+      [("counted") (take recorded (add1 (car recorded)))]
       [else (take recorded 1)]))
   (define xs (if (equal? (hash-ref p 'kind) "list")
                  (list (filter exact-integer? tape)) tape))

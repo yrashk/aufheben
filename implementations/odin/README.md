@@ -41,7 +41,7 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 34 tests passed, including 28 selected original tests and six
+All 35 tests passed, including 28 selected original tests and seven
 local checks. The verifier compared 399 runs with 13,619 callbacks and
 replayed 134 blobs. It skipped 340 unsupported runs. Without path
 arguments the checker speaks the JSON-lines protocol.
