@@ -12,6 +12,7 @@ internal static class Blob
         foreach (var x in values)
         {
             if (x is bool b) { writer.Write((byte)1); writer.Write(b); }
+            else if (x is double d) { writer.Write((byte)2); writer.Write(d); }
             else if (x is byte[] binary)
             {
                 writer.Write((byte)3);
@@ -36,7 +37,49 @@ internal static class Blob
 
     public static object[] Decode(string blob)
     {
+        try { return Parse(blob); }
+        catch (Exception ex) when (ex is FormatException or EndOfStreamException or InvalidDataException)
+        {
+            throw new DidNotReproduceException("Malformed choice tape");
+        }
+    }
+
+    static byte[] Inflate(byte[] bytes)
+    {
+        if (bytes.Length < 7) throw new DidNotReproduceException("Short compressed tape");
+        using var input = new MemoryStream(bytes, 1, bytes.Length - 1);
+        using var z = new System.IO.Compression.ZLibStream(input, System.IO.Compression.CompressionMode.Decompress);
+        using var raw = new MemoryStream();
+        raw.WriteByte(0);
+        // ZLibStream can reach EOF before receiving the trailer. Verify Adler-32 too.
+        uint a = 1, b = 0;
+        byte[] buffer = new byte[8192];
+        int n;
+        while ((n = z.Read(buffer)) > 0)
+        {
+            if (raw.Length + n > 16 * 1024 * 1024)
+                throw new DidNotReproduceException("Expanded tape exceeds 16 MiB");
+            foreach (byte x in buffer.AsSpan(0, n))
+            {
+                a = (a + x) % 65521;
+                b = (b + a) % 65521;
+            }
+            raw.Write(buffer, 0, n);
+        }
+        if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(^4)) != ((b << 16) | a))
+            throw new DidNotReproduceException("Invalid zlib checksum");
+        return raw.ToArray();
+    }
+
+    static object[] Parse(string blob)
+    {
         var bytes = Convert.FromBase64String(blob);
+        if (Convert.ToBase64String(bytes) != blob) throw new DidNotReproduceException("Invalid base64");
+        if (bytes.Length > 0 && bytes[0] == 1)
+        {
+            bytes = Inflate(bytes);
+            blob = Convert.ToBase64String(bytes);
+        }
         using var r = new BinaryReader(new MemoryStream(bytes));
         if (r.ReadByte() != 0) throw new DidNotReproduceException("Expected raw deterministic tape");
         int count = r.ReadInt32();
@@ -45,6 +88,7 @@ internal static class Blob
         {
             int tag = r.ReadByte(), sub = r.ReadByte();
             if (tag == 1 && sub <= 1) values.Add(sub == 1);
+            else if (tag == 2) { r.BaseStream.Position--; values.Add(r.ReadDouble()); }
             else if (tag is 3 or 4)
             {
                 r.BaseStream.Position--;

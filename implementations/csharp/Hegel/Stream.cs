@@ -60,12 +60,15 @@ internal sealed class Stream64(ulong a, ulong b, ulong c, ulong d)
     }
 
     double[] weights = [];
+    internal readonly double[] FloatWeights = new double[17];
     public Stream64 Parameters()
     {
         weights = new[] { 0.08, 0.8, 0.12, 2.2 }.Select(Gamma).ToArray();
         double sum = weights.Sum();
         for (int i = 0; i < weights.Length; i++) weights[i] /= sum;
-        for (int i = 0; i < 17; i++) Gamma(i == 16 ? 4 : i is >= 9 and < 14 ? 0.125 : 0.25);
+        for (int i = 0; i < 17; i++) FloatWeights[i] = Gamma(i == 16 ? 4 : i is >= 9 and < 14 ? 0.125 : 0.25);
+        sum = FloatWeights.Sum();
+        for (int i = 0; i < 17; i++) FloatWeights[i] /= sum;
         return this;
     }
 

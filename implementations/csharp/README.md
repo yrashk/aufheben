@@ -46,8 +46,8 @@ Replay checks the actual property and rejects incompatible tapes.
 * The current public subset omits reporting, full run statistics, printed
   examples, async bodies, xUnit, profiles, databases, stateful testing,
   multiple failures and target search. Only FilterTooMuch is modeled.
-  The verifier counts unsupported frozen programs explicitly. General
-  composition shrinking, compressed blobs and nondeterministic replay
+  The verifier fails on unsupported programs. General
+  composition shrinking, compressed output and nondeterministic replay
   remain open. F# is a separate port target.
 
 ## Differential checks
@@ -101,3 +101,21 @@ latin-1 and utf-8 codecs. The constants follow libhegel under LICENSE.hegel.
 Native checks include a supplementary scalar and mixed binary/text replay.
 The worker matched 240 prior inputs from ruby-strings.json and
 [250 fresh inputs](../../properties/reports/csharp-strings.json).
+
+## Floating point and replay
+
+Doubles and Floats support inclusive and exclusive bounds and controls
+for NaN, infinity and subnormals. Choice nodes store binary64 values
+before narrowing. The worker compares the projected draw as hexadecimal
+bits. The verifier matched 739 runs, 25,261 callbacks and 198 replays
+without skipping programs. The native tests also replay both
+[mixed tapes](../../properties/reports/mixed-replay.json) and reject
+truncated copies. The reader accepts raw and zlib input, limiting expanded
+tapes to 16 MiB including the raw prefix. The writer emits raw tapes.
+
+Recheck the 256 targeted and 648 general inputs from properties.
+
+```sh
+worker=../implementations/csharp/Check/bin/Release/net8.0/Check.dll
+python recheck.py reports/csharp-floats.json reports/csharp-all.json --worker "dotnet $worker"
+```

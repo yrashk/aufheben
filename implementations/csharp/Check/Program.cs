@@ -28,6 +28,15 @@ internal sealed class DoubleCodec : JsonConverter<double>
     public override double Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions opts) => reader.GetDouble();
     public override void Write(Utf8JsonWriter writer, double x, JsonSerializerOptions opts)
     {
+        ulong bits = BitConverter.DoubleToUInt64Bits(x);
+        if (!double.IsFinite(x) || bits == 1UL << 63)
+        {
+            writer.WriteStartArray();
+            writer.WriteStringValue("float");
+            JsonSerializer.Serialize(writer, (I)bits, opts);
+            writer.WriteEndArray();
+            return;
+        }
         string value = x.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
         writer.WriteRawValue(value.IndexOfAny(['.', 'E', 'e']) < 0 ? value + ".0" : value);
     }
@@ -59,6 +68,13 @@ internal static class Program
         BigIntegerGenerator Ints() => new(Number(p["lo"]), Number(p["hi"]));
         switch (kind)
         {
+            case "float":
+                var spec = new FloatSpec(new FloatOptions((int)p["width"]! == 32, (double?)p["lo"], (double?)p["hi"]));
+                return new("float", tc =>
+                {
+                    double x = tc.Floating(spec);
+                    return new[] { "f64", BitConverter.DoubleToUInt64Bits(x).ToString("x16") };
+                });
             case "binary": return Box(Generators.Binary().MinSize(min).MaxSize(max));
             case "text":
                 if ((string?)p["alphabet"] == "" && min == 0) return Box(Generators.Just(""));
@@ -201,7 +217,7 @@ internal static class Program
     static int Verify(string path)
     {
         int count = 0, calls = 0, failures = 0, errors = 0;
-        Dictionary<string, int> skipped = [];
+
         foreach (var file in Directory.EnumerateFiles(path, "*.json", SearchOption.AllDirectories))
         {
             var corpus = J.Parse(File.ReadAllText(file))!;
@@ -211,13 +227,7 @@ internal static class Program
                 i++;
                 var example = row!;
                 int budget = (int)(example["budget"] ?? corpus["settings"]!["test_cases"]!);
-                J actual;
-                try { actual = Run(example, budget); }
-                catch (NotSupportedException ex) when (ex.Message is "float")
-                {
-                    skipped[ex.Message] = skipped.GetValueOrDefault(ex.Message) + 1;
-                    continue;
-                }
+                J actual = Run(example, budget);
                 count++;
                 calls += actual["trace"]!.AsArray().Count;
                 if (!Same(example["trace"], actual["trace"]) || !Same(example["result"], actual["result"]))
@@ -238,7 +248,7 @@ internal static class Program
                 }
             }
         }
-        Console.WriteLine($"{count} runs, {calls} calls, {failures} replays, {errors} differences, skipped {JsonSerializer.Serialize(skipped)}");
+        Console.WriteLine($"{count} runs, {calls} calls, {failures} replays, {errors} differences");
         return count == 0 || errors > 0 ? 1 : 0;
     }
     static int Main(string[] args)

@@ -114,6 +114,31 @@ internal static class Tests
         var mixedReplay = settings with { ReproduceFailure = [mixed.ReproduceBlob] };
         Throws<Counterexample>(() => Property.Test(Mixed, mixedReplay));
         Throws<DidNotReproduceException>(() => Property.Test(tc => tc.Draw(Generators.Text()), mixedReplay));
+        All(Generators.Doubles().MinExclusive(-1).MaxExclusive(3), x => x > -1 && x < 3);
+        All(Generators.Floats().Min(1).Max(MathF.BitIncrement(1)), x => x == 1 || x == MathF.BitIncrement(1));
+        All(Generators.Floats().AllowNan(false).AllowInfinity(false).AllowSubnormal(false),
+            x => float.IsFinite(x) && !float.IsSubnormal(x));
+        Throws<ArgumentException>(() => Generators.Doubles().Min(3).AllowNan(true));
+        Throws<ArgumentOutOfRangeException>(() => Generators.Floats().Max(1).MinExclusive(1));
+        // Both cases come from the pinned Rust oracle in properties/mixed_replay.py.
+        foreach (var (n, blob) in new[] {
+            (1, "AAMAAAACAAAAAAAA8D8DAQAAAAAEAQAAAEL2AQA="),
+            (32, "AXicxcoxDQAwCADBb6mQOiHBvxgmZgIGGLnktxfg0lzlM3s1WZzVEvEfKJw=")
+        })
+        {
+            void MixedFloat(TestCase tc)
+            {
+                Require(tc.Draw(Generators.Floats().Min(0.5f).Max(1.5f)) == 1f);
+                Require(tc.Draw(Generators.Binary().MinSize(n).MaxSize(n)).SequenceEqual(new byte[n]));
+                Require(tc.Draw(Generators.Text().Alphabet("🙂").MinSize(n).MaxSize(n)) ==
+                    string.Concat(Enumerable.Repeat("🙂", n)));
+                throw new Counterexample();
+            }
+            Throws<Counterexample>(() => Property.Test(MixedFloat, settings with { ReproduceFailure = [blob] }));
+            var broken = Convert.ToBase64String(Convert.FromBase64String(blob)[..^1]);
+            Throws<DidNotReproduceException>(() =>
+                Property.Test(MixedFloat, settings with { ReproduceFailure = [broken] }));
+        }
         TestCase? retained = null;
         Property.Test(tc => retained = tc, settings);
         Throws<HegelException>(() => retained!.Draw(Generators.Integers()));

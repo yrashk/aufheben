@@ -352,8 +352,7 @@ settings support and API parity remain open.
 ## C# and sparse thresholds
 
 The [native .NET 8 port](implementations/csharp/README.md) matched
-707 frozen runs, 24,237 callbacks and 198 failure replays. It skips
-32 float runs.
+739 frozen runs, 25,261 callbacks and 198 failure replays without skips.
 The [first campaign](properties/reports/csharp-core.json) found three
 differences in 912 inputs. Integer prefix probes now preserve the sign
 in every port. All nine worker paths matched the [48-case repeat](properties/reports/sparse-threshold.json).
@@ -366,3 +365,9 @@ Rechecking the core and holdout reports together matched all 1,112 inputs
 and the reduced prefix example. C# address generation also matches
 [240 new cases](properties/reports/csharp-addresses.json) after correcting
 a [UUID mutation label](properties/reports/csharp-uuid-before.json).
+
+All nine worker paths matched the live oracle on [256 float inputs](properties/reports/csharp-floats.json)
+and a [648-input holdout across 54 families](properties/reports/csharp-all.json).
+The C# native tests also replay the two mixed float, byte and text tapes,
+including compressed input. C# emits only raw tapes and has no general
+shrinker for those types.
