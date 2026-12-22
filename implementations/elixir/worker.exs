@@ -1,5 +1,5 @@
 defmodule Portable do
-  alias Hegel.{Generators, Generator, TestCase}
+  alias Hegel.{Generators, Generator, TestCase, Collections}
   defp decode(["integer", s]) when is_binary(s), do: String.to_integer(s)
   defp decode(xs) when is_list(xs), do: Enum.map(xs, &decode/1)
   defp decode(m) when is_map(m), do: Map.new(m, fn {k, x} -> {k, decode(x)} end)
@@ -8,6 +8,7 @@ defmodule Portable do
   defp encode(x) when is_integer(x) and abs(x) >= 9_223_372_036_854_775_808,
     do: ["integer", Integer.to_string(x)]
 
+  defp encode(t) when is_tuple(t), do: encode(Tuple.to_list(t))
   defp encode(xs) when is_list(xs), do: Enum.map(xs, &encode/1)
   defp encode(m) when is_map(m), do: Map.new(m, fn {k, x} -> {k, encode(x)} end)
   defp encode(x), do: x
@@ -37,8 +38,35 @@ defmodule Portable do
     do: Generators.list(generator(p["element"]), min_size: p["minimum"], max_size: p["maximum"])
 
   defp generator(%{"kind" => "tuple", "parts" => parts}) do
-    parts |> Enum.map(&generator/1) |> Generators.tuple() |> Generator.map(&Tuple.to_list/1)
+    parts |> Enum.map(&generator/1) |> Generators.tuple()
   end
+
+  defp generator(%{"kind" => "branch", "parts" => parts}),
+    do: Generators.one_of(Enum.map(parts, &generator/1))
+
+  defp generator(%{"kind" => kind} = p) when kind in ["unique", "set"] do
+    g = Collections.unique(generator(%{p | "kind" => "integer"}), p["minimum"], p["maximum"])
+    if kind == "set", do: Generator.map(g, fn xs -> ["set", Enum.sort(xs)] end), else: g
+  end
+
+  defp generator(%{"kind" => "filter"} = p),
+    do: Collections.filter(generator(%{p | "kind" => "integer"}), &(rem(&1, p["divisor"]) != 0))
+
+  defp generator(%{"kind" => "flatmap"} = p) do
+    Generator.flat_map(generator(%{p | "kind" => "integer"}), fn n ->
+      Generators.list(Generators.boolean(), min_size: n, max_size: n)
+      |> Generator.map(&[n, &1])
+    end)
+  end
+
+  defp generator(%{"kind" => "permutation", "values" => xs}),
+    do: Collections.select(xs, length(xs), length(xs))
+
+  defp generator(%{"kind" => "subsequence"} = p),
+    do: Collections.select(p["values"], p["minimum"], p["maximum"], ordered: true)
+
+  defp generator(%{"kind" => "dict"} = p),
+    do: Collections.select(p["values"], p["minimum"], p["maximum"], values: Generators.boolean())
 
   def run(req) do
     p = decode(req["program"])
@@ -61,7 +89,18 @@ defmodule Portable do
 
       if p["kind"] == "dependent" do
         y = TestCase.draw!(tc, g)
-        TestCase.draw!(tc, Generators.integer(min_value: min(x, y), max_value: max(x, y)))
+
+        TestCase.draw!(
+          tc,
+          Generators.composite(fn t ->
+            TestCase.generate_raw!(t, %{
+              type: :integer,
+              min_value: min(x, y),
+              max_value: max(x, y),
+              dependent: true
+            })
+          end)
+        )
       end
 
       if p["even_only"], do: TestCase.assume(tc, rem(x, 2) == 0)
@@ -142,14 +181,30 @@ defmodule Portable do
 
   defp supported?(%{"kind" => "list"} = p), do: not Map.has_key?(p, "fail_at")
 
-  defp supported?(%{"kind" => "sequence", "element" => element}),
-    do: element["kind"] in ["integer", "boolean", "sample"]
+  defp supported?(%{"kind" => "sequence", "element" => element} = p),
+    do: not Map.has_key?(p, "fail_at") and supported?(element)
 
-  defp supported?(%{"kind" => "tuple", "parts" => parts}), do: Enum.all?(parts, &supported?/1)
+  defp supported?(%{"kind" => kind, "parts" => parts}) when kind in ["branch", "tuple"],
+    do: Enum.all?(parts, &supported?/1)
 
   defp supported?(p),
     do:
-      p["kind"] in ["integer", "dependent", "affine", "boolean", "weighted", "constant", "sample"]
+      p["kind"] in [
+        "integer",
+        "dependent",
+        "affine",
+        "boolean",
+        "weighted",
+        "constant",
+        "sample",
+        "filter",
+        "flatmap",
+        "unique",
+        "set",
+        "permutation",
+        "subsequence",
+        "dict"
+      ]
 
   def verify(path) do
     totals =

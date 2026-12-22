@@ -79,7 +79,7 @@ defmodule Hegel do
         pending = if valid >= 9 and is_nil(prefix), do: {r.nodes, r.groups, 5}, else: more
         generate(config, root, valid + 1, invalid, MapSet.put(seen, r.values), pending)
 
-      "reject" ->
+      verdict when verdict in ["reject", "interrupted"] ->
         cond do
           valid < 10 and invalid + 1 >= 50 and
               :filter_too_much not in Keyword.get(config.opts, :suppress_health_checks, []) ->
@@ -91,7 +91,7 @@ defmodule Hegel do
               else: :ok
 
           true ->
-            generate(config, root, valid, invalid + 1, seen, more)
+            generate(config, root, valid, invalid + 1, MapSet.put(seen, r.values), more)
         end
 
       "fail" ->

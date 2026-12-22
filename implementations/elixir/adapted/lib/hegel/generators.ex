@@ -7,7 +7,7 @@ defmodule Hegel.Generator do
 
   @type t :: t(term())
 
-  defstruct [:draw, :basic]
+  defstruct [:draw, :basic, :shape]
   @doc "Draws a value (used by `Hegel.TestCase.draw!/2`)."
   @spec draw!(t(value), Hegel.TestCase.t()) :: value when value: var
   def draw!(%__MODULE__{draw: draw}, tc), do: draw.(tc)
@@ -63,8 +63,7 @@ defmodule Hegel.Generator do
     }
   end
 
-  # The local scalar reducer works on choices and has no nested span tree.
-  def with_span!(%Hegel.TestCase{}, _label, fun), do: fun.()
+  def with_span!(tc, label, fun), do: Hegel.TestCase.span(tc, label, fun)
 end
 
 defmodule Hegel.Generators do
@@ -140,7 +139,7 @@ defmodule Hegel.Generators do
   @spec constant(term()) :: Generator.t(term())
   def constant(value) do
     %Generator{
-      draw: fn _tc -> value end,
+      draw: fn tc -> Hegel.TestCase.generate_raw!(tc, %{type: :constant, value: value}) end,
       basic: %{schema: %{type: :constant, value: value}, parse: fn _ -> value end}
     }
   end
@@ -188,21 +187,10 @@ defmodule Hegel.Generators do
         raw -> raise "expected {index, value}, got #{inspect(raw)}"
       end)
     else
-      %Generator{
-        draw: fn tc ->
-          Generator.with_span!(tc, :one_of, fn ->
-            index =
-              Hegel.TestCase.generate_raw!(tc, %{
-                type: :integer,
-                min_value: 0,
-                max_value: length(sources) - 1
-              })
-
-            Generator.draw!(Enum.at(sources, index), tc)
-          end)
-        end,
-        basic: nil
-      }
+      Hegel.Collections.grouped({:one_of, Enum.map(sources, &Hegel.TestCase.shape/1)}, fn tc ->
+        index = Hegel.TestCase.index(tc, length(sources))
+        Generator.draw!(Enum.at(sources, index), tc)
+      end)
     end
   end
 
@@ -222,14 +210,9 @@ defmodule Hegel.Generators do
         |> List.to_tuple()
       end)
     else
-      %Generator{
-        draw: fn tc ->
-          Generator.with_span!(tc, :tuple, fn ->
-            generators |> Enum.map(&Generator.draw!(&1, tc)) |> List.to_tuple()
-          end)
-        end,
-        basic: nil
-      }
+      Hegel.Collections.grouped({:tuple, Enum.map(generators, &Hegel.TestCase.shape/1)}, fn tc ->
+        generators |> Enum.map(&Generator.draw!(&1, tc)) |> List.to_tuple()
+      end)
     end
   end
 
@@ -250,7 +233,7 @@ defmodule Hegel.Generators do
     unless is_integer(low) and is_integer(high) and low >= 0 and low <= high,
       do: raise(ArgumentError, "requires bounded nonnegative sizes")
 
-    composite(fn tc ->
+    Hegel.Collections.grouped({:list, Hegel.TestCase.shape(elements)}, fn tc ->
       Hegel.TestCase.draw_list(tc, elements, low, high, Keyword.get(opts, :group_elements, true))
     end)
   end

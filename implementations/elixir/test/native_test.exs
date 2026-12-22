@@ -4,6 +4,117 @@ defmodule Hegel.NativeTest do
   alias Hegel.{Generators, TestCase, Tape, Failure, EngineError}
   @opts [seed: 459_291_287_244, test_cases: 128, print_blob: false]
 
+  test "empty spans at different positions alter the pair mutation schedule" do
+    empty = Generators.list(Generators.boolean(), min_size: 0, max_size: 0)
+    pair = Generators.tuple([Generators.boolean(), Generators.boolean()])
+    tuple = Generators.tuple([empty, pair, empty])
+
+    assert :ok =
+             Hegel.test!(fn tc -> send(self(), {:row, TestCase.draw!(tc, tuple)}) end,
+               seed: 635_340_061_526_619_149,
+               test_cases: 11
+             )
+
+    rows =
+      for _ <- 1..11 do
+        assert_received {:row, x}
+        x
+      end
+
+    assert List.last(rows) == {[], {false, false}, []}
+  end
+
+  test "singleton samples do not duplicate their primitive spans" do
+    pair = Generators.tuple([Generators.boolean(), Generators.sampled_from(["v0"])])
+    g = Generators.list(pair, min_size: 0, max_size: 3)
+
+    Hegel.test!(fn tc -> send(self(), {:row, TestCase.draw!(tc, g)}) end,
+      seed: 7_681_369_315_912_972_329,
+      test_cases: 15
+    )
+
+    rows =
+      for _ <- 1..15 do
+        assert_received {:row, x}
+        x
+      end
+
+    assert List.last(rows) == [{true, "v0"}, {true, "v0"}, {false, "v0"}]
+  end
+
+  test "duplicate attempts interrupt generation without returning partial data" do
+    g = Hegel.Collections.unique(Generators.integer(min_value: 0, max_value: 3), 2, 5)
+
+    body = fn tc ->
+      xs = TestCase.draw!(tc, g)
+      assert length(xs) in 2..4
+      assert xs == Enum.uniq(xs)
+    end
+
+    assert :ok = Hegel.test!(body, seed: 17, test_cases: 80, observe: &send(self(), {:event, &1}))
+    assert_received {:event, %{verdict: "interrupted", draws: [], choice_nodes: nodes}}
+    assert length(nodes) == 10
+    assert Enum.all?(Enum.take_every(nodes, 2), &(&1.value and &1.was_forced))
+  end
+
+  test "duplicate pressure forces the final marker and stale tapes cannot override it" do
+    g = Hegel.Collections.unique(Generators.integer(min_value: 0, max_value: 2), 1, 2)
+    prefix = List.duplicate([true, 1], 5) |> List.flatten()
+    tape = Tape.encode(prefix ++ [false])
+    body = fn tc -> if TestCase.draw!(tc, g) == [1], do: raise("single") end
+
+    assert %Failure{blob: ^tape} =
+             assert_raise(Failure, fn -> Hegel.replay_blob!(body, tape, print_blob: false) end)
+
+    assert :ok = Hegel.replay_blob!(fn tc -> assert [1] == TestCase.draw!(tc, g) end, tape)
+
+    for bad <- [prefix, prefix ++ [true, 2, false]] do
+      assert_raise EngineError, "incompatible failure blob", fn ->
+        Hegel.replay_blob!(body, Tape.encode(bad))
+      end
+    end
+  end
+
+  test "filter stops at first match or interrupts after three misses" do
+    g =
+      Hegel.Collections.filter(Generators.integer(min_value: 0, max_value: 6), &(rem(&1, 2) == 1))
+
+    body = fn tc -> assert 3 == TestCase.draw!(tc, g) end
+    assert :ok = Hegel.replay_blob!(body, Tape.encode([0, 2, 3]))
+
+    assert_raise EngineError, "incompatible failure blob", fn ->
+      Hegel.replay_blob!(body, Tape.encode([0, 2, 4, 3]))
+    end
+  end
+
+  test "position draws retain equal values and exhaust the key population" do
+    ordered = Hegel.Collections.select([:a, :b, :a], 2, 2, ordered: true)
+
+    assert :ok =
+             Hegel.replay_blob!(
+               fn tc -> assert [:a, :a] == TestCase.draw!(tc, ordered) end,
+               Tape.encode([2, 0])
+             )
+
+    assert :ok =
+             Hegel.replay_blob!(
+               fn tc -> assert [:b, :a] == TestCase.draw!(tc, ordered) end,
+               Tape.encode([2, 1])
+             )
+
+    assert_raise EngineError, "incompatible failure blob", fn ->
+      Hegel.replay_blob!(fn tc -> TestCase.draw!(tc, ordered) end, Tape.encode([2, 2]))
+    end
+
+    dict = Hegel.Collections.select(["A", "a"], 1, 2, values: Generators.boolean())
+
+    assert :ok =
+             Hegel.replay_blob!(
+               fn tc -> assert %{"a" => false, "A" => true} == TestCase.draw!(tc, dict) end,
+               Tape.encode([true, 1, false, true, 0, true])
+             )
+  end
+
   test "tuple mutation selects repeated boolean spans after ten valid cases" do
     pair = Generators.tuple([Generators.boolean(), Generators.boolean()])
     observe = fn e -> send(self(), {:pair, e.draws}) end

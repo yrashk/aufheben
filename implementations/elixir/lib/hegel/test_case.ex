@@ -39,27 +39,59 @@ defmodule Hegel.TestCase do
     ordered = Enum.reverse(spans)
     labels = ordered |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
     members = Enum.group_by(ordered, &elem(&1, 0), &elem(&1, 1))
-    for label <- labels, indices = Enum.uniq(members[label]), length(indices) > 1, do: indices
+
+    for label <- labels,
+        indices = members[label] |> Enum.reject(&is_nil/1) |> Enum.uniq() |> Enum.sort(),
+        length(indices) > 1,
+        do: indices
   end
 
   defp mark(tc, labels, empty \\ false) do
     s = state(tc)
-    i = if empty, do: {:empty, s.position}, else: s.position
+    i = {s.position, if(empty, do: s.position, else: s.position + 1)}
     spans = Enum.reduce(labels, s.spans, fn label, acc -> [{label, i} | acc] end)
     Process.put(tc.ref, %{s | spans: spans})
   end
+
+  @doc "Track a generator range, registering parents before their children."
+  def span(tc, label, fun) do
+    s = state(tc)
+    Process.put(tc.ref, %{s | spans: [{label, nil} | s.spans]})
+
+    try do
+      fun.()
+    after
+      t = state(tc)
+      Process.put(tc.ref, %{t | spans: [{label, {s.position, t.position}} | t.spans]})
+    end
+  end
+
+  @doc false
+  def shape(%{shape: label}) when not is_nil(label), do: label
+  def shape(%{basic: %{schema: schema}}), do: shape(schema)
+  def shape(%{type: :tuple, elements: xs}), do: {:tuple, Enum.map(xs, &shape/1)}
+  def shape(%{type: :one_of, generators: xs}), do: {:one_of, Enum.map(xs, &shape/1)}
+  def shape(%{labels: [label | _]}), do: label
+  def shape(%{type: label}), do: label
+  def shape(_), do: :composite
+
+  @doc false
+  def index(tc, n) when n > 0,
+    do: generate_raw!(tc, %{type: :integer, labels: [:int], min_value: 0, max_value: n - 1})
 
   def generate_raw!(tc, %{type: :constant, value: value}) do
     mark(tc, [:constant], true)
     value
   end
 
-  def generate_raw!(tc, %{type: :tuple, elements: elements}),
-    do: Enum.map(elements, &generate_raw!(tc, &1))
+  def generate_raw!(tc, %{type: :tuple, elements: elements} = schema),
+    do: span(tc, shape(schema), fn -> Enum.map(elements, &generate_raw!(tc, &1)) end)
 
-  def generate_raw!(tc, %{type: :one_of, generators: sources}) do
-    index = generate_raw!(tc, %{type: :integer, min_value: 0, max_value: length(sources) - 1})
-    {index, generate_raw!(tc, Enum.fetch!(sources, index))}
+  def generate_raw!(tc, %{type: :one_of, generators: sources} = schema) do
+    span(tc, shape(schema), fn ->
+      index = index(tc, length(sources))
+      {index, generate_raw!(tc, Enum.fetch!(sources, index))}
+    end)
   end
 
   def generate_raw!(tc, %{type: :integer, min_value: lo, max_value: hi} = schema) do
@@ -71,7 +103,8 @@ defmodule Hegel.TestCase do
       %{min_value: lo, max_value: hi, shrink_towards: 0, weights: nil},
       false,
       &Stream.integer(&1, lo, hi),
-      &(is_integer(&1) and &1 >= lo and &1 <= hi)
+      &(is_integer(&1) and &1 >= lo and &1 <= hi),
+      Map.get(schema, :dependent, false)
     )
   end
 
@@ -107,22 +140,7 @@ defmodule Hegel.TestCase do
   end
 
   defp collect(tc, g, low, high, p, i, acc) do
-    more =
-      if low == high do
-        i < high
-      else
-        required = i < low
-        forced = required or i >= high
-        # Continuations have a choice position but no element mutation span.
-        choice(
-          tc,
-          "boolean",
-          %{p: p},
-          forced,
-          fn rng -> required or (not forced and rng != nil and Stream.continue_list(rng, p)) end,
-          fn x -> is_boolean(x) and (not forced or x == required) end
-        )
-      end
+    more = more?(tc, low, high, p, i)
 
     if more do
       collect(tc, g, low, high, p, i + 1, [Hegel.Generator.draw!(g, tc) | acc])
@@ -131,21 +149,61 @@ defmodule Hegel.TestCase do
     end
   end
 
-  defp choice(tc, kind, constraints, forced, generate, valid) do
+  @doc false
+  def more?(tc, low, high, p, i, stop \\ false) do
+    cond do
+      stop and i < low ->
+        throw({:hegel, :stop_test})
+
+      low == high ->
+        i < high
+
+      true ->
+        required = i < low
+        forced = required or stop or i >= high
+
+        choice(
+          tc,
+          "boolean",
+          %{p: p},
+          forced,
+          fn rng -> required or (not forced and rng != nil and Stream.continue_list(rng, p)) end,
+          fn x -> is_boolean(x) and (not forced or x == required) end
+        )
+    end
+  end
+
+  defp choice(tc, kind, constraints, forced, generate, valid, dependent \\ false) do
     s = state(tc)
 
     {x, tape} =
       case s.tape do
         nil -> {generate.(s.rng), nil}
         [v | rest] -> {v, rest}
+        [] when s.rng != nil -> {generate.(s.rng), nil}
         [] -> throw({:hegel, :stop_test})
       end
 
     # A generated prefix may change the interval of a later draw. Replay stays strict.
     x =
-      if s.tape != nil and s.rng != nil and kind == "integer" and not valid.(x),
-        do: generate.(nil),
-        else: x
+      if s.tape != nil and s.rng != nil and not valid.(x) do
+        cond do
+          forced or dependent ->
+            generate.(nil)
+
+          kind == "boolean" ->
+            true
+
+          true ->
+            center = generate.(nil)
+
+            if center < constraints.max_value,
+              do: center + 1,
+              else: max(center - 1, constraints.min_value)
+        end
+      else
+        x
+      end
 
     if not valid.(x), do: throw({:hegel, :stop_test})
     node = %{type: kind, value: x, constraints: constraints, was_forced: forced}

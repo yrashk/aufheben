@@ -1,5 +1,5 @@
 defmodule Hegel.Generator do
-  defstruct [:draw, :basic]
+  defstruct [:draw, :basic, :shape]
   def basic(g), do: g.basic
   def draw!(g, tc), do: g.draw.(tc)
 
@@ -74,7 +74,18 @@ defmodule Hegel.Generators do
   end
 
   def tuple(gs),
-    do: composite(fn tc -> Enum.map(gs, &Generator.draw!(&1, tc)) |> List.to_tuple() end)
+    do:
+      Hegel.Collections.grouped({:tuple, Enum.map(gs, &TestCase.shape/1)}, fn tc ->
+        Enum.map(gs, &Generator.draw!(&1, tc)) |> List.to_tuple()
+      end)
+
+  def one_of([]), do: raise(ArgumentError, "empty choice")
+
+  def one_of(gs) do
+    Hegel.Collections.grouped({:one_of, Enum.map(gs, &TestCase.shape/1)}, fn tc ->
+      Generator.draw!(Enum.fetch!(gs, TestCase.index(tc, length(gs))), tc)
+    end)
+  end
 
   def list(g, opts) do
     opts = Keyword.validate!(opts, [:min_size, :max_size, :group_elements])
@@ -84,7 +95,7 @@ defmodule Hegel.Generators do
     unless is_integer(low) and is_integer(high) and low >= 0 and low <= high,
       do: raise(ArgumentError, "requires bounded nonnegative sizes")
 
-    composite(fn tc ->
+    Hegel.Collections.grouped({:list, TestCase.shape(g)}, fn tc ->
       Hegel.TestCase.draw_list(tc, g, low, high, Keyword.get(opts, :group_elements, true))
     end)
   end

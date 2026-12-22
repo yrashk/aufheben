@@ -88,13 +88,25 @@ defmodule Hegel.Stream do
       indices = pick(ref, groups)
       i = pick(ref, indices)
       j = pick(ref, List.delete(indices, i))
-      # Incompatible spans cost an attempt, but no direction word.
-      if is_integer(i) and is_integer(j) and
-           Enum.at(nodes, i).constraints == Enum.at(nodes, j).constraints do
+      {a, b} = min(i, j)
+      {c, d} = max(i, j)
+      # Empty or incompatible spans spend an attempt without a direction word.
+      if a < b and c < d and Enum.at(nodes, a).constraints == Enum.at(nodes, c).constraints do
         xs = Enum.map(nodes, & &1.value)
-        from = if word(ref) >= 1 <<< 63, do: min(i, j), else: max(i, j)
-        v = Enum.at(xs, from)
-        {xs |> List.replace_at(i, v) |> List.replace_at(j, v), Process.get({__MODULE__, ref})}
+
+        tape =
+          if d <= b do
+            Enum.take(xs, c) ++ Enum.drop(xs, a)
+          else
+            copy =
+              if word(ref) >= 1 <<< 63,
+                do: Enum.slice(xs, a, b - a),
+                else: Enum.slice(xs, c, d - c)
+
+            Enum.take(xs, a) ++ copy ++ Enum.slice(xs, b, c - b) ++ copy ++ Enum.drop(xs, d)
+          end
+
+        {tape, Process.get({__MODULE__, ref})}
       else
         {nil, Process.get({__MODULE__, ref})}
       end
