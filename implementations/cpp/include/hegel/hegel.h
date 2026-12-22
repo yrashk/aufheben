@@ -667,7 +667,9 @@ public:
             }
             values.push_back(std::move(x));
         }
-        if (first && !params.unique && low <= 2 && high > low && nodes.size() == 2*values.size()+1) {
+        bool pair = low == 2 && high == 2 && nodes.size() == 2;
+        if (first && !params.unique && low <= 2 &&
+            (pair || (high > low && nodes.size() == 2*values.size()+1))) {
             vector_low = low;
             vector_limit = high;
             vector_choices = nodes.size();
@@ -951,12 +953,13 @@ void run(Body& body, Settings settings, Observer observe) {
         TestCase tc(rng,prefix ? &*prefix : nullptr,prefix ? &proposals.original() : nullptr);
         auto status = evaluate(tc,"generate");
         if (status == Status::fail) {
-            if (tc.vector_maximum() && tc.choices().size() >= 3) {
+            bool pair = tc.vector_minimum() == 2 && tc.vector_maximum() == 2;
+            if (pair || (tc.vector_maximum() && tc.choices().size() >= 3)) {
                 Values initial;
                 Wide high = 0;
-                for (size_t i = 1; i < tc.choices().size(); i += 2) {
+                for (size_t i = pair ? 0 : 1; i < tc.choices().size(); i += pair ? 1 : 2) {
                     auto node = std::get_if<IntegerChoice>(&tc.choices()[i]);
-                    if (!node || node->lo != 0 || (i > 1 && high != node->hi))
+                    if (!node || node->lo != 0 || (!initial.empty() && high != node->hi))
                         std::rethrow_exception(failure);
                     high = node->hi;
                     initial.push_back(node->value);
@@ -966,7 +969,7 @@ void run(Body& body, Settings settings, Observer observe) {
                     return evaluate(candidate,phase,eligible) == Status::fail;
                 };
                 for (int i = 0; i < 5; ++i)
-                    if (!retry(vector_tape(initial),"unreported",false,false))
+                    if (!retry(vector_tape(initial,pair),"unreported",false,false))
                         throw std::runtime_error("unstable failure");
                 VectorReducer<Stream> reducer(initial,high,tc.vector_minimum(),tc.vector_maximum(),
                     continuation(tc.vector_minimum(),tc.vector_maximum()),root,

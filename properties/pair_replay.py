@@ -49,21 +49,28 @@ def main():
     import reference as ref
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
+    parser.add_argument("--family", action="append", help="select pair batches in mixed reports")
     parser.add_argument("--worker", action="append", required=True)
     args = parser.parse_args()
     source = json.loads(args.report.read_text())
     ref.corpus(seeds=())
     if (source["hegeltest"], source["libhegel"]) != ("0.6.1", "0.53.8"):
         parser.error("wrong oracle version")
+    if args.family:
+        missing = set(args.family) - {batch["family"] for batch in source["batches"]}
+        if missing:
+            parser.error(f"unknown report families: {sorted(missing)}")
     failures = 0
     with ExitStack() as stack:
         workers = [stack.enter_context(subprocess.Popen(shlex.split(cmd), text=True,
                      stdin=subprocess.PIPE, stdout=subprocess.PIPE)) for cmd in args.worker]
         for batch in source["batches"]:
+            if args.family and batch["family"] not in args.family:
+                continue
             for case in batch["inputs"]:
                 p, seed = case["program"], case["seed"]
                 if not (p["kind"] == "list" and p["minimum"] == p["maximum"] == 2
-                        and p["lo"] == 0 and p["fail_at"] > 0):
+                        and p["lo"] == 0 and p.get("fail_at", 0) > 0):
                     parser.error("expected positive sum thresholds on fixed pairs")
                 result = oracle.record(p, seed, case["budget"])["result"]
                 if result["status"] != "fail":

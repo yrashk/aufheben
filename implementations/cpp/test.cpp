@@ -485,6 +485,20 @@ int main() {
         }, {}, {pair_blob});
     });
     struct SumFailure { std::vector<int> values; };
+    auto pair_sum = [](hegel::TestCase& tc) {
+        auto xs = tc.draw(gs::vectors(gs::integers<int>({0,9}),{.min_size=2,.max_size=2}));
+        if (xs[0]+xs[1] >= 12) throw SumFailure{xs};
+    };
+    for (uint64_t seed = 0; seed <= 16; ++seed) {
+        std::vector<std::string> blobs;
+        if (!seed) blobs.emplace_back("AAIAAAAACgEAAAADAAoBAAAACQ==");
+        try {
+            hegel::test(pair_sum,{.test_cases=128,.seed=seed},blobs);
+            assert(false);
+        } catch (const SumFailure& failure) {
+            assert((failure.values == std::vector<int>{3,9}));
+        }
+    }
     auto sum_body = [](hegel::TestCase& tc) {
         auto xs = tc.draw(gs::vectors(gs::integers<int>({0,7}),{.max_size=3}));
         int total = 0;

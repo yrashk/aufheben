@@ -6,7 +6,7 @@ import java.util.function.*;
 import static java.math.BigInteger.*;
 import static dev.hegel.IntegerShrink.*;
 
-/** Reduction passes for one variable-length list of nonnegative integers. */
+/** Reduction passes for one fixed pair or variable-length list of nonnegative integers. */
 final class ListShrink {
     private final Consumer<TestCase> body;
     private final Hegel.Observer observer;
@@ -24,6 +24,10 @@ final class ListShrink {
 
     static boolean supports(TestCase tc) {
         var nodes = tc.choices;
+        if (tc.variableListLimit()==2 && tc.variableListMinimum()==2)
+            return nodes.size()==2 && nodes.get(0) instanceof TestCase.IntegerChoice a &&
+                nodes.get(1) instanceof TestCase.IntegerChoice b && a.lo().signum()==0 &&
+                b.lo().signum()==0 && a.hi().equals(b.hi());
         if (tc.variableListLimit()==0 || nodes.size()<3 || nodes.size()%2==0 ||
             !(nodes.get(1) instanceof TestCase.IntegerChoice first)) return false;
         for (int i=0; i<nodes.size(); i++) {
@@ -46,14 +50,15 @@ final class ListShrink {
         this.invalid = invalid;
         maximum = tc.variableListLimit();
         minimum = tc.variableListMinimum();
-        probability = ((TestCase.Choice)tc.choices.getFirst()).p();
+        probability = minimum==maximum ? 0 : ((TestCase.Choice)tc.choices.getFirst()).p();
         hi = ((TestCase.IntegerChoice)tc.choices.get(1)).hi();
         best = checkpoint = tc.choices.stream().filter(TestCase.IntegerChoice.class::isInstance)
             .map(n -> ((TestCase.IntegerChoice)n).value()).toList();
         seen.put(best,true);
     }
 
-    private static ArrayList<Object> tape(List<BigInteger> xs) {
+    private ArrayList<Object> tape(List<BigInteger> xs) {
+        if (minimum==maximum) return new ArrayList<>(xs);
         var result = new ArrayList<Object>();
         for (var x : xs) {
             result.add(true);
@@ -339,6 +344,15 @@ final class ListShrink {
         for (int i=0; i<n; i++)
             for (int j=i+1; j<n && j<=i+3; j++) decreasePair(i,j);
 
+        if (minimum==maximum) {
+            var next = best.get(1);
+            if (best.getFirst().signum()>0)
+                for (var v : targets(best.getFirst())) {
+                    pair(0,v,1,next);
+                    bump(0,v,next);
+                }
+            return;
+        }
         // Lower-and-bump measures gaps in tape slots, including the flags.
         if (n<maximum && attempt(best.subList(0,n-1))) return;
         for (int i=0; i<n; i++) {
@@ -450,13 +464,16 @@ final class ListShrink {
         for (int i=0; i<5; i++) if (evaluate(tape(best),"unreported",false).failure()==null) return flaky();
         for (int i=0; i<best.size(); i++)
             if (best.get(i).compareTo(TEN)<=0) replace(i,ZERO,Mode.INSPECT);
+        boolean fixed = minimum==maximum;
+        if (fixed) attempt(List.of(ZERO,ZERO));
         boolean early = false, afterDelete = false, groupsFirst = false;
         List<BigInteger> start;
         do {
             start = best;
             if (early) binary();
             // Prioritize successful passes, keeping stable order on ties.
-            if (groupsFirst) {
+            if (fixed) duplicates();
+            else if (groupsFirst) {
                 duplicates();
                 int n = best.size();
                 deleteSpans();
@@ -470,7 +487,13 @@ final class ListShrink {
             if (afterDelete) binary();
             if (minimum>0) attempt(Collections.nCopies(minimum,ZERO));
             for (int i=0; i<best.size(); i++) replace(i,ZERO,Mode.REDUCE);
-            if (best.size()>1) {
+            if (fixed) {
+                if (attempt(best.stream().sorted().toList()))
+                    for (int i=0;i<2;i++) replace(i,ZERO,Mode.REDUCE);
+                var tail = best.getLast();
+                if (seen.keySet().stream().noneMatch(xs -> xs.getFirst().equals(tail)))
+                    for (int i=0;i<2;i++) evaluate(List.of(tail),"shrink",false);
+            } else if (best.size()>1) {
                 attempt(best.stream().sorted().toList());
                 chunks();
             }
@@ -480,7 +503,8 @@ final class ListShrink {
             early = best.size()>1 && start.size()==best.size() && !before.equals(best);
             bisect();
             offset();
-            if (!best.isEmpty()) redistribute();
+            if (fixed) coordinated();
+            else if (!best.isEmpty()) redistribute();
             probe();
         } while (!start.equals(best));
         var last = evaluate(tape(best),"final",false);

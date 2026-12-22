@@ -208,3 +208,9 @@ primitive types together. The JUnit suite also replays two minimized Rust
 tuple failures through the typed API. The [unbounded campaign](../../properties/reports/mixed-unbounded.json)
 includes a width-32 NaN payload control for [F53](../../FINDINGS.md#f53-javas-tuple-adapter-lost-the-raw-nan-payload).
 Arbitrary tuple shrinking remains open.
+
+The [fixed pair checks](../../properties/README.md#fixed-pair-worker-rechecks)
+cover one fixed-size collection with two integers in 0…hi and a positive
+sum threshold. The reducer confirms failures, replays interrupted attempts
+and redistributes values. The worker can also replay a shorter failing
+prefix and return its consumed choices.

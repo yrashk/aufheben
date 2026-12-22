@@ -358,7 +358,7 @@ public final class TestCase {
     int variableListMinimum() { return Math.toIntExact(firstCollection.min); }
     long variableListLimit() {
         return collectionId==1 && firstCollection.min<=2 &&
-            firstCollection.min<firstCollection.max && firstCollection.rejected==0
+            (firstCollection.min==2 || firstCollection.min<firstCollection.max) && firstCollection.rejected==0
             ? firstCollection.max : 0;
     }
 

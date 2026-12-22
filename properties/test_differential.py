@@ -27,6 +27,26 @@ class HarnessTests(unittest.TestCase):
                          [("reduced", 3), ("generated", 1), ("generated", 2)])
         self.assertEqual(list(cases(report, None))[-1], ("generated", 4))
 
+    def test_fixed_pair_confirmation_and_reduction(self):
+        import oracle
+        p = dict(kind="list", minimum=2, maximum=2, lo=0, hi=1, fail_at=1)
+        run = oracle.record(p, 4662251092761699030, 1)
+        self.assertEqual(run["trace"][0]["draws"], [[1, 0]])
+        for e in run["trace"][1:6]:
+            self.assertEqual(e, dict(draws=[[1, 0]], verdict="fail",
+                                     phase="unreported", choice_nodes=None))
+        first = run["trace"][6]
+        self.assertEqual(first["draws"], [[0, 0]])
+        self.assertEqual([n["type"] for n in first["choice_nodes"]], ["integer"] * 2)
+        self.assertEqual(run["result"]["draws"], [[0, 1]])
+        # Force both coordinates to stay nonzero. The smallest first element
+        # is the threshold minus the capacity of the second.
+        for hi in (3, 9, 31, 127, 256):
+            target = hi + hi // 2
+            r = oracle.record(dict(p, hi=hi, fail_at=target), 1, 256)
+            self.assertEqual(r["result"]["draws"], [[target - hi, hi]])
+            self.assertEqual(len(r["trace"][-1]["choice_nodes"]), 2)
+
     def test_fixed_vector_copy_round(self):
         import oracle
         p = dict(kind="list", minimum=4, maximum=4, lo=0, hi=2)

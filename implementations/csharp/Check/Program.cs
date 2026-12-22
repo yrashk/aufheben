@@ -153,7 +153,8 @@ internal static class Program
     {
         var p = request["program"]!;
         string kind = (string)p["kind"]!;
-        bool mixedReplay = kind == "tuple" && blob != null;
+        bool standalone = blob != null && (string?)request["op"] == "replay";
+        bool mixedReplay = kind == "tuple" && standalone;
         var gen = Compile(p);
         void Body(TestCase tc)
         {
@@ -174,7 +175,7 @@ internal static class Program
         }
         var settings = new Settings
         {
-            Seed = mixedReplay ? 0UL : (ulong)Number(request["seed"]),
+            Seed = standalone ? 0UL : (ulong)Number(request["seed"]),
             TestCases = budget,
             SuppressHealthCheck = (bool?)p["suppress_filter"] == true ? HealthCheck.FilterTooMuch : HealthCheck.None,
             ReproduceFailure = blob == null ? [] : [blob]
@@ -192,11 +193,11 @@ internal static class Program
                 ["choice_nodes"] = phase == "unreported" ? null : o.Case.Nodes
             };
             if (accepted != null) entry["accepted"] = accepted;
-            if (mixedReplay) encoded = Blob.Encode(o.Case.Values);
+            if (standalone) encoded = Blob.Encode(o.Case.Values);
             trace.Add(entry);
         }
         var report = new Engine(Body, settings, Observe).Run();
-        if (mixedReplay) return JsonSerializer.SerializeToNode(new { @event = trace.Single(), blob = encoded }, Options)!;
+        if (standalone) return JsonSerializer.SerializeToNode(new { @event = trace.Single(), blob = encoded }, Options)!;
         object result = report.Status switch
         {
             RunStatus.Passed => new { status = "pass" },
@@ -273,7 +274,7 @@ internal static class Program
                 string? blob = (string?)x["op"] switch
                 {
                     null or "run" => null,
-                    "replay" when (string?)x["program"]?["kind"] == "tuple" =>
+                    "replay" when (string?)x["program"]?["kind"] is "tuple" or "list" =>
                         (string?)x["blob"] ?? throw new ArgumentException("Missing blob"),
                     _ => throw new ArgumentException("Unsupported operation")
                 };

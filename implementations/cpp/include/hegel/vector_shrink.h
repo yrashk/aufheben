@@ -3,10 +3,11 @@
 #include <functional>
 
 namespace hegel::detail {
-// One vector of nonnegative integers with a variable length and minimum
+// Fixed pair or variable-length vector of nonnegative integers with minimum
 // size zero to two. All proposals are sent through the original property.
 using Values = std::vector<Wide>;
-inline Tape vector_tape(const Values& xs) {
+inline Tape vector_tape(const Values& xs, bool fixed = false) {
+    if (fixed) return Tape(xs.begin(),xs.end());
     Tape result;
     for (Wide x : xs) {
         result.emplace_back(true);
@@ -36,7 +37,7 @@ class VectorReducer {
         auto [it,fresh] = seen.try_emplace(xs,false);
         if (fresh || mode == Mode::continuation) {
             if (mode == Mode::probe) rng.spawn();
-            it->second = evaluate(vector_tape(xs),eligible,false);
+            it->second = evaluate(vector_tape(xs,minimum==maximum),eligible,false);
         }
         if (!eligible || !it->second) return false;
         best = std::move(xs);
@@ -252,6 +253,7 @@ class VectorReducer {
         };
         if (n < maximum && attempt(Values(best.begin(),best.end()-1))) return;
         for (int gap : {1,2,3}) {
+            if (minimum == maximum && gap != 2) continue;
             for (size_t i = 0; i < n; ++i) {
                 if (gap == 1 && attempt(Values(best.begin(),best.begin()+i))) return;
                 Wide a = best[i];
@@ -266,6 +268,7 @@ class VectorReducer {
                         if (i+1 == n && n < maximum) extend(xs);
                     } else if (gap == 2 && i+1 < n) {
                         Wide b = best[i+1];
+                        if (minimum == maximum) two(i,v,i+1,b);
                         bool improved = false;
                         for (int k : {1,2,4})
                             if (b+k <= hi && two(i,v,i+1,b+k)) {
@@ -333,12 +336,15 @@ public:
     Tape run() {
         for (size_t i = 0; i < best.size(); ++i)
             if (best[i] <= 10) replace(i,0,Mode::inspect);
+        const bool fixed = minimum == maximum;
+        if (fixed) attempt({0,0});
         bool early = false, after_delete = false, groups_first = false;
         for (;;) {
             auto original = best;
             if (early) binary();
             // Preserve the order on ties. Deletion outranks a value change.
-            if (groups_first) {
+            if (fixed) duplicates();
+            else if (groups_first) {
                 duplicates();
                 auto size = best.size();
                 erase_spans();
@@ -352,7 +358,15 @@ public:
             if (after_delete) binary();
             if (minimum) attempt(Values(minimum,0));
             for (size_t i = 0; i < best.size(); ++i) replace(i,0);
-            if (best.size() > 1) {
+            if (fixed) {
+                if (attempt({best[1],best[0]})) {
+                    replace(0,0);
+                    replace(1,0);
+                }
+                auto tail = best[1];
+                if (std::none_of(seen.begin(),seen.end(),[&](const auto& e){ return e.first[0] == tail; }))
+                    for (int i=0; i<2; ++i) evaluate({tail},false,true);
+            } else if (best.size() > 1) {
                 auto sorted = best;
                 std::sort(sorted.begin(),sorted.end());
                 attempt(std::move(sorted));
@@ -374,7 +388,8 @@ public:
                 }
             } while (before != best);
             offset();
-            if (!best.empty()) redistribute();
+            if (fixed) coordinated();
+            else if (!best.empty()) redistribute();
             for (size_t i = 0; i < best.size(); ++i) {
                 replace(i,best[i]+1,Mode::probe);
                 replace(i,hi,Mode::probe);
@@ -402,7 +417,7 @@ public:
                     replace(i,best[i]+d,Mode::inspect);
                     replace(i,best[i]-d,Mode::inspect);
                 }
-            if (best == original) return vector_tape(best);
+            if (best == original) return vector_tape(best,fixed);
         }
     }
 };

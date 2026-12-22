@@ -1540,11 +1540,11 @@ the 160 generated windows.
 
 ## F77 Fixed pair confirmations expose choices on three native paths
 
-**Fixed in native Ruby. Open in C# and F#.** Use seed 4662251092761699030,
+**Fixed in native Ruby, C# and F#.** Use seed 4662251092761699030,
 budget 1, two integers in 0…1 and failure on sum ≥ 1. Generation draws
 `[1,0]`. Callback two repeats it to confirm the failure. The pinned
 Python oracle has `phase: "unreported"` and `choice_nodes: null`.
-Native Clojure, Rust and Racket agree. Ruby and both .NET paths expose
+Native Clojure, Rust and Racket agree. Ruby and both .NET paths previously exposed
 two integer nodes here. This describes portable observation behavior.
 The [original Rust comparison](baselines/reports/vectors.json) checks
 draws and verdicts only.
@@ -1552,14 +1552,36 @@ draws and verdicts only.
 On this [campaign](properties/reports/clojure-vectors.json), all 119
 failing pairs first diverged at confirmation on those three paths.
 Julia and Nim first diverged at shrinking. On the example, callback
-seven tries `[0,0]` and their first node is a continuation flag where the
+seven tried `[0,0]` and their first node was a continuation flag where the
 oracle has an integer. This is [F60](#f60-fixed-size-lists-have-no-continuation-choices).
 C++, Java and TypeScript rejected all 288 sum programs as unsupported.
 
 The comparison stops at the first differing field per program. Hiding
-confirmation nodes alone cannot establish shrink compatibility. Repeat
-the [vector recheck](properties/README.md#fixed-vector-copy-mutations)
-after each fix and independently replay the resulting two-choice blobs.
+confirmation nodes alone cannot establish shrink compatibility. The
+[final recheck](properties/README.md#fixed-pair-worker-rechecks)
+matched all 384 programs across 15 paths. Each worker also passed 357
+prefix reproductions and 357 negative controls on the 119 failures.
+
+## F78 The C++ worker reconstructed the wrong blob after a correct shrink
+
+**Fixed in the native C++ adapter.** Repeat the [F77 example](#f77-fixed-pair-confirmations-expose-choices-on-three-native-paths).
+The corrected reducer reached `[0,1]` with the same callback history as
+the pinned Python oracle, native Rust and Clojure. The C++ worker still
+returned a different blob.
+
+| Source | Blob | Decoded tape |
+| --- | --- | --- |
+| Oracle and corrected C++ | `AXicY2IAAi5GBjjFCAABBgAa` | `[0,1]` |
+| Initial C++ adapter | `AXicY2VgYGBkZOBiZEBiAGkAAeIAIg==` | `[true,0,true,1,false]` |
+
+The adapter added variable-length list flags when rebuilding the result
+from public values. Replaying a supplied oracle blob already worked.
+The defect affected all 955 failing entries among 1,600 generated vector
+cases and three reductions, including overlapping historical reports.
+The [worker](implementations/cpp/check.cpp) now saves the consumed choices
+from the failing callback directly. The [C++ test](implementations/cpp/test.sh)
+checks the emitted blob and the [replay checks](properties/README.md#fixed-pair-worker-rechecks)
+verify the consumed prefix separately.
 
 ## Maintaining this file
 

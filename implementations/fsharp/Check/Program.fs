@@ -144,7 +144,8 @@ let run (request:JsonNode) (budget:int) replay =
     let flag (key:string) = not (isNull p[key]) && p[key].GetValue<bool>()
     let num (key:string) = number p[key]
     let mixedReplay = kind="tuple" && Option.isSome replay
-    let seed = if mixedReplay then 0UL else uint64 (number request["seed"])
+    let standalone = Option.isSome replay && string request["op"]="replay"
+    let seed = if standalone then 0UL else uint64 (number request["seed"])
     let settings = Settings(Seed=Nullable(seed),TestCases=int64 budget,
                             SuppressFilter=flag "suppress_filter",ReproduceFailure=Option.toArray replay)
     let body : TestCase -> unit =
@@ -193,7 +194,7 @@ let run (request:JsonNode) (budget:int) replay =
     let trace = ResizeArray<obj>()
     let observe (o:Outcome) (phase:string) (accepted:bool option) =
         match o.Failure with Some Counterexample | None -> () | Some e -> raise e
-        if mixedReplay then encoded <- o.Case.Nodes |> Array.map _.Value |> Blob.encode
+        if standalone then encoded <- o.Case.Nodes |> Array.map _.Value |> Blob.encode
         let nodes = if phase="unreported" then null else Array.map node o.Case.Nodes
         trace.Add(box (dict [
             "phase",box phase
@@ -211,7 +212,7 @@ let run (request:JsonNode) (budget:int) replay =
             box {| status="fail"; blob=f.ReproduceBlob; draws=draws (Map.toArray f.Draws) |}
         | Error when report.Error=Some "filter_too_much" -> box {|status="health_check"; check="filter_too_much"|}
         | _ -> box {|status="unsatisfiable"|}
-    if mixedReplay then JsonNode.Parse(JsonSerializer.Serialize(dict ["event",trace[0]; "blob",box encoded]))
+    if standalone then JsonNode.Parse(JsonSerializer.Serialize(dict ["event",trace[0]; "blob",box encoded]))
     else JsonNode.Parse(JsonSerializer.Serialize {|trace=trace; result=result|})
 
 let rec same (a:JsonNode) (b:JsonNode) =
@@ -363,6 +364,17 @@ let tests () =
     require (trials.Count=94 && trials[29].Verdict="interrupted" && trials[29].Case.Draws.Length=0)
     try replay witness.ReproduceBlob sum; failwith "Missed list failure"
     with Counterexample -> ()
+    let pair = (Gen.list (Gen.int.Min(0).Max(9))).MinSize(2).MaxSize(2)
+    let pairSum (tc:TestCase) =
+        if List.sum (tc.Draw(pair,"pair")) >= 12 then raise Counterexample
+    for seed in 1UL..16UL do
+        let options = Settings(Seed=Nullable seed,TestCases=128L)
+        let outcome = Engine.run options pairSum (fun _ _ _ -> ())
+        let failure = Array.exactlyOne outcome.Failures
+        require (unbox<int list> failure.Draws["pair"] = [3;9])
+        require (failure.ReproduceBlob="AAIAAAAACgEAAAADAAoBAAAACQ==")
+        try replay failure.ReproduceBlob pairSum; failwith "Missed pair failure"
+        with Counterexample -> ()
     invalid witness.ReproduceBlob (fun tc -> tc.Draw((Gen.list Gen.bool).MaxSize(3)) |> ignore)
     require (not (same (JsonNode.Parse "1") (JsonNode.Parse "1.0")))
     require (not (same (JsonNode.Parse "false") (JsonNode.Parse "true")))
@@ -388,7 +400,7 @@ let main args =
                 let replay =
                     match Option.ofObj req["op"] |> Option.map string with
                     | None | Some "run" -> None
-                    | Some "replay" when string (req["program"]["kind"]) = "tuple" -> Some (req["blob"].GetValue<string>())
+                    | Some "replay" when List.contains (string (req["program"]["kind"])) ["tuple";"list"] -> Some (req["blob"].GetValue<string>())
                     | _ -> invalidArg "op" "Unsupported operation"
                 Console.WriteLine((run req budget replay).ToJsonString())
             with e -> Console.WriteLine(JsonSerializer.Serialize {|error=e.Message|})

@@ -90,7 +90,7 @@ export class TestCase {
       kind === "list" &&
       !this.spans.size &&
       Number(generator.schema?.min_size) <= 2 &&
-      Number(generator.schema?.min_size) < Number(generator.schema?.max_size) &&
+      (Number(generator.schema?.min_size) === 2 || Number(generator.schema?.min_size) < Number(generator.schema?.max_size)) &&
       !generator.schema?.unique
     ) {
       this.listMin = Number(generator.schema?.min_size);
@@ -311,15 +311,17 @@ export function execute(
       const first = nodes[0];
       let tape = nodes.map((n) => n.value);
       const max = outcome.tc.listMax;
-      const list =
-        max !== undefined &&
+      const pair =
+        max === 2 && outcome.tc.listMin === 2 && nodes.length === 2 &&
+        nodes.every(n => n.type === "integer" && n.constraints.min_value === 0n);
+      const list = pair || (max !== undefined &&
         nodes.length >= 3 &&
         nodes.length % 2 === 1 &&
         nodes.every((n, i) =>
           i % 2
             ? n.type === "integer" && n.constraints.min_value === 0n
             : n.type === "boolean" && n.value === i < nodes.length - 1,
-        );
+        ));
       if (list || (nodes.length === 1 && first.type === "integer")) {
         for (let i = 0; i < 5; i++) {
           const confirmation = invoke(fn, null, tape);

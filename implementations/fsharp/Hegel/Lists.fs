@@ -9,7 +9,7 @@ type internal Value = Bit of bool | Number of bigint | Bytes of byte[] | Text of
 module internal Lists =
     type Mode = Reduce | Probe | Inspect | Continuation
 
-    let tape (xs:bigint[]) =
+    let variableTape (xs:bigint[]) =
         Array.init (2*xs.Length+1) (fun i ->
             if i%2=0 then Bit (i<2*xs.Length) else Number xs[i/2])
 
@@ -17,6 +17,8 @@ module internal Lists =
     let cut i n (xs:'a[]) = Array.append xs[..i-1] xs[i+n..]
 
     let reduce (initial:bigint[]) minimum limit high (stream:Stream) evaluate =
+        let pair = minimum=limit
+        let tape xs = if pair then Array.map Number xs else variableTape xs
         let mutable best,checkpoint = initial,initial
         let changed = HashSet<int>()
         let seen = Dictionary<bigint[],bool>(HashIdentity.Structural)
@@ -165,13 +167,14 @@ module internal Lists =
                     Scalar.search (fun k -> k<=x && k<=y && two i (x-k) j (y-k))
             if n<limit then attempt Reduce best[..n-2] |> ignore
             // Odd gaps reach continuation flags on the interleaved tape.
-            for gap in 1..3 do
+            for gap in (if pair then [2] else [1..3]) do
                 for i in 0..n-1 do
                     if best.Length=n && gap=1 then attempt Reduce best[..i-1] |> ignore
                     if best.Length=n && best[i]>0I then
                         for v in List.distinct [0I;best[i]-1I] do
                             if best.Length=n && gap=2 && i+1<n then
                                 let b = best[i+1]
+                                if pair then two i v (i+1) b |> ignore
                                 let bump k = b+k<=high && two i v (i+1) (b+k)
                                 if not (List.exists bump [1I;2I;4I]) then
                                     let mutable k = 1I
@@ -237,13 +240,15 @@ module internal Lists =
                     replace Inspect i (best[i]-delta) |> ignore
         for i in 0..best.Length-1 do
             if best[i]<=10I then replace Inspect i 0I |> ignore
+        if pair then attempt Reduce [|0I;0I|] |> ignore
         let mutable early = false
         let mutable afterDelete = false
         let mutable groupsFirst = false
         repeat (fun () ->
             let start = best
             if early then binary()
-            if groupsFirst then
+            if pair then duplicates()
+            elif groupsFirst then
                 duplicates()
                 deleteSpans()
                 if best.Length<start.Length then groupsFirst <- false
@@ -255,7 +260,13 @@ module internal Lists =
             if afterDelete then binary()
             if minimum>0 then attempt Reduce (Array.create minimum 0I) |> ignore
             for i in 0..best.Length-1 do replace Reduce i 0I |> ignore
-            if best.Length>1 then
+            if pair then
+                if attempt Reduce (Array.sort best) then
+                    for i in 0..1 do replace Reduce i 0I |> ignore
+                let tail = best[1]
+                if not (Seq.exists (fun (xs:bigint[]) -> xs[0]=tail) seen.Keys) then
+                    for _ in 1..2 do evaluate [|Number tail|] false true |> ignore
+            elif best.Length>1 then
                 attempt Reduce (Array.sort best) |> ignore
                 chunks()
             let before = best
@@ -269,7 +280,7 @@ module internal Lists =
                         let mid = (a+b)/2I
                         if replace Reduce i mid then b <- mid else a <- mid)
             offset()
-            if best.Length>=2 && Array.sum best>high then coordinated()
+            if pair || (best.Length>=2 && Array.sum best>high) then coordinated()
             elif best.Length>0 then redistribute()
             probe())
         tape best

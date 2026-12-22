@@ -123,3 +123,9 @@ done
 
 The [live campaign](../../properties/README.md#signed-integer-boundaries-in-mixed-tuples)
 also sends re-encoded tapes back through the Rust reference.
+
+The [fixed pair checks](../../properties/README.md#fixed-pair-worker-rechecks)
+cover one fixed-size collection with two integers in 0…hi and a positive
+sum threshold. The reducer confirms failures, replays interrupted attempts
+and redistributes values. The worker can also replay a shorter failing
+prefix and return its consumed choices.

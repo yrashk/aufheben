@@ -3,7 +3,7 @@ import type { Stream } from "./stream.js";
 import { minimize, search } from "./shrink.js";
 
 type Mode = "reduce" | "inspect" | "probe" | "continuation";
-function tape(xs: bigint[]): Choice[] {
+function variableTape(xs: bigint[]): Choice[] {
   const out: Choice[] = [];
   for (const x of xs) out.push(true, x);
   out.push(false);
@@ -15,7 +15,7 @@ function smaller(xs: bigint[], ys: bigint[]) {
   return i >= 0 && xs[i] < ys[i];
 }
 
-// Lists of nonnegative integers, with a continuation bit before each value.
+// Variable-length lists use continuation bits. Fixed pairs only store the integers.
 // Every proposed tape is evaluated by the property, including partial cuts.
 export function shrinkList(
   initial: bigint[],
@@ -29,6 +29,8 @@ export function shrinkList(
     partial?: boolean,
   ) => boolean,
 ) {
+  const pair = minimum === maximum;
+  const tape = (xs: bigint[]): Choice[] => pair ? xs : variableTape(xs);
   let best = initial,
     checkpoint = best;
   const changed = new Set<number>();
@@ -225,7 +227,7 @@ export function shrinkList(
       }
     if (n < maximum && attempt(best.slice(0, -1))) return;
     // In this pass gaps count continuation bits as well as integers.
-    for (const gap of [1, 2, 3])
+    for (const gap of pair ? [2] : [1, 2, 3])
       for (let i = 0; i < n; i++) {
         if (gap === 1 && attempt(best.slice(0, i))) return;
         const a = best[i];
@@ -235,6 +237,7 @@ export function shrinkList(
           if (gap === 2) {
             if (i + 1 >= n) continue;
             const b = best[i + 1];
+            if (pair) two(i, v, i + 1, b);
             if (
               [1n, 2n, 4n].some((k) => b + k <= hi && two(i, v, i + 1, b + k))
             )
@@ -280,13 +283,15 @@ export function shrinkList(
   }
   for (let i = 0; i < best.length; i++)
     if (best[i] <= 10n) replace(i, 0n, "inspect");
+  if (pair) attempt([0n, 0n]);
   let early = false,
     afterDelete = false,
     groupsFirst = false;
   for (;;) {
     const original = best;
     if (early) binary();
-    if (groupsFirst) {
+    if (pair) duplicates();
+    else if (groupsFirst) {
       duplicates();
       const size = best.length;
       deleteSpans();
@@ -301,7 +306,16 @@ export function shrinkList(
     if (afterDelete) binary();
     if (minimum) attempt(Array<bigint>(minimum).fill(0n));
     for (let i = 0; i < best.length; i++) replace(i, 0n);
-    if (best.length > 1) {
+    if (pair) {
+      if (attempt(best.toSorted((a, b) => Number(a - b)))) {
+        replace(0, 0n);
+        replace(1, 0n);
+      }
+      const tail = best[1];
+      if (![...seen.values()].some(entry => entry.values[0] === tail)) {
+        for (let i = 0; i < 2; i++) evaluate([tail], false, true);
+      }
+    } else if (best.length > 1) {
       attempt(best.toSorted((a, b) => Number(a - b)));
       chunks();
     }
@@ -328,7 +342,8 @@ export function shrinkList(
       }
     } while (old !== best);
     lowerOffset();
-    if (best.length) redistribute();
+    if (pair) coordinated();
+    else if (best.length) redistribute();
     for (let i = 0; i < best.length; i++) {
       replace(i, best[i] + 1n, "probe");
       replace(i, hi, "probe");

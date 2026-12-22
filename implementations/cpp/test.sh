@@ -27,3 +27,7 @@ for kind in unknown boolean; do
         boolean) grep -q 'mismatch' "$negative/error" ;;
     esac
 done
+
+# F78. The worker must encode the final two choices without list flags.
+pair='{"seed":4662251092761699030,"budget":1,"program":{"kind":"list","minimum":2,"maximum":2,"lo":0,"hi":1,"fail_at":1}}'
+printf '%s\n' "$pair" | build/check | grep -Fq '"blob":"AXicY2IAAi5GBjjFCAABBgAa"'

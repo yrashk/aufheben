@@ -610,20 +610,38 @@ for fresh seed generation, historical pair regressions and replay controls.
 
 ### Fixed pair worker rechecks
 
-Run after building each worker. Bash arrays keep the same workers for
-the full search comparison and the independent replay checks.
+Run from properties/ after building the workers. The Go path assumes
+`go build -o /tmp/go-worker ./cmd/worker` in implementations/go. Adjust
+the Rust path if using a separate Cargo target directory. Use Bash.
 
 ```bash
-pairs=(--worker '../implementations/nim/build/worker'
-       --worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl'
-       --worker 'ruby --disable-gems ../implementations/ruby/worker.rb')
-python recheck.py reports/clojure-vectors.json reports/fixed-pair*.json reports/ocaml-pairs*.json "${pairs[@]}"
+pairs=(--worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl'
+  --worker /tmp/go-worker
+  --worker 'node ../implementations/typescript/dist/worker.js'
+  --worker 'ruby --disable-gems ../implementations/ruby/worker.rb'
+  --worker 'dotnet ../implementations/csharp/Check/bin/Release/net8.0/Check.dll'
+  --worker 'dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll'
+  --worker 'python -S ../implementations/python/worker.py'
+  --worker 'python -S ../implementations/python/frontend_worker.py'
+  --worker 'racket ../implementations/racket/worker.rkt'
+  --worker ../implementations/java/worker.sh
+  --worker ../implementations/cpp/build/check
+  --worker ../implementations/nim/build/worker
+  --worker ../implementations/rust/target/debug/check
+  --worker ../implementations/ocaml/_build/default/check.exe
+  --worker ../implementations/clojure/worker.sh)
+python recheck.py reports/clojure-vectors.json "${pairs[@]}"
+python pair_replay.py reports/clojure-vectors.json --family fixed-pair-sum --family fixed-pair-bytes --family fixed-pair-wide "${pairs[@]}"
+# Additional historical checks
+python recheck.py reports/fixed-pair*.json reports/ocaml-pairs*.json "${pairs[@]}"
 python pair_replay.py reports/fixed-pair-wide.json "${pairs[@]}"
 ```
 
-The three workers matched 1,600 generated inputs and three reductions
-each. Fourteen wide failures yielded 42 reproductions and 42 rejected
-replays per worker. Fixed vectors omit continuation flags, so deleting an
-element can interrupt the next draw. The test at seed 1, budget 128,
-bounds 0…9 and threshold 12 checks the two interrupted attempts at
-indices 10 and 11 and the final [3,9] tape.
+Fixed vectors omit continuation flags. Removing a choice can interrupt
+the next draw. At seed 1, budget 128, bounds 0…9 and threshold 12, the
+oracle interrupts attempts at indices 10 and 11 and finishes at [3,9].
+The [semantic tests](test_differential.py) cover the five confirmation
+callbacks, first reduction, and two nonzero elements at the minimum.
+The replay harness selects the three threshold families from a mixed
+report. It checks full, one-element and empty prefixes and rejects longer
+draws, a passing predicate and incompatible bounds.

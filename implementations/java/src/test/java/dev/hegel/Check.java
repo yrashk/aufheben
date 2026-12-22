@@ -64,7 +64,7 @@ public final class Check {
             case "constant" -> p.size()==2 && p.has("value");
             case "list" -> p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi") &&
                 (p.size()==5 || p.size()==6 && p.has("fail_at") && p.get("minimum").getAsInt()<=2 &&
-                 p.get("minimum").getAsInt()<p.get("maximum").getAsInt() &&
+                 (p.get("minimum").getAsInt()<p.get("maximum").getAsInt() || p.get("minimum").getAsInt()==2 && p.get("maximum").getAsInt()==2) &&
                  number(p.get("lo")).signum()==0 && number(p.get("fail_at")).signum()>0);
             case "filter" -> p.has("lo") && p.has("hi") && p.has("divisor") &&
                 (p.size()==4 || p.size()==5 && p.has("suppress_filter"));
@@ -293,20 +293,28 @@ public final class Check {
         return nodes;
     }
 
-    private static JsonObject replayTuple(JsonObject p, String blob) {
-        if (!p.get("kind").getAsString().equals("tuple")) throw new IllegalArgumentException("Expected tuple");
+    private static JsonObject replayProgram(JsonObject p, String blob) {
+        boolean list = p.get("kind").getAsString().equals("list");
+        if (!list && !p.get("kind").getAsString().equals("tuple"))
+            throw new IllegalArgumentException("Expected tuple or list");
         var generator = compile(p);
         var output = new JsonObject();
-        var failure = new AssertionError("tuple replay");
+        var failure = new AssertionError("program replay");
         var report = Hegel.run(tc -> {
             var draw = tc.draw(generator);
-            output.add("event",JSON.toJsonTree(Map.of("draws",List.of(portableDraw(draw,tc)),
+            output.add("event",JSON.toJsonTree(Map.of("draws",List.of(list ? encoded(draw) : portableDraw(draw,tc)),
                 "choice_nodes",choiceNodes(tc),"verdict","fail","phase","final")));
             output.addProperty("blob",Tape.encode(tc.choices));
+            if (list) {
+                BigInteger total = ((List<?>)draw).stream().map(BigInteger.class::cast)
+                    .reduce(BigInteger.ZERO,BigInteger::add);
+                predicate(p,tc,total,failure);
+                return;
+            }
             throw failure;
         },new Settings().reproduceFailure(blob));
         if (report.status()!=RunStatus.FAILED || !output.has("blob"))
-            throw new IllegalArgumentException("Tuple replay failed");
+            throw new IllegalArgumentException("Program replay failed");
         return output;
     }
 
@@ -451,7 +459,7 @@ public final class Check {
                 String op = req.has("op") ? req.get("op").getAsString() : "run";
                 System.out.println(switch (op) {
                     case "run" -> run(p,seed(req.get("seed")),req.get("budget").getAsLong());
-                    case "replay" -> replayTuple(p,req.get("blob").getAsString());
+                    case "replay" -> replayProgram(p,req.get("blob").getAsString());
                     default -> throw new IllegalArgumentException("Unknown operation");
                 });
             } catch (RuntimeException e) {

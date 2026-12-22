@@ -219,7 +219,7 @@ export function supported(p: Program): boolean {
     ].includes(p.kind)
   )
     return true;
-  if (p.kind === "list") return p.fail_at === undefined || (p.minimum <= 2 && p.minimum < p.maximum && p.lo === 0n);
+  if (p.kind === "list") return p.fail_at === undefined || (p.minimum <= 2 && (p.minimum < p.maximum || p.minimum === 2 && p.maximum === 2) && p.lo === 0n);
   if (p.kind === "integer" || p.kind === "affine") {
     const allowed = [
       "kind",
@@ -275,6 +275,10 @@ export function dispatch(request: Request | { op: "replay"; program: Program; bl
   if (request.op === undefined || request.op === "run") return run(request);
   if (request.op !== "replay") throw new Error("unsupported operation");
   const { program, blob } = request;
+  if (program.kind === "list") {
+    const event = replayEvent(program, blob);
+    return { event, blob: encode(event.choice_nodes.map(n => n.value)) };
+  }
   if (program.kind !== "tuple" || !supported(program))
     throw new Error("unsupported operation");
   const gen = compile(program);

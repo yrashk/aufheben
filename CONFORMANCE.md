@@ -1337,3 +1337,24 @@ All three verified 739 fixture runs, 25,261 callbacks and 198 replays
 each. Native tests checked 16 seeds for sum ≥ 12. Julia and Nim exercise
 their portable program interpreters here. General callback shrinking
 remains open. Both Ruby API suites passed.
+
+### Closing the fixed-pair gaps
+
+The [vector campaign](properties/reports/clojure-vectors.json) exercises
+copy mutation and pair sums around small, byte and binary64 boundaries.
+C# and F# now route two integer choices through confirmation and reduction.
+Java, C++ and TypeScript now accept these sum predicates. The C++ adapter
+also encodes the final consumed choices directly, as documented in
+[F78](FINDINGS.md#f78-the-c-worker-reconstructed-the-wrong-blob-after-a-correct-shrink).
+
+All 15 worker paths matched all 384 programs on the final rerun.
+Each of these five ports matched 1,600 generated cases and three reductions
+including the Clojure campaign and overlapping historical pair reports.
+Each passed the standalone fixture checks for 739 runs, 25,261 callbacks
+and 198 replays. Native tests included 130 TypeScript tests and 62 Java
+tests. C++ and both .NET paths used their native test executables.
+The [mixed report replay](properties/README.md#fixed-pair-worker-rechecks)
+tested 119 failures with 357 reproductions and 357 negative controls per
+worker across 15 paths. This covers one fixed pair of equally bounded
+integers from 0…hi, with a positive sum threshold. Higher arities,
+heterogeneous generators and arbitrary predicates need separate evidence.

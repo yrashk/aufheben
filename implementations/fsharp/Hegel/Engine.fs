@@ -268,7 +268,7 @@ type CollectionGen<'T,'R> internal
     (element:Generator<'T>, low:int, high:int option, key:('T -> obj) option, finish:'T[] -> 'R) =
     inherit Generator<'R>((if key.IsSome then "unique:" else "list:") + element.Label,fun tc ->
         let limit = defaultArg high Int32.MaxValue
-        if low<=2 && low<limit && key.IsNone && element.Label="integer" && tc.Nodes.Length=0 then
+        if low<=2 && (low<limit || low=2) && key.IsNone && element.Label="integer" && tc.Nodes.Length=0 then
             tc.ListMinimum <- low
             tc.ListLimit <- limit
         let keys = HashSet<obj>(HashIdentity.Structural)
@@ -349,6 +349,10 @@ module internal Engine =
                 observe trial "shrink" (Some (eligible && fails))
                 fails
             let limit = outcome.Case.ListLimit
+            let pair =
+                limit=2 && outcome.Case.ListMinimum=2 && nodes.Length=2 &&
+                (nodes |> Array.forall (fun node ->
+                    match node.Constraint with Bounds(lo,_) -> lo=0I | _ -> false))
             let isList =
                 limit>0 && tape.Length>=3 && tape.Length%2=1 &&
                 (nodes |> Array.indexed |> Array.forall (fun (i,node) ->
@@ -360,7 +364,7 @@ module internal Engine =
                     confirm()
                     let attempt n eligible = evaluate [|Number n|] eligible false && eligible
                     [|Number (Scalar.reduce lo hi x attempt)|]
-                | _ when isList ->
+                | _ when isList || pair ->
                     confirm()
                     let xs = tape |> Array.choose (function Number n -> Some n | _ -> None)
                     let high = match nodes[1].Constraint with Bounds(_,hi) -> hi | _ -> invalidOp "List bounds"

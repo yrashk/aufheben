@@ -12,8 +12,10 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
     readonly HashSet<int> changed = [];
     readonly Dictionary<string, (I[] Values, bool Fails)> seen = new() { [Key(initial)] = (initial, true) };
     static string Key(I[] xs) => string.Join(",", xs);
-    static object[] Tape(I[] xs)
+    bool Pair => minimum == limit;
+    object[] Tape(I[] xs)
     {
+        if (Pair) return xs.Cast<object>().ToArray();
         var tape = new object[2 * xs.Length + 1];
         for (int i = 0; i < xs.Length; i++) { tape[2 * i] = true; tape[2 * i + 1] = xs[i]; }
         tape[^1] = false;
@@ -212,7 +214,7 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
         if (n < limit && Attempt(best[..^1])) return;
 
         // Odd gaps reach continuation bits, even gaps reach integers.
-        for (int gap = 1; gap <= 3; gap++)
+        for (int gap = Pair ? 2 : 1; gap <= (Pair ? 2 : 3); gap++)
         for (int i = 0; i < n; i++)
         {
             if (gap == 1 && Attempt(best[..i])) return;
@@ -223,6 +225,7 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
                 {
                     if (i+1 >= n) continue;
                     I b = best[i+1];
+                    if (Pair) Two(i,v,i+1,b);
                     if (new[] {1,2,4}.Any(k => b+k <= high && Two(i,v,i+1,b+k))) continue;
                     for (int k = 1; k <= 128 && k <= high; k *= 2)
                     {
@@ -315,12 +318,14 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
     public object[] Run()
     {
         for (int i = 0; i < best.Length; i++) if (best[i] <= 10) Replace(i, 0, Mode.Inspect);
+        if (Pair) Attempt([0,0]);
         bool early = false, afterDelete = false, groupsFirst = false;
         Repeat(() =>
         {
             var start = best;
             if (early) Binary();
-            if (groupsFirst)
+            if (Pair) Duplicates();
+            else if (groupsFirst)
             {
                 Duplicates();
                 DeleteSpans();
@@ -336,7 +341,14 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
             if (afterDelete) Binary();
             if (minimum > 0) Attempt(new I[minimum]);
             for (int i = 0; i < best.Length; i++) Replace(i, 0);
-            if (best.Length > 1) { Attempt(best.Order().ToArray()); Chunks(); }
+            if (Pair)
+            {
+                if (Attempt(best.Order().ToArray())) { Replace(0,0); Replace(1,0); }
+                I tail = best[1];
+                if (!seen.Values.Any(entry => entry.Values[0] == tail))
+                    for (int i = 0; i < 2; i++) evaluate([tail], false, true);
+            }
+            else if (best.Length > 1) { Attempt(best.Order().ToArray()); Chunks(); }
             var before = best;
             if (!early && !afterDelete) Binary();
             afterDelete = minimum > 1 && best.Length == minimum && start.Length > minimum && before != best;
@@ -354,7 +366,8 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
                 }
             });
             Offset();
-            if (best.Length > 0) Redistribute();
+            if (Pair) Coordinated();
+            else if (best.Length > 0) Redistribute();
             Probe();
         });
         return Tape(best);

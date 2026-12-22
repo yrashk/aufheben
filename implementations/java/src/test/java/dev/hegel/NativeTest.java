@@ -157,10 +157,14 @@ class NativeTest {
     }
 
     @Test void generatedListFailures() {
+        for (int minimum : new int[]{0,2}) generatedListFailures(minimum);
+    }
+
+    private void generatedListFailures(int minimum) {
         Hegel.test(outer -> {
             int hi = outer.draw(integers().min(2).max(20));
             int threshold = hi + outer.draw(integers().min(1).max(hi/2));
-            var gen = lists(integers().min(0).max(hi)).maxSize(2);
+            var gen = lists(integers().min(0).max(hi)).minSize(minimum).maxSize(2);
             java.util.function.Consumer<TestCase> body = tc -> {
                 var xs = tc.draw(gen);
                 if (xs.stream().mapToInt(Integer::intValue).sum()>=threshold) throw new AssertionError(xs);

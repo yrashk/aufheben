@@ -69,10 +69,12 @@ internal sealed class Engine(Action<TestCase> body, Settings settings, Action<Ou
     RunReport Reduce(Outcome failure)
     {
         var tape = failure.Case.Values;
+        bool pair = failure.Case.ListMinimum == 2 && failure.Case.ListLimit == 2 &&
+            tape.Length == 2 && failure.Case.Nodes.All(n => n.constraints is Bounds b && b.min_value.IsZero);
         bool list = failure.Case.ListLimit > 0 && tape.Length >= 3 && tape.Length % 2 == 1 &&
             failure.Case.Nodes.Select((n, i) => i % 2 == 0 ? n.value is bool b && b == (i < tape.Length - 1) :
                 n.constraints is Bounds bounds && bounds.min_value.IsZero).All(x => x);
-        if (list || (tape.Length == 1 && tape[0] is I))
+        if (pair || list || (tape.Length == 1 && tape[0] is I))
         {
             for (int i = 0; i < 5; i++)
             {
@@ -88,7 +90,7 @@ internal sealed class Engine(Action<TestCase> body, Settings settings, Action<Ou
                 observe?.Invoke(candidate, "shrink", eligible && fails);
                 return fails;
             }
-            if (list)
+            if (pair || list)
                 tape = new ListReducer(tape.OfType<I>().ToArray(), failure.Case.ListMinimum, failure.Case.ListLimit, bounds.max_value, stream, Evaluate).Run();
             else
                 tape = [Scalar.Reduce((I)tape[0], bounds, (x, eligible) => Evaluate([x], eligible, false) && eligible)];

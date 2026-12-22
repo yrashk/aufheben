@@ -139,3 +139,22 @@ test("equal results retain distinct selection paths", () => {
   );
   expect(seen).toEqual(new Set([0n, 1n, 2n]));
 });
+
+test("fixed pairs shrink to a two-integer tape", () => {
+  const pair = gs.arrays(gs.integers({ minValue: 0, maxValue: 9 }), { minSize: 2, maxSize: 2 });
+  const seen: number[][] = [];
+  const property = (tc: hegel.TestCase) => {
+    const xs = tc.draw(pair);
+    seen.push(xs);
+    if (xs[0] + xs[1] >= 12) throw Error("pair sum");
+  };
+  for (let seed = 1n; seed <= 16n; seed++) {
+    expect(() => hegel.test(property, { seed, testCases: 128 })).toThrow("pair sum");
+    expect(seen.at(-1)).toEqual([3, 9]);
+  }
+  seen.length = 0;
+  expect(() =>
+    new hegel.Hegel(property).reproduceFailure("AAIAAAAACgEAAAADAAoBAAAACQ==").runSync(),
+  ).toThrow("pair sum");
+  expect(seen).toEqual([[3, 9]]);
+});

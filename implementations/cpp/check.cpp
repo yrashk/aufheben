@@ -83,7 +83,8 @@ bool supported(const json& p) {
     auto& k = p.at("kind");
     if (k == "list" && p.contains("fail_at"))
         return p.size() == 6 && p.at("lo") == 0 && number(p.at("minimum")) <= 2 &&
-               number(p.at("minimum")) < number(p.at("maximum")) && bound(p.at("fail_at")) > 0;
+               (number(p.at("minimum")) < number(p.at("maximum")) ||
+                (p.at("minimum") == 2 && p.at("maximum") == 2)) && bound(p.at("fail_at")) > 0;
     if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
     if (k=="tree") return p.size()==5 && number(p.at("leaves"))>0 &&
         bound(p.at("hi")) <= INT64_MAX;
@@ -330,7 +331,7 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     using hegel::detail::Status;
     auto trace = json::array();
     struct Failure {};
-    hegel::detail::Values raw;
+    hegel::detail::Tape failure_choices;
     json output;
     std::optional<hegel::Labeled<json>> composed;
     if (composable(p)) composed = compile(p);
@@ -382,7 +383,7 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
                     sum += x;
                 }
                 if (p.contains("fail_at") && sum >= bound(p.at("fail_at"))) {
-                    raw.assign(xs.begin(),xs.end());
+                    failure_choices = tc.consumed();
                     throw Failure{};
                 }
             }
@@ -404,7 +405,7 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
         hegel::detail::run(body,settings,observe);
     } catch (const Failure&) {
         result = {{"status","fail"}, {"draws",json::array({output})},
-                  {"blob",hegel::detail::blob(hegel::detail::vector_tape(raw))}};
+                  {"blob",hegel::detail::blob(failure_choices)}};
     } catch (const hegel::FailedHealthCheck&) {
         result = {{"status","health_check"}, {"check","filter_too_much"}};
     } catch (const hegel::Unsatisfiable&) {
@@ -559,13 +560,20 @@ void verify(const fs::path& root) {
               << replays << " failure replays\n";
 }
 
-json replay_tuple(const json& p, const std::string& blob) {
-    if (p.at("kind")!="tuple" || !supported(p)) throw std::invalid_argument("expected tuple");
-    auto gen = compile(p);
+json replay_program(const json& p, const std::string& blob) {
+    bool list = p.at("kind")=="list";
+    if (!list && (p.at("kind")!="tuple" || !supported(p))) throw std::invalid_argument("unsupported replay");
     struct Failure { json event; std::string encoded; };
     try {
         hegel::test([&](hegel::TestCase& tc) {
-            auto draw = tc.draw(gen);
+            json draw;
+            if (list) {
+                auto values = tc.draw(integer_vector(p));
+                Wide total = 0;
+                for (auto v : values) total += v;
+                if (total < bound(p.at("fail_at"))) return;
+                draw = values;
+            } else draw = tc.draw(compile(p));
             throw Failure{{{"draws",json::array({draw})},{"phase","final"},{"verdict","fail"},
                            {"choice_nodes",nodes_of(tc)}},hegel::detail::blob(tc.consumed())};
         }, {}, {blob});
@@ -590,7 +598,7 @@ int main(int argc, char** argv) {
             auto req = json::parse(line);
             auto op = req.value("op","run");
             if (op!="run" && op!="replay") throw std::invalid_argument("unsupported operation");
-            auto result = op=="replay" ? replay_tuple(req.at("program"),req.at("blob").get<std::string>())
+            auto result = op=="replay" ? replay_program(req.at("program"),req.at("blob").get<std::string>())
                 : run(req.at("program"), number(req.at("seed")), number(req.at("budget")));
             std::cout << result.dump() << std::endl;
         } catch (const std::exception& error) {

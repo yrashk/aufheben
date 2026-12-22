@@ -84,6 +84,19 @@ internal static class Tests
         var sum = Property.Run(Sum, listSettings).Failures.Single();
         Require(((List<int>)sum.Draws["values"]!).SequenceEqual(new[] { 9 }));
         Throws<Counterexample>(() => Property.Test(Sum, listSettings with { ReproduceFailure = [sum.ReproduceBlob] }));
+        var pair = Generators.Lists(Generators.Integers().Min(0).Max(9)).MinSize(2).MaxSize(2);
+        void PairSum(TestCase tc)
+        {
+            if (tc.Draw(pair, "pair").Sum() >= 12) throw new Counterexample();
+        }
+        for (ulong seed = 1; seed <= 16; seed++)
+        {
+            var options = settings with { Seed = seed, TestCases = 128 };
+            var pairFailure = Property.Run(PairSum, options).Failures.Single();
+            Require(((List<int>)pairFailure.Draws["pair"]!).SequenceEqual(new[] { 3, 9 }));
+            Require(pairFailure.ReproduceBlob == "AAIAAAAACgEAAAADAAoBAAAACQ==");
+            Throws<Counterexample>(() => Property.Test(PairSum, options with { ReproduceFailure = [pairFailure.ReproduceBlob] }));
+        }
         foreach (int v in Enumerable.Range(1,5))
             All(Generators.Uuids().Version(v), x => x.ToString("N")[12] == '0'+v &&
                 "89ab".Contains(x.ToString("N")[16]));
