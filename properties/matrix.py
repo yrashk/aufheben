@@ -32,7 +32,8 @@ def check(cmd, cases):
             for i,(family,case,expected) in enumerate(cases):
                 row = results.setdefault(family, dict(matched=0, errors=0, differences=0))
                 print(json.dumps(case, allow_nan=False), file=worker.stdin, flush=True)
-                if not ready.select(timeout=60):
+                # The first request can include JIT compilation under load.
+                if not ready.select(timeout=180 if i == 0 else 60):
                     raise TimeoutError(f'{cmd}: no response at {family} #{i}')
                 line = worker.stdout.readline()
                 if not line:
