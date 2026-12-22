@@ -106,10 +106,8 @@ public struct Harness {
     private func draw(_ p: JSON, _ tc: Draws) throws -> JSON {
         switch p["kind"].text {
         case "counted":
-            let range: ClosedRange<Int128> = 0...p["hi"].number!
-            let n = try integer(tc,range)
-            let hi = p["sized"] == .bool(true) ? range.upperBound / max(n,1) : range.upperBound
-            return .array([.wire(n)] + (try (0..<Int(n)).map { _ in .wire(try integer(tc,0...hi)) }))
+            return .array(try tc.countedIntegers(upTo: Int(p["hi"].number!),
+                sized: p["sized"] == .bool(true), using: integer).map(JSON.wire))
         case "tuple": return .array(try p["parts"].list!.map { try draw($0,tc) })
         case "boolean","weighted": return .bool(try boolean(tc,p["p"].double ?? 0.5))
         default:
@@ -130,6 +128,12 @@ public struct Harness {
                            reproduce: replay ? request["blob"].text : nil)
         var events = [JSON](), draws = JSON.null
         func observe(_ event: Event) {
+            if event.verdict == .interrupted && p["kind"].text == "counted" {
+                draws = .array(event.nodes.compactMap { node in
+                    if case let .integer(x,_) = node { return JSON.wire(x) }
+                    return nil
+                })
+            }
             var item: [String:JSON] = [
                 "phase":.string(event.phase.rawValue),"verdict":.string(event.verdict.rawValue),"draws":draws,
                 "choice_nodes":event.phase == .unreported ? .null : .array(event.nodes.map(JSON.choice))]

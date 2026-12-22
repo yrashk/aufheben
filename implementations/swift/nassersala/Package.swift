@@ -8,7 +8,7 @@ let package = Package(
     targets: [
         .target(name: "Hegel", dependencies: [.product(name: "Aufheben",package: "Aufheben")]),
         .executableTarget(name: "Check", dependencies: [
-            "Hegel",.product(name: "Conformance",package: "Aufheben")
+            "Hegel",.product(name: "Aufheben",package: "Aufheben"),.product(name: "Conformance",package: "Aufheben")
         ]),
         .testTarget(name: "HegelTests", dependencies: ["Hegel"])
     ])

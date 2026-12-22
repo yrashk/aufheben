@@ -76,7 +76,7 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 8 | 399 | 13,619 | 134 | 340 |
+| Shared engine | 10 | 399 | 13,619 | 134 | 340 |
 | Nassersala | 5 original + 1 local | 394 | 13,572 | 134 | 345 |
 | Semantical | 6 original + 3 local | 399 | 13,619 | 134 | 340 |
 
@@ -122,8 +122,8 @@ for the initial mutation discrepancy.
 ## Limits and attribution
 
 The target is the pinned 0.53.8 observable behavior. Generation includes
-homogeneous primitive copy attempts. Search reduces single integer choices
-and identifies failures by error type. Multi-choice shrinking, heterogeneous
+homogeneous primitive copy attempts. Search reduces single integers and counted integer sequences
+and identifies failures by error type. General multi-choice shrinking, heterogeneous
 span groups, recursive and stateful generation, floats, text, collections,
 arbitrary precision, databases, target search and multiple failures remain
 open. Some settings are declarations only. Derandomization defaults to
@@ -136,3 +136,14 @@ are copyright 2026 Semantical, [MIT](semantical/LICENSE). Both packages
 retain selected API declarations, generator code and original test bodies.
 The native engine uses the [Hegel](LICENSE.hegel) and
 [SunPro](LICENSE.expm1) algorithm notices.
+
+### Counted integers
+
+`Draws.countedIntegers(upTo:sized:using:)` returns the count followed by
+the elements. The default draw uses the engine directly. Each package
+worker passes its own public integer generator. The reducer targets
+count-based predicates on a single sequence, with positive minima through
+ten and empty minima tested through upper bound 32. It does not infer
+counted structure from an arbitrary loop. The short-tape encoder follows
+[miniz_oxide 0.8.9](LICENSE.miniz) for bodies up to 128 bytes. Longer
+bodies use zlib and can differ in compressed bytes.

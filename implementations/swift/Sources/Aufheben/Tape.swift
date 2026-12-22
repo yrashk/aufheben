@@ -30,6 +30,10 @@ enum Tape {
             }
         }
         records(values)
+        if let block = ShortDeflate.encode(raw) {
+            let bytes = block.count < raw.count ? [1] + block : [0] + raw
+            return Data(bytes).base64EncodedString()
+        }
         var count = UInt(raw.count)
         var packed = [UInt8](repeating: 0,count: raw.count)
         if compress(&packed,&count,raw,UInt(raw.count)) == Z_OK && count < raw.count {

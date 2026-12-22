@@ -47,6 +47,20 @@ public final class Draws {
     private let tape: [Value]?
     private let stream: Stream?
     fileprivate var nodes = [Node]()
+    fileprivate var counted: Counted?
+
+    /// Draw the length followed by the elements. The returned array includes the length.
+    public func countedIntegers(upTo high: Int, sized: Bool = false,
+        using draw: (Draws, ClosedRange<Int128>) throws -> Int128 = { try $0.integer($1) }
+    ) throws -> [Int128] {
+        guard (0...1024).contains(high) else { throw EngineError.invalidSettings }
+        let spec = Counted(high: high,sized: sized)
+        if nodes.isEmpty { counted = spec }
+        let n = try draw(self,0...Int128(high))
+        guard (0...Int128(high)).contains(n) else { throw EngineError.invalidSettings }
+        let limit = Int128(spec.limit(Int(n)))
+        return [n] + (try (0..<Int(n)).map { _ in try draw(self,0...limit) })
+    }
 
     fileprivate init(_ tape: [Value]?, _ stream: Stream?) {
         self.tape = tape
@@ -89,6 +103,7 @@ public final class Draws {
 }
 
 private struct Trial {
+    var counted: Counted?
     var nodes: [Node]
     var verdict: Verdict
     var error: (any Error)?
@@ -113,7 +128,7 @@ public func check(_ options: Options, observe: (Event) -> Void = { _ in },
         catch EngineError.invalidTape where phase == .shrink { verdict = .interrupted }
         catch let e as EngineError { throw e }
         catch { verdict = .fail; failure = error }
-        let trial = Trial(nodes: tc.nodes,verdict: verdict,error: failure)
+        let trial = Trial(counted: tc.counted,nodes: tc.nodes,verdict: verdict,error: failure)
         let accepted = eligible && verdict == .fail && trial.origin == origin
         observe(Event(phase: phase,verdict: verdict,nodes: tc.nodes,accepted: accepted))
         return trial
@@ -150,7 +165,17 @@ public func check(_ options: Options, observe: (Event) -> Void = { _ in },
             for _ in 0..<5 {
                 guard try execute(.unreported,tape: tape).origin == origin else { throw EngineError.flaky }
             }
-            if options.shrink, trial.nodes.count == 1, case let .integer(x,range) = trial.nodes[0] {
+            let integers = trial.nodes.compactMap { node -> Int? in
+                if case let .integer(x,_) = node { return Int(exactly:x) }
+                return nil
+            }
+            if options.shrink, let spec = trial.counted, integers.count == trial.nodes.count,
+               integers.first == integers.count-1, integers.count <= spec.high+1 {
+                let reduced = try spec.shrink(integers,parent:&parent) { xs, eligible in
+                    try execute(.shrink,tape:xs.map { .integer(Int128($0)) },eligible:eligible).origin == origin
+                }
+                tape = reduced.map { .integer(Int128($0)) }
+            } else if options.shrink, trial.nodes.count == 1, case let .integer(x,range) = trial.nodes[0] {
                 tape[0] = .integer(try withoutActuallyEscaping(execute) { run in
                     var reducer = Reducer(x,range) { value,eligible in
                         try run(.shrink,[.integer(value)],nil,eligible).origin == origin

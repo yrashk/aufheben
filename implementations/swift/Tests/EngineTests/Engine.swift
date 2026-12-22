@@ -91,3 +91,38 @@ private enum Bug: Error { case threshold }
         try check(.init(seed: 4,reproduce: short),counted)
     }
 }
+
+@Test func countedMinimaAndReplay() throws {
+    for minimum in 0...10 {
+        var last = [Int128]()
+        let target = Int128(minimum)
+        func property(_ tc: Draws) throws {
+            last = try tc.countedIntegers(upTo: 10,sized: true)
+            if last[0] >= target { throw Bug.threshold }
+        }
+        var events = [Event]()
+        let found = try #require(try check(.init(seed: 1,budget: 128),
+            observe: { events.append($0) }, property))
+        #expect(last == [target] + Array(repeating: 0,count: minimum))
+        #expect(events.last?.phase == .final)
+        #expect(events.filter { $0.phase == .unreported }.count == 5)
+        #expect(events.contains { $0.verdict == .interrupted })
+        let replay = Options(seed: 0,reproduce: found.blob)
+        #expect(try check(replay,property)?.blob == found.blob)
+        #expect(try check(replay) { tc in
+            _ = try tc.countedIntegers(upTo: 10,sized: true)
+        } == nil)
+    }
+}
+
+@Test func dynamicCountedTape() throws {
+    let values = [Value.integer(6)] + Array(repeating: Value.integer(0), count: 6)
+    let blob = "AXicjcWxCQAADAJB00Rw/4EVXMAv/oiky75gwArCAFs="
+    #expect(Tape.encode(values) == blob)
+    #expect(try Tape.decode(blob) == values)
+    #expect(try Tape.decode("AXicY2cAAi5GIMEGoRiIoAAKwgBb") == values)
+    for n in 0...20 {
+        let tape = (0..<n).map { Value.integer(Int128($0)) }
+        #expect(try Tape.decode(Tape.encode(tape)) == tape)
+    }
+}

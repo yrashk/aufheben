@@ -88,6 +88,7 @@ public func forAll<A>(
                 sample = String(describing:value)
                 try property(value,tc)
             } catch HegelError.assume { throw EngineError.rejected }
+            catch HegelError.stopTest { throw EngineError.invalidTape }
         }
         if let failure {
             let item = Failure(origin: explicitOrigin ?? "\(file):\(line)", reproduceBlob: failure.blob,
