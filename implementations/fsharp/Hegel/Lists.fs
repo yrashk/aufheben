@@ -117,19 +117,36 @@ module internal Lists =
                         previous <- k/2
                         raw (tape shorter)
                     k <- k+1)
+        // Repeated typed windows suggest cuts between their starts.
+        // Keep distinct cuts even if they interrupt at the same prefix.
+        let repeatCuts (original:Value[]) =
+            let forced i = i%2=0 && (i/2<minimum || i/2=limit)
+            let cuts = HashSet<int*int>()
+            for width in 4 .. -1 .. 1 do
+                let last = Dictionary<Value[],int>(HashIdentity.Structural)
+                for i in 0..original.Length-width do
+                    let key = original[i..i+width-1]
+                    match last.TryGetValue key with
+                    | true,j when i-j>=2 && Seq.forall (fun k -> forced (i+k)=forced (j+k)) {0..width-1} ->
+                        cuts.Add((j,i)) |> ignore
+                    | _ -> ()
+                    last[key] <- i
+            for start,finish in Seq.sortDescending cuts do
+                let current = tape best
+                if finish<=current.Length then raw (cut start (finish-start) current)
         let chunks () =
             let original = tape best
             let n = original.Length
             for k in 5 .. -1 .. 1 do
                 for i in 0..n-k do raw (cut i k original)
-            for k in n-1 .. -1 .. 1 do
+            for k in min 8 (n-1) .. -1 .. 1 do
                 for i in n-k-1 .. -1 .. 0 do
                     let shorter = cut i k original
                     raw shorter
                     if i>0 && numeric original[i-1]<>0I then
                         shorter[i-1] <- match original[i-1] with Bit _ -> Bit false | Number x -> Number (x-1I) | _ -> invalidOp "Non-numeric choice"
                         raw shorter
-            if minimum=2 && best.Length=2 then raw original[2..]
+            repeatCuts original
             let current = tape best
             let mutable k = current.Length
             while k>0 do
@@ -261,7 +278,9 @@ module internal Lists =
                 groupsFirst <- start.Length=best.Length && beforeGroups<>best
             if afterDelete then binary()
             if minimum>0 then attempt Reduce (Array.create minimum 0I) |> ignore
-            for i in 0..best.Length-1 do replace Reduce i 0I |> ignore
+            let zero () =
+                for i in 0..best.Length-1 do replace Reduce i 0I |> ignore
+            if pair then zero() else repeat zero
             if pair then
                 if attempt Reduce (Array.sort best) then
                     for i in 0..1 do replace Reduce i 0I |> ignore

@@ -276,7 +276,7 @@ type CollectionGen<'T,'R> internal
     (element:Generator<'T>, low:int, high:int option, key:('T -> obj) option, finish:'T[] -> 'R) =
     inherit Generator<'R>((if key.IsSome then "unique:" else "list:") + element.Label,fun tc ->
         let limit = defaultArg high Int32.MaxValue
-        if low<=2 && (low<limit || low=2) && key.IsNone && element.Label="integer" && tc.Nodes.Length=0 then
+        if (low<limit || low=2) && key.IsNone && element.Label="integer" && tc.Nodes.Length=0 then
             tc.ListMinimum <- low
             tc.ListLimit <- limit
         let keys = HashSet<obj>(HashIdentity.Structural)

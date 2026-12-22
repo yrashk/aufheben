@@ -369,6 +369,23 @@ let tests () =
     require (trials.Count=94 && trials[29].Verdict="interrupted" && trials[29].Case.Draws.Length=0)
     try replay witness.ReproduceBlob sum; failwith "Missed list failure"
     with Counterexample -> ()
+    let required = (Gen.list (Gen.int.Min(0).Max(2))).MinSize(3).MaxSize(4)
+    for threshold in [1;2] do
+        let requiredSum (tc:TestCase) =
+            if List.sum (tc.Draw(required,"xs")) >= threshold then raise Counterexample
+        let history = ResizeArray<Outcome*string*bool option>()
+        let options = Settings(Seed=Nullable 1451875UL,TestCases=1L)
+        let report = Engine.run options requiredSum (fun o phase accepted -> history.Add((o,phase,accepted)))
+        let failure = Array.exactlyOne report.Failures
+        require (unbox<int list> failure.Draws["xs"] = [0;0;threshold])
+        for i in 36..38 do
+            let attempt,phase,accepted = history[i]
+            require (phase="shrink" && accepted=Some false && attempt.Verdict="interrupted")
+            require (attempt.Case.Draws.Length=0)
+            let choices = Array.map (fun (n:Node) -> n.Value) attempt.Case.Nodes
+            require (choices=[|Bit true;Number 0I;Bit true;Number 2I;Bit true|])
+        try replay failure.ReproduceBlob requiredSum; failwith "Missed required list failure"
+        with Counterexample -> ()
     let pair = (Gen.list (Gen.int.Min(0).Max(9))).MinSize(2).MaxSize(2)
     let pairSum (tc:TestCase) =
         if List.sum (tc.Draw(pair,"pair")) >= 12 then raise Counterexample
