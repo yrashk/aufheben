@@ -2,7 +2,7 @@
 
 [GitHub Actions](../.github/workflows/pages.yml) builds on pull requests and pushes
 to master. Only master can deploy. In repository settings select GitHub Actions
-as the Pages source. The published artifact contains only generated HTML, CSS
+as the Pages source. The published artifact contains only local fonts, licenses, generated HTML, CSS
 and JavaScript. There is no Jekyll step or custom domain override.
 
 From the repository root with Python 3.12, run
@@ -39,3 +39,9 @@ python -m http.server --directory docs/_site
 A direct link such as [counted-seven](https://yrashk.com/aufheben/properties.html#counted-seven)
 opens the named source excerpt. This catalog covers registered differential
 families. Standalone port tests and historical witnesses are tracked separately.
+
+## Typography
+
+The site serves Latin WOFF2 files locally from Fontsource. Newsreader
+5.3.1 is the display serif, Source Sans 3 5.3.2 is the text face and IBM
+Plex Mono 5.3.2 is the code face. Each [font](fonts/) ships with its license.

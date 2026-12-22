@@ -48,6 +48,7 @@ def page(file, title, body):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · Aufheben</title>
 <meta name="description" content="An executable specification for Hegel. Explore native implementations, property generators and comparisons with original bindings.">
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><a class="brand" href="index.html">{LOGO}Aufheben</a><nav>{links}</nav>
@@ -174,6 +175,7 @@ def main():
     if args.review:
         path.write_text(json.dumps(items,indent=2,ensure_ascii=False)+'\n')
     SITE.mkdir(exist_ok=True)
+    shutil.copytree(DOCS/"fonts", SITE/"fonts", dirs_exist_ok=True)
     for asset in ('site.js','style.css'):
         shutil.copyfile(DOCS/asset, SITE/asset)
     home(data,items)
