@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, six native tests passed. The verifier matched 461 runs, 15,483 callbacks and 134 independent replays, skipping 278 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, eight native tests passed. The verifier matched 466 runs, 15,644 callbacks and 134 independent replays, skipping 273 unsupported runs.
 
 ## Native properties
 
@@ -64,8 +64,22 @@ python differential.py --family integer --control --seed 372099174 --cases 16 \
 
 The original three campaigns plus the compact dependent regression yielded 1,656 generated programs and three reductions. All matched after fixes. Re-running the commands above generates new reports against the corrected worker, so they omit the earlier reductions and separately repeat the saved signed endpoint inputs. The forced-flag control caused 9 of 16 mismatches. The native tests also change a replay predicate and reject stale dependent choices.
 
+## Flat tuples
+
+A program with `.kind = .tuple` accepts up to 16 scalar programs in
+`.parts`. The native callback receives a sample index for `.sample` and the
+configured `.offset` for `.constant`. The JSON worker resolves the sample
+index against the supplied values. Constants occupy draw slots without
+adding choice nodes. A passing all-constant tuple terminates immediately.
+Singleton integer ranges and samples still record a choice.
+
+The [mixed tuple campaign](../../properties/README.md#zig-mixed-tuples-and-empty-tapes)
+checks repeated integers, affine copies, booleans and mixed samples.
+The fixed-size `Values` array now has 16 slots. Use `event.count` for the
+active length and `h.scalar(x)` to prepare a single replay value.
+
 ## Limits
 
-Supported programs cover ordinary and weighted booleans, signed i128 integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i128, tuples, collections, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
+Supported programs cover ordinary and weighted booleans, signed i128 integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i128, nested tuples, variable-size collections, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
 
 See the [implementation notes](NATIVE.md) for source provenance.

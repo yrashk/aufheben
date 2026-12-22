@@ -6,4 +6,4 @@
 
 **Source evidence.** There is no earlier Zig frontend in the pinned upstream inventory. The [sampler](src/stream.zig) and [reducer](src/shrink.zig) implement the algorithms used in Hegel and the project's native Python and Elixir engines. See [Hegel attribution](LICENSE.hegel). The positive-tail exponential follows [SunPro](LICENSE.expm1). The [tape writer](src/tape.zig) handles single integer records with fixed Huffman codes and the short-match selection of [miniz_oxide](LICENSE.miniz).
 
-**Scope.** Integer reduction and replay are restricted to one choice. Passing dependent programs exercise generation and mutation. The [guide](README.md) lists the checked surface and open work.
+**Scope.** Integer reduction and replay are restricted to one choice. Passing flat tuples and dependent programs exercise generation and mutation. The [guide](README.md) lists the checked surface and open work.

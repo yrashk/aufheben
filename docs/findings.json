@@ -1015,6 +1015,13 @@
       "title": "OCaml skipped mutation for mixed tuples",
       "case": "Draw two booleans with seed 3326683751046308196 and a budget of 11.",
       "body": "**Fixed in both native OCaml frontends.** The [initial campaign](properties/reports/ocaml-product-before.json) found 16 differences in 64 programs. Shrinking the first example removed all arithmetic and left two booleans.\n\n| Callback 11 | Draws |\n| --- | --- |\n| Reference Rust | `[false, false]` |\n| Initial OCaml | `[true, true]` |\n\nOCaml only considered collections and all-integer draws for mutation. Skipping a mutation also changed which random words the next case consumed. Both OCaml frontends now group repeated draws by generator and primitive type, then check bounds or probabilities before copying a value. The [regression](implementations/ocaml/native.ml) checks the reduced seed on both paths."
+    },
+    {
+      "id": "F146",
+      "category": "Generation",
+      "title": "Zig repeated draws after an empty choice tape",
+      "case": "Draw two constant zeros with seed 3326683750980294958 and budget 2.",
+      "body": "**Fixed in the native Zig engine.** The [reduced program](properties/reports/zig-product-before.json) produced the same values on the first callback in both engines.\n\n| Engine | Callbacks | Choice nodes per callback |\n| --- | ---: | ---: |\n| Reference Rust | 1 | 0 |\n| Initial Zig tuple runner | 2 | 0 |\n\nThe budget is an upper bound. After a successful callback with no choices, generation stops. A sample from a one-element list also gives a predictable result, but records an integer choice and continues. The [native regression](implementations/zig/src/hegel.zig) checks both cases. Seven of 384 generated programs exposed the original mismatch."
     }
   ]
 }

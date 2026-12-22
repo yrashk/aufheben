@@ -2099,3 +2099,54 @@ Each worker matched 896 generated cases including 704 fresh programs,
 two reductions, 181 independent replays and 181 changed predicates.
 The [initial campaign](reports/ocaml-product-before.json) used seed 71633042,
 64 product cases and varying budgets. It found 16 discrepancies.
+
+## Zig mixed tuples and empty tapes
+
+Build the [Zig worker](../implementations/zig/README.md) with Zig 0.14.1.
+Run from this directory with the pinned Python oracle, Racket and the
+[adapted OCaml worker](../implementations/ocaml/adapted/README.md).
+
+```bash
+b=../implementations
+w=$b/zig/zig-out/bin/worker
+python differential.py --family product --family affine-copies --family tuple-copies \
+  --family dependent-pool --family weighted --family int32-window --family signed-endpoints \
+  --cases 96 --vary-budget --seed 5981348341 --out /tmp/z160.json --worker "$w"
+python recheck.py /tmp/z160.json reports/zig-product-before.json \
+  reports/tuple-copies-before.json reports/elixir-product-before.json \
+  reports/ocaml-product-before.json "$b/zig/signed-endpoints-before.json" \
+  --replay --check-fixed --worker "$w" --worker "racket $b/racket/worker.rkt" \
+  --worker "$b/ocaml/_build/default/adapted/check.exe"
+python differential.py --family product --family tuple-copies --family affine-copies \
+  --cases 192 --vary-budget --seed 745601238 --out /tmp/z162.json --worker "$w"
+# Expected failure when the first choice's forced flag changes on callback 11.
+python differential.py --family product --cases 32 --vary-budget --seed 39652019 \
+  --control --out /tmp/zc161.json --worker "$w"
+```
+
+The initial 672 programs matched, but the historical Elixir campaign exposed
+four all-constant tuples with a different callback count. A second campaign
+with seed 5619804 and 384 varied-budget product cases produced seven
+differences and a [two-constant reduction](reports/zig-product-before.json).
+After fixing early termination, each of the three workers matched 1,440
+generated cases and six reductions, including 166 independent replays and
+166 changed predicates. Zig matched a further 576 fresh cases. The deliberate
+corruption was detected in 13 of 32 cases.
+
+For a cross-language check, keep the generated file from the second fresh
+campaign. Build the workers listed below and run from this directory.
+
+```bash
+(cd "$b/go" && go build -o /tmp/go162 ./cmd/worker)
+python recheck.py /tmp/z162.json reports/zig-product-before.json --family product \
+  --worker "$w" --worker "$b/sbcl/worker.sh" --worker "$b/elixir/worker.sh" \
+  --worker "$b/elixir/adapted/worker.sh" --worker "$b/ocaml/_build/default/check.exe" \
+  --worker "$b/ocaml/_build/default/adapted/check.exe" \
+  --worker "ruby --disable-gems $b/ruby/worker.rb" \
+  --worker "ruby --disable-gems $b/ruby/meganemura-adapted/worker.rb" \
+  --worker "racket $b/racket/worker.rkt" --worker "python -S $b/python/worker.py" \
+  --worker "python -S $b/python/frontend_worker.py" --worker "$b/nim/build/worker" \
+  --worker /tmp/go162 --worker "julia --project=$b/julia $b/julia/worker.jl"
+```
+
+All 14 worker paths matched 576 product programs and one reduction each.

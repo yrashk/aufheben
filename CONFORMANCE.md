@@ -2391,3 +2391,15 @@ Each pair shares its language's engine. The expanded matrix covers 30 worker
 paths and 167 families with six inputs each. Of 30,060 comparisons, 18,350
 matched exactly and 11,710 were unsupported or errored. No completed trace
 differed. The 19 original baseline reports remain separate.
+
+## Zig mixed tuple generation
+
+[Zig 0.14.1](implementations/zig/README.md) now completes 48 families.
+Product, affine copies and tuple copies each gained six matches.
+The frozen check matched 466 runs, 15,644 callbacks and 134 replays,
+with 273 skipped. Across the matrix, 18,368 inputs matched and 11,692
+were unsupported or errored. No completed comparisons differed.
+
+The [cross-language run](properties/README.md#zig-mixed-tuples-and-empty-tapes)
+matched 576 product programs and one reduction across 14 worker paths.
+Zig still lacks general multi-choice shrinking and nested generators.
