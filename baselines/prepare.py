@@ -11,7 +11,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 DEFAULT = Path.home() / ".cache/aufheben/baselines"
 PIN = "d5c3c7388768de8c039a46bc09edb44344ec438f"
-PINS = dict(python="hegeltest==0.6.1", cpp=PIN, go=PIN, java=PIN, typescript=PIN,
+PINS = dict(python="hegeltest==0.6.1", cpp=PIN, csharp=PIN, fsharp=PIN, go=PIN, java=PIN, typescript=PIN,
             meganemura="cdf4dccd8ffa33e53d7c1241d9fe64cd36c9cd0c",
             hiasinho="35927a2f4bde5af2de485ad9b4495ba6da108e6d")
 ARCHIVES = {
@@ -85,7 +85,19 @@ def prepare(name, cache):
         with tarfile.open(archive) as tar:
             tar.extractall(base, filter="data")
         source, = base.iterdir()
-        if name == "cpp":
+        if name in ("csharp", "fsharp"):
+            pkg = "fsharp.core.8.0.403.nupkg"
+            fetch(cache / pkg, f"https://api.nuget.org/v3-flatcontainer/fsharp.core/8.0.403/{pkg}",
+                  "dd7490a7b254394e53ea0bd241735f045e2de20697e09e31bac847f9c7ccf661")
+            adapter = base / "adapter"
+            adapter.mkdir()
+            for file in ("Baseline.fs", "Baseline.fsproj"):
+                shutil.copy(HERE / "workers" / file, adapter)
+            subprocess.run(["dotnet", "publish", "-o", base / "out", "--source", cache,
+                            "-p:NuGetAudit=false", "-p:HegelNativesSource=skip",
+                            f"-p:Frontend={source}/frontends/csharp/src"], cwd=adapter, check=True)
+            work = base / "out"
+        elif name == "cpp":
             fetch(cache / "json.hpp",
                   "https://raw.githubusercontent.com/nlohmann/json/v3.12.0/single_include/nlohmann/json.hpp",
                   "aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63")
@@ -96,7 +108,7 @@ def prepare(name, cache):
                             HERE / "workers/cpp.cpp", *sorted((cpp / "src").glob("*.cpp")),
                             cache / filename, "-o", cache / "cpp-baseline"], cwd=base, check=True)
             return
-        if name == "go":
+        elif name == "go":
             work = base / "adapter"
             work.mkdir()
             module = source / "frontends/go"
@@ -108,7 +120,7 @@ def prepare(name, cache):
             subprocess.run(["go", "build", "-buildvcs=false", "-mod=mod", "-o",
                             cache / "go-baseline", "."], cwd=work, check=True)
             return
-        if name == "java":
+        elif name == "java":
             work = base / "java"
             build_java(source / "frontends/java", work, cache)
         elif name == "typescript":

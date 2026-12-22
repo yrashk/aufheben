@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Baseline.fs" />
+    <PackageReference Include="FSharp.Core" Version="8.0.403" />
+    <ProjectReference Include="$(Frontend)/Hegel.FSharp/Hegel.FSharp.fsproj" />
+    <ProjectReference Include="$(Frontend)/Hegel/Hegel.csproj" />
+  </ItemGroup>
+</Project>
