@@ -1,4 +1,5 @@
 (ns aufheben.tape
+  (:require [aufheben.short-deflate :as block])
   (:import [java.util Base64]
            [java.nio ByteBuffer ByteOrder]
            [java.io ByteArrayInputStream ByteArrayOutputStream]
@@ -20,7 +21,9 @@
           (.write out 10)
           (.write out ^bytes (little (alength bs)))
           (.write out (byte-array (reverse bs))))))
-    (with-open [z (DeflaterOutputStream. packed)] (.writeTo out z))
+    (if-let [block (block/pack (.toByteArray out))]
+      (.write packed ^bytes block)
+      (with-open [z (DeflaterOutputStream. packed)] (.writeTo out z)))
     (let [compress (< (.size packed) (.size out))
           envelope (ByteArrayOutputStream.)]
       (.write envelope (int (if compress 1 0)))

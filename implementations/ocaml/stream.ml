@@ -130,27 +130,60 @@ let inverse u =
     let y = 13. *. ((2. *. p -. 1.) /. sqrt (2. *. p *. (1. -. p))) in
     Float.copy_sign (tail_expm1 (abs_float y *. Float.log 2.)) y
 
+(* Outside the signed 128-bit interval, choose a magnitude by bit
+   length. Each little-endian byte consumes its own next_u32. *)
+let large_magnitude r lo hi =
+  let center = Z.max lo (Z.min hi Z.zero) in
+  let below = Z.sub center lo and above = Z.sub hi center in
+  let span = Z.max below above in
+  let a = cdf (-0.5) and b = cdf (min max_float (Z.to_float span) +. 0.5) in
+  let sample = Float.round (inverse (a +. unit_float r *. (b -. a))) in
+  let width = min (Z.numbits span) (Z.numbits (Z.of_float sample)) in
+  let magnitude =
+    if width = 0 then Z.zero else
+    let floor = Z.shift_left Z.one (width-1) in
+    let room = Z.min (Z.pred floor) (Z.sub span floor) in
+    let bits = Z.numbits room in
+    let rec draw_offset () =
+      let bytes = String.init ((bits+7)/8) (fun _ ->
+        Char.chr (Int64.to_int (Int64.shift_right_logical (word r) 32) land 255)) in
+      let value = Z.extract (Z.of_bits bytes) 0 bits in
+      if Z.gt value room then draw_offset () else value
+    in
+    if bits = 0 then floor else Z.add floor (draw_offset ())
+  in
+  if Z.leq magnitude below && (Z.gt magnitude above || Int64.compare (word r) 0L < 0)
+  then Z.sub center magnitude else Z.add center magnitude
+
 let integer r lo hi =
   if Z.equal lo hi then lo else
   let span = Z.sub hi lo in
-  if Z.numbits span > 128 || Z.lt lo (Z.neg (Z.shift_left Z.one 127)) || Z.geq hi (Z.shift_left Z.one 127) then
-    invalid_arg "range outside 128-bit sampler";
+  let edge = Z.shift_left Z.one 127 in
+  let wide = Z.lt lo (Z.neg edge) || Z.geq hi edge in
   let u = unit_float r in
   let within = List.filter (fun x -> Z.leq lo x && Z.leq x hi) in
   let a,b = pools in
   let selected =
-    if Z.lt span (Z.of_int 256) then
+    if not wide && Z.lt span (Z.of_int 256) then
       let pool = List.sort_uniq Z.compare (lo :: hi :: within a @ within b) in
       if u < min 0.5 (0.01 *. float (List.length pool)) then pool else []
     else
       let w = r.weights in
-      if u < w.(0) then [lo;hi;Z.succ lo;Z.pred hi] else
+      if u < w.(0) then
+        (if Z.equal span Z.one then [lo;hi]
+         else if Z.equal span (Z.of_int 2) then [lo;hi;Z.succ lo]
+         else [lo;hi;Z.succ lo;Z.pred hi])
+      else
       let cut = w.(0) +. w.(1) in
       let first = if u < cut then within a else [] in
-      if first <> [] then first else if u < cut +. w.(2) then within b else []
+      if first <> [] then first else if u >= cut +. w.(2) then [] else
+      if not wide then within b else
+      let powers = List.init (min 128 (Z.numbits span)) (fun i -> Z.shift_left Z.one (i+1)) in
+      within (List.rev_map Z.neg powers @ powers)
   in
   match selected with
   | _::_ -> List.nth selected (Z.to_int (index r 32 (Z.of_int (List.length selected))))
+  | [] when wide -> large_magnitude r lo hi
   | [] ->
     let a = cdf (Z.to_float lo -. 0.5) and b = cdf (Z.to_float hi +. 0.5) in
     if b -. a < 1e-13 then Z.add lo (index r 128 (Z.succ span))

@@ -9,6 +9,7 @@ import Data.Bits
 import Data.ByteString qualified as B
 import Data.ByteString.Base64 qualified as Base64
 import Data.ByteString.Lazy qualified as L
+import Hegel.ShortDeflate qualified as Short
 import Hegel.Stream (width)
 
 data Value = Number !Integer | Flag !Bool | Clone [Value] deriving (Eq,Show)
@@ -18,7 +19,7 @@ encode values = Base64.encode $ L.toStrict $
   if L.length packed < L.length raw then L.cons 1 packed else L.cons 0 raw
   where
     raw = runPut (putWord32le (fromIntegral (length values)) >> mapM_ item values)
-    packed = Z.compress raw
+    packed = if L.length raw <= 128 then maybe (Z.compress raw) L.fromStrict (Short.pack (L.toStrict raw)) else Z.compress raw
     item (Clone xs) = putWord8 5 >> putWord32le (fromIntegral (length xs)) >> mapM_ item xs
     item (Flag b) = putWord8 1 >> putWord8 (if b then 1 else 0)
     item (Number x) = do

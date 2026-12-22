@@ -1,6 +1,6 @@
 (library
  (name hegel)
- (modules hegel stream tape shrink)
+ (modules hegel stream short_deflate tape shrink)
  (libraries zarith base64 zip))
 (executable
  (name check)

@@ -285,3 +285,29 @@ let () =
     "-85070591730234615865843651857942052865";
     "-96082847625226747254560893484490817536";
     "-163125943942895219097636324559741255680"])
+
+let () =
+  let x = Z.add (Z.shift_left Z.one 511) (Z.of_int 2) in
+  let blob = "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==" in
+  let exception Found of string in
+  let property tc =
+    assert (Z.equal (draw tc (wide_integers ~lo:x ~hi:x)) x);
+    raise (Found (failure_blob tc))
+  in
+  List.iter (fun failure_blobs ->
+    match run_hegel_test ~failure_blobs property with
+    | exception Found encoded -> assert (encoded=blob)
+    | () -> failwith "missing wide failure") [[];[blob]]
+
+(* A one-bit range outside i128 has no random low bytes once the
+   magnitude is chosen. Exercise both signs and the zero-bit offset. *)
+let () =
+  List.iter (fun sign ->
+    let lo = Z.mul (Z.of_int sign) (Z.shift_left Z.one 296) in
+    let hi = Z.succ lo in
+    let seen = ref [] in
+    run_hegel_test ~settings:(Settings.create ~seed:15 ~test_cases:64 ()) (fun tc ->
+      let x = draw tc (wide_integers ~lo ~hi) in
+      assert (Z.equal x lo || Z.equal x hi);
+      seen := x :: !seen);
+    assert (List.mem lo !seen && List.mem hi !seen)) [-1;1]

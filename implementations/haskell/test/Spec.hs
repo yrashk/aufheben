@@ -27,6 +27,11 @@ main = hspec $ do
         requireFailure r = case H.result r of
           H.Failures fs -> pure (NE.head fs)
           _ -> fail (show r)
+    it "writes the reference dynamic block for a 65-byte integer" $ do
+      let x = 2^(511::Int)+2
+      f <- requireFailure =<< H.check s (H.forAll (G.integer x x) >> H.assert False "wide")
+      Just token <- pure f.failureReplayToken
+      last (T.splitOn ":" (H.encodeReplayToken token)) `shouldBe` "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw=="
     it "shrinks and round-trips generated thresholds" $ H.check_ s $ do
       t <- H.forAll (G.integer 1 50)
       liftIO $ do

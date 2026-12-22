@@ -4,6 +4,13 @@
             [aufheben.tape :as tape]
             [clojure.test :refer [deftest is run-tests]]))
 
+(deftest short-blocks
+  (is (= "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw=="
+         (tape/encode [(+ 2N (.shiftLeft java.math.BigInteger/ONE 511))])))
+  (doseq [n (range 1 119)]
+    (let [v (.shiftLeft java.math.BigInteger/ONE (* 8 (dec n)))]
+      (is (= [v] (tape/decode (tape/encode [v])))))))
+
 (deftest scalar-laws
   (let [counted (atom 0)
         report (h/test! {:seed 112813721 :test-cases 128}

@@ -35,7 +35,9 @@ let encode values =
         done) values in
   records values;
   let raw = Buffer.contents buf in
-  let packed = transform (Zlib.compress ~level:6 ~header:true) raw in
+  let packed = match Short_deflate.pack raw with
+    | Some block -> block
+    | None -> transform (Zlib.compress ~level:6 ~header:true) raw in
   Base64.encode_string (if String.length packed < String.length raw
     then "\001" ^ packed else "\000" ^ raw)
 
