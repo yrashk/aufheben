@@ -121,3 +121,40 @@ main = hspec $ do
       history <- reverse <$> readIORef events
       take 3 (drop 41 history) `shouldBe` [[R.IntNode (-170) (-1) x] | x <- [-35,-34,-3]]
       map noteText (failureNotes r.result) `shouldBe` ["-30"]
+  describe "Nested collection generation" $ do
+    let opts = H.def{H.seed=Just (H.SeedFixed 7681369316327190686),H.testCases=Just 31}
+        flag = G.build G.bool
+    it "copies a whole pair in the reduced records regression" $ do
+      draws <- newIORef []
+      let pair = G.grouped "pair" ((,) <$> flag <*> flag)
+      H.check_ opts $ do
+        xs <- H.forAll (G.list 0 2 pair)
+        liftIO $ modifyIORef' draws (xs:)
+      rows <- reverse <$> readIORef draws
+      rows !! 12 `shouldBe` [(True,False),(True,False)]
+    it "omits length markers for fixed lists and stops after an empty tape" $ do
+      events <- newIORef []
+      let observe _ xs _ _ = modifyIORef' events (xs:)
+      H.Ok <- H.result <$> R.checkWith observe opts (void (H.forAll (G.list 0 0 flag)))
+      readIORef events `shouldReturn` [[]]
+    it "retains forced continuation flags and replays a list failure" $ do
+      let g = G.list 1 2 (G.integer 0 5)
+          body = H.forAll g >> H.assert False "always fails"
+      events <- newIORef []
+      let observe _ xs _ _ = modifyIORef' events (xs:)
+      H.Failures fs <- H.result <$> R.checkWith observe opts body
+      Just token <- pure (NE.head fs).failureReplayToken
+      (final:_) <- readIORef events
+      final `shouldBe` [R.ContinuationNode 0.6 True True,R.IntNode 0 5 0,
+                            R.ContinuationNode 0.6 False False]
+      H.Failures replayed <- H.result <$> H.replay opts token body
+      (NE.head replayed).failureReplayToken `shouldBe` Just token
+      H.Failures changed <- H.result <$> H.replay opts token (void (H.forAll g))
+      case (NE.head changed).failureEvidence of
+        H.Diverged (H.ReplayDivergence H.DidNotReproduce) -> pure ()
+        _ -> expectationFailure "changed predicate reproduced"
+    it "keeps nested alternatives within their bounds" $ do
+      let leaf = G.oneOf [G.constant 0,G.sampledFrom [1,3],G.integer 4 6]
+      H.check_ opts{H.testCases=Just 128} $ do
+        xs <- H.forAll (G.list 2 5 leaf)
+        H.assert (length xs >= 2 && length xs <= 5 && all (`elem` [0,1,3,4,5,6]) xs) "bounds"

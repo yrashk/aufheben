@@ -1,27 +1,50 @@
 module Hegel.Internal where
 
 import Control.Exception
+import Control.Monad (when)
 import Control.Monad.Reader
 import Data.IORef
+import Data.Text (Text)
+import Data.Set qualified as Set
 import Hegel.Report
 import Hegel.Stream qualified as S
 import Hegel.Tape
 
 data Source = Simple | Random S.Stream | Prefix [Value] S.Stream | Replay [Value]
-data Node = IntNode !Integer !Integer !Integer | BoolNode !Double !Bool deriving (Eq,Show)
+data Node = IntNode !Integer !Integer !Integer | BoolNode !Double !Bool
+          | ContinuationNode !Double !Bool !Bool deriving (Eq,Show)
 value :: Node -> Value
 value (IntNode _ _ x) = Number x
 value (BoolNode _ x) = Flag x
+value (ContinuationNode _ _ x) = Flag x
 
-data Context = Context { source :: Source, nodes :: [Node], journal :: [Note] }
+data Context = Context { source :: Source, nodes :: [Node], journal :: [Note], position :: !Int, spans :: [(Text,[(Int,Int)])] }
 type TC = IORef Context
 newtype Gen a = Gen (ReaderT TC IO a) deriving newtype (Functor,Applicative,Monad)
 newtype Property a = Property (ReaderT TC IO a) deriving newtype (Functor,Applicative,Monad,MonadIO,MonadFail)
 data Control = Reject | Overrun | Invalid String deriving Show
 instance Exception Control
 
-choose :: Value -> (S.Stream -> (Value,S.Stream)) -> (Value -> Maybe Node) -> Gen Value
-choose simplest draw validate = Gen $ ReaderT $ \tc -> do
+-- Register on entry: enclosing records precede their fields in mutation order.
+grouped :: Text -> Gen a -> Gen a
+grouped label (Gen action) = Gen $ ReaderT $ \tc -> do
+  before <- readIORef tc
+  let start = before.position
+  when (lookup label before.spans == Nothing) $
+    writeIORef tc before{spans=(label,[]):before.spans}
+  result <- runReaderT action tc
+  modifyIORef' tc $ \ctx ->
+    let add (key,ranges)
+          | key == label = (key,(start,ctx.position):ranges)
+          | otherwise = (key,ranges)
+    in ctx{spans=map add ctx.spans}
+  pure result
+
+groups :: Context -> [[(Int,Int)]]
+groups ctx = [g | (_,ranges) <- reverse ctx.spans, let g = Set.toAscList (Set.fromList ranges), length g > 1]
+
+choose :: Value -> Value -> (S.Stream -> (Value,S.Stream)) -> (Value -> Maybe Node) -> Gen Value
+choose simplest repair draw validate = Gen $ ReaderT $ \tc -> do
   ctx <- readIORef tc
   (x,next) <- case ctx.source of
     Simple -> pure (simplest, Simple)
@@ -31,11 +54,11 @@ choose simplest draw validate = Gen $ ReaderT $ \tc -> do
       -- Copying an earlier bound may invalidate a later generated choice.
       -- Only generated prefixes allow repair. Replay remains strict.
       let candidate = case validate v of
-            Nothing -> simplest
+            Nothing -> repair
             Just _ -> v
       pure (candidate, Prefix vs s)
     Replay [] -> throwIO Overrun
     Replay (v:vs) -> pure (v, Replay vs)
   case validate x of
     Nothing -> throwIO Overrun
-    Just node -> writeIORef tc ctx{source=next,nodes=node:ctx.nodes} >> pure x
+    Just node -> writeIORef tc ctx{source=next,nodes=node:ctx.nodes,position=ctx.position+1} >> pure x

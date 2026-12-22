@@ -43,8 +43,12 @@ node :: R.Node -> J.Value
 node (R.IntNode l h x) = J.object ["type" .= J.String "integer","value" .= wire x,
     "was_forced" .= False,"constraints" .= J.object ["min_value" .= wire l,"max_value" .= wire h,
     "shrink_towards" .= (0::Int),"weights" .= J.Null]]
-node (R.BoolNode p x) = J.object ["type" .= J.String "boolean","value" .= x,
-    "was_forced" .= (p == 0 || p == 1),"constraints" .= J.object ["p" .= p]]
+node (R.BoolNode p x) = booleanNode p (p == 0 || p == 1) x
+node (R.ContinuationNode p forced x) = booleanNode p forced x
+
+booleanNode :: Double -> Bool -> Bool -> J.Value
+booleanNode p forced x = J.object ["type" .= J.String "boolean","value" .= x,
+    "was_forced" .= forced,"constraints" .= J.object ["p" .= p]]
 
 kind :: J.Object -> T.Text
 kind p = get p "kind" ""
@@ -64,15 +68,43 @@ ints l h
   | l >= -9223372036854775808 && h <= 9223372036854775807 = bounded G.int64 l h
   | otherwise = G.integer l h
 
+parts :: J.Object -> [J.Object]
+parts p = get p "parts" []
+
+shape :: J.Object -> T.Text
+shape p = kind p <> case kind p of
+  "tuple" -> children
+  "branch" -> children
+  "sequence" -> "(" <> shape (get p "element" KM.empty) <> ")"
+  _ -> ""
+  where children = "(" <> T.intercalate "," (map shape (parts p)) <> ")"
+
+supported :: J.Object -> Bool
+supported p = case kind p of
+  "tuple" -> all supported (parts p)
+  "branch" -> all supported (parts p)
+  "sequence" -> supported (get p "element" KM.empty)
+  "list" -> not (KM.member "fail_at" p)
+  k -> k `elem` ["boolean","weighted","integer","affine","dependent","constant","sample"]
+
 generator :: J.Object -> G.Gen (J.Value,Integer)
 generator p = case kind p of
   "integer" -> single <$> gen
-  "affine" -> (\x -> single (x*n "scale"+n "offset")) <$> gen
+  "affine" -> G.grouped "affine" $ (\x -> single (x*n "scale"+n "offset")) <$> gen
   "boolean" -> flag 0.5
   "weighted" -> flag (get p "p" 0.5)
-  "tuple" -> (\xs -> (J.toJSON (map fst xs),0)) <$> traverse generator (get p "parts" ([]::[J.Object]))
+  "tuple" -> group $ pack <$> traverse generator (parts p)
+  "constant" -> G.constant (get p "value" J.Null,0)
+  "sample" -> (,0) <$> G.sampledFrom (get p "values" [])
+  "branch" -> group $ G.oneOf (map generator (parts p))
+  "list" -> group $ (\xs -> (J.toJSON (map wire xs),sum xs)) <$>
+    G.list (get p "minimum" 0) (get p "maximum" 0) gen
+  "sequence" -> collection (generator (get p "element" KM.empty))
   _ -> error "unsupported program"
   where
+    group = G.grouped (shape p)
+    pack xs = (J.toJSON (map fst xs),0)
+    collection element = group $ pack <$> G.list (get p "minimum" 0) (get p "maximum" 0) element
     n = num p
     single x = (wire x,x)
     gen = ints (n "lo") (n "hi")
@@ -85,6 +117,8 @@ run req = do
       replay = get req "op" ("run"::T.Text) == "replay"
       s = H.def{H.testCases=Just (get req "budget" 32),H.seed=Just (H.SeedFixed (fromInteger (num req "seed"))),
                 H.suppressHealthCheck=Just [H.FilterTooMuch | get p "suppress_filter" False],H.printBlob=Just True}
+  unless (supported p || (replay && kind p == "list")) (fail "unsupported program")
+  consumed <- newIORef ""
   ref <- newIORef []
   draws <- newIORef []
   let body = do
@@ -93,7 +127,7 @@ run req = do
           let endpoints = ints (n "lo") (n "hi")
           a <- H.forAll endpoints
           b <- H.forAll endpoints
-          c <- H.forAll (ints (min a b) (max a b))
+          c <- H.forAll (G.dependentInteger (min a b) (max a b))
           pure (map wire [a,b,c],c)
         else do
           (v,y) <- H.forAll (generator p)
@@ -105,6 +139,7 @@ run req = do
                   | otherwise = replay
         H.assert (not fails) "counterexample"
       observe phase nodes status accepted = do
+        when replay $ writeIORef consumed (R.consumedBlob nodes)
         xs <- readIORef draws
         let verdict = case status of
               R.Pass -> "pass"
@@ -123,6 +158,10 @@ run req = do
     H.Ok -> answer ["status" .= J.String "pass"]
     H.Aborted (H.UnhealthyInput check) -> answer ["status" .= J.String "health_check","check" .= check]
     H.GaveUp _ -> answer ["status" .= J.String "unsatisfiable"]
+    H.Failures fs | replay, [event] <- history,
+                    H.Diverged (H.ReplayDivergence H.DidNotReproduce) <- (NE.head fs).failureEvidence -> do
+      blob <- readIORef consumed
+      pure (J.object ["event" .= event,"blob" .= blob])
     H.Failures fs | f <- NE.head fs, H.Captured e <- f.failureEvidence, e.message == "user error (counterexample)",
                     Just t <- f.failureReplayToken -> do
       let blob = last (T.splitOn ":" (H.encodeReplayToken t))
@@ -150,7 +189,7 @@ verify dir = do
           result = get row "result" KM.empty
           check expected actual = unless (expected == actual) $
             fail (show (path,p,num row "seed") ++ take 300 (show actual))
-      if kind p `notElem` ["boolean","weighted","integer","affine","dependent"] then pure (0,0,0,1)
+      if not (supported p) then pure (0,0,0,1)
       else do
         check (J.object ["trace" .= trace,"result" .= result]) =<<
           run (KM.insert "budget" (J.toJSON (get row "budget" budget)) row)

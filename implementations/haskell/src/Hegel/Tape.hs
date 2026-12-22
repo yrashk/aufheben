@@ -12,7 +12,7 @@ import Data.ByteString.Lazy qualified as L
 import Hegel.ShortDeflate qualified as Short
 import Hegel.Stream (width)
 
-data Value = Number !Integer | Flag !Bool | Clone [Value] deriving (Eq,Show)
+data Value = Number !Integer | Flag !Bool | Clone [Value] deriving (Eq,Ord,Show)
 
 encode :: [Value] -> B.ByteString
 encode values = Base64.encode $ L.toStrict $

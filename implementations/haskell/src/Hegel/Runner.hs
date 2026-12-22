@@ -1,4 +1,4 @@
-module Hegel.Runner (check, replay, checkWith, replayBlob, Node(..), Verdict(..), Observer) where
+module Hegel.Runner (check, replay, checkWith, replayBlob, consumedBlob, Node(..), Verdict(..), Observer) where
 
 import Control.Exception
 import Control.Monad
@@ -25,7 +25,7 @@ import System.Random (randomIO)
 
 data Verdict = Pass | Fail | Rejected | Interrupted deriving (Eq,Show)
 type Observer = Text -> [Node] -> Verdict -> Bool -> IO ()
-data Row = Row { verdict :: Verdict, choices :: [Node], origin :: Text, evidence :: FailureEvidence }
+data Row = Row { verdict :: Verdict, choices :: [Node], ranges :: [[(Int,Int)]], origin :: Text, evidence :: FailureEvidence }
 
 version :: Text
 version = "aufheben-haskell-0.1"
@@ -37,7 +37,7 @@ sync e = case fromException e :: Maybe SomeAsyncException of
 
 invoke :: IORef Stats -> Observer -> Property () -> Text -> Source -> Bool -> IO Row
 invoke counts observe (Property body) phase src eligible = do
-  tc <- newIORef (Context src [] [])
+  tc <- newIORef (Context src [] [] 0 [])
   outcome <- tryJust sync (runReaderT body tc)
   ctx <- readIORef tc
   (status,key,msg) <- case outcome of
@@ -54,7 +54,7 @@ invoke counts observe (Property body) phase src eligible = do
     Rejected -> s{invalid=s.invalid+1}
     Interrupted -> s
   observe phase xs status (eligible && status == Fail)
-  pure (Row status xs key (FailureEvidence msg (reverse ctx.journal)))
+  pure (Row status xs (groups ctx) key (FailureEvidence msg (reverse ctx.journal)))
 
 report :: (IORef Stats -> IO Result) -> IO Report
 report body = do
@@ -66,6 +66,10 @@ report body = do
 failure :: Maybe Bool -> Row -> Result
 failure emit r = Failures (FailureOutcome r.origin (if emit == Just False then Nothing else Just token) Nothing (Captured r.evidence) :| [])
   where token = makeReplayToken version r.origin (Tape.encode (map value r.choices))
+
+-- A replay can consume just a prefix, even after a predicate becomes valid.
+consumedBlob :: [Node] -> Text
+consumedBlob = TE.decodeUtf8 . Tape.encode . map value
 
 quiet :: Observer
 quiet _ _ _ _ = pure ()
@@ -97,17 +101,17 @@ checkWith observe opts body = report $ \counts -> do
             pure [Tape.Number y]
           _ -> pure xs
         failure opts.printBlob <$> confirm "final" best
-      integerGroup xs@(_:_:_) = traverse (\case
-        IntNode l h x -> Just ((l,h),x)
-        _ -> Nothing) xs
-      integerGroup _ = Nothing
-      propose root seen (xs,n)
-        | n <= (0 :: Int) = (Nothing,root,([],0))
+      constraints (IntNode l h _) = Left (l,h)
+      constraints (BoolNode p _) = Right p
+      constraints (ContinuationNode p _ _) = Right p
+      propose root _ Nothing = (Nothing,root,Nothing)
+      propose root seen (Just (xs,gs,n))
+        | n <= (0 :: Int) = (Nothing,root,Nothing)
         | otherwise =
-          let (ys,next) = Stream.copyPair xs root
-              more = (xs,n-1)
+          let (ys,next) = Stream.copyPair gs xs root
+              more = Just (xs,gs,n-1)
           in case ys of
-            Just vs | Set.notMember vs seen -> (Just (map Tape.Number vs), next, more)
+            Just vs | Set.notMember vs seen -> (Just vs, next, more)
             _ -> propose next seen more
       generate parent v i seen pending
         | v == budget = pure Ok
@@ -119,10 +123,11 @@ checkWith observe opts body = report $ \counts -> do
           r <- call "generate" src False
           case r.verdict of
             Pass | null r.choices -> pure Ok
-                 | Just xs <- integerGroup r.choices ->
-                     let more = if v >= 9 && isNothing prefix then (xs,5) else remaining
+                 | otherwise ->
+                     let xs = [(constraints x,value x) | x <- r.choices]
+                         more | v >= 9 && isNothing prefix && not (null r.ranges) = Just (xs,r.ranges,5)
+                              | otherwise = remaining
                      in generate next (v+1) i (Set.insert (map snd xs) seen) more
-                 | otherwise -> generate next (v+1) i seen remaining
             Rejected | v < 10 && i+1 >= 50 && not suppressed -> pure (Aborted (UnhealthyInput "filter_too_much"))
                      | i+1 > 458+100*v -> pure (if v == 0 then GaveUp "unsatisfiable" else Ok)
                      | otherwise -> generate next v (i+1) seen remaining
@@ -132,7 +137,7 @@ checkWith observe opts body = report $ \counts -> do
         opts.derandomize == Just True || opts.reportMultipleFailures == Just True)
     (throwIO (Invalid "unsupported settings"))
   initial <- case opts.seed of Just (SeedFixed n) -> pure n; _ -> randomIO
-  generate (Stream.root initial) 0 0 Set.empty ([],0)
+  generate (Stream.root initial) 0 0 Set.empty Nothing
 
 replay :: Settings -> ReplayToken -> Property () -> IO Report
 replay _ token = runReplay quiet (Just token) (TE.decodeUtf8 (tokenBlobOf token))

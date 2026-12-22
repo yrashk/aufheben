@@ -1,4 +1,4 @@
-module Hegel.Stream (Root, Stream, root, copyPair, child, coin, integer, width) where
+module Hegel.Stream (Root, Stream, root, copyPair, child, coin, continuation, integer, width) where
 
 import Control.Monad (replicateM_)
 import Control.Monad.State.Strict (State, runState, state)
@@ -74,7 +74,7 @@ diffuse = sort $ nub [s*(x+d) | x <- landmarks, d <- [-1..1], s <- [-1,1]]
   where landmarks = map bit [16..65] ++ map (10^) [5..19::Int] ++
           [product [1..n] | n <- [9..20]] ++ [510510,6469693230,304250263527210,32589158477190044730]
 
-pick :: [Integer] -> Random Integer
+pick :: [a] -> Random a
 pick xs = do
   let n = fromIntegral (length xs)
       product32 = ((n*) . flip shiftR 32) <$> word
@@ -82,20 +82,28 @@ pick xs = do
   y <- if x .&. 0xffffffff > 0x100000000 - n then (+x) . flip shiftR 32 <$> product32 else pure x
   pure (xs !! fromIntegral (shiftR y 32))
 
--- Select two distinct spans and copy one raw choice onto both.
-copyPair :: Eq a => [(a,Integer)] -> Root -> (Maybe [Integer], Root)
-copyPair xs = runState $ do
-  _ <- word -- single compatible group
-  let indices = [0 .. toInteger (length xs)-1]
-  i <- pick indices
-  j <- pick (filter (/= i) indices)
-  let (boundsA,a) = xs !! fromInteger (min i j)
-      (boundsB,b) = xs !! fromInteger (max i j)
+-- Collection markers consume the low byte, unlike ordinary Boolean draws.
+continuation :: Double -> Stream -> (Bool,Stream)
+continuation p (Stream s a b c) = (x .&. 255 >= cutoff, Stream t a b c)
+  where (x,t) = runState word s
+        cutoff = max 1 (min 255 (truncate (256*(1-p))))
+
+copyPair :: Eq a => [[(Int,Int)]] -> [(a,b)] -> Root -> (Maybe [b], Root)
+copyPair groups xs = runState $ do
+  group <- pick groups
+  i <- pick group
+  j <- pick (filter (/= i) group)
+  let (a,b) = min i j
+      (c,d) = max i j
+      values = map snd xs
+      slice l h = take (h-l) (drop l values)
   -- Incompatible spans spend an attempt but no direction word.
-  if boundsA /= boundsB then pure Nothing else do
+  if a == b || c == d || fst (xs !! a) /= fst (xs !! c) then pure Nothing
+  else if d <= b then pure (Just (take c values ++ drop a values))
+  else do
     first <- (>= bit 63) <$> word
-    let x = if first then a else b
-    pure (Just [if k == i || k == j then x else y | (k,(_,y)) <- zip indices xs])
+    let src = if first then slice a b else slice c d
+    pure (Just (take a values ++ src ++ slice b c ++ src ++ drop d values))
 
 edge, beta, alpha, right :: Double
 edge = 0.4544300216602538
