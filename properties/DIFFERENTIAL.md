@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 73 families. Sparse and exhausted use a
+The default campaign covers 74 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -733,3 +733,20 @@ The family joined the default suite at the same salt index to preserve
 older seeds. Filters cover valid combinations of ASCII, Latin-1 and
 UTF-8 with explicit ranges and character sets. They do not exercise
 Unicode categories or invalid argument reporting.
+
+### Largest finite floats
+
+`float-extremes` chooses a width, sign and distance of 1 through 64 ULPs
+from the largest finite magnitude. It either closes the interval at
+that extreme or leaves the outer side unbounded to admit infinity.
+The [192 new programs](reports/float-extremes.json) and
+[384 controls](reports/cpp-floats.json) matched on all eleven worker
+paths. C++ also passed 3,694 generated inputs and two reduced witnesses
+from the float reports including the 384 controls, before the new family.
+
+```sh
+worker=../implementations/cpp/build/check
+python differential.py --family float-extremes --cases 192 --vary-budget --seed 13847232672221130937 --out /tmp/extremes.json --worker "$worker"
+python differential.py --family float32 --family float64 --family float-bounds --family float-adjacent --family float-fraction --family float-subnormal --cases 64 --vary-budget --seed 7343503305620878803 --out /tmp/controls.json --worker "$worker"
+python recheck.py reports/float-extremes.json reports/cpp-floats.json --worker "$worker"
+```

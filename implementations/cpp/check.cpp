@@ -3,6 +3,8 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iomanip>
+#include <sstream>
 
 using json = nlohmann::json;
 namespace gs = hegel::generators;
@@ -46,6 +48,8 @@ bool supported(const json& p) {
         return p.size() == 6 && p.at("lo") == 0 && p.at("minimum") == 0 && bound(p.at("fail_at")) > 0;
     if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
     if (k == "sequence") return p.at("element").at("kind") == "boolean";
+    if (k == "float") return (p.at("width")==32 || p.at("width")==64) &&
+        p.size() == 2u+p.contains("lo")+p.contains("hi");
     if (k == "characters")
         return p.size() == 6 && p.contains("codec") && p.contains("include_characters") &&
                p.contains("exclude_characters") && number(p.at("min_codepoint")) <= 0x10ffff &&
@@ -97,6 +101,35 @@ Wide draw_integer(hegel::TestCase& tc, const json& p) {
     }
     if (hi > INT64_MAX) return tc.draw(gs::integers<uint64_t>({uint64_t(lo),uint64_t(hi)}));
     return tc.draw(gs::integers<int64_t>({int64_t(lo),int64_t(hi)}));
+}
+
+json float_tag(double x) {
+    uint64_t bits = std::bit_cast<uint64_t>(x);
+    if (!std::isfinite(x) || bits == (uint64_t(1)<<63)) return json::array({"float",encode(bits)});
+    return x;
+}
+
+template<class T> json float_run(const json& p,uint64_t seed,uint64_t budget) {
+    gs::FloatsParams<T> params;
+    if (p.contains("lo")) params.min_value = p.at("lo").get<T>();
+    if (p.contains("hi")) params.max_value = p.at("hi").get<T>();
+    auto gen = gs::floats<T>(params);
+    auto trace = json::array();
+    hegel::test([&](hegel::TestCase& tc) {
+        double value = tc.draw(gen);
+        auto& x = std::get<hegel::FloatChoice>(tc.choices().at(0));
+        // Python keeps the original binary64 payload for NaNs even at width 32.
+        if (std::isnan(value)) value = x.value;
+        std::ostringstream bits;
+        bits << std::hex << std::setw(16) << std::setfill('0') << std::bit_cast<uint64_t>(value);
+        json constraints = {{"min_value",float_tag(x.lo)},{"max_value",float_tag(x.hi)},
+            {"allow_nan",x.nan},{"allow_infinity",x.infinity},{"smallest_nonzero_magnitude",x.smallest}};
+        json node = {{"type","float"},{"value",float_tag(x.value)},{"was_forced",false},
+                     {"constraints",constraints}};
+        trace.push_back({{"draws",json::array({json::array({"f64",bits.str()})})},
+                         {"verdict","pass"},{"phase","generate"},{"choice_nodes",json::array({node})}});
+    }, {.test_cases=budget,.seed=seed});
+    return {{"trace",trace},{"result",{{"status","pass"}}}};
 }
 
 json integer_node(const hegel::IntegerChoice& node) {
@@ -256,6 +289,8 @@ json run(const json& program, uint64_t seed, uint64_t budget) {
     if (!supported(program)) throw std::invalid_argument("unsupported program");
     if (kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
         return vector_run(program,seed,budget);
+    if (kind == "float") return program.at("width")==32 ?
+        float_run<float>(program,seed,budget) : float_run<double>(program,seed,budget);
     if (kind == "text" || kind == "characters") {
         auto gen = [&] {
             if (kind == "characters")

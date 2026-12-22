@@ -34,6 +34,8 @@ inline double continuation(size_t low, size_t high) {
     return low == high ? 0.99 : 1-1/(2+std::min(double(std::max(low,size_t(5))),double(high-low)/2));
 }
 class Stream {
+    template<class> friend struct FloatSampler;
+    std::array<double,17> float_weights{};
     std::array<uint64_t, 4> state;
     std::array<double,4> weights{};
     explicit Stream(std::array<uint64_t, 4> words) : state(words) {}
@@ -160,8 +162,12 @@ public:
             total += child.weights[i++];
         }
         for (auto& weight : child.weights) weight /= total;
-        for (int i = 0; i < 16; ++i) child.gamma(i >= 9 && i < 14 ? 0.125 : 0.25);
-        child.gamma(4);
+        total = 0;
+        for (size_t i = 0; i < child.float_weights.size(); ++i) {
+            double shape = i == 16 ? 4 : i >= 9 && i < 14 ? 0.125 : 0.25;
+            total += child.float_weights[i] = child.gamma(shape);
+        }
+        for (auto& weight : child.float_weights) weight /= total;
         return child;
     }
 };
@@ -217,7 +223,13 @@ inline Tape decode(const std::string& blob) {
     for (uint64_t i = 0; i < count; ++i) {
         if (raw.size()-pos < 2) throw std::invalid_argument("truncated choice");
         int type = raw[pos++], tag = raw[pos++];
-        if (type == 4) {
+        if (type == 2) {
+            --pos;
+            if (raw.size()-pos < 8) throw std::invalid_argument("truncated float choice");
+            uint64_t bits = 0;
+            for (int i=0;i<8;++i) bits |= uint64_t(raw[pos++])<<(8*i);
+            values.emplace_back(FloatBits{bits});
+        } else if (type == 4) {
             --pos;
             auto n = length();
             if (n > (raw.size()-pos)/4) throw std::invalid_argument("truncated string choice");
@@ -266,6 +278,7 @@ public:
         return Mapped<Generator,F>{*this,std::move(f)};
     }
 };
+#include "floats.h"
 template<> class Generator<bool> {
 public:
     const double p;
@@ -380,7 +393,7 @@ struct StringChoice {
     detail::Intervals intervals;
     std::u32string value;
 };
-using Choice = std::variant<BooleanChoice,IntegerChoice,BinaryChoice,StringChoice>;
+using Choice = std::variant<BooleanChoice,IntegerChoice,BinaryChoice,StringChoice,FloatChoice>;
 class TestCase {
     std::optional<detail::Stream> stream;
     const detail::Tape* tape;
@@ -441,6 +454,20 @@ private:
         return value;
     }
 public:
+    template<std::floating_point T> T draw(Generator<T> generator) {
+        auto spec = generator.spec;
+        if (tape && (!source || nodes.size() < tape->size())) {
+            check_remaining();
+            auto x = std::get_if<detail::FloatBits>(&(*tape)[nodes.size()]);
+            if (!x || !spec.valid(std::bit_cast<double>(x->bits)))
+                throw std::invalid_argument("incompatible float choice");
+            spec.value = std::bit_cast<double>(x->bits);
+        } else if (stream) {
+            spec.value = detail::FloatSampler<T>{*stream,spec}.sample();
+        } else spec.value = detail::simple_float(spec);
+        nodes.emplace_back(spec);
+        return T(detail::float_callback(spec,sizeof(T)==4));
+    }
     detail::Bytes draw(Generator<detail::Bytes> generator) {
         using detail::Bytes;
         const auto [low,high] = generator;
@@ -686,6 +713,8 @@ public:
             if (auto integer = std::get_if<IntegerChoice>(&node)) {
                 if (integer->standalone) ints.push_back(values.size());
                 values.emplace_back(integer->value);
+            } else if (auto x = std::get_if<FloatChoice>(&node)) {
+                values.emplace_back(FloatBits{std::bit_cast<uint64_t>(x->value)});
             } else if (auto text = std::get_if<StringChoice>(&node)) {
                 values.emplace_back(text->value);
             } else if (auto binary = std::get_if<BinaryChoice>(&node)) {

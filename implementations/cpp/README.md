@@ -212,3 +212,18 @@ constants from Hegel under [LICENSE.hegel](LICENSE.hegel).
 The verifier matched 661 frozen runs and 198 failure replays. Native
 tests cover raw and compressed text replay, invalid UTF-8, conflicting
 filters, and alphabet mismatches. Text shrinking remains open.
+
+### Floating-point draws
+
+`gs::floats<double>({.min_value=0., .max_value_exclusive=1.})` and
+`gs::floats<float>()` support 64-bit and 32-bit draws. The raw
+`FloatChoice` keeps the original binary64 value even when narrowing
+remaps a finite overflow. Float replay also stores the original bits.
+The portable worker uses that observation for width-32 NaN payloads,
+which the public C++ float type cannot preserve in full. See
+[F36](../../FINDINGS.md#f36-a-finite-width-32-draw-can-change-sign).
+
+The native verifier matched 693 frozen runs and 198 failure replays.
+Native tests additionally replay a Rust float failure, check generation
+over generated exclusive bounds and reject incompatible tapes. General
+float shrinking and the upstream long double overload are open.

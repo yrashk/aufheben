@@ -625,3 +625,12 @@ default family compares single-scalar values and exact interval metadata.
 F# uses a one-scalar string here because its separate `Gen.char` API
 returns a UTF-16 code unit. Category filters and equivalence of error
 handling for invalid filters remain open.
+
+The [74th family](properties/DIFFERENTIAL.md#largest-finite-floats)
+exercises signed bounds near the largest finite binary32 and binary64
+magnitudes. All eleven paths matched 576 fresh programs. C++ now matches
+693 frozen runs, 23,357 calls and 198 failure replays with 46 runs
+skipped. A separate native test replays a width-32 Rust failure blob.
+The worker preserves binary64 NaN payloads via the observation API
+([F36](FINDINGS.md#f36-a-finite-width-32-draw-can-change-sign)).
+Public float shrinking and complete coverage of signed bounds remain open.

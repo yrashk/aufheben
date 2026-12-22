@@ -439,6 +439,23 @@ class OracleProperties(unittest.TestCase):
                     self.assertEqual(x, struct.unpack(">f", struct.pack(">f", x))[0])
         self.check(prop)
 
+    def test_float_extremes(self):
+        def prop(tc):
+            p = program(tc, "float-extremes")
+            x = tc.draw(oracle.generator(p))
+            self.assertLessEqual(p.get("lo", -math.inf), x)
+            self.assertLessEqual(x, p.get("hi", math.inf))
+            if "lo" in p and "hi" in p:
+                self.assertTrue(math.isfinite(x))
+            if p["width"] == 32:
+                self.assertEqual(x, struct.unpack(">f", struct.pack(">f", x))[0])
+        self.check(prop)
+
+    def test_finite_float_remap(self):
+        event, = oracle.record(dict(kind="float", width=32), 1, 1)["trace"]
+        self.assertEqual(event["choice_nodes"][0]["value"].hex(), "0x1.6c686c243a7f7p+735")
+        self.assertEqual(event["draws"], [["f64", "c7c39793c0000000"]])
+
     def test_adjacent_float_values(self):
         def prop(tc):
             p = program(tc, "float-adjacent")

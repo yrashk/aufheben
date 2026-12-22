@@ -67,6 +67,46 @@ int main() {
                     {}, {"AXicY2YAAi5GIMEIoYQYuASA1H9UwAgAjZsPOQ=="});
     });
 
+    // The engine records a binary64 choice before narrowing for the callback.
+    auto remap = [](hegel::TestCase& tc) {
+        double value = tc.draw(gs::floats<float>());
+        auto raw = std::get<hegel::FloatChoice>(tc.choices().back()).value;
+        assert(raw == 0x1.6c686c243a7f7p+735);
+        assert(std::bit_cast<uint64_t>(value)==0xc7c39793c0000000ULL);
+    };
+    hegel::test(remap,{.test_cases=1,.seed=1});
+    expect<Failure>([&] {
+        hegel::test([&](hegel::TestCase& tc) { remap(tc); throw Failure{}; },
+                    {}, {"AAEAAAAC96dDwobG5m0="});
+    });
+    // libhegel 0.53.8 failure at seed 1, width 32, interval [1.25,2].
+    auto bounded = gs::floats<float>({.min_value=1.25f,.max_value=2.f});
+    expect<Failure>([&] {
+        hegel::test([&](hegel::TestCase& tc) {
+            assert(tc.draw(bounded)==2);
+            throw Failure{};
+        }, {}, {"AAEAAAACAAAAAAAAAEA="});
+    });
+    expect<std::invalid_argument>([&] {
+        hegel::test([&](hegel::TestCase& tc) { tc.draw(bounded); }, {}, {"AAEAAAAC96dDwobG5m0="});
+    });
+    expect<std::invalid_argument>([] { gs::floats<double>({.min_value=1,.allow_nan=true}); });
+    expect<std::invalid_argument>([] { gs::floats<float>({.max_value=1,.min_value_exclusive=1}); });
+    for (uint64_t bits : {0x8000000000000000ULL,0x7ff8000000001234ULL,0x7ff0000000000000ULL}) {
+        auto blob = hegel::detail::blob({hegel::detail::FloatBits{bits}});
+        auto tape = hegel::detail::decode(blob);
+        hegel::TestCase tc(std::nullopt,&tape);
+        assert(std::bit_cast<uint64_t>(tc.draw(gs::floats<double>())) == bits);
+    }
+    hegel::test([](hegel::TestCase& tc) {
+        auto a = tc.draw(gs::integers<int>({-200,200}));
+        auto b = a + tc.draw(gs::integers<int>({1,100}));
+        auto x = tc.draw(gs::floats<double>({.min_value_exclusive=double(a),.max_value_exclusive=double(b)}));
+        assert(a < x && x < b);
+        auto y = tc.draw(gs::floats<float>({.allow_infinity=false,.allow_subnormal=false}));
+        assert(std::isnan(y) || y==0 || std::isnormal(y));
+    }, {.test_cases=256,.seed=78});
+
     // Exercise byte boundaries and independence of captured observations.
     expect<std::invalid_argument>([] { gs::binary({.min_size=10,.max_size=5}); });
     hegel::test([](hegel::TestCase& tc) {

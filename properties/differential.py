@@ -28,7 +28,7 @@ EXPERIMENTAL = ("bigint",)
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
-              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters")
+              "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -67,6 +67,20 @@ def program(tc, family):
         if tc.draw(g.booleans()):
             lo, hi = -hi, -lo
         return dict(kind="float", width=width, lo=lo, hi=hi)
+    if family == "float-extremes":
+        # A thin interval below the largest finite magnitude. Leaving the
+        # outer endpoint open admits infinity and exercises width-32 remapping.
+        width = tc.draw(g.sampled_from([32, 64]))
+        exponent, precision = (128, 24) if width == 32 else (1024, 53)
+        ulp = 2.0 ** (exponent - precision)
+        extreme = ((1 << precision) - 1) * ulp
+        sign = tc.draw(g.sampled_from([1, -1]))
+        inner, outer = ("lo", "hi") if sign == 1 else ("hi", "lo")
+        p = dict(kind="float", width=width)
+        p[inner] = sign * (extreme - num(1, 64) * ulp)
+        if tc.draw(g.booleans()):
+            p[outer] = sign * extreme
+        return p
     if family == "float-adjacent":
         # One to four ULPs above an exact power of two. Reflect the whole
         # interval to probe both rounding directions without rounding inputs.

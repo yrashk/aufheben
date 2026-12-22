@@ -582,6 +582,29 @@ between public types. The comparison checks the complete string and
 its choice node. See the [reproduction commands](properties/DIFFERENTIAL.md#character-filters).
 Unicode category filters remain open.
 
+## F36 A finite width-32 draw can change sign
+
+**Expected core behavior, libhegel 0.53.8.** Ask for an unbounded
+width-32 float with seed 1 and budget 1. The recorded choice is positive
+`0x1.6c686c243a7f7p+735`. The Python callback sees
+`-5.20847309431422e37`, binary64 bits `c7c39793c0000000`. Replaying
+`AAEAAAAC96dDwobG5m0=` through both original Python and native C++
+returns that same negative number.
+
+The [Rust engine records the choice](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3229-L3235)
+before [narrowing](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/draws/mod.rs#L169-L194).
+When a finite value would round to infinity, Rust uses its mantissa
+as a fraction of the permitted finite range. Fractions below one half
+land on the negative side of a symmetric interval. Replaying only the
+callback value would lose the original choice.
+
+NaNs take a different path. Rust returns the original payload at both
+widths. C++ `float` has only 23 fraction bits. The native C++ worker reads
+the binary64 choice for NaN comparisons, so passing that check establishes
+observation fidelity only. Run `python -m unittest test_oracle.OracleProperties.test_finite_float_remap`
+from `properties/` and `./test.sh` from `implementations/cpp/`. See the
+[extreme-value campaign](properties/DIFFERENTIAL.md#largest-finite-floats).
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete
