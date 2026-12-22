@@ -124,6 +124,29 @@ int main() {
         assert(failure.value == -1);
         assert((signed_calls == std::vector<int>{0,2,-2,-2,-2,-2,-2,-2,0,2,1,-1,-1}));
     }
+    auto mapped = gs::integers<int>({-100,100}).map([](int x) { return x*3; })
+                                              .map([](int x) { return x+1; });
+    auto mapped_body = [&](hegel::TestCase& tc) {
+        int value = tc.draw(mapped);
+        auto raw = std::get<hegel::IntegerChoice>(tc.choices().at(0)).value;
+        assert(tc.choices().size() == 1 && raw*3+1 == value);
+        if (value >= 31) throw Threshold{value};
+    };
+    for (const auto& blobs : {std::vector<std::string>{}, std::vector<std::string>{"AAEAAAAACgEAAAAK"}}) {
+        try {
+            hegel::test(mapped_body, {.test_cases = 32, .seed = 42}, blobs);
+            assert(false);
+        } catch (const Threshold& failure) {
+            assert(failure.value == 31);
+        }
+    }
+    int count = 0;
+    hegel::test([&](hegel::TestCase& tc) {
+        auto text = tc.draw(gs::weighted_booleans(1).map([](bool b) { return b ? "yes" : "no"; }));
+        assert(std::string(text) == "yes");
+        ++count;
+    }, {.test_cases = 3, .seed = 2});
+    assert(count == 3);
     int rejected = 0;
     auto impossible = [&](hegel::TestCase& tc) {
         ++rejected;

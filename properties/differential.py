@@ -27,7 +27,7 @@ EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
-              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window")
+              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -308,6 +308,14 @@ def program(tc, family):
         return sequence(product())
     if family == "nested":
         return dict(kind="tuple", parts=[sequence(leaf()), product(), sequence(leaf())])
+    if family == "descending-map":
+        # A positive output threshold requires a negative primitive choice.
+        width = num(2, 160)
+        factor = 2*num(0, 5) + 1
+        offset = num(-50, 50)
+        return dict(kind="affine", lo=-width, hi=num(1, 2*width), scale=-factor,
+                    offset=offset, even_only=tc.draw(g.booleans()),
+                    fail_at=offset + num(1, width * factor))
     if family in ("mapped", "mapped-even"):
         width = num(3, 110)
         scale, offset = 2 * num(0, 4) + 1, 2 * num(-20, 20)

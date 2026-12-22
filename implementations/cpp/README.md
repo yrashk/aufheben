@@ -86,3 +86,23 @@ windows, including ranges that cross zero. In these cases it measures distance f
 to zero. See [F26 and F27](../../FINDINGS.md#f26-scalar-reduction-started-from-zero-outside-the-interval)
 for minimized examples. The native tests exercise both signs through
 the public test function.
+
+## Mapped draws
+
+The header supports chained map calls on integer and Boolean generators.
+For example, the following generator maps −10 to 31.
+
+```cpp
+auto descending = hegel::generators::integers<int>({-100,100})
+    .map([](int x) { return 1 - 3*x; });
+```
+
+The callback sees 31 while the choice node and reproduction blob retain
+−10. Replay runs the transform again. The verifier supports signed 64-bit
+affine maps with representable outputs. Chained transformations have
+native tests. Upstream generator type erasure, printing and move-only
+callables are outside the verified API. To reproduce from properties run
+
+```sh
+python recheck.py reports/descending-map.json reports/cpp-mapped.json --worker ../implementations/cpp/build/check
+```

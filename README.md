@@ -62,7 +62,7 @@ shrinking and historical results.
 - [Ruby](implementations/ruby/) shares a pure Ruby engine between two separate API subsets.
 - [C#](implementations/csharp/) provides a .NET 8 library, standalone verifier and worker.
 - [F#](implementations/fsharp/) covers all frozen runs, including floats, Unicode, recursive trees and failure replay.
-- [C++](implementations/cpp/) covers native Boolean and integer generation and raw and compressed replay.
+- [C++](implementations/cpp/) covers Booleans, integers, mapped draws, scalar shrinking and replay.
 
 The Python recorder requires the pinned reference wheel. The Racket engine
 reads no fixtures and calls no reference code.
@@ -76,7 +76,7 @@ across both widths, with 20 frozen runs covering exceptional values. From `prope
 to verify the value and float corpora against the pinned oracle.
 
 The [coverage matrix and porting gate](CONFORMANCE.md) records results
-for 65 default families, an opt-in large-integer campaign and remaining gaps. The [worker protocol](properties/README.md)
+for 66 default families, an opt-in large-integer campaign and remaining gaps. The [worker protocol](properties/README.md)
 lets new implementations run the same frozen and generated comparisons.
 
 ## Current conformance work

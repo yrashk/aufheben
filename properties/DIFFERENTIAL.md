@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 65 families. Sparse and exhausted use a
+The default campaign covers 66 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -585,3 +585,12 @@ the [original C++ report](reports/crossing-window-before.json) and the
 ```sh
 python recheck.py reports/{crossing-window,negative-window,offset-threshold}{,-before}.json --worker 'racket ../implementations/racket/worker.rkt' --worker ../implementations/cpp/build/check
 ```
+
+### Decreasing maps
+
+The descending-map family uses a negative odd multiplier and an offset.
+A draw above the failure threshold must come from a negative integer.
+Some programs also reject odd mapped outputs. The oracle replays a
+failure against the unmapped generator to check which value the tape
+preserves. See the [Racket campaign](reports/descending-map.json) and
+[C++ comparison](reports/cpp-mapped.json).

@@ -34,6 +34,26 @@ class OracleProperties(unittest.TestCase):
             self.assertIsInstance(tc.draw(oracle.generator(p)), bool)
         self.check(prop)
 
+    def test_descending_map_preserves_choice(self):
+        import reference
+        p = dict(kind="affine", lo=-100, hi=100, scale=-3, offset=1, fail_at=31)
+        run = oracle.record(p, 42, 32)
+        self.assertEqual(run["result"]["draws"], [31])
+        self.assertEqual(run["trace"][-1]["choice_nodes"][0]["value"], -10)
+        raw = reference.record(dict(kind="integer", lo=-100, hi=100,
+                                    fail_at=-10, fail_through=-10),
+                               42, blob=run["result"]["blob"])
+        self.assertEqual(raw["trace"][0]["draws"], [-10])
+        cases = []
+        self.check(lambda tc: cases.append(program(tc, "descending-map")))
+        for case in cases:
+            for event in oracle.record(case, 42, 4)["trace"]:
+                if event["choice_nodes"]:
+                    raw = event["choice_nodes"][0]["value"]
+                    self.assertEqual(event["draws"], [case["scale"]*raw + case["offset"]])
+                    if event["verdict"] == "fail":
+                        self.assertLess(raw, 0)
+
     def test_crossing_window(self):
         cases = [
             (-2, 2, 10913482489346013613, 3, [0, 2, 1, -1]),

@@ -509,3 +509,13 @@ five reduced examples across crossing-window, negative-window and
 offset-threshold. That includes the [256-input holdout](properties/reports/crossing-window.json).
 General disconnected failure sets, changing draw structure and large
 integer failure tapes still need independent campaigns.
+
+### C++ affine maps
+
+C++ matched 398 frozen runs, 13,587 callbacks and 134 scalar failure
+replays. All eleven workers matched [96 decreasing maps](properties/reports/descending-map.json)
+and [240 fresh mapped programs](properties/reports/cpp-mapped.json).
+The 66th family exercises negative multipliers and optional parity
+assumptions. The C++ native suite also passed under GCC 14.2.0 with
+undefined behavior sanitization enabled. Arbitrary callback effects
+and changing draw shapes remain outside this comparison.

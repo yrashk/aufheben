@@ -36,9 +36,11 @@ bool supported(const json& p) {
     auto& k = p.at("kind");
     if (k == "boolean") return p.size() == 1;
     if (k == "weighted") return p.size() == 2 && p.contains("p");
-    if (k != "integer") return false;
+    if (k != "integer" && k != "affine") return false;
+    if (k == "affine" && (!p.contains("scale") || !p.contains("offset"))) return false;
+    if (k == "integer" && (p.contains("scale") || p.contains("offset"))) return false;
     static const std::set<std::string> keys{"kind","lo","hi","fail_at","fail_through","multiple_of",
-                                            "even_only","suppress_filter"};
+                                            "even_only","suppress_filter","scale","offset"};
     for (const auto& item : p.items()) if (!keys.contains(item.key())) return false;
     if (p.contains("multiple_of") && !bound(p.at("multiple_of"))) return false;
     try {
@@ -47,17 +49,30 @@ bool supported(const json& p) {
     } catch (const std::exception&) { return false; }
 }
 
+Wide draw_integer(hegel::TestCase& tc, const json& p) {
+    Wide lo = bound(p.at("lo")), hi = bound(p.at("hi"));
+    if (p.at("kind") == "affine") {
+        if (hi > INT64_MAX) throw std::invalid_argument("expected signed affine bounds");
+        auto ints = gs::integers<int64_t>({int64_t(lo),int64_t(hi)});
+        auto scale = bound(p.at("scale")), offset = bound(p.at("offset"));
+        return tc.draw(ints.map([=](int64_t raw) {
+            Wide x;
+            if (__builtin_mul_overflow(scale,Wide(raw),&x) || __builtin_add_overflow(x,offset,&x) ||
+                x < INT64_MIN || x > INT64_MAX) throw std::overflow_error("affine output outside int64");
+            return x;
+        }));
+    }
+    if (hi > INT64_MAX) return tc.draw(gs::integers<uint64_t>({uint64_t(lo),uint64_t(hi)}));
+    return tc.draw(gs::integers<int64_t>({int64_t(lo),int64_t(hi)}));
+}
+
 json integer_run(const json& p, uint64_t seed, uint64_t budget) {
     using hegel::detail::Status;
     struct Failure { Wide x; };
-    Wide lo = bound(p.at("lo")), hi = bound(p.at("hi"));
     auto trace = json::array();
+    Wide x = 0, raw = 0;
     auto body = [&](hegel::TestCase& tc) {
-        Wide x;
-        if (hi > INT64_MAX)
-            x = tc.draw(gs::integers<uint64_t>({uint64_t(lo), uint64_t(hi)}));
-        else
-            x = tc.draw(gs::integers<int64_t>({int64_t(lo), int64_t(hi)}));
+        x = draw_integer(tc,p);
         if (p.value("even_only",false)) tc.assume(x%2 == 0);
         if (p.contains("multiple_of")) tc.assume(x%bound(p.at("multiple_of")) == 0);
         if (p.contains("fail_at") && x >= bound(p.at("fail_at")) &&
@@ -66,12 +81,13 @@ json integer_run(const json& p, uint64_t seed, uint64_t budget) {
     };
     auto observe = [&](const hegel::TestCase& tc, std::string phase, Status status, bool accepted) {
         auto node = std::get<hegel::IntegerChoice>(tc.choices().at(0));
+        raw = node.value;
         json bounds = {{"min_value",encode(node.lo)}, {"max_value",encode(node.hi)},
                        {"weights",nullptr}, {"shrink_towards",0}};
         json choice = {{"type","integer"}, {"value",encode(node.value)},
                        {"was_forced",false}, {"constraints",bounds}};
         auto verdict = status == Status::pass ? "pass" : status == Status::fail ? "fail" : "reject";
-        trace.push_back({{"draws",json::array({encode(node.value)})}, {"verdict",verdict},
+        trace.push_back({{"draws",json::array({encode(x)})}, {"verdict",verdict},
                          {"phase",phase}, {"choice_nodes",json::array({choice})}});
         if (phase == "unreported") trace.back()["choice_nodes"] = nullptr;
         if (phase == "shrink") trace.back()["accepted"] = accepted;
@@ -83,7 +99,7 @@ json integer_run(const json& p, uint64_t seed, uint64_t budget) {
         hegel::detail::run(body,settings,observe);
     } catch (const Failure& failure) {
         result = {{"status","fail"}, {"draws",json::array({encode(failure.x)})},
-                  {"blob",hegel::detail::integer_blob(failure.x)}};
+                  {"blob",hegel::detail::integer_blob(raw)}};
     } catch (const hegel::FailedHealthCheck&) {
         result = {{"status","health_check"}, {"check","filter_too_much"}};
     } catch (const hegel::Unsatisfiable&) {
@@ -95,7 +111,7 @@ json integer_run(const json& p, uint64_t seed, uint64_t budget) {
 json run(const json& program, uint64_t seed, uint64_t budget) {
     const auto& kind = program.at("kind");
     if (!supported(program)) throw std::invalid_argument("unsupported program");
-    if (kind == "integer") return integer_run(program, seed, budget);
+    if (kind == "integer" || kind == "affine") return integer_run(program, seed, budget);
     const auto gen = kind == "boolean" ? gs::booleans() :
                      gs::weighted_booleans(program.at("p").get<double>());
     auto trace = json::array();
@@ -114,12 +130,7 @@ void replay_integer(const json& p, const json& result) {
     struct Failure { Wide x; };
     try {
         hegel::test([&](hegel::TestCase& tc) {
-            Wide lo = bound(p.at("lo")), hi = bound(p.at("hi"));
-            Wide x;
-            if (hi > INT64_MAX)
-                x = tc.draw(gs::integers<uint64_t>({uint64_t(lo),uint64_t(hi)}));
-            else
-                x = tc.draw(gs::integers<int64_t>({int64_t(lo),int64_t(hi)}));
+            Wide x = draw_integer(tc,p);
             if (p.value("even_only",false) && x%2) return;
             if (p.contains("multiple_of") && x%bound(p.at("multiple_of"))) return;
             if (x >= bound(p.at("fail_at")) &&
@@ -139,7 +150,7 @@ void verify(const fs::path& root) {
         auto corpus = json::parse(std::ifstream(entry.path()));
         for (auto& item : corpus.at("runs")) {
             auto& p = item.at("program");
-            if (p.at("kind") == "integer" && item.at("result").at("status") == "fail") {
+            if ((p.at("kind") == "integer" || p.at("kind") == "affine") && item.at("result").at("status") == "fail") {
                 replay_integer(p,item.at("result"));
                 ++replays;
             }
@@ -157,7 +168,7 @@ void verify(const fs::path& root) {
     }
     if (!runs) throw std::runtime_error("no matching fixtures");
     std::cout << runs << " runs, " << calls << " calls, " << skipped << " traces skipped, "
-              << replays << " integer failure replays\n";
+              << replays << " scalar failure replays\n";
 }
 
 int main(int argc, char** argv) {

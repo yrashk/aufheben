@@ -3,6 +3,8 @@
 #include "integers.h"
 #include "shrink.h"
 #include <exception>
+#include <functional>
+#include <utility>
 #include <variant>
 #include <zlib.h>
 #include <array>
@@ -211,14 +213,28 @@ inline Tape decode(const std::string& blob) {
 }
 } // namespace detail
 
+template<class Source, class Transform> struct Mapped {
+    Source source;
+    Transform transform;
+    template<class F> auto map(F f) const {
+        return Mapped<Mapped,F>{*this,std::move(f)};
+    }
+};
+
 template<class T> class Generator {
     static_assert(std::is_integral_v<T> && sizeof(T) <= 8);
 public:
     const T lo, hi;
+    template<class F> auto map(F f) const {
+        return Mapped<Generator,F>{*this,std::move(f)};
+    }
 };
 template<> class Generator<bool> {
 public:
     const double p;
+    template<class F> auto map(F f) const {
+        return Mapped<Generator,F>{*this,std::move(f)};
+    }
     explicit Generator(double probability) : p(probability) {
         if (!(0 <= p && p <= 1)) throw std::invalid_argument("invalid probability");
     }
@@ -249,6 +265,11 @@ public:
         : stream(rng), tape(replay) {}
     void assume(bool condition) const { if (!condition) throw detail::Rejected{}; }
     const auto& choices() const { return nodes; }
+    template<class Source, class Transform>
+    auto draw(const Mapped<Source,Transform>& generator) {
+        return std::invoke(generator.transform, draw(generator.source));
+    }
+
     template<class T> T draw(Generator<T> generator) {
         T value;
         if (tape) {
