@@ -293,3 +293,17 @@ worker=../implementations/rust/target/debug/check
 python mixed_campaign.py --integer-tapes --cases 96 --seed 18227796369404767771 --out /tmp/integer-tapes.json --worker "$worker"
 python -S mixed_campaign.py --offline reports/mixed-integer-tapes.json --worker "$worker"
 ```
+
+### Shifted integer failure windows
+
+Generate a failure interval containing a power of two or its negative.
+Vary the generator bounds independently around that point, up to a width
+of 65,535. The [semantic test](test_oracle.py) checks verdicts and accepted
+steps. If generation finds a failure, the expected minimum is zero clamped
+to the failure interval. This also covers generator ranges crossing zero.
+
+```bash
+python differential.py --family shifted-window --cases 160 --vary-budget --seed 3761082315886462321 --out /tmp/shifted-window.json --worker ../implementations/rust/target/debug/check
+python -m unittest test_oracle.OracleProperties.test_shifted_window_minimum
+python recheck.py reports/shifted-window.json --worker 'racket ../implementations/racket/worker.rkt' --worker ../implementations/rust/target/debug/check
+```

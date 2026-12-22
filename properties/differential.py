@@ -29,7 +29,7 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
-MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam")
+MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window")
 SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
 FAMILIES += ADDITIONAL + MORE
 
@@ -188,6 +188,17 @@ def program(tc, family):
         radius = tc.draw(g.sampled_from([0, 1, 127, 128, 2**31, 2**53 + 1]))
         return dict(kind="list", minimum=minimum, maximum=minimum + extra,
                     lo=-radius, hi=radius)
+    if family == "shifted-window":
+        # Shrink in a narrow interval far from zero. Both the passing and
+        # failing regions can straddle a binary64 or signed-byte boundary.
+        pivot = 1 << tc.draw(g.sampled_from([7, 15, 31, 47, 52, 53, 55, 62]))
+        if tc.draw(g.booleans()):
+            pivot = -pivot
+        width = tc.draw(g.sampled_from([1, 7, 127, 255, 256, 257, 1023, 65535]))
+        lo = pivot - num(0, width)
+        hi = lo + width
+        return dict(kind="integer", lo=lo, hi=hi, fail_at=num(lo, pivot),
+                    fail_through=num(pivot, hi))
     if family == "crossing-window":
         width = tc.draw(g.sampled_from([2, 7, 31, 127, 255, 256, 257, 1024]))
         high = tc.draw(g.sampled_from([0, 1, width // 2, width - 1, width, width + 1, width * 2]))

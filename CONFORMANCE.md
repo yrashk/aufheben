@@ -1070,3 +1070,22 @@ The [integer tape campaign](properties/reports/mixed-integer-tapes.json)
 passed 96 programs (28 raw and 68 compressed) on 13 workers covering
 Rust, Nim, C++, Julia, Go, TypeScript, Ruby, C#, F#, both native Python
 adapters, Racket and Java. See [procedure](properties/README.md#mixed-machine-integer-tapes).
+
+### Rust single-integer shrinking and shifted failure windows
+
+[Native Rust](implementations/rust/README.md) now checks **398 complete
+runs, 13,587 calls and 134 additional blob replays** on rustc 1.100.1.
+This supersedes the replay-only scope above. 341 frozen runs remain
+unsupported. Ten native tests include an exact attempt schedule, changed
+draw count and filter limits. Scalar failures with affine mapping, rejection
+and bounded failure predicates now run the callback throughout shrinking.
+
+Rust matched [896 threshold and window programs](properties/reports/rust-shrink.json),
+[128 rejection and exhaustion programs](properties/reports/rust-filter.json)
+and 1,736 historical inputs plus eight reductions. The additional
+[shifted-window campaign](properties/reports/shifted-window.json) matched
+Rust, Racket, Go, native Python and Java on 160 varied-budget inputs.
+The reference found 146 failures with 552 accepted improvements. All
+reached the closest failing integer to zero. The [semantic test and commands](properties/README.md#shifted-integer-failure-windows)
+check this independently of worker agreement. General multi-choice reduction
+and distinguishing separate panic causes are still open.

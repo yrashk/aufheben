@@ -1,6 +1,7 @@
 //! Independent implementations of a subset of the Rust Hegel API.
 mod blob;
 pub mod generators;
+mod shrink;
 mod stream;
 use blob::Value;
 use generators::Generator;
@@ -26,13 +27,31 @@ impl Choice {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Phase {
+    Generate,
+    Unreported,
+    Shrink,
+    Final,
+}
+
 struct State {
+    phase: Phase,
+    eligible: bool,
     rng: Option<Stream>,
     replay: Option<Vec<Value>>,
     nodes: Vec<Choice>,
 }
 impl State {
     fn next(&self) -> Option<Value> {
+        if self.phase == Phase::Shrink
+            && self
+                .replay
+                .as_ref()
+                .is_some_and(|xs| self.nodes.len() >= xs.len())
+        {
+            resume_unwind(Box::new(Rejected));
+        }
         self.replay
             .as_ref()
             .map(|xs| *xs.get(self.nodes.len()).expect("missing replay choice"))
@@ -44,6 +63,12 @@ struct Rejected;
 impl TestCase {
     fn new(rng: Option<Stream>, replay: Option<Vec<Value>>) -> Self {
         Self(Rc::new(RefCell::new(State {
+            phase: if replay.is_some() {
+                Phase::Final
+            } else {
+                Phase::Generate
+            },
+            eligible: false,
             rng,
             replay,
             nodes: vec![],
@@ -59,6 +84,12 @@ impl TestCase {
         if !condition {
             resume_unwind(Box::new(Rejected))
         }
+    }
+    pub fn phase(&self) -> Phase {
+        self.0.borrow().phase
+    }
+    pub fn eligible(&self) -> bool {
+        self.0.borrow().eligible
     }
     pub fn choices(&self) -> Vec<Choice> {
         self.0.borrow().nodes.clone()
@@ -114,12 +145,14 @@ impl TestCase {
 #[derive(Clone)]
 pub struct Settings {
     cases: u64,
+    suppress_filter: bool,
     seed: Option<u64>,
 }
 impl Default for Settings {
     fn default() -> Self {
         Self {
             cases: 100,
+            suppress_filter: false,
             seed: None,
         }
     }
@@ -131,6 +164,10 @@ impl Settings {
     pub fn test_cases(mut self, n: u64) -> Self {
         assert!(n > 0);
         self.cases = n;
+        self
+    }
+    pub fn suppress_filter(mut self, suppress: bool) -> Self {
+        self.suppress_filter = suppress;
         self
     }
     pub fn seed(mut self, seed: Option<u64>) -> Self {
@@ -193,12 +230,45 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                 Ok(()) => valid += 1,
                 Err(e) if e.is::<Rejected>() => {
                     rejected += 1;
-                    assert!(valid >= 10 || rejected < 50, "filter_too_much");
+                    assert!(
+                        self.settings.suppress_filter || valid >= 10 || rejected < 50,
+                        "filter_too_much"
+                    );
                     if rejected > 458 + 100 * valid {
+                        assert!(valid > 0, "unsatisfiable");
                         break;
                     }
                 }
-                Err(e) => resume_unwind(e),
+                Err(e) => {
+                    let [Choice::Integer { lo, hi, value }] = state.borrow().nodes[..] else {
+                        resume_unwind(e)
+                    };
+                    let mut replay = |n, phase, eligible| {
+                        let tc = TestCase::new(None, Some(vec![Value::Number(n)]));
+                        tc.0.borrow_mut().phase = phase;
+                        tc.0.borrow_mut().eligible = eligible;
+                        let state = tc.0.clone();
+                        let result = catch_unwind(AssertUnwindSafe(|| (self.body)(tc)));
+                        match result {
+                            Err(payload)
+                                if !payload.is::<Rejected>() && state.borrow().nodes.len() == 1 =>
+                            {
+                                Some(payload)
+                            }
+                            _ => None,
+                        }
+                    };
+                    for _ in 0..5 {
+                        assert!(
+                            replay(value, Phase::Unreported, false).is_some(),
+                            "unstable failure"
+                        );
+                    }
+                    let best = shrink::integer(lo, hi, value, |n, eligible| {
+                        replay(n, Phase::Shrink, eligible).is_some()
+                    });
+                    resume_unwind(replay(best, Phase::Final, false).expect("unstable failure"))
+                }
             }
             if state.borrow().nodes.is_empty() {
                 break;

@@ -15,6 +15,37 @@ from oracle import g, h
 
 
 class OracleProperties(unittest.TestCase):
+    def test_shifted_window_minimum(self):
+        data = json.loads((Path(__file__).parent / "reports/shifted-window.json").read_text())
+        outcomes = set()
+        for case in data["batches"][0]["inputs"]:
+            p = case["program"]
+            run = oracle.record(p, case["seed"], case["budget"])
+            best = None
+            for event in run["trace"]:
+                x, = event["draws"]
+                self.assertLessEqual(p["lo"], x)
+                self.assertLessEqual(x, p["hi"])
+                fails = p["fail_at"] <= x <= p["fail_through"]
+                self.assertEqual(event["verdict"], "fail" if fails else "pass")
+                if event["phase"] == "generate" and fails:
+                    best = x
+                if event.get("accepted"):
+                    self.assertTrue(fails)
+                    self.assertLess((abs(x), x < 0), (abs(best), best < 0))
+                    best = x
+            if best is None:
+                self.assertEqual(run["result"]["status"], "pass")
+                outcomes.add("pass")
+            else:
+                # Project zero into the failure interval, even if the generator
+                # crosses zero but both failure bounds are strictly negative.
+                minimum = max(p["fail_at"], min(0, p["fail_through"]))
+                self.assertEqual(best, minimum)
+                self.assertEqual(run["result"]["draws"], [minimum])
+                outcomes.add((minimum > 0) - (minimum < 0))
+        self.assertEqual(outcomes, {"pass", -1, 0, 1})
+
     def test_mapped_window(self):
         def prop(tc):
             p = program(tc, "mapped-window")

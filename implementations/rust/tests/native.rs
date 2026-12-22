@@ -122,3 +122,84 @@ fn inverse_cdf_rounding() {
     .run();
     assert_eq!(trace[29], -427015873581530304);
 }
+
+#[test]
+fn scalar_failure_schedule() {
+    use hegel::Phase::*;
+    let mut confirmations = 0;
+    let mut attempts = Vec::new();
+    let mut final_blob = String::new();
+    let err = catch_unwind(std::panic::AssertUnwindSafe(|| {
+        Hegel::new(|tc| {
+            let x = tc.draw(gs::integers::<i64>().min_value(-20).max_value(20));
+            match tc.phase() {
+                Generate => (),
+                Unreported => {
+                    assert_eq!(x, 2);
+                    confirmations += 1;
+                }
+                Shrink => attempts.push((x, tc.eligible() && x >= 1)),
+                Final => final_blob = tc.failure_blob(),
+            }
+            if x >= 1 {
+                resume_unwind(Box::new(x))
+            }
+        })
+        .settings(Settings::new().seed(Some(1)).test_cases(32))
+        .run()
+    }))
+    .unwrap_err();
+    assert_eq!(err.downcast_ref::<i64>(), Some(&1));
+    assert_eq!(confirmations, 5);
+    assert_eq!(
+        attempts,
+        [
+            (0, false),
+            (1, true),
+            (-1, false),
+            (-20, false),
+            (-2, false),
+            (3, false),
+            (-3, false)
+        ]
+    );
+    assert_eq!(final_blob, "AAEAAAAACgEAAAAB");
+}
+
+#[test]
+fn shrinking_cannot_invent_a_failure_by_running_out_of_choices() {
+    let err = catch_unwind(|| {
+        Hegel::new(|tc| {
+            let n = tc.draw(gs::integers::<u8>().max_value(10));
+            if n == 0 {
+                tc.draw(gs::booleans());
+                return;
+            }
+            resume_unwind(Box::new(n))
+        })
+        .settings(Settings::new().seed(Some(2)).test_cases(32))
+        .run()
+    })
+    .unwrap_err();
+    assert_eq!(err.downcast_ref::<u8>(), Some(&1));
+}
+
+#[test]
+fn filter_limits() {
+    for (suppress, limit, reason) in [(false, 50, "filter_too_much"), (true, 459, "unsatisfiable")]
+    {
+        let mut count = 0;
+        let err = catch_unwind(std::panic::AssertUnwindSafe(|| {
+            Hegel::new(|tc| {
+                count += 1;
+                tc.draw(gs::integers::<i8>());
+                tc.assume(false);
+            })
+            .settings(Settings::new().suppress_filter(suppress))
+            .run()
+        }))
+        .unwrap_err();
+        assert_eq!(count, limit);
+        assert_eq!(err.downcast_ref::<&str>(), Some(&reason));
+    }
+}

@@ -1,5 +1,5 @@
 //! Standalone verifier and newline-delimited JSON adapter.
-use hegel::{Choice, Hegel, Settings, TestCase, generators as gs};
+use hegel::{Choice, Hegel, Phase, Settings, TestCase, generators as gs};
 use serde_json::{Value as J, json};
 use std::{
     fs,
@@ -17,7 +17,7 @@ fn int(x: &J) -> i128 {
         assert_eq!(encode(n), *x);
         return n;
     }
-    panic!("invalid integer")
+    panic!("invalid integer {x}")
 }
 fn encode(n: i128) -> J {
     if n <= i64::MIN as i128 || n > i64::MAX as i128 {
@@ -80,41 +80,69 @@ fn run(req: &J) -> J {
             n >= int(&p["fail_at"]) && (p["fail_through"].is_null() || n <= int(&p["fail_through"]))
         };
         let nodes = tc.choices().into_iter().map(node).collect::<Vec<_>>();
-        let event = json!({"draws":[value],"choice_nodes":nodes,"phase":if replay{"final"}else{"generate"},"verdict":if rejected{"reject"}else if fail{"fail"}else{"pass"}});
-        if rejected {
-            trace.push(event);
-            tc.assume(false)
-        } else if fail {
-            resume_unwind(Box::new(Failure(
-                json!({"event":event,"blob":tc.failure_blob()}),
-            )))
-        } else {
-            trace.push(event)
+        let phase = match tc.phase() {
+            Phase::Generate => "generate",
+            Phase::Unreported => "unreported",
+            Phase::Shrink => "shrink",
+            Phase::Final => "final",
+        };
+        let mut event = json!({"draws":[value],"choice_nodes":nodes,"phase":phase,"verdict":if rejected{"reject"}else if fail{"fail"}else{"pass"}});
+        if phase == "unreported" {
+            event["choice_nodes"] = J::Null;
+        }
+        if phase == "shrink" {
+            event["accepted"] = json!(tc.eligible() && fail && !rejected);
+        }
+        trace.push(event);
+        tc.assume(!rejected);
+        if fail {
+            resume_unwind(Box::new(Failure(json!(tc.failure_blob()))));
         }
     };
-    if replay {
-        let result = catch_unwind(AssertUnwindSafe(|| {
-            Hegel::new(body)
+    let seed = if replay {
+        0
+    } else {
+        req["seed"]
+            .as_u64()
+            .unwrap_or_else(|| int(&req["seed"]).try_into().unwrap())
+    };
+    let budget = req["budget"].as_u64().unwrap_or(32);
+    let runner = Hegel::new(body).settings(
+        Settings::new()
+            .test_cases(budget)
+            .seed(Some(seed))
+            .suppress_filter(p["suppress_filter"] == true),
+    );
+    let outcome = catch_unwind(AssertUnwindSafe(|| {
+        if replay {
+            runner
                 .reproduce_failure(req["blob"].as_str().unwrap())
                 .run()
-        }));
-        match result.unwrap_err().downcast::<Failure>() {
-            Ok(f) => return f.0,
-            Err(e) => resume_unwind(e),
+        } else {
+            runner.run()
         }
-    }
-    assert!(
-        p["fail_at"].is_null(),
-        "threshold generation not implemented"
-    );
-    let seed = req["seed"]
-        .as_u64()
-        .unwrap_or_else(|| int(&req["seed"]).try_into().unwrap());
-    let budget = req["budget"].as_u64().unwrap_or(32);
-    Hegel::new(body)
-        .settings(Settings::new().test_cases(budget).seed(Some(seed)))
-        .run();
-    json!({"trace":trace,"result":{"status":"pass"}})
+    }));
+    let result = match outcome {
+        Ok(()) => json!({"status":"pass"}),
+        Err(e) => match e.downcast::<Failure>() {
+            Ok(f) => {
+                let event = trace.last().unwrap();
+                if replay {
+                    return json!({"event":event,"blob":f.0});
+                }
+                assert_eq!(event["phase"], "final", "unsupported shrink");
+                json!({"status":"fail","draws":event["draws"],"blob":f.0})
+            }
+            Err(e) => match e.downcast_ref::<&str>().copied() {
+                Some("filter_too_much") => {
+                    json!({"status":"health_check","check":"filter_too_much"})
+                }
+                Some("unsatisfiable") => json!({"status":"unsatisfiable"}),
+                _ => resume_unwind(e),
+            },
+        },
+    };
+    json!({"trace":trace,"result":result})
 }
 
 #[derive(Default)]
@@ -151,11 +179,8 @@ fn verify(dir: &Path, counts: &mut Counts) {
                 );
                 assert_eq!(&out["blob"], blob);
                 counts.replays += 1;
-            } else if simple
-                && p["fail_at"].is_null()
-                && p["multiple_of"].is_null()
-                && item["result"]["status"] == "pass"
-            {
+            }
+            if simple {
                 let budget = item
                     .get("budget")
                     .unwrap_or(&corpus["settings"]["test_cases"]);
@@ -171,12 +196,21 @@ fn verify(dir: &Path, counts: &mut Counts) {
     }
 }
 fn main() {
+    let hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        if !matches!(
+            info.payload().downcast_ref::<&str>(),
+            Some(&"filter_too_much") | Some(&"unsatisfiable")
+        ) {
+            hook(info)
+        }
+    }));
     if let Some(dir) = std::env::args().nth(1) {
         let mut c = Counts::default();
         verify(Path::new(&dir), &mut c);
         assert!(c.runs > 0 && c.replays > 0);
         println!(
-            "{} generation runs, {} calls, {} replay-only runs, {} skipped",
+            "{} complete runs, {} calls, {} additional replays, {} skipped",
             c.runs, c.calls, c.replays, c.skipped
         );
         return;

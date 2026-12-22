@@ -26,10 +26,19 @@ integers through 64 bits, map, draw, draw_silent and assume. The
 The worker accepts tuples of supported scalars and affine maps. Replay
 without a threshold models an unconditional failure for the tape campaigns.
 
-Failures propagate immediately. General shrinking, mutation, database,
-complete health checks, observability, macro options, arbitrary integers,
-floats, collections and the remaining frontend API are open. The verifier
-checks the final callback and blob only for supported frozen failures.
+A failure drawing one integer enters five confirmation calls, then
+the reducer replays the property with candidate choices and propagates
+the final panic payload. The reducer uses signed distance from the simplest
+permitted integer, remembers attempted choices and distinguishes probes
+from improvements. `TestCase::phase()` and `eligible()` are local extensions.
+Rejection uses the early filter check and exhaustion limit.
+`Settings::suppress_filter(true)` disables the early check.
+
+Multiple-choice and Boolean failures still propagate immediately. Mutation,
+multiple failure identities, database, complete health checks, observability,
+macro options, arbitrary integers, floats, collections and the remaining
+frontend API are open. The verifier checks complete scalar traces and
+separately replays every supported failure.
 
 ## Reproduce
 
@@ -45,6 +54,10 @@ python -S mixed_campaign.py --offline reports/mixed-integer-tapes.json --worker 
 families=(--family boolean --family weighted --family probability-edges --family probability-neighbors --family probability-mantissa --family probability-half --family integer --family wide --family unsigned64 --family integer-edges --family integer-tails --family integer-landmarks --family integer-upper-seam)
 python recheck.py reports/{cpp-booleans,cpp-integers,integer-edges-before,integer-edges,integer-landmarks,integer-tails-before,integer-tails,unsigned64}.json "${families[@]}" --worker "$worker"
 python differential.py "${families[@]}" --cases 96 --vary-budget --seed 1783592179339704412 --out /tmp/rust-scalars.json --worker "$worker"
+python recheck.py reports/{rust-shrink,rust-filter,shifted-window}.json --worker "$worker"
+python recheck.py reports/{crossing-window-before,crossing-window,descending-map,divisible-before,java-mapped-window,negative-window-before,negative-window,offset-threshold-before,offset-threshold,sparse-threshold,unsigned-threshold-before,unsigned-threshold}.json --family threshold --family even --family window --family divisible --family divisible-window --family sparse-threshold --family unsigned-threshold --family offset-threshold --family negative-window --family crossing-window --family mapped --family mapped-even --family descending-map --family mapped-window --worker "$worker"
+python differential.py --family threshold --family even --family window --family divisible --family divisible-window --family sparse-threshold --family unsigned-threshold --family offset-threshold --family negative-window --family crossing-window --family mapped --family mapped-even --family descending-map --family mapped-window --cases 64 --vary-budget --seed 12919426278302856115 --out /tmp/rust-shrink.json --worker "$worker"
+python differential.py --family exhausted --family sparse --cases 64 --vary-budget --seed 17439581272199791128 --out /tmp/rust-filter.json --worker "$worker"
 # Negative control expects a nonzero exit and reduced discrepancies.
 python differential.py --control --family integer --cases 16 --vary-budget --seed 4628297716282153373 --out /tmp/rust-control.json --worker "$worker"
 ```

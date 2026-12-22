@@ -1,0 +1,218 @@
+//! Minimize one integer choice in coordinates relative to the simplest value.
+use std::collections::HashMap;
+
+enum Mode {
+    Reduce,
+    Probe,
+    Inspect,
+}
+use Mode::*;
+
+struct Reducer<F> {
+    lo: i128,
+    hi: i128,
+    best: i128,
+    reflected: bool,
+    seen: HashMap<i128, bool>,
+    evaluate: F,
+}
+
+fn search(mut attempt: impl FnMut(i128) -> bool) {
+    let mut k = 1;
+    while attempt(k) {
+        k = if k < 5 { k + 1 } else { k * 2 };
+    }
+    if k > 5 {
+        let mut a = k / 2;
+        while k - a > 1 {
+            let m = a + (k - a) / 2;
+            if attempt(m) { a = m } else { k = m }
+        }
+    }
+}
+
+fn rank(x: i128) -> i128 {
+    2 * x.abs() - i128::from(x > 0)
+}
+
+impl<F: FnMut(i128, bool) -> bool> Reducer<F> {
+    fn replace(&mut self, x: i128, mode: Mode) -> bool {
+        if self.best == x {
+            return true;
+        }
+        if !(self.lo..=self.hi).contains(&x) {
+            return false;
+        }
+        let lower = rank(x) < rank(self.best);
+        if !lower && matches!(mode, Reduce) {
+            return false;
+        }
+        let eligible = lower && !matches!(mode, Inspect);
+        let fails = *self
+            .seen
+            .entry(x)
+            .or_insert_with(|| (self.evaluate)(x, eligible));
+        if eligible && fails {
+            self.best = x;
+            return true;
+        }
+        false
+    }
+    fn magnitude(&mut self, x: i128) -> bool {
+        self.replace(x, Reduce) || (x > 0 && self.replace(-x, Reduce))
+    }
+    fn by_index(&mut self, d: i128, mode: Mode) {
+        // Interleave signs up to the nearer bound, then use the longer side.
+        let paired = (-self.lo).min(self.hi);
+        let distance = self.best.abs();
+        let j = if distance <= paired {
+            rank(self.best)
+        } else {
+            distance + paired
+        } + d;
+        if !(0..=self.hi - self.lo).contains(&j) {
+            return;
+        }
+        let x = if j <= 2 * paired {
+            if j % 2 != 0 { j / 2 + 1 } else { -j / 2 }
+        } else if self.hi > -self.lo {
+            j - paired
+        } else {
+            paired - j
+        };
+        self.replace(x, mode);
+    }
+    fn minimize(&mut self) {
+        self.magnitude(0);
+        self.magnitude(1);
+        let initial = self.best.abs();
+        let size = i128::from(128 - initial.leading_zeros());
+        search(|k| k < size && self.magnitude(initial % (1i128 << (size - k))));
+        let base = self.best.abs();
+        if base > 255 {
+            self.magnitude(base >> (base.ilog2() - 7));
+            self.magnitude(base & 255);
+        }
+        while self.best != 0 {
+            let before = self.best.abs();
+            search(|k| k < 128 && self.magnitude(before >> k));
+            for d in [3, 5, 7, 10] {
+                if self.best.abs() >= d {
+                    self.magnitude(self.best.abs() / d);
+                }
+            }
+            let mut n = self.best.abs();
+            for d in 2..=1000 {
+                if d * d > n {
+                    break;
+                }
+                if n % d == 0 {
+                    if d > 7 {
+                        self.magnitude(self.best.abs() / d);
+                    }
+                    while n % d == 0 {
+                        n /= d;
+                    }
+                }
+            }
+            if n > 7 {
+                self.magnitude(self.best.abs() / n);
+            }
+            for radix in [10, 2] {
+                let n = self.best.abs();
+                let mut power = radix;
+                while power < n && n % power == 0 {
+                    if (n / power) % radix != 0 {
+                        self.magnitude(power);
+                        break;
+                    }
+                    power *= radix;
+                }
+            }
+            for step in [2, 1] {
+                let base = self.best.abs();
+                search(|k| k <= base / step && self.magnitude(base - step * k));
+            }
+            if before == self.best.abs() {
+                break;
+            }
+        }
+        let distance = self.best.abs();
+        if distance > 255 {
+            let width = distance.ilog2() + 1;
+            let (mut keep, mut step) = (2u32, 1);
+            while keep < width {
+                if self.replace(self.best.signum() * (distance >> (width - keep)), Reduce) {
+                    break;
+                }
+                if keep >= 8 && keep.is_power_of_two() {
+                    step = keep / 2;
+                }
+                keep += step;
+            }
+        }
+    }
+    fn run(&mut self) {
+        loop {
+            let original = self.best;
+            self.replace(0, Reduce);
+            if self.best < 0 {
+                self.replace(-self.best, Reduce);
+            }
+            loop {
+                let old = self.best;
+                self.minimize();
+                if self.best == old {
+                    break;
+                }
+            }
+            if !self.reflected {
+                loop {
+                    let (mut a, mut b) = (0, self.best);
+                    let old = self.best;
+                    while b - a > 1 {
+                        let m = a + (b - a) / 2;
+                        if self.replace(m, Reduce) {
+                            b = m;
+                        } else {
+                            a = m;
+                        }
+                    }
+                    if self.best == old {
+                        break;
+                    }
+                }
+            }
+            self.by_index(1, Probe);
+            self.replace(if self.hi > -self.lo { self.hi } else { self.lo }, Probe);
+            for d in 1..=5 {
+                self.by_index(d, Inspect);
+                self.by_index(-d, Inspect);
+            }
+            if self.best == original {
+                break;
+            }
+        }
+    }
+}
+
+pub(super) fn integer(
+    lo: i128,
+    hi: i128,
+    value: i128,
+    mut evaluate: impl FnMut(i128, bool) -> bool,
+) -> i128 {
+    let origin = 0i128.clamp(lo, hi);
+    let sign = if hi < 0 { -1 } else { 1 };
+    let best = (value - origin) * sign;
+    let mut reducer = Reducer {
+        lo: if hi < 0 { 0 } else { lo - origin },
+        hi: if hi < 0 { hi - lo } else { hi - origin },
+        best,
+        reflected: hi < 0,
+        seen: HashMap::from([(best, true)]),
+        evaluate: |x, eligible| evaluate(origin + sign * x, eligible),
+    };
+    reducer.run();
+    origin + sign * reducer.best
+}
