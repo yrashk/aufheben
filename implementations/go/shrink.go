@@ -12,6 +12,7 @@ import (
 // The portable shrinker records every observed pass over integer and
 // nonnegative list-sum predicates. Candidates are immutable once submitted.
 type reducer struct {
+	improvements                        int // successful adoptions, not callback count
 	clone                               *cloneScalar
 	p                                   object
 	trace                               []object
@@ -203,6 +204,9 @@ func (s *reducer) event(xs []int64, phase string) object {
 	return object{"phase": phase, "draws": draws, "verdict": verdict(s.p, draws), "choice_nodes": ns}
 }
 func (s *reducer) attempt(xs []int64, m mode) bool {
+	if s.improvements >= 500 {
+		return false
+	}
 	if len(xs) < s.minimum || s.fixedPair && len(xs) != 2 {
 		return false
 	}
@@ -237,6 +241,7 @@ func (s *reducer) attempt(xs []int64, m mode) bool {
 		s.trace = append(s.trace, e)
 	}
 	if ok {
+		s.improvements++
 		s.best = xs
 		if len(xs) != len(s.checkpoint) {
 			clear(s.changed)
@@ -815,6 +820,9 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 // A fixed pair cannot end after one draw. Both deletion passes reach
 // the callback unless a complete case has already covered that prefix.
 func (s *reducer) shortPair() {
+	if s.improvements >= 500 {
+		return
+	}
 	for _, xs := range s.seen {
 		if xs[0] == s.best[1] {
 			return

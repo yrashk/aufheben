@@ -117,7 +117,9 @@ function shrink!(p,trace,r)
     for _ in 1:5
         push!(trace,event(best,"unreported"))
     end
+    improvements = 0
     function attempt(xs,mode=:reduce)
+        improvements >= 500 && return false
         length(xs)<required && return false
         lower = better(xs,best)
         !lower && mode == :reduce && return false
@@ -130,6 +132,7 @@ function shrink!(p,trace,r)
             push!(trace,e)
         end
         if ok
+            improvements += 1
             best = xs
             if length(best) == length(checkpoint)
                 union!(changed,findall(best .!= checkpoint))
@@ -503,7 +506,7 @@ function shrink!(p,trace,r)
                 end
             end
             tail = best[2]
-            if !any(xs -> xs[1] == tail, seen)
+            if improvements < 500 && !any(xs -> xs[1] == tail, seen)
                 for _ in 1:2
                     push!(trace,Object("phase"=>"shrink","draws"=>Any[],"choice_nodes"=>nodes([tail]),
                                        "verdict"=>"interrupted","accepted"=>false))

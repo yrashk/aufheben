@@ -15,6 +15,7 @@ module Hegel
       @lo, @hi, @maximum = low, high, maximum
       @stream, @evaluate = stream, evaluate
       @seen = { values => true }
+      @improvements = 0
       @changed = {}
     end
 
@@ -96,7 +97,7 @@ module Hegel
     end
 
     def attempt(xs, mode = :reduce)
-      return false if xs.size < @minimum
+      return false if @improvements >= 500 || xs.size < @minimum
       better = (order(xs) <=> order(@best)).negative?
       return false if !better && mode == :reduce
       eligible = better && mode != :inspect
@@ -105,6 +106,7 @@ module Hegel
         @seen[xs] = @evaluate.call(tape(xs), eligible, false)
       end
       return false unless eligible && @seen[xs]
+      @improvements += 1
       @best = xs
       if xs.size == @checkpoint.size
         xs.each_index { |i| @changed[i] = true if xs[i] != @checkpoint[i] }
@@ -480,7 +482,7 @@ module Hegel
         if @fixed
           @best.each_index { |i| replace(i,0) } if attempt(@best.sort)
           tail = @best.last
-          unless @seen.each_key.any? { |xs| xs.first == tail }
+          unless @improvements >= 500 || @seen.each_key.any? { |xs| xs.first == tail }
             2.times { @evaluate.call([tail], false, true) }
           end
         elsif @best.size > 1

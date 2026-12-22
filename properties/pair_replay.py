@@ -29,16 +29,21 @@ def body(xs):
     return bytes(raw)
 
 
-def check(worker, p, blob, xs):
+def check(worker, p, blob, xs, *, passing=None):
     result = request(worker, dict(op="replay", program=p, blob=blob))
+    verdict = "fail"
     if xs is None:
-        if "error" not in result:
+        if "error" in result:
+            return
+        # A repaired predicate may return a full pass event. A longer
+        # program or a violated bound must still refuse the tape.
+        if passing is None:
             raise ValueError(("incompatible replay accepted", p, blob, result))
-        return
+        xs, verdict = passing, "pass"
     nodes = [dict(type="integer", value=x, was_forced=False,
                   constraints=dict(min_value=0, max_value=p["hi"], weights=None,
                                    shrink_towards=0)) for x in xs]
-    expected = dict(draws=[xs], phase="final", verdict="fail", choice_nodes=nodes)
+    expected = dict(draws=[xs], phase="final", verdict=verdict, choice_nodes=nodes)
     diff = difference(expected, result.get("event"))
     if diff or payload(result["blob"]) != body(xs):
         raise ValueError(("wrong consumed choices", p, blob, diff, result))
@@ -91,7 +96,7 @@ def main():
                             if expected is None or replayed.get("draws") != [expected]:
                                 raise ValueError(("oracle replay", spec, blob, replayed))
                     for worker in workers:
-                        check(worker, spec, blob, expected)
+                        check(worker, spec, blob, expected, passing=xs if spec == dict(p, fail_at=sum(xs)+1) else None)
                 failures += 1
         for worker in workers:
             worker.stdin.close()

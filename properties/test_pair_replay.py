@@ -39,6 +39,19 @@ class PairReplay(unittest.TestCase):
             self.assertEqual(result["status"], "fail")
             self.assertEqual(result["draws"], [[31]*n])
 
+    def test_changed_predicate_requires_full_passing_callback(self):
+        p = dict(self.program, fail_at=63)
+        node = dict(type="integer", value=31, was_forced=False,
+                    constraints=dict(min_value=0, max_value=31, weights=None, shrink_towards=0))
+        event = dict(draws=[[31, 31]], verdict="pass", choice_nodes=[node, node], phase="final")
+        with patch("pair_replay.request", return_value=dict(event=event, blob=self.tape)):
+            pair_replay.check(None, p, self.tape, None, passing=[31, 31])
+            with self.assertRaisesRegex(ValueError, "incompatible"):
+                pair_replay.check(None, p, self.tape, None)
+            event["verdict"] = "fail"
+            with self.assertRaisesRegex(ValueError, "wrong consumed"):
+                pair_replay.check(None, p, self.tape, None, passing=[31, 31])
+
     def test_worker_cannot_echo_unconsumed_suffix(self):
         p = dict(self.program, minimum=1, maximum=1, fail_at=31)
         node = dict(type="integer", value=31, was_forced=False,

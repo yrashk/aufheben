@@ -106,8 +106,9 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
 
   for i in 0..<5: trace.add(sample(best,"unreported"))
 
+  var improvements = 0
   proc attempt(xs:seq[int],mode="reduce"):bool {.discardable.} =
-    if xs.len < minimum: return false
+    if improvements >= 500 or xs.len < minimum: return false
     let lower = xs.better(best)
     if not lower and mode == "reduce": return false
     let e = sample(xs,"shrink")
@@ -118,6 +119,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
       e["accepted"] = %(result and not (coarse and xs[0] == 0))
       trace.add(e)
     if result:
+      inc improvements
       best = xs
       if best.len == checkpoint.len:
         for i,x in best:
@@ -441,7 +443,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
       if attempt(best.sorted):
         for i in 0..1: replace(i,0)
       let tail = best[1]
-      if not seen.toSeq.anyIt(it[0] == tail):
+      if improvements < 500 and not seen.toSeq.anyIt(it[0] == tail):
         for repeat in 1..2:
           trace.add(%*{"phase":"shrink","draws":[],"choice_nodes":nodes(@[tail]),
                        "verdict":"interrupted","accepted":false})

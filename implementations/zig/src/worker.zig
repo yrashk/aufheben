@@ -124,7 +124,7 @@ const Trace = struct {
         if (self.count != 0) try w.writeByte(',');
         self.count += 1;
         try w.print("{{\"phase\":\"{s}\",\"verdict\":\"{s}\",\"draws\":", .{ @tagName(e.phase), @tagName(e.verdict) });
-        try self.draws(e);
+        if (e.verdict == .interrupted) try w.writeAll("[]") else try self.draws(e);
         if (e.phase == .shrink) try w.print(",\"accepted\":{}", .{e.accepted});
         try w.writeAll(",\"choice_nodes\":");
         if (e.phase == .unreported) return w.writeAll("null}");

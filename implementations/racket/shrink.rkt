@@ -339,8 +339,11 @@
   (define seen (make-hash))
   (hash-set! seen best #t)
   (define log '())
+  ;; MAX_SHRINKS counts improvements, not unsuccessful probes.
+  (define improvements 0)
   (define (emit e accepted)
-    (set! log (cons (hash-set e 'accepted accepted) log)))
+    (when (< improvements 500)
+      (set! log (cons (hash-set e 'accepted accepted) log))))
   (define (complete xs phase)
     (define e (evaluate p xs phase))
     (cond [(zero? depth) e]
@@ -352,7 +355,7 @@
           [else (hash-update e 'choice_nodes (lambda (ns) (chain-nodes depth depth ns)))]))
   (define (try vs [mode 'reduce])
     (define better (smaller? vs best))
-    (and (>= (length vs) minimum)
+    (and (< improvements 500) (>= (length vs) minimum)
          (or (not fixed-pair?) (= 2 (length vs)))
          (or (not nested-pair?) (for/and ([x vs] [i (in-naturals)]) (<= lo x (upper i))))
          (or better (not (eq? mode 'reduce)))
@@ -364,6 +367,7 @@
              (hash-set! seen vs #t)
              (emit e (and ok (not (and coarse? (zero? (car vs)))))))
            (when ok
+             (set! improvements (add1 improvements))
              (set! best vs)
              (if (= (length checkpoint) (length best))
                  (for ([x best] [y checkpoint] [i (in-naturals)] #:unless (= x y))

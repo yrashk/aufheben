@@ -1,0 +1,204 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "examples": [
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 1152921504606846974,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 1152921504606846975
+        },
+        "seed": 17511437125488159379,
+        "budget": 64
+      },
+      "callbacks": 1133,
+      "improvements": 500,
+      "final": [
+        [
+          33554431,
+          1152921504573292544
+        ]
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 18014398509481984,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 18014398509481985
+        },
+        "seed": 17511437125488159440,
+        "budget": 31
+      },
+      "callbacks": 1064,
+      "improvements": 435,
+      "final": [
+        [
+          1,
+          18014398509481984
+        ]
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 36028797018963968,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 36028797018963969
+        },
+        "seed": 17511437125488159440,
+        "budget": 31
+      },
+      "callbacks": 1095,
+      "improvements": 448,
+      "final": [
+        [
+          1,
+          36028797018963968
+        ]
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 72057594037927936,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 72057594037927937
+        },
+        "seed": 17511437125488159440,
+        "budget": 31
+      },
+      "callbacks": 1131,
+      "improvements": 466,
+      "final": [
+        [
+          1,
+          72057594037927936
+        ]
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 144115188075855872,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 144115188075855873
+        },
+        "seed": 17511437125488159440,
+        "budget": 31
+      },
+      "callbacks": 1165,
+      "improvements": 486,
+      "final": [
+        [
+          1,
+          144115188075855872
+        ]
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 288230376151711744,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 288230376151711745
+        },
+        "seed": 17511437125488159440,
+        "budget": 31
+      },
+      "callbacks": 1104,
+      "improvements": 500,
+      "final": [
+        [
+          16,
+          288230376151711729
+        ]
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 576460752303423488,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 576460752303423489
+        },
+        "seed": 17511437125488159440,
+        "budget": 31
+      },
+      "callbacks": 1118,
+      "improvements": 500,
+      "final": [
+        [
+          8388608,
+          576460752295034881
+        ]
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 1152921504606846976,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 1152921504606846977
+        },
+        "seed": 17511437125488159440,
+        "budget": 31
+      },
+      "callbacks": 1124,
+      "improvements": 500,
+      "final": [
+        [
+          33554432,
+          1152921504573292545
+        ]
+      ]
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 2305843009213693952,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 2305843009213693953
+        },
+        "seed": 17511437125488159440,
+        "budget": 31
+      },
+      "callbacks": 1146,
+      "improvements": 500,
+      "final": [
+        [
+          140737488355328,
+          2305702271725338625
+        ]
+      ]
+    }
+  ]
+}

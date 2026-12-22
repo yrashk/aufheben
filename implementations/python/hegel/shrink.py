@@ -193,9 +193,12 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         trace.extend(event(best, "unreported") for _ in range(5))
 
     outcomes = {best: "fail"}
+    improvements = 0  # MAX_SHRINKS counts adoptions, including cached ones.
 
     def attempt(xs, mode="reduce"):
-        nonlocal best
+        nonlocal best, improvements
+        if improvements >= 500:
+            return False
         if len(xs) < minimum or (fixed_pair and len(xs) != 2):
             return False
         if pair and not all(lo <= x <= upper(i) for i, x in enumerate(xs)):
@@ -215,6 +218,7 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
             if report:
                 report(accepted)
         if ok:
+            improvements += 1
             best = xs
             if len(best) == len(checkpoint):
                 changed.update(i for i, x in enumerate(best) if x != checkpoint[i])
@@ -332,6 +336,8 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
     partial_paths = set()
 
     def interrupted(partial, *, probe=False):
+        if improvements >= 500:
+            return
         prefix = tuple(n["value"] for n in partial)
         if not probe and any(len(path) > len(prefix) and path[:len(prefix)] == prefix for path in partial_paths):
             return

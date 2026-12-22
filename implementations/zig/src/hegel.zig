@@ -2,7 +2,7 @@
 const std = @import("std");
 const Stream = @import("stream.zig");
 pub const Kind = enum { boolean, weighted, integer, dependent, affine, tuple, sample, constant, list };
-pub const Verdict = enum { pass, reject, fail };
+pub const Verdict = enum { pass, reject, fail, interrupted };
 pub const Phase = enum { generate, unreported, shrink, final };
 pub const Range = struct {
     lo: i128,
@@ -85,6 +85,10 @@ pub const Program = struct {
     }
     fn transform(self: Program, x: i128) !i128 {
         return std.math.cast(i128, @as(i256, x) * self.scale + self.offset) orelse error.Unsupported;
+    }
+    fn fixedPair(self: Program) bool {
+        return self.kind == .list and self.minimum == 2 and self.maximum == 2 and
+            self.parts.len == 0 and self.bounds.lo == 0;
     }
     fn verdict(self: Program, draws: []const i128) Verdict {
         var x: i256 = 0;
@@ -224,10 +228,15 @@ pub const Runner = struct {
             e.values[i] = x;
             e.draws[i] = try leaf.transform(x);
         }
-        e.verdict = if (self.settings.property) |f| f(e.draws[0..e.count]) else p.verdict(e.draws[0..e.count]);
+        e.verdict = if (phase == .shrink and p.fixedPair() and e.count < 2) .interrupted else if (self.settings.property) |f| f(e.draws[0..e.count]) else p.verdict(e.draws[0..e.count]);
         e.accepted = eligible and e.verdict == .fail;
         if (self.settings.observe) |observe| try observe(self.settings.context, e);
         return e;
+    }
+    pub fn pairProbe(self: Runner, xs: []const i256, eligible: bool) anyerror!bool {
+        var prefix = Prefix{ .values = zeros, .count = xs.len };
+        for (xs, 0..) |x, i| prefix.values[i] = @intCast(x);
+        return (try self.invoke(.shrink, null, prefix, eligible)).verdict == .fail;
     }
     pub fn probe(self: Runner, x: i128, eligible: bool) anyerror!bool {
         return (try self.invoke(.shrink, null, .{ .values = scalar(x), .count = 1 }, eligible)).verdict == .fail;
@@ -237,7 +246,7 @@ pub const Runner = struct {
 pub fn replay(p: Program, settings: Settings, values: Values) !Event {
     try p.validate();
     const r = Runner{ .p = p, .settings = settings };
-    if (p.kind == .list) return error.Unsupported;
+    if (p.kind == .list and p.minimum != p.maximum) return error.Unsupported;
     const e = try r.invoke(.final, null, .{ .values = values, .count = p.length() }, false);
     if (e.verdict != .fail) return error.DidNotReproduce;
     return e;
@@ -245,7 +254,7 @@ pub fn replay(p: Program, settings: Settings, values: Values) !Event {
 
 pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Result {
     try p.validate();
-    if (p.kind == .list and p.fail_at != null) return error.Unsupported;
+    if (p.kind == .list and p.fail_at != null and !p.fixedPair()) return error.Unsupported;
     if (settings.budget == 0) return error.InvalidBudget;
     const r = Runner{ .p = p, .settings = settings };
     var root = Stream.root(settings.seed);
@@ -301,9 +310,16 @@ pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Resu
                 if (valid < 10 and invalid >= 50 and !p.suppress_filter) return .{ .status = .health_check };
                 if (invalid > 458 + 100 * valid) return .{ .status = if (valid == 0) .unsatisfiable else .pass };
             },
+            .interrupted => return error.InvalidProgram,
             .fail => {
-                if (p.kind != .integer and p.kind != .affine) return error.Unsupported;
+                if (p.kind != .integer and p.kind != .affine and !p.fixedPair()) return error.Unsupported;
                 for (0..5) |_| if ((try r.invoke(.unreported, null, .{ .values = e.values, .count = e.count }, false)).verdict != .fail) return error.UnstableFailure;
+                if (p.fixedPair()) {
+                    const pair = try @import("shrink.zig").minimizePair(allocator, r, p.bounds.hi, e.values[0..2].*);
+                    var values = zeros;
+                    values[0..2].* = pair;
+                    return .{ .status = .fail, .final = try replay(p, settings, values) };
+                }
                 const best = try @import("shrink.zig").minimize(allocator, r, p.bounds.lo, p.bounds.hi, e.values[0]);
                 return .{ .status = .fail, .final = try replay(p, settings, scalar(best)) };
             },
@@ -578,4 +594,41 @@ test "tuple replay preserves the consumed prefix and rejects type changes" {
     try testing.expectEqual(std.math.minInt(i128), try tape.decode(encodeEvent(p, event, &prefix)));
     try testing.expectError(error.InvalidReplay, replayEvent(.{ .kind = .boolean }, .{ .seed = 0 }, blob));
     try testing.expectError(error.InvalidReplay, replayEvent(.{ .kind = .tuple, .parts = &.{ leaf, .{ .kind = .weighted, .p = 1 } } }, .{ .seed = 0 }, blob));
+}
+
+test "pair reduction counts improvements separately from callbacks" {
+    const Audit = struct {
+        accepted: usize = 0,
+        attempts: usize = 0,
+        fn record(ctx: ?*anyopaque, event: Event) !void {
+            const audit: *@This() = @ptrCast(@alignCast(ctx.?));
+            if (event.phase != .shrink) return;
+            try testing.expect(audit.accepted < 500);
+            audit.attempts += 1;
+            if (event.accepted) audit.accepted += 1;
+        }
+    };
+    const hi = @as(i128, 1) << 60;
+    const p = Program{ .kind = .list, .bounds = .{ .lo = 0, .hi = hi }, .minimum = 2, .maximum = 2, .fail_at = hi + 1 };
+    var audit = Audit{};
+    const result = try check(testing.allocator, p, .{ .seed = 17511437125488159440, .budget = 31, .observe = Audit.record, .context = &audit });
+    try testing.expectEqual(500, audit.accepted);
+    try testing.expectEqual(1092, audit.attempts);
+    try testing.expectEqualSlices(i128, &.{ 33554432, 1152921504573292545 }, result.final.?.draws[0..2]);
+}
+
+test "self-hosted pair thresholds, failure blobs and changed predicates" {
+    for (0..16) |seed| {
+        const p = Program{ .kind = .list, .minimum = 2, .maximum = 2, .bounds = .{ .lo = 0, .hi = 9 }, .fail_at = 12 };
+        const opts = Settings{ .seed = seed, .budget = 128 };
+        const failure = (try check(testing.allocator, p, opts)).final.?;
+        try testing.expectEqualSlices(i128, &.{ 3, 9 }, failure.draws[0..2]);
+        var buf: tape.Buffer = undefined;
+        const blob = encodeEvent(p, failure, &buf);
+        const replayed = try replayBlob(p, opts, blob);
+        try testing.expectEqual(failure.draws, replayed.draws);
+        var changed = p;
+        changed.fail_at = 13;
+        try testing.expectError(error.DidNotReproduce, replayBlob(changed, opts, blob));
+    }
 }
