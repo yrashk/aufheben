@@ -16,6 +16,9 @@
 
 (defn- generator [{:keys [kind p lo hi scale offset parts minimum maximum element value values divisor]}]
   (case kind
+    "permutation" (g/permutation values)
+    "subsequence" (g/subsequence {:min-size minimum :max-size maximum} values)
+    "dict" (g/dictionary {:min-size minimum :max-size maximum} values (g/boolean))
     "list" (g/vector {:min-size minimum :max-size maximum} (g/wide-integer lo hi))
     "unique" (g/vector {:min-size minimum :max-size maximum :unique? true} (g/wide-integer lo hi))
     "set" (g/set {:min-size minimum :max-size maximum} (g/wide-integer lo hi))
@@ -38,7 +41,7 @@
     ("tuple" "branch") (every? supported? parts)
     "sequence" (supported? element)
     "list" (or (nil? fail_at) (and (= 2 minimum maximum) (= 0 lo)))
-    ("integer" "dependent" "affine" "weighted" "boolean" "constant" "sample" "set" "unique" "filter" "flatmap") true
+    ("permutation" "subsequence" "dict" "integer" "dependent" "affine" "weighted" "boolean" "constant" "sample" "set" "unique" "filter" "flatmap") true
     false))
 
 (defn run [request]
@@ -85,7 +88,13 @@
             {:keys [program seed budget trace result]} (:runs doc)]
       (if (supported? program)
         (let [out (run {:program program :seed seed :budget (or budget (get-in doc [:settings :test_cases]))})]
-          (when-not (= out {:trace trace :result result})
+          ;; Fixture parsing keywordizes all object keys. Keep actual
+          ;; dictionary keys as strings on the wire, including slashes.
+          (when-not (= (if (= "dict" (:kind program))
+                         (update out :trace
+                           #(mapv (fn [e] (update-in e [:draws 0] update-keys keyword)) %))
+                         out)
+                       {:trace trace :result result})
             (let [pair (first (remove #(apply = %) (map vector trace (:trace out))))]
               (throw (ex-info (str file " " program " " seed " " pair " " result " " (:result out)) {}))))
           (vswap! totals update :runs inc)

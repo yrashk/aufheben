@@ -174,3 +174,31 @@
 (defn check []
   (let [{:keys [fail error]} (run-tests 'aufheben.properties)]
     (assert (zero? (+ fail error)))))
+
+(deftest positional-collections
+  (let [pop [:b :a :b :c] opts {:seed 131 :test-cases 80}
+        perms (h/sample opts (g/permutation pop))
+        subs (h/sample opts (g/subsequence {:size 2} pop))]
+    (is (= 80 (count perms) (count subs)))
+    (is (every? #(= (frequencies pop) (frequencies %)) perms))
+    (is (every? #{[:b :a] [:b :b] [:b :c] [:a :b] [:a :c]} subs))
+    (is (some #{[:b :b]} subs))
+    (is (= [[]] (h/sample opts (g/permutation []))))
+    (is (thrown? IllegalArgumentException (g/subsequence {:size 5} pop)))
+    (is (thrown? IllegalArgumentException (g/dictionary {} [:a :a] (g/boolean))))))
+
+(deftest position-replay
+  (let [run (fn [g values]
+              (h/test! {:reproduce-failure (tape/encode values)}
+                (h/let [xs g] (assert false))))
+        pick (g/subsequence {:size 2} [:b :a :b])
+        m (g/dictionary {:min-size 1 :max-size 2} ["a/b" "b"] (g/boolean))
+        full [true 1 false true 0 true]
+        report (run m full)]
+    (is (= {"xs" [:b :a]} (get-in (run pick [1 0]) [:failures 0 :draws])))
+    (is (= :error (:status (run pick [1 2]))))
+    (is (= {"xs" {"b" false "a/b" true}} (get-in report [:failures 0 :draws])))
+    (is (= full (tape/decode (get-in report [:failures 0 :reproduce-blob]))))
+    (is (= {"xs" {"b" true}} (get-in (run m [true 1 true false]) [:failures 0 :draws])))
+    (doseq [bad [[false] [true 1 true] [true 1 false true 1 true]]]
+      (is (= :error (:status (run m bad)))))))

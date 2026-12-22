@@ -131,3 +131,37 @@
 (defn set [opts gen]
   (let [items (vector (assoc opts :unique? true) gen)]
     (->Generator (comp clojure.core/set (:sample items)))))
+
+(defn- selection [kind {:keys [size min-size max-size]} population value-gen]
+  (let [items (vec population) n (count items)
+        lo (or min-size size 0) hi (or max-size size n)]
+    (when-not (and (integer? lo) (integer? hi) (<= 0 lo hi n))
+      (throw (IllegalArgumentException. "invalid selection size")))
+    (when (and (= kind :dictionary)
+               (or (not (generator? value-gen)) (not= n (count (distinct items)))))
+      (throw (IllegalArgumentException. "dictionary requires distinct keys and a value generator")))
+    (let [p (- 1.0 (/ 1.0 (+ 2.0 (min (max lo 5) (/ (- hi lo) 2.0)))))]
+      (grouped [kind (:shape value-gen)]
+        (fn [tc]
+          ;; Keep positions distinct until the final projection. Exhausting
+          ;; the population ends the draw without a trailing stop marker.
+          (loop [left (vec (range n)) picked []]
+            (if (and (seq left) (more? tc lo hi p (count picked) false))
+              (let [i ((:sample (raw-integer 0 (dec (count left)) false)) tc)
+                    pos (left i)
+                    entry (if value-gen [(items pos) ((:sample value-gen) tc)] pos)]
+                (recur (into (subvec left 0 i) (subvec left (inc i))) (conj picked entry)))
+              (case kind
+                :dictionary (into {} picked)
+                :subsequence (mapv items (sort picked))
+                :permutation (mapv items picked)))))))))
+
+(defn permutation "Draw every position once in selection order." [xs]
+  (selection :permutation {:size (count xs)} xs nil))
+
+(defn subsequence "Sample positions and restore their source order." [opts xs]
+  (selection :subsequence opts xs nil))
+
+(defn dictionary "Draw keys without replacement, drawing a value after each key."
+  [opts keys value-gen]
+  (selection :dictionary opts keys value-gen))
