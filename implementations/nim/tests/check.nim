@@ -289,3 +289,36 @@ block cloneReplay:
     try: cloned(integers(0,1)).reproduce(proc(x:int):bool = false,blob(@[record]))
     except ValueError: rejected = true
     doAssert rejected
+
+block cloneShrink:
+  let p = %*{"kind":"streams","lo":0,"hi":1,"steps":[["clone",0],["int",1]],
+             "fail_at":0,"shrink":true}
+  for (seed,calls,interruptions) in [(0,18,10),(1,46,38)]:
+    let run = generate(p,seeded(seed.uint64),1)
+    doAssert run["trace"].len == calls
+    var partial = 0
+    for e in run["trace"]:
+      if e["verdict"].str == "interrupted": inc partial
+    doAssert partial == interruptions
+    doAssert run["result"]["draws"] == %*[0]
+    doAssert replay(p,run["result"]["blob"].str) == run["trace"][^1]
+  p["steps"].add(%*["int",1])
+  p["hi"] = %10
+  p["fail_at"] = %4
+  let pair = generate(p,seeded(1),1)
+  doAssert pair["trace"].len == 70
+  let cut = pair["trace"][10]
+  doAssert cut["draws"] == %*[6] and cut["verdict"].str == "interrupted"
+  let spans = cut["choice_nodes"][0]["constraints"]["spans"]
+  doAssert spans.len == 4
+  for i in 0..3:
+    doAssert spans[i][1].asInt == i div 2 and spans[i][2].asInt == 1
+  p["steps"] = %*[["clone",0],["clone",0],["int",1],["int",2]]
+  p["hi"] = %100
+  let left = generate(p,seeded(1),1)
+  swap(p["steps"].elems[2],p["steps"].elems[3])
+  let right = generate(p,seeded(1),1)
+  doAssert left["result"]["blob"] == right["result"]["blob"]
+  doAssert left["result"]["draws"] == %*[0,4]
+  doAssert right["result"]["draws"] == %*[4,0]
+  doAssert right["trace"][9]["draws"] == %*[14]

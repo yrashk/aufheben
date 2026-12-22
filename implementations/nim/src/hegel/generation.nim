@@ -278,6 +278,7 @@ iterator mutations(tc: TestCase, rng: Stream): seq[JsonNode] =
         yield vs[0..<a] & src & vs[b..<c] & src & vs[d..^1]
 
 include shrink
+include clone_shrink
 
 proc generate*(p: JsonNode, rng: Stream, budget: int): JsonNode =
   if budget <= 0: raise newException(ValueError,"invalid budget")
@@ -316,13 +317,17 @@ proc generate*(p: JsonNode, rng: Stream, budget: int): JsonNode =
           if done: break
   if outcome["status"].str == "fail":
     if p["kind"].str == "streams":
-      if p{"shrink"}.getBool: raise newException(ValueError,"unsupported stream shrinking")
-      let tape = values(trace[^1]["choice_nodes"].elems)
-      for i in 1..4:
+      let shrinking = p{"shrink"}.getBool
+      let initial = trace[^1]["choice_nodes"].elems
+      var tape = values(initial)
+      for i in 1..(4+ord(shrinking)):
         let e = initCase(nil,tape,true).event(p,"unreported")
         e["choice_nodes"] = newJNull()
         trace.add(e)
+      if shrinking: tape = reduceClones(p,trace,rng,initial)
       trace.add(initCase(nil,tape,true).event(p,"final"))
+      if trace[^1]["verdict"].str != "fail": raise newException(ValueError,"unstable clone failure")
+      outcome["draws"] = trace[^1]["draws"]
       outcome["blob"] = %blob(tape)
     elif p["kind"].str == "counted": outcome = shrinkCounted(p,trace,rng)
     else: outcome = shrink(p,trace,rng)
