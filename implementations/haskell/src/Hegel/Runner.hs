@@ -4,6 +4,7 @@ import Control.Exception
 import Control.Monad
 import Control.Monad.Reader (runReaderT)
 import Data.IORef
+import Data.Set qualified as Set
 import Data.List.NonEmpty (NonEmpty(..))
 import Data.Maybe
 import Data.Text (Text)
@@ -96,25 +97,41 @@ checkWith observe opts body = report $ \counts -> do
             pure [Tape.Number y]
           _ -> pure xs
         failure opts.printBlob <$> confirm "final" best
-      generate root v i
+      compatible (IntNode lo hi x : rest@(_:_)) =
+        (x:) <$> traverse (\case
+          IntNode a b y | a == lo && b == hi -> Just y
+          _ -> Nothing) rest
+      compatible _ = Nothing
+      propose root seen (xs,n)
+        | n <= (0 :: Int) = (Nothing,root,([],0))
+        | otherwise =
+          let (ys,next) = Stream.copyPair xs root
+              more = (xs,n-1)
+          in if Set.member ys seen then propose next seen more
+             else (Just (Replay (map Tape.Number ys)), next, more)
+      generate parent v i seen pending
         | v == budget = pure Ok
         | otherwise = do
-          let (src,next) | v+i == 0 && budget > 1 = (Simple,root)
+          let (prefix,root,remaining) = propose parent seen pending
+              (src,next) | v+i == 0 && budget > 1 = (Simple,root)
                          | otherwise = let (s,t) = Stream.child root in (Random s,t)
-          r <- call "generate" src False
+          r <- call "generate" (fromMaybe src prefix) False
           case r.verdict of
             Pass | null r.choices -> pure Ok
-                 | otherwise -> generate next (v+1) i
+                 | Just xs <- compatible r.choices ->
+                     let more = if v >= 9 && isNothing prefix then (xs,5) else remaining
+                     in generate next (v+1) i (Set.insert xs seen) more
+                 | otherwise -> generate next (v+1) i seen remaining
             Rejected | v < 10 && i+1 >= 50 && not suppressed -> pure (Aborted (UnhealthyInput "filter_too_much"))
                      | i+1 > 458+100*v -> pure (if v == 0 then GaveUp "unsatisfiable" else Ok)
-                     | otherwise -> generate next v (i+1)
+                     | otherwise -> generate next v (i+1) seen remaining
             Fail -> finish r
             Interrupted -> throwIO (Invalid "unexpected overrun")
   when (budget <= 0 || active `notElem` [[Generate],[Generate,Shrink]] ||
         opts.derandomize == Just True || opts.reportMultipleFailures == Just True)
     (throwIO (Invalid "unsupported settings"))
   initial <- case opts.seed of Just (SeedFixed n) -> pure n; _ -> randomIO
-  generate (Stream.root initial) 0 0
+  generate (Stream.root initial) 0 0 Set.empty ([],0)
 
 replay :: Settings -> ReplayToken -> Property () -> IO Report
 replay _ token = runReplay quiet (Just token) (TE.decodeUtf8 (tokenBlobOf token))

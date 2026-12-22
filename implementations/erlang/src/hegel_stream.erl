@@ -1,5 +1,5 @@
 -module(hegel_stream).
--export([root/1,child/2,close/1,coin/2,integer/3,width/1]).
+-export([root/1,copy_pair/2,child/2,close/1,coin/2,integer/3,width/1]).
 -define(M,16#ffffffffffffffff).
 -define(EDGE,0.4544300216602538).
 -define(BETA,0.09113995667949251).
@@ -47,6 +47,20 @@ gamma(R,K) ->
         end
     end.
 coin({R,_},P) -> word(R) < trunc(P*(1 bsl 64)).
+
+copy_pair(Root, Xs) ->
+    R = make_ref(),
+    put({?MODULE,R},Root),
+    try
+        word(R), % select the single span group
+        Indices = lists:seq(1,length(Xs)),
+        I = pick(R,Indices),
+        J = pick(R,lists:delete(I,Indices)),
+        From = case word(R) bsr 63 of 1 -> min(I,J); 0 -> max(I,J) end,
+        V = lists:nth(From,Xs),
+        {[if K == I; K == J -> V; true -> X end || {K,X} <- lists:enumerate(Xs)],
+         get({?MODULE,R})}
+    after close(R) end.
 
 pick(R,Pool) ->
     N = length(Pool), X = N*(word(R) bsr 32),

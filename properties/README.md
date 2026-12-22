@@ -851,7 +851,7 @@ The [findings](https://yrashk.com/aufheben/findings.html) include minimized inpu
 
 ## Cloned choice streams
 
-The 144 default families include `clone-streams` and `clone-failures`.
+The default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step begins with an operation and
@@ -1315,3 +1315,16 @@ generators). They share an engine. For a partial refresh, verify identical
 `inputs`, `seed`, `count`, `hegeltest` and `libhegel` before replacing worker
 rows. Record the new commit in `revisions` for each refreshed worker.
 Other workers retain the top-level `revision` unless separately overridden.
+
+### Copying compatible tuple choices
+
+F129 compares narrow and wider domains, arities three through nine and
+budgets around the tenth successful case. The `affine-copies` control
+also includes maps that hide the raw choices. From `properties/`, substitute
+the worker command to check another port.
+
+```sh
+python differential.py --seed 17192407210407641 --cases 64 --family tuple-copies --family affine-copies --vary-budget --out /tmp/copies.json --worker racket ../implementations/racket/worker.rkt
+python differential.py --replay reports/tuple-copies-before.json --worker racket ../implementations/racket/worker.rkt
+python differential.py --replay-all reports/tuple-copies-before.json --worker racket ../implementations/racket/worker.rkt
+```

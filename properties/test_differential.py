@@ -494,6 +494,21 @@ class HarnessTests(unittest.TestCase):
             self.assertLess(2*p["hi"], 2**62)
         self.assertTrue(any(int(float(p["hi"])) != p["hi"] for p in programs))
 
+    def test_tuple_copy_boundary(self):
+        import oracle
+        # F129. A constant transform hides a divergent choice stream.
+        plain = dict(kind="integer", lo=0, hi=1)
+        mapped = dict(plain, kind="affine", scale=0, offset=0)
+        def trace(part, budget):
+            return oracle.record(dict(kind="tuple", parts=[part]*3), 0, budget)["trace"]
+        raw = trace(plain, 11)
+        self.assertEqual(raw[:10], trace(plain, 10))
+        self.assertEqual(raw[10]["draws"], [(1, 1, 1)])
+        hidden = trace(mapped, 11)
+        self.assertEqual(hidden[10]["draws"], [(0, 0, 0)])
+        self.assertEqual([e["choice_nodes"] for e in raw],
+                         [e["choice_nodes"] for e in hidden])
+
     def test_type_and_missing_field(self):
         self.assertIsNotNone(difference(True, 1))
         self.assertIsNotNone(difference(1, 1.0))

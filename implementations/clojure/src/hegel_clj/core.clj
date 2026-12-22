@@ -110,8 +110,9 @@
                   r (run :generate rng prefix false)]
             (case (:verdict r)
               :pass (c/let [xs (mapv :value (:nodes r))]
-                      (when (and (= (count xs) (:vector-size r)) (> (count xs) 1)
-                                 (every? integer? xs))
+                      (when (and (> (count xs) 1) (every? integer? xs)
+                                 (or (= (count xs) (:vector-size r))
+                                     (apply = (map :constraints (:nodes r)))))
                         (vswap! seen conj xs)
                         (when (and (nil? prefix) (>= valid 9))
                           (vreset! pending [xs 5])))

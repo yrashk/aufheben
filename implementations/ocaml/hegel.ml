@@ -176,7 +176,14 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
         let tc = make Generate rng prefix in
         match invoke tc with
         | () ->
-          if tc.collection <> None then (
+          let compatible = match tc.nodes with
+            | Integer (lo,hi,_) :: (_::_ as rest) ->
+              List.for_all (function
+                | Integer (a,b,_) -> Z.equal a lo && Z.equal b hi
+                | _ -> false) rest
+            | _ -> false
+          in
+          if tc.collection <> None || compatible then (
             let vs = values tc in
             Hashtbl.replace seen vs ();
             if prefix = None && valid >= 9 then (

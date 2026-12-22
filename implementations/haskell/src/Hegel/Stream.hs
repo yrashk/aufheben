@@ -1,4 +1,4 @@
-module Hegel.Stream (Root, Stream, root, child, coin, integer, width) where
+module Hegel.Stream (Root, Stream, root, copyPair, child, coin, integer, width) where
 
 import Control.Monad (replicateM_)
 import Control.Monad.State.Strict (State, runState, state)
@@ -81,6 +81,17 @@ pick xs = do
   x <- product32
   y <- if x .&. 0xffffffff > 0x100000000 - n then (+x) . flip shiftR 32 <$> product32 else pure x
   pure (xs !! fromIntegral (shiftR y 32))
+
+-- Select two distinct spans and copy one raw choice onto both.
+copyPair :: [Integer] -> Root -> ([Integer], Root)
+copyPair xs = runState $ do
+  _ <- word -- single compatible group
+  let indices = [0 .. toInteger (length xs)-1]
+  i <- pick indices
+  j <- pick (filter (/= i) indices)
+  first <- (>= bit 63) <$> word
+  let x = xs !! fromInteger (if first then min i j else max i j)
+  pure [if k == i || k == j then x else y | (k,y) <- zip indices xs]
 
 edge, beta, alpha, right :: Double
 edge = 0.4544300216602538

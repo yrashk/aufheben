@@ -19,7 +19,7 @@ defmodule Hegel do
       do: raise(ArgumentError, "invalid seed")
 
     config = %{fun: fun, opts: opts, run: make_ref(), budget: budget, seed: seed}
-    generate(config, Stream.root(seed), 0, 0)
+    generate(config, Stream.root(seed), 0, 0, MapSet.new(), nil)
   end
 
   def replay_blob!(fun, blob, opts \\ []) do
@@ -51,20 +51,42 @@ defmodule Hegel do
     end
   end
 
-  defp generate(%{budget: n}, _, n, _), do: :ok
+  defp propose(root, seen, {xs, n}) when n > 0 do
+    {candidate, root} = Stream.copy_pair(root, xs)
+    more = {xs, n - 1}
 
-  defp generate(config, root, valid, invalid) do
+    if MapSet.member?(seen, candidate),
+      do: propose(root, seen, more),
+      else: {candidate, root, more}
+  end
+
+  defp propose(root, _, _), do: {nil, root, nil}
+
+  defp compatible?([%{type: "integer", constraints: c} | [_ | _] = rest]),
+    do: Enum.all?(rest, &(&1.constraints == c))
+
+  defp compatible?(_), do: false
+
+  defp generate(%{budget: n}, _, n, _, _, _), do: :ok
+
+  defp generate(config, root, valid, invalid, seen, pending) do
+    {prefix, root, more} = propose(root, seen, pending)
     first = valid + invalid == 0 and config.budget > 1
     ref = make_ref()
     {rng, root} = if first, do: {nil, root}, else: Stream.child(root, ref)
-    r = invoke(config, "generate", rng, nil, false, ref)
+    r = invoke(config, "generate", rng, prefix, false, ref)
 
     case r.verdict do
       "pass" when r.nodes == [] ->
         :ok
 
       "pass" ->
-        generate(config, root, valid + 1, invalid)
+        if compatible?(r.nodes) do
+          more = if valid >= 9 and is_nil(prefix), do: {r.values, 5}, else: more
+          generate(config, root, valid + 1, invalid, MapSet.put(seen, r.values), more)
+        else
+          generate(config, root, valid + 1, invalid, seen, more)
+        end
 
       "reject" ->
         cond do
@@ -78,7 +100,7 @@ defmodule Hegel do
               else: :ok
 
           true ->
-            generate(config, root, valid, invalid + 1)
+            generate(config, root, valid, invalid + 1, seen, more)
         end
 
       "fail" ->

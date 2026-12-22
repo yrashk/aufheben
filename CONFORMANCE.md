@@ -1895,3 +1895,16 @@ inputs each. The standalone C++ worker matched 672 and declined 204.
 The [upstream adaptation](implementations/cpp/adapted/README.md) matched
 300 and declined 576. Neither returned an unequal trace. They share an
 engine and differ in the public generator path and supported programs.
+
+### F129 · Choice copying in integer tuples
+
+The [pre-fix native Rust results](properties/reports/tuple-copies-before.json)
+use the worker at d92b3bb with the expanded generator. Hegel found 26/64
+plain and 20/64 mapped discrepancies and reduced each category to three
+binary draws at budget 11. With the [same inputs](properties/README.md#copying-compatible-tuple-choices),
+native Rust 1.100.1, OCaml 5.3.0, GHC 9.12.2, Clojure 1.12.6 on JDK 21,
+Erlang/OTP 28 and Elixir 1.19.7 each matched 128 programs and both
+reductions, as did Racket and the direct Python worker. These are generation
+checks against hegeltest 0.6.1 / libhegel 0.53.8. They exercise a single
+group of compatible integer draws. Multiple groups, dependent bounds and
+nested spans remain outside this result.

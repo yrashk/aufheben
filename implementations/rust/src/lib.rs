@@ -327,9 +327,9 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                         _ => false,
                     })
             };
-            if homogeneous && (vector.is_some() || integers.len() == 2) {
+            if homogeneous && integers.len() >= 2 {
                 seen.insert(integers.clone());
-                if !mutated && result.is_ok() && valid >= 9 && integers.len() >= 2 {
+                if !mutated && result.is_ok() && valid >= 9 {
                     pending = Some((integers.clone(), variable, 5));
                 }
             }

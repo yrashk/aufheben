@@ -874,5 +874,11 @@
     "group": "Cloned streams",
     "description": "Draw near signed and unsigned primitive limits where the sum can exceed either type. Preserve the exact sum and failure window.",
     "reviewed": "7b6cb6c824e03e5d4a5cdd7a0f450ae16169b1928a4a0df92f5d6ef05487d476"
+  },
+  {
+    "id": "tuple-copies",
+    "group": "Composition and recursion",
+    "description": "Draw three to nine integers with identical bounds. After ten passing cases, check the order of copied choices and fresh draws, including tiny ranges where every proposed tuple may have appeared already.",
+    "reviewed": "929750283da594aaa829835e44fc51c1d9ea326cee79291d95c217086ad897af"
   }
 ]

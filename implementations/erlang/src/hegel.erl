@@ -36,7 +36,7 @@ run(Property, Options0) when is_function(Property, 1), is_map(Options0) ->
     is_integer(Count) andalso Count > 0 andalso is_integer(Seed) andalso
         Seed >= 0 andalso Seed < 1 bsl 64 orelse error(badarg),
     validate(Options0),
-    generate({Property,Options0},hegel_stream:root(Seed),Count,0,0).
+    generate({Property,Options0},hegel_stream:root(Seed),Count,0,0,#{},none).
 
 validate(Opts) ->
     Allowed = [seed,test_cases,location,observe,print_blob,suppress_filter],
@@ -155,20 +155,41 @@ invoke({Property,Opts},Phase,Source,Eligible) ->
     #{nodes => Nodes,values => [V || #{value := V} <- Nodes],result => Result,
       output => iolist_to_binary(lists:join(<<"\n">>,lists:reverse(Notes)))}.
 
-generate(_,_,0,_,_) -> passed();
-generate({_,Opts}=Config,Root,Left,V,I) ->
+propose(Root,Seen,{Xs,N}) when N > 0 ->
+    {Ys,Next} = hegel_stream:copy_pair(Root,Xs),
+    More = {Xs,N-1},
+    case maps:is_key(Ys,Seen) of
+        true -> propose(Next,Seen,More);
+        false -> {Ys,Next,More}
+    end;
+propose(Root,_,_) -> {none,Root,none}.
+
+compatible([#{type := integer, constraints := C}|[_|_]=Rest]) ->
+    lists:all(fun(#{constraints := Other}) -> C =:= Other end,Rest);
+compatible(_) -> false.
+
+generate(_,_,0,_,_,_,_) -> passed();
+generate({_,Opts}=Config,Parent,Left,V,I,Seen,Pending) ->
+    {Prefix,Root,More} = propose(Parent,Seen,Pending),
     R = make_ref(),
     {Source,Next} = if V+I == 0, Left > 1 -> {simple,Root};
                        true -> hegel_stream:child(Root,R) end,
-    Row = try invoke(Config,generate,Source,false) after hegel_stream:close(R) end,
+    Input = case Prefix of none -> Source; _ -> Prefix end,
+    Row = try invoke(Config,generate,Input,false) after hegel_stream:close(R) end,
     Suppress = maps:get(suppress_filter,Opts,false),
     case Row of
         #{result := valid,nodes := []} -> passed();
-        #{result := valid} -> generate(Config,Next,Left-1,V+1,I);
+        #{result := valid,nodes := Nodes,values := Xs} ->
+            case compatible(Nodes) of
+                true ->
+                    P = if Prefix == none, V >= 9 -> {Xs,5}; true -> More end,
+                    generate(Config,Next,Left-1,V+1,I,Seen#{Xs => true},P);
+                false -> generate(Config,Next,Left-1,V+1,I,Seen,More)
+            end;
         #{result := invalid} when V < 10, I+1 >= 50, not Suppress -> failed_run(filter_too_much,[]);
         #{result := invalid} when I+1 > 458+100*V ->
             if V == 0 -> failed_run(unsatisfiable,[]); true -> passed() end;
-        #{result := invalid} -> generate(Config,Next,Left,V,I+1);
+        #{result := invalid} -> generate(Config,Next,Left,V,I+1,Seen,More);
         #{result := {failed,F}} -> finish(Config,Row,F);
         _ -> failed_run(overrun,[])
     end.
