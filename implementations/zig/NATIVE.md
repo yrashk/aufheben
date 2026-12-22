@@ -20,3 +20,13 @@ Position sampling follows the pinned Python generator's
 bounded array of remaining indices. The filter mutation rule follows
 `libhegel/src/native/test_runner.rs` in the reference source. Both
 algorithms run entirely in [the Zig runner](src/hegel.zig).
+
+## Structural generators
+
+[composite.zig](src/composite.zig) implements nested tuples, branches,
+sequences and distinct integer collections in Zig. Its span grouping and
+prefix repair follow the [native Python engine](../python/hegel/engine.py).
+Empty generators at different positions contribute separate spans to the
+mutation schedule. Only generated mutations repair stale choices. Explicit
+replay checks types, bounds and forced continuations. The JSON adapter
+normalizes sets after generation and preserves the original choice order.

@@ -5,6 +5,22 @@ from differential import compare, difference, draw, h, ref
 
 
 class HarnessTests(unittest.TestCase):
+    def test_duplicate_control_preserves_draws_and_verdict(self):
+        from unittest.mock import patch
+        from differential import Campaign, oracle
+        for kind in ("unique", "set"):
+            for maximum in (2, 3):
+                p = dict(kind=kind, lo=0, hi=3, minimum=2, maximum=maximum)
+                run = oracle.record(p, 1, 2)
+                actual = ref.encode(dict(trace=run["trace"], result=run["result"]))
+                with patch("differential.request", return_value=actual):
+                    diff = Campaign(None, control=True).check(dict(program=p, seed=1, budget=2))
+                self.assertEqual(diff["category"], "generate:.choice_nodes.length")
+                expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
+                width = 1 if maximum == 2 else 2
+                del expected["trace"][0]["choice_nodes"][width:2*width]
+                self.assertEqual(actual, expected)
+
     def test_filter_control_only_drops_a_rejected_choice(self):
         from unittest.mock import patch
         from differential import Campaign, oracle

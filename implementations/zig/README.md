@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, twenty native tests passed. The verifier matched 554 runs, 18,835 callbacks and 134 independent replays, skipping 185 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 25 native tests passed. The verifier matched 573 runs, 19,447 callbacks and 134 independent replays, skipping 166 unsupported runs.
 
 ## Native properties
 
@@ -159,8 +159,68 @@ the [first filter campaign](../../properties/reports/zig-filter-before.json)
 (seed 1451763, 96 varied-budget cases per filter family and two reductions).
 The retry control detected all 16 corruptions.
 
+## Nested choices and uniqueness
+
+Use `hegel.composite.check` with a `Recipe` and a callback receiving a
+`Value`. For example, this property checks a list of distinct integers.
+
+```zig
+const h = @import("hegel");
+const c = h.composite;
+
+fn distinct(_: ?*anyopaque, value: c.Value) h.Verdict {
+    for (value.array, 0..) |x, i| {
+        for (value.array[0..i]) |y| {
+            if (x.integer == y.integer) return .fail;
+        }
+    }
+    return .pass;
+}
+
+test "no duplicate integers" {
+    const std = @import("std");
+    const p = c.Recipe{ .kind = .unique, .bounds = .{ .lo = 0, .hi = 3 },
+        .minimum = 2, .maximum = 5 };
+    const result = try c.check(std.testing.allocator, p, .{
+        .seed = 17, .budget = 32, .property = distinct,
+    });
+    try std.testing.expectEqual(h.Status.pass, result);
+}
+```
+
+Tuple and branch recipes take child recipes in `.parts`. Sequences take
+one child. Values and choice nodes are borrowed during callbacks. Save
+the bytes from `Event.encode` to replay with `hegel.composite.replay` and
+a caller-owned arena. A failing callback runs five confirmations and a
+final replay without minimization. The worker supports passing composite
+programs and explicit replay. Maximum recipe depth is 32 below the root,
+maximum collection length is 1,024, each case permits 65,536 recipe
+invocations and the blob codec accepts up to 129 choices. An impossible
+unique minimum can trigger a native filter health check. Python rejects
+that construction up front, so the health check is a Zig-only test.
+
+Run in Bash from `properties/` with the pinned oracle and the five workers built.
+
+```bash
+b=../implementations
+w=$b/zig/zig-out/bin/worker
+python differential.py --family product --family records --family nested --family nested-limits --family nested-alias-paths --family branch --family alias-branches --family mixed-records --family set --family unique --family unique-pressure --family unique-precision --cases 96 --vary-budget --seed 1451801 --out /tmp/z180a.json --worker "$w"
+python recheck.py /tmp/z180a.json reports/{swift-nested-before,java-nested-limits,unique-pressure}.json --worker "$w" --worker "$b/odin/build/check" --worker "$b/swift/nassersala/.build/debug/Check" --worker "$b/swift/semantical/.build/debug/Check" --worker "racket $b/racket/worker.rkt"
+python recheck.py reports/{erlang-sum-before,elixir-list-before,elixir-deletion-before,sum-continuation-before,sum-required-triples-before,sum-pairs-before,sum-triplets-fresh,java-sums-fixed,java-sum-bytes,fixed-pair-wide}.json --replay-only --check-fixed --worker "$w"
+python -S mixed_campaign.py --offline reports/prefix-integers.json --worker "$w" && python mixed_campaign.py --integer-tapes --cases 128 --seed 1451803 --worker "$w"
+# Deliberate corruption. Both commands should exit nonzero.
+python differential.py --family nested --control --cases 16 --budget 11 --seed 1451802 --out /tmp/z180control.json --worker "$w"
+python differential.py --family unique-pressure --family unique-precision --family set --family unique --control --cases 24 --budget 12 --seed 1451804 --out /tmp/z180uc.json --worker "$w"
+```
+
+All five workers matched 1,152 fresh programs, 272 historical programs
+and one reduction. Zig also passed 906 independent replays and 906
+changed predicates, plus 64 saved and 128 fresh integer tapes.
+The nested control detected 16/16 alterations. Removing a duplicate
+attempt changed 86 of 96 programs and the comparator detected all 86.
+
 ## Limits
 
-Supported programs cover ordinary and weighted booleans, signed i128 integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i128, nested tuples, variable-length list shrinking, unique collections, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
+Supported programs cover ordinary and weighted booleans, signed i128 integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i128, variable-length list shrinking, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
 
 See the [implementation notes](NATIVE.md) for source provenance.

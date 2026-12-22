@@ -2604,3 +2604,18 @@ visible acceptance. The stronger history checks also passed 1,984 generated
 pairs, four reductions and nine shrink-limit witnesses on Odin. These
 supplemental comparisons do not change the scoring denominator.
 General list shrinking, wider sums and complete API parity remain open.
+
+## Zig nested generators and distinct integers
+
+Zig 0.14.1 at 38c2f73 matched 475/1,002 matrix programs and all six cases
+in 78/167 families. The eleven additional families cover records, nested
+sequences, branch aliases, sets and distinct lists. Across the 30 paths,
+19,915 cases matched, 10,145 were unavailable or errored and none differed
+among returned traces.
+
+[Commands and limits](implementations/zig/README.md#nested-choices-and-uniqueness)
+cover 1,424 generated programs and one minimized regression on Zig, Odin,
+both Swift paths and Racket against hegeltest 0.6.1 and libhegel 0.53.8.
+The [distinct integer check](properties/README.md#distinct-integer-traces)
+also tests the oracle independently of worker output. Composite failure
+minimization remains open in Zig.

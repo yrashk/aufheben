@@ -179,6 +179,47 @@ def scalar_fields(parts, nodes):
     return fields
 
 
+def validate_unique(p, event):
+    """Reconstruct distinct integers, counting rejected attempts separately."""
+    low, high = p["minimum"], p["maximum"]
+    probability = 1 - 1 / (2 + min(max(low, 5), (high-low)/2))
+    nodes = iter(event["choice_nodes"])
+    distinct = {}
+    retries = 0
+    while True:
+        size = len(distinct)
+        exhausted = retries > max(3, 2*size)
+        if exhausted and size < low:
+            if list(nodes) or event["verdict"] != "interrupted" or event["draws"]:
+                raise ValueError("invalid interruption before distinct minimum")
+            return
+        if low != high:
+            marker = next(nodes, None)
+            if not marker or type(marker.get("value")) is not bool:
+                raise ValueError("missing continuation for distinct integers")
+            stop = exhausted or size == high
+            required = size < low
+            value = required or (not stop and marker["value"])
+            expected_marker = dict(type="boolean", value=value, was_forced=required or stop,
+                                   constraints=dict(p=probability))
+            if difference(expected_marker, marker):
+                raise ValueError("incorrect continuation for distinct integers")
+            if not value:
+                break
+        elif size == high:
+            break
+        node = next(nodes, None)
+        if node is None:
+            raise ValueError("missing distinct integer attempt")
+        x, = scalar_fields([dict(p, kind="integer")], [node])
+        if x in distinct:
+            retries += 1
+        distinct[x] = None
+    expected = [["set", sorted(distinct)]] if p["kind"] == "set" else [list(distinct)]
+    if list(nodes) or event["verdict"] != "pass" or difference(expected, event["draws"]):
+        raise ValueError("distinct integer choices disagree with result")
+
+
 def validate_sequence(p, run):
     """Check continuation decisions separately from the choices inside each element."""
     element = dict(p, kind="integer") if p["kind"] == "list" else p["element"]
@@ -305,6 +346,8 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
     run = ref.record(p, seed, budget=budget, generator=generator(p))
     for event in run["trace"]:
         event["draws"] = portable(event["draws"])
+        if p["kind"] in ("unique", "set"):
+            validate_unique(p, event)
         normalize_floats(event)
     return run
 

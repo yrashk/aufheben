@@ -15,6 +15,39 @@ from oracle import g, h
 
 
 class OracleProperties(unittest.TestCase):
+    def test_unique_retries_and_terminal_markers(self):
+        from copy import deepcopy
+        p = dict(kind="unique", lo=0, hi=0, minimum=1, maximum=3)
+        run = oracle.record(p, 17, 64)
+        stop = next(e for e in run["trace"] if e["choice_nodes"][-1]["was_forced"])
+        self.assertEqual(len(stop["choice_nodes"]), 11)
+        for index in (0, -1):
+            altered = deepcopy(stop)
+            altered["choice_nodes"][index]["was_forced"] = False
+            with self.assertRaises(ValueError):
+                oracle.validate_unique(p, altered)
+        for maximum in (2, 3):
+            p.update(hi=1, minimum=2, maximum=maximum)
+            interrupted = oracle.record(p, 1, 2)["trace"][0]
+            self.assertEqual(interrupted["verdict"], "interrupted")
+            interrupted["choice_nodes"].pop()
+            with self.assertRaises(ValueError):
+                oracle.validate_unique(p, interrupted)
+
+    def test_distinct_order_and_lossless_attempts(self):
+        from copy import deepcopy
+        for kind in ("set", "unique"):
+            p = dict(kind=kind, lo=2**64, hi=2**64+3, minimum=2, maximum=2)
+            event = next(e for e in oracle.record(p, 3, 16)["trace"] if e["draws"])
+            altered = deepcopy(event)
+            values = altered["draws"][0]
+            (values[1] if kind == "set" else values).reverse()
+            with self.assertRaises(ValueError):
+                oracle.validate_unique(p, altered)
+            event["choice_nodes"][0]["value"] = 2**64
+            with self.assertRaises(ValueError):
+                oracle.validate_unique(p, event)
+
     def test_product_tape_semantics(self):
         from copy import deepcopy
         parts = [dict(kind="constant", value=3), dict(kind="boolean"),

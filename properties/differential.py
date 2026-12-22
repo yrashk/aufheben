@@ -1093,6 +1093,21 @@ class Campaign:
             run = oracle.record(p, seed, budget)
             expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
             actual = request(self.worker, ref.encode(dict(case, budget=budget)))
+            if self.control and p["kind"] in ("unique", "set"):
+                # Discard one duplicate attempt, including its continuation, keeping the output.
+                width = 1 if p["minimum"] == p["maximum"] else 2
+                for event in actual.get("trace", []):
+                    nodes = event["choice_nodes"]
+                    seen = set()
+                    for end in range(width, len(nodes)+1, width):
+                        key = str(nodes[end-1]["value"])
+                        if key in seen:
+                            del nodes[end-width:end]
+                            break
+                        seen.add(key)
+                    else:
+                        continue
+                    break
             if self.control and p["kind"] == "filter":
                 # Preserve the draw and verdict but hide a rejected retry.
                 for event in actual.get("trace", []):

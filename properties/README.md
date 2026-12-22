@@ -2513,3 +2513,39 @@ All 25 paths matched the ten witnesses and the 384 varied-budget cases.
 Each path replayed 196 failures and checked 196 changed predicates.
 The [negative controls](test_pair_limit.py) corrupt verdicts, confirmation
 choices, acceptance flags, final callbacks and the reported result.
+
+## Distinct integer traces
+
+For unique lists and sets, `oracle.validate_unique` reconstructs the
+collection from integer attempts in order, including repeated attempts.
+It checks continuation probabilities, required starts and forced stops.
+More than `max(3, 2 * distinct_count)` duplicates interrupt generation
+below the minimum and end the collection otherwise. Fixed lengths omit
+continuations. Set normalization happens after checking the attempts.
+
+The [Zig campaign](../implementations/zig/README.md#nested-choices-and-uniqueness)
+used `--control` to remove a duplicate and its continuation while retaining
+the original output and verdict. Of 24 programs per family, 22 pressure,
+24 precision, 18 set and 22 unique programs contained duplicates. All 86
+alterations were detected. The ten untouched programs matched.
+
+Repeat the four families with corruption disabled, including the seven
+reduced controls. Use the ten workers in `first` from the
+[fixed pair check](#fixed-pair-improvement-limit), then add the two C++,
+two Clojure, Java, TypeScript, C#, F# and both Swift paths. Run in Bash
+from this directory after generating the reports above.
+
+```bash
+b=../implementations
+python recheck.py /tmp/z180a.json /tmp/z180uc.json reports/unique-pressure.json --family set --family unique --family unique-pressure --family unique-precision \
+  "${first[@]}" --worker "$b/cpp/build/check" --worker "$b/cpp/build/adapted-worker" \
+  --worker "$b/clojure/worker.sh" --worker "$b/clojure/adapted/worker.sh" \
+  --worker "$b/java/worker.sh" --worker "node $b/typescript/dist/worker.js" \
+  --worker "dotnet $b/csharp/Check/bin/Release/net8.0/Check.dll" \
+  --worker "dotnet $b/fsharp/Check/bin/Release/net8.0/Check.dll" \
+  --worker "$b/swift/nassersala/.build/debug/Check" --worker "$b/swift/semantical/.build/debug/Check"
+```
+
+Each of the 20 paths matched 560 generated cases (384 fresh, 96 control
+inputs and 80 historical) and seven reductions with corruption disabled.
+These 11,340 comparisons leave the matrix denominator unchanged.
