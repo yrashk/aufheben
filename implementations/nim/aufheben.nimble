@@ -3,6 +3,7 @@ author = "Aufheben contributors"
 description = "Native Nim implementation of the Hegel property-testing protocol"
 license = "MIT"
 srcDir = "src"
+installExt = @["nim", "json"]
 requires "nim >= 2.2.0"
 
 task test, "Run native tests":

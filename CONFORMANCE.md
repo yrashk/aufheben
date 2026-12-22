@@ -97,3 +97,11 @@ sampling all three ports and the public Python path matched those 200 and
 [one-call regression](fixtures/oracle/integer-edges.json) brings the total
 to 691 runs and 23,862 calls. See [reproduction commands](properties/DIFFERENTIAL.md#integer-windows-at-powers-of-two).
 Weighted and arbitrary-precision ranges remain open.
+
+Nim's [240 string and byte cases](properties/reports/nim-strings.json)
+exposed a second sampling discrepancy across ports. When a 32-bit index
+product falls in the upper rounding interval, a second draw can carry
+into the high word. The [reduced regression](fixtures/oracle/unicode-index.json)
+uses strings of length zero or one. All four worker paths passed the
+original campaign and [400 fresh inputs](properties/reports/unicode-index.json)
+after the fix. The suite now has 692 runs and 23,926 calls.

@@ -26,7 +26,13 @@
            (mix (word (* (mix y 27) #x94d049bb133111eb)) 31))))
 (define (spawn r) (stream (r) (r) (r) (r)))
 (define (unit r) (/ (arithmetic-shift (r) -11) 9007199254740992.0))
-(define (index r n) (arithmetic-shift (* n (arithmetic-shift (r) -32)) -32))
+(define (index r n)
+  (define base (arithmetic-shift 1 32))
+  (define (product) (* n (arithmetic-shift (r) -32)))
+  (define-values (hi lo) (quotient/remainder (product) base))
+  (if (> lo (- base n))
+      (+ hi (quotient (+ lo (quotient (product) base)) base))
+      hi))
 (define (coin r p) (>= (bitwise-and (r) 255) (max 1 (min 255 (floor (* 256 (- 1 p)))))))
 
 ;; Marsaglia-Tsang gamma samples for per-case Dirichlet weights.

@@ -29,7 +29,13 @@ proc word*(r: Stream): uint64 =
   w[3] = rotateLeftBits(w[3], 45)
 
 proc unit*(r: Stream): float = float(r.word shr 11) / 9007199254740992.0
-proc index*(r: Stream, n: int): int = int((n.uint64 * (r.word shr 32)) shr 32)
+proc index*(r: Stream, n: int): int =
+  let product = n.uint64 * (r.word shr 32)
+  let low = product and 0xffffffff'u64
+  result = int(product shr 32)
+  if low > (1'u64 shl 32)-n.uint64:
+    result += int((low + ((n.uint64 * (r.word shr 32)) shr 32)) shr 32)
+
 proc coin*(r: Stream, p: float): bool =
   int(r.word and 255) >= clamp(int(256*(1-p)), 1, 255)
 
@@ -171,3 +177,12 @@ proc integer*(r: Stream, lo, hi: int): int =
   if x >= high(int).float: return hi
   if x <= low(int).float: return lo
   clamp(int(round(x)), lo, hi)
+
+proc between*(r:Stream, a,b:uint64):uint64 =
+  let size = b-a+1
+  let x = r.word
+  if size == 0: return x
+  result = a + mulHigh(x,size)
+  let rem = x*size
+  if rem > 0'u64-size:
+    result += uint64(rem+mulHigh(r.word,size) < rem)

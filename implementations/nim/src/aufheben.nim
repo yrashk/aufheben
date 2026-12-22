@@ -1,5 +1,5 @@
 ## Typed generators and deterministic single-case draws.
-import std/json
+import std/[json,base64]
 import hegel/[generation, stream, wire]
 
 type
@@ -32,3 +32,14 @@ proc check*[T](g: Generator[T], property: Property[T], seed = 0'u64, cases = 100
     let value = g(tc)
     if not property(value):
       raise newException(PropertyFailure,"seed " & $seed & ", case " & $i & ", value " & $value)
+
+proc text*(minimum=0, maximum=64):Generator[string] =
+  if minimum < 0 or maximum < minimum: raise newException(ValueError,"invalid size range")
+  let spec = %*{"kind":"text","minimum":minimum,"maximum":maximum}
+  result = proc(tc:TestCase):string = tc.draw(spec).str
+
+proc binary*(minimum=0, maximum=64):Generator[seq[byte]] =
+  if minimum < 0 or maximum < minimum: raise newException(ValueError,"invalid size range")
+  let spec = %*{"kind":"binary","minimum":minimum,"maximum":maximum}
+  result = proc(tc:TestCase):seq[byte] =
+    for c in decode(tc.draw(spec)[1].str): result.add(byte(c))

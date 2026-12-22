@@ -180,3 +180,7 @@ python differential.py --replay-all reports/integer-edges-before.json
 python differential.py --replay-all reports/integer-edges.json
 python differential.py --family integer-edges --vary-budget --cases 500 --out fresh.json
 ```
+
+The Unicode index carry witness can be regenerated with
+`python differential.py --replay reports/nim-strings.json --export ../fixtures/oracle/unicode-index.json`.
+Use `--replay-all reports/unicode-index.json` for the independent follow-up.

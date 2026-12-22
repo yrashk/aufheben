@@ -1,4 +1,4 @@
-import std/[os,json,strutils]
+import std/[os,json,strutils,unicode]
 import aufheben, hegel/[stream,wire,generation]
 
 let root = currentSourcePath.parentDir.parentDir.parentDir.parentDir / "fixtures"
@@ -9,7 +9,7 @@ for path in walkDirRec(root):
   doAssert corpus["schema"] in [%2, %"oracle-values-1"] and corpus["runs"].len > 0
   for run in corpus["runs"]:
     let p = run["program"]
-    if p["kind"].str in ["float","tree","binary","text"]:
+    if p["kind"].str in ["float"]:
       inc skipped
       continue
     let budget = run{"budget"}.getInt(corpus["settings"]["test_cases"].asInt)
@@ -42,3 +42,5 @@ for bad in ["",blob(@[%11]),blob(@[%true]),blob(@[%1,%2])]:
   try: discard replay(p,bad)
   except ValueError: caught = true
   doAssert caught
+text(3,12).check(proc(s:string):bool = s.runeLen in 3..12 and validateUtf8(s) == -1)
+binary(7,7).check(proc(s:seq[byte]):bool = s.len == 7)

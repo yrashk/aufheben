@@ -1,0 +1,2357 @@
+{
+  "seed": 2486600978742267623,
+  "cases": 60,
+  "control": false,
+  "batches": [
+    {
+      "family": "text",
+      "cases": 60,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 0,
+            "alphabet": "abc"
+          },
+          "seed": 4785282915754772577,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 2,
+            "maximum": 26,
+            "alphabet": "abc"
+          },
+          "seed": 4785151663749792471,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 2,
+            "maximum": 4,
+            "alphabet": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u007f\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087\u0088\u0089\u008a\u008b\u008c\u008d\u008e\u008f\u0090\u0091\u0092\u0093\u0094\u0095\u0096\u0097\u0098\u0099\u009a\u009b\u009c\u009d\u009e\u009f\u00a0\u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a8\u00a9\u00aa\u00ab\u00ac\u00ad\u00ae\u00af\u00b0\u00b1\u00b2\u00b3\u00b4\u00b5\u00b6\u00b7\u00b8\u00b9\u00ba\u00bb\u00bc\u00bd\u00be\u00bf\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d0\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d7\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00de\u00df\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f0\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f7\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00fe\u00ff\u0100\u0101\u0102\u0103\u0104\u0105\u0106\u0107\u0108\u0109\u010a\u010b\u010c\u010d\u010e\u010f\u0110\u0111\u0112\u0113\u0114\u0115\u0116\u0117\u0118\u0119\u011a\u011b\u011c\u011d\u011e\u011f\u0120\u0121\u0122\u0123\u0124\u0125\u0126\u0127\u0128\u0129\u012a\u012b\u012c\u012d\u012e\u012f\u0130\u0131\u0132\u0133\u0134\u0135\u0136\u0137\u0138\u0139\u013a\u013b\u013c\u013d\u013e\u013f\u0140\u0141\u0142\u0143\u0144\u0145\u0146\u0147\u0148\u0149"
+          },
+          "seed": 4785282915754772825,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 27,
+            "alphabet": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u007f\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087\u0088\u0089\u008a\u008b\u008c\u008d\u008e\u008f\u0090\u0091\u0092\u0093\u0094\u0095\u0096\u0097\u0098\u0099\u009a\u009b\u009c\u009d\u009e\u009f\u00a0\u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a8\u00a9\u00aa\u00ab\u00ac\u00ad\u00ae\u00af\u00b0\u00b1\u00b2\u00b3\u00b4\u00b5\u00b6\u00b7\u00b8\u00b9\u00ba\u00bb\u00bc\u00bd\u00be\u00bf\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d0\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d7\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00de\u00df\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f0\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f7\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00fe\u00ff\u0100\u0101\u0102\u0103\u0104\u0105\u0106\u0107\u0108\u0109\u010a\u010b\u010c\u010d\u010e\u010f\u0110\u0111\u0112\u0113\u0114\u0115\u0116\u0117\u0118\u0119\u011a\u011b\u011c\u011d\u011e\u011f\u0120\u0121\u0122\u0123\u0124\u0125\u0126\u0127\u0128\u0129\u012a\u012b\u012c\u012d\u012e\u012f\u0130\u0131\u0132\u0133\u0134\u0135\u0136\u0137\u0138\u0139\u013a\u013b\u013c\u013d\u013e\u013f\u0140\u0141\u0142\u0143\u0144\u0145\u0146\u0147\u0148\u0149"
+          },
+          "seed": 4785282915754772646,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 20,
+            "alphabet": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u007f\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087\u0088\u0089\u008a\u008b\u008c\u008d\u008e\u008f\u0090\u0091\u0092\u0093\u0094\u0095\u0096\u0097\u0098\u0099\u009a\u009b\u009c\u009d\u009e\u009f\u00a0\u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a8\u00a9\u00aa\u00ab\u00ac\u00ad\u00ae\u00af\u00b0\u00b1\u00b2\u00b3\u00b4\u00b5\u00b6\u00b7\u00b8\u00b9\u00ba\u00bb\u00bc\u00bd\u00be\u00bf\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d0\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d7\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00de\u00df\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f0\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f7\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00fe\u00ff\u0100\u0101\u0102\u0103\u0104\u0105\u0106\u0107\u0108\u0109\u010a\u010b\u010c\u010d\u010e\u010f\u0110\u0111\u0112\u0113\u0114\u0115\u0116\u0117\u0118\u0119\u011a\u011b\u011c\u011d\u011e\u011f\u0120\u0121\u0122\u0123\u0124\u0125\u0126\u0127\u0128\u0129\u012a\u012b\u012c\u012d\u012e\u012f\u0130\u0131\u0132\u0133\u0134\u0135\u0136\u0137\u0138\u0139\u013a\u013b\u013c\u013d\u013e\u013f\u0140\u0141\u0142\u0143\u0144\u0145\u0146\u0147\u0148\u0149"
+          },
+          "seed": 4785282915754772579,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 27,
+            "alphabet": "012azAZ\u03b2\ud83d\ude42"
+          },
+          "seed": 4785282915754776478,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 2,
+            "maximum": 11,
+            "alphabet": "\u03b2\ud83d\udd25a\u0000"
+          },
+          "seed": 4785282915754772705,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 25,
+            "alphabet": "01"
+          },
+          "seed": 4785282915754773089,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 2,
+            "alphabet": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u007f\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087\u0088\u0089\u008a\u008b\u008c\u008d\u008e\u008f\u0090\u0091\u0092\u0093\u0094\u0095\u0096\u0097\u0098\u0099\u009a\u009b\u009c\u009d\u009e\u009f\u00a0\u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a8\u00a9\u00aa\u00ab\u00ac\u00ad\u00ae\u00af\u00b0\u00b1\u00b2\u00b3\u00b4\u00b5\u00b6\u00b7\u00b8\u00b9\u00ba\u00bb\u00bc\u00bd\u00be\u00bf\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d0\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d7\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00de\u00df\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f0\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f7\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00fe\u00ff\u0100\u0101\u0102\u0103\u0104\u0105\u0106\u0107\u0108\u0109\u010a\u010b\u010c\u010d\u010e\u010f\u0110\u0111\u0112\u0113\u0114\u0115\u0116\u0117\u0118\u0119\u011a\u011b\u011c\u011d\u011e\u011f\u0120\u0121\u0122\u0123\u0124\u0125\u0126\u0127\u0128\u0129\u012a\u012b\u012c\u012d\u012e\u012f\u0130\u0131\u0132\u0133\u0134\u0135\u0136\u0137\u0138\u0139\u013a\u013b\u013c\u013d\u013e\u013f\u0140\u0141\u0142\u0143\u0144\u0145\u0146\u0147\u0148\u0149"
+          },
+          "seed": 4785282915754801054,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 3,
+            "alphabet": "abc"
+          },
+          "seed": 4785282915754772626,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 2,
+            "maximum": 6,
+            "alphabet": "abc123XYZ"
+          },
+          "seed": 4785282915754493179,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 6,
+            "alphabet": " !#%"
+          },
+          "seed": 4785282915754773378,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 5,
+            "alphabet": "\u03b2\ud83d\udd25a\u0000"
+          },
+          "seed": 4785282915754771600,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 12,
+            "alphabet": "0"
+          },
+          "seed": 4785282915754770903,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 24,
+            "alphabet": "01"
+          },
+          "seed": 4786408815661615201,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 31,
+            "alphabet": " !#%"
+          },
+          "seed": 4785282915754771943,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 6,
+            "alphabet": "\u03b2\ud83d\udd25a\u0000"
+          },
+          "seed": 4785282915750225969,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 3,
+            "maximum": 27,
+            "alphabet": "abc123XYZ"
+          },
+          "seed": 4785282915754772612,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 31,
+            "alphabet": "01"
+          },
+          "seed": 4785282915754772670,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 24,
+            "alphabet": "0"
+          },
+          "seed": 4785282915754774430,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 4,
+            "alphabet": "012azAZ\u03b2\ud83d\ude42"
+          },
+          "seed": 4785282915754772754,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 9,
+            "alphabet": "\u03b2\ud83d\udd25a\u0000"
+          },
+          "seed": 4785282915754772597,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 3,
+            "maximum": 3,
+            "alphabet": "012azAZ\u03b2\ud83d\ude42"
+          },
+          "seed": 4785282936656025461,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 23,
+            "alphabet": "0"
+          },
+          "seed": 4785282915754442692,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 32,
+            "alphabet": "0"
+          },
+          "seed": 4785282915754757950,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 28,
+            "alphabet": "abc123XYZ"
+          },
+          "seed": 4785282915754773634,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 17,
+            "alphabet": "abc"
+          },
+          "seed": 4785282915754774493,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 3,
+            "alphabet": "\u03b2\ud83d\udd25a\u0000"
+          },
+          "seed": 4785260937497034644,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 32,
+            "alphabet": "abc"
+          },
+          "seed": 4785282915754772502,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 2,
+            "alphabet": "0"
+          },
+          "seed": 4785283253892356501,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 23,
+            "alphabet": "abc123XYZ"
+          },
+          "seed": 4785282915754778490,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 31,
+            "alphabet": "abc123XYZ"
+          },
+          "seed": 4438089121100003230,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 4,
+            "alphabet": "01"
+          },
+          "seed": 4785282915754790400,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 27,
+            "alphabet": " !#%"
+          },
+          "seed": 4785282915822586337,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 29,
+            "alphabet": "abc"
+          },
+          "seed": 4785282890621003930,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 23,
+            "alphabet": "\u03b2\ud83d\udd25a\u0000"
+          },
+          "seed": 4785282915754710224,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 2,
+            "maximum": 32,
+            "alphabet": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u007f\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087\u0088\u0089\u008a\u008b\u008c\u008d\u008e\u008f\u0090\u0091\u0092\u0093\u0094\u0095\u0096\u0097\u0098\u0099\u009a\u009b\u009c\u009d\u009e\u009f\u00a0\u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a8\u00a9\u00aa\u00ab\u00ac\u00ad\u00ae\u00af\u00b0\u00b1\u00b2\u00b3\u00b4\u00b5\u00b6\u00b7\u00b8\u00b9\u00ba\u00bb\u00bc\u00bd\u00be\u00bf\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d0\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d7\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00de\u00df\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f0\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f7\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00fe\u00ff\u0100\u0101\u0102\u0103\u0104\u0105\u0106\u0107\u0108\u0109\u010a\u010b\u010c\u010d\u010e\u010f\u0110\u0111\u0112\u0113\u0114\u0115\u0116\u0117\u0118\u0119\u011a\u011b\u011c\u011d\u011e\u011f\u0120\u0121\u0122\u0123\u0124\u0125\u0126\u0127\u0128\u0129\u012a\u012b\u012c\u012d\u012e\u012f\u0130\u0131\u0132\u0133\u0134\u0135\u0136\u0137\u0138\u0139\u013a\u013b\u013c\u013d\u013e\u013f\u0140\u0141\u0142\u0143\u0144\u0145\u0146\u0147\u0148\u0149"
+          },
+          "seed": 4785244389931681657,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 2,
+            "maximum": 17,
+            "alphabet": " !#%"
+          },
+          "seed": 4785282915755464512,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 5,
+            "alphabet": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u007f\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087\u0088\u0089\u008a\u008b\u008c\u008d\u008e\u008f\u0090\u0091\u0092\u0093\u0094\u0095\u0096\u0097\u0098\u0099\u009a\u009b\u009c\u009d\u009e\u009f\u00a0\u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a8\u00a9\u00aa\u00ab\u00ac\u00ad\u00ae\u00af\u00b0\u00b1\u00b2\u00b3\u00b4\u00b5\u00b6\u00b7\u00b8\u00b9\u00ba\u00bb\u00bc\u00bd\u00be\u00bf\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d0\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d7\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00de\u00df\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f0\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f7\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00fe\u00ff\u0100\u0101\u0102\u0103\u0104\u0105\u0106\u0107\u0108\u0109\u010a\u010b\u010c\u010d\u010e\u010f\u0110\u0111\u0112\u0113\u0114\u0115\u0116\u0117\u0118\u0119\u011a\u011b\u011c\u011d\u011e\u011f\u0120\u0121\u0122\u0123\u0124\u0125\u0126\u0127\u0128\u0129\u012a\u012b\u012c\u012d\u012e\u012f\u0130\u0131\u0132\u0133\u0134\u0135\u0136\u0137\u0138\u0139\u013a\u013b\u013c\u013d\u013e\u013f\u0140\u0141\u0142\u0143\u0144\u0145\u0146\u0147\u0148\u0149"
+          },
+          "seed": 4785282915754772618,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 10,
+            "alphabet": "abc123XYZ"
+          },
+          "seed": 4785282926176546889,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 14,
+            "alphabet": "abc123XYZ"
+          },
+          "seed": 4785282915754611996,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 2,
+            "maximum": 29,
+            "alphabet": "012azAZ\u03b2\ud83d\ude42"
+          },
+          "seed": 4438089121100003230,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 3,
+            "maximum": 5,
+            "alphabet": "abc"
+          },
+          "seed": 4785282915754776673,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 2,
+            "maximum": 14,
+            "alphabet": "abc123XYZ"
+          },
+          "seed": 4785282915754772599,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 21,
+            "alphabet": "\u03b2\ud83d\udd25a\u0000"
+          },
+          "seed": 4785282915754772576,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 8,
+            "alphabet": "01"
+          },
+          "seed": 4785596189988699758,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 0,
+            "alphabet": "\u03b2\ud83d\udd25a\u0000"
+          },
+          "seed": 4785282915754772576,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 27,
+            "alphabet": "\u03b2\ud83d\udd25a\u0000"
+          },
+          "seed": 4785282915754827390,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 30,
+            "alphabet": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u007f\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087\u0088\u0089\u008a\u008b\u008c\u008d\u008e\u008f\u0090\u0091\u0092\u0093\u0094\u0095\u0096\u0097\u0098\u0099\u009a\u009b\u009c\u009d\u009e\u009f\u00a0\u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a8\u00a9\u00aa\u00ab\u00ac\u00ad\u00ae\u00af\u00b0\u00b1\u00b2\u00b3\u00b4\u00b5\u00b6\u00b7\u00b8\u00b9\u00ba\u00bb\u00bc\u00bd\u00be\u00bf\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d0\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d7\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00de\u00df\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f0\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f7\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00fe\u00ff\u0100\u0101\u0102\u0103\u0104\u0105\u0106\u0107\u0108\u0109\u010a\u010b\u010c\u010d\u010e\u010f\u0110\u0111\u0112\u0113\u0114\u0115\u0116\u0117\u0118\u0119\u011a\u011b\u011c\u011d\u011e\u011f\u0120\u0121\u0122\u0123\u0124\u0125\u0126\u0127\u0128\u0129\u012a\u012b\u012c\u012d\u012e\u012f\u0130\u0131\u0132\u0133\u0134\u0135\u0136\u0137\u0138\u0139\u013a\u013b\u013c\u013d\u013e\u013f\u0140\u0141\u0142\u0143\u0144\u0145\u0146\u0147\u0148\u0149"
+          },
+          "seed": 4786567837594348138,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 3,
+            "maximum": 4,
+            "alphabet": "0"
+          },
+          "seed": 4785282915754772574,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 6,
+            "alphabet": "012azAZ\u03b2\ud83d\ude42"
+          },
+          "seed": 4785282915754686007,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 2,
+            "alphabet": "abc"
+          },
+          "seed": 4785282915754773465,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 7,
+            "alphabet": "0"
+          },
+          "seed": 4785282915754772973,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 7,
+            "alphabet": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u007f\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087\u0088\u0089\u008a\u008b\u008c\u008d\u008e\u008f\u0090\u0091\u0092\u0093\u0094\u0095\u0096\u0097\u0098\u0099\u009a\u009b\u009c\u009d\u009e\u009f\u00a0\u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a8\u00a9\u00aa\u00ab\u00ac\u00ad\u00ae\u00af\u00b0\u00b1\u00b2\u00b3\u00b4\u00b5\u00b6\u00b7\u00b8\u00b9\u00ba\u00bb\u00bc\u00bd\u00be\u00bf\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d0\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d7\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00de\u00df\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f0\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f7\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00fe\u00ff\u0100\u0101\u0102\u0103\u0104\u0105\u0106\u0107\u0108\u0109\u010a\u010b\u010c\u010d\u010e\u010f\u0110\u0111\u0112\u0113\u0114\u0115\u0116\u0117\u0118\u0119\u011a\u011b\u011c\u011d\u011e\u011f\u0120\u0121\u0122\u0123\u0124\u0125\u0126\u0127\u0128\u0129\u012a\u012b\u012c\u012d\u012e\u012f\u0130\u0131\u0132\u0133\u0134\u0135\u0136\u0137\u0138\u0139\u013a\u013b\u013c\u013d\u013e\u013f\u0140\u0141\u0142\u0143\u0144\u0145\u0146\u0147\u0148\u0149"
+          },
+          "seed": 4785282915754776673,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 8,
+            "alphabet": "01"
+          },
+          "seed": 4785282933490640058,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 6,
+            "alphabet": "0"
+          },
+          "seed": 4785282915754776653,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 31,
+            "alphabet": "abc"
+          },
+          "seed": 4785282915754772615,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 13,
+            "alphabet": " !#%"
+          },
+          "seed": 4785282805389967547,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 29,
+            "alphabet": " !#%"
+          },
+          "seed": 4785282915761005145,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 3,
+            "alphabet": "01"
+          },
+          "seed": 4785282915754772697,
+          "budget": 33
+        }
+      ]
+    },
+    {
+      "family": "binary",
+      "cases": 60,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 11831312170141125708,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 3,
+            "maximum": 20
+          },
+          "seed": 11831312170141125705,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 6
+          },
+          "seed": 11831347354513214540,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 11
+          },
+          "seed": 11831312170141126067,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 32
+          },
+          "seed": 11831312170141125706,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 5,
+            "maximum": 29
+          },
+          "seed": 11831312170141125709,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 15
+          },
+          "seed": 11831312170141129804,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 11831312170141125710,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 5,
+            "maximum": 19
+          },
+          "seed": 11831312170141123685,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 11831312170141126122,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 4,
+            "maximum": 26
+          },
+          "seed": 11831312170140931884,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 5,
+            "maximum": 7
+          },
+          "seed": 11831312170144829628,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 4,
+            "maximum": 27
+          },
+          "seed": 11831312170141125555,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 5,
+            "maximum": 23
+          },
+          "seed": 11831312170141125095,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 24
+          },
+          "seed": 11831312170141124684,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 5,
+            "maximum": 12
+          },
+          "seed": 11831312170141289849,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 1,
+            "maximum": 23
+          },
+          "seed": 11838151531890358016,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 3,
+            "maximum": 18
+          },
+          "seed": 11831312170141125898,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "seed": 11831312170141123546,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 3,
+            "maximum": 30
+          },
+          "seed": 11831326467406498893,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 15
+          },
+          "seed": 11831312170141125683,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 10
+          },
+          "seed": 11831312170141124688,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "seed": 11831312170141126220,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 0,
+            "maximum": 11
+          },
+          "seed": 11831312170143110366,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "seed": 11831312170141125724,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 4,
+            "maximum": 8
+          },
+          "seed": 11831312170141125704,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 7
+          },
+          "seed": 11831312170141125785,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 5,
+            "maximum": 22
+          },
+          "seed": 11831312170141214017,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 30
+          },
+          "seed": 11831312170141126330,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 18
+          },
+          "seed": 11831312170191802666,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 4,
+            "maximum": 12
+          },
+          "seed": 11831312170141154539,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "seed": 11831312170141124024,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 4,
+            "maximum": 19
+          },
+          "seed": 11831312170141198619,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 11831742186854455697,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 15
+          },
+          "seed": 11831312170540195397,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 5,
+            "maximum": 13
+          },
+          "seed": 11831312170141247352,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 0,
+            "maximum": 19
+          },
+          "seed": 11827997781526936735,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "seed": 11831312170141125754,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 5,
+            "maximum": 7
+          },
+          "seed": 11831312170141125704,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "seed": 11831312170141125710,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 1,
+            "maximum": 22
+          },
+          "seed": 11831312000478092735,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 0,
+            "maximum": 27
+          },
+          "seed": 11831308244516615806,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "seed": 11831312170141125817,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 11831312170141136653,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 1,
+            "maximum": 25
+          },
+          "seed": 11831312170141125752,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 21
+          },
+          "seed": 11831312170099021140,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 5,
+            "maximum": 27
+          },
+          "seed": 11831312170141345864,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 3,
+            "maximum": 29
+          },
+          "seed": 11831312170141212281,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 4,
+            "maximum": 29
+          },
+          "seed": 11831312170141103523,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 4,
+            "maximum": 6
+          },
+          "seed": 11831312170141125708,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 11831312170149468211,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 5,
+            "maximum": 10
+          },
+          "seed": 11831312170141155924,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 15
+          },
+          "seed": 11831312170141127920,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 4,
+            "maximum": 7
+          },
+          "seed": 11831312170140944077,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 1,
+            "maximum": 19
+          },
+          "seed": 11831312170141273842,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 0,
+            "maximum": 21
+          },
+          "seed": 11831312170141122786,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 4,
+            "maximum": 5
+          },
+          "seed": 11831312170141125910,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 2,
+            "maximum": 28
+          },
+          "seed": 11831312170141125588,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 4,
+            "maximum": 6
+          },
+          "seed": 11831312170141125707,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "binary",
+            "minimum": 4,
+            "maximum": 8
+          },
+          "seed": 11831312169973961945,
+          "budget": 11
+        }
+      ]
+    },
+    {
+      "family": "unicode",
+      "cases": 60,
+      "failures": 1,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "text",
+              "minimum": 8,
+              "maximum": 36
+            },
+            "seed": 7083964852767277447,
+            "budget": 64
+          },
+          "reduced": {
+            "program": {
+              "kind": "text",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "seed": 7083964852767277447,
+            "budget": 64
+          },
+          "attempts": 2414,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 35,
+            "field": ".choice_nodes[0].value",
+            "rust": "?",
+            "candidate": "\"",
+            "rust_draws": [
+              "?"
+            ],
+            "candidate_draws": [
+              "\""
+            ]
+          },
+          "occurrences": 1
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 7083964852767277531,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 45
+          },
+          "seed": 7083964855330040305,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 30
+          },
+          "seed": 7083964852771506070,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 51
+          },
+          "seed": 7083956056674255322,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 3,
+            "maximum": 28
+          },
+          "seed": 7083964852759121689,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "seed": 7083964852767263050,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 8,
+            "maximum": 36
+          },
+          "seed": 7083964852767277447,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 26
+          },
+          "seed": 7083964951983108300,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 32
+          },
+          "seed": 7083964852838319865,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 55
+          },
+          "seed": 7083964987505816036,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 34
+          },
+          "seed": 7083964852767280676,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 8,
+            "maximum": 15
+          },
+          "seed": 7083964853576635744,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 2,
+            "maximum": 55
+          },
+          "seed": 7083964852497703884,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 8,
+            "maximum": 10
+          },
+          "seed": 7083964853573579874,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 7,
+            "maximum": 23
+          },
+          "seed": 7083964852767279579,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 6,
+            "maximum": 42
+          },
+          "seed": 7083964852767262506,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 6,
+            "maximum": 27
+          },
+          "seed": 7083964852767277906,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 8,
+            "maximum": 49
+          },
+          "seed": 7083964852767279999,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 50
+          },
+          "seed": 7083964852767278555,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 3,
+            "maximum": 14
+          },
+          "seed": 7083964852767279219,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 53
+          },
+          "seed": 7083964852767281627,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 35
+          },
+          "seed": 7083964852761281745,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 7,
+            "maximum": 63
+          },
+          "seed": 7083964852768740523,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 3,
+            "maximum": 15
+          },
+          "seed": 7083964852767277531,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 8,
+            "maximum": 15
+          },
+          "seed": 7083964852767277795,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 22
+          },
+          "seed": 7083964852767277348,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "seed": 7083964852767289788,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 60
+          },
+          "seed": 7083964852767280067,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 7,
+            "maximum": 37
+          },
+          "seed": 7083964852767281627,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 46
+          },
+          "seed": 7083964853577382628,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 3,
+            "maximum": 49
+          },
+          "seed": 7083964852767286769,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 7,
+            "maximum": 27
+          },
+          "seed": 7083964852767279232,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 7083964852767277461,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 7,
+            "maximum": 24
+          },
+          "seed": 7083964852768312286,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 7,
+            "maximum": 21
+          },
+          "seed": 7083964852767277799,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 2,
+            "maximum": 7
+          },
+          "seed": 7083964852767277463,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 19
+          },
+          "seed": 7083964852767285828,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 7,
+            "maximum": 50
+          },
+          "seed": 7083964852767277284,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 3,
+            "maximum": 48
+          },
+          "seed": 7083964852767277261,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 7083964852767277422,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 2,
+            "maximum": 26
+          },
+          "seed": 7083964852767277319,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 59
+          },
+          "seed": 7083964852767284772,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 7,
+            "maximum": 61
+          },
+          "seed": 7083964852767253312,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 10
+          },
+          "seed": 7083964852768130371,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 6,
+            "maximum": 17
+          },
+          "seed": 7084029821321787958,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 8,
+            "maximum": 37
+          },
+          "seed": 7083964853972487124,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 56
+          },
+          "seed": 7083964852767277530,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 7083964852767277534,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 52
+          },
+          "seed": 7083964852767277778,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 2,
+            "maximum": 26
+          },
+          "seed": 7083964852729718474,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 64
+          },
+          "seed": 7083964852767287772,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 48
+          },
+          "seed": 11362779220942274084,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 5,
+            "maximum": 58
+          },
+          "seed": 7083964852767277923,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "seed": 7083985480222984566,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 8,
+            "maximum": 42
+          },
+          "seed": 7083964852767281627,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 8,
+            "maximum": 41
+          },
+          "seed": 7083964852767282273,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "seed": 7083964852767281272,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 0,
+            "maximum": 56
+          },
+          "seed": 7083964852767277216,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 7,
+            "maximum": 30
+          },
+          "seed": 7083964852767277685,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "text",
+            "minimum": 4,
+            "maximum": 16
+          },
+          "seed": 7083964852767277961,
+          "budget": 12
+        }
+      ]
+    },
+    {
+      "family": "alphabet",
+      "cases": 60,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "",
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 9775308542216785308,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\udbff\udfff!",
+            "minimum": 3,
+            "maximum": 10
+          },
+          "seed": 9775308542216785310,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\u0301\u0301",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "seed": 9775308542216786531,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "aaaa0a0a0a0a00",
+            "minimum": 1,
+            "maximum": 13
+          },
+          "seed": 9775308542217788178,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "aaAa",
+            "minimum": 2,
+            "maximum": 15
+          },
+          "seed": 9775308542216205989,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "seed": 9775308542216784440,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "a\u0301!!a\ud83d\ude42a\u0000",
+            "minimum": 1,
+            "maximum": 9
+          },
+          "seed": 9775305022045818479,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "",
+            "minimum": 0,
+            "maximum": 15
+          },
+          "seed": 9775308542216534111,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "",
+            "minimum": 0,
+            "maximum": 15
+          },
+          "seed": 9775308542216789404,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\u03b2\u03b2\ud83d\ude42\udbff\udfff\u03b2\ud83d\ude42\ud83d\ude42\ud83d\ude42",
+            "minimum": 2,
+            "maximum": 13
+          },
+          "seed": 9775308542216790669,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "aA0aa\u0301AA0A!",
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 9775308542216785688,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "Z!!!0000!",
+            "minimum": 2,
+            "maximum": 6
+          },
+          "seed": 9775308542216785340,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "0a",
+            "minimum": 3,
+            "maximum": 12
+          },
+          "seed": 9775308542230279873,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 9775308542216785052,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "00",
+            "minimum": 1,
+            "maximum": 13
+          },
+          "seed": 9775308498216148981,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "A\u03b2\u0301\u0000\u03b2Z\udbff\udfff",
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 9775308541396333327,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\u0301\u0301\u0301\u0301\u0301\u0301\u0301",
+            "minimum": 2,
+            "maximum": 9
+          },
+          "seed": 9775308542216784038,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "ZAZZA",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "seed": 9775308542216785024,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\u0301aa\ud83d\ude42\ud83d\ude420\ud83d\ude42\ud83d\ude42",
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 9775308542217721004,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "Aa",
+            "minimum": 0,
+            "maximum": 14
+          },
+          "seed": 9775308542216037293,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\u0301\u0301",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 9775308542216862096,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "0",
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 9775308542215275451,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "0000000000000",
+            "minimum": 2,
+            "maximum": 7
+          },
+          "seed": 9775308542216785300,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\u03b2\udbff\udfffa\u0301a\u0301a",
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 9775380390151959139,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "A\u03b2\u03b2\u03b2\u03b2\u03b2\u03b2AA",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "seed": 9775308542216785315,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "0",
+            "minimum": 2,
+            "maximum": 10
+          },
+          "seed": 9775308542217902111,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "0aa",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "seed": 9775308542216783881,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "!!",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "seed": 9775308542236074049,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "!\udbff\udfff",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "seed": 9775308542216785310,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "",
+            "minimum": 0,
+            "maximum": 13
+          },
+          "seed": 9775308542220112149,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "00\ud83d\ude42\u03b2\ud83d\ude420\ud83d\ude4200\ud83d\ude42\ud83d\ude42\u03b200",
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 9775308542216789404,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\u0000a\u0000\u0000\u0000a0\u0000a!!aa\u0000",
+            "minimum": 2,
+            "maximum": 9
+          },
+          "seed": 9775308542216785760,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "AAA\u0000\u0000\ud83d\ude42A",
+            "minimum": 3,
+            "maximum": 6
+          },
+          "seed": 9775308542216784284,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\u03b2\u0301a\u0301\u0000\u0301a\u03b2\u0301\ud83d\ude42\u0301\u0301\ud83d\ude42\u0301",
+            "minimum": 1,
+            "maximum": 15
+          },
+          "seed": 9775308542216785820,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "!",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 9775308542216784284,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\u0301\ud83d\ude42\ud83d\ude42\ud83d\ude42\u0301\ud83d\ude42AAA\u0000\u0301\u0301\ud83d\ude42\u0000",
+            "minimum": 2,
+            "maximum": 10
+          },
+          "seed": 9775308542214044535,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "0\u0301\udbff\udfffA",
+            "minimum": 3,
+            "maximum": 13
+          },
+          "seed": 9784750556442975660,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\u0000\u0000!!\u0000!aa\u0000\ud83d\ude42a\u03b2",
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 9775308542216785349,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\u0000\u0000!!!!",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "seed": 9775308542216797562,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\udbff\udfff",
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 9775308542216785231,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "a\udbff\udfff\udbff\udfff\udbff\udfff\udbff\udfff\udbff\udfff\udbff\udfff\udbff\udfff\udbff\udfffaaaa",
+            "minimum": 2,
+            "maximum": 9
+          },
+          "seed": 9775308542216785274,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "0\u0000",
+            "minimum": 0,
+            "maximum": 11
+          },
+          "seed": 9775308542216784594,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\udbff\udfff",
+            "minimum": 3,
+            "maximum": 9
+          },
+          "seed": 9775308542216195376,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\udbff\udfffZ\udbff\udfff",
+            "minimum": 2,
+            "maximum": 8
+          },
+          "seed": 9775308542216785372,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "0\ud83d\ude420\u00000",
+            "minimum": 3,
+            "maximum": 14
+          },
+          "seed": 9775308542216782978,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\udbff\udfff\udbff\udfff\udbff\udfff\u0000AA\udbff\udfffA\u0000\udbff\udfff\udbff\udfffaA",
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 9775308542216793500,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "0!!AA\u03b2\ud83d\ude42\ud83d\ude42\u03b2A",
+            "minimum": 3,
+            "maximum": 11
+          },
+          "seed": 9775308542216785880,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "0",
+            "minimum": 0,
+            "maximum": 14
+          },
+          "seed": 9775308542216785308,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "a\ud83d\ude42\ud83d\ude42",
+            "minimum": 2,
+            "maximum": 16
+          },
+          "seed": 9775308542216785372,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "Z\u0000Z",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seed": 9775308647018246755,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "",
+            "minimum": 0,
+            "maximum": 14
+          },
+          "seed": 9775308542216785535,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\udbff\udfff\u0301",
+            "minimum": 3,
+            "maximum": 15
+          },
+          "seed": 9775308542216785299,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\udbff\udfff\ud83d\ude42\udbff\udfff",
+            "minimum": 3,
+            "maximum": 14
+          },
+          "seed": 9775308542216785304,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "seed": 9775308542216786531,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "!\udbff\udfff!\u0301\udbff\udfff!\u0301\u0301!!!",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "seed": 9775308542216547743,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "00\udbff\udfff\udbff\udfff0\u00000Z\u0000aZ0",
+            "minimum": 0,
+            "maximum": 15
+          },
+          "seed": 9775308542216779391,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "0\u0000\u03b20\u0301\u0000\u0000\u0000\u0000\u00000\u0000\u0000\u0000",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "seed": 9775308542216786434,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "ZZZZZ",
+            "minimum": 1,
+            "maximum": 15
+          },
+          "seed": 9775308542216891441,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\udbff\udfff\udbff\udfff\udbff\udfff\udbff\udfff\udbff\udfff\udbff\udfff\udbff\udfff",
+            "minimum": 2,
+            "maximum": 6
+          },
+          "seed": 9775308542216785540,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "text",
+            "alphabet": "\u03b2\u03b2aa\u03b2",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "seed": 9775308542216785315,
+          "budget": 10
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

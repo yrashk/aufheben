@@ -43,7 +43,10 @@ class Stream:
         return (self.word() >> 11) / (1 << 53)
 
     def index(self, n):
-        return n * (self.word() >> 32) >> 32
+        high, low = divmod(n * (self.word() >> 32), 1 << 32)
+        if low > (1 << 32) - n:
+            high += (low + ((n * (self.word() >> 32)) >> 32)) >> 32
+        return high
 
     def pick(self, pool):
         return pool[self.index(len(pool))]

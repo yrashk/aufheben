@@ -74,12 +74,17 @@ proc intDraw(tc: TestCase, lo, hi: int, dependent = false): int =
   tc.span("integer"):
     result = tc.integer(lo, hi, dependent)
 
+include sized
+include tree
+
 proc draw*(tc: TestCase, p: JsonNode): JsonNode =
   template lo: int = p["lo"].asInt
   template hi: int = p["hi"].asInt
   let kind = p["kind"].str
   tc.span(p.label):
     case kind
+    of "text","binary": result = tc.sized(p)
+    of "tree": result = tc.tree(p)
     of "constant": result = p["value"]
     of "integer": result = number(tc.integer(lo,hi))
     of "boolean","weighted":
