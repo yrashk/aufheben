@@ -1,0 +1,41 @@
+# Building the Aufheben field guide
+
+[GitHub Actions](../.github/workflows/pages.yml) builds on pull requests and pushes
+to master. Only master can deploy. In repository settings select GitHub Actions
+as the Pages source. The published artifact contains only generated HTML, CSS
+and JavaScript. There is no Jekyll step or custom domain override.
+
+From the repository root with Python 3.12, run
+
+```sh
+python -m venv /tmp/aufheben-pages
+. /tmp/aufheben-pages/bin/activate
+python -m pip install -r docs/requirements.txt
+python -m unittest discover -s docs
+python docs/build.py
+python -m http.server --directory docs/_site
+```
+
+## Maintaining the catalogs
+
+* Add an implementation to [ports.json](ports.json) and its local NATIVE.md.
+  Keep distinct entries for each upstream project sharing a language.
+  The generator checks the directories, source paths, origins, baseline pins
+  and project names. Results come from the checked-in baseline reports.
+* Each [property record](properties.json) describes a family in
+  [the differential generator](../properties/differential.py). Use its
+  `--family` string as the stable ID. The top-level `if family == "…"` or
+  `if family in (…)` inside `program` is its source reference. Multiple
+  IDs can share a block. The builder resolves exact line ranges from the
+  Python syntax tree and follows calls to local generator helpers.
+* Write or revise the explanation when changing a family. After reading the
+  affected code and description, run `python docs/build.py --review ID`
+  with all affected IDs separated by spaces. Commit the updated JSON.
+  Each reviewed digest covers the generator branch and its local helpers.
+  Moving code without changing its syntax preserves the digest. Changes to
+  the shared comparator, oracle or native implementations require separate
+  review. The checks cannot prove a prose description is correct.
+
+A direct link such as [counted-seven](https://yrashk.com/aufheben/properties.html#counted-seven)
+opens the named source excerpt. This catalog covers registered differential
+families. Standalone port tests and historical witnesses are tracked separately.

@@ -160,8 +160,12 @@ def program(tc, family):
         if family == "clone-failures":
             p["fail_at"] = num(0, hi)
         return p
-    if family in ("counted-three-wide", "counted-four", "counted-five", "counted-six", "counted-seven", "counted-eight", "counted-nine", "counted-ten"):
-        minimum = {"counted-three-wide": 3, "counted-four": 4, "counted-five": 5, "counted-six": 6, "counted-seven": 7, "counted-eight": 8, "counted-nine": 9, "counted-ten": 10}[family]
+    if family in ("counted-three-wide", "counted-four", "counted-five", "counted-six",
+                  "counted-seven", "counted-eight", "counted-nine", "counted-ten"):
+        minimum = {
+            "counted-three-wide": 3, "counted-four": 4, "counted-five": 5, "counted-six": 6,
+            "counted-seven": 7, "counted-eight": 8, "counted-nine": 9, "counted-ten": 10,
+        }[family]
         hi = num(max(4, minimum), 10)
         filtered = tc.draw(g.booleans())
         return dict(kind="counted", lo=0, hi=hi, sized=tc.draw(g.booleans()),
@@ -838,12 +842,14 @@ def program(tc, family):
         hi = num(1, 10)
         return dict(kind="list", lo=0, hi=hi, minimum=0, maximum=num(1, 6),
                     fail_at=num(1, hi))
-    lo = num(-100, 50)
-    hi = num(lo, 100)
-    if family == "list":
-        minimum = num(0, 3)
-        return dict(kind="list", lo=lo, hi=hi, minimum=minimum, maximum=num(minimum, 7))
-    return dict(kind=family, lo=lo, hi=hi)
+    if family in ("integer", "dependent", "list"):
+        lo = num(-100, 50)
+        hi = num(lo, 100)
+        if family == "list":
+            minimum = num(0, 3)
+            return dict(kind="list", lo=lo, hi=hi, minimum=minimum, maximum=num(minimum, 7))
+        return dict(kind=family, lo=lo, hi=hi)
+    raise ValueError(f"unknown family {family}")
 
 
 BUDGETS = (1, 2, 3, 8, 9, 10, 11, 12, 31, 32, 33, 64)

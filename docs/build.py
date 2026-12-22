@@ -1,0 +1,186 @@
+"""Generate a static field guide. No browser-side API or Python runtime required."""
+import argparse
+import json
+import math
+import shutil
+import subprocess
+import textwrap
+from html import escape as esc
+from pathlib import Path
+
+from pygments import highlight
+from pygments.formatters import HtmlFormatter
+from pygments.lexers import PythonLexer
+
+from catalog import DOCS, ROOT, SOURCE, catalog, differential, ports
+
+SITE = DOCS / '_site'
+SHA = subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip()
+REPO = 'https://github.com/yrashk/aufheben'
+TREE = f'{REPO}/tree/{SHA}'
+BLOB = f'{REPO}/blob/{SHA}'
+FORMATTER = HtmlFormatter(nowrap=True)
+LOGO = '<svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" d="M2 27 16 4l14 23M8 27l8-13 8 13"/><circle cx="16" cy="25" r="3.5" fill="var(--red)"/></svg>'
+
+
+def plate():
+    # Three ruled surfaces share one fold. Each line is a cubic Bézier.
+    parts = ['<svg viewBox="0 0 520 330" aria-hidden="true" class="plate" fill="none">',
+             '<path stroke="#b0aa9e" stroke-dasharray="2 5" d="M62 56V293 M459 24V272 M260 10V316 M27 169H493"/>']
+    for j, color in enumerate(('#242723','#c53a1c','#242723')):
+        y = 237 - j*77
+        for i in range(27):
+            t = i/26
+            x = 55+72*t
+            a = y+52*t
+            parts.append(f'<path stroke="{color}" stroke-width="1.05" d="M{x:.2f} {a:.2f} C{x+138:.2f} {a-163+165*t:.2f} {x+184:.2f} {a+132-232*t:.2f} {x+338:.2f} {a-31:.2f}"/>')
+        for x,b in ((55,y),(465,y+21)):
+            parts.append(f'<circle cx="{x}" cy="{b}" r="3.8" fill="{color}"/>')
+    parts.append('<path d="M45 30h18m-9-9v18m399 261h18m-9-9v18" stroke="currentColor"/></svg>')
+    return ''.join(parts)
+
+
+def page(file, title, body):
+    nav = [('index.html#implementations','Implementations'), ('properties.html','Properties'),
+           ('baselines.html','Baselines'), (BLOB+'/FINDINGS.md','Findings ↗')]
+    links = ''.join(f'<a href="{url}" class="{"here" if url == file else ""}">{label}</a>' for url,label in nav)
+    html = f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title} · Aufheben</title>
+<meta name="description" content="An executable specification for Hegel. Explore native implementations, property generators and comparisons with original bindings.">
+<link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="index.html">{LOGO}Aufheben</a><nav>{links}</nav>
+<a class="github" href="{REPO}">GitHub ↗</a></header>
+<main id="main">{body}</main>
+<footer><a class="brand" href="index.html">{LOGO}Aufheben</a>
+<a href="{BLOB}/CONFORMANCE.md">Coverage and limits ↗</a>
+<a href="{REPO}/commit/{SHA}">Revision {SHA[:8]} ↗</a></footer>
+</body></html>'''
+    (SITE/file).write_text(html.replace("↗", '<svg class="external" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" d="M2 10 10 2M3 2h7v7"/></svg>'))
+
+
+def toolbar(kind, groups, count):
+    options = ''.join(f'<option>{esc(group)}</option>' for group in groups)
+    select = f'<select aria-label="Filter {kind}" id="group"><option value="">All {"topics" if kind=="properties" else "origins"}</option>{options}</select>' if groups else ''
+    return f'''<div class="toolbar"><label><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+    <g stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></g></svg>
+    <input type="search" id="q" aria-label="Search {kind}" placeholder="Search {kind}"></label>{select}
+    <output aria-live="polite">{count} of {count}</output></div>
+    <p hidden id="empty">No matches. <button id="clear">Clear filters</button></p>'''
+
+
+def name(p):
+    return esc(p['language']) + (f' <small>{esc(p["project"])}</small>' if p['project'] else '')
+
+
+def home(data, items):
+    rows = []
+    for p in data:
+        folder = p['directory']
+        origin = p['origin']
+        suffix = f"#{folder}-{p['project']}" if p['project'] else ''
+        tag = 'adapt' if origin=='Native adaptation' else 'new'
+        bridge = esc(p['bridge'] or '—')
+        rows.append(f'''<tr data-group="{origin}"><th scope="row"><a href="{TREE}/implementations/{folder}">{name(p)}</a></th>
+        <td><span class="tag {tag}">{origin}</span></td><td class="bridge">{bridge}</td>
+        <td><a href="{BLOB}/implementations/{folder}/NATIVE.md{suffix}">Notes ↗</a></td></tr>''')
+    n = len({p['directory'] for p in data})
+    page('index.html','An executable specification',f'''
+    <section class="hero"><div><div class="kicker">Property-based testing</div>
+    <h1>Aufheben<span>.</span></h1>
+    <p>One executable specification for <a href="https://hegel.dev/">Hegel</a>.<br>Independent engines in {n} languages.</p>
+    <a class="cta" href="properties.html">Explore {len(items)} properties <b>→</b></a></div>
+    <figure>{plate()}<figcaption>Fig. 01 &nbsp; / &nbsp; Preserve, abolish, elevate</figcaption></figure></section>
+    <div class="principles">
+    <article><i>01</i><h3>Preserve</h3><p>Record how Hegel draws values, rejects cases and shrinks failures for a given seed.</p></article>
+    <article><i>02</i><h3>Abolish</h3><p>Remove the dependency on Hegel’s Rust core. Each engine runs in its own language.</p></article>
+    <article><i>03</i><h3>Elevate</h3><p>Turn observed behavior into shared tests. Generate fresh programs and shrink any differences.</p></article></div>
+    <section id="implementations"><div class="kicker">01 / Native engines</div><h2>Implementations</h2>
+    <p class="intro">A native adaptation retains code from an upstream binding. A frontend written from scratch can still follow an existing API or reuse its tests.
+    Open the notes to see what changed.</p>
+    {toolbar('implementations',['Native adaptation','From scratch'],len(rows))}
+    <table><thead><tr><th>Language</th><th>Frontend origin</th><th class="bridge">Original bridge</th><th>Source</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p class="note">Ruby and Swift each have two APIs. A dash marks a new language without a corresponding original binding. See the <a href="{BLOB}/CONFORMANCE.md">coverage matrix</a> for tested behavior and remaining gaps.</p></section>''')
+
+
+def baselines(data):
+    rows = []
+    for p in data:
+        if not p.get('report'):
+            continue
+        r = p['report']
+        c = r['counts']
+        url = f"{BLOB}/baselines/reports/{p['baseline']}.json"
+        rows.append(f'''<tr data-group=""><th scope="row"><a href="{url}">{name(p)} ↗</a></th>
+        <td>{esc(r['identity']['core'])}</td><td>{c['run_matches']} / {c['runs']}</td>
+        <td>{c['replay_matches']} / {c['replays']}</td></tr>''')
+    page('baselines.html','Original bindings',f'''<section class="sub"><div class="kicker">03 / Comparison</div>
+    <h1>Original bindings<span>.</span></h1>
+    <p class="intro">These runs use the unmodified bindings with their own Rust cores.
+    Each fraction shows matches out of attempted cases. Select a language to inspect its report.</p>
+    <p class="note">Python compares full traces. The other reports compare draws, verdicts and status.
+    Skipped cases are excluded. Versions and API coverage differ, so the fractions cannot rank the native ports.
+    <a href="{BLOB}/baselines/README.md">Read the method ↗</a></p>
+    {toolbar("bindings",[],len(rows))}
+    <table class="results"><thead><tr><th>Binding</th><th>Core</th><th>Runs</th><th>Replays</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table></section>''')
+
+
+def excerpt(lines, block, label):
+    first, last = block.lineno, block.end_lineno
+    text = textwrap.dedent(''.join(lines[first-1:last]))
+    code = highlight(text, PythonLexer(), FORMATTER)
+    return f'''<div class="codehead">{esc(label)} · Python
+    <a href="{BLOB}/properties/differential.py#L{first}-L{last}">differential.py · L{first}–{last} ↗</a></div>
+    <pre tabindex="0"><code>{code}</code></pre>'''
+
+
+def guide(items, branches, source):
+    lines = source.splitlines(keepends=True)
+    cards = []
+    for item in items:
+        key = item['id']
+        block, *helpers = branches[key]
+        label = esc(item['group']) + (' · Opt-in' if key in differential.EXPERIMENTAL else '')
+        extra = ''.join(excerpt(lines,h,h.name) for h in sorted(helpers,key=lambda h:h.lineno))
+        cards.append(f'''<details id="{key}" data-group="{esc(item['group'])}">
+        <summary><span class="topic">{label}</span><strong>{key}</strong>
+        <span class="desc">{esc(item["description"])}</span></summary>
+        <div class="excerpt"><a class="perma" href="#{key}">Link to this property #</a>
+        {excerpt(lines,block,'Program generator')}
+        {f'<details class="helpers"><summary>Shared helpers</summary>{extra}</details>' if helpers else ''}
+        </div></details>''')
+    page('properties.html','Property guide',f'''<section class="sub"><div class="kicker">02 / Executable specification</div>
+    <h1>Property guide<span>.</span></h1>
+    <p class="intro">Open a property to read the Python that generates its test programs.
+    Each ID is also a <code>--family</code> argument. The suite has {len(differential.FAMILIES)} default families and {len(differential.EXPERIMENTAL)} opt-in families.</p>
+    <p class="note">For the same program, seed and budget, the <a href="{BLOB}/properties/conformance.py">shared comparison</a> checks choices, rejections, shrink attempts and final results against the <a href="{BLOB}/properties/oracle.py">oracle</a>.
+    A listed property does not imply every port passes it.</p>
+    {toolbar('properties', sorted({i['group'] for i in items}), len(cards))}
+    <div class="cards">{''.join(cards)}</div></section>''')
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--review', nargs='+', default=[], metavar='ID')
+    args = parser.parse_args()
+    path = DOCS/'properties.json'
+    items = json.loads(path.read_text())
+    source = SOURCE.read_text()
+    branches = catalog(items,source,args.review)
+    data = ports(json.loads((DOCS/'ports.json').read_text()))
+    if args.review:
+        path.write_text(json.dumps(items,indent=2,ensure_ascii=False)+'\n')
+    SITE.mkdir(exist_ok=True)
+    for asset in ('site.js','style.css'):
+        shutil.copyfile(DOCS/asset, SITE/asset)
+    home(data,items)
+    guide(items,branches,source)
+    baselines(data)
+    print(f"Published locally to {SITE}: {len(data)} APIs, {len(items)} properties, {sum('report' in p for p in data)} baselines")
+
+
+if __name__ == '__main__':
+    main()

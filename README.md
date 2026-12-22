@@ -8,6 +8,8 @@ Which is almost exactly what we're doing:
 - Abolish dependence on its reference implementation.
 - Elevate its behavior into an independently executable specification.
 
+[Read the property guide](https://yrashk.com/aufheben/properties.html) for explanations and highlighted source for each differential family. [Compare the original bindings](https://yrashk.com/aufheben/baselines.html) or [build the site locally](docs/README.md).
+
 [Conformance findings](FINDINGS.md) collect reproducible differences between the original bindings, the Rust-backed oracle and native ports.
 
 ## How it works

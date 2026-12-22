@@ -1,0 +1,878 @@
+[
+  {
+    "id": "integer",
+    "group": "Integers",
+    "description": "Draw inside inclusive signed bounds, including ranges where the endpoints coincide. Compare both the integer and the recorded constraints.",
+    "reviewed": "65878139f03141a0419787727d409d75c74ba2342857462feacd34c10d645399"
+  },
+  {
+    "id": "wide",
+    "group": "Integers",
+    "description": "Draw across the full signed range of a generated bit width. Check the negative endpoint and the asymmetric positive endpoint.",
+    "reviewed": "c6cbe8a9e0d65ae847c735f25f86be5647d4955a5bcb3f9abba77021ce81a769"
+  },
+  {
+    "id": "dependent",
+    "group": "Integers",
+    "description": "Draw two endpoints, then draw a third integer between them. The final choice must use the ordered endpoints from this run.",
+    "reviewed": "65878139f03141a0419787727d409d75c74ba2342857462feacd34c10d645399"
+  },
+  {
+    "id": "integer-edges",
+    "group": "Integers",
+    "description": "Check sampling at integer boundaries where a small change in range changes the sampling algorithm.",
+    "reviewed": "f7526b753346017755c78331e28c6fc38ebc33bf77dc2c2e0ec2264f70bf28f1"
+  },
+  {
+    "id": "dependent-edges",
+    "group": "Integers",
+    "description": "Use boundary-sized ranges for the first two draws and verify that their dependent interval keeps exact integer precision.",
+    "reviewed": "f7526b753346017755c78331e28c6fc38ebc33bf77dc2c2e0ec2264f70bf28f1"
+  },
+  {
+    "id": "integer-landmarks",
+    "group": "Integers",
+    "description": "Center intervals on decimal powers, factorials and products of primes. Compare sampling on both sides of the small-range cutoff.",
+    "reviewed": "0db48836af9d07f9f30e3dfebb46ea7137c4f91c1dc67bef6bf965a1bd2c7e24"
+  },
+  {
+    "id": "integer-tails",
+    "group": "Integers",
+    "description": "Sample far from zero near the point where binary64 can no longer represent adjacent integers. Check rounding in both tails.",
+    "reviewed": "e278fd9f0d90dfbefce339d6f5e78b0e0c25bca5a96a918c52b16249b7fd90fb"
+  },
+  {
+    "id": "integer-int63",
+    "group": "Integers",
+    "description": "Cross the limits of a signed 63-bit machine integer. Check that values and bounds survive the transition to a larger representation.",
+    "reviewed": "ae76575e1039cc1375b87f8221ba561d604a744ec3e8779b36ab60c8bcef9fb6"
+  },
+  {
+    "id": "integer-upper-seam",
+    "group": "Integers",
+    "description": "Straddle 2⁶³ with a narrow interval. Check the transition from ordinary JSON numbers to tagged decimal integers.",
+    "reviewed": "40ab7e5494cc5a47ce8d55077c08ae8721df0f3debf3d32fba9dad4d343cce15"
+  },
+  {
+    "id": "integer-seam",
+    "group": "Integers",
+    "description": "Move a narrow interval across either signed 64-bit boundary. Preserve both signs and the exact tagged magnitude.",
+    "reviewed": "40ab7e5494cc5a47ce8d55077c08ae8721df0f3debf3d32fba9dad4d343cce15"
+  },
+  {
+    "id": "integer-i128-seam",
+    "group": "Integers",
+    "description": "Sample around the endpoints of signed 128-bit integers, including the first value that requires a wider type.",
+    "reviewed": "dc9f8d42c973bc37066c2e34fad0034cf45279332d9d02b07d886d297b7fb71b"
+  },
+  {
+    "id": "bigint",
+    "group": "Integers",
+    "description": "Draw near powers of two up to 1,024 bits. Check the exact magnitude for narrow intervals and very wide ones.",
+    "reviewed": "8431db00ebf514ba336f0c19e1e346cb315daa046f6299980063ccb85fa33cd4"
+  },
+  {
+    "id": "unsigned64",
+    "group": "Integers",
+    "description": "Generate nonnegative integers across unsigned 64-bit ranges. Values above the signed maximum must remain positive.",
+    "reviewed": "07be1761bbf240f05dd89db45cebd3bb31eda9f2d4951b5cc604874965ff0712"
+  },
+  {
+    "id": "dependent-unsigned",
+    "group": "Integers",
+    "description": "Feed large unsigned draws into a new interval. Verify the third draw keeps the exact dependent bounds.",
+    "reviewed": "cfc78f1ace15c43567de2d38b5c7080b02c92d873d9afeab4cfe7ae0e27645de"
+  },
+  {
+    "id": "dependent-span",
+    "group": "Integers",
+    "description": "Vary the width of a dependent interval and compare the primitive choices made as that interval narrows.",
+    "reviewed": "215e479fc8814f09e2cc8da2637393963bd4f85294408ea500676613d2fa7589"
+  },
+  {
+    "id": "signed-wide-tail",
+    "group": "Integers",
+    "description": "Probe extreme signed intervals where adjacent cumulative probabilities may round to the same value. Compare the fallback samples.",
+    "reviewed": "2b2ebfab5945e44356c1695d7c5cf2da2c83e60fdd0158238081f0726c79c6be"
+  },
+  {
+    "id": "threshold",
+    "group": "Scalar shrinking",
+    "description": "Fail when an integer reaches a positive threshold. Compare the proposals used to find the smallest failing integer.",
+    "reviewed": "5a94e59d6a67b0a3f8f9e62e5ef2c6d1d9e0ac5fc5a6b1d126411a186729de46"
+  },
+  {
+    "id": "even",
+    "group": "Scalar shrinking",
+    "description": "Reject odd integers before applying a failure threshold. Check that rejected probes never become the accepted minimum.",
+    "reviewed": "5a94e59d6a67b0a3f8f9e62e5ef2c6d1d9e0ac5fc5a6b1d126411a186729de46"
+  },
+  {
+    "id": "window",
+    "group": "Scalar shrinking",
+    "description": "Fail only inside an inclusive positive interval. Passing values above the window must stay distinguishable from failing values.",
+    "reviewed": "6936d9bff72613f44571d0d4b9e2e077d75df3cef1dc5975dabcefa5ec11a2e2"
+  },
+  {
+    "id": "divisible",
+    "group": "Scalar shrinking",
+    "description": "Keep only multiples of a divisor, then fail above a threshold. Check the search through gaps between valid values.",
+    "reviewed": "6936d9bff72613f44571d0d4b9e2e077d75df3cef1dc5975dabcefa5ec11a2e2"
+  },
+  {
+    "id": "divisible-window",
+    "group": "Scalar shrinking",
+    "description": "Combine a divisibility assumption with a bounded failure interval. Compare rejected gaps and passing values on both sides.",
+    "reviewed": "b9e5a201593db96982882bd5a1329fe0ce5aacc2dd242c50fe2633bb8e2436ff"
+  },
+  {
+    "id": "shifted-divisible",
+    "group": "Scalar shrinking",
+    "description": "Move a divisibility condition away from zero. Check rounding to reachable multiples during shrinking.",
+    "reviewed": "dd4cb8675504329bcb75b6be02e7611048255e3e9c8290bc4f366bbd50f8c084"
+  },
+  {
+    "id": "shifted-window",
+    "group": "Scalar shrinking",
+    "description": "Shrink a narrow interval around a signed power of two. Watch the search as integer encodings or floating-point spacing change.",
+    "reviewed": "cca34bcb5f706c74cc8d0ab323728ebd5ee6eb605a9b2cf0acf71a4b70cd7f4a"
+  },
+  {
+    "id": "negative-window",
+    "group": "Scalar shrinking",
+    "description": "Restrict failures to negative integers and check which negative candidate survives each step toward zero.",
+    "reviewed": "818b8b126f45d96776d198830563096e870c8c7a3342ebaee1747eaa0f4f752d"
+  },
+  {
+    "id": "crossing-window",
+    "group": "Scalar shrinking",
+    "description": "Draw on both sides of zero but fail only in a negative interval. Check the search toward the negative endpoint closest to zero.",
+    "reviewed": "fef804a92a5042e332306ddcae5fcdc94f6e519ea5b41194e30d8e523c9c4f44"
+  },
+  {
+    "id": "offset-threshold",
+    "group": "Scalar shrinking",
+    "description": "Shift the lower bound of a threshold problem. Compare reductions relative to the closest reachable endpoint.",
+    "reviewed": "6cb15e046709a15ada6158834ff3faee58bf6682c0a30e0160dc699b578af292"
+  },
+  {
+    "id": "unsigned-threshold",
+    "group": "Scalar shrinking",
+    "description": "Shrink nonnegative values with a positive failure threshold. Check that the search stays in the unsigned interval.",
+    "reviewed": "27e1a7de735b745c33bdc3537a13640fbea10b05490933f02b9c967339622888"
+  },
+  {
+    "id": "int32-window",
+    "group": "Scalar shrinking",
+    "description": "Place a narrow failure interval near a 32-bit boundary, sometimes requiring even inputs. Preserve sign and parity.",
+    "reviewed": "fa6742f9f7f95fe5ba0194fa5de856d0326f2ddfe227c39a1529e9be326ee14e"
+  },
+  {
+    "id": "integer-tag-window",
+    "group": "Scalar shrinking",
+    "description": "Shrink across the 60-bit small-integer boundary on the BEAM. Accepted choices must retain their exact wire representation.",
+    "reviewed": "600c6afd9bce702468b4ceaf83373fb24dd6c647aab7c69e2f6e075bed9a5d76"
+  },
+  {
+    "id": "integer-byte-window",
+    "group": "Scalar shrinking",
+    "description": "Move a failure window across integer byte widths. Check both the search history and the encoded failure.",
+    "reviewed": "5e05c931b24e8b4f6700d19248f1754a3743d5beaa589a2769c4cee8bf76b2b9"
+  },
+  {
+    "id": "bounded-integral",
+    "group": "Scalar shrinking",
+    "description": "Choose a signed or unsigned 8-, 16- or 32-bit range and make a small region at one end fail. Check the endpoint probes.",
+    "reviewed": "82793a4b41eab44631706235e07288cc7bd5860422fd769d7ef89f325f2c0b25"
+  },
+  {
+    "id": "i128-failure",
+    "group": "Scalar shrinking",
+    "description": "Shrink failures near 128-bit limits. Compare intermediate arithmetic and the exact final integer stored for replay.",
+    "reviewed": "7bf6ae5702f4c5e140b12ef0f1355bc1e08e6a864b646389a00427f6e32512e6"
+  },
+  {
+    "id": "mapped",
+    "group": "Scalar shrinking",
+    "description": "Transform an integer by scaling and adding an offset. Compare the failing output and its underlying primitive choice.",
+    "reviewed": "b9a7e842c6103c41fbf6170efbab84669b4d8e1899266b99d0c2d54a6e1b8810"
+  },
+  {
+    "id": "mapped-even",
+    "group": "Scalar shrinking",
+    "description": "Filter the mapped case by parity and compare rejection with the threshold applied to the transformed value.",
+    "reviewed": "b9a7e842c6103c41fbf6170efbab84669b4d8e1899266b99d0c2d54a6e1b8810"
+  },
+  {
+    "id": "mapped-window",
+    "group": "Scalar shrinking",
+    "description": "Construct a reachable failure window after a linear transformation. Check that shrinking respects the reachable output spacing.",
+    "reviewed": "6b40ffd98f0b22cf9eaaffbaf4edda08658863497587ccf298e8d1cf540f105f"
+  },
+  {
+    "id": "descending-map",
+    "group": "Scalar shrinking",
+    "description": "Use a negative scale so that smaller inputs can produce larger outputs. Check which underlying choices preserve failure.",
+    "reviewed": "285add3cf489839173c24937db80e9de497df818c5f39fbeebe101e88d596297"
+  },
+  {
+    "id": "filter",
+    "group": "Rejection and exhaustion",
+    "description": "Filter out multiples of a divisor and compare the retries needed to draw an allowed value.",
+    "reviewed": "10d0b51fd1afdbd8d234ead9da92266eb2b7b78b3bbe3e1e41b6d5fd839057f9"
+  },
+  {
+    "id": "filter-boundaries",
+    "group": "Rejection and exhaustion",
+    "description": "Begin a narrow interval at a rejected multiple. A rejected singleton exhausts the local retry budget.",
+    "reviewed": "bdd0d11b7f1121c34865940686275f26a335c37b952473ffab7c0a987673eb0c"
+  },
+  {
+    "id": "sparse",
+    "group": "Rejection and exhaustion",
+    "description": "Accept only multiples of a relatively large divisor. Compare rejected attempts and how quickly the valid-case budget fills.",
+    "reviewed": "561cd6e3b99d9c1993f1090259883fc739c5ba79126b2dfec278a8a6655a3f8d"
+  },
+  {
+    "id": "sparse-threshold",
+    "group": "Rejection and exhaustion",
+    "description": "Shrink a sparsely accepted failure with filter health checks suppressed. Compare searches across large rejected gaps.",
+    "reviewed": "70eec6ed558f7b894690394d66d01906899c1919bdbddbd1dd1d4e60c2ce0152"
+  },
+  {
+    "id": "exhausted",
+    "group": "Rejection and exhaustion",
+    "description": "Choose a positive interval with no accepted multiple. Check termination with and without suppression of filter health checks.",
+    "reviewed": "6ee0f7383442a60ac848af06ff4db90fbcd1566501f79ca3db95a335cfb77318"
+  },
+  {
+    "id": "discard",
+    "group": "Rejection and exhaustion",
+    "description": "Filter a singleton whose only value is rejected. Compare local retries, discarded cases and the final health outcome.",
+    "reviewed": "68f30a5aacb0fdb7b333f44c00a04f54811a33ceac06ab26b4d34718a36963c5"
+  },
+  {
+    "id": "boolean",
+    "group": "Probability and floats",
+    "description": "Compare the Boolean sequence for a fixed seed, including the probability and forced-choice metadata.",
+    "reviewed": "66ab6b0508c9261fb200dff7150aab1b4aa76350101b31d41b45e444ab369c25"
+  },
+  {
+    "id": "weighted",
+    "group": "Probability and floats",
+    "description": "Vary the probability of true and compare the weighted Boolean decisions and recorded probability.",
+    "reviewed": "f2e166bbf61336a0c19a7fb75350c9cdf6d09d72d0804f148f4711bbb0319830"
+  },
+  {
+    "id": "probability-edges",
+    "group": "Probability and floats",
+    "description": "Probe probabilities exponentially close to zero or one. Check when rounding makes the outcome deterministic.",
+    "reviewed": "18593e67e7fde5d07dea61437c5546ca6740cc7d8c33ebc608516a31dd20f8ff"
+  },
+  {
+    "id": "probability-neighbors",
+    "group": "Probability and floats",
+    "description": "Compare adjacent representable probabilities near decision boundaries. A one-bit change can alter which choices are forced.",
+    "reviewed": "19d9ed0914dfdc9d8f4bcc5c44fa1cc88088fbc91c29ec1313f29999b5f356b5"
+  },
+  {
+    "id": "probability-mantissa",
+    "group": "Probability and floats",
+    "description": "Vary the significant bits of a Boolean probability and check how they affect sampling and trace precision.",
+    "reviewed": "f0aa5d037f57955809c0e29eddef5b57561ba67706c7a43cda867aa94ff64c21"
+  },
+  {
+    "id": "probability-half",
+    "group": "Probability and floats",
+    "description": "Sample around one half to check the transition between balanced and biased Boolean draws.",
+    "reviewed": "7c636e2b0dde595c3c9b3c295e26f9bd6b20cd9e8787e3e3274cdf38a9490776"
+  },
+  {
+    "id": "float32",
+    "group": "Probability and floats",
+    "description": "Draw single-precision values and compare the rounded bits with the underlying floating-point choice.",
+    "reviewed": "1484cb27242d37f17024f4ab5deb549e2d809b18b1e69ccbe4fa67d39dcffdfa"
+  },
+  {
+    "id": "float64",
+    "group": "Probability and floats",
+    "description": "Draw double-precision values and compare exact bits, including exceptional values allowed by the generated bounds.",
+    "reviewed": "1484cb27242d37f17024f4ab5deb549e2d809b18b1e69ccbe4fa67d39dcffdfa"
+  },
+  {
+    "id": "float-bounds",
+    "group": "Probability and floats",
+    "description": "Apply floating-point limits and compare which values are admitted at the endpoints.",
+    "reviewed": "d6741da86aa331dd2efe8bbb4b8185d0263d76ea148bc70ea1acf1f05f218be7"
+  },
+  {
+    "id": "float-adjacent",
+    "group": "Probability and floats",
+    "description": "Restrict draws to neighboring representable values. Verify the sampler never inserts an unrepresentable midpoint.",
+    "reviewed": "e192fbb3b78226147c456016147436b6de81562dbc0adde87eb1bce359dc38c8"
+  },
+  {
+    "id": "float-subnormal",
+    "group": "Probability and floats",
+    "description": "Draw tiny values below the normal range. Check that subnormal bits survive rather than rounding prematurely to zero.",
+    "reviewed": "f4061f31ef4edebb287ad8df49e8ba731e6672d6473972da136d207d5f0ffe6f"
+  },
+  {
+    "id": "float-fraction",
+    "group": "Probability and floats",
+    "description": "Use fractional bounds and check how the sampler maps them to representable values in the selected precision.",
+    "reviewed": "f4061f31ef4edebb287ad8df49e8ba731e6672d6473972da136d207d5f0ffe6f"
+  },
+  {
+    "id": "float-normal-seam",
+    "group": "Probability and floats",
+    "description": "Cross the boundary between subnormal and normal numbers and compare the exact bits on both sides.",
+    "reviewed": "68820d399fed2b7084e72f42bfce97d68faf3b8d6be30f4402cba7dc6ded85da"
+  },
+  {
+    "id": "float-zero",
+    "group": "Probability and floats",
+    "description": "Exercise intervals around zero. Preserve the distinction between positive zero and negative zero in values and bounds.",
+    "reviewed": "18cfdcd5e5dd3111005d312feb77965c002c3628a83e377a3342d7eb1164f203"
+  },
+  {
+    "id": "float-extremes",
+    "group": "Probability and floats",
+    "description": "Probe limits near the largest representable magnitudes and check the handling of finite and infinite endpoints.",
+    "reviewed": "cc56a23ce95506ee4d0d384e2253ac21f8baf8d1c63c710c2b1d0d8e7e47b775"
+  },
+  {
+    "id": "binary",
+    "group": "Text and bytes",
+    "description": "Draw a byte sequence between generated length limits and compare all bytes, including embedded zeros.",
+    "reviewed": "3a48d013db7a1e4cf99e9b3e3bfbf09c1eb8f97d93c8a0c5f8ff481536f8b8e7"
+  },
+  {
+    "id": "text",
+    "group": "Text and bytes",
+    "description": "Draw bounded text from an explicit alphabet. Check scalar length and exact character order for ASCII and multibyte characters.",
+    "reviewed": "3a48d013db7a1e4cf99e9b3e3bfbf09c1eb8f97d93c8a0c5f8ff481536f8b8e7"
+  },
+  {
+    "id": "unicode",
+    "group": "Text and bytes",
+    "description": "Generate text without a custom alphabet. Compare the default Unicode choices and resulting scalar counts.",
+    "reviewed": "70c0e4baa3f658d4d169f9ff0be0e0f9bbf0ac3256e508981639ae396d39404d"
+  },
+  {
+    "id": "alphabet",
+    "group": "Text and bytes",
+    "description": "Build an alphabet containing repeats, combining marks and supplementary characters. Compare the effective character set.",
+    "reviewed": "f0b89392ab35c461bb6b442216c1ea2a7260cdf1b31a57e61aa1e305e0456414"
+  },
+  {
+    "id": "alphabet-order",
+    "group": "Text and bytes",
+    "description": "Reverse and duplicate an alphabet around the digit and letter ordering pivots. Check the resulting sampling order.",
+    "reviewed": "49aac348c530a50f2f34197287a15de03ca2561aeb26290384a6313c691aef6e"
+  },
+  {
+    "id": "unicode-seams",
+    "group": "Text and bytes",
+    "description": "Draw around encoding boundaries, the surrogate gap and the final Unicode scalar. Check that all selected characters remain valid.",
+    "reviewed": "5ffb4ecec2c54743aa1da52ca6c0fdd79b45fe82e4fcc45f4a92fe9baf00d4cb"
+  },
+  {
+    "id": "character-filters",
+    "group": "Text and bytes",
+    "description": "Combine a codec, code-point range and explicit inclusion and exclusion lists. Verify which characters can be drawn.",
+    "reviewed": "f8eac974f8cd5a41815990034d656ef52027ed332000522fb7a5a38ceea7a4a5"
+  },
+  {
+    "id": "byte-lengths",
+    "group": "Text and bytes",
+    "description": "Test byte lengths near padding and size boundaries. Check empty values, single bytes and transitions around 256.",
+    "reviewed": "2978682590b5022d3e7052e76af7bcbfa7a3804eecab9dd4ba47173503d3aa19"
+  },
+  {
+    "id": "byte-plateau",
+    "group": "Text and bytes",
+    "description": "Vary the length interval just before and after its width stops affecting the byte generator’s length distribution.",
+    "reviewed": "547cab51f0a7995a188c5260a03c86e5b4343e9914b79a09a0f11802421693af"
+  },
+  {
+    "id": "string-boundaries",
+    "group": "Text and bytes",
+    "description": "Compare bytes and text at fixed and variable sizes, including alphabets around the 257-character sampling switch.",
+    "reviewed": "8a010bec024ddcd7359a2bf2725217eba512bc061d8a87c4fb2bd9bd85c7ed2b"
+  },
+  {
+    "id": "list",
+    "group": "Collections",
+    "description": "Draw a bounded integer list. Check the length, each element and the continuation choices that end the list.",
+    "reviewed": "65878139f03141a0419787727d409d75c74ba2342857462feacd34c10d645399"
+  },
+  {
+    "id": "list-boundaries",
+    "group": "Collections",
+    "description": "Move minimum and maximum lengths around generator cutoffs and compare forced stops with optional continuations.",
+    "reviewed": "c11068a1132f24653d09357e271bf35a3d16bc388610f7fa3de6e21d9b265618"
+  },
+  {
+    "id": "list-precision",
+    "group": "Collections",
+    "description": "Repeat large integers in lists with narrow bounds. Check that copying choices does not lose low-order bits.",
+    "reviewed": "a709b7990ad9cc195d2dc3d421700ab81046ce1243dca8815a827dd65abb4024"
+  },
+  {
+    "id": "list-saturation",
+    "group": "Collections",
+    "description": "Use only one or two distinct elements. Duplicate mutations can change the next list length even when the current values look identical.",
+    "reviewed": "83eeddf64aca3b97eda5a67989df3f47c1e8730d54bf0633f4fbddf2f702e24a"
+  },
+  {
+    "id": "fixed-vector-copies",
+    "group": "Collections",
+    "description": "Draw fixed-size vectors near common length cutoffs. Check copied element spans without optional length decisions.",
+    "reviewed": "54b093ef912fcb1b094f5d17f5a338adab5631532679c792198646364ec56f70"
+  },
+  {
+    "id": "permutation",
+    "group": "Collections",
+    "description": "Shuffle a finite population and check the choice order that uses each original position once.",
+    "reviewed": "db4c7b91329830be500413469707f6aca45ffb2fcc22cd33e2a64afc1e335754"
+  },
+  {
+    "id": "subsequence",
+    "group": "Collections",
+    "description": "Select a bounded number of positions from a population while preserving their original relative order.",
+    "reviewed": "db4c7b91329830be500413469707f6aca45ffb2fcc22cd33e2a64afc1e335754"
+  },
+  {
+    "id": "dict",
+    "group": "Collections",
+    "description": "Build a dictionary from a finite key population. Compare the selected keys, values and primitive choices.",
+    "reviewed": "db4c7b91329830be500413469707f6aca45ffb2fcc22cd33e2a64afc1e335754"
+  },
+  {
+    "id": "dict-capacity",
+    "group": "Collections",
+    "description": "Request dictionary sizes near the available key count. Check how uniqueness limits the attainable size.",
+    "reviewed": "b93c8f21f427b558db9324bf8793657c507ef485dfc18c5bb4e792d9cfaf74c0"
+  },
+  {
+    "id": "unique",
+    "group": "Collections",
+    "description": "Draw a list with distinct integers. Compare the retries and order used to avoid duplicate elements.",
+    "reviewed": "5131a8b5d8ada360f229efc93c7c6508497318cb10af202492495c0d32b80082"
+  },
+  {
+    "id": "set",
+    "group": "Collections",
+    "description": "Generate a set from bounded integers. Check uniqueness, size and the underlying draw order before normalization.",
+    "reviewed": "5131a8b5d8ada360f229efc93c7c6508497318cb10af202492495c0d32b80082"
+  },
+  {
+    "id": "unique-pressure",
+    "group": "Collections",
+    "description": "Set the minimum close to the number of distinct values available. Compare duplicate retries as the population fills.",
+    "reviewed": "e4e107211e64442d13534d1e742ff3e20337e85ba7893e57c74ae23b889f39ec"
+  },
+  {
+    "id": "repeated-populations",
+    "group": "Collections",
+    "description": "Sample without replacement from repeated values. Equal values at different positions must remain independently selectable.",
+    "reviewed": "c8913ef835385a2f9d886d8ac9f0e75f2c1823543a513b5ab1592a9ab778242c"
+  },
+  {
+    "id": "flatmap",
+    "group": "Collections",
+    "description": "Draw a length and use it to generate exactly that many Boolean flags. Verify the second generator follows the first draw.",
+    "reviewed": "9b9a68562a77b9945066ec9fc538e451adc90dc208320c565b45608f109b6245"
+  },
+  {
+    "id": "sum",
+    "group": "List shrinking",
+    "description": "Fail when a nonnegative list reaches a sum threshold. Check both element reduction and removal of unnecessary entries.",
+    "reviewed": "18d1753de12df0b3198b7ab4b2ac794ef965bc7c10d5d50f3449c0efead6f423"
+  },
+  {
+    "id": "sum-pairs",
+    "group": "List shrinking",
+    "description": "Choose a threshold above any single element so a failing list needs two values. Compare redistribution between them.",
+    "reviewed": "8a7aa8df409aef7e60437661100670d8df9afa460a21cbbee883ed7ce1aa8ba8"
+  },
+  {
+    "id": "sum-wide-pairs",
+    "group": "List shrinking",
+    "description": "Require a two-element failure over wider integer ranges. Compare the larger search steps used to minimize the pair.",
+    "reviewed": "8a7aa8df409aef7e60437661100670d8df9afa460a21cbbee883ed7ce1aa8ba8"
+  },
+  {
+    "id": "sum-triplets",
+    "group": "List shrinking",
+    "description": "Allow three elements with a threshold reachable by one. Check which deletions and mergers preserve the failure.",
+    "reviewed": "afed5b6a49e71719e8871c2f1840937fe185442b973cba4f11f1ce0767e5002d"
+  },
+  {
+    "id": "sum-required-triples",
+    "group": "List shrinking",
+    "description": "Set a threshold beyond the largest possible pair sum. The shrinker must retain at least three elements.",
+    "reviewed": "72de0bbce79307182919b3f7dcae21f9cac7f031ff2728e243cd8ccb4e9d12ca"
+  },
+  {
+    "id": "sum-required-four",
+    "group": "List shrinking",
+    "description": "Require more than three maximum values can contribute. Check that every accepted failure keeps four elements.",
+    "reviewed": "0c4f67dca12577e54bb51b995f232527e47bb1625d00ae392ad94712c8f3b98e"
+  },
+  {
+    "id": "sum-byte-boundaries",
+    "group": "List shrinking",
+    "description": "Force two nonzero contributors near signed byte-width transitions. Compare the final pair and its failure tape.",
+    "reviewed": "f340dc416a32099d03afa0db42ad965b4318a075a4c8b23bfdde40a3c9ff2348"
+  },
+  {
+    "id": "sum-span",
+    "group": "List shrinking",
+    "description": "Generate repeated small values and check where deletion resumes after a successful removal.",
+    "reviewed": "600c8dda3e3cad1d82dddeee6464973064bdf247b3377b6b648e6f7d36120a9b"
+  },
+  {
+    "id": "sum-nonempty",
+    "group": "List shrinking",
+    "description": "Require a nonempty list even when a single value can satisfy the sum threshold. Compare length and element minimization.",
+    "reviewed": "6a4427598666fcccf3c663195ba8597c3014a1c0445e7d9c4834c90b7cbbf2b4"
+  },
+  {
+    "id": "sum-min-two",
+    "group": "List shrinking",
+    "description": "Preserve a minimum length of two when a single nonzero value would suffice for failure.",
+    "reviewed": "6a4427598666fcccf3c663195ba8597c3014a1c0445e7d9c4834c90b7cbbf2b4"
+  },
+  {
+    "id": "sum-continuation",
+    "group": "List shrinking",
+    "description": "Use zero and one as elements near the length probability cutoff. Compare optional continuations while reducing a failing list.",
+    "reviewed": "24dc43a9376674e953557a01f131e6f5ee438e32558a7c0d9776642308781a4c"
+  },
+  {
+    "id": "fixed-pair-sum",
+    "group": "List shrinking",
+    "description": "Keep exactly two integer choices and shrink their sum without deleting either position.",
+    "reviewed": "2598e754b342dce8a38fee3fb173adb8b8277c5f53e75953cf86aa939f38db94"
+  },
+  {
+    "id": "fixed-pair-bytes",
+    "group": "List shrinking",
+    "description": "Move a fixed pair’s threshold near byte boundaries. Compare how the failure is divided between positions.",
+    "reviewed": "b22f8aa4a32283512ec98093976c941becdf4df1bf8537cfe1942f6d70d3af2e"
+  },
+  {
+    "id": "fixed-pair-wide",
+    "group": "List shrinking",
+    "description": "Shrink a fixed pair over large ranges. Check the sum and intermediate choices without narrowing to machine precision.",
+    "reviewed": "65404b350233d4ae4a18617af7472c22258299790a26b8d8d2fa88f81cba6658"
+  },
+  {
+    "id": "flags",
+    "group": "Composition and recursion",
+    "description": "Draw a variable-length sequence of Boolean flags. Distinguish element choices from the decisions to continue.",
+    "reviewed": "ea43212677a97b40705ae52adbcfe072fea37009e4965e3a907bb12df2ecaddd"
+  },
+  {
+    "id": "palette",
+    "group": "Composition and recursion",
+    "description": "Draw a sequence from a small labeled population. Compare the selected indices with their returned labels.",
+    "reviewed": "3f52db351f521dddd881482295083239dcba93fd488da3e1d236c81095b15529"
+  },
+  {
+    "id": "product",
+    "group": "Composition and recursion",
+    "description": "Construct a tuple of independently generated fields. Check that every field consumes choices in declaration order.",
+    "reviewed": "854a964cbeadb34ddaca7e5150e12433239802f9a68c529302ec84122a2f0c4d"
+  },
+  {
+    "id": "branch",
+    "group": "Composition and recursion",
+    "description": "Choose among a scalar, tuple or sequence. Only the selected branch should contribute its inner choices.",
+    "reviewed": "fbd5796ef83491134184fe78d0482bd442f20e1bb778fb5ba4717c57d54b3f3d"
+  },
+  {
+    "id": "records",
+    "group": "Composition and recursion",
+    "description": "Repeat a generated tuple schema in a sequence. Compare choices when whole records are copied or regenerated.",
+    "reviewed": "8da5b63304474b15319cae958210fac7b1e43ce965ccc1f9b6c01b6af0ff66cd"
+  },
+  {
+    "id": "nested",
+    "group": "Composition and recursion",
+    "description": "Surround a tuple with two sequences and compare the order of all inner choices and length decisions.",
+    "reviewed": "b710b3be6c87c90a32728659367f95fbbad2b65d83afa1616517aa6fcb5aac05"
+  },
+  {
+    "id": "nested-limits",
+    "group": "Composition and recursion",
+    "description": "Vary the limits inside nested sequences. Check how the outer shape constrains the number of inner draws.",
+    "reviewed": "014a9a6dbdbd854ee2c64dece9977bef05cb0d548db18cfdc2def534fdfe93a4"
+  },
+  {
+    "id": "mixed-records",
+    "group": "Composition and recursion",
+    "description": "Repeat pairs of fields that can be constants, integers or tuples. Check copied records of different choice lengths.",
+    "reviewed": "ea5b0f1c2077d6042f6277b69ca1540776f00f0d082f69421eb78a8ece1f3e5e"
+  },
+  {
+    "id": "alias-branches",
+    "group": "Composition and recursion",
+    "description": "Return the same value through a constant, singleton integer or repeated sample. The primitive paths must still match.",
+    "reviewed": "7617992948daf5f41b2be15d2d65d7c84b08a6a0c08c008ca1fe976c829eab47"
+  },
+  {
+    "id": "affine-copies",
+    "group": "Composition and recursion",
+    "description": "Apply distinct linear maps to compatible integer choices. When a choice is copied each field must apply its own transformation.",
+    "reviewed": "a8527e1ede28d21770b22432cf71f3eb72a7506c59c8fbaf6cd3962b41cdd97c"
+  },
+  {
+    "id": "tree",
+    "group": "Composition and recursion",
+    "description": "Build a recursive tree within a depth and leaf budget. Compare branch choices, leaf values and retry behavior.",
+    "reviewed": "c4649e3df3aa7a57d740e8fc6084fa4154ed9ce49bfa3cc2cdff068e3fc378b7"
+  },
+  {
+    "id": "tree-budgets",
+    "group": "Composition and recursion",
+    "description": "Allow deeper trees with few distinct leaf values. Compare retries when expansion exceeds the leaf budget.",
+    "reviewed": "100506a559972b934c337d82ccba6bd827a641492dbeaa2a55574c51c314ece7"
+  },
+  {
+    "id": "tree-limits",
+    "group": "Composition and recursion",
+    "description": "Combine shallow trees with excessive capacity or deep trees with tiny budgets. Check termination and the surviving shape.",
+    "reviewed": "59c795192e9ec97ca838f229151dd9c2beecc6ce7d298390dd25dac151c9df9a"
+  },
+  {
+    "id": "tree-capacity",
+    "group": "Composition and recursion",
+    "description": "Place the leaf budget just below, at or above the maximum binary tree capacity for a depth.",
+    "reviewed": "4c33b2eef51eedf69d088e0d85193d629da15737a78e70462d98c931424c3a72"
+  },
+  {
+    "id": "ipv4",
+    "group": "Network and identifiers",
+    "description": "Draw an IPv4 address inside a generated network and check its host bits against the selected prefix.",
+    "reviewed": "546f82f42ac33a5c3bc3ca20d7fef9e67773f4ba71e353f07d69356ad4379eda"
+  },
+  {
+    "id": "ipv4-boundaries",
+    "group": "Network and identifiers",
+    "description": "Move the network mask across octet boundaries and test tiny networks including /31 and /32.",
+    "reviewed": "6bf5e04d2824c0e1fd635f355dcfb8a6c0dbf3b209550be31c0beb99f73969a8"
+  },
+  {
+    "id": "ipv6",
+    "group": "Network and identifiers",
+    "description": "Compare IPv6 choices and representation with mixed address generation enabled and disabled.",
+    "reviewed": "1c09e09297d4cfd1a50b0a7d82919b2069503b911d0da20adfeff2480ebb6f00"
+  },
+  {
+    "id": "uuid",
+    "group": "Network and identifiers",
+    "description": "Select a UUID version or leave it unrestricted. Compare version and variant bits and the optional nil case.",
+    "reviewed": "12b426dc077a0af8b433391744e78d427f4459da78e0602f5404f141e2273b75"
+  },
+  {
+    "id": "counted-draws",
+    "group": "Counted sequences",
+    "description": "Draw a count followed by that many integers. A copied count may shorten the callback or require additional choices.",
+    "reviewed": "4378403a0b262da3dc5e702a0929468a9a918ade6173f3d9fa8bb27f9a804415"
+  },
+  {
+    "id": "sized-draws",
+    "group": "Counted sequences",
+    "description": "Divide the element bound by the count. Check that changing the count also changes every dependent constraint.",
+    "reviewed": "b9b3043b2df5e421012c3a8097b9f77d96b3019c6c8bb18cb7581c5f11276a0a"
+  },
+  {
+    "id": "counted-filter",
+    "group": "Counted sequences",
+    "description": "Read all the elements before rejecting counts that are not divisible by the chosen divisor. Compare the discarded traces.",
+    "reviewed": "3761d56255e02dfc656c00ac924078d65975b1f358a42a4fe6ab894d628697ba"
+  },
+  {
+    "id": "counted-filter-window",
+    "group": "Counted sequences",
+    "description": "Combine count divisibility with a failure window. The first endpoint may be rejected, or the entire window unreachable.",
+    "reviewed": "7bba323eb2c621195ffe2d509b72a15016bee4f5d5fd60aff5715c2dda01e125"
+  },
+  {
+    "id": "counted-zero",
+    "group": "Counted sequences",
+    "description": "Let the empty sequence fail and compare the path to a zero count, including interrupted attempts to extend the tape.",
+    "reviewed": "50383d5a601314e3f5b7684416f2423e2e5ff87ab3c534e64a8104e05d6bf6c5"
+  },
+  {
+    "id": "counted-one",
+    "group": "Counted sequences",
+    "description": "Start the failure window at one. Check the first retained element and the random continuations for longer counts.",
+    "reviewed": "4502eac96d93316a1190f584cd038156dadc166b9aaf6ab8515a0f5cec26733c"
+  },
+  {
+    "id": "counted-two",
+    "group": "Counted sequences",
+    "description": "Require at least two elements for failure. Compare the one-element attempts and subsequent reduction of the pair.",
+    "reviewed": "4502eac96d93316a1190f584cd038156dadc166b9aaf6ab8515a0f5cec26733c"
+  },
+  {
+    "id": "counted-three",
+    "group": "Counted sequences",
+    "description": "Fix the maximum count at three and make three the first accepted failure, optionally by rejecting smaller counts.",
+    "reviewed": "ba3d54ce0b2bd51032ffb5dd4392e80924cc6be7249e751f1dd147bb0ed1809e"
+  },
+  {
+    "id": "counted-three-wide",
+    "group": "Counted sequences",
+    "description": "Allow counts larger than three. Check how a shorter failing prefix changes element bounds and subsequent mutation.",
+    "reviewed": "0ffcbbe2ba457ab8dc7c2b7b1bbf9573203a7d7fd4370f0d0429180994075cbc"
+  },
+  {
+    "id": "counted-four",
+    "group": "Counted sequences",
+    "description": "Make four the first failing count. Check repeated-value groups and the order in which redundant elements are zeroed.",
+    "reviewed": "0ffcbbe2ba457ab8dc7c2b7b1bbf9573203a7d7fd4370f0d0429180994075cbc"
+  },
+  {
+    "id": "counted-five",
+    "group": "Counted sequences",
+    "description": "Require five elements and compare how the shrinker transfers units from the count to later positions.",
+    "reviewed": "0ffcbbe2ba457ab8dc7c2b7b1bbf9573203a7d7fd4370f0d0429180994075cbc"
+  },
+  {
+    "id": "counted-six",
+    "group": "Counted sequences",
+    "description": "Require six elements. The minimized seven-choice tape crosses the short-block compression threshold, exposing replay-byte differences.",
+    "reviewed": "0ffcbbe2ba457ab8dc7c2b7b1bbf9573203a7d7fd4370f0d0429180994075cbc"
+  },
+  {
+    "id": "counted-seven",
+    "group": "Counted sequences",
+    "description": "Require seven elements. Check that masking the count probes three before division probes two, with four tried later.",
+    "reviewed": "0ffcbbe2ba457ab8dc7c2b7b1bbf9573203a7d7fd4370f0d0429180994075cbc"
+  },
+  {
+    "id": "counted-eight",
+    "group": "Counted sequences",
+    "description": "Require eight elements. Check the binary search probes and the later mutations at counts five and three.",
+    "reviewed": "0ffcbbe2ba457ab8dc7c2b7b1bbf9573203a7d7fd4370f0d0429180994075cbc"
+  },
+  {
+    "id": "counted-nine",
+    "group": "Counted sequences",
+    "description": "Require nine elements. Check the limit on how far count units can be moved into later element positions.",
+    "reviewed": "0ffcbbe2ba457ab8dc7c2b7b1bbf9573203a7d7fd4370f0d0429180994075cbc"
+  },
+  {
+    "id": "counted-ten",
+    "group": "Counted sequences",
+    "description": "Require the maximum count of ten. Compare deletion spans, integer probes and mutation order on a long minimized tape.",
+    "reviewed": "0ffcbbe2ba457ab8dc7c2b7b1bbf9573203a7d7fd4370f0d0429180994075cbc"
+  },
+  {
+    "id": "clone-streams",
+    "group": "Cloned streams",
+    "description": "Interleave integer draws, Boolean draws and further clones on previously created streams. Compare each stream’s independent progression.",
+    "reviewed": "79512f3a903f930cc609f8ac59f6fa3af38ee068680fc2a6e956a02ecce4fa94"
+  },
+  {
+    "id": "clone-failures",
+    "group": "Cloned streams",
+    "description": "Add a failure threshold to interleaved clone operations. Verify the failing tape preserves the nested stream structure.",
+    "reviewed": "79512f3a903f930cc609f8ac59f6fa3af38ee068680fc2a6e956a02ecce4fa94"
+  },
+  {
+    "id": "clone-shrink",
+    "group": "Cloned streams",
+    "description": "Clone up to four levels deep and shrink an integer in the deepest child while retaining its ancestry.",
+    "reviewed": "ad3b3a300bd421bb258437ada9b713b031d0ece1728b4ab340df8e04429307c1"
+  },
+  {
+    "id": "clone-window",
+    "group": "Cloned streams",
+    "description": "Constrain failure in a nested stream to a signed interval. Check that probes outside the window pass.",
+    "reviewed": "76b5fda5743f71c215aaece03a6521b1051e28bf9e2272ef494f0c98be42dfaa"
+  },
+  {
+    "id": "clone-siblings",
+    "group": "Cloned streams",
+    "description": "Create two children of one parent and vary which child draws first. Compare the sum threshold and sibling replay order.",
+    "reviewed": "eb7a509e7bf1659235f91e7d04db36935942b3a91930bc18fa8946ef32219595"
+  },
+  {
+    "id": "clone-sibling-window",
+    "group": "Cloned streams",
+    "description": "Give sibling draws a bounded failing sum. Compare changes in one child while the other child remains fixed.",
+    "reviewed": "eb7a509e7bf1659235f91e7d04db36935942b3a91930bc18fa8946ef32219595"
+  },
+  {
+    "id": "clone-sibling-bounds",
+    "group": "Cloned streams",
+    "description": "Give each sibling a different interval. Check that changing the visit order preserves its own bounds.",
+    "reviewed": "70654eb4e6a044a4a32e4648a7c438f2b844fa64eb8a64173d825f6824de36d0"
+  },
+  {
+    "id": "clone-pair",
+    "group": "Cloned streams",
+    "description": "Draw two integers from one child and reduce their sum to a failing threshold. Check the nested tape throughout.",
+    "reviewed": "41006e09a463f3d3010c65b3be503b73dd829917f26a2e8d13690e0db540f140"
+  },
+  {
+    "id": "clone-pair-nested",
+    "group": "Cloned streams",
+    "description": "Take two draws inside a chain of clones. Preserve every ancestor when reducing either member of the pair.",
+    "reviewed": "b147b4816f94859136eb6b408769df4080522dc90b37b26149dde862425a267d"
+  },
+  {
+    "id": "clone-pair-positive",
+    "group": "Cloned streams",
+    "description": "Use signed choices in a child stream and require a positive sum. Check the direction of each accepted reduction.",
+    "reviewed": "d96ef53db7cf1503338c655c314a483bdf586de4e213a8ec3b4b016faff0d8e9"
+  },
+  {
+    "id": "clone-pair-negative",
+    "group": "Cloned streams",
+    "description": "Fail only at sufficiently negative sums in a child. Compare probes toward zero that leave the failure region.",
+    "reviewed": "d96ef53db7cf1503338c655c314a483bdf586de4e213a8ec3b4b016faff0d8e9"
+  },
+  {
+    "id": "clone-pair-window",
+    "group": "Cloned streams",
+    "description": "Give a signed pair a bounded interval of failing sums. Check both edges during shrinking.",
+    "reviewed": "d96ef53db7cf1503338c655c314a483bdf586de4e213a8ec3b4b016faff0d8e9"
+  },
+  {
+    "id": "clone-pair-above",
+    "group": "Cloned streams",
+    "description": "Keep both child choices strictly positive. Compare reductions toward their positive lower bound.",
+    "reviewed": "edcc21d59d55869a88905aa2db758f51c78b7471ac3a7a4794d19d43ac5491ad"
+  },
+  {
+    "id": "clone-pair-below",
+    "group": "Cloned streams",
+    "description": "Keep both child choices strictly negative. Check the upper endpoint nearest zero and the failure interval.",
+    "reviewed": "edcc21d59d55869a88905aa2db758f51c78b7471ac3a7a4794d19d43ac5491ad"
+  },
+  {
+    "id": "clone-pair-wide",
+    "group": "Cloned streams",
+    "description": "Generate wide child choices at one or two clone levels. Compare exact arithmetic and replay of the pair.",
+    "reviewed": "6bc43015333a8f65e8193ba1cf2f9c9405f46dfe484246754273a8cf96593382"
+  },
+  {
+    "id": "clone-pair-limits",
+    "group": "Cloned streams",
+    "description": "Give the two child draws distinct upper limits. Check that a value moved between positions respects the receiving limit.",
+    "reviewed": "b9c789a70f9d7d8048c93ad874464ba78ec2661617fd8caefccee40df175df3d"
+  },
+  {
+    "id": "clone-pair-primitive",
+    "group": "Cloned streams",
+    "description": "Draw near signed and unsigned primitive limits where the sum can exceed either type. Preserve the exact sum and failure window.",
+    "reviewed": "7b6cb6c824e03e5d4a5cdd7a0f450ae16169b1928a4a0df92f5d6ef05487d476"
+  }
+]
