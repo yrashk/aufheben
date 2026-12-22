@@ -134,3 +134,16 @@ block malformedReplay:
     try: discard choices(encoded)
     except ValueError: rejected = true
     doAssert rejected
+
+block fixedPairShrink:
+  let p = %*{"kind":"list","lo":0,"hi":9,"minimum":2,"maximum":2,"fail_at":12}
+  for seed in 1..16:
+    let run = generate(p,seeded(uint64(seed)),128)
+    let failure = run["result"]["blob"].str
+    doAssert choices(failure) == @[%3,%9]
+    doAssert replay(p,failure) == run["trace"][^1]
+    if seed == 1:
+      for index in [10,11]:
+        let probe = run["trace"][index]
+        doAssert probe["verdict"].str == "interrupted"
+        doAssert probe["choice_nodes"].len == 1 and probe["draws"].len == 0

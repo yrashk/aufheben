@@ -1326,3 +1326,14 @@ reported 864 unsupported requests and 595 differences in five workers.
 See [F77](FINDINGS.md#f77-fixed-pair-confirmations-expose-choices-on-three-native-paths)
 and the [originals](baselines/reports/vectors.json). No variable-size
 Clojure vectors or general multi-choice shrinkers are claimed here.
+
+### Fixed pairs in Julia, Nim and Ruby
+
+[Rechecks](properties/README.md#fixed-pair-worker-rechecks) eliminated
+the 119 failing-pair differences per port from the vector campaign.
+Ruby now recognizes a fixed pair before checking the alternating tape
+shape. Julia and Nim emit two integer choices when shrinking a pair.
+All three verified 739 fixture runs, 25,261 callbacks and 198 replays
+each. Native tests checked 16 seeds for sum ≥ 12. Julia and Nim exercise
+their portable program interpreters here. General callback shrinking
+remains open. Both Ruby API suites passed.

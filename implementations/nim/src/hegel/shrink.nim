@@ -75,6 +75,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
   let hi = if reflected: origin-p["lo"].asInt else: p["hi"].asInt - origin
   let maximum = p{"maximum"}.getInt
   let minimum = p{"minimum"}.getInt
+  let fixed = lists and minimum == maximum
   let q = probability(minimum,maximum)
   var best: seq[int]
   for node in trace[^1]["choice_nodes"]:
@@ -85,9 +86,9 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
 
   proc nodes(xs:seq[int]):seq[JsonNode] =
     for i,x in xs:
-      if lists: result.add(boolNode(q,true,i < minimum))
+      if lists and not fixed: result.add(boolNode(q,true,i < minimum))
       result.add(intNode(p["lo"].asInt,p["hi"].asInt,restore(x)))
-    if lists: result.add(boolNode(q,false,xs.len == maximum))
+    if lists and not fixed: result.add(boolNode(q,false,xs.len == maximum))
 
   proc sample(xs:seq[int], phase:string):JsonNode =
     let draws = if lists: %*[xs]
@@ -281,6 +282,26 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
         let x = best[i]
         let y = best[j]
         search(proc(k:int):bool = k <= min(x,y) and two(i,x-k,j,y-k))
+    if fixed:
+      # Adjacent integers have no continuation flag between them.
+      let a = best[0]
+      let b = best[1]
+      if a > 0:
+        for v in [0,a-1]:
+          two(0,v,1,b)
+          var improved = false
+          for k in [1,2,4]:
+            if k <= hi-b and two(0,v,1,b+k):
+              improved = true
+              break
+          if not improved:
+            var k = 1
+            while k <= min(128,hi):
+              two(0,v,1,k-1)
+              two(0,v,1,k)
+              k *= 2
+            two(0,v,1,hi)
+      return
     if n < maximum and attempt(best[0..^2]): return
     # Odd gaps lower an integer next to a continuation flag.
     for gap in 1..3:
@@ -379,13 +400,18 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
   if lists:
     for i in 0..<best.len:
       if best[i] <= 10: replace(i,0,"inspect")
+  if fixed:
+    if minimum != 2 or lo != 0: raise newException(ValueError,"expected nonnegative pair")
+    attempt(@[0,0])
   var early = false
   var afterDelete = false
   var groupsFirst = false
   while lists:
     let original = best[0..^1]
     if early: binary()
-    if lists:
+    if fixed:
+      duplicates()
+    elif lists:
       if groupsFirst:
         duplicates()
         deleteSpans()
@@ -400,7 +426,15 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
     for i in 0..<best.len:
       replace(i,0)
       if best[i] < 0: replace(i,-best[i])
-    if lists and best.len > 1:
+    if fixed:
+      if attempt(best.sorted):
+        for i in 0..1: replace(i,0)
+      let tail = best[1]
+      if not seen.toSeq.anyIt(it[0] == tail):
+        for repeat in 1..2:
+          trace.add(%*{"phase":"shrink","draws":[],"choice_nodes":nodes(@[tail]),
+                       "verdict":"interrupted","accepted":false})
+    elif lists and best.len > 1:
       attempt(best.sorted)
       chunks()
     let before = best[0..^1]
@@ -409,7 +443,8 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
     early = original.len == best.len and best.len > 1 and before != best
     bisect()
     lowerOffset()
-    if lists and best.len > 0: redistribute()
+    if fixed: coordinated()
+    elif lists and best.len > 0: redistribute()
     for i in 0..<best.len:
       byIndex(i,1,"probe")
       replace(i,if hi > -lo: hi else: lo,"probe")

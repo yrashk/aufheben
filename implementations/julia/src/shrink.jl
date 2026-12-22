@@ -86,6 +86,7 @@ function shrink!(p,trace,r)
     lo,hi = p["lo"],p["hi"]
     limit = get(p,"maximum",0)
     required = get(p,"minimum",0)
+    fixed = lists && required == limit
     q = probability(required,limit)
     best = Int[n["value"] for n in last(trace)["choice_nodes"] if n["type"] == "integer"]
     reflected = !lists && hi < 0
@@ -99,10 +100,10 @@ function shrink!(p,trace,r)
     function nodes(xs)
         ns = Object[]
         for (i,x) in enumerate(xs)
-            lists && push!(ns,boolnode(q,true,i<=required))
+            lists && !fixed && push!(ns,boolnode(q,true,i<=required))
             push!(ns,intnode(p["lo"],p["hi"],restore(x)))
         end
-        lists && push!(ns,boolnode(q,false,length(xs)==limit))
+        lists && !fixed && push!(ns,boolnode(q,false,length(xs)==limit))
         ns
     end
     valuesof(xs) = Any[n["value"] for n in nodes(xs)]
@@ -324,6 +325,24 @@ function shrink!(p,trace,r)
             x,y = best[i],best[j]
             search!(k -> k <= min(x,y) && two(i,x-k,j,y-k))
         end
+        if fixed
+            # Lower the first integer and immediately compensate in the next slot.
+            a,b = best
+            if a > 0
+                for v in (0,a-1)
+                    two(1,v,2,b)
+                    any(k -> k <= hi-b && two(1,v,2,b+k), (1,2,4)) && continue
+                    k = 1
+                    while k <= min(128,hi)
+                        two(1,v,2,k-1)
+                        two(1,v,2,k)
+                        k *= 2
+                    end
+                    two(1,v,2,hi)
+                end
+            end
+            return
+        end
         n < limit && attempt(best[1:end-1]) && return
         # Gaps now include continuation flags.
         for gap in 1:3, i in 1:n
@@ -440,13 +459,19 @@ function shrink!(p,trace,r)
             best[i] <= 10 && replaceat(i,0,:inspect)
         end
     end
+    if fixed
+        required == 2 && lo == 0 || throw(ArgumentError("expected nonnegative pair"))
+        attempt([0,0])
+    end
     early = false
     afterdelete = false
     groups_first = false
     while lists
         original = best
         early && binary!()
-        if lists
+        if fixed
+            duplicates!()
+        elseif lists
             if groups_first
                 duplicates!()
                 delete_spans!()
@@ -464,7 +489,20 @@ function shrink!(p,trace,r)
             replaceat(i,0)
             best[i] < 0 && replaceat(i,-best[i])
         end
-        if lists && length(best)>1
+        if fixed
+            if attempt(sort(best))
+                for i in eachindex(best)
+                    replaceat(i,0)
+                end
+            end
+            tail = best[2]
+            if !any(xs -> xs[1] == tail, seen)
+                for _ in 1:2
+                    push!(trace,Object("phase"=>"shrink","draws"=>Any[],"choice_nodes"=>nodes([tail]),
+                                       "verdict"=>"interrupted","accepted"=>false))
+                end
+            end
+        elseif lists && length(best)>1
             attempt(sort(best))
             chunks!()
         end
@@ -474,7 +512,11 @@ function shrink!(p,trace,r)
         early = length(original) == length(best) > 1 && before != best
         bisect!()
         offset!()
-        lists && !isempty(best) && redistribute!()
+        if fixed
+            coordinated!()
+        elseif lists && !isempty(best)
+            redistribute!()
+        end
         for i in eachindex(best)
             byindex(i,1,:probe)
             replaceat(i,hi > -Int128(lo) ? hi : lo,:probe)

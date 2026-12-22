@@ -96,6 +96,23 @@ class NativeTest < Minitest::Test
     assert_equal [-13971594670261638], actual[:trace][19][:draws]
   end
 
+  def test_fixed_pair_shrink_and_replay
+    p = {kind: "list", lo: 0, hi: 9, minimum: 2, maximum: 2, fail_at: 12}
+    (1..16).each do |seed|
+      run = Portable.run({program: p, seed: seed, budget: 128})
+      tape = run[:result][:blob]
+      assert_equal [3,9], Hegel::Blob.decode(tape)
+      replay = Portable.run({op: "replay", program: p, blob: tape})
+      assert_equal run[:trace].last, replay[:event]
+      next unless seed == 1
+      run[:trace][10..11].each do |e|
+        assert_equal "interrupted", e[:verdict]
+        assert_equal 1, e[:choice_nodes].length
+        assert_empty e[:draws]
+      end
+    end
+  end
+
   def test_duplicate_groups_reform_after_reduction
     p = {kind: "list", lo: 0, hi: 9, minimum: 0, maximum: 3, fail_at: 9}
     events = Portable.run({program: p, seed: 18121792426341327168, budget: 1})[:trace]

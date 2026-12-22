@@ -69,14 +69,16 @@ module Hegel
              tape.size >= 3 && tape.size.odd? && tc.nodes.each_with_index.all? do |node,i|
                i.odd? ? node[:constraints][:min_value] == 0 : node[:value] == (i < tape.size-1)
              end
-      if list || (tape.size == 1 && tape.first.is_a?(Integer))
+      pair = tc.root == [:list,:integer,2,2] && tape.size == 2 &&
+             tc.nodes.all? { |node| node[:constraints][:min_value] == 0 }
+      if pair || list || (tape.size == 1 && tape.first.is_a?(Integer))
         5.times do
           outcome = invoke(nil, tape, "unreported")
           raise ReproductionMismatch, "unstable failure" unless outcome.error
         end
         bounds = tc.nodes[list ? 1 : 0][:constraints]
         shrinker = Shrink.new(tape.grep(Integer), bounds[:min_value], bounds[:max_value],
-                              list ? tc.root.last : nil, @rng, list ? tc.root[2] : 0) do |choices, eligible, partial|
+                              (pair || list) ? tc.root.last : nil, @rng, (pair || list) ? tc.root[2] : 0) do |choices, eligible, partial|
           invoke(nil, choices, "shrink", eligible, partial).verdict == "fail"
         end
         tape = shrinker.run

@@ -73,3 +73,7 @@ include 900 generated range checks through 2,048-bit boundaries, both
 Rust mixed replay examples, exceptional float bits and malformed tapes.
 The signed 64-bit threshold and list reducers still need extensions for
 arbitrary-precision failures.
+
+The [fixed pair checks](../../properties/README.md#fixed-pair-worker-rechecks)
+cover two equally bounded integers in 0…hi with a positive sum threshold,
+including interrupted attempts, redistribution and prefix replay.

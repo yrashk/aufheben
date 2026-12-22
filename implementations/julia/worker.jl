@@ -6,6 +6,11 @@ for line in eachline()
         op = get(req,"op","run")
         result = if op == "run"
             Aufheben.runprogram(p,req["seed"],req["budget"])
+        elseif op == "replay" && p["kind"] == "list"
+            tc = Aufheben.replaycase(req["blob"])
+            event = Aufheben.event!(tc,p,"final")
+            event["verdict"] == "fail" || throw(ArgumentError("did not reproduce"))
+            Dict("event"=>event,"blob"=>Aufheben.finishreplay(tc))
         elseif op == "replay" && p["kind"] == "tuple"
             g = Aufheben.Generator(tc->Aufheben.draw!(tc,p))
             failure,nodes = Aufheben.replayfailure(_->false,g,req["blob"],0)

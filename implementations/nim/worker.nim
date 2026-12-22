@@ -7,11 +7,17 @@ for line in stdin.lines:
     case req{"op"}.getStr("run")
     of "run": echo generate(p, seeded(req["seed"].asSeed), req["budget"].asInt)
     of "replay":
-      if p["kind"].str != "tuple": raise newException(ValueError,"expected tuple")
       let tc = initCase(nil,choices(req["blob"].getStr))
-      let value = tc.draw(p)
-      echo %*{"event":{"phase":"final","verdict":"fail","draws":[value],"choice_nodes":tc.nodes},
-              "blob":tc.checkedTape}
+      case p["kind"].str
+      of "list":
+        let e = tc.event(p,"final")
+        if e["verdict"].str != "fail": raise newException(ValueError,"did not reproduce")
+        echo %*{"event":e,"blob":tc.checkedTape}
+      of "tuple":
+        let value = tc.draw(p)
+        echo %*{"event":{"phase":"final","verdict":"fail","draws":[value],"choice_nodes":tc.nodes},
+                "blob":tc.checkedTape}
+      else: raise newException(ValueError,"unsupported replay")
     else: raise newException(ValueError,"unsupported operation")
   except CatchableError as exc:
     echo %*{"error": exc.msg}

@@ -1540,7 +1540,7 @@ the 160 generated windows.
 
 ## F77 Fixed pair confirmations expose choices on three native paths
 
-**Open in native Ruby, C# and F#.** Use seed 4662251092761699030,
+**Fixed in native Ruby. Open in C# and F#.** Use seed 4662251092761699030,
 budget 1, two integers in 0…1 and failure on sum ≥ 1. Generation draws
 `[1,0]`. Callback two repeats it to confirm the failure. The pinned
 Python oracle has `phase: "unreported"` and `choice_nodes: null`.

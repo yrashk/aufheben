@@ -136,3 +136,19 @@ end
         @test original.blob == reproduced.blob
     end
 end
+
+@testset "Fixed pair shrink and replay" begin
+    p = A.Object("kind"=>"list","lo"=>0,"hi"=>9,"minimum"=>2,"maximum"=>2,"fail_at"=>12)
+    for seed in 1:16
+        run = A.runprogram(p,seed,128)
+        tape = run["result"]["blob"]
+        @test A.choices(tape) == [3,9]
+        @test A.replay(p,tape) == last(run["trace"])
+        if seed == 1
+            for probe in run["trace"][11:12]
+                @test probe["verdict"] == "interrupted"
+                @test length(probe["choice_nodes"]) == 1 && isempty(probe["draws"])
+            end
+        end
+    end
+end

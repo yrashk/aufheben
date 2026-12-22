@@ -4,6 +4,7 @@ module Hegel
   # are evaluated by running the original property with a replacement tape.
   class Shrink
     def initialize(values, low, high, maximum, stream, minimum = 0, &evaluate)
+      @fixed = minimum == maximum
       @minimum, @partials = minimum, {}
       @reflected = !maximum && high.negative?
       @origin = maximum ? 0 : 0.clamp(low, high)
@@ -82,7 +83,11 @@ module Hegel
 
     def rank(x) = 2*x.abs - (x > 0 ? 1 : 0)
     def order(xs) = [xs.size, xs.map { |x| rank(x) }]
-    def tape(xs) = @maximum ? xs.flat_map { |x| [true,x] } + [false] : [@reflected ? @origin-xs.first : @origin+xs.first]
+    def tape(xs)
+      return xs if @fixed
+      return xs.flat_map { |x| [true,x] } + [false] if @maximum
+      [@reflected ? @origin-xs.first : @origin+xs.first]
+    end
 
     def attempt(xs, mode = :reduce)
       return false if xs.size < @minimum
@@ -286,7 +291,7 @@ module Hegel
       return if n < @maximum && attempt(@best.take(n-1))
 
       # A gap of two reaches the next integer. Odd gaps reach a flag.
-      (1..3).each do |gap|
+      (@fixed ? [2] : (1..3)).each do |gap|
         n.times do |i|
           return if gap == 1 && attempt(@best.take(i))
           a = @best[i]
@@ -295,6 +300,7 @@ module Hegel
             if gap == 2
               next if i+1 >= n
               b = @best[i+1]
+              two(i,v,i+1,b) if @fixed
               next if [1,2,4].any? { |k| b+k <= @hi && two(i,v,i+1,b+k) }
               k = 1
               while k <= [128,@hi].min
@@ -405,11 +411,14 @@ module Hegel
     def run
       return scalar unless @maximum
       @best.each_index { |i| replace(i, 0, :inspect) if @best[i] <= 10 } if @maximum
+      attempt([0,0]) if @fixed
       early = after_delete = groups_first = false
       repeat do
         start = @best
         binary if early
-        if @maximum
+        if @fixed
+          duplicates
+        elsif @maximum
           if groups_first
             duplicates
             delete_spans
@@ -427,7 +436,13 @@ module Hegel
           replace(i, 0)
           replace(i, -@best[i]) if @best[i].negative?
         end
-        if @best.size > 1
+        if @fixed
+          @best.each_index { |i| replace(i,0) } if attempt(@best.sort)
+          tail = @best.last
+          unless @seen.each_key.any? { |xs| xs.first == tail }
+            2.times { @evaluate.call([tail], false, true) }
+          end
+        elsif @best.size > 1
           attempt(@best.sort)
           chunks
         end
@@ -437,7 +452,7 @@ module Hegel
         early = start.size == @best.size && @best.size > 1 && before != @best
         bisect
         lower_offset
-        redistribute if @maximum && !@best.empty?
+        @fixed ? coordinated : redistribute unless @best.empty?
         probe
       end
       tape(@best)

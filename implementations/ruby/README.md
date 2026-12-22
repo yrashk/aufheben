@@ -125,3 +125,7 @@ done
 
 The [live campaign](../../properties/README.md#signed-integer-boundaries-in-mixed-tuples)
 also sends re-encoded tapes back through the Rust reference.
+
+The [fixed pair checks](../../properties/README.md#fixed-pair-worker-rechecks)
+cover two equally bounded integers in 0…hi with a positive sum threshold,
+including interrupted attempts, redistribution and prefix replay.

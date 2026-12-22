@@ -607,3 +607,23 @@ python recheck.py reports/clojure-vectors.json --worker ../implementations/cloju
 
 See [Clojure vector checks](../implementations/clojure/README.md#fixed-vectors-and-pair-shrinking)
 for fresh seed generation, historical pair regressions and replay controls.
+
+### Fixed pair worker rechecks
+
+Run after building each worker. Bash arrays keep the same workers for
+the full search comparison and the independent replay checks.
+
+```bash
+pairs=(--worker '../implementations/nim/build/worker'
+       --worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl'
+       --worker 'ruby --disable-gems ../implementations/ruby/worker.rb')
+python recheck.py reports/clojure-vectors.json reports/fixed-pair*.json reports/ocaml-pairs*.json "${pairs[@]}"
+python pair_replay.py reports/fixed-pair-wide.json "${pairs[@]}"
+```
+
+The three workers matched 1,600 generated inputs and three reductions
+each. Fourteen wide failures yielded 42 reproductions and 42 rejected
+replays per worker. Fixed vectors omit continuation flags, so deleting an
+element can interrupt the next draw. The test at seed 1, budget 128,
+bounds 0…9 and threshold 12 checks the two interrupted attempts at
+indices 10 and 11 and the final [3,9] tape.

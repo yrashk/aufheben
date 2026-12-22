@@ -70,3 +70,7 @@ python recheck.py reports/julia-bigint.json --worker "$worker"
 
 The first two checks use stored oracle data. The final command needs the
 Python reference environment.
+
+The [fixed pair checks](../../properties/README.md#fixed-pair-worker-rechecks)
+cover two equally bounded integers in 0…hi with a positive sum threshold,
+including interrupted attempts, redistribution and prefix replay.
