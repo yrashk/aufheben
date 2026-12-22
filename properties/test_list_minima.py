@@ -13,7 +13,8 @@ class ListMinima(unittest.TestCase):
         batch, = report["batches"]
         seed = report["seed"]
         cases = []
-        h.run(lambda tc: cases.append(draw_case(tc, seed)), seed=seed,
+        multiple = batch["family"] == "sum-minima-multiple"
+        h.run(lambda tc: cases.append(draw_case(tc, seed, multiple=multiple)), seed=seed,
               test_cases=report["cases"], database=None, phases=[h.Phase.generate],
               print_blob=False, suppress_health_check=[h.HealthCheck.too_slow])
         self.assertEqual(cases, batch["inputs"])
@@ -54,6 +55,44 @@ class ListMinima(unittest.TestCase):
             # The completed draws, final blob and replay are unchanged.
             actual = dict(run, trace=trace[:at] + trace[at+1:])
             self.assertIsNotNone(compare(ref.encode(run), ref.encode(actual)))
+
+    def test_minimum_when_several_elements_must_contribute(self):
+        batch, cases = self.regenerate("list-minima-multiple.json")
+        self.assertEqual(batch["failures"], 0)
+        failed = 0
+        sizes = set()
+        for case in cases:
+            p = case["program"]
+            with self.subTest(case=case):
+                self.assertGreater(p["fail_at"], p["hi"])
+                self.assertLessEqual(p["fail_at"], p["minimum"] * p["hi"])
+                run = oracle.record(p, case["seed"], case["budget"])
+                result = run["result"]
+                if result["status"] == "pass":
+                    self.assertEqual(len(run["trace"]), case["budget"])
+                    continue
+                failed += 1
+                # The smallest value possible at each position leaves the
+                # remaining slots just enough capacity to reach the sum.
+                remaining = p["fail_at"]
+                expected = []
+                for slots in reversed(range(p["minimum"])):
+                    value = max(0, remaining - slots*p["hi"])
+                    expected.append(value)
+                    remaining -= value
+                sizes.add(sum(v > 0 for v in expected))
+                self.assertEqual(result["draws"], [expected])
+                # Rotating preserves the verdict and sum, but changes the
+                # final ordered draw for nonconstant lists.
+                rotated = expected[1:] + expected[:1]
+                if rotated != expected:
+                    replay = dict(run["trace"][-1], draws=[rotated])
+                    altered = dict(run, trace=run["trace"][:-1] + [replay],
+                                   result=dict(result, draws=[rotated]))
+                    self.assertEqual(compare(ref.encode(run), ref.encode(altered))["call"],
+                                     len(run["trace"])-1)
+        self.assertEqual(sizes, {2, 3, 4, 5})
+        self.assertEqual(failed, 34)
 
     def test_minimum_when_one_element_can_fail(self):
         def property_(tc):
