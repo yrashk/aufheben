@@ -34,6 +34,25 @@ class OracleProperties(unittest.TestCase):
             self.assertIsInstance(tc.draw(oracle.generator(p)), bool)
         self.check(prop)
 
+    def test_integer_landmarks(self):
+        landmarks = {10**k for k in range(5, 19)} | {math.factorial(k) for k in range(9, 21)}
+        landmarks.update((510510, 6469693230, 304250263527210))
+        def prop(tc):
+            p = program(tc, "integer-landmarks")
+            lo, hi = p["lo"], p["hi"]
+            self.assertTrue(any(lo <= x <= hi or lo <= -x <= hi for x in landmarks))
+            self.assertTrue(lo <= tc.draw(g.integers(lo, hi)) <= hi)
+        self.check(prop)
+
+    def test_integer_replay_boundaries(self):
+        import reference
+        for value in (-2**63, 2**64-1):
+            p = dict(kind="integer", lo=value, hi=value, fail_at=value)
+            result = reference.record(p, 42, budget=32)["result"]
+            replay = reference.record(p, 42, blob=result["blob"], budget=32)
+            self.assertEqual(replay["trace"][0]["draws"], [value])
+            self.assertEqual(replay["trace"][0]["verdict"], "fail")
+
     def test_probability_neighbors(self):
         for pivot in (0.0, 2.0**-1022, 2.0**-64, 0.5, 1.0):
             for direction in (0.0, pivot, 1.0):

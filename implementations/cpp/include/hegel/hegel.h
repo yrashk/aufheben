@@ -1,5 +1,8 @@
 #pragma once
 // Public API subset based on hegeldev/hegel's C++ frontend (LICENSE.hegel).
+#include "integers.h"
+#include <variant>
+#include <zlib.h>
 #include <array>
 #include <bit>
 #include <cmath>
@@ -21,6 +24,7 @@ struct Settings {
 namespace detail {
 class Stream {
     std::array<uint64_t, 4> state;
+    std::array<double,4> weights{};
     explicit Stream(std::array<uint64_t, 4> words) : state(words) {}
 
     double unit() { return (word() >> 11) * 0x1p-53; }
@@ -65,17 +69,78 @@ public:
         return result;
     }
 
+    size_t index(uint64_t n) {
+        uint64_t product = n*(word() >> 32);
+        uint64_t low = uint32_t(product), high = product >> 32;
+        if (low > (1ULL << 32) - n)
+            high += (low + ((n*(word() >> 32)) >> 32)) >> 32;
+        return high;
+    }
+
+    // Multiply a two-word random fraction by a narrow interval size.
+    uint64_t uniform(uint64_t n) {
+        auto product = [&]() {
+            UWide a = UWide(word())*n;
+            UWide b = UWide(word())*n + (a >> 64);
+            return std::pair{uint64_t(b >> 64), (b << 64) | uint64_t(a)};
+        };
+        auto [high, low] = product();
+        if (low > -UWide(n) && low + product().first < low) ++high;
+        return high;
+    }
+
+    Wide integer(Wide lo, Wide hi) {
+        if (lo == hi) return lo;
+        static const Pools pools;
+        const auto u = unit();
+        auto range = [&](const auto& pool) {
+            return std::pair{std::lower_bound(pool.begin(), pool.end(), lo),
+                             std::upper_bound(pool.begin(), pool.end(), hi)};
+        };
+        if (hi-lo < 256) {
+            std::set<Wide> pool{lo, hi};
+            for (const auto* values : {&pools.special, &pools.diffuse}) {
+                auto [first,last] = range(*values);
+                pool.insert(first,last);
+            }
+            if (u < std::min(0.5, 0.01*pool.size()))
+                return *std::next(pool.begin(),index(pool.size()));
+        } else {
+            double cut = weights[0];
+            if (u < cut) return std::array<Wide,4>{lo, hi, lo+1, hi-1}[index(4)];
+            int i = 1;
+            for (const auto* values : {&pools.special, &pools.diffuse}) {
+                cut += weights[i++];
+                if (u < cut) {
+                    auto [first,last] = range(*values);
+                    if (first != last) return first[index(last-first)];
+                }
+            }
+        }
+        double a = cdf(double(lo)-0.5), b = cdf(double(hi)+0.5);
+        if (b-a < 1e-13) return lo + uniform(uint64_t(hi-lo+1));
+        double x = inverse(a+unit()*(b-a));
+        return std::clamp(Wide(std::round(x)), lo, hi);
+    }
+
     Stream spawn() {
         Stream child({word(), word(), word(), word()});
         // Every fresh case consumes both distributions, even for a Boolean.
-        for (double shape : {0.08, 0.8, 0.12, 2.2}) child.gamma(shape);
+        double total = 0;
+        int i = 0;
+        for (double shape : {0.08, 0.8, 0.12, 2.2}) {
+            child.weights[i] = child.gamma(shape);
+            total += child.weights[i++];
+        }
+        for (auto& weight : child.weights) weight /= total;
         for (int i = 0; i < 16; ++i) child.gamma(i >= 9 && i < 14 ? 0.125 : 0.25);
         child.gamma(4);
         return child;
     }
 };
 
-inline std::vector<bool> decode(const std::string& blob) {
+using Tape = std::vector<std::variant<bool,Wide>>;
+inline Tape decode(const std::string& blob) {
     const std::string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     std::vector<unsigned char> raw;
     unsigned acc = 0, bits = 0;
@@ -94,21 +159,58 @@ inline std::vector<bool> decode(const std::string& blob) {
             raw.push_back(static_cast<unsigned char>(acc >> bits));
         }
     }
-    if ((acc & ((1u << bits)-1)) || raw.size() < 5 || raw[0] != 0)
-        throw std::invalid_argument("expected raw choice tape");
-    uint64_t count = 0;
-    for (int i = 0; i < 4; ++i) count |= uint64_t(raw[i+1]) << (8*i);
-    if (5 + 2*count != raw.size()) throw std::invalid_argument("wrong tape length");
-    std::vector<bool> values;
-    for (size_t i = 5; i < raw.size(); i += 2) {
-        if (raw[i] != 1 || raw[i+1] > 1) throw std::invalid_argument("expected Boolean");
-        values.push_back(raw[i+1] == 1);
+    if ((acc & ((1u << bits)-1)) || raw.empty() || raw[0] > 1)
+        throw std::invalid_argument("invalid choice tape");
+    constexpr size_t limit = 16 << 20;
+    if (raw.size() > limit+1) throw std::invalid_argument("oversize tape");
+    if (raw[0] == 1) {
+        uLong source = raw.size()-1;
+        for (uLongf capacity = 256; ; capacity *= 2) {
+            if (capacity > limit) throw std::invalid_argument("oversize decoded tape");
+            std::vector<unsigned char> bytes(capacity+1);
+            uLongf length = capacity;
+            source = raw.size()-1;
+            int rc = uncompress2(bytes.data()+1, &length, raw.data()+1, &source);
+            if (rc == Z_BUF_ERROR) continue;
+            if (rc != Z_OK || source != raw.size()-1) throw std::invalid_argument("invalid zlib tape");
+            bytes.resize(length+1);
+            raw.swap(bytes);
+            break;
+        }
     }
+    size_t pos = 1;
+    auto length = [&]() {
+        if (raw.size()-pos < 4) throw std::invalid_argument("short length");
+        uint64_t n = 0;
+        for (int i = 0; i < 4; ++i) n |= uint64_t(raw[pos++]) << (8*i);
+        return n;
+    };
+    const auto count = length();
+    Tape values;
+    for (uint64_t i = 0; i < count; ++i) {
+        if (raw.size()-pos < 2) throw std::invalid_argument("truncated choice");
+        int type = raw[pos++], tag = raw[pos++];
+        if (type == 1 && tag <= 1) {
+            values.emplace_back(tag == 1);
+        } else if (type == 0 && tag == 10) {
+            auto n = length();
+            if (!n || n > 9 || n > raw.size()-pos) throw std::invalid_argument("invalid integer");
+            Wide x = 0;
+            for (size_t j = 0; j < n; ++j) x |= Wide(raw[pos++]) << (8*j);
+            if (raw[pos-1] & 128) x -= Wide(1) << (8*n);
+            values.emplace_back(x);
+        } else throw std::invalid_argument("unsupported choice");
+    }
+    if (pos != raw.size()) throw std::invalid_argument("trailing bytes");
     return values;
 }
 } // namespace detail
 
-template<class T> class Generator;
+template<class T> class Generator {
+    static_assert(std::is_integral_v<T> && sizeof(T) <= 8);
+public:
+    const T lo, hi;
+};
 template<> class Generator<bool> {
 public:
     const double p;
@@ -117,32 +219,60 @@ public:
     }
 };
 namespace generators {
+template<class T> struct IntegersParams {
+    std::optional<T> min_value = {}, max_value = {};
+};
+template<class T = int64_t>
+Generator<T> integers(IntegersParams<T> params = {}) {
+    T lo = params.min_value.value_or(std::numeric_limits<T>::lowest());
+    T hi = params.max_value.value_or(std::numeric_limits<T>::max());
+    if (lo > hi) throw std::invalid_argument("empty integer range");
+    return {lo, hi};
+}
 inline Generator<bool> weighted_booleans(double p) { return Generator<bool>(p); }
 inline Generator<bool> booleans() { return weighted_booleans(0.5); }
 }
 
 struct BooleanChoice { double p; bool value, forced; };
+struct IntegerChoice { detail::Wide lo, hi, value; };
 class TestCase {
     std::optional<detail::Stream> stream;
-    const std::vector<bool>* tape;
-    std::vector<BooleanChoice> nodes;
+    const detail::Tape* tape;
+    std::vector<std::variant<BooleanChoice,IntegerChoice>> nodes;
 public:
-    explicit TestCase(std::optional<detail::Stream> rng, const std::vector<bool>* replay = nullptr)
+    explicit TestCase(std::optional<detail::Stream> rng, const detail::Tape* replay = nullptr)
         : stream(rng), tape(replay) {}
     const auto& choices() const { return nodes; }
+    template<class T> T draw(Generator<T> generator) {
+        T value;
+        if (tape) {
+            if (nodes.size() >= tape->size()) throw std::invalid_argument("short tape");
+            auto x = std::get_if<detail::Wide>(&(*tape)[nodes.size()]);
+            if (!x || *x < generator.lo || *x > generator.hi)
+                throw std::invalid_argument("incompatible integer");
+            value = T(*x);
+        } else {
+            value = stream ? T(stream->integer(generator.lo, generator.hi)) :
+                             std::clamp(T(0), generator.lo, generator.hi);
+        }
+        nodes.push_back(IntegerChoice{generator.lo, generator.hi, value});
+        return value;
+    }
     bool draw(Generator<bool> generator) {
         const double p = generator.p;
         const bool forced = p == 0 || p == 1;
         bool value = p == 1;
         if (tape) {
             if (nodes.size() >= tape->size()) throw std::invalid_argument("short tape");
-            const bool next = (*tape)[nodes.size()];
+            if (!std::holds_alternative<bool>((*tape)[nodes.size()]))
+                throw std::invalid_argument("expected Boolean");
+            const bool next = std::get<bool>((*tape)[nodes.size()]);
             if (forced && next != value) throw std::invalid_argument("incompatible choice");
             value = next;
         } else if (!forced && stream) {
             value = stream->word() < static_cast<uint64_t>(p * 0x1p64);
         }
-        nodes.push_back({p, value, forced});
+        nodes.push_back(BooleanChoice{p, value, forced});
         return value;
     }
 };

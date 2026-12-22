@@ -27,7 +27,7 @@ EXPERIMENTAL = ("bigint",)
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
-              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa")
+              "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks")
 SALT_ORDER = FAMILIES + EXPERIMENTAL + ADDITIONAL
 FAMILIES += ADDITIONAL
 
@@ -36,6 +36,16 @@ def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
+    if family == "integer-landmarks":
+        # Probe non-binary landmarks on both sides of the small-range cutoff.
+        pivot = tc.draw(g.sampled_from([10**num(5, 18), math.factorial(num(9, 20)),
+                                        510510, 6469693230, 304250263527210]))
+        width = tc.draw(g.sampled_from([1, 2, 3, 254, 255, 256, 257, 258, 4096]))
+        lo = pivot - num(0, width)
+        hi = lo + width
+        if tc.draw(g.booleans()):
+            lo, hi = -hi, -lo
+        return dict(kind="integer", lo=lo, hi=hi)
     if family == "integer-tails":
         # Concentrate inverse-CDF samples around the transition from unit
         # spacing to coarser binary64 steps. Stay inside the signed i64 API.

@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 60 families. Sparse and exhausted use a
+The default campaign covers 61 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -533,3 +533,11 @@ of two with 2 to 53 fractional bits. This includes values between the
 thousandths used in weighted and exercises serialization without decimal
 rounding. The [C++ campaign](reports/cpp-booleans.json) checks 64 such
 programs alongside four earlier families.
+
+### Integer landmarks
+
+The integer-landmarks family places a power of ten, a factorial or a
+primorial inside an interval with width up to 4,096. It reflects the
+interval across zero and targets the change of sampling strategy at
+a difference of 256 between inclusive bounds. See the
+[144 generated cases](reports/integer-landmarks.json).

@@ -24,7 +24,7 @@ int main() {
             std::vector<bool> values;
             hegel::test([&](hegel::TestCase& tc) {
                 bool x = tc.draw(gs::weighted_booleans(p));
-                assert(tc.choices().front().forced == (p == 0 || p == 1));
+                assert(std::get<hegel::BooleanChoice>(tc.choices().front()).forced == (p == 0 || p == 1));
                 if (p == 0 || p == 1) assert(x == (p == 1));
                 values.push_back(x);
             }, settings);
@@ -50,4 +50,31 @@ int main() {
     expect<std::invalid_argument>([&] {
         hegel::test([](hegel::TestCase&) { throw Failure{}; }, {}, {blob});
     });
+    hegel::test([](hegel::TestCase& tc) {
+        auto x = tc.draw(gs::integers<int>());
+        auto y = tc.draw(gs::integers<int>());
+        auto lo = std::min(x,y), hi = std::max(x,y);
+        auto z = tc.draw(gs::integers<int>({lo,hi}));
+        assert(lo <= z && z <= hi);
+    }, {.test_cases = 1000, .seed = UINT64_MAX});
+    expect<Failure>([] {
+        hegel::test([](hegel::TestCase& tc) {
+            if (tc.draw(gs::integers<int>({-100,100})) == 10) throw Failure{};
+        }, {}, {"AAEAAAAACgEAAAAK"});
+    });
+    expect<Failure>([] {
+        hegel::test([](hegel::TestCase& tc) {
+            if (tc.draw(gs::integers<uint64_t>()) == UINT64_MAX) throw Failure{};
+        }, {}, {"AXicY2QAAi5OIPEfChgALPsIDQ=="});
+    });
+    expect<Failure>([] {
+        hegel::test([](hegel::TestCase& tc) {
+            if (tc.draw(gs::integers<int64_t>()) == INT64_MIN) throw Failure{};
+        }, {}, {"AXicY2QAAi4OBjhoAAABhgCU"});
+    });
+    expect<std::invalid_argument>([] {
+        hegel::test([](hegel::TestCase& tc) { tc.draw(gs::integers<int>({-1,1})); },
+                    {}, {"AAEAAAAACgEAAAAK"});
+    });
+    expect<std::invalid_argument>([&] { hegel::test(fail, {}, {"AAEAAAAACgEAAAAK"}); });
 }

@@ -461,3 +461,13 @@ test_boolean_boundaries_and_replay. All eleven worker paths matched
 [320 generated inputs](properties/reports/cpp-booleans.json) across
 five families, including probability-mantissa. The default suite now
 has 60 families. See [C++ limits](implementations/cpp/README.md).
+
+### C++ integers and replay
+
+The C++ worker now matches 261 frozen traces (8,118 calls), skipping
+478. Separately the verifier replayed 126 integer failures among those
+skipped traces and checked each failing draw. It has yet to generate
+the corresponding shrink sequences. All eleven workers matched
+[320 fresh integer programs](properties/reports/cpp-integers.json)
+and [144 landmark cases](properties/reports/integer-landmarks.json).
+The default suite now includes 61 families.
