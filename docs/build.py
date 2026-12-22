@@ -279,8 +279,8 @@ def completion(data, report):
     keys = {score_worker(p) for p in data}
     scores = {k: sum(outcome(row) == 2 for row in report['workers'][k].values())
               for k in keys if report['workers'].get(k)}
-    return {k: (1 + sum(other > score for other in scores.values()), score)
-            for k, score in scores.items()}
+    ranks = {score: rank for rank, score in enumerate(sorted(set(scores.values()), reverse=True), 1)}
+    return {key: (ranks[score], score) for key, score in scores.items()}
 
 
 def home(data, items):
@@ -317,7 +317,7 @@ def home(data, items):
     <p class="intro">A native adaptation retains code from an upstream binding. A frontend written from scratch can still follow an existing API or reuse its tests.
     Both run without Hegel’s Rust core.</p>
     <p class="intro">Rank counts properties that matched all {report["count"]} sampled inputs.
-    Ties share a rank. Select a score to inspect the results.</p>
+    Ties share a rank, and the next score gets the next rank. Select a score to inspect the results.</p>
     {toolbar('implementations',['Native adaptation','From scratch'],len(rows))}
     <table><thead><tr>
     <th scope="col"><button type="button" data-sort="language">Language <span aria-hidden="true">↕</span></button></th>

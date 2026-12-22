@@ -115,7 +115,7 @@ class CatalogTest(unittest.TestCase):
                 version = hashlib.sha256((DOCS / name).read_bytes()).hexdigest()[:16]
                 self.assertIn(f'"{name}?v={version}"', body)
 
-    def test_completion_ties_shared_workers_and_missing_inputs(self):
+    def test_dense_ranking_with_shared_workers_and_missing_inputs(self):
         from build import completion
         data = [dict(directory=k, project=None) for k in ('ruby', 'ruby', 'python', 'go', 'nim', 'zig')]
         ok = dict(matched=6, differences=0, errors=0)
@@ -124,7 +124,16 @@ class CatalogTest(unittest.TestCase):
         report = dict(workers={'ruby': {'x': ok, 'y': ok}, 'python-frontend': {'x': ok},
                                'go': {'x': ok, 'y': partial}, 'nim': {'x': bad}})
         self.assertEqual(completion(data, report),
-                         {'ruby': (1, 2), 'python-frontend': (2, 1), 'go': (2, 1), 'nim': (4, 0)})
+                         {'ruby': (1, 2), 'python-frontend': (2, 1), 'go': (2, 1), 'nim': (3, 0)})
+
+    def test_tied_leaders_are_followed_by_rank_two(self):
+        from build import completion
+        data = [dict(directory=k, project=None) for k in ('ruby', 'go', 'nim')]
+        ok = dict(matched=6, differences=0, errors=0)
+        report = dict(workers={'ruby': {'x': ok, 'y': ok}, 'go': {'x': ok, 'y': ok},
+                               'nim': {'x': ok}})
+        self.assertEqual(completion(data, report),
+                         {'ruby': (1, 2), 'go': (1, 2), 'nim': (2, 1)})
 
     def test_implementation_pages_and_internal_links(self):
         import re
