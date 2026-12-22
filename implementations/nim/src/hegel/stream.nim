@@ -117,6 +117,28 @@ proc inverse(u: float): float =
   let y = 13*((2*p-1)/sqrt(2*p*(1-p)))
   (if y < 0: -1.0 else: 1.0) * expm1(abs(y)*ln(2.0))
 
+proc mulHigh(a,b:uint64):uint64 =
+  const mask = 0xffffffff'u64
+  let x = a and mask
+  let y = b and mask
+  let u = a shr 32
+  let v = b shr 32
+  let t = u*y + ((x*y) shr 32)
+  u*v + (t shr 32) + (((t and mask) + x*v) shr 32)
+
+proc uniform128(r:Stream, n:uint64):uint64 =
+  # High 128 bits of a 128 by 64 bit product, retaining the low limbs
+  # to correct the rare rounding carry with another sample.
+  proc product():tuple[hi,mid,lo:uint64] =
+    let a = r.word
+    let b = r.word
+    let mid = b*n + mulHigh(a,n)
+    (mulHigh(b,n) + uint64(mid < b*n), mid, a*n)
+  let (hi,mid,lo) = product()
+  result = hi
+  if mid == high(uint64) and lo > 0'u64-n:
+    result += uint64(lo + product().hi < lo)
+
 proc integer*(r: Stream, lo, hi: int): int =
   if lo > hi: raise newException(ValueError, "empty integer range")
   if lo == hi: return lo
@@ -142,9 +164,9 @@ proc integer*(r: Stream, lo, hi: int): int =
         return xs[a+r.index(b-a)]
   let a = cdf(lo.float-0.5)
   let b = cdf(hi.float+0.5)
-  let t = r.unit
   if b-a < 1e-13:
-    return cast[int](cast[uint64](lo) + uint64(t * (width+1).float))
+    return cast[int](cast[uint64](lo) + r.uniform128(width+1))
+  let t = r.unit
   let x = inverse(a + t*(b-a))
   if x >= high(int).float: return hi
   if x <= low(int).float: return lo

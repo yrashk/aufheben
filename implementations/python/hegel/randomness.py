@@ -93,9 +93,16 @@ class Stream:
             if u < endpoint + special + diffuse and b:
                 return self.pick(b)
         lower, upper = cdf(lo - 0.5), cdf(hi + 0.5)
-        u = self.unit()
         if upper - lower < 1e-13:
-            return lo + int(u * (hi - lo + 1))
+            # rand draws an inclusive i128, low word first.
+            def draw128():
+                return self.word() | (self.word() << 64)
+            n = hi - lo + 1
+            high, low = divmod(draw128() * n, 1 << 128)
+            if low > (1 << 128) - n:
+                high += (low + ((draw128() * n) >> 128)) >> 128
+            return lo + high
+        u = self.unit()
         x = inverse(lower + u * (upper - lower))
         n = trunc(x)
         if abs(x - n) >= 0.5:

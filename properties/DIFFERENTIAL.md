@@ -136,7 +136,7 @@ trigger a second mapping based on its mantissa.
 
 ## Rejection, exhaustion and failure windows
 
-The default campaign covers 38 families. Sparse and exhausted use a
+The default campaign covers 39 families. Sparse and exhausted use a
 `multiple_of` assumption after a draw. Discard rejects inside a generator,
 leaving partial choices and no completed draw. The pinned runner reports
 `filter_too_much` at 50 invalid attempts while fewer than 10 valid cases
@@ -161,3 +161,22 @@ including the large-target decision, optional uniform leaf target, branch
 probabilities and forced terminal draws. A failed attempt can leave choices
 behind even though its subtree is discarded. Nested spans can contain one
 another, so mutating a subtree may copy its parent into it.
+
+## Integer windows at powers of two
+
+The integer-edges family samples a sign, a power of two from 2^8 to 2^63,
+an inclusive width and a position within the window. This crosses both the
+255/256 sampler switch and the loss of unit precision in binary64. The
+[original campaign](reports/integer-edges-before.json) exposed a shared
+fallback error. The reduced one-call witness uses two adjacent negative
+integers starting at -2^52. When the CDF interval is narrower than 1e-13,
+the reference samples an inclusive i128 range, consuming two 64-bit words
+in little-endian order. Scaling one binary64 draw changed the value and
+the stream position.
+
+```sh
+python differential.py --replay reports/integer-edges-before.json --export ../fixtures/oracle/integer-edges.json
+python differential.py --replay-all reports/integer-edges-before.json
+python differential.py --replay-all reports/integer-edges.json
+python differential.py --family integer-edges --vary-budget --cases 500 --out fresh.json
+```

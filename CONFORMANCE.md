@@ -88,3 +88,12 @@ and integer bounds. The frozen suite now contains 690 runs and 23,861 calls.
 General recursive shapes and exact shrink schedules for recursive failures
 remain open. The Python frontend has a bounded fallback search for small
 recursive counterexamples.
+
+The 39th family probes signed integer windows near powers of two. The
+[first 200 inputs](properties/reports/integer-edges-before.json) exposed
+102 mismatches on each of Racket, Python and Nim. After correcting uniform
+sampling all three ports and the public Python path matched those 200 and
+[500 fresh inputs](properties/reports/integer-edges.json). The reduced
+[one-call regression](fixtures/oracle/integer-edges.json) brings the total
+to 691 runs and 23,862 calls. See [reproduction commands](properties/DIFFERENTIAL.md#integer-windows-at-powers-of-two).
+Weighted and arbitrary-precision ranges remain open.

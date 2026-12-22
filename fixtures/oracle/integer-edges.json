@@ -1,0 +1,55 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "runs": [
+    {
+      "budget": 1,
+      "program": {
+        "hi": -4503599627370495,
+        "kind": "integer",
+        "lo": -4503599627370496
+      },
+      "result": {
+        "status": "pass"
+      },
+      "seed": 8952049438962027493,
+      "trace": [
+        {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "max_value": -4503599627370495,
+                "min_value": -4503599627370496,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": -4503599627370496,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            -4503599627370496
+          ],
+          "phase": "generate",
+          "verdict": "pass"
+        }
+      ]
+    }
+  ],
+  "schema": "oracle-values-1",
+  "settings": {
+    "backend": "default",
+    "database": null,
+    "derandomize": false,
+    "observability": false,
+    "phases": [
+      "generate",
+      "shrink"
+    ],
+    "report_multiple_failures": false,
+    "stop_on_first_failure": true,
+    "test_cases": 32,
+    "unbounded_choices": false
+  }
+}
