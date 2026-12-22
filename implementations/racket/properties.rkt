@@ -183,3 +183,26 @@
   (property (format "negative-zero~a" width)
             (hash 'kind "float" 'width width 'lo -0.0 'hi -0.0)
             (lambda (x) (equal? x '("f64" "8000000000000000")))))
+
+(property 'mapped-zero-failure seeds
+          (lambda (seed)
+            (define p (hash-set* (affine (integers -85 85) 1 30)
+                                 'multiple_of 5 'fail_at 26 'fail_through 57))
+            (define-values (calls result) (run p seed 33))
+            (and (= (length calls) 13)
+                 (equal? (hash-ref result 'draws) '(30))
+                 (equal? (blob-choices (hash-ref result 'blob)) '(0))
+                 (equal? (hash-ref (replay p (hash-ref result 'blob)) 'verdict) "fail"))))
+
+(let ()
+  (define p (hash-set* (affine (integers -42 42) -2 47)
+                       'multiple_of 9 'suppress_filter #t 'fail_at -33 'fail_through -22))
+  (define-values (calls result) (run p 7728746390449823793 31))
+  (unless (and (= (length calls) 115) (equal? (hash-ref result 'draws) '(-27)))
+    (error 'mapped-filter "lost suppression or changed mapped minimum")))
+
+(let ()
+  (define p (hash-set* (affine (integers 1 1) 1 0) 'multiple_of 2 'suppress_filter #t))
+  (define-values (calls result) (run p 0 1))
+  (unless (and (= (length calls) 459) (equal? (hash-ref result 'status) "unsatisfiable"))
+    (error 'mapped-exhaustion "expected suppressed filter to reach exhaustion")))

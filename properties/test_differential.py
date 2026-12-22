@@ -32,6 +32,12 @@ class HarnessTests(unittest.TestCase):
         actual["trace"].append(event)
         self.assertEqual(compare(expected, actual)["category"], "result.status")
 
+    def test_length_preserves_health_check(self):
+        full = dict(trace=[{}], result=dict(status="unsatisfiable"))
+        short = dict(trace=[], result=dict(status="health_check", check="filter_too_much"))
+        self.assertEqual(compare(full, short)["category"], "length:candidate:filter_too_much")
+        self.assertEqual(compare(short, full)["category"], "length:rust:filter_too_much")
+
     def test_reproducible_generation(self):
         def generate():
             cases = []

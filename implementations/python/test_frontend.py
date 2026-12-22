@@ -6,6 +6,20 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_mapped_zero_failure(self):
+        draws = []
+        def prop(tc):
+            x = tc.draw(g.integers(-85, 85).map(lambda n: n + 30))
+            draws.append(x)
+            tc.assume(x % 5 == 0)
+            if 26 <= x <= 57:
+                raise ValueError(x)
+        with self.assertRaises(ValueError) as failure:
+            hegel.run(prop, seed=1, test_cases=33, database=None)
+        self.assertEqual(failure.exception.args, (30,))
+        self.assertEqual(draws, [30]*6 + [31, -55, 29, 32, 28, 33, 30])
+        self.assertIn(blob([0]), failure.exception.__notes__[-1])
+
     def test_character_intervals(self):
         def prop(tc):
             value = tc.draw(g.characters(codec="ascii", min_codepoint=48, max_codepoint=57,

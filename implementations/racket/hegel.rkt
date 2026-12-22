@@ -35,8 +35,8 @@
   (hash 'kind "sequence" 'element element 'minimum minimum 'maximum maximum))
 (define (affine source scale offset)
   (unless (and (equal? "integer" (hash-ref source 'kind))
-               (exact-positive-integer? scale) (exact-integer? offset))
-    (error 'affine "expected integer source, positive scale and integer offset"))
+               (exact-integer? scale) (exact-integer? offset))
+    (error 'affine "expected integer source, integer scale and integer offset"))
   (hash-set* source 'kind "affine" 'scale scale 'offset offset))
 
 (define (replay p blob)

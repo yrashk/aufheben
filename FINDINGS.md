@@ -730,6 +730,61 @@ From `properties/`, run `python recheck.py reports/java-integers*.json --family 
 and repeat with a second worker to compare. The positive-only control
 is [upper-seam.json](properties/reports/upper-seam.json).
 
+## F43 A failing zero still has a shrink trace
+
+**Fixed in native Racket and the native Python frontend.** Both
+[the Racket campaign](properties/reports/racket-mapped-before.json) and
+[the Python campaign](properties/reports/python-mapped-before.json)
+reduced this to seed `7728746388735518029`, budget 2. Draw an integer
+`x` from `[-4,4]`, report `y = 2 - 2*x`, assume even `y` and fail when
+`0 <= y <= 2`. The initial choice is zero and the reported draw is 2.
+
+The libhegel 0.53.8 oracle, Java and the standalone Python engine
+executed 13 callbacks. Racket and the Python frontend stopped after the
+first. Both had special cases that bypassed the integer shrinker at
+zero. Even when no smaller choice exists, the oracle checks stability
+five times, probes alternatives and replays the minimum. The stored
+choice must still be zero. Eight of 160 programs hit this on each path.
+
+Both now run their normal scalar shrinker. The native tests also use
+`x + 30` with rejection of nonmultiples of five, checking the distinction
+between the stored choice and the mapped value. From `properties/` run
+
+```sh
+python differential.py --replay reports/racket-mapped-before.json --worker racket ../implementations/racket/worker.rkt
+python differential.py --replay reports/python-mapped-before.json --worker python -S ../implementations/python/frontend_worker.py
+```
+
+## F44 Mapping an integer lost filter suppression in Racket
+
+**Fixed in native Racket.** The [original campaign](properties/reports/racket-mapped-before.json)
+first drew from `[-42,42]`, mapped to `47 - 2*x`, required a multiple of
+nine and failed in `[-33,-22]`. With seed `7728746390449823793`, budget
+31 and filter suppression, the oracle returned -27 after 115 calls.
+Racket stopped at 54. Three of 160 cases showed premature health checks.
+
+A smaller control isolates the setting. Use seed 0 and budget 1, map
+the singleton integer 1 by the identity function, require an even
+output and suppress the filter health check. The original Racket code
+at `fc967e6` returned `filter_too_much` after 50 rejections. The oracle
+and corrected Racket both return `unsatisfiable` after 459. The mapping
+constructed a new integer program and passed on the verdict function
+while dropping the suppression flag. It now forwards the setting.
+The public Racket affine constructor also accepts negative scales used
+by the portable programs. Run `racket properties.rkt` in
+`implementations/racket/` for both controls.
+
+The initial harness grouped all differing callback counts together.
+During reduction it traded this health check for F43. The comparator
+now records which side stopped with which health check, so the
+two causes shrink independently. The [second reduction](properties/reports/racket-mapped-separated.json)
+against the old worker retained all three health checks in their own
+category. Its witness uses seed `7728746388735438131`, budget 9, bounds
+`[-5,5]`, output `30 - 10*x`, divisor 3 and failure only at zero.
+The oracle ran 64 callbacks and Racket stopped at 58. Both reduced
+cases now match. From `properties/` run
+`python differential.py --replay reports/racket-mapped-separated.json --worker racket ../implementations/racket/worker.rkt`.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

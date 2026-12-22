@@ -736,3 +736,21 @@ General failure identity, list shrinking and broader shapes remain open.
 Java matched [480 fresh cases in 15 families](properties/reports/java-scalar.json)
 and [160 mapped windows](properties/reports/java-mapped-window.json).
 See [the commands](properties/DIFFERENTIAL.md#mapped-windows).
+
+Java also matched 7,726 generated and 16 reduced programs from 34
+versioned reports covering the 15 scalar families above. This count
+includes the new 480-case scalar campaign.
+
+### Mapped failure regressions
+
+Across twelve workers, 640 programs first exposed 19 trace differences.
+Eight mapped-zero failures each affected the native Python frontend and
+Racket ([F43](FINDINGS.md#f43-a-failing-zero-still-has-a-shrink-trace)).
+Three more Racket cases lost filter suppression
+([F44](FINDINGS.md#f44-mapping-an-integer-lost-filter-suppression-in-racket)).
+After correction the same 640 inputs matched on all twelve paths.
+Both Python paths and Racket passed all 739 frozen runs, including
+25,261 callbacks and 198 replays in the Racket verifier. The Python
+frontend passed 14 local tests and 108 selected upstream tests.
+The harness now separates premature health checks from other trace
+length differences during reduction.

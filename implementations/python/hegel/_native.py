@@ -405,8 +405,7 @@ class Run:
                 if options["phases"] & PHASE_SHRINK and self.is_integer_list(case):
                     return self.shrink_choices(callback, case, outcome, rng, lists=True)
                 if (options["phases"] & PHASE_SHRINK and len(tape) == 1
-                        and type(tape[0]) is int
-                        and tape[0] != 0):
+                        and type(tape[0]) is int):
                     return self.shrink_choices(callback, case, outcome, rng)
                 if options["phases"] & PHASE_SHRINK and len(tape) == 1:
                     if case.nodes[0]["type"] == "float":

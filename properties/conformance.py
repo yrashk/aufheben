@@ -49,7 +49,13 @@ def compare(expected, actual):
             return dict(category=x["phase"] + ":" + key.split("[")[0], call=i, field=key,
                         rust=rust, candidate=candidate, rust_draws=x["draws"], candidate_draws=y.get("draws"))
     if len(expected["trace"]) != len(actual["trace"]):
-        return dict(category="length", rust=len(expected["trace"]), candidate=len(actual["trace"]))
+        # A premature health check can shrink into an unrelated missing
+        # shrink phase if both are classified only by callback count.
+        category = "length"
+        for side, run in (("rust", expected), ("candidate", actual)):
+            if run["result"].get("status") == "health_check":
+                category += f":{side}:{run['result'].get('check')}"
+        return dict(category=category, rust=len(expected["trace"]), candidate=len(actual["trace"]))
     diff = difference(expected["result"], actual["result"])
     if diff:
         key, rust, candidate = diff

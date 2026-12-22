@@ -79,6 +79,7 @@
   (define (convert e)
     (if (hash-has-key? e 'draws) (hash-update e 'draws (lambda (xs) (map project xs))) e))
   (define base (hash 'kind "integer" 'lo (hash-ref p 'lo) 'hi (hash-ref p 'hi)
+                     'suppress_filter (hash-ref p 'suppress_filter #f)
                      'judge (lambda (x) (verdict p (list (project x))))))
   (define-values (events result) (run-base base seed budget))
   (values (map convert events) (convert result)))
@@ -91,8 +92,7 @@
   (define invalid
     (count (lambda (e) (member (hash-ref e 'verdict) '("reject" "interrupted"))) generated))
   (cond [(equal? (hash-ref end 'verdict) "fail")
-         (if (or (and (equal? (hash-ref p 'kind) "integer")
-                      (not (zero? (car xs))))
+         (if (or (equal? (hash-ref p 'kind) "integer")
                  (and (equal? (hash-ref p 'kind) "list")
                       (zero? (hash-ref p 'minimum)) (zero? (hash-ref p 'lo))
                       (hash-has-key? p 'fail_at) (positive? (hash-ref p 'fail_at))))
