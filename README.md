@@ -63,3 +63,12 @@ reads no fixtures and calls no reference code.
 permutations, subsequences, unique lists, sets, dictionaries, dependent
 generators and filtering. These are targets for future implementations.
 From `properties/`, run `python oracle.py --check` to verify the pinned oracle.
+
+## Current conformance work
+
+The [composite generator campaign](properties/reports/composition.json) found
+no differences in 400 generated cases after fixes to span selection and
+replay. The frozen sample covers nested tuples, lists, sampling, branching,
+mapped thresholds and rejection. In particular, equal user-facing values
+must also have equal primitive choices. Run `python composition.py --check`
+from properties/ to regenerate the sample in memory.

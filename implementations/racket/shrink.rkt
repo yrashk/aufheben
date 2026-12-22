@@ -1,5 +1,5 @@
 #lang racket/base
-(require racket/list "random.rkt" "engine.rkt" "blob.rkt")
+(require racket/list "random.rkt" "engine.rkt" "blob.rkt" "composite.rkt")
 (provide run)
 ;; Search incrementally, then double and bisect once the first five steps work.
 (define (search try)
@@ -57,8 +57,23 @@
   (unless (and (exact-nonnegative-integer? seed) (< seed (expt 2 64))
                (exact-positive-integer? budget))
     (error 'run "expected a u64 seed and positive budget"))
+  (if (equal? (hash-ref p 'kind) "affine")
+      (run-affine p seed budget)
+      (run-base p seed budget)))
+
+;; Keep mapped outputs and primitive choices distinct through shrinking.
+(define (run-affine p seed budget)
+  (define (project n) (+ (hash-ref p 'offset) (* n (hash-ref p 'scale))))
+  (define (convert e)
+    (if (hash-has-key? e 'draws) (hash-update e 'draws (lambda (xs) (map project xs))) e))
+  (define base (hash 'kind "integer" 'lo (hash-ref p 'lo) 'hi (hash-ref p 'hi)
+                     'judge (lambda (x) (verdict p (list (project x))))))
+  (define-values (events result) (run-base base seed budget))
+  (values (map convert events) (convert result)))
+
+(define (run-base p seed budget)
   (define rng (seeded seed))
-  (define generated (generate p rng budget))
+  (define generated ((if (composed? p) generate-composite generate) p rng budget))
   (define end (last generated))
   (define xs (hash-ref end 'draws))
   (cond [(equal? (hash-ref end 'verdict) "fail")

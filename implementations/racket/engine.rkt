@@ -1,6 +1,6 @@
 #lang racket/base
 (require racket/list "random.rkt")
-(provide generate evaluate nodes verdict)
+(provide generate evaluate nodes verdict bool-node int-node probability)
 (define (int-node p x)
   (hash 'type "integer" 'value x 'was_forced #f
         'constraints (hash 'min_value (hash-ref p 'lo) 'max_value (hash-ref p 'hi)
@@ -30,7 +30,8 @@
                   (int-node p (car items)) (loop (cdr items) (add1 i))))))]))
 (define (verdict p xs)
   (define x (if (list? (car xs)) (apply + (car xs)) (car xs)))
-  (cond [(and (hash-ref p 'even_only #f) (odd? x)) "reject"]
+  (cond [(hash-has-key? p 'judge) ((hash-ref p 'judge) x)]
+        [(and (hash-ref p 'even_only #f) (odd? x)) "reject"]
         [(and (hash-has-key? p 'fail_at) (>= x (hash-ref p 'fail_at))) "fail"]
         [(and (hash-has-key? p 'predicate) (not (apply (hash-ref p 'predicate) xs))) "fail"]
         [else "pass"]))

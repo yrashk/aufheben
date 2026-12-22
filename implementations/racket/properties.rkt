@@ -53,3 +53,18 @@
           #f)
   (error 'negative-control "expected a shrunk failure at 10"))
 (displayln "False property shrank to 10")
+
+(property 'records (sequence-of (tuple (booleans) (sampled '("x" "y"))
+                                      (affine (integers -8 8) 3 2)) 1 5)
+          (lambda (rows)
+            (for/and ([row rows])
+              (and (boolean? (car row)) (member (cadr row) '("x" "y"))
+                   (= (modulo (caddr row) 3) 2)))))
+(property 'branch (branch (constant "none") (sequence-of (booleans) 0 4))
+          (lambda (v) (or (equal? v "none") (and (list? v) (andmap boolean? v)))))
+(property 'mapped-replay seeds
+          (lambda (seed)
+            (define p (hash-set (affine (integers -40 40) 3 2) 'fail_at 13))
+            (define-values (events result) (run p seed 100))
+            (and (equal? (hash-ref result 'draws) '(14))
+                 (equal? (last events) (replay p (hash-ref result 'blob))))))

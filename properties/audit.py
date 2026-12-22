@@ -1,7 +1,7 @@
 """Replay the historical campaigns against the current engine and pinned oracle."""
 import json
 import subprocess
-from differential import ROOT, Campaign, FAMILIES, ref
+from differential import ROOT, Campaign, ORIGINAL, ref
 
 REPORTS = ROOT / "reports"
 NAMES = ("baseline", "validation", "holdout", "final-check", "independent", "unseen")
@@ -20,10 +20,10 @@ def main():
         for name in NAMES:
             report = json.loads((REPORTS / (name + ".json")).read_text())
             batches = report["batches"]
-            if report["control"] or tuple(b["family"] for b in batches) != FAMILIES:
+            if report["control"] or tuple(b["family"] for b in batches) != ORIGINAL:
                 raise ValueError("expected complete real campaign " + name)
             cases = [x for batch in batches for x in batch["inputs"]]
-            if len(cases) != report["cases"] * len(FAMILIES):
+            if len(cases) != report["cases"] * len(ORIGINAL):
                 raise ValueError("incomplete inputs")
             seeds = {x["seed"] for x in cases}
             findings = [f for b in batches for f in b["findings"]]

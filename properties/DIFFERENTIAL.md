@@ -94,3 +94,20 @@ bound 5 and threshold 1. This synthetic report is excluded from the audit.
 ```sh
 python differential.py --control --family threshold --seed 2345 --cases 24 --out injected.json
 ```
+
+## Composed generators
+
+The current default includes eight additional families. Use
+`python differential.py --extended --cases 50 --out fresh.json` to focus
+on these. Flags and palette generate boolean and sampled sequences.
+Product builds heterogeneous tuples. Branch chooses a leaf, tuple or
+sequence. Records and nested vary the structure on both sides of collection
+boundaries. Mapped and mapped-even apply an affine function to the integer
+before evaluating the threshold and optional rejection. These latter
+families compare the shrink trace in primitive space, mapped return values
+and the raw failure blob. Composite tuples and lists are JSON arrays.
+The original audit remains pinned to the original eight families.
+
+Run `python composition.py --check` to regenerate the standalone sample from
+the stored campaign inputs. To replay all 400 cases, use
+`python differential.py --replay-all reports/composition.json`.

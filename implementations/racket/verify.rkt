@@ -15,6 +15,8 @@
   (define score
     (case (hash-ref p 'kind)
       [("boolean") (check (and (= 1 (length xs)) (boolean? (car xs))) xs) 0]
+      [("affine") (check (and (= 1 (length xs)) (exact-integer? (car xs))) xs) (car xs)]
+      [("branch" "tuple" "sequence" "constant" "sample") (check (= 1 (length xs)) xs) 0]
       [("integer") (check (and (= 1 (length xs)) (bounded? (car xs))) xs) (car xs)]
       [("dependent")
        (check (and (= 3 (length xs)) (andmap bounded? xs)) xs)
@@ -50,13 +52,45 @@
     (define v (choice n "boolean" (hash 'p prob) forced?))
     (check (boolean? v) n)
     v)
+  ;; Read a composite directly from the tape. Even identical output values
+  ;; can have different branch indices, so validate each consumed node.
+  (define (read-composite spec)
+    (define remaining ns)
+    (define (consume)
+      (check (pair? remaining) event)
+      (begin0 (car remaining) (set! remaining (cdr remaining))))
+    (define (pick xs) (list-ref xs (int (consume) 0 (sub1 (length xs)))))
+    (define (read-one q)
+      (case (hash-ref q 'kind)
+        [("integer" "affine")
+         (define v (int (consume) (hash-ref q 'lo) (hash-ref q 'hi)))
+         (+ (hash-ref q 'offset 0) (* v (hash-ref q 'scale 1)))]
+        [("boolean") (bool (consume) 0.5 #f)]
+        [("constant") (hash-ref q 'value)]
+        [("sample") (pick (hash-ref q 'values))]
+        [("tuple") (map read-one (hash-ref q 'parts))]
+        [("branch") (read-one (pick (hash-ref q 'parts)))]
+        [("sequence")
+         (define m (hash-ref q 'minimum))
+         (define cap (hash-ref q 'maximum))
+         (define extra (min (max m 5) (/ (- cap m) 2)))
+         (define prob (- 1.0 (/ 1.0 (+ 2 extra))))
+         (let loop ([i 0])
+           (define more (if (= m cap) (< i m) (bool (consume) prob (or (< i m) (= i cap)))))
+           (check (if more (< i cap) (>= i m)) event)
+           (if more (cons (read-one (hash-ref q 'element)) (loop (add1 i))) '()))]
+        [else (error 'verify "unknown component ~s" q)]))
+    (define value (read-one spec))
+    (check (null? remaining) event)
+    (list value))
   (cond [(equal? phase "unreported")
          (check (and (eq? ns 'null) (equal? (hash-ref event 'verdict) "fail")) event)]
         [else
          (check (list? ns) event)
          (define xs
            (case (hash-ref p 'kind)
-             [("integer") (check (= 1 (length ns)) ns) (list (bounded (car ns)))]
+             [("affine" "constant" "sample" "branch" "tuple" "sequence") (read-composite p)]
+      [("integer") (check (= 1 (length ns)) ns) (list (bounded (car ns)))]
              [("boolean") (check (= 1 (length ns)) ns) (list (bool (car ns) 0.5 #f))]
              [("dependent")
               (check (= 3 (length ns)) ns)

@@ -9,13 +9,57 @@ import reference as ref
 from reference import g, h
 
 ROOT = Path(__file__).resolve().parent
-FAMILIES = ("boolean", "integer", "wide", "dependent", "list", "threshold", "even", "sum")
+ORIGINAL = ("boolean", "integer", "wide", "dependent", "list", "threshold", "even", "sum")
+
+
+EXTENDED = ("flags", "palette", "product", "branch", "records", "nested", "mapped", "mapped-even")
+FAMILIES = ORIGINAL + EXTENDED
 
 
 def program(tc, family):
     def num(lo, hi):
         return tc.draw(g.integers(lo, hi))
 
+    def sample():
+        size = num(1, 8)
+        return dict(kind="sample", values=[f"v{i}" for i in range(size)])
+
+    def leaf():
+        tag = num(0, 4)
+        if tag == 0:
+            return dict(kind="boolean")
+        if tag == 1:
+            return dict(kind="integer", lo=num(-20, 0), hi=num(0, 20))
+        if tag == 2:
+            return sample()
+        if tag == 3:
+            return dict(kind="constant", value=num(-20, 20))
+        return dict(kind="affine", lo=-9, hi=9, scale=num(1, 5), offset=num(-9, 9))
+
+    def sequence(element):
+        minimum = num(0, 2)
+        return dict(kind="sequence", element=element, minimum=minimum, maximum=num(minimum, 6))
+
+    def product():
+        return dict(kind="tuple", parts=[leaf() for _ in range(num(2, 5))])
+
+    if family == "flags":
+        return sequence(dict(kind="boolean"))
+    if family == "palette":
+        return sequence(sample())
+    if family == "product":
+        return product()
+    if family == "branch":
+        return dict(kind="branch", parts=[leaf(), product(), sequence(leaf())])
+    if family == "records":
+        return sequence(product())
+    if family == "nested":
+        return dict(kind="tuple", parts=[sequence(leaf()), product(), sequence(leaf())])
+    if family in ("mapped", "mapped-even"):
+        width = num(3, 110)
+        scale, offset = 2 * num(0, 4) + 1, 2 * num(-20, 20)
+        return dict(kind="affine", lo=-width, hi=width, scale=scale, offset=offset,
+                    even_only=family == "mapped-even", fail_at=offset + num(1, width * scale))
     if family == "boolean":
         return dict(kind="boolean")
     if family == "wide":
@@ -150,6 +194,7 @@ def main():
     parser.add_argument("--seed", type=int, default=secrets.randbits(64))
     parser.add_argument("--cases", type=int, default=40)
     parser.add_argument("--family", choices=FAMILIES, action="append")
+    parser.add_argument("--extended", action="store_true", help="only new generator families")
     parser.add_argument("--out", type=Path, default=Path("campaign.json"))
     parser.add_argument("--control", action="store_true")
     replay = parser.add_mutually_exclusive_group()
@@ -192,7 +237,7 @@ def main():
                                   for x in inputs]
                 args.export.write_text(json.dumps(ref.encode(corpus), sort_keys=True, indent=2) + "\n")
             return int(bool(mismatches))
-        for family in args.family or FAMILIES:
+        for family in args.family or (EXTENDED if args.extended else FAMILIES):
             salt = (args.seed + FAMILIES.index(family) * 0x9e3779b97f4a7c15) % 2**64
             batch = exercise(campaign, family, salt, args.cases)
             report["batches"].append(batch)
