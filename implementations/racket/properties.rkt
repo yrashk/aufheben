@@ -429,3 +429,10 @@
                  (for/and ([e events] #:when (equal? (hash-ref e 'verdict) "interrupted"))
                    (define xs (hash-ref e 'draws))
                    (and (<= (length xs) 17) (< (length (cdr xs)) (car xs)))))))
+
+(property 'one-counted-failure (integers 1 10)
+          (lambda (hi)
+            (define p (hash 'kind "counted" 'lo 0 'hi hi 'sized (odd? hi) 'fail_at 1))
+            (define-values (events result) (run p hi 32))
+            (and (equal? (hash-ref result 'draws) '(1 0))
+                 (equal? (last events) (replay p (hash-ref result 'blob))))))

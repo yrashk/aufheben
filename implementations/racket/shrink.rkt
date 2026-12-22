@@ -85,16 +85,52 @@
   (define-values (events result) (run-base base seed budget))
   (values (map convert events) (convert result)))
 
+;; The empty branch passes, but a one-element sequence still fails.
+;; The coarse pass adopts the shorter prefix before probing its element.
+(define (shrink-one p rng initial probe)
+  (define n (car initial))
+  (define x (cadr initial))
+  (define hi (hash-ref p 'hi))
+  (define sized? (hash-ref p 'sized #f))
+  (define known (make-hash (list (cons 0 #t) (cons x #t))))
+  (define (element v extend?)
+    (unless (hash-has-key? known v)
+      (hash-set! known v #t)
+      (when extend? (spawn rng))
+      (probe (list 1 v))))
+  (define (continuation count suffix budget)
+    (define child (spawn rng))
+    (define params (parameters child))
+    (define limit (if sized? (quotient hi count) hi))
+    (probe (cons count
+                 (append suffix
+                         (for/list ([_ (min budget (- count (length suffix)))])
+                           (integer-draw child params 0 limit))))))
+  (probe '(0))
+  (when (> n 1) (probe (list 1 x) #t))
+  (when (positive? x) (probe '(1 0)))
+  ;; Adopting the cached zero element restarts the main sweep.
+  (for ([_ (if (zero? x) 1 2)])
+    (for ([k (remove-duplicates (list 2 hi))] #:when (<= 2 k hi))
+      (continuation k '(0) 16))
+    (element 1 #t)
+    (element hi #t)
+    (for ([_ 6])
+      (for ([k (in-range 2 (add1 (min hi 6)))])
+        ;; A completed run with prefix [k,0] predicts an overrun.
+        (unless (or (= k 2) (= k hi) (and (= k n) (zero? x)))
+          (probe (list k 0)))
+        ;; Changed element constraints trigger random probes within
+        ;; the two-choice incumbent. Stop after five overruns.
+        (when sized?
+          (for ([_ 5]) (continuation k '() 1))))
+      (for ([v (in-range 1 (add1 (min hi 5)))]) (element v #f)))))
+
 ;; Counted draws with a failing empty sequence. Small counts change
 ;; shape during the coarse pass. Larger ones reach the main loop first.
-(define (shrink-empty p rng generated initial)
+(define (shrink-zero p rng initial probe)
   (define n (car initial))
   (define hi (hash-ref p 'hi))
-  (define log (make-list 5 (evaluate p initial "unreported")))
-  (define (probe xs [accepted? #f])
-    (define e (evaluate p xs "shrink"))
-    (define status (if (= (car xs) (length (cdr xs))) (hash-ref e 'verdict) "interrupted"))
-    (set! log (cons (hash-set* e 'accepted accepted? 'verdict status) log)))
   (cond [(> n 10)
          (for ([x initial] [i (in-naturals)] #:when (<= 1 x 10))
            (probe (list-set initial i 0)))
@@ -117,9 +153,20 @@
       (probe (cons size (for/list ([_ (min 16 size)]) (integer-draw child params 0 limit)))))
     ;; Neighbor probes have no suffix budget. Known prefixes are skipped.
     (for* ([_ 6] [size (in-range 2 (min 6 hi))] #:unless (= size n))
-      (probe (list size))))
-  (values (append generated (reverse log) (list (evaluate p '(0) "final")))
-          (hash 'status "fail" 'draws '(0) 'blob (failure-blob '(0)))))
+      (probe (list size)))))
+
+(define (shrink-counted p rng generated initial)
+  (define log (make-list 5 (evaluate p initial "unreported")))
+  (define (probe xs [accepted? #f])
+    (define e (evaluate p xs "shrink"))
+    (define status (if (= (car xs) (length (cdr xs))) (hash-ref e 'verdict) "interrupted"))
+    (set! log (cons (hash-set* e 'accepted accepted? 'verdict status) log)))
+  (define minimum
+    (if (equal? (verdict p '(0)) "fail")
+        (begin (shrink-zero p rng initial probe) '(0))
+        (begin (shrink-one p rng initial probe) '(1 0))))
+  (values (append generated (reverse log) (list (evaluate p minimum "final")))
+          (hash 'status "fail" 'draws minimum 'blob (failure-blob minimum))))
 
 (define (run-base p seed budget)
   (define rng (seeded seed))
@@ -130,8 +177,10 @@
     (count (lambda (e) (member (hash-ref e 'verdict) '("reject" "interrupted"))) generated))
   (cond [(and (equal? (hash-ref end 'verdict) "fail")
               (equal? (hash-ref p 'kind) "counted")
-              (zero? (hash-ref p 'lo)) (equal? (verdict p '(0)) "fail"))
-         (shrink-empty p rng generated xs)]
+              (zero? (hash-ref p 'lo))
+              (or (equal? (verdict p '(0)) "fail")
+                  (and (<= (hash-ref p 'hi) 10) (equal? (verdict p '(1 0)) "fail"))))
+         (shrink-counted p rng generated xs)]
         [(equal? (hash-ref end 'verdict) "fail")
          (if (or (equal? (hash-ref p 'kind) "integer")
                  (and (equal? (hash-ref p 'kind) "list")

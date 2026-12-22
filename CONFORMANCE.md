@@ -1707,3 +1707,21 @@ now covers 1,518 counted programs, 50,387 callbacks and 838 replays.
 Native shrink history coverage here is limited to zero-based counts
 through 32 with a failure window including zero. Positive thresholds,
 other dynamic shapes and other ports still need independent checks.
+
+### Counted failure histories with a one-element minimum
+
+The 133rd family adds a [reduced regression](properties/reports/counted-one-before.json),
+[varied budgets](properties/reports/counted-one.json) and
+[single-case budgets](properties/reports/counted-one-single.json).
+Racket, Julia, Nim, native Python and its public frontend each matched
+368 generated programs plus one reduction, 38,348 callbacks including
+33,144 interruptions and 291 failure replays. Together with the empty
+minimum campaigns each passed 1,308 histories and 937 replays. Each
+also matched 36 live histories from the earlier [positive threshold corpus](properties/reports/counted-replay-shrunk.json).
+See the [commands and bounds](properties/README.md#shrinking-counted-draws-to-one).
+
+The [unmodified Rust and Python baseline](baselines/reports/rust-counted.json)
+matched 1,887 programs, 88,735 callbacks and 1,129 replays on draws,
+verdicts and status. For positive minima, full native histories remain
+open for thresholds above one, count limits above ten, other callback
+shapes and remaining ports. Replay alone covers additional thresholds.

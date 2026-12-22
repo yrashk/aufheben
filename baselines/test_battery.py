@@ -1,3 +1,4 @@
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -144,22 +145,26 @@ class Battery(unittest.TestCase):
         self.assertEqual(result["revision"], PINS["rust"])
         self.assertEqual(result["identity"]["core"], version("rust"))
         digest = hashlib.sha256()
-        total = failures = 0
+        total = Counter()
         for stem in result["reports"]:
             data = (ROOT / "properties/reports" / (stem + ".json")).read_bytes()
             digest.update(data)
             source = json.loads(data)
+            part = Counter(result["per_report"][stem])
             if "runs" in source:
-                failures += len(source["runs"])
-                total += len(source["runs"])
+                self.assertEqual(part["runs"], len(source["runs"]))
+                self.assertEqual(part["replays"], part["runs"])
             else:
-                total += sum(len(b["inputs"]) + len(b["findings"]) for b in source["batches"])
+                batches = source["batches"]
+                self.assertEqual(part["runs"], sum(len(b["inputs"]) + len(b["findings"]) for b in batches))
+                self.assertEqual(part["replays"] > 0, any("fail_at" in c["program"]
+                                                         for b in batches for c in b["inputs"]))
+            self.assertEqual(part["runs"], part["matching_runs"])
+            self.assertEqual(part["replays"], part["matching_replays"])
+            total.update(part)
         self.assertEqual(result["corpus_sha256"], digest.hexdigest())
         counts = result["counts"]
-        self.assertEqual(counts["runs"], total)
-        # Generation-only failures and positive thresholds are stored
-        # individually. Empty-branch campaigns also contain passing seeds.
-        self.assertEqual(counts["replays"], failures + 646)
+        self.assertEqual(dict(total), counts)
         for key in ("runs", "replays"):
             self.assertEqual(counts[key], counts["matching_" + key])
         self.assertEqual(result["differences"], [])

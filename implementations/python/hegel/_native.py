@@ -458,7 +458,7 @@ class Run:
                         and tape[0] == len(tape)-1
                         and all(n["type"] == "integer" and n["constraints"]["min_value"] == 0
                                 for n in case.nodes)):
-                    empty = self.try_empty_branch(callback, case, outcome, rng, tape)
+                    empty = self.try_counted_branch(callback, case, outcome, rng, tape)
                     if empty is not None:
                         return empty
                 if (options["phases"] & PHASE_SHRINK and len(tape) == 1
@@ -617,16 +617,16 @@ class Run:
                 path += (node["value"],)
         return best
 
-    def try_empty_branch(self, callback, case, original, rng, tape):
-        """Try a one-choice minimum. Only the callback can confirm the shape."""
-        from .counted import reductions, neighbors
+    def try_counted_branch(self, callback, case, original, rng, tape):
+        """Try an empty or single-element minimum. Only the callback can confirm the shape."""
+        from .counted import reductions, neighbors, one_element
         from .errors import Flaky
         from .wire import blob
 
-        def attempt(xs, phase, extend=False, accept=False):
+        def attempt(xs, phase, extend=0, accept=False):
             probe = TestCase(rng.spawn() if extend else None, xs)
             probe.strict_prefix = not extend
-            probe.choice_limit = len(xs) + 16 if extend else len(xs)
+            probe.choice_limit = len(xs) + extend
             probe.phase = None if phase == "final" else "shrink"
             if phase != "unreported" and (not probe.phase or
                     self.settings.options["observability_phases"] & PHASE_SHRINK):
@@ -645,6 +645,25 @@ class Run:
             attempt(tape, "unreported")
         for xs, accept in reductions(tape):
             probe, _, failed = attempt(xs, "shrink", accept=accept)
+            if xs == [0] and not failed and node_values(probe.nodes) == xs:
+                hi = case.nodes[0]["constraints"]["max_value"]
+                if hi > 10 or len(tape) < 2:
+                    return None
+                # Discover the second draw's constraints from the actual
+                # callback. The initial count can be one in either shape.
+                second = {tape[0]: case.nodes[1]["constraints"]}
+                def diverges(k):
+                    return second.get(k) != second.get(1)
+
+                for prefix, extra, adopt in one_element(tape, hi, diverges):
+                    trial, _, matched = attempt(prefix, "shrink", extra, adopt)
+                    if len(trial.nodes) >= 2:
+                        second[prefix[0]] = trial.nodes[1]["constraints"]
+                    if prefix[0] == 1 and not extra and (adopt or prefix[1] == 0):
+                        if not matched or node_values(trial.nodes) != prefix:
+                            return None
+                final, outcome, _ = attempt([1, 0], "final")
+                return outcome.exception, blob(node_values(final.nodes))
             if (accept or xs == [0]) and (not failed or node_values(probe.nodes) != xs):
                 return None
 
@@ -654,7 +673,7 @@ class Run:
         for value, extend in neighbors(tape[0], case.nodes[0]["constraints"]["max_value"]):
             if not extend and value in complete:
                 continue
-            _, outcome, _ = attempt([value], "shrink", extend=extend)
+            _, outcome, _ = attempt([value], "shrink", extend=16 if extend else 0)
             if outcome.status != STATUS_OVERRUN:
                 complete.add(value)
         final, outcome, _ = attempt([0], "final")

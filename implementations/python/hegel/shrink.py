@@ -101,8 +101,8 @@ def integer_pair(leaf):
 
 def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
     if p["kind"] == "counted":
-        from .counted import shrink_empty
-        return shrink_empty(p, trace, rng)
+        from .counted import shrink_counted
+        return shrink_counted(p, trace, rng)
     lists = p["kind"] == "list"
     minimum = p["minimum"] if lists else 0
     fixed_pair = lists and p["minimum"] == p["maximum"] == 2

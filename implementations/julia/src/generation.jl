@@ -166,8 +166,9 @@ function event!(tc,p,phase="generate")
     local draws,status
     try
         if p["kind"] == "counted"
-            if phase != "final" && haskey(p,"fail_at") && (p["lo"] != 0 || verdict(p,[0]) != "fail")
-                throw(ArgumentError("counted shrinking requires a failing empty sequence"))
+            if phase != "final" && haskey(p,"fail_at") && (p["lo"] != 0 ||
+                    (verdict(p,[0]) != "fail" && (p["hi"] > 10 || verdict(p,[1,0]) != "fail")))
+                throw(ArgumentError("unsupported counted minimum"))
             end
             lo,hi = p["lo"],p["hi"]
             n = integerdraw!(tc,lo,hi)
@@ -269,7 +270,7 @@ function runprogram(p,seed,budget)
         end
     end
     if outcome["status"] == "fail"
-        outcome = p["kind"] == "counted" ? shrink_empty!(p,trace,r) : shrink!(p,trace,r)
+        outcome = p["kind"] == "counted" ? shrink_counted!(p,trace,r) : shrink!(p,trace,r)
     end
     Object("trace"=>trace,"result"=>outcome)
 end

@@ -555,8 +555,8 @@ function shrink!(p,trace,r)
     Object("status"=>"fail","draws"=>final["draws"],"blob"=>blob(valuesof(best)))
 end
 
-# Shrink a counted sequence whose empty case still fails.
-function shrink_empty!(p,trace,rng)
+# Shrink a counted sequence to zero or one element.
+function shrink_counted!(p,trace,rng)
     initial = last(trace)["draws"]
     n,hi = first(initial),p["hi"]
     bound(k) = get(p,"sized",false) ? hi ÷ max(k,1) : hi
@@ -569,6 +569,48 @@ function shrink_empty!(p,trace,rng)
     for _ in 1:5
         push!(trace,Object("phase"=>"unreported","draws"=>initial,
                            "choice_nodes"=>nothing,"verdict"=>"fail"))
+    end
+    if verdict(p,[0]) != "fail"
+        x = initial[2]
+        probe([0])
+        n > 1 && probe([1,x],true)
+        x != 0 && probe([1,0])
+        known = Set([0,x])
+        function element(v,extend)
+            v in known && return
+            push!(known,v)
+            extend && spawn!(rng)
+            probe([1,v])
+        end
+        # The cached zero element restarts the sweep if it improved x.
+        for _ in 1:(x == 0 ? 1 : 2)
+            for k in unique([2,hi])
+                2 <= k <= hi || continue
+                child = spawn!(rng)
+                probe([k; 0; [integer!(child,0,bound(k)) for _ in 2:k]])
+            end
+            element(1,true)
+            element(hi,true)
+            for _ in 1:6
+                for k in 2:min(6,hi)
+                    if k != 2 && k != hi && !(k == n && x == 0)
+                        probe([k,0])
+                    end
+                    # Changed element bounds trigger five attempts to
+                    # continue within the two-choice incumbent.
+                    if bound(k) != hi
+                        for _ in 1:5
+                            probe([k,integer!(spawn!(rng),0,bound(k))])
+                        end
+                    end
+                end
+                for v in 1:min(hi,5)
+                    element(v,false)
+                end
+            end
+        end
+        push!(trace,event!(Case(nothing,Any[1,0]),p,"final"))
+        return Object("status"=>"fail","draws"=>[1,0],"blob"=>blob([1,0]))
     end
     if n > 10
         # The coarse pass tests small elements, then the duplicate pass

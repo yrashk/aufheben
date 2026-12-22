@@ -18,7 +18,8 @@ SUITES = {
     "counted": ("counted-replay", "counted-replay-shrunk", "counted-filter", "count-filter-fresh",
                 "lean-count-filter-before", "odin-count-filter-before", "swift-count-filter-before",
                 "counted-zero-before", "counted-zero-frontend-before", "counted-zero-cache-before",
-                "counted-zero-range", "counted-zero-random", "counted-zero-fresh"),
+                "counted-zero-range", "counted-zero-random", "counted-zero-fresh",
+                "counted-one-before", "counted-one", "counted-one-single"),
     "streams": (
         "clone-before", "clone-streams", "clone-shrink", "clone-window",
         "clone-siblings", "clone-sibling-window", "clone-sibling-bounds-before",
@@ -74,6 +75,8 @@ def run(cache, suite="fixed"):
             if rust_only:
                 digest.update(data)
             source = json.loads(data)
+            if suite == "counted":
+                before = summary["rust"]["counts"].copy()
             for index, case in enumerate(inputs(source)):
                 p = case["program"]
                 if suite == "streams" and not fits_stream(p):
@@ -121,6 +124,9 @@ def run(cache, suite="fixed"):
                                 report=report, index=index, replay=replay, difference=diff))
                         else:
                             counts["matching_replays" if replay else "matching_runs"] += 1
+            if suite == "counted":
+                rust = summary["rust"]
+                rust.setdefault("per_report", {})[report] = rust["counts"] - before
         if rust_only:
             summary["rust"]["corpus_sha256"] = digest.hexdigest()
         for worker in workers.values():

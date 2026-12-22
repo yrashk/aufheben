@@ -185,3 +185,15 @@ block countedShrink:
         doAssert e["choice_nodes"].len == 17
         doAssert e["verdict"].str == (if hi == 16: "fail" else: "interrupted")
     doAssert probes.len == 2 and probes[0] != probes[1]
+
+block countedBounds:
+  for sized in [true,false]:
+    let p = %*{"kind":"counted","lo":0,"hi":2,"fail_at":1,"sized":sized}
+    let output = generate(p,seeded(510982787),32)
+    doAssert output["result"]["draws"] == %*[1,0]
+    doAssert replay(p,output["result"]["blob"].str) == output["trace"][^1]
+    doAssert output["trace"].len == (if sized: 73 else: 13)
+    var partial = 0
+    for e in output["trace"]:
+      if e["verdict"].str == "interrupted": inc partial
+    doAssert partial == (if sized: 60 else: 0)

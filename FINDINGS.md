@@ -2419,6 +2419,45 @@ matched on 256 programs. The [original Rust comparison](baselines/reports/rust-c
 checks draws, verdicts and status for all three findings. The Python
 oracle also checks choice nodes and acceptance flags for the native paths.
 
+## F116 A minimal first failure still triggers shrinking
+
+Draw n in 0..1 and then n elements in 0..1. Fail if n is one.
+With seed 15062771745957144065 and budget 3, Racket originally
+stopped after `[0]`, `[0]`, `[1,0]`. Python 0.6.1 and Rust 0.54.8
+on libhegel 0.53.8 made 11 calls. The [original campaign](properties/reports/counted-one-before.json)
+found 43 differences in 48 programs and reduced the length discrepancy
+to this example.
+
+The first failure already has the smallest possible element. The core
+still confirms it five times, tests the empty branch again, explores
+`[1,1]` and finally replays `[1,0]`. The earlier Racket path handled
+only failures that included zero. Racket, Nim, Julia and both native
+Python paths now match this sequence and the [fresh campaign](properties/reports/counted-one.json).
+The [original bindings](baselines/reports/rust-counted.json) agreed on
+draws and verdicts throughout. This was a gap in Aufheben.
+
+## F117 A changed element bound adds sixty interrupted callbacks
+
+Repeat [F112](#f112-counted-minima-can-change-without-an-accepted-observation)
+with seed 510982787 and budget 32. Draw n in 0..2 and fail after
+drawing n elements when n ≥ 1. Keeping every element in 0..2 gives
+13 callbacks. Limiting each to 0..floor(2/max(1,n)) gives 73. Both
+start failing at `[1,2]` and finish at `[1,0]`. The Python oracle
+and the [native Python callback](implementations/python/test_frontend.py)
+agree on both counts. The [Rust baseline](baselines/reports/rust-counted.json)
+also matches the saved variable-bound run.
+
+Changing n from one to two narrows the second choice to 0..1.
+The [mutation code](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/mutation.rs)
+detects the changed constraints and retries with a random suffix.
+The incumbent allows two choices in total. These attempts consume
+`[2,0]` or `[2,1]` and run out of choices before the second element.
+Five consecutive overruns across six rounds and two sweeps account
+for all 60 interruptions. Adopting the cached zero element triggers
+the second sweep. This explains a core behavior that a check of
+only the final blob would miss. The [history check](properties/README.md#shrinking-counted-draws-to-one)
+now compares the order and contents of these attempts.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

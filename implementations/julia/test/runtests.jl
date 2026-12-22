@@ -187,3 +187,14 @@ end
                   e["verdict"] == (hi == 16 ? "fail" : "interrupted"), probes)
     end
 end
+
+@testset "Count-dependent element bounds" begin
+    for sized in (true,false)
+        p = A.Object("kind"=>"counted","lo"=>0,"hi"=>2,"fail_at"=>1,"sized"=>sized)
+        out = A.runprogram(p,510982787,32)
+        @test out["result"]["draws"] == [1,0]
+        @test A.replay(p,out["result"]["blob"]) == last(out["trace"])
+        @test length(out["trace"]) == (sized ? 73 : 13)
+        @test count(e -> e["verdict"] == "interrupted",out["trace"]) == (sized ? 60 : 0)
+    end
+end

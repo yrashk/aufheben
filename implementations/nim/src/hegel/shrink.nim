@@ -476,7 +476,7 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
   trace.add(final)
   %*{"status":"fail","draws":final["draws"],"blob":blob(tape(best))}
 
-proc shrinkEmpty(p, trace: JsonNode, rng: Stream): JsonNode =
+proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
   let initial = trace[^1]["draws"].elems.mapIt(it.asInt)
   let n = initial[0]
   let hi = p["hi"].asInt
@@ -492,6 +492,37 @@ proc shrinkEmpty(p, trace: JsonNode, rng: Stream): JsonNode =
   for _ in 1..5:
     trace.add(%*{"phase":"unreported","draws":initial,
                  "choice_nodes":nil,"verdict":"fail"})
+  if verdict(p,%*[0]) != "fail":
+    let x = initial[1]
+    probe(@[0])
+    if n > 1: probe(@[1,x],true)
+    if x != 0: probe(@[1,0])
+    var known = toHashSet([0,x])
+    proc element(v: int, extend: bool) =
+      if v in known: return
+      known.incl(v)
+      if extend: discard rng.spawn
+      probe(@[1,v])
+    for sweep in 1..(if x == 0: 1 else: 2):
+      for k in @[2,hi].deduplicate:
+        if k notin 2..hi: continue
+        let child = rng.spawn
+        var xs = @[k,0]
+        for _ in 2..k: xs.add(child.integer(0,bound(k)))
+        probe(xs)
+      element(1,true)
+      element(hi,true)
+      for _ in 1..6:
+        for k in 2..min(6,hi):
+          if k != 2 and k != hi and not (k == n and x == 0):
+            probe(@[k,0])
+          # Changed element bounds trigger five attempts to continue
+          # within the two-choice incumbent.
+          if bound(k) != hi:
+            for attempt in 1..5: probe(@[k,rng.spawn.integer(0,bound(k))])
+        for v in 1..min(hi,5): element(v,false)
+    trace.add(initCase(nil,@[%1,%0]).event(p,"final"))
+    return %*{"status":"fail","draws":[1,0],"blob":blob(@[%1,%0])}
   if n > 10:
     # Probe small elements first, then zero each duplicate group.
     for i,x in initial:

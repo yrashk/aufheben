@@ -41,6 +41,29 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(witness["case"]["program"]["fail_at"], reference.encode(2**127-1))
         self.assertIn("1 differences", result.stdout)
 
+    def test_counted_positive_minimum(self):
+        import oracle
+        inputs = []
+        h.run(lambda tc: inputs.append(draw(tc, "counted-one", 32, True)),
+              seed=189, database=None, test_cases=32)
+        failures = 0
+        for c in inputs:
+            p = c["program"]
+            run = oracle.record(p, c["seed"], c["budget"])
+            for e in run["trace"]:
+                n, *xs = e["draws"]
+                hi = p["hi"] // max(n, 1) if p.get("sized") else p["hi"]
+                self.assertTrue(0 <= n <= p["hi"] and len(xs) <= n)
+                self.assertTrue(all(0 <= x <= hi for x in xs))
+                if e["phase"] != "unreported":
+                    self.assertEqual([v["value"] for v in e["choice_nodes"]], e["draws"])
+                verdict = "fail" if 1 <= n <= p.get("fail_through", p["hi"]) else "pass"
+                self.assertEqual(e["verdict"], "interrupted" if len(xs) < n else verdict)
+            if "blob" in run["result"]:
+                self.assertEqual(run["result"]["draws"], [1, 0])
+                failures += 1
+        self.assertGreater(failures, 0)
+
     def test_counted_empty_branch(self):
         import oracle
         for hi, status in [(16, "fail"), (17, "interrupted")]:

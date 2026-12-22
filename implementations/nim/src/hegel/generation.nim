@@ -207,8 +207,9 @@ proc event*(tc: TestCase, p: JsonNode, phase = "generate"): JsonNode =
   try:
     if p["kind"].str == "counted":
       if phase != "final" and p.hasKey("fail_at") and
-          (p["lo"].asInt != 0 or verdict(p,%*[0]) != "fail"):
-        raise newException(ValueError, "counted shrinking requires a failing empty sequence")
+          (p["lo"].asInt != 0 or (verdict(p,%*[0]) != "fail" and
+           (p["hi"].asInt > 10 or verdict(p,%*[1,0]) != "fail"))):
+        raise newException(ValueError, "unsupported counted minimum")
       let lo = p["lo"].asInt
       let hi = p["hi"].asInt
       let n = tc.intDraw(lo, hi)
@@ -293,7 +294,7 @@ proc generate*(p: JsonNode, rng: Stream, budget: int): JsonNode =
           emit(initCase(rng.spawn, proposal))
           if done: break
   if outcome["status"].str == "fail":
-    outcome = if p["kind"].str == "counted": shrinkEmpty(p,trace,rng)
+    outcome = if p["kind"].str == "counted": shrinkCounted(p,trace,rng)
               else: shrink(p,trace,rng)
   %*{"trace": trace, "result": outcome}
 

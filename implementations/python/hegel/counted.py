@@ -1,13 +1,14 @@
-"""Reduction of a counted integer sequence when the empty sequence fails."""
+"""Reduction of a counted integer sequence with a minimum count of zero or one."""
 from .engine import int_node, verdict
 from .wire import blob
 
 
-def shrink_empty(p, trace, rng):
+def shrink_counted(p, trace, rng):
     hi = p["hi"]
     initial = trace[-1]["draws"]
     n = initial[0]
-    if p["lo"] != 0 or verdict(p, [0]) != "fail":
+    empty = verdict(p, [0]) == "fail"
+    if p["lo"] != 0 or not (empty or (hi <= 10 and verdict(p, [1, 0]) == "fail")):
         raise ValueError("unsupported counted predicate")
 
     def event(xs, phase, accepted=False):
@@ -22,6 +23,19 @@ def shrink_empty(p, trace, rng):
     for _ in range(5):
         trace.append(dict(trace[-1], phase="unreported", choice_nodes=None))
 
+    if not empty:
+        event([0], "shrink")
+        for xs, extra, accepted in one_element(initial, hi, lambda k: p.get("sized")):
+            if extra:
+                child = rng.spawn()
+                child.parameters()
+                limit = hi // xs[0] if p.get("sized") else hi
+                needed = xs[0]+1-len(xs)
+                xs = xs + [child.integer(0, limit) for _ in range(min(needed, extra))]
+            event(xs, "shrink", accepted)
+        event([1, 0], "final")
+        return trace, dict(status="fail", draws=[1, 0], blob=blob([1, 0]))
+
     for xs, accepted in reductions(initial):
         event(xs, "shrink", accepted)
     for count, extend in neighbors(n, hi):
@@ -34,7 +48,6 @@ def shrink_empty(p, trace, rng):
         event(xs, "shrink")
     event([0], "final")
     return trace, dict(status="fail", draws=[0], blob=blob([0]))
-
 
 
 def reductions(initial):
@@ -69,3 +82,38 @@ def neighbors(n, hi):
             for count in range(2, min(hi, 6)):
                 if count != n:
                     yield count, False
+
+
+def one_element(initial, hi, diverges):
+    """After zero passes, yield prefix, continuation allowance and acceptance."""
+    n, first = initial[:2]
+    if n > 1:
+        yield [1, first], 0, True
+    if first:
+        yield [1, 0], 0, False
+
+    # Adopting the cached zero element requires another sweep. A prefix
+    # that asks for random choices still executes even if it was seen.
+    known = {0, first}
+    for _ in range(2 if first else 1):
+        for count in dict.fromkeys((2, hi)):
+            if 2 <= count <= hi:
+                yield [count, 0], 16, False
+        for x in (1, hi):
+            if x not in known:
+                known.add(x)
+                yield [1, x], 16, False
+        for _ in range(6):
+            for count in range(2, min(hi, 6)+1):
+                # Skip prefixes known to require more than two choices.
+                if count not in (2, hi) and (count != n or first != 0):
+                    yield [count, 0], 0, False
+                if diverges(count):
+                    # A changed element constraint warrants random suffix
+                    # attempts. Each runs out of space at the second draw.
+                    for _ in range(5):
+                        yield [count], 1, False
+            for x in range(1, min(hi, 5)+1):
+                if x not in known:
+                    known.add(x)
+                    yield [1, x], 0, False

@@ -851,7 +851,7 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 132 default families include `clone-streams` and `clone-failures`.
+The 133 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step begins with an operation and
@@ -1074,3 +1074,34 @@ explain the original failures. The checks include interrupted draws,
 the 16-choice continuation limit, fresh suffixes after an improvement
 and actual replay of the final failure. Positive count thresholds still
 have separate [replay coverage](#counted-failure-replay).
+
+### Shrinking counted draws to one
+
+The `counted-one` family draws n in 0..hi with 1 ≤ hi ≤ 10. Draw n
+elements bounded by hi or floor(hi/max(1,n)). Fail when 1 ≤ n ≤ a
+generated upper threshold. A failing run should minimize to `[1,0]`.
+A small budget can miss the failure entirely.
+
+From `properties/` with all five workers built, run
+
+```bash
+python differential.py --family counted-one --seed 6627912003 --cases 192 \
+  --vary-budget --out /tmp/one.json
+python differential.py --family counted-one --seed 730986112 --cases 128 \
+  --budget 1 --out /tmp/one-single.json \
+  --worker python -S ../implementations/python/frontend_worker.py
+workers=(
+  --worker 'racket ../implementations/racket/worker.rkt'
+  --worker 'python -S ../implementations/python/worker.py'
+  --worker 'python -S ../implementations/python/frontend_worker.py'
+  --worker 'julia --project=../implementations/julia ../implementations/julia/worker.jl'
+  --worker ../implementations/nim/build/worker
+)
+python recheck.py reports/counted-{one,zero}*.json --replay "${workers[@]}"
+python counted_replay.py reports/counted-replay-shrunk.json --history-minimum 1 "${workers[@]}"
+```
+
+The last command checks the live oracle against the saved first failure,
+callback count, accepted count, minimum and blob for the 36 threshold-one
+runs. It compares every callback and result with each worker and still
+runs the replay controls for all 64 programs. See [F116 and F117](../FINDINGS.md#f116-a-minimal-first-failure-still-triggers-shrinking).

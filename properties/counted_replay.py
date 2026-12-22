@@ -9,7 +9,7 @@ from pathlib import Path
 import shlex
 import subprocess
 
-from conformance import difference, request
+from conformance import compare, difference, request
 from mixed_campaign import payload
 from pair_replay import body
 
@@ -118,6 +118,8 @@ def main():
     parser.add_argument("--seed", type=int, help="generate a new report")
     parser.add_argument("--cases", type=int, default=96)
     parser.add_argument("--shrink", action="store_true", help="generate with positive thresholds and shrinking")
+    parser.add_argument("--history-minimum", type=int,
+                        help="also compare full live histories for this failure threshold")
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--worker", action="append", required=True)
     args = parser.parse_args()
@@ -132,6 +134,8 @@ def main():
         data = json.loads(args.report.read_text())
     if (data["hegeltest"], data["libhegel"]) != ("0.6.1", "0.53.8"):
         parser.error("wrong oracle version")
+    if args.history_minimum is not None and (args.offline or not data.get("shrink")):
+        parser.error("history checks need a shrunk report and a live oracle")
     if not args.offline:
         import reference as ref
         ref.corpus(seeds=())
@@ -149,6 +153,21 @@ def main():
                 check(request(worker, req), req["program"], None)
             counts["removed-regression"] += 1
         for i, run in enumerate(data["runs"]):
+            p = run["program"]
+            if args.history_minimum is not None and p["fail_at"] == args.history_minimum:
+                case = dict(program=p, seed=run["seed"], budget=data["budget"])
+                live = ref.record(p, run["seed"], budget=data["budget"])
+                trace = live["trace"]
+                summary = dict(first=next(e["draws"] for e in trace if e["verdict"] == "fail"),
+                               callbacks=len(trace), accepted=sum(bool(e.get("accepted")) for e in trace),
+                               draws=live["result"]["draws"], blob=live["result"]["blob"])
+                if any(run[key] != value for key, value in summary.items()):
+                    raise ValueError(("oracle history changed", i, run, summary))
+                for worker in workers:
+                    diff = compare(ref.encode(live), request(worker, ref.encode(case)))
+                    if diff:
+                        raise ValueError((worker.args, i, case, diff))
+                counts["history"] += 1
             for label, p, blob, xs in variants(run):
                 if not args.offline:
                     oracle_check(p, run["seed"], blob, xs)
@@ -167,6 +186,8 @@ def main():
             worker.stdin.close()
             if worker.wait():
                 raise RuntimeError(worker.args)
+    if args.history_minimum is not None and not counts["history"]:
+        parser.error("no runs for requested threshold")
     if not all(counts[k] for k in ("original", "shorter", "longer", "narrowed")):
         parser.error("insufficient count coverage")
     print(f"{dict(counts)} per worker, {len(workers)} workers")
