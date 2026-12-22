@@ -184,15 +184,12 @@ def shrink(p, trace, rng, evaluate=None, report=None):
         def group(v):
             return v >= 0 and attempt(tuple(v if i in places else x for i, x in enumerate(best)))
         group(0)
-        while True:
-            v = best[places[0]]
-            group(v//2)
-            for step in (2, 1):
-                search(lambda k: group(best[places[0]] - k*step))
-            if best[places[0]] == v:
-                break
+        v = best[places[0]]
+        search(lambda k: group(v >> k))
+        for step in (2, 1):
+            search(lambda k: group(best[places[0]] - k*step))
 
-    def delete_and_group():
+    def delete_spans():
         while True:
             old, k = best, 0
             while k < 2 * len(best):
@@ -201,6 +198,8 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                 k += 1
             if old == best:
                 break
+
+    def duplicates():
         if len(best) > 1:
             attempt(())
             while True:
@@ -241,7 +240,7 @@ def shrink(p, trace, rng, evaluate=None, report=None):
     def chunks():
         ts = tape(best)
         n = len(ts)
-        for k in (4, 3, 2, 1):
+        for k in range(min(5,n-1),0,-1):
             for i in range(n-k+1):
                 raw(ts[:i]+ts[i+k:])
         for k in range(n-1, 0, -1):
@@ -263,50 +262,80 @@ def shrink(p, trace, rng, evaluate=None, report=None):
                     i += k
             k //= 2
 
-    def pair_passes():
-        # Rebalance a sum while keeping both components within bounds.
+    def coordinated():
+        # The tape alternates continuation bits and values. Integer passes
+        # count values, while lower-and-bump measures gaps in tape slots.
+        n = len(best)
+        def two(i, x, j, y):
+            return best[:i]+(x,)+best[i+1:j]+(y,)+best[j+1:]
+
         while True:
-            a, b = best
-            left, right = 0, a
-            if a and a+b <= hi and attempt((0, a+b)):
-                continue
-            while right-left > 1:
-                mid = (left+right)//2
-                if a+b-mid <= hi and attempt((mid, a+b-mid)):
-                    right = mid
-                else:
-                    left = mid
-            if best == (a, b):
+            start = best
+            for gap in range(1, min(n, 8)):
+                for i in reversed(range(n-gap)):
+                    j = i+gap
+                    total = best[i]+best[j]
+                    left, right = 0, best[i]
+                    if total <= hi and attempt(two(i, 0, j, total)):
+                        continue
+                    while right-left > 1:
+                        mid = (left+right)//2
+                        if total-mid <= hi and attempt(two(i, mid, j, total-mid)):
+                            right = mid
+                        else:
+                            left = mid
+            if start == best:
                 break
-        a,b = best
-        search(lambda k: k <= min(a,b) and attempt((a-k,b-k)))
-        # Lower one position and reset the suffix or raise its neighbor.
-        a,b = best
-        for v in dict.fromkeys((0, a-1)):
-            if v >= 0:
-                attempt((v,b))
-                attempt((v,))
-        attempt((a,))
-        for v in dict.fromkeys((0,b-1)):
-            if v >= 0:
-                attempt((a,v))
-        for v in dict.fromkeys((0,a-1)):
-            if v < 0:
-                continue
-            for bump in (1,2,4):
-                if b+bump <= hi and attempt((v,b+bump)):
-                    break
-            else:
-                power = 1
-                while power <= min(128, hi):
-                    attempt((v,power-1))
-                    attempt((v,power))
-                    power *= 2
-                attempt((v,hi))
+        for i in range(n):
+            for j in range(i+1,min(n,i+4)):
+                a,b = best[i],best[j]
+                search(lambda k:k<=min(a,b) and attempt(two(i,a-k,j,b-k)))
+        if n < p["maximum"]:
+            if attempt(best[:-1]):
+                return
+        for i in range(n):
+            if attempt(best[:i]):
+                return
+            a = best[i]
+            for v in dict.fromkeys((0,a-1)):
+                if 0 <= v < a:
+                    attempt(best[:i]+(v,)+best[i+1:])
+                    if attempt(best[:i]+(v,)) and len(best) < n:
+                        return
+                    if i == n-1 and n < p["maximum"]:
+                        for _ in range(3):
+                            raw(tape(best[:i]+(v,))[:-1]+[True])
+        # Gap two raises the following integer.
+        for i in range(n-1):
+            a,b = best[i:i+2]
+            for v in dict.fromkeys((0,a-1)):
+                if not 0 <= v < a:
+                    continue
+                for bump in (1,2,4):
+                    if b+bump <= hi and attempt(two(i,v,i+1,b+bump)):
+                        break
+                else:
+                    power = 1
+                    while power <= min(128, hi):
+                        attempt(two(i,v,i+1,power-1))
+                        attempt(two(i,v,i+1,power))
+                        power *= 2
+                    attempt(two(i,v,i+1,hi))
+        # Gap three probes the next continuation bit after that integer.
+        for i in range(n-2):
+            for v in dict.fromkeys((0,best[i]-1)):
+                if 0 <= v < best[i]:
+                    if attempt(best[:i]+(v,best[i+1])):
+                        return
+        if n < p["maximum"]:
+            for v in dict.fromkeys((0,best[-2]-1)):
+                if v >= 0:
+                    for _ in range(3):
+                        raw(tape(best[:-2]+(v,best[-1]))[:-1]+[True])
 
     def redistribute():
-        if len(best) == p["maximum"] == 2 and sum(best) > hi:
-            pair_passes()
+        if len(best) >= 2 and sum(best) > hi:
+            coordinated()
             return
         if len(best) > 1:
             while True:
@@ -336,12 +365,20 @@ def shrink(p, trace, rng, evaluate=None, report=None):
             if best[i] <= 10:
                 replace(i, 0, "inspect")
     early = False
+    structural = [delete_spans, duplicates]
     while True:
         original = best
         if early:
             binary()
         if lists:
-            delete_and_group()
+            # Stable ties retain pass order. Deletions precede value
+            # improvements, which precede unsuccessful passes.
+            priorities = {}
+            for step in structural:
+                start = best
+                step()
+                priorities[step] = -1 if len(best) < len(start) else int(best == start)
+            structural.sort(key=priorities.get)
         for i in range(len(best)):
             replace(i, 0)
             if best[i] < 0:

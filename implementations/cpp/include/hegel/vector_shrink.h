@@ -92,16 +92,13 @@ class VectorReducer {
             return attempt(std::move(xs));
         };
         lower(0);
-        Wide previous;
-        do {
-            previous = best[indices.front()];
-            lower(previous/2);
-            for (int step : {2,1})
-                search([&](Wide k) { return lower(best[indices.front()]-step*k); });
-        } while (previous != best[indices.front()]);
+        Wide base = best[indices.front()];
+        search([&](Wide k) { return k < 128 && lower(base >> k); });
+        for (int step : {2,1})
+            search([&](Wide k) { return lower(best[indices.front()]-step*k); });
     }
 
-    void erase_and_group() {
+    void erase_spans() {
         Values old;
         do {
             old = best;
@@ -111,6 +108,10 @@ class VectorReducer {
                 attempt(std::move(xs));
             }
         } while (old != best);
+    }
+
+    void duplicates() {
+        Values old;
         if (best.size() < 2) return;
         attempt({});
         do {
@@ -162,7 +163,7 @@ class VectorReducer {
             raw(shorter);
             return shorter;
         };
-        for (size_t k : {4,3,2,1})
+        for (size_t k : {5,4,3,2,1})
             for (size_t i = 0; i+k <= n; ++i) cut(i,k);
         for (size_t k = n-1; k; --k)
             for (size_t i = n-k; i-- > 0;) {
@@ -194,49 +195,84 @@ class VectorReducer {
         }
     }
 
-    void pair_passes() {
-        // Move weight right, then lower both coordinates together.
+    void coordinated() {
+        size_t n = best.size();
+        auto two = [&](size_t i, Wide x, size_t j, Wide y) {
+            auto xs = best;
+            xs[i] = x;
+            xs[j] = y;
+            return attempt(std::move(xs));
+        };
+        // Integer passes count positions without continuation bits.
         for (;;) {
             auto start = best;
-            Wide total = best[0]+best[1], left = 0, right = best[0];
-            while (right-left > 1) {
-                Wide mid = (left+right)/2;
-                if (total-mid <= hi && attempt({mid,total-mid})) right = mid;
-                else left = mid;
-            }
+            for (size_t gap = 1; gap < n && gap < 8; ++gap)
+                for (size_t i = n-gap; i-- > 0;) {
+                    size_t j = i+gap;
+                    Wide total = best[i]+best[j], left = 0, right = best[i];
+                    if (total <= hi && two(i,0,j,total)) continue;
+                    while (right-left > 1) {
+                        Wide mid = (left+right)/2;
+                        if (total-mid <= hi && two(i,mid,j,total-mid)) right = mid;
+                        else left = mid;
+                    }
+                }
             if (best == start) break;
         }
-        Wide a = best[0], b = best[1];
-        search([&](Wide k) { return k <= std::min(a,b) && attempt({a-k,b-k}); });
-        a = best[0];
-        b = best[1];
-        for (Wide v : {Wide(0), Wide(a-1)}) {
-            attempt({v,b});
-            attempt({v});
-        }
-        attempt({a});
-        attempt({a,0});
-        attempt({a,b-1});
-        for (Wide v : {Wide(0), Wide(a-1)}) {
-            bool improved = false;
-            for (int bump : {1,2,4}) {
-                if (b+bump <= hi && attempt({v,b+bump})) {
-                    improved = true;
-                    break;
+        for (size_t i = 0; i < n; ++i)
+            for (size_t j = i+1; j < n && j <= i+3; ++j) {
+                Wide x = best[i], y = best[j];
+                search([&](Wide k) { return k <= std::min(x,y) && two(i,x-k,j,y-k); });
+            }
+        // Lower-and-bump counts tape slots, including continuation bits.
+        auto extend = [&](const Values& xs) {
+            auto prefix = vector_tape(xs);
+            prefix.back() = true;
+            for (int k = 0; k < 3; ++k) raw(prefix);
+        };
+        if (n < maximum && attempt(Values(best.begin(),best.end()-1))) return;
+        for (int gap : {1,2,3}) {
+            for (size_t i = 0; i < n; ++i) {
+                if (gap == 1 && attempt(Values(best.begin(),best.begin()+i))) return;
+                Wide a = best[i];
+                if (!a) continue;
+                for (Wide v : std::set<Wide>{0,a-1}) {
+                    auto xs = best;
+                    xs[i] = v;
+                    if (gap == 1) {
+                        attempt(xs);
+                        xs.resize(i+1);
+                        if (attempt(xs) && best.size() < n) return;
+                        if (i+1 == n && n < maximum) extend(xs);
+                    } else if (gap == 2 && i+1 < n) {
+                        Wide b = best[i+1];
+                        bool improved = false;
+                        for (int k : {1,2,4})
+                            if (b+k <= hi && two(i,v,i+1,b+k)) {
+                                improved = true;
+                                break;
+                            }
+                        if (improved) continue;
+                        for (Wide k = 1; k <= 128 && k <= hi; k *= 2) {
+                            two(i,v,i+1,k-1);
+                            two(i,v,i+1,k);
+                        }
+                        two(i,v,i+1,hi);
+                    } else if (gap == 3 && i+1 < n) {
+                        if (i+2 < n) {
+                            xs.resize(i+2);
+                            if (attempt(xs)) return;
+                        } else if (n < maximum) extend(xs);
+                    }
                 }
             }
-            if (improved) continue;
-            for (Wide n = 1; n <= 128 && n <= hi; n *= 2) {
-                attempt({v,n-1});
-                attempt({v,n});
-            }
-            attempt({v,hi});
         }
     }
 
     void redistribute() {
-        if (best.size() == 2 && maximum == 2 && best[0]+best[1] > hi)
-            return pair_passes();
+        Wide total = 0;
+        for (auto x : best) total += x;
+        if (best.size() >= 2 && total > hi) return coordinated();
         if (best.size() > 1) {
             Values old;
             do {
@@ -276,11 +312,22 @@ public:
     Tape run() {
         for (size_t i = 0; i < best.size(); ++i)
             if (best[i] <= 10) replace(i,0,Mode::inspect);
-        bool early = false;
+        bool early = false, groups_first = false;
         for (;;) {
             auto original = best;
             if (early) binary();
-            erase_and_group();
+            // Preserve the order on ties. Deletion outranks a value change.
+            if (groups_first) {
+                duplicates();
+                auto size = best.size();
+                erase_spans();
+                if (best.size() < size) groups_first = false;
+            } else {
+                erase_spans();
+                auto before_groups = best;
+                duplicates();
+                groups_first = original.size() == best.size() && before_groups != best;
+            }
             for (size_t i = 0; i < best.size(); ++i) replace(i,0);
             if (best.size() > 1) {
                 auto sorted = best;

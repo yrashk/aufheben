@@ -27,6 +27,16 @@ class Conformance(unittest.TestCase):
         with self.assertRaises(ValueError):
             choices(encoded[:-4])
 
+    def test_duplicate_groups_and_pass_order(self):
+        for target, seed, budget, index, proposal in [
+            (15, 8049279563992743450, 11, 17, [0, 0, 0]),
+            (13, 11772612783605501880, 32, 124, [1, 3, 3]),
+        ]:
+            p = dict(kind="list", lo=0, hi=6, minimum=0, maximum=3, fail_at=target)
+            trace, result = run_program(p, seed, budget)
+            self.assertEqual(trace[index]["draws"], [proposal])
+            self.assertEqual(replay(p, result["blob"]), trace[-1])
+
     def test_empty_alphabet(self):
         empty = dict(kind="text", minimum=0, maximum=0, alphabet="")
         trace, _ = run_program(empty, 5)

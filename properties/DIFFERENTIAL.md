@@ -639,3 +639,21 @@ for callback-level examples and compression boundaries.
 
 The opt-in `sum-required-triples` family raises the length cap to three
 or four and requires a sum in [2h+1, 3h]. It still detects discrepancies.
+
+### Three required elements
+
+The [discovery campaign](reports/sum-required-triples-before.json)
+found 26 differences in 36 C++ inputs at 97fa169. Seven first diverged
+on acceptance and 19 on choice nodes. Hegel reduced both categories.
+[Two fixes](../FINDINGS.md#f32-larger-failing-lists-still-need-general-shrinking)
+cover structural probes and group membership. The Python engine, its
+frontend and C++ then matched the discovery cases, the two reductions
+and [128 varied-budget cases](reports/sum-required-triples-python.json).
+The combined historical rerun matched 1,636 generated and eight reduced
+cases on each path. Other ports are tracked separately.
+
+```sh
+python differential.py --family sum-required-triples --cases 36 --seed 13978599854878678663 --out /tmp/discovery.json --worker ../implementations/cpp/build/check
+python differential.py --family sum-required-triples --cases 128 --vary-budget --seed 3211123764221391656 --out /tmp/holdout.json --worker python -S ../implementations/python/worker.py
+python recheck.py reports/sum-required-triples*.json reports/sum-pairs*.json reports/sum-wide-pairs.json reports/cpp-sums.json reports/sum-triplets*.json --worker ../implementations/cpp/build/check --worker 'python -S ../implementations/python/worker.py' --worker 'python -S ../implementations/python/frontend_worker.py'
+```

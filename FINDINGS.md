@@ -493,6 +493,21 @@ Both require at least three elements. The pair passes alone cannot
 address the choice of positions and deletion order. Keep this open
 until longer lists match across the whole trace.
 
+The [36-program C++ campaign](properties/reports/sum-required-triples-before.json)
+at 97fa169 found 26 mismatches. Two reduced examples use budget 32.
+
+* At seed `11772612783605499995`, maximum three, [0, 2], threshold
+  six, the oracle tries `[0]` on callback 63. C++ reports `[2,2,2]`.
+* At seed `11772612783605499994`, maximum four, [0, 1], threshold
+  three, the oracle interrupts callback 40. C++ draws `[1,1,1,0]`.
+
+The oracle treats continuation booleans as tape slots in some passes
+and skips them in others. Lowering an integer and raising a later
+continuation can exhaust a prefix. The [Rust pass list](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/mod.rs#L754-L780)
+also tries five-slot deletions before shorter cuts. Python and C++ now
+exercise these passes. Compare the [128 varied-budget programs](properties/reports/sum-required-triples-python.json).
+The other ports still need the same checks and repairs.
+
 ## F33 Different level-six encoders produce different bytes
 
 For F30's threshold four example, the oracle emits
@@ -515,6 +530,23 @@ strings. Matching the compression level alone cannot guarantee the exact
 stream. TypeScript now encodes short bodies using fixed Huffman codes
 and a one-byte lookahead for longer matches. This matched the pair corpus.
 Longer inputs and dynamic Huffman blocks still need independent evidence.
+
+## F34 Duplicate groups can change membership mid-shrink
+
+Draw up to three integers in [0, 6], fail at sum 15, and run with seed
+`8049279563992743450` and budget 11. Callback 17 accepts `[5,5,5]` after
+lowering the two sixes in `[5,6,6]`. At callback 18 the oracle tries
+`[0,0,0]` while the Python worker at 97fa169 tries `[5,2,2]`.
+
+The old reducer kept halving the same pair after the value changed.
+[Rust](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L484-L530)
+recomputes membership on the next pass. All three fives now belong
+together. When the pass succeeds it can also move ahead of deletion
+in the [next sweep](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/scheduling.rs#L228-L247).
+For example, seed `11772612783605501880`, budget 32 and threshold 13
+elicits `[1,3,3]` at callback 125. A fixed deletion-first order in the
+intermediate Python reducer tried `[6,6]` there. Both examples are now
+[Python regression tests](implementations/python/test_engine.py).
 
 ## Maintaining this file
 
