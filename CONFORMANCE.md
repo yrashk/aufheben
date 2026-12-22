@@ -2243,3 +2243,20 @@ tracked in the [Go guide](implementations/go/README.md).
 Rechecking earlier clone shapes after adding the pair passes matched
 2,528 generated cases and six reductions, with 1,632 independent replays
 and 1,632 changed predicates. These cases overlap the earlier campaigns.
+
+### Adapted C++ collections
+
+GCC 14.2.0 with C++20 ran 18 selected upstream cases and local tests.
+The adapted standalone verifier matched 643 frozen runs, 22,281 callbacks
+and 198 failure replays. It reported 96 runs outside its selection. The
+original from-scratch verifier matched all 739 frozen runs, 25,261 calls
+and 198 replays. The [adaptation notes](implementations/cpp/NATIVE.md#collection-adaptation)
+describe the pinned header, local collection handle and shared engine.
+
+The [precision campaign](properties/README.md#precision-in-unique-collections)
+matched 128 new unique collections and 464 fresh programs from 29
+existing families on both C++ workers, Go, Racket, Ruby, Nim, Julia and
+both Python paths. Each path matched 136 independent failure replays and
+136 changed predicates. The adapted worker matched 546 of 978 matrix
+cases. Its public API includes more collection generators than this worker
+currently exercises. See the [tested scope](implementations/cpp/adapted/README.md#collections-and-failure-replay).

@@ -48,3 +48,19 @@ The adapted umbrella header adds a local GMP generator alongside the upstream nu
 The native encoder follows [miniz_oxide 0.8.9](LICENSE.miniz) for
 single-block replay bodies up to 128 bytes. Longer tapes and exceptional
 Huffman tables fall back to zlib and may differ in compressed bytes.
+
+## Collection adaptation
+
+The [collection header](adapted/include/hegel/generators/collections.h)
+comes from the same MIT-licensed `d3a78cb7` pin as the other adapted headers
+([notice](adapted/LICENSE)). The one added line calls `finish_vector` to
+register ordinary vector bounds for reduction. The local
+[CollectionHandle](adapted/include/hegel/internal.h) tracks accepted
+elements and rejected duplicates. Both C++ frontends call the same
+[continuation and stopping logic](include/hegel/hegel.h).
+
+Six additional cases adapted from upstream
+`tests/test_generators_collections.cpp` exercise array composition,
+invalid sizes and uniqueness by key. They use the local assertion harness
+and seeded settings. The upstream source and the Rust-backed baseline
+remain unchanged.

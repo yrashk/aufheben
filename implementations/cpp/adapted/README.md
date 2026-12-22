@@ -1,7 +1,7 @@
 # C++ frontend adaptation
 
 Run `sh implementations/cpp/adapted/test.sh` from the repository root.
-It builds 12 selected upstream tests with a standalone harness, checks
+It builds 18 selected upstream tests with a standalone harness, checks
 native combinators, shrinking and replay, then builds and probes
 `implementations/cpp/build/adapted-worker`.
 
@@ -29,5 +29,37 @@ outside signed or unsigned 64-bit ranges, the worker draws through
 values. Both C++ paths use the same underlying reducer and encoder.
 The public API also includes compose, map, flat_map, filter, one_of,
 sampled_from and deferred. Reflection, full pretty printing, label reporting,
-collections, recursive generators and upstream test framework integration
+recursive generators and upstream test framework integration
 remain outside this subset. See [source changes and attribution](../NATIVE.md#cpp-adapted).
+
+## Collections and failure replay
+
+The adapted [collection generators](include/hegel/generators/collections.h)
+include vectors, sets, maps, arrays, tuples, permutations, subsequences
+and samples. For example, this property fails on a vector whose sum
+reaches seven.
+
+```cpp
+namespace gs = hegel::generators;
+hegel::test([](hegel::TestCase& tc) {
+    auto xs = tc.draw(gs::vectors(gs::integers<int>({0, 9}), {0, 6}));
+    if (std::accumulate(xs.begin(), xs.end(), 0) >= 7)
+        throw std::runtime_error("sum reached seven");
+}, {.test_cases = 32, .seed = 42});
+```
+
+The [public API test](test.cpp) checks 69 calls, a minimum of `[7]`
+and the recorded blob. Raising the threshold to eight makes replay pass
+the property. The runner then reports that the failure did not reproduce.
+
+After building, run `implementations/cpp/build/adapted-worker fixtures`
+from the repository root for standalone verification. It compares full
+traces and independently replays the failures. The selection omits text,
+binary, network and UUID programs, trees, dictionaries, branches and
+sequences, including tuples containing excluded generators.
+
+The [collection campaign](../../../properties/README.md#precision-in-unique-collections)
+uses signed 64-bit integer elements and a wider sum. The portable worker
+exercises vector and set generation, uniqueness, sum failures, filtering,
+flat maps, permutations and subsequences. Local tests cover additional
+public APIs including maps and arrays. The two C++ paths share their engine.

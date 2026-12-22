@@ -1855,3 +1855,42 @@ python recheck.py reports/clone-{shrink,window,sibl*,streams,before}.json \
   reports/go-clone-offset-before.json /tmp/{seam143,go144,seam144}.json \
   --worker /tmp/go145 --replay --check-fixed
 ```
+
+### Precision in unique collections
+
+`unique-precision` asks for a fixed-size vector or set whose size equals
+the entire integer population. The ranges cross signed powers of two near
+the limits of exact binary64 representation. For every complete callback,
+the [semantic checks](test_differential.py) require the full population.
+Vectors preserve first occurrence order. Sets use sorted order. Discarded
+duplicates remain visible in the choice stream.
+
+For failing lists, `recheck.py --replay --check-fixed` now raises the
+threshold to one more than the recorded sum. The reference must reject
+the original blob under the changed predicate. Each worker then has to
+reject that blob or report that the property passed.
+
+From this directory in Bash, with the six workers in
+[Interleaved clone schedules](#interleaved-clone-schedules) and the Go
+worker from [Transferring a sum](#transferring-a-sum-inside-one-child), run
+
+```bash
+b=../implementations
+sh "$b/cpp/test.sh"
+sh "$b/cpp/adapted/test.sh"
+worker="$b/cpp/build/adapted-worker"
+workers+=(--worker /tmp/go145 --worker "$b/cpp/build/check" --worker "$worker")
+families=()
+for f in list list-{boundaries,precision,saturation} sum \
+  sum-{pairs,triplets,wide-pairs,required-triples,byte-boundaries,span,required-four,nonempty,min-two,continuation} \
+  fixed-pair-{sum,bytes,wide} fixed-vector-copies permutation subsequence unique \
+  set flatmap filter discard filter-boundaries unique-pressure repeated-populations; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --cases 16 --seed 918217408 \
+  --vary-budget --out /tmp/cpp146.json --worker "$worker"
+python differential.py --family unique-precision --cases 128 --seed 1873288945 \
+  --vary-budget --out /tmp/edge146.json --worker "$worker"
+python recheck.py /tmp/cpp146.json --replay --check-fixed "${workers[@]}"
+python recheck.py /tmp/edge146.json "${workers[@]}"
+```
