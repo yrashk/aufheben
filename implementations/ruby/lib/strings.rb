@@ -66,7 +66,8 @@ module Hegel
     ].freeze
     attr_reader :constraints, :type
 
-    def initialize(kind, minimum, maximum, alphabet: nil, codec: nil, min_codepoint: nil, max_codepoint: nil)
+    def initialize(kind, minimum, maximum, alphabet: nil, codec: nil, min_codepoint: nil, max_codepoint: nil,
+                   include_characters: "", exclude_characters: "")
       @min, @max = minimum, maximum || (minimum > 100 ? minimum + 100 : 100)
       raise Error, "#{kind}: max_size < min_size" if @max < @min
       raise Error, "#{kind}: negative min_size" if @min < 0
@@ -82,7 +83,7 @@ module Hegel
       @type = "string"
       @intervals = []
       if alphabet
-        raise Error, "cannot combine alphabet with character options" if codec || min_codepoint || max_codepoint
+        raise Error, "cannot combine alphabet with character options" if codec || min_codepoint || max_codepoint || !include_characters.empty? || !exclude_characters.empty?
         alphabet.codepoints.uniq.sort.each do |cp|
           if !@intervals.empty? && @intervals.last[1] + 1 == cp
             @intervals.last[1] = cp
@@ -95,7 +96,26 @@ module Hegel
           raise Error, "unsupported codec"
         end
         lo, hi = min_codepoint || 0, [max_codepoint || limit, limit].min
-        @intervals = [[lo, [hi, 0xd7ff].min], [[lo, 0xe000].max, hi]].select { |x,y| x <= y }
+        excluded = exclude_characters.codepoints.uniq.sort
+        parts = include_characters.codepoints.map do |cp|
+          raise Error, "invalid character inclusion" if cp > limit || excluded.include?(cp)
+          [cp,cp]
+        end
+        [[lo, [hi,0xd7ff].min], [[lo,0xe000].max,hi]].each do |first,last|
+          excluded.each do |cp|
+            next unless cp.between?(first,last)
+            parts << [first,cp-1] if first < cp
+            first = cp+1
+          end
+          parts << [first,last] if first <= last
+        end
+        parts.sort.each do |first,last|
+          if !@intervals.empty? && @intervals.last[1]+1 >= first
+            @intervals.last[1] = [last,@intervals.last[1]].max
+          else
+            @intervals << [first,last]
+          end
+        end
       end
       @constraints[:intervals] = @intervals
       @count = 0
@@ -165,6 +185,10 @@ module Hegel
         spec ||= StringDistribution.new(:text, min_size, max_size, **options)
         tc.sized_string(spec)
       end
+    end
+
+    def characters(**options)
+      text(min_size: 1, max_size: 1, **options)
     end
 
     def binary(min_size: 0, max_size: nil)

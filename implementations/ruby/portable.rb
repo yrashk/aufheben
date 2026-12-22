@@ -45,6 +45,8 @@ module Portable
     when "float"
       floats(min_value: lo, max_value: hi, width: p[:width]).map { |x| ["f64", [x].pack("G").unpack1("H*")] }
     when "binary" then binary(min_size: a, max_size: b)
+    when "characters"
+      characters(**p.slice(:codec, :min_codepoint, :max_codepoint, :include_characters, :exclude_characters))
     when "text"
       return just("") if p[:alphabet] == "" && a.zero?
       text(min_size: a, max_size: b, alphabet: p[:alphabet])

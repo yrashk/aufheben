@@ -3,6 +3,14 @@ import { execute, replay, type TestCase } from "./index.js";
 import * as gs from "./generators.js";
 import { bits, real } from "./floats.js";
 type Program =
+  | {
+      kind: "characters";
+      codec: string;
+      min_codepoint: number;
+      max_codepoint: number;
+      include_characters: string;
+      exclude_characters: string;
+    }
   | { kind: "float"; lo?: number; hi?: number; width: 32 | 64 }
   | {
       kind: "binary" | "text";
@@ -86,6 +94,14 @@ function compile(p: Program): gs.Generator<unknown> {
         },
       };
     }
+    case "characters":
+      return gs.characters({
+        codec: p.codec,
+        minCodepoint: p.min_codepoint,
+        maxCodepoint: p.max_codepoint,
+        includeCharacters: p.include_characters,
+        excludeCharacters: p.exclude_characters,
+      });
     case "binary":
       return gs.binary(sizes(p));
     case "text":
@@ -183,7 +199,7 @@ function compile(p: Program): gs.Generator<unknown> {
 }
 export function supported(p: Program): boolean {
   if (p.kind === "float") return true;
-  if (p.kind === "text" || p.kind === "binary") return true;
+  if (p.kind === "characters" || p.kind === "text" || p.kind === "binary") return true;
   if (p.kind === "tree" || p.kind === "ipv4" || p.kind === "ipv6") return true;
   if (p.kind === "tuple" || p.kind === "branch") return p.parts.every(supported);
   if (p.kind === "sequence") return supported(p.element);
