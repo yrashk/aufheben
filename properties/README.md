@@ -851,7 +851,7 @@ The [findings](../FINDINGS.md) include minimized inputs for F95 and F96.
 
 ## Cloned choice streams
 
-The 133 default families include `clone-streams` and `clone-failures`.
+The 134 default families include `clone-streams` and `clone-failures`.
 Both select only the generate phase. A `streams` program supplies integer
 bounds, steps and an optional `fail_at` threshold for the sum of the
 draws, counting true as one. Each step begins with an operation and
@@ -1105,3 +1105,28 @@ The last command checks the live oracle against the saved first failure,
 callback count, accepted count, minimum and blob for the 36 threshold-one
 runs. It compares every callback and result with each worker and still
 runs the replay controls for all 64 programs. See [F116 and F117](../FINDINGS.md#f116-a-minimal-first-failure-still-triggers-shrinking).
+
+### Shrinking counted draws to two
+
+The `counted-two` family draws a count in 0..hi, where 2 ≤ hi ≤ 10,
+and uses the fixed or count-dependent element bounds above. Fail for
+counts from two through a generated upper threshold. When generation
+reaches a failure the minimum is `[2,0,0]`. The oracle checks the
+three random continuations after the one-element branch passes,
+duplicate choices, cached probes, interruptions and acceptance flags.
+
+From `properties/`, reuse the Bash `workers` array above.
+
+```bash
+python differential.py --family counted-two --seed 65794311685 --cases 192 \
+  --vary-budget --out /tmp/two.json
+python differential.py --family counted-two --seed 60831571939 --cases 128 \
+  --budget 1 --out /tmp/two-single.json \
+  --worker python -S ../implementations/python/frontend_worker.py
+python recheck.py reports/counted-two*.json --replay "${workers[@]}"
+python counted_replay.py reports/counted-replay-shrunk.json --history-minimum 2 "${workers[@]}"
+```
+
+The history command selects 15 earlier threshold-two failures for live
+comparison and exercises edited replay tapes for all 64 saved programs.
+See [F118 and F119](../FINDINGS.md#f118-a-passing-shorter-branch-gets-three-random-continuations).

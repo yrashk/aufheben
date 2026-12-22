@@ -2458,6 +2458,46 @@ the second sweep. This explains a core behavior that a check of
 only the final blob would miss. The [history check](properties/README.md#shrinking-counted-draws-to-one)
 now compares the order and contents of these attempts.
 
+## F118 A passing shorter branch gets three random continuations
+
+Draw n in 0..2 and then n elements in 0..2. Fail for n = 2.
+At seed 8016742490769978467 and budget 1, Racket originally stopped at
+`[2,1,0]` after a single call. Python 0.6.1 and Rust 0.54.8 on
+libhegel 0.53.8 took 16 calls and returned `[2,0,0]`. The
+[initial campaign](properties/reports/counted-two-before.json) reduced
+28 discrepancies in 32 programs to this example.
+
+After checking zero, the [coarse pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/coarse.rs)
+keeps the first element and tries `[1,1]`. That passes. It then
+draws three fresh suffixes, yielding `[1,0]`, `[1,1]`, `[1,2]`.
+The repeated value represents an independent draw. Skipping that
+attempt also changes the random stream used by subsequent probes.
+The [native callback test](implementations/python/test_frontend.py)
+checks another seed where two pairs of passing attempts coincide.
+
+## F119 The starting failure belongs in the shrink cache
+
+Use the same 0..2 bounds and predicate as F118. The first Racket fix
+cached the element probes but missed the original failure. The
+[second campaign](properties/reports/counted-two-cache-before.json)
+found two symptoms in 42 of 160 programs. Callback indices start at zero.
+
+| Seed | Budget | Initial failure | Rust and Python | Earlier Racket |
+| --- | ---: | --- | --- | --- |
+| 8016742574318660074 | 3 | `[2,1,0]` | Call 15 tries `[2,2,0]` | Call 15 repeats `[2,1,0]` |
+| 8016742574318660075 | 8 | `[2,0,2]` | Call 21 finalizes `[2,0,0]` | Call 21 repeats `[2,0,2]` |
+
+In both runs one element was already zero. Incrementing the other
+element from the minimum can recreate the entire original failure.
+The core skips this deterministic attempt. The second example first
+surfaced as a missing acceptance flag because the oracle had already
+reached the final phase. The extra call explains that difference.
+Racket now records the initial two-element sequence in the cache.
+The [fresh campaign](properties/reports/counted-two-fresh.json) and
+[original Rust comparison](baselines/reports/rust-counted.json)
+cover both the fixed and count-dependent bounds. These were native
+implementation errors. The original bindings agreed on draws and verdicts.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

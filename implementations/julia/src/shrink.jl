@@ -570,6 +570,66 @@ function shrink_counted!(p,trace,rng)
         push!(trace,Object("phase"=>"unreported","draws"=>initial,
                            "choice_nodes"=>nothing,"verdict"=>"fail"))
     end
+    if get(p,"fail_at",nothing) == 2
+        a,b = initial[2:3]
+        probe([0])
+        probe([1,a])
+        seen = Set([a])
+        # Three random continuations follow the passing count of one.
+        for _ in 1:3
+            v = integer!(spawn!(rng),0,hi)
+            push!(seen,v)
+            probe([1,v])
+        end
+        n > 2 && probe([2,a,b],true)
+        a != 0 && probe([2,0,b])
+        b != 0 && probe([2,a,0])
+        function shorter(v)
+            (v > bound(2) || v in seen) && return
+            push!(seen,v)
+            probe([1,v])
+        end
+        a == 2 && shorter(1)
+        a != 0 && b != 0 && probe([2,0,0],true)
+        for v in (0,1,2,4,3,7,8,bound(2))
+            shorter(v)
+        end
+        visited = [Set([0,a]),Set([0,b])]
+        function change(i,v,extend)
+            v in visited[i] && return
+            push!(visited[i],v)
+            extend && spawn!(rng)
+            probe(i == 1 ? [2,v,0] : [2,0,v])
+        end
+        for _ in 1:(a+b == 0 ? 1 : 2)
+            for k in unique([3,hi])
+                3 <= k <= hi || continue
+                child = spawn!(rng)
+                probe([k; 0; 0; [integer!(child,0,bound(k)) for _ in 3:k]])
+            end
+            for i in 1:2, v in (1,bound(2))
+                change(i,v,true)
+            end
+            for _ in 1:6
+                for k in 3:min(7,hi)
+                    if k != 3 && k != hi && !(k == n && a+b == 0)
+                        probe([k,0,0])
+                    end
+                    if bound(k) != bound(2)
+                        for _ in 1:5
+                            child = spawn!(rng)
+                            probe([k,integer!(child,0,bound(k)),integer!(child,0,bound(k))])
+                        end
+                    end
+                end
+                for i in 1:2, v in 1:min(bound(2),5)
+                    change(i,v,false)
+                end
+            end
+        end
+        push!(trace,event!(Case(nothing,Any[2,0,0]),p,"final"))
+        return Object("status"=>"fail","draws"=>[2,0,0],"blob"=>blob([2,0,0]))
+    end
     if verdict(p,[0]) != "fail"
         x = initial[2]
         probe([0])

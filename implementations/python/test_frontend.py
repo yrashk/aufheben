@@ -44,16 +44,33 @@ class NativeProperties(unittest.TestCase):
             self.assertEqual(len(attempts), 73 if sized else 13)
             self.assertEqual(sum(len(xs) <= xs[0] for xs in attempts), 60 if sized else 0)
 
-    def test_counted_pass_at_one_falls_back(self):
+    def test_counted_passing_continuations(self):
+        attempts = []
+
+        def prop(tc):
+            gen = g.integers(0, 4)
+            n = tc.draw(gen)
+            xs = [tc.draw(gen) for _ in range(n)]
+            attempts.append([n] + xs)
+            if n >= 2:
+                raise ValueError(xs)
+
+        with self.assertRaises(ValueError) as failure:
+            hegel.run(prop, seed=0, test_cases=32, database=None)
+        self.assertEqual(failure.exception.args, ([0, 0],))
+        self.assertEqual(len(attempts), 29)
+        self.assertEqual(attempts[8:13], [[1, 1], [1, 1], [1, 3], [1, 3], [2, 1, 0]])
+
+    def test_counted_pass_at_two_falls_back(self):
         def prop(tc):
             gen = g.integers(0, 3)
             xs = [tc.draw(gen) for _ in range(tc.draw(gen))]
-            if len(xs) >= 2:
+            if len(xs) >= 3:
                 raise ValueError(xs)
 
         with self.assertRaises(ValueError) as failure:
             hegel.run(prop, seed=510982787, test_cases=32, database=None)
-        self.assertEqual(failure.exception.args, ([0, 0],))
+        self.assertEqual(failure.exception.args, ([0, 0, 0],))
 
     def test_clone_threads_and_reproduction(self):
         from concurrent.futures import ThreadPoolExecutor

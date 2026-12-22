@@ -198,3 +198,12 @@ end
         @test count(e -> e["verdict"] == "interrupted",out["trace"]) == (sized ? 60 : 0)
     end
 end
+
+@testset "Passing count continuations" begin
+    p = A.Object("kind"=>"counted","lo"=>0,"hi"=>4,"fail_at"=>2)
+    out = A.runprogram(p,0,32)
+    @test out["result"]["draws"] == [2,0,0]
+    @test A.replay(p,out["result"]["blob"]) == last(out["trace"])
+    @test length(out["trace"]) == 29
+    @test [e["draws"] for e in out["trace"][9:13]] == [[1,1],[1,1],[1,3],[1,3],[2,1,0]]
+end

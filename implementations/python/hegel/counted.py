@@ -1,4 +1,4 @@
-"""Reduction of a counted integer sequence with a minimum count of zero or one."""
+"""Reduction of a counted integer sequence with a minimum count of zero, one or two."""
 from .engine import int_node, verdict
 from .wire import blob
 
@@ -8,7 +8,8 @@ def shrink_counted(p, trace, rng):
     initial = trace[-1]["draws"]
     n = initial[0]
     empty = verdict(p, [0]) == "fail"
-    if p["lo"] != 0 or not (empty or (hi <= 10 and verdict(p, [1, 0]) == "fail")):
+    pair = hi <= 10 and p.get("fail_at") == 2 and verdict(p, [2, 0, 0]) == "fail"
+    if p["lo"] != 0 or not (empty or pair or (hi <= 10 and verdict(p, [1, 0]) == "fail")):
         raise ValueError("unsupported counted predicate")
 
     def event(xs, phase, accepted=False):
@@ -25,16 +26,29 @@ def shrink_counted(p, trace, rng):
 
     if not empty:
         event([0], "shrink")
-        for xs, extra, accepted in one_element(initial, hi, lambda k: p.get("sized")):
+
+        def limit(k):
+            return hi // max(1, k) if p.get("sized") else hi
+
+        def probe(xs, extra, accepted):
             if extra:
                 child = rng.spawn()
                 child.parameters()
-                limit = hi // xs[0] if p.get("sized") else hi
                 needed = xs[0]+1-len(xs)
-                xs = xs + [child.integer(0, limit) for _ in range(min(needed, extra))]
+                xs = xs + [child.integer(0, limit(xs[0])) for _ in range(min(needed, extra))]
             event(xs, "shrink", accepted)
-        event([1, 0], "final")
-        return trace, dict(status="fail", draws=[1, 0], blob=blob([1, 0]))
+            return xs
+
+        if pair:
+            probe([1, initial[1]], 0, False)
+            two_elements(initial, hi, limit, probe)
+            best = [2, 0, 0]
+        else:
+            for xs, extra, accepted in one_element(initial, hi, lambda k: p.get("sized")):
+                probe(xs, extra, accepted)
+            best = [1, 0]
+        event(best, "final")
+        return trace, dict(status="fail", draws=best, blob=blob(best))
 
     for xs, accepted in reductions(initial):
         event(xs, "shrink", accepted)
@@ -117,3 +131,58 @@ def one_element(initial, hi, diverges):
                 if x not in known:
                     known.add(x)
                     yield [1, x], 0, False
+
+
+def two_elements(initial, hi, limit, probe):
+    """Minimize a count with two surviving elements, including passing branches."""
+    n, a, b = initial[:3]
+    seen = {a}
+    for _ in range(3):
+        seen.add(probe([1], 16, False)[1])
+
+    if n > 2:
+        probe([2, a, b], 0, True)
+    if a:
+        probe([2, 0, b], 0, False)
+    if b:
+        probe([2, a, 0], 0, False)
+
+    def shorter(x):
+        if x <= limit(2) and x not in seen:
+            seen.add(x)
+            probe([1, x], 0, False)
+
+    if a == 2:
+        shorter(1)
+    if a and b:
+        probe([2, 0, 0], 0, True)
+    # Deletion and redistribution try 0 and 1. Lower-and-bump tries
+    # relative offsets 1, 2, 4, then powers of two and their predecessors.
+    for x in (0, 1, 2, 4, 3, 7, 8, limit(2)):
+        shorter(x)
+
+    known = [{0, a}, {0, b}]
+    def element(i, x, extra):
+        if x not in known[i]:
+            known[i].add(x)
+            xs = [2, 0, 0]
+            xs[i+1] = x
+            probe(xs, extra, False)
+
+    for _ in range(2 if a or b else 1):
+        for k in dict.fromkeys((3, hi)):
+            if 3 <= k <= hi:
+                probe([k, 0, 0], 16, False)
+        for i in range(2):
+            for x in (1, limit(2)):
+                element(i, x, 16)
+        for _ in range(6):
+            for k in range(3, min(hi, 7)+1):
+                if k not in (3, hi) and (k != n or a or b):
+                    probe([k, 0, 0], 0, False)
+                if limit(k) != limit(2):
+                    for _ in range(5):
+                        probe([k], 2, False)
+            for i in range(2):
+                for x in range(1, min(5, limit(2))+1):
+                    element(i, x, 0)

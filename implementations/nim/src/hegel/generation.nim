@@ -208,7 +208,7 @@ proc event*(tc: TestCase, p: JsonNode, phase = "generate"): JsonNode =
     if p["kind"].str == "counted":
       if phase != "final" and p.hasKey("fail_at") and
           (p["lo"].asInt != 0 or (verdict(p,%*[0]) != "fail" and
-           (p["hi"].asInt > 10 or verdict(p,%*[1,0]) != "fail"))):
+           (p["hi"].asInt > 10 or (verdict(p,%*[1,0]) != "fail" and p["fail_at"].asInt != 2)))):
         raise newException(ValueError, "unsupported counted minimum")
       let lo = p["lo"].asInt
       let hi = p["hi"].asInt

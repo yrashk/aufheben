@@ -618,8 +618,8 @@ class Run:
         return best
 
     def try_counted_branch(self, callback, case, original, rng, tape):
-        """Try an empty or single-element minimum. Only the callback can confirm the shape."""
-        from .counted import reductions, neighbors, one_element
+        """Try a minimum with up to two elements. Only the callback can confirm the shape."""
+        from .counted import reductions, neighbors, one_element, two_elements
         from .errors import Flaky
         from .wire import blob
 
@@ -641,6 +641,38 @@ class Run:
                 raise Flaky("The original failure did not reproduce")
             return probe, outcome, failed
 
+        def try_two(hi, second):
+            # The one-element prefix passed. Discover the
+            # two-element bounds by running the callback.
+            class ShapeChanged(Exception):
+                pass
+
+            def limit(k):
+                constraints = second.get(k)
+                if not constraints or "max_value" not in constraints:
+                    raise ShapeChanged
+                return constraints["max_value"]
+
+            def pair_probe(xs, allowance, accept):
+                test, _, reproduced = attempt(xs, "shrink", allowance, accept)
+                actual = node_values(test.nodes)
+                if len(actual) < 2 or actual[:len(xs)] != xs:
+                    raise ShapeChanged
+                if xs[0] == 1 and (len(actual) != 2 or reproduced):
+                    raise ShapeChanged
+                second[xs[0]] = test.nodes[1]["constraints"]
+                if xs[0] == 2 and (len(actual) != 3 or
+                        ((accept or xs == [2, 0, 0]) and not reproduced)):
+                    raise ShapeChanged
+                return actual
+
+            try:
+                two_elements(tape, hi, limit, pair_probe)
+            except ShapeChanged:
+                return None
+            final, outcome, _ = attempt([2, 0, 0], "final")
+            return outcome.exception, blob(node_values(final.nodes))
+
         for _ in range(5):
             attempt(tape, "unreported")
         for xs, accept in reductions(tape):
@@ -660,6 +692,8 @@ class Run:
                     if len(trial.nodes) >= 2:
                         second[prefix[0]] = trial.nodes[1]["constraints"]
                     if prefix[0] == 1 and not extra and (adopt or prefix[1] == 0):
+                        if adopt and not matched and node_values(trial.nodes) == prefix:
+                            return try_two(hi, second)
                         if not matched or node_values(trial.nodes) != prefix:
                             return None
                 final, outcome, _ = attempt([1, 0], "final")

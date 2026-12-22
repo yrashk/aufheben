@@ -197,3 +197,12 @@ block countedBounds:
     for e in output["trace"]:
       if e["verdict"].str == "interrupted": inc partial
     doAssert partial == (if sized: 60 else: 0)
+
+block countedContinuations:
+  let p = %*{"kind":"counted","lo":0,"hi":4,"fail_at":2}
+  let output = generate(p,seeded(0),32)
+  doAssert output["result"]["draws"] == %*[2,0,0]
+  doAssert replay(p,output["result"]["blob"].str) == output["trace"][^1]
+  doAssert output["trace"].len == 29
+  for i,xs in [@[1,1],@[1,1],@[1,3],@[1,3],@[2,1,0]]:
+    doAssert output["trace"][8+i]["draws"] == %xs

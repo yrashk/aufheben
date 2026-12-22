@@ -492,6 +492,54 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
   for _ in 1..5:
     trace.add(%*{"phase":"unreported","draws":initial,
                  "choice_nodes":nil,"verdict":"fail"})
+  if p{"fail_at"}.getInt == 2:
+    let a = initial[1]
+    let b = initial[2]
+    probe(@[0])
+    probe(@[1,a])
+    var seen = toHashSet([a])
+    # Three random continuations follow the passing count of one.
+    for _ in 1..3:
+      let v = rng.spawn.integer(0,hi)
+      seen.incl(v)
+      probe(@[1,v])
+    if n > 2: probe(@[2,a,b],true)
+    if a != 0: probe(@[2,0,b])
+    if b != 0: probe(@[2,a,0])
+    proc shorter(v: int) =
+      if v > bound(2) or v in seen: return
+      seen.incl(v)
+      probe(@[1,v])
+    if a == 2: shorter(1)
+    if a != 0 and b != 0: probe(@[2,0,0],true)
+    for v in [0,1,2,4,3,7,8,bound(2)]: shorter(v)
+    var visited = [toHashSet([0,a]),toHashSet([0,b])]
+    proc change(i,v: int, extend: bool) =
+      if v in visited[i]: return
+      visited[i].incl(v)
+      if extend: discard rng.spawn
+      probe(if i == 0: @[2,v,0] else: @[2,0,v])
+    for sweep in 1..(if a+b == 0: 1 else: 2):
+      for k in @[3,hi].deduplicate:
+        if k notin 3..hi: continue
+        let child = rng.spawn
+        var xs = @[k,0,0]
+        for _ in 3..k: xs.add(child.integer(0,bound(k)))
+        probe(xs)
+      for i in 0..1:
+        for v in [1,bound(2)]: change(i,v,true)
+      for round in 1..6:
+        for k in 3..min(7,hi):
+          if k != 3 and k != hi and not (k == n and a+b == 0):
+            probe(@[k,0,0])
+          if bound(k) != bound(2):
+            for attempt in 1..5:
+              let child = rng.spawn
+              probe(@[k,child.integer(0,bound(k)),child.integer(0,bound(k))])
+        for i in 0..1:
+          for v in 1..min(bound(2),5): change(i,v,false)
+    trace.add(initCase(nil,@[%2,%0,%0]).event(p,"final"))
+    return %*{"status":"fail","draws":[2,0,0],"blob":blob(@[%2,%0,%0])}
   if verdict(p,%*[0]) != "fail":
     let x = initial[1]
     probe(@[0])

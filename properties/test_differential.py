@@ -42,9 +42,14 @@ class HarnessTests(unittest.TestCase):
         self.assertIn("1 differences", result.stdout)
 
     def test_counted_positive_minimum(self):
+        for count, family in enumerate(("counted-one", "counted-two"), 1):
+            with self.subTest(family=family):
+                self.check_minimum(count, family)
+
+    def check_minimum(self, count, family):
         import oracle
         inputs = []
-        h.run(lambda tc: inputs.append(draw(tc, "counted-one", 32, True)),
+        h.run(lambda tc: inputs.append(draw(tc, family, 32, True)),
               seed=189, database=None, test_cases=32)
         failures = 0
         for c in inputs:
@@ -57,10 +62,10 @@ class HarnessTests(unittest.TestCase):
                 self.assertTrue(all(0 <= x <= hi for x in xs))
                 if e["phase"] != "unreported":
                     self.assertEqual([v["value"] for v in e["choice_nodes"]], e["draws"])
-                verdict = "fail" if 1 <= n <= p.get("fail_through", p["hi"]) else "pass"
+                verdict = "fail" if count <= n <= p.get("fail_through", p["hi"]) else "pass"
                 self.assertEqual(e["verdict"], "interrupted" if len(xs) < n else verdict)
             if "blob" in run["result"]:
-                self.assertEqual(run["result"]["draws"], [1, 0])
+                self.assertEqual(run["result"]["draws"], [count] + [0]*count)
                 failures += 1
         self.assertGreater(failures, 0)
 

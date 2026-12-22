@@ -1725,3 +1725,23 @@ matched 1,887 programs, 88,735 callbacks and 1,129 replays on draws,
 verdicts and status. For positive minima, full native histories remain
 open for thresholds above one, count limits above ten, other callback
 shapes and remaining ports. Replay alone covers additional thresholds.
+
+### Counted failure histories with a two-element minimum
+
+The 134th family covers minimum failing count two with count bounds
+through ten. See the [first regression](properties/reports/counted-two-before.json),
+[cache regressions](properties/reports/counted-two-cache-before.json),
+[varied budgets](properties/reports/counted-two-fresh.json) and
+[single-case budgets](properties/reports/counted-two-single.json).
+Racket, Julia, Nim and both Python paths each matched 512 generated
+programs plus three reductions, 57,123 callbacks including 45,846
+interruptions and 377 actual replays. Each also reproduced the full
+history of 15 earlier threshold-two failures. The [commands](properties/README.md#shrinking-counted-draws-to-two)
+rerun these tests with the live Python oracle.
+
+The [original bindings](baselines/reports/rust-counted.json) agreed
+on draws, verdicts and status across 2,402 counted programs, 145,858
+callbacks and 1,506 replays. See [F118–F119](FINDINGS.md#f118-a-passing-shorter-branch-gets-three-random-continuations)
+for the two Racket fixes. Full positive-count histories for larger
+thresholds, larger bounds, combined filters, arbitrary callbacks
+and remaining ports are still open.

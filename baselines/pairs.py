@@ -19,7 +19,8 @@ SUITES = {
                 "lean-count-filter-before", "odin-count-filter-before", "swift-count-filter-before",
                 "counted-zero-before", "counted-zero-frontend-before", "counted-zero-cache-before",
                 "counted-zero-range", "counted-zero-random", "counted-zero-fresh",
-                "counted-one-before", "counted-one", "counted-one-single"),
+                "counted-one-before", "counted-one", "counted-one-single",
+                "counted-two-before", "counted-two-cache-before", "counted-two-fresh", "counted-two-single"),
     "streams": (
         "clone-before", "clone-streams", "clone-shrink", "clone-window",
         "clone-siblings", "clone-sibling-window", "clone-sibling-bounds-before",
