@@ -80,14 +80,12 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
     {
         bool Try(I x) => x >= 0 && Attempt(best.Select((v, i) => places.Contains(i) ? x : v).ToArray());
         Try(0);
-        Repeat(() =>
-        {
-            Try(best[places[0]] / 2);
-            foreach (int step in new[] { 2, 1 }) Scalar.Search(k => Try(best[places[0]] - step * k));
-        });
+        I basis = best[places[0]];
+        Scalar.Search(k => Try(basis >> (int)k));
+        foreach (int step in new[] { 2, 1 }) Scalar.Search(k => Try(best[places[0]] - step * k));
     }
 
-    void DeleteAndGroup()
+    void DeleteSpans()
     {
         Repeat(() =>
         {
@@ -97,6 +95,10 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
                 Attempt([.. best[..i], .. best[(i + 1)..]]);
             }
         });
+    }
+
+    void Duplicates()
+    {
         if (best.Length < 2) return;
         Attempt([]);
         Repeat(() =>
@@ -137,7 +139,7 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
     {
         var tape = Tape(best);
         int n = tape.Length;
-        for (int k = 4; k > 0; k--)
+        for (int k = 5; k > 0; k--)
             for (int i = 0; i + k <= n; i++) Raw([.. tape[..i], .. tape[(i + k)..]]);
         for (int k = n - 1; k > 0; k--)
             for (int i = n - k - 1; i >= 0; i--)
@@ -160,47 +162,80 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
             }
     }
 
-    void PairPasses()
+    void Coordinated()
     {
-        while (true)
+        int n = best.Length;
+        bool Two(int i, I x, int j, I y)
         {
-            var start = best;
-            I total = best[0]+best[1], left = 0, right = best[0];
-            while (right-left > 1)
-            {
-                I mid = (left+right)/2;
-                if (total-mid <= high && Attempt([mid,total-mid])) right = mid;
-                else left = mid;
-            }
-            if (best == start) break;
+            var xs = best.ToArray();
+            xs[i] = x;
+            xs[j] = y;
+            return Attempt(xs);
         }
-        I x = best[0], y = best[1];
-        Scalar.Search(k => k <= x && k <= y && Attempt([x-k,y-k]));
-        I a = best[0], b = best[1];
-        foreach (I v in new[] { I.Zero, a-1 })
+
+        Repeat(() =>
         {
-            Attempt([v,b]);
-            Attempt([v]);
-        }
-        Attempt([a]);
-        Attempt([a,0]);
-        Attempt([a,b-1]);
-        foreach (I v in new[] { I.Zero, a-1 })
-        {
-            if (new[] {1,2,4}.Any(k => b+k <= high && Attempt([v,b+k]))) continue;
-            for (int n = 1; n <= 128 && n <= high; n *= 2)
+            for (int gap = 1; gap < Math.Min(n, 8); gap++)
+            for (int i = n-gap-1; i >= 0; i--)
             {
-                Attempt([v,n-1]);
-                Attempt([v,n]);
+                int j = i+gap;
+                I total = best[i]+best[j], left = 0, right = best[i];
+                if (total <= high && Two(i, 0, j, total)) continue;
+                while (right-left > 1)
+                {
+                    I mid = (left+right)/2;
+                    if (total-mid <= high && Two(i, mid, j, total-mid)) right = mid;
+                    else left = mid;
+                }
             }
-            Attempt([v,high]);
+        });
+        for (int i = 0; i < n; i++)
+        for (int j = i+1; j < Math.Min(n, i+4); j++)
+        {
+            I x = best[i], y = best[j];
+            Scalar.Search(k => k <= x && k <= y && Two(i, x-k, j, y-k));
+        }
+        if (n < limit && Attempt(best[..^1])) return;
+
+        // Odd gaps reach continuation bits, even gaps reach integers.
+        for (int gap = 1; gap <= 3; gap++)
+        for (int i = 0; i < n; i++)
+        {
+            if (gap == 1 && Attempt(best[..i])) return;
+            if (best[i].IsZero) continue;
+            foreach (I v in new[] { I.Zero, best[i]-1 }.Distinct())
+            {
+                if (gap == 2)
+                {
+                    if (i+1 >= n) continue;
+                    I b = best[i+1];
+                    if (new[] {1,2,4}.Any(k => b+k <= high && Two(i,v,i+1,b+k))) continue;
+                    for (int k = 1; k <= 128 && k <= high; k *= 2)
+                    {
+                        Two(i,v,i+1,k-1);
+                        Two(i,v,i+1,k);
+                    }
+                    Two(i,v,i+1,high);
+                }
+                else
+                {
+                    var xs = best.ToArray();
+                    xs[i] = v;
+                    if (gap == 1) Attempt(xs);
+                    int length = i+(gap+1)/2;
+                    if (length < n && Attempt(xs[..length])) return;
+                    if (length == n && n < limit)
+                        for (int k = 0; k < 3; k++) Raw([.. Tape(xs)[..^1], true]);
+                }
+            }
         }
     }
+
     void Redistribute()
     {
-        if (limit == 2 && best.Length == 2 && best[0]+best[1] > high)
+        if (best.Length >= 2 && best.Aggregate(I.Zero, (x,y) => x+y) > high)
         {
-            PairPasses();
+            Coordinated();
             return;
         }
         Repeat(() =>
@@ -249,12 +284,24 @@ internal sealed class ListReducer(I[] initial, int limit, I high, Stream64 strea
     public object[] Run()
     {
         for (int i = 0; i < best.Length; i++) if (best[i] <= 10) Replace(i, 0, Mode.Inspect);
-        bool early = false;
+        bool early = false, groupsFirst = false;
         Repeat(() =>
         {
             var start = best;
             if (early) Binary();
-            DeleteAndGroup();
+            if (groupsFirst)
+            {
+                Duplicates();
+                DeleteSpans();
+                if (best.Length < start.Length) groupsFirst = false;
+            }
+            else
+            {
+                DeleteSpans();
+                var beforeGroups = best;
+                Duplicates();
+                groupsFirst = start.Length == best.Length && beforeGroups != best;
+            }
             for (int i = 0; i < best.Length; i++) Replace(i, 0);
             if (best.Length > 1) { Attempt(best.Order().ToArray()); Chunks(); }
             var before = best;

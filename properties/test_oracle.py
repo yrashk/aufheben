@@ -41,6 +41,17 @@ class OracleProperties(unittest.TestCase):
             replay = reference.record(p, 0, blob=result["blob"])
             self.assertEqual(replay["trace"][-1]["draws"], result["draws"])
 
+    def test_duplicate_membership_and_order(self):
+        import reference
+        for target, seed, budget, index, probes in [
+            (15, 8049279563992743450, 11, 16, [[5, 5, 5], [0, 0, 0]]),
+            (13, 11772612783605501880, 32, 124, [[1, 3, 3], [1, 4, 4]]),
+        ]:
+            p = dict(kind="list", lo=0, hi=6, minimum=0, maximum=3, fail_at=target)
+            run = reference.record(p, seed, budget=budget)
+            self.assertEqual([e["draws"][0] for e in run["trace"][index:index+2]], probes)
+            self.assertEqual(run["result"]["draws"], [[target-12, 6, 6]])
+
     def test_sum_pair_shrink_and_replay(self):
         import reference
         import zlib

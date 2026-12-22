@@ -70,15 +70,16 @@ module internal Lists =
             let lower x =
                 x>=0I && attempt Reduce (best |> Array.mapi (fun i v -> if Array.contains i places then x else v))
             lower 0I |> ignore
-            repeat (fun () ->
-                lower (best[places[0]]/2I) |> ignore
-                for step in [2I;1I] do Scalar.search (fun k -> lower (best[places[0]]-step*k)))
-        let deleteAndGroup () =
+            let basis = best[places[0]]
+            Scalar.search (fun k -> lower (basis >>> int k))
+            for step in [2I;1I] do Scalar.search (fun k -> lower (best[places[0]]-step*k))
+        let deleteSpans () =
             repeat (fun () ->
                 let mutable k = 0
                 while k < 2*best.Length do
                     attempt Reduce (cut (k/2) 1 best) |> ignore
                     k <- k+1)
+        let duplicates () =
             if best.Length>=2 then
                 attempt Reduce [||] |> ignore
                 repeat (fun () ->
@@ -107,7 +108,7 @@ module internal Lists =
         let chunks () =
             let original = tape best
             let n = original.Length
-            for k in 4 .. -1 .. 1 do
+            for k in 5 .. -1 .. 1 do
                 for i in 0..n-k do raw (cut i k original)
             for k in n-1 .. -1 .. 1 do
                 for i in n-k-1 .. -1 .. 0 do
@@ -128,34 +129,56 @@ module internal Lists =
                         raw zeroed
                         i <- i+k
                 k <- k/2
-        let pairPasses () =
+        let coordinated () =
+            let n = best.Length
+            let two i x j y =
+                let xs = Array.copy best
+                xs[i] <- x
+                xs[j] <- y
+                attempt Reduce xs
             repeat (fun () ->
-                let total = best[0]+best[1]
-                let mutable left = 0I
-                let mutable right = best[0]
-                while right-left > 1I do
-                    let mid = (left+right)/2I
-                    if total-mid <= high && attempt Reduce [|mid;total-mid|] then right <- mid
-                    else left <- mid)
-            let x,y = best[0],best[1]
-            Scalar.search (fun k -> k <= x && k <= y && attempt Reduce [|x-k;y-k|])
-            let a,b = best[0],best[1]
-            let lower = List.distinct [0I;a-1I]
-            for v in lower do
-                attempt Reduce [|v;b|] |> ignore
-                attempt Reduce [|v|] |> ignore
-            attempt Reduce [|a|] |> ignore
-            attempt Reduce [|a;0I|] |> ignore
-            attempt Reduce [|a;b-1I|] |> ignore
-            for v in lower do
-                let bump k = b+k <= high && attempt Reduce [|v;b+k|]
-                if not (List.exists bump [1I;2I;4I]) then
-                    let mutable n = 1I
-                    while n <= 128I && n <= high do
-                        attempt Reduce [|v;n-1I|] |> ignore
-                        attempt Reduce [|v;n|] |> ignore
-                        n <- n*2I
-                    attempt Reduce [|v;high|] |> ignore
+                for gap in 1 .. min 7 (n-1) do
+                    for i in n-gap-1 .. -1 .. 0 do
+                        let j = i+gap
+                        let total = best[i]+best[j]
+                        if not (total<=high && two i 0I j total) then
+                            let mutable left = 0I
+                            let mutable right = best[i]
+                            while right-left > 1I do
+                                let mid = (left+right)/2I
+                                if total-mid <= high && two i mid j (total-mid) then right <- mid
+                                else left <- mid)
+            for i in 0..n-1 do
+                for j in i+1 .. min (n-1) (i+3) do
+                    let x,y = best[i],best[j]
+                    Scalar.search (fun k -> k<=x && k<=y && two i (x-k) j (y-k))
+            if n<limit then attempt Reduce best[..n-2] |> ignore
+            // Odd gaps reach continuation flags on the interleaved tape.
+            for gap in 1..3 do
+                for i in 0..n-1 do
+                    if best.Length=n && gap=1 then attempt Reduce best[..i-1] |> ignore
+                    if best.Length=n && best[i]>0I then
+                        for v in List.distinct [0I;best[i]-1I] do
+                            if best.Length=n && gap=2 && i+1<n then
+                                let b = best[i+1]
+                                let bump k = b+k<=high && two i v (i+1) (b+k)
+                                if not (List.exists bump [1I;2I;4I]) then
+                                    let mutable k = 1I
+                                    while k<=128I && k<=high do
+                                        two i v (i+1) (k-1I) |> ignore
+                                        two i v (i+1) k |> ignore
+                                        k <- k*2I
+                                    two i v (i+1) high |> ignore
+                            elif best.Length=n && gap<>2 then
+                                let xs = Array.copy best
+                                xs[i] <- v
+                                if gap=1 then attempt Reduce xs |> ignore
+                                let size = i+(gap+1)/2
+                                if size<n then attempt Reduce xs[..size-1] |> ignore
+                                elif size=n && n<limit then
+                                    let prefix = tape xs
+                                    prefix[prefix.Length-1] <- Bit true
+                                    for _ in 1..3 do raw prefix
         let redistribute () =
             repeat (fun () ->
                 for i in best.Length-2 .. -1 .. 0 do
@@ -198,10 +221,19 @@ module internal Lists =
         for i in 0..best.Length-1 do
             if best[i]<=10I then replace Inspect i 0I |> ignore
         let mutable early = false
+        let mutable groupsFirst = false
         repeat (fun () ->
             let start = best
             if early then binary()
-            deleteAndGroup()
+            if groupsFirst then
+                duplicates()
+                deleteSpans()
+                if best.Length<start.Length then groupsFirst <- false
+            else
+                deleteSpans()
+                let beforeGroups = best
+                duplicates()
+                groupsFirst <- start.Length=best.Length && beforeGroups<>best
             for i in 0..best.Length-1 do replace Reduce i 0I |> ignore
             if best.Length>1 then
                 attempt Reduce (Array.sort best) |> ignore
@@ -216,7 +248,7 @@ module internal Lists =
                         let mid = (a+b)/2I
                         if replace Reduce i mid then b <- mid else a <- mid)
             offset()
-            if limit=2 && best.Length=2 && best[0]+best[1]>high then pairPasses()
+            if best.Length>=2 && Array.sum best>high then coordinated()
             elif best.Length>0 then redistribute()
             probe())
         tape best
