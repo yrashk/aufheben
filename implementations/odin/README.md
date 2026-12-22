@@ -44,7 +44,7 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 35 tests passed, including 28 selected original tests and seven
+All 36 tests passed, including 28 selected original tests and eight
 local checks. The verifier compared 399 runs with 13,619 callbacks and
 replayed 134 blobs. It skipped 340 unsupported runs. Without path
 arguments the checker speaks the JSON-lines protocol.
@@ -78,7 +78,12 @@ mapping, filtering, sampling, composite generators, assertions and
 reproduction. The worker exercises signed 128-bit endpoints and a subset
 of unsigned generation. It assumes affine arithmetic fits i128. It
 supports mixed primitive tuples for generation and explicit replay.
-Homogeneous primitive tuples now support [copy mutation](../../properties/README.md#mapped-tuple-mutation).\nGeneral multi-choice shrinking, nested span transformations, floats,
+Homogeneous primitive tuples now support [copy mutation](../../properties/README.md#mapped-tuple-mutation).
+The `counted_integers` helper returns the count followed by its values.
+Count-based reduction covers empty minima through upper bound 32 and
+positive minima through ten. Dynamic DEFLATE blocks for 48–128 byte
+tapes follow [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
+General multi-choice shrinking, nested span transformations, floats,
 collections, arbitrary-size integers and full unsigned sampling parity
 are open. Single integer shrinking groups failures by source location.
 Derandomization uses seed zero. Only generation, optional shrinking,

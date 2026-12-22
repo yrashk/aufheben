@@ -45,6 +45,10 @@ encode :: proc(xs: []Value, allocator := context.allocator) -> string {
             if size == 17 {append(&raw,0)}
         }
     }
+    if block:=dynamic_block(raw[1:]); block!=nil {
+        if len(block)<len(raw) {return base64.encode(block,allocator=allocator)}
+        return base64.encode(raw[:],allocator=allocator)
+    }
     packed := make([]byte,len(raw))
     n := c.ulong(len(raw)-1)
     if compress(raw_data(packed[1:]),&n,raw_data(raw[1:]),n)==0 && int(n)<len(raw)-1 {

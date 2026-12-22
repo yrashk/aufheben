@@ -70,6 +70,7 @@ run_error :: proc(e: ^Engine,msg: string) {
 }
 
 Trial :: struct {
+    counted: Maybe(Counted),
     empty: bool,
     kind: Outcome_Kind,
     nodes: []Node,
@@ -89,6 +90,7 @@ execute :: proc(e: ^Engine,phase: string,stream: ^Stream=nil,tape: []Value=nil,e
     }
     defer virtual.arena_free_all(&rs.arena)
     trial.kind = outcome.kind
+    trial.counted = state.counted
     trial.empty = len(state.nodes)==0
     if phase=="generate" && (outcome.kind==.Failed || len(state.nodes)>1) {
         trial.nodes = make([]Node,len(state.nodes))
@@ -121,7 +123,8 @@ execute :: proc(e: ^Engine,phase: string,stream: ^Stream=nil,tape: []Value=nil,e
     return
 }
 
-finish :: proc(e: ^Engine,nodes: []Node) {
+finish :: proc(e: ^Engine,trial: Trial,root: ^Root) {
+    nodes := trial.nodes
     xs := make([]Value,len(nodes))
     for node,i in nodes {xs[i] = node.value}
     for _ in 0..<5 {
@@ -130,8 +133,12 @@ finish :: proc(e: ^Engine,nodes: []Node) {
             return
         }
     }
-    if len(nodes)==1 && !nodes[0].value.flag && .Shrink in (e.opts.phases.? or_else ALL_PHASES) {
-        xs[0] = reduce_integer(e,nodes[0])
+    if .Shrink in (e.opts.phases.? or_else ALL_PHASES) {
+        if spec,ok := trial.counted.?; ok && len(xs)>0 && xs[0].x==i128(len(xs)-1) {
+            xs = reduce_counted(e,root,spec,xs)
+        } else if len(nodes)==1 && !nodes[0].value.flag {
+            xs[0] = reduce_integer(e,nodes[0])
+        }
     }
     if execute(e,"final",tape=xs).kind!=.Failed {run_error(e,"Flaky")}
 }
@@ -188,7 +195,7 @@ run_state :: proc(rs: ^Run_State,settings: Settings,allocator: runtime.Allocator
         }
         #partial switch trial.kind {
         case .Passed: if trial.empty {return}; valid += 1
-        case .Failed: finish(&e,trial.nodes); return
+        case .Failed: finish(&e,trial,&root); return
         case .Overrun: run_error(&e,"Generation overrun"); return
         case .Rejected:
             invalid += 1

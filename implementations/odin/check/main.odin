@@ -88,17 +88,9 @@ property :: proc(tc: ^h.Test_Case,d: ^Data) {
     d.draws = "[]"
     x: i128
     if p["kind"].(string)=="counted" {
-        g := h.integers(int,0,int(num(p["hi"])))
-        n := h.draw(tc,g)
-        x = i128(n)
-        if p["sized"].(bool) or_else false {
-            g = h.integers(int,0,int(num(p["hi"]))/max(n,1))
-        }
-        values := strings.builder_make()
-        fmt.sbprintf(&values,"[%d",n)
-        for _ in 0..<n {fmt.sbprintf(&values,",%d",h.draw(tc,g))}
-        strings.write_byte(&values,']')
-        d.draws = strings.clone(strings.to_string(values),d.allocator)
+        xs := h.counted_integers(tc,int(num(p["hi"])),p["sized"].(bool) or_else false)
+        x = i128(xs[0])
+        d.draws = fmt.aprintf("%v",xs,allocator=d.allocator)
     } else if p["kind"].(string)=="tuple" {
         values := strings.builder_make()
         strings.write_string(&values,"[[")
@@ -134,6 +126,11 @@ observe :: proc(data: rawptr, phase: string, nodes: []h.Node, verdict: h.Outcome
     case .Passed: status="pass"
     case .Rejected: status="reject"
     case .Failed: status="fail"
+    }
+    if verdict==.Overrun && d.p["kind"].(string)=="counted" {
+        xs := make([]int,len(nodes))
+        for node,i in nodes {xs[i]=int(node.value.x)}
+        d.draws = fmt.aprintf("%v",xs,allocator=d.allocator)
     }
     strings.write_byte(b,'{')
     fmt.sbprintf(b,`"phase":"%s","verdict":"%s","draws":%s,"choice_nodes":`,phase,status,d.draws)

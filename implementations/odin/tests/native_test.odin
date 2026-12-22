@@ -126,3 +126,30 @@ extending_a_mutation :: proc(t: ^testing.T) {
     testing.expect_value(t,r.status,h.Run_Status.Passed)
     testing.expect_value(t,last,[3]int{2,2,1})
 }
+
+@(test)
+counted_minima :: proc(t: ^testing.T) {
+    Example :: struct {minimum,last: int}
+    prop :: proc(tc: ^h.Test_Case,p: ^Example) {
+        xs := h.counted_integers(tc,10,true)
+        p.last=xs[0]
+        if p.last>=p.minimum {h.fail(tc,"count")}
+    }
+    for n in 0..=10 {
+        d := Example{minimum=n}
+        r := h.run_with_data(&d,prop,{seed=1,test_cases=128})
+        defer h.destroy_run_result(&r)
+        testing.expect_value(t,r.status,h.Run_Status.Failed)
+        testing.expect_value(t,d.last,n)
+        if len(r.failures)!=1 {continue}
+        blob := r.failures[0].blob
+        if n==6 {testing.expect_value(t,blob,"AXicjcWxCQAADAJB00Rw/4EVXMAv/oiky75gwArCAFs=")}
+        replay := h.run_with_data(&d,prop,{reproduce=blob})
+        defer h.destroy_run_result(&replay)
+        testing.expect_value(t,replay.status,h.Run_Status.Failed)
+        d.minimum=11
+        fixed := h.run_with_data(&d,prop,{reproduce=blob})
+        defer h.destroy_run_result(&fixed)
+        testing.expect(t,fixed.status!=.Failed)
+    }
+}
