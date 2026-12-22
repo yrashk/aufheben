@@ -54,3 +54,16 @@ Append a unique sequential ID, a title, a topic in `category`, a plain-language
 evidence and analysis. Use repository-relative paths from the project root.
 Use `#F01` for a cross-reference. Raw HTML is disabled. The publisher checks
 IDs and local evidence links. The baseline witness test checks the reports.
+
+### Property results
+
+The property guide builds both views from `properties/reports/matrix.json`.
+Use `properties.html#results` for totals across the full sample. A nonzero
+property count lists links to individual rows. For example,
+`properties.html#result-rust--counted-filter` opens the Rust row and its
+first available witness. Counts stay fixed when the property search changes.
+
+Each worker and property contributes once. A trace difference takes
+priority over an unsupported input or error. Otherwise all inputs must
+match for a property to count as matched. A missing row is untested.
+The exact-input fraction uses only recorded runs, including partial matches.

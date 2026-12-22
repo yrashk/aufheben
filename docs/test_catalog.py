@@ -51,7 +51,7 @@ class CatalogTest(unittest.TestCase):
                 for worker in report['workers'].values() for key in ('errors', 'differences')))
 
     def test_mixed_outcomes_keep_both_witnesses_and_sort_issues_first(self):
-        from build import matrix
+        from build import cumulative, matrix
         labels = dict(a='Exact', b='Absent', c='Unavailable', d='Mixed')
         report = dict(count=3, revision='a'*40, revisions={'d':'b'*40},
                       inputs=[dict(family='x', seed=i) for i in range(3)],
@@ -63,7 +63,15 @@ class CatalogTest(unittest.TestCase):
                                           difference=dict(index=0, category='trace', call=2,
                                                           field='.draws', oracle=7, actual=9),
                                           error=dict(index=1, message='<invalid>'))}})
+        totals = cumulative([dict(id='x')], labels, report)
+        self.assertIn('1 of 4 workers matched all 1 properties', totals)
+        self.assertIn('1 / 3', totals)
+        self.assertEqual(totals.count('<button '), 4)
         html = matrix('x', labels, report)
+        for key, rank in zip('abcd', [2, 3, 1, 0]):
+            row = totals.split(f'data-worker="{key}"')[1].split('</tr>')[0]
+            self.assertIn(f'data-outcome="{rank}"', row)
+            self.assertIn(f'id="result-{key}--x" data-outcome="{rank}"', html)
         order = [html.index(label) for label in ('Mixed','Unavailable','Exact','Absent')]
         self.assertEqual(order, sorted(order))
         self.assertIn('/commit/'+'b'*40, html)

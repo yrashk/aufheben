@@ -187,27 +187,68 @@ def witness(report, evidence, title):
     <b>First observation</b><pre>{esc(json.dumps(details,ensure_ascii=False,indent=2))}</pre></details>'''
 
 
+OUTCOMES = ('Differs', 'Incomplete', 'Matched', 'Untested')
+
+
+def outcome(row):
+    if not row:
+        return 3
+    if row['differences']:
+        return 0
+    return 1 if row['errors'] else 2
+
+
+def cumulative(items, labels, report):
+    rows = []
+    full = 0
+    order = (2, 0, 1, 3)
+    headers = ''.join(f'<th scope="col">{OUTCOMES[i]}</th>' for i in order)
+    for key, label in labels.items():
+        worker = report['workers'].get(key, {})
+        totals = Counter(outcome(worker.get(item['id'])) for item in items)
+        matches = sum(row['matched'] for row in worker.values())
+        full += totals[2] == len(items)
+        cells = []
+        for i in order:
+            value = str(totals[i])
+            if totals[i]:
+                value = f'<button type="button" aria-label="{esc(key)} · {OUTCOMES[i]} · {value}" data-outcome="{i}" aria-expanded="false">{value}</button>'
+            cells.append(f'<td class="s{i}" data-label="{OUTCOMES[i]}">{value}</td>')
+        rows.append((-totals[2], -matches, key, f'''<tr data-worker="{esc(key)}">
+        <th scope="row">{label}</th>{''.join(cells)}
+        <td data-label="Exact inputs">{matches:,} / {len(worker)*report["count"]:,}</td></tr>'''))
+    return f'''<details id="results" class="rollup">
+    <summary>Results by implementation <small>{full} of {len(labels)} workers matched all {len(items)} properties in this sample</small></summary>
+    <p class="note">Select a count to see the properties and jump to a worker’s trace.
+    A match requires all {report["count"]} inputs. A trace difference takes priority over an error.
+    Incomplete means at least one unsupported input or worker error. Untested means no run was recorded.
+    Exact inputs include individual matches on partially supported properties.</p>
+    <table aria-label="Property totals by worker"><thead><tr><th scope="col">Worker</th>{headers}
+    <th scope="col">Exact inputs</th></tr></thead>
+    <tbody>{''.join(r[-1] for r in sorted(rows))}</tbody></table></details>'''
+
+
 def matrix(family, labels, report):
     rows = []
     totals = [0,0,0,0]
     for key, label in labels.items():
         row = report['workers'].get(key,{}).get(family)
+        rank = outcome(row)
         info = ''
         if not row:
-            status,rank,fraction = 'Untested', 3, '—'
+            status,fraction = OUTCOMES[rank], '—'
         else:
             revision = report.get('revisions', {}).get(key, report['revision'])
             label = f'<a href="{REPO}/commit/{revision}" title="Tested at {revision[:8]}">{label}</a>'
             fraction = f'{row["matched"]} / {report["count"]}'
-            status,rank = 'Matched', 2
+            status = OUTCOMES[rank]
             if row['errors']:
                 error = row['error']
                 status = 'Unsupported' if 'unsupported' in error['message'].lower() else 'Worker error'
-                rank = 1
                 noun = 'error' if row['errors'] == 1 else 'errors'
                 info = witness(report,error,f'{row["errors"]} {noun} · inspect')
             if row['differences']:
-                status,rank = 'Differs',0
+                status = OUTCOMES[rank]
                 diff = row['difference']
                 title = diff['category']
                 if 'call' in diff:
@@ -216,7 +257,7 @@ def matrix(family, labels, report):
                 noun = 'difference' if count == 1 else 'differences'
                 info = witness(report,diff,f'{count} {noun} · {title}')+info
         totals[rank] += 1
-        rows.append((rank, key, f'''<tr><th scope="row">{label}</th>
+        rows.append((rank, key, f'''<tr id="result-{esc(key)}--{family}" data-outcome="{rank}"><th scope="row">{label}</th>
         <td class="status s{rank}">{status}</td><td>{fraction}</td><td>{info}</td></tr>'''))
     table = ''.join(html for _,_,html in sorted(rows))
     summary = ' · '.join(f'{n} {kind}' for n,kind in zip(totals,('differ','incomplete','matched','untested')) if n)
@@ -265,6 +306,7 @@ def guide(items, branches, source, data):
     The <a href="{BLOB}/properties/reports/matrix.json">comparison sample</a> measures these inputs only.
     An error means the worker could not provide a comparable trace. The Ruby APIs share one engine worker.
     <a href="{BLOB}/properties/README.md#property-matrix">Method and limits ↗</a></p>
+    {cumulative(items, labels, report)}
     {toolbar('properties', sorted({i['group'] for i in items}), len(cards))}
     <div class="cards">{''.join(cards)}</div></section>''')
 

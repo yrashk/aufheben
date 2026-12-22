@@ -20,6 +20,14 @@ function reset() {
 }
 function reveal() {
   const row = document.getElementById(location.hash.slice(1));
+  if (row?.matches('.matrix tr')) {
+    const property = row.closest('[data-group]');
+    if (property.hidden) reset();
+    property.open = row.closest('details').open = true;
+    const evidence = row.querySelector('.evidence');
+    if (evidence) evidence.open = true;
+    row.scrollIntoView({block: 'start'});
+  }
   if (row?.tagName === 'DETAILS') {
     if (row.hidden) reset();
     row.open = true;
@@ -32,3 +40,35 @@ document.querySelector('#clear').addEventListener('click', reset);
 window.addEventListener('hashchange', reveal);
 filter();
 reveal();
+
+const results = document.querySelector('#results');
+results?.addEventListener('click', event => {
+  const button = event.target.closest('button[data-outcome]');
+  if (!button) return;
+  const previous = results.querySelector('[aria-expanded="true"]');
+  previous?.setAttribute('aria-expanded', 'false');
+  results.querySelector('.breakdown')?.remove();
+  if (previous === button) return;
+  const worker = button.closest('tr');
+  const list = document.createElement('tr');
+  list.className = 'breakdown';
+  const cell = list.insertCell();
+  cell.colSpan = worker.cells.length;
+  const title = document.createElement('strong');
+  title.textContent = worker.cells[0].textContent + ' · ' + button.closest('td').dataset.label;
+  cell.append(title);
+  for (const property of rows) {
+    const target = document.getElementById('result-' + worker.dataset.worker + '--' + property.id);
+    if (target.dataset.outcome !== button.dataset.outcome) continue;
+    const link = document.createElement('a');
+    link.href = '#' + target.id;
+    link.textContent = property.id;
+    link.addEventListener('click', () => {
+      if (location.hash === link.hash) reveal();
+    });
+    cell.append(link);
+  }
+  worker.after(list);
+  button.setAttribute('aria-expanded', 'true');
+  worker.scrollIntoView({block: 'nearest'});
+});
