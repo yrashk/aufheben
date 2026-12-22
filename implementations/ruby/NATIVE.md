@@ -73,3 +73,11 @@ schedule and integer minimizer. They check each position's bounds,
 move value between the draws while preserving their sum, and retry
 both draw and primitive spans when reordering hits an invalid value.
 The [verifier](verify.rb) now runs the entire frozen clone suite.
+
+## Counted draws
+
+The [local helper and reducer](lib/counted.rb) run the user's callback
+with changed prefixes, bounded continuations and strict replay. The helper
+records a standalone counted shape on the test case. It leaves the public
+runner signatures and ordinary scalar draws unchanged. The [worker](portable.rb)
+uses the same helper as both public APIs.

@@ -1660,3 +1660,42 @@ python clone_replay.py /tmp/{ruby139,wide139}.json "${workers[@]}"
 python recheck.py reports/clone-{pair*,limits*}.json --replay --check-fixed \
   --worker "ruby --disable-gems $b/ruby/worker.rb"
 ```
+
+### Counted continuation limit
+
+A shrink attempt can increase the count beyond the recorded suffix. The
+reference draws up to sixteen new values before reporting an overrun.
+`counted-continuation` varies the upper bound around 16, 32 and 64, the
+size policy, divisibility filter and failure window. Compare every callback.
+In [F138](reports/counted-continuation-before.json) the first probe zeroed one
+element. The next probe should start from the accepted tape even though
+the tentative probe also failed. The final empty sequence hid the difference.
+
+Run from this directory in Bash after building the native workers. The archived
+report preserves the 128 varied cases and their minimized discrepancy. The
+second campaign gives each program one example to isolate shrink attempts.
+
+```bash
+b=../implementations
+w="ruby --disable-gems $b/ruby/worker.rb"
+workers=(--worker "ruby --disable-gems $b/ruby/worker.rb" --worker "racket $b/racket/worker.rkt" --worker "python -S $b/python/worker.py" --worker "python -S $b/python/frontend_worker.py" --worker "$b/nim/build/worker" --worker "julia --project=$b/julia $b/julia/worker.jl"
+  --worker "$b/lean/.lake/build/bin/checker" --worker "$b/odin/build/check"
+  --worker "$b/swift/nassersala/.build/debug/Check"
+  --worker "$b/swift/semantical/.build/debug/Check")
+families=()
+for suffix in zero one two three three-wide four five six seven eight nine ten filter filter-window; do
+  families+=(--family "counted-$suffix")
+done
+python differential.py "${families[@]}" --cases 32 --vary-budget --seed 6255034712 \
+  --out /tmp/ruby140.json --worker ruby --disable-gems "$b/ruby/worker.rb"
+python differential.py --family counted-continuation --vary-budget --cases 128 \
+  --seed 44321079 --out /tmp/wide140.json --worker ruby --disable-gems "$b/ruby/worker.rb"
+python differential.py --family counted-continuation --budget 1 --cases 512 \
+  --seed 1185051358 --out /tmp/stress140.json --worker ruby --disable-gems "$b/ruby/worker.rb"
+python recheck.py /tmp/ruby140.json reports/counted-continuation-before.json \
+  /tmp/stress140.json --replay --check-fixed "${workers[@]}"
+python recheck.py $(find reports -name 'count*.json' ! -name 'counted-replay*' | sort) \
+  --worker "$w" --replay --check-fixed
+python counted_replay.py reports/counted-replay.json --worker "$w"
+python counted_replay.py reports/counted-replay-shrunk.json --all-histories --worker "$w"
+```

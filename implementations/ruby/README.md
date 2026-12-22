@@ -167,7 +167,7 @@ than two choices in a branch use generation-only confirmation and replay.
 The worker declines explicit reduction for those shapes. See the
 [nested shrink checks](../../properties/README.md#nested-scalar-shrinking).
 Count-dependent integer generation supports fixed and scaled
-element bounds. Filtered counted failures and counted reduction remain open.
+element bounds. The counted helper also reduces failures on the length.
 See the [interleaving campaign](../../properties/README.md#interleaved-clone-schedules).
 
 ## Sibling reduction
@@ -219,3 +219,30 @@ The [nested window campaign](../../properties/README.md#nested-pair-limits)
 also checks partial draws when a deletion leaves the second choice missing.
 Unequal lower bounds and arbitrary multi-branch shapes remain outside
 the reduction claim.
+
+## Counted integer sequences
+
+Both Ruby entry points expose the local `TestCase#draw_counted` helper.
+It draws the count and each element separately and returns the elements
+as an array. The count ranges from zero to `max_count`. With `sized: true`
+the upper element bound is the maximum divided by the count, rounded down.
+
+```ruby
+require "hegel"
+Hegel.test(seed: 42, test_cases: 32) do |tc|
+  xs = tc.draw_counted(max_count: 10, sized: true)
+  tc.assume(xs.size.even?)
+  raise "nonempty even sequence" if xs.size >= 2
+end
+```
+
+The example fails on two zeroes after shrinking. The replay tape starts
+with the count, so the recorded draws are `[2, 0, 0]`. The [public tests](test/counted_api_test.rb)
+exercise both APIs with the same seeds and callback counts.
+
+The [reducer](lib/counted.rb) targets standalone sequences with failures
+determined by the count. Positive minima are tested through maximum ten.
+For larger maxima the exact trace claim is limited to generation, filtering
+and failures that reduce to zero. General predicates over elements and
+arbitrary loops remain outside that scope. See the
+[continuation checks](../../properties/README.md#counted-continuation-limit).

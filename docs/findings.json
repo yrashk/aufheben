@@ -959,6 +959,13 @@
       "title": "A new Ruby option changed the public method signature",
       "case": "Inspect Hegel.method(:test).parameters on the hiasinho API before running a property.",
       "body": "The [public API test](implementations/ruby/hiasinho/test/public_api_test.rb) checks the order and names of the accepted keywords. An extra optional keyword changes what Ruby reports even when every old call still runs.\n\n| Version | Keywords |\n| --- | --- |\n| Original hiasinho contract | `test_cases`, `seed`, `reproduce_failure`, `on_failure` |\n| First branch reducer | The same four plus `shrink_branches` |\n| Corrected native runner | The original four |\n\nThe [shared engine](implementations/ruby/lib/engine.rb) now detects a single nested integer from the choice tree. The worker can still request generation alone. Both Ruby frontends pass the [same two-level reduction and replay example](implementations/ruby/test/branch_api_test.rb) without changing their public runner signatures. This was a local compatibility regression."
+    },
+    {
+      "id": "F138",
+      "category": "Counted draws",
+      "title": "A tentative zero leaked into the next shrink attempt",
+      "case": "Draw 16 integers between zero and 31. The sequence contains two copies of 21 and one six. Try replacing the six, then shrink the repeated values.",
+      "body": "The [reduced program](properties/reports/counted-continuation-before.json) uses seed `7624080738346329602`, budget one and a failure window covering counts zero through 16. Only three positions matter. Positions below are one-based within the elements, excluding the count.\n\n| Callback | Element 6 | Element 13 | Element 15 | Accepted |\n| --- | ---: | ---: | ---: | --- |\n| Original failure | 21 | 21 | 6 | — |\n| First probe | 21 | 21 | 0 | No |\n| Next probe in Rust | 0 | 0 | 6 | Yes |\n| Earlier Lean, Odin and both Swift paths | 0 | 0 | 0 | Yes |\n\n**Why it matters.** The first probe still fails, but the reference only uses it to inspect the shape of the callback. The duplicate pass starts from the original failure. Four workers had treated a smaller failing probe as an improvement and kept the tentative zero. Comparing only the final empty sequence would miss this error.\n\n**Resolved on this sample.** The four corrected paths and six other workers matched [640 generated programs and one reduction](properties/README.md#counted-continuation-limit), with 385 independent replays and 385 changed predicates each."
     }
   ]
 }

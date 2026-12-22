@@ -2125,3 +2125,27 @@ The branch reducer supports a single chain ending in two integers with
 equal bounds or two zero lower bounds. The hiasinho API retains its signed
 64-bit limit. Larger leaves, more general branch trees, and counted failures
 are still outside this claim.
+
+### Counted continuations and the Ruby worker
+
+Ruby 3.4.6 now runs all 157 sampled families on its shared worker. Both
+Ruby API suites exercise counted draws, failure replay and a changed
+predicate. The standalone verifier matched 763 frozen runs, 26,554 callbacks
+and 220 replays. Positive failing minima were tested through maximum count
+ten. Larger bounds through 65 cover filtering and reductions to zero.
+General predicates over the elements remain open.
+
+The [continuation campaign](properties/README.md#counted-continuation-limit)
+exposed a transient error in Lean, Odin and both Swift paths. A failing
+zero probe affected the next callback even though the reference discarded
+it. See [F138](docs/findings.json) and the
+[reduction](properties/reports/counted-continuation-before.json).
+After the fix those four paths, Ruby, Racket, Nim, Julia and both Python
+paths each matched 1,088 fresh programs and one reduction, including 711
+independent failure replays and 711 changed predicates. Ruby also matched
+2,304 replay checks including 64 complete histories.
+
+The six-case matrix across 23 workers records 13,631 matches, zero unequal
+traces and 8,035 unsupported or errored comparisons. Only 36 of 157 families
+matched all six cases on every worker. These results measure the selected
+programs and worker paths. Public API coverage is tracked separately.
