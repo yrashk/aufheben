@@ -2226,6 +2226,17 @@ ranges were disjoint. Both native engines now account for the original
 bounds during prediction. See the [regression](properties/test_clone_streams.py)
 and [independent signed sibling campaign](properties/reports/clone-sibling-ranges.json).
 
+The [pre-fix campaign](properties/reports/clone-sibling-bounds-before.json)
+found 24 mismatches in 192 programs. Hegel reduced both categories to
+siblings with ranges 0..0 and 0..1, failing for sums 0..1. Shrinking
+hit the slow-progress limit, so these are best-known reductions.
+Seed 3 also reproduces both at budget 1. With the old raw-value check
+restored in isolation, callback 6 had zero spans on the first clone
+instead of two in creation order (8 cases), or one clone instead of
+two in reverse draw order (16 cases). Both callbacks had empty draws.
+Checking values alone would miss the first divergence. All 192 inputs
+and both reductions now agree across Racket and both Python paths.
+
 ## Maintaining this file
 
 Append a stable numbered section for each new finding. Include a concrete

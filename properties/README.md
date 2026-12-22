@@ -962,7 +962,7 @@ python differential.py --family clone-pair-limits --cases 512 --seed 64479883 \
 python differential.py --family clone-sibling-bounds --cases 256 --seed 7983439913 \
   --vary-budget --out /tmp/sibling-ranges.json
 python signed_pairs.py --limits --out /tmp/limgrid.json
-reports=(reports/clone-{limits-before,limits,sibling-ranges}.json /tmp/limgrid.json)
+reports=(reports/clone-{limits-before,limits,sibling-bounds-before,sibling-ranges}.json /tmp/limgrid.json)
 python recheck.py "${reports[@]}" --replay "${workers[@]}"
 python clone_replay.py "${reports[@]}" "${workers[@]}"
 ```

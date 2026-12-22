@@ -9,6 +9,19 @@ from differential import draw, h
 
 
 class CloneStreams(unittest.TestCase):
+    def test_singleton_sibling_deletion_both_orders(self):
+        for order in ((1, 2), (2, 1)):
+            steps = [["clone", 0], ["clone", 0]] + [["int", i, 0, i-1] for i in order]
+            p = dict(kind="streams", steps=steps, lo=0, hi=1, shrink=True,
+                     fail_at=0, fail_through=1)
+            trace = oracle.record(p, 3, 1)["trace"]
+            self.assertEqual(len(trace), 78)
+            self.assertEqual(trace[0]["draws"], [i-1 for i in order])
+            event = trace[6]
+            self.assertEqual((event["draws"], event["verdict"]), ([], "interrupted"))
+            spans = [len(n["constraints"]["spans"]) for n in event["choice_nodes"]]
+            self.assertEqual(spans, [2, 0] if order[0] == 1 else [0, 2])
+
     def test_threaded_original_matches_serial_schedule(self):
         report = Path(__file__).resolve().parents[1] / "baselines/reports/python-clones.json"
         p = dict(kind="streams", lo=0, hi=10, fail_at=0,

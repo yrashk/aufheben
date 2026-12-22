@@ -1629,10 +1629,12 @@ are per worker for Racket and the two native Python paths against Rust
 | [Original unequal limits](properties/reports/clone-limits-before.json) | 256 plus 2 reductions | 19,643 | 199 |
 | [Fresh unequal limits](properties/reports/clone-limits.json) | 512 | 39,628 | 385 |
 | [20 pairs of upper bounds](properties/signed_pairs.py) | 620 | 33,227 | 620 |
+| [Original sibling ranges](properties/reports/clone-sibling-bounds-before.json) | 192 plus 2 reductions | 13,424 | 121 |
 | [Independent sibling ranges](properties/reports/clone-sibling-ranges.json) | 256 | 17,327 | 159 |
 
 The original limits report preserves three discrepancies in the initial
-Python reducer. All rows passed recheck with explicit replay, widening
+Python reducer. The original sibling report preserves 24 Racket
+discrepancies across two categories. All rows passed recheck with explicit replay, widening
 and exclusion of the recorded value. See [F104–F106](FINDINGS.md#f104-shrinking-repairs-an-incompatible-swap)
 and [commands](properties/README.md#cloned-choice-streams). The previous
 3,488 generated clone programs and three reductions also matched, with
