@@ -141,3 +141,33 @@ fixed_pair_reduction_test() ->
         ?assertEqual(Expected,hegel_tape:decode(Blob)),
         ?assertError({found,Expected},hegel:reproduce(Body,Blob))
     end,[1,3,9,31,127,256]).
+
+variable_list_reduction_test() ->
+    lists:foreach(fun({Min,Max,High,Threshold,Expected,Count,Interrupted}) ->
+        G = hegel_gen:list(hegel_gen:integer(0,High),Min,Max),
+        Body = fun(TC) ->
+            Xs = hegel:draw(TC,G),
+            lists:sum(Xs) >= Threshold andalso error({found,Xs})
+        end,
+        Ref = make_ref(),
+        Observe = fun(E) -> self() ! {Ref,E} end,
+        Options = (opts())#{seed => 7,test_cases => 256,observe => Observe},
+        #{failures := [#{reason := {found,Expected},blob := Blob}]} = hegel:run(Body,Options),
+        Rows = [receive {Ref,E} -> E after 100 -> error(missing_callback) end
+                || _ <- lists:seq(1,Count)],
+        receive {Ref,_} -> error(extra_callback) after 0 -> ok end,
+        ?assertEqual(Interrupted,length([ok || #{verdict := interrupted,phase := shrink,
+                                                  accepted := false,draws := []} <- Rows])),
+        ?assertMatch(#{phase := final,draws := [Expected]},lists:last(Rows)),
+        ?assertEqual(lists:flatmap(fun(X) -> [true,X] end,Expected) ++ [false],
+                     hegel_tape:decode(Blob)),
+        ?assertError({found,Expected},hegel:reproduce(Body,Blob)),
+        Fixed = fun(TC) -> lists:sum(hegel:draw(TC,G)) > Threshold andalso error(unexpected) end,
+        ?assertError({hegel_stale_reproduction,Blob},hegel:reproduce(Fixed,Blob))
+    end,[{0,6,9,7,[7],32,12},
+         {1,4,10,7,[7],32,12},
+         {2,4,10,7,[0,7],54,23},
+         {0,2,6,10,[4,6],63,9},
+         {0,4,5,11,[1,5,5],140,48},
+         {0,4,5,16,[1,5,5,5],217,61},
+         {1,10,1,1,[1],19,0}]).

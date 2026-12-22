@@ -243,13 +243,15 @@ defmodule Hegel.Generators do
 
   # Bounded lists draw each element through the adapted generator.
   def list(elements, opts) do
-    opts = Keyword.validate!(opts, [:min_size, :max_size])
+    opts = Keyword.validate!(opts, [:min_size, :max_size, :group_elements])
     low = Keyword.get(opts, :min_size, 0)
     high = opts[:max_size]
 
     unless is_integer(low) and is_integer(high) and low >= 0 and low <= high,
       do: raise(ArgumentError, "requires bounded nonnegative sizes")
 
-    composite(fn tc -> Hegel.TestCase.draw_list(tc, elements, low, high) end)
+    composite(fn tc ->
+      Hegel.TestCase.draw_list(tc, elements, low, high, Keyword.get(opts, :group_elements, true))
+    end)
   end
 end

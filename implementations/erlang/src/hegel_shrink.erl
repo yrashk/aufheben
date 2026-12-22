@@ -1,5 +1,5 @@
 -module(hegel_shrink).
--export([integer/4,pair/3]).
+-export([integer/4,pair/3,search/1,minimize/3,bisect_lower/3,stable/2]).
 -import(hegel_stream,[width/1]).
 
 %% Search in signed distances from the closest in-bounds value to zero.

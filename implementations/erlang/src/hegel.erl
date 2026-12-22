@@ -218,13 +218,13 @@ generate({_,Opts}=Config,Parent,Left,V,I,Seen,Pending) ->
         #{result := invalid} when I+1 > 458+100*V ->
             if V == 0 -> failed_run(unsatisfiable,[]); true -> passed() end;
         #{result := invalid} -> generate(Config,Next,Left,V,I+1,Seen,More);
-        #{result := {failed,F}} -> finish(Config,Row,F);
+        #{result := {failed,F}} -> finish(Config,Row,F,Next);
         _ -> failed_run(overrun,[])
     end.
 passed() -> #{status => passed,failures => []}.
 failed_run(Reason,Fs) -> #{status => error,error => Reason,failures => Fs}.
 
-finish({_,Opts}=Config,#{nodes := Nodes,values := Xs,spans := Spans},#{origin := Origin}=First) ->
+finish({_,Opts}=Config,#{nodes := Nodes,values := Xs,spans := Spans},#{origin := Origin}=First,Root) ->
     Confirm = fun(Phase,Tape) ->
         case invoke(Config,Phase,Tape,false) of
             #{result := {failed,#{origin := Origin}=F},values := Tape,output := Out} -> F#{output => Out};
@@ -233,6 +233,13 @@ finish({_,Opts}=Config,#{nodes := Nodes,values := Xs,spans := Spans},#{origin :=
     end,
     try
         [Confirm(unreported,Xs) || _ <- lists:seq(1,5)],
+        Evaluate = fun(Tape,Eligible) ->
+            case invoke(Config,shrink,Tape,Eligible) of
+                #{result := {failed,#{origin := Origin}},values := Tape} -> true;
+                _ -> false
+            end
+        end,
+        Outer = lists:keyfind(0,1,Spans),
         Best = case Nodes of
             [#{type := integer,value := X,constraints := #{min_value := L,max_value := H}}] ->
                 [hegel_shrink:integer(L,H,X,fun(N,Eligible) ->
@@ -244,15 +251,17 @@ finish({_,Opts}=Config,#{nodes := Nodes,values := Xs,spans := Spans},#{origin :=
                 end)];
             [#{type := integer,constraints := #{min_value := 0,max_value := H}},
              #{type := integer,constraints := #{min_value := 0,max_value := H}}] ->
-                case lists:member({0,{list,2,2},{1,3}},Spans) of
-                    false -> Xs;
-                    true ->
-                        hegel_shrink:pair(H,Xs,fun(Tape,Eligible) ->
-                            case invoke(Config,shrink,Tape,Eligible) of
-                                #{result := {failed,#{origin := Origin}},values := Tape} -> true;
-                                _ -> false
-                            end
-                        end)
+                case Outer of
+                    {0,{list,2,2,_},{1,3}} -> hegel_shrink:pair(H,Xs,Evaluate);
+                    _ -> Xs
+                end;
+            [#{type := boolean,constraints := #{p := Q}},
+             #{type := integer,constraints := #{min_value := 0,max_value := H}} | _] ->
+                case Outer of
+                    {0,{list,Min,Max,Grouped},{1,End}}
+                      when Min < Max, Min =< 2, End == length(Nodes)+1 ->
+                        hegel_list_shrink:reduce(Root,Min,Max,Q,Grouped,H,Nodes,Evaluate);
+                    _ -> Xs
                 end;
             _ -> Xs
         end,

@@ -92,14 +92,18 @@ defmodule Hegel.TestCase do
   def generate_raw!(tc, %{type: :boolean}), do: generate_raw!(tc, %{type: :boolean, p: 0.5})
 
   @doc false
-  def draw_list(tc, g, min_size, max_size) do
+  def draw_list(tc, g, min_size, max_size, grouped) do
+    start = state(tc).position
+    gap = min(max(min_size, 5), (max_size - min_size) / 2)
+    p = 1 - 1 / (2 + gap)
+    result = collect(tc, g, min_size, max_size, p, 0, [])
     s = state(tc)
 
-    if s.position == 0 and min_size == 2 and max_size == 2,
-      do: Process.put(tc.ref, %{s | fixed_pair: true})
+    if start == 0 do
+      Process.put(tc.ref, %{s | collection: {min_size, max_size, p, grouped, s.position}})
+    end
 
-    gap = min(max(min_size, 5), (max_size - min_size) / 2)
-    collect(tc, g, min_size, max_size, 1 - 1 / (2 + gap), 0, [])
+    result
   end
 
   defp collect(tc, g, low, high, p, i, acc) do

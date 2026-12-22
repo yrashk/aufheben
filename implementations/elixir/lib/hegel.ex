@@ -95,7 +95,7 @@ defmodule Hegel do
         end
 
       "fail" ->
-        finish(config, r)
+        finish(config, r, root)
 
       _ ->
         raise EngineError, code: :invalid, message: "unexpected interruption"
@@ -109,7 +109,7 @@ defmodule Hegel do
       nodes: [],
       spans: [],
       position: 0,
-      fixed_pair: false,
+      collection: nil,
       draws: [],
       notes: [],
       rng: rng,
@@ -158,7 +158,7 @@ defmodule Hegel do
       verdict: verdict,
       nodes: nodes,
       groups: TestCase.groups(s.spans),
-      fixed_pair: s.fixed_pair,
+      collection: s.collection,
       values: Enum.map(nodes, & &1.value),
       draws: draws,
       notes: Enum.reverse(s.notes),
@@ -179,7 +179,7 @@ defmodule Hegel do
     r
   end
 
-  defp finish(config, initial) do
+  defp finish(config, initial, root) do
     for _ <- 1..5, do: confirm(config, "unreported", initial.values)
 
     best =
@@ -196,8 +196,18 @@ defmodule Hegel do
           %{type: "integer", constraints: %{min_value: 0, max_value: high}},
           %{type: "integer", constraints: %{min_value: 0, max_value: high}}
         ]
-        when initial.fixed_pair ->
+        when elem(initial.collection, 0) == 2 and elem(initial.collection, 1) == 2 ->
           Shrink.pair(high, initial.values, fn tape, eligible ->
+            r = invoke(config, "shrink", nil, tape, eligible)
+            r.verdict == "fail" and r.values == tape
+          end)
+
+        [
+          %{type: "boolean"},
+          %{type: "integer", constraints: %{min_value: 0, max_value: high}} | _
+        ] ->
+          Hegel.ListShrink.reduce(root, initial.collection, high, initial.nodes, fn tape,
+                                                                                    eligible ->
             r = invoke(config, "shrink", nil, tape, eligible)
             r.verdict == "fail" and r.values == tape
           end)

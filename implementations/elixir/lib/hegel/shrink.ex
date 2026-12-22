@@ -110,20 +110,20 @@ defmodule Hegel.Shrink do
     if wins != [], do: schedule(wins ++ idle, current)
   end
 
-  defp stable(current, f) do
+  def stable(current, f) do
     before = current.()
     f.()
     if current.() != before, do: stable(current, f)
   end
 
-  defp bisect(a, b, f) when b - a > 1 do
+  def bisect(a, b, f) when b - a > 1 do
     m = a + div(b - a, 2)
     if f.(m), do: bisect(m, b, f), else: bisect(a, m, f)
   end
 
-  defp bisect(_, _, _), do: :ok
+  def bisect(_, _, _), do: :ok
 
-  defp search(f, k \\ 1) do
+  def search(f, k \\ 1) do
     cond do
       f.(k) -> search(f, if(k < 5, do: k + 1, else: k * 2))
       k > 5 -> bisect(div(k, 2), k, f)
@@ -131,7 +131,7 @@ defmodule Hegel.Shrink do
     end
   end
 
-  defp minimize(current, mag, prefix) do
+  def minimize(current, mag, prefix) do
     size = fn -> abs(current.()) end
     mag.(0)
     mag.(1)

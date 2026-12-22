@@ -21,8 +21,8 @@ generator(#{<<"kind">> := <<"affine">>,<<"scale">> := A,<<"offset">> := B}=P) ->
     hegel_gen:map(fun(X) -> X*A+B end,generator(P#{<<"kind">> := <<"integer">>}));
 generator(#{<<"kind">> := <<"list">>}=P) ->
     generator(P#{<<"kind">> := <<"sequence">>, <<"element">> => P#{<<"kind">> := <<"integer">>}});
-generator(#{<<"kind">> := <<"sequence">>,<<"minimum">> := A,<<"maximum">> := B,<<"element">> := Element}) ->
-    hegel_gen:list(generator(Element),A,B);
+generator(#{<<"kind">> := <<"sequence">>,<<"minimum">> := A,<<"maximum">> := B,<<"element">> := Element}=P) ->
+    hegel_gen:list(generator(Element),A,B,maps:get(<<"group_elements">>,P,true));
 generator(#{<<"kind">> := <<"tuple">>,<<"parts">> := Parts}) ->
     hegel_gen:tuple([generator(P) || P <- Parts]).
 
@@ -99,6 +99,8 @@ verify(Path) ->
     io:format("~p runs, ~p callbacks, ~p replays, ~p skipped~n",[N,C,B,S]).
 
 supported(#{<<"kind">> := <<"list">>,<<"minimum">> := 2,<<"maximum">> := 2,<<"lo">> := 0}) -> true;
+supported(#{<<"kind">> := <<"list">>,<<"minimum">> := A,<<"maximum">> := B,<<"lo">> := 0})
+    when A =< 2, A < B -> true;
 supported(#{<<"kind">> := <<"list">>}=P) -> not maps:is_key(<<"fail_at">>,P);
 supported(#{<<"kind">> := <<"sequence">>,<<"element">> := #{<<"kind">> := Kind}}) ->
     lists:member(Kind,[<<"integer">>,<<"boolean">>,<<"sample">>]);

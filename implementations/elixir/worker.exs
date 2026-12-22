@@ -27,7 +27,11 @@ defmodule Portable do
   defp generator(%{"kind" => "list"} = p),
     do:
       generator(%{p | "kind" => "integer"})
-      |> Generators.list(min_size: p["minimum"], max_size: p["maximum"])
+      |> Generators.list(
+        min_size: p["minimum"],
+        max_size: p["maximum"],
+        group_elements: p["group_elements"] != false
+      )
 
   defp generator(%{"kind" => "sequence"} = p),
     do: Generators.list(generator(p["element"]), min_size: p["minimum"], max_size: p["maximum"])
@@ -132,6 +136,10 @@ defmodule Portable do
   end
 
   defp supported?(%{"kind" => "list", "minimum" => 2, "maximum" => 2, "lo" => 0}), do: true
+
+  defp supported?(%{"kind" => "list", "minimum" => a, "maximum" => b, "lo" => 0})
+       when a <= 2 and a < b, do: true
+
   defp supported?(%{"kind" => "list"} = p), do: not Map.has_key?(p, "fail_at")
 
   defp supported?(%{"kind" => "sequence", "element" => element}),

@@ -77,13 +77,15 @@ defmodule Hegel.Generators do
     do: composite(fn tc -> Enum.map(gs, &Generator.draw!(&1, tc)) |> List.to_tuple() end)
 
   def list(g, opts) do
-    opts = Keyword.validate!(opts, [:min_size, :max_size])
+    opts = Keyword.validate!(opts, [:min_size, :max_size, :group_elements])
     low = Keyword.get(opts, :min_size, 0)
     high = opts[:max_size]
 
     unless is_integer(low) and is_integer(high) and low >= 0 and low <= high,
       do: raise(ArgumentError, "requires bounded nonnegative sizes")
 
-    composite(fn tc -> Hegel.TestCase.draw_list(tc, g, low, high) end)
+    composite(fn tc ->
+      Hegel.TestCase.draw_list(tc, g, low, high, Keyword.get(opts, :group_elements, true))
+    end)
   end
 end

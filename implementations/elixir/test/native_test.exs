@@ -234,4 +234,80 @@ defmodule Hegel.NativeTest do
       assert replayed.blob == f.blob
     end
   end
+
+  test "deleting at the minimum retries the same interrupted prefix" do
+    for {seed, limit} <- [{728_034_928_049_165_770, 3}, {12_128_749_747_372_366_513, 10}] do
+      bit = Generators.integer(min_value: 0, max_value: 1)
+      g = Generators.list(bit, min_size: 2, max_size: limit)
+
+      property = fn tc ->
+        if Enum.sum(TestCase.draw!(tc, g)) >= 1, do: raise("sum")
+      end
+
+      observe = fn e -> send(self(), {:attempt, e}) end
+
+      failure =
+        assert_raise Failure, fn ->
+          Hegel.test!(property, seed: seed, test_cases: 1, observe: observe, print_blob: false)
+        end
+
+      trace =
+        for _ <- 1..27 do
+          assert_received {:attempt, event}
+          event
+        end
+
+      refute_received {:attempt, _}
+
+      for index <- [8, 9] do
+        assert %{
+                 phase: "shrink",
+                 verdict: "interrupted",
+                 accepted: false,
+                 draws: [],
+                 choice_nodes: nodes
+               } =
+                 Enum.at(trace, index)
+
+        assert Enum.map(nodes, & &1.value) == [true, 1, true]
+      end
+
+      assert List.last(trace).draws == [[0, 1]]
+      assert failure.blob == "AXicY2VgYGBkZOBiZEBiAGkAAeIAIg=="
+    end
+  end
+
+  test "coordinated reductions minimize sums with up to four required elements" do
+    for {low, high, target, expected} <- [
+          {0, 6, 7, [7]},
+          {1, 4, 7, [7]},
+          {2, 4, 7, [0, 7]},
+          {0, 4, 11, [1, 5, 5]},
+          {0, 4, 16, [1, 5, 5, 5]}
+        ] do
+      bound = if target == 7, do: 9, else: 5
+
+      gen =
+        Generators.list(Generators.integer(min_value: 0, max_value: bound),
+          min_size: low,
+          max_size: high
+        )
+
+      body = fn tc -> if Enum.sum(TestCase.draw!(tc, gen)) >= target, do: raise("sum") end
+
+      f =
+        assert_raise Failure, fn ->
+          Hegel.test!(body, seed: 7, test_cases: 256, print_blob: false)
+        end
+
+      assert Tape.decode(f.blob) == Enum.flat_map(expected, &[true, &1]) ++ [false]
+
+      repeated =
+        assert_raise Failure, fn -> Hegel.replay_blob!(body, f.blob, print_blob: false) end
+
+      assert repeated.blob == f.blob
+      fixed = fn tc -> if Enum.sum(TestCase.draw!(tc, gen)) > target, do: raise("unexpected") end
+      assert :ok = Hegel.replay_blob!(fixed, f.blob)
+    end
+  end
 end
