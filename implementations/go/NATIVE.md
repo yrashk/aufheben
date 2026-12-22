@@ -34,3 +34,12 @@ and each element as separate draws. The [public runner](runner.go) and
 [portable worker](program.go) share the reducer. Probes re-enter the
 callback with a limited prefix and, for continuation probes, a fresh
 stream. The worker additionally records which probes were accepted.
+
+## Cloned streams
+
+[Clone](clones.go) is a local extension. Each child takes four words from
+its parent and inherits its distribution parameters. [Case state](case.go)
+keeps children in their original choice slots. The portable observer
+reports direct draws in callback order with the pinned frontend's span
+labels. The [blob codec](blob.go) writes nested records recursively. Replay
+checks each consumed child against its own tape, including empty branches.

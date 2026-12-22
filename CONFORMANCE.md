@@ -2172,3 +2172,20 @@ That includes 128 fresh exact-length programs. Each path matched 445
 independent failure replays and 445 changed predicates. Across all 23
 workers the 158-family matrix has 13,799 matches, zero unequal traces and
 8,005 unsupported or errored comparisons.
+
+### Go child streams and idle chains
+
+Go 1.26.12 now generates nested children and replays their failures.
+The [idle chain checks](properties/README.md#idle-clone-chains) matched
+640 fresh programs on Go, Ruby, both Python paths, Nim, Julia and Racket.
+Each worker reproduced 418 failures, rejected 418 changed predicates and
+matched 3,162 edited replay checks. These include 393 reordered callbacks
+and 312 pairs of widened and excluding bounds. Go also matched 576 archived
+programs, three reductions, 235 replays, 235 changed predicates and 1,372
+replay edits.
+
+The public Go tests check a pinned nested blob and isolate siblings over
+64 seeds. Go matched 870 of 954 sampled programs. All 84 remaining cases
+require shrinking failures in cloned streams. Across the 18 families
+requesting this step, 24 samples passed without encountering a failure.
+Those matches give no evidence about shrinking.

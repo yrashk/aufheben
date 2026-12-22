@@ -126,3 +126,26 @@ checks standalone failures determined by length. Positive minima are tested
 through maximum ten. Bounds through 65 cover reductions to zero. Arbitrary
 element predicates, nested counted loops and matching every mutation in the
 public runner remain outside this scope.
+
+## Cloned streams
+
+The local `Clone` helper creates a child for use inside the current
+callback. Siblings can be revisited in any order. Use them sequentially.
+
+```go
+err := hegel.Run(func(tc hegel.TestCase) {
+    child := hegel.Clone(tc)
+    a := hegel.Draw(child, hegel.Integers(-10, 10))
+    flag := hegel.Draw(child, hegel.Booleans())
+    b := hegel.Draw(hegel.Clone(child), hegel.Integers(-10, 10))
+    if flag && a+b == 8 {
+        tc.Fail()
+    }
+}, hegel.WithSeed(100), hegel.WithTestCases(1))
+```
+
+This fails with draws `9, true, -1`. The [API tests](clones_test.go) also
+reproduce the pinned oracle's blob and check that changing the shape
+invalidates it. The [idle chain campaign](../../properties/README.md#idle-clone-chains)
+covers generation, confirmation and replay. Reduction of failures inside
+children remains open. The worker returns an error when that step is needed.

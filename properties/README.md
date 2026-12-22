@@ -1730,3 +1730,31 @@ python recheck.py $(find reports -name 'count*.json' ! -name 'counted-replay*' |
 python counted_replay.py reports/counted-replay.json --worker /tmp/go141
 python counted_replay.py reports/counted-replay-shrunk.json --all-histories --worker /tmp/go141
 ```
+
+### Idle clone chains
+
+`clone-idle-chain` creates siblings, draws from the first, grows the second
+to depth two through twelve, and creates an empty child at a varying point
+along that chain. The [semantic test](test_clone_streams.py) removes the
+empty child and runs the same seed again. Both draws from the first sibling
+must agree. Leaf draws may change only when the leaf itself created the
+empty child. The test also checks that the observation tree contains the
+empty record, even though it produced no direct draws.
+
+Run from this directory in Bash. Initialize `workers` as in
+[Interleaved clone schedules](#interleaved-clone-schedules).
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go test ./... &&
+  CGO_ENABLED=0 go build -o /tmp/go142 ./cmd/worker)
+workers+=(--worker /tmp/go142)
+python differential.py --family clone-streams --family clone-failures \
+  --family clone-interleaved --family clone-cancellation --cases 128 \
+  --vary-budget --seed 4126107014 --out /tmp/go142.json --worker /tmp/go142
+python differential.py --family clone-idle-chain --cases 128 --vary-budget \
+  --seed 3811560221 --out /tmp/idle142.json --worker /tmp/go142
+python recheck.py /tmp/{go142,idle142}.json --replay --check-fixed "${workers[@]}"
+python clone_replay.py /tmp/{go142,idle142}.json "${workers[@]}"
+python recheck.py reports/clone-{before,streams}.json --worker /tmp/go142 --replay --check-fixed
+python clone_replay.py reports/clone-{before,streams}.json --worker /tmp/go142
+```
