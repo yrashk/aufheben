@@ -66,6 +66,8 @@ frontend bug. Check the adapter and compare with a same-version core first.
   13 and makes 33 callbacks before reaching 10. All 198 blob comparisons differ.
   Separately, passing the documented `:suppress-health-checks [:filter-too-much]`
   throws an array type mismatch. The binding converts a different key to enums.
+  The same control checks a passing boolean property with suppression enabled.
+  Java succeeds and Clojure throws before reaching the predicate.
 * **Elixir confirms replay twice.** Each blob gives the expected failing callback
   followed by exactly one repeat. [The runner](https://github.com/mvkvc/hegel-elixir/blob/82706da487e508097b87bebd283b0daf02149ecb/lib/hegel/runner.ex#L87-L94)
   explicitly confirms the failure. The exact-match column excludes these.
@@ -149,7 +151,7 @@ done
 ```
 
 After preparation, run the isolated Clojure control with `python run.py clojure --control`.
-It exits nonzero on a replay discrepancy.
+It exits nonzero if either replay or suppression differs from Java.
 
 Each run replaces its JSON report. Use `--out PATH` for a separate result.
 Reports group the first differing field by program family and preserve a
