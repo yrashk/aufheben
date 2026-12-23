@@ -26,14 +26,21 @@ class ListMinima(unittest.TestCase):
         from list_replay import check, variants
         report = json.loads((Path(__file__).parent / "reports/list-replay-before.json").read_text())
         after = json.loads((Path(__file__).parent / "reports/list-replay-after.json").read_text())
+        root = Path(__file__).parent / "reports"
+        current = json.loads((root / "list-replay-current.json").read_text())
+        matrix = json.loads((root / "matrix.json").read_text())
+        self.assertEqual(current["passing_callbacks"], sorted(matrix["workers"]))
+        self.assertEqual(current["errors"], {})
         for key in ("request", "inputs", "failures", "nonfailures", "hegeltest", "libhegel"):
             self.assertEqual(after[key], report[key])
-        for sample in (report, after):
+            self.assertEqual(current[key], report[key])
+        for sample in (report, after, current):
             self.assertFalse(set(sample["passing_callbacks"]) & sample["errors"].keys())
             self.assertEqual(len(set(sample["passing_callbacks"]) | sample["errors"].keys()), 30)
             self.assertTrue(all(r["count"] == sample["failures"] for r in sample["errors"].values()))
         self.assertLess(set(report["passing_callbacks"]), set(after["passing_callbacks"]))
         cases = list(variants())
+        self.assertEqual(current["focused"], [label for label, _, _ in cases])
         _, case, expected = cases[1]
         self.assertEqual(report["request"], case)
         for entry in report["errors"].values():

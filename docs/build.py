@@ -702,6 +702,37 @@ def supplemental_table(key, filename, data, campaigns=None):
     return evidence + matrix(key, labels, sample, sample_kind='saved examples including reductions')
 
 
+def list_replay_table(directory):
+    generation = json.loads((directory / 'list-multiple-high-matrix.json').read_text())
+    sources = generation['sources']
+    names = sorted(sources, key=lambda name: sources[name]['start'])
+    rows = []
+    reference = None
+    for stage in ('before', 'after', 'current'):
+        filename = f'list-replay-{stage}.json'
+        report = json.loads((directory / filename).read_text())
+        revision = report['revision']
+        require(re.fullmatch('[0-9a-f]{40}', revision), 'Invalid replay revision')
+        require(report['inputs'] == names and report['failures'] + report['nonfailures'] ==
+                sum(item['count'] for item in sources.values()), 'Different replay inputs')
+        require(all(report[k] == generation[k] for k in ('hegeltest', 'libhegel')), 'Different replay oracle')
+        sample = report['failures'], report['request']
+        if reference is None:
+            reference = sample
+        require(sample == reference and report['failures'] > 0, 'Different replay sample')
+        callbacks, errors = report['passing_callbacks'], report['errors']
+        require(sorted(callbacks + list(errors)) == sorted(generation['workers']), 'Missing or repeated replay workers')
+        require(all(e['count'] == report['failures'] for e in errors.values()), 'Partial replay result')
+        if stage == 'current':
+            require(report['sha256'] == {n: sources[n]['sha256'] for n in names}, 'Stale replay inputs')
+        rows.append(f'<tr><th scope="row"><a href="{REPO}/commit/{revision}">{revision[:7]}</a></th>'
+                    f'<td>{report["failures"]}</td><td>{len(callbacks)} / {len(generation["workers"])}</td>'
+                    f'<td><a href="{BLOB}/properties/reports/{filename}">Report</a></td></tr>')
+    return ('<div class="prose"><table><thead><tr><th>Revision</th><th>Tapes per worker</th>'
+            '<th>Workers showing every passing callback</th><th>Evidence</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
+
+
 def findings():
     data = json.loads((DOCS/'findings.json').read_text())
     entries = data['findings']
@@ -739,6 +770,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e.get('list_replay'):
+            extra += list_replay_table(ROOT / 'properties/reports')
         key = e['id']
         require(all(e[k].strip() for k in ['category','title','case','body']), f'Incomplete {key}')
         cards.append(f'''<details id="{key}" data-group="{esc(e['category'])}">

@@ -3195,3 +3195,62 @@ for i in "${!ids[@]}"; do
 done
 python matrix.py --out /tmp/ranked191.json "${selected[@]}"
 ```
+
+### Checking list callbacks across workers
+
+Use the [30-worker arrays](#checking-the-saved-list-regressions) in Bash
+with the updated Go binary. From `properties/`, build the workers at
+784fccb for the full histories and ranked checks. The replay report was
+generated at 3015753. The later C++ change only affects shrinking fixed
+pairs. The oracle uses hegeltest 0.6.1 and libhegel 0.53.8.
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go build -o /tmp/go191 ./cmd/worker)
+cmds[9]=/tmp/go191
+args=()
+for i in "${!ids[@]}"; do args+=(--worker "${ids[i]}" "${cmds[2*i+1]}"); done
+python list_replay.py "${cmds[@]}" --ids "${ids[@]}" --record /tmp/list-replay-current.json
+python report_matrix.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary}.json --out /tmp/list114.json "${args[@]}"
+python -m unittest test_list_minima test_merge_matrix test_report_matrix
+```
+
+The [recorded replay check](reports/list-replay-current.json) covers
+55 original failures, 55 raised thresholds and seven targeted tape
+variants per worker. It writes the report only after every comparison
+succeeds. The recorded file includes hashes of the three input reports.
+The generation report measures the whole history separately, including
+the 59 programs that produced no tape. Both `--replay` and `--replay-only`
+with `--check-fixed` now require an exact passing event and consumed
+tape for list threshold changes.
+
+The following fresh run used Hegel to draw 56 programs requiring
+several nonzero elements and 48 requiring optional elements. Each
+campaign used budgets 1, 2, 3, 8, 9, 10, 11, 12, 31, 32, 33 and 64.
+
+```bash
+python list_minima.py --multiple --seed 1451920 --cases 56 --out /tmp/f192.json --worker /tmp/go191
+python list_minima.py --extra --seed 1451921 --cases 48 --out /tmp/e192.json --worker /tmp/go191
+selected=()
+for i in "${!ids[@]}"; do
+  case ${ids[i]} in
+    racket|go|ocaml|ocaml-adapted|rust|rust-adapted|cpp|cpp-adapted|java|typescript|csharp|fsharp)
+      selected+=(--worker "${cmds[2*i+1]}") ;;
+  esac
+done
+python recheck.py /tmp/{f192,e192}.json --replay --check-fixed "${selected[@]}"
+python recheck.py reports/{pair-cache,pair-limit,fixed-pair-wide}.json --replay --check-fixed --worker "$b/cpp/build/check" --worker "$b/cpp/build/adapted-worker"
+```
+
+Each selected worker matched all 104 histories and reproduced 61
+failures. A separate run with `--replay-only --check-fixed` also matched
+the final event and consumed tape on all 61 raised thresholds per worker.
+
+For the separate fixed-pair replay check across all 30 paths, run
+
+```bash
+python recheck.py reports/{pair-cache,pair-limit,fixed-pair-wide}.json --replay-only --check-fixed "${cmds[@]}"
+```
+
+All 33 failing programs reproduced and all 33 raised thresholds passed
+with the exact event and consumed choices on every path. The other 82
+programs produced no tape.

@@ -2857,7 +2857,7 @@ At 58920ff, seven updated paths joined Go and Racket in matching
 all 49 F163 histories. Both Python paths, both Ruby paths, Julia and
 Nim each still matched 1,002 ranked inputs. Zig matched 649, including
 107 complete families. The published ranking stayed the same. The
-[expanded 114-input report](properties/reports/list-multiple-high-matrix.json)
+[expanded 114-input report](https://github.com/yrashk/aufheben/blob/0ccf69a/properties/reports/list-multiple-high-matrix.json)
 records all 30 paths on the same programs. Each matched 65 additional
 histories requiring optional elements. In total 3,357 of 3,420
 histories matched. The 63 differences are the same three F163
@@ -2878,6 +2878,65 @@ returned full passing events on 12 paths after raising the threshold.
 The [recheck](properties/reports/list-replay-after.json) at 11adfda
 raised that to 20 paths. All eight updated workers passed the seven
 focused tape checks. Both C++, OCaml and Rust paths, C#, F#, Java and
-TypeScript still report non-reproduction without exposing the passing
+TypeScript then reported non-reproduction without exposing the passing
 event. These 550 missing callbacks are separate from the 63 generation
 differences. General scheduling and stochastic pass retries remain open.
+
+## List callbacks after changing or removing the predicate
+
+At 3015753, [all 30 worker paths](properties/reports/list-replay-current.json)
+matched all 55 original failure replays and all 55 raised thresholds,
+including the final event, exact choices and consumed tape. Each also
+passed the seven targeted checks. This gives 3,510 comparisons. The
+remaining 59 programs had no failure tape. The public reproduction
+APIs still require a failure.
+
+The seven checks include F165. When the list threshold was removed,
+12 workers had silently switched to an unconditional failure. Those
+paths were Odin, Zig, Erlang, both Elixir paths, both Clojure paths,
+Haskell, Lean, SBCL and both Swift paths. They now reject that request.
+A successful raised threshold must return evidence of the callback even
+in the combined generation and replay check.
+
+| Updated engine | Environment | Frozen runs per path | Replays | Skips |
+| --- | --- | ---: | ---: | ---: |
+| C++ | g++ 14.2.0 | 739 | 198 | 0 |
+| C++ adaptation | g++ 14.2.0 | 669 | 198 | 70 |
+| C# and F# | .NET 8.0.34 | 739 | 198 | 0 |
+| Java | OpenJDK 21.0.13 | 739 | 198 | 0 |
+| TypeScript | Node 24.22.3, TypeScript 5.9.3 | 739 | 198 | 0 |
+| Rust, both paths | rustc 1.100.1 | 643 | 198 | 96 |
+| OCaml, both paths | 5.3.0 | 637 | 198 | 102 |
+| Erlang | OTP 28 | 637 | 198 | 102 |
+| Odin | dev-2026-08-nightly 902106f | 637 | 198 | 102 |
+| Zig | 0.14.1 | 637 | 198 | 102 |
+
+The additional replay checks used Clojure 1.12.6, Elixir 1.19.7,
+GHC 9.12.2, Lean 4.37.1, SBCL 2.5.2 and Swift 6.4.2. The
+[commands](properties/README.md#checking-list-callbacks-across-workers)
+use CPython 3.12.14, hegeltest 0.6.1 and libhegel 0.53.8 for the oracle.
+
+A wider check found a C++ regression in fab5a51. A fixed pair has no
+continuation flags to delete. Running the variable block deletion pass
+added interrupted callbacks and left only two matches out of six on each
+of the two ranked pair families. At 784fccb both C++ paths matched all
+115 saved pair cases and 33 independent replays, including raised
+threshold controls. Both ranked families returned to six matches on
+each frontend. Rerunning all 1,002 ranked inputs on the 22 changed
+paths left the aggregate at 22,004 matches, 8,056 error or unsupported
+responses and zero returned differences. Only 89 of 167 families
+matched all six ranked inputs across all 30 paths.
+
+In the [114-input generation report](properties/reports/list-multiple-high-matrix.json)
+at 784fccb, 21 paths matched every history, up from nine. There were
+3,393 matches, 27 differences and no errors. Both Clojure paths, both
+Elixir paths, Haskell, Lean, SBCL and both Swift paths each diverged on
+the same three F163 histories. All paths matched all 65 cases requiring
+optional elements. The separate fixed-pair replay check matched all
+33 original failures and all 33 changed predicates on all 30 paths.
+
+The [fresh run](properties/README.md#checking-list-callbacks-across-workers)
+matched 104 generated histories, 61 independent failure replays and 61
+changed predicates on each of 12 paths. The programs use integer sums
+over bounded lists. General predicates, nested reductions and randomized
+pass scheduling remain open.

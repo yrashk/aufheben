@@ -52,6 +52,25 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Refresh upstream sample'):
             upstream_sample(next(p for p in data if p.get('baseline')), report, ids)
 
+    def test_list_replay_table_rejects_stale_evidence(self):
+        from build import list_replay_table
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        directory = DOCS.parent / 'properties/reports'
+        with TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            for source in directory.glob('list-replay-*.json'):
+                (target / source.name).write_bytes(source.read_bytes())
+            matrix = 'list-multiple-high-matrix.json'
+            (target / matrix).write_bytes((directory / matrix).read_bytes())
+            path = target / 'list-replay-current.json'
+            report = json.loads(path.read_text())
+            for field, value in [('sha256', {}), ('passing_callbacks', ['go'] * 30),
+                                 ('request', {}), ('nonfailures', -1)]:
+                path.write_text(json.dumps(dict(report, **{field: value})))
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    list_replay_table(target)
+
     def test_supplemental_matrix_rejects_stale_evidence(self):
         from build import supplemental_data
         from copy import deepcopy
@@ -205,6 +224,12 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('id="result-ruby--F160"', pages['findings.html'])
         self.assertIn('111 saved examples', pages['findings.html'])
         self.assertIn('114 saved examples', pages['findings.html'])
+        self.assertIn('Workers showing every passing callback', pages['findings.html'])
+        for stage in ('before', 'after', 'current'):
+            filename = f'list-replay-{stage}.json'
+            sample = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
+            self.assertIn(f'/commit/{sample["revision"]}', pages['findings.html'])
+            self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])
         self.assertIn('id="result-go--F163"', pages['findings.html'])
         for filename in ('list-minima-matrix.json', 'list-multiple-high-matrix.json'):
             report = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
