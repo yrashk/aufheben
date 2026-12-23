@@ -1,7 +1,9 @@
+import std.io.*
 import std.math.*
 import std.collections.*
 import std.json.*
 import std.strings.*
+@limits(heap = 256 MiB)
 
 // SplitMix64 seeds, xoshiro256++ state and per-example distribution parameters.
 data Stream(val a: U64, val b: U64, val c: U64, val d: U64)
@@ -138,7 +140,13 @@ const RIGHT: F64 = 0.6996197804195076
 
 fun cdf(x: F64): F64 {
     if (x.fabs() <= 256.0) { return EDGE + BETA*((x+256.0)/512.0) }
-    val z = (1.0 + x.fabs()).log2()/13.0
+    // std.math.log2 multiplies an already rounded natural logarithm.
+    // Extract the integral exponent exactly before scaling the logarithm.
+    val value = 1.0 + x.fabs()
+    val bits = value.toBits()
+    val exponent = ((bits >> 52)-1023u64).toF64()
+    val fraction = F64.fromBits((bits & 0x000fffffffffffffu64) | 0x3ff0000000000000u64)
+    val z = (exponent + fraction.log2()) / 13.0
     val p = 0.5 + (if (x < 0.0) { -0.5f64 } else { 0.5f64 }) * (z/(2.0+z*z).sqrt())
     if (x < 0.0) { ALPHA*p } else { EDGE + BETA + ALPHA*(p-RIGHT) }
 }
@@ -313,12 +321,12 @@ fun boolNode(x: Bool, p: F64): String {
     "{\"type\":\"boolean\",\"value\":$x,\"was_forced\":$forced,\"constraints\":{\"p\":$probability}}"
 }
 
-fun generate(req: &JsonValue): Bytes? {
+fun generate(req: &JsonValue, defaultBudget: &String): Bytes? {
     val p = req.get("program") ?: return null
     val kind = token(p,"kind") ?: return null
     if ((token(req,"op") ?: "run") != "run" || p.get("fail_at") != null) { return null }
     val seed = unsigned(token(req,"seed") ?: "") ?: return null
-    val budget = unsigned(token(req,"budget") ?: "32") ?: return null
+    val budget = unsigned(token(req,"budget") ?: defaultBudget.share()) ?: return null
     if (budget == 0 || budget > 10000) { return null }
     val coin = kind == "boolean" || kind == "weighted"
     if (!coin && kind != "integer" && kind != "affine") { return null }
@@ -375,10 +383,81 @@ fun generate(req: &JsonValue): Bytes? {
 
 fun answer(line: &Bytes): Bytes? {
     val doc = parseJsonBytes(protect(line))
-    when (doc) { is Ok -> generate(doc.value); is Err -> null }
+    when (doc) { is Ok -> generate(doc.value,"32"); is Err -> null }
 }
 
-fun main(io: Io) {
+
+// Compare complete generated events, ignoring object key order. Both sides
+// have passed through protect, so integer tokens stay exact at every depth.
+fun same(a: &JsonValue, b: &JsonValue, depth: U64): Bool decreases (depth) {
+    if (depth == 0 || a.kind() != b.kind() || a.size() != b.size()) { return false }
+    if (a.kind() == JsonKind.Arr) {
+        for (i in 0u64 until a.size()) {
+            val left = a.at(i) ?: return false
+            val right = b.at(i) ?: return false
+            if (!same(left,right,depth-1)) { return false }
+        }
+        return true
+    }
+    if (a.kind() == JsonKind.Obj) {
+        for (i in 0u64 until a.size()) {
+            val key = a.keyAt(i) ?: return false
+            val left = a.get(key) ?: return false
+            val right = b.get(key) ?: return false
+            if (!same(left,right,depth-1)) { return false }
+        }
+        return true
+    }
+    a.stringify() == b.stringify()
+}
+
+fun parse(line: &Bytes): JsonValue? {
+    val parsed = parseJsonBytes(protect(line))
+    when (parsed) { is Ok -> parsed.value.valueOf(parsed.value.node()); is Err -> null }
+}
+
+data Totals(val runs: U64, val calls: U64, val skips: U64)
+fun verify(paths: &Buf<Bytes>, fs: &mut Fs): Totals? {
+    var runs = 0u64
+    var calls = 0u64
+    var skips = 0u64
+    for (arg in 0u64 until paths.len) {
+        val path = paths[arg].share()
+        val source = fs.readFile(path) ?: return null
+        val doc = parse(source) ?: return null
+        val entries = doc.get("runs") ?: return null
+        val settings = doc.get("settings") ?: return null
+        val budget = token(settings,"test_cases") ?: return null
+        for (i in 0u64 until entries.size()) {
+            val run = entries.at(i) ?: return null
+            val response = generate(run,budget)
+            if (response == null) {
+                skips = skips+1
+            } else {
+                val actual = parse(response) ?: return null
+                val trace = run.get("trace") ?: return null
+                val result = run.get("result") ?: return null
+                val events = actual.get("trace") ?: return null
+                val outcome = actual.get("result") ?: return null
+                if (!same(trace,events,32) || !same(result,outcome,32)) {
+                    return null
+                }
+                runs = runs+1
+                calls = calls+trace.size()
+            }
+        }
+    }
+    Totals(runs,calls,skips)
+}
+
+fun main(io: Io): U8 {
+    if (io.args.len() > 0) {
+        var paths = Buf<Bytes>()
+        for (i in 0u64 until io.args.len()) { paths.push(io.args.bytes(i)) }
+        val totals = verify(paths,io.fs) ?: return 1
+        io.out.println("${totals.runs} histories, ${totals.calls} callbacks, ${totals.skips} skipped")
+        return 0
+    }
     var line = Bytes()
     var left = 0xffffffffffffffffu64
     while (left > 0) decreases (left) {
@@ -390,7 +469,8 @@ fun main(io: Io) {
                 io.out.println(reply)
                 line.clear()
             }
-            if (c == 256) { return }
+            if (c == 256) { return 0 }
         } else { line.push(c.truncU8()) }
     }
+    0u8
 }
