@@ -29,7 +29,8 @@ build/replay build/recording_tests: build/%: %.f90 build/recordings.o build/shor
 build/%: %.f90 build/products.o build/aufheben.o build/recordings.o build/short_deflate.o
 	$(FC) $(flags) $^ -lz -o $@
 
-test: build/duration build/postage build/replay build/recording_tests build/tests build/example build/dependent build/samples build/worker
+test: build/batch build/duration build/postage build/replay build/recording_tests build/tests build/example build/dependent build/samples build/worker
+	./build/batch
 	./build/duration
 	./build/postage
 	./build/recording_tests

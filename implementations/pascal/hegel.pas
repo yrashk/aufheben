@@ -427,7 +427,10 @@ end;
 function TCase.DrawWide(Lo, Hi: TWide): TWide;
 var Value: TWide;
 begin
-  if Hi < Lo then raise ERangeError.Create('empty interval');
+  if Hi < Lo then begin
+    if Mode = cmReplay then raise ECallbackReplay.Create('empty dependent interval');
+    raise ERangeError.Create('empty interval');
+  end;
   if Mode = cmReplay then Value := Wide(0) else Value := SampleWide(Lo,Hi);
   Result := Choose(False,Value,Lo,Hi);
 end;
@@ -980,14 +983,20 @@ begin
   Result := True;
 end;
 
-function Evaluate(var Tape: TCallbackTape; Prop: TProperty): Boolean;
+{ Only an internal reduction may consume a shorter prefix. A public
+  replay must use exactly the supplied tape, even when the test passes. }
+function Evaluate(var Tape: TCallbackTape; Prop: TProperty; ChangedIndex: Integer): Boolean;
 var TC: TCase;
 begin
   TC := Default(TCase);
   TC.Mode := cmReplay;
   TC.Tape := Tape;
   Result := Prop(TC);
-  if TC.Cursor <> Length(Tape) then raise ECallbackReplay.Create('unused draws');
+  if TC.Cursor <> Length(Tape) then begin
+    if (ChangedIndex < 0) or (TC.Cursor <= ChangedIndex) then
+      raise ECallbackReplay.Create('unused draws');
+    if not Result then SetLength(Tape,TC.Cursor);
+  end;
 end;
 
 function Replay(const Blob: AnsiString; Prop: TProperty): Boolean;
@@ -998,7 +1007,7 @@ begin
   except
     on E: Exception do raise ECallbackReplay.Create('invalid callback tape: ' + E.Message);
   end;
-  Result := Evaluate(Tape,Prop);
+  Result := Evaluate(Tape,Prop,-1);
 end;
 
 { Retain a failing tape at every step. Bisect from the closest permitted
@@ -1008,25 +1017,31 @@ procedure Reduce(var Tape: TCallbackTape; Prop: TProperty);
 var
   I: Integer;
   Target, Current, Distance, Half, Candidate: TWide;
+  Retry: Boolean;
   function Accept(Value: TWide): Boolean;
   var Trial: TCallbackTape;
   begin
     Trial := Copy(Tape);
     Trial[I].Value := Value;
     try
-      Result := not Evaluate(Trial,Prop);
+      Result := not Evaluate(Trial,Prop,I);
     except
       on ECallbackReplay do Exit(False);
     end;
-    if Result then Tape := Trial;
+    if Result then begin
+      Tape := Trial;
+      { A smaller retained item can make a previously rejected count
+        legal. Every adoption shortens the tape or moves toward zero. }
+      if I > 0 then Retry := True;
+    end;
   end;
-begin
-  for I := 0 to High(Tape) do begin
+  procedure ReduceAtIndex;
+  begin
     Current := Tape[I].Value;
     Target := Wide(0);
     if Target < Tape[I].Lower then Target := Tape[I].Lower;
     if Tape[I].Upper < Target then Target := Tape[I].Upper;
-    if (Current = Target) or Accept(Target) then Continue;
+    if (Current = Target) or Accept(Target) then Exit;
     repeat
       if Current < Target then Distance := Target-Current else Distance := Current-Target;
       if (Distance.Hi = 0) and (Distance.Lo <= 1) then Break;
@@ -1036,6 +1051,15 @@ begin
       if Accept(Candidate) then Current := Candidate else Target := Candidate;
     until False;
   end;
+begin
+  repeat
+    Retry := False;
+    I := 0;
+    while I < Length(Tape) do begin
+      ReduceAtIndex;
+      Inc(I);
+    end;
+  until not Retry;
 end;
 
 function Check(Seed: QWord; Budget: LongWord; Prop: TProperty;

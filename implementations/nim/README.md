@@ -42,7 +42,12 @@ Replace `>= 0` with `> 0` and rerun. `PropertyFailure` identifies zero, whose sq
 
 ## Try it yourself
 
-Check `abs(x) * abs(x) == x * x` over the same range.
+Can a failing list of three readings shrink to a single reading? In a copy of `squares.nim`, keep `import aufheben` and replace the rest with these two lines.
+
+1. `let readings = integers(0, 10).flatMap(proc(n: int): Generator[seq[int]] = integers(0, 10).repeated(n))`
+2. `readings.check(proc(xs: seq[int]): bool = xs.len == 0, seed = 275, cases = 1)`
+
+The first draw picks the count. The second generator draws that many readings. Compile the copy with the same command using its filename. The claim that every list is empty fails on `@[7, 3, 3]`. The reduced failure prints `@[0]`. Add `shrink = false` to the call to see the original list.
 
 ## Test a function
 
@@ -84,4 +89,4 @@ The first failing letter weighs 445 grams. The reducer tries smaller weights unt
 
 The example prints `AAEAAAAACgIAAADJAA==` and immediately replays it. To repeat only this case later, replace the entire `try` and `except` block with `weights.reproduce(enough, "AAEAAAAACgIAAADJAA==")`. A repeated failure raises `PropertyFailure`. After you restore the uncapped formula the same replay raises `ValueError: failure did not reproduce`.
 
-**API gap** The reducer simplifies individual choices, including choices inside pairs and clones, but cannot remove or reorder draws. A nonmonotone predicate can leave a larger witness. Restore the original example and add `doAssert stamps(201) == 3` to keep this case.
+The reducer can shorten a dependent sequence and regenerate later draws when its bounds change. It tries one position at a time. It cannot guarantee the smallest witness for a nonmonotone property. Restore the original example and add `doAssert stamps(201) == 3` to keep this case.

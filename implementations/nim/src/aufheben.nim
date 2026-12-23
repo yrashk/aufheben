@@ -31,6 +31,18 @@ proc booleans*(p = 0.5): Generator[bool] =
 proc map*[T,U](g:Generator[T], f:proc(x:T):U):Generator[U] =
   result = proc(tc:TestCase):U = f(g(tc))
 
+proc flatMap*[A, B](g: Generator[A], f: proc(x: A): Generator[B]): Generator[B] =
+  ## Select the next generator using a draw from this same case.
+  result = proc(tc: TestCase): B =
+    let next = f(g(tc))
+    next(tc)
+
+proc repeated*[T](g: Generator[T], count: int): Generator[seq[T]] =
+  ## Draw exactly count values. A preceding flatMap can choose the count.
+  if count < 0: raise newException(ValueError, "negative repetition count")
+  result = proc(tc: TestCase): seq[T] =
+    for i in 0..<count: result.add(g(tc))
+
 proc sample*[T](g:Generator[T], seed:uint64):T =
   g(initCase(seeded(seed).spawn))
 
@@ -46,14 +58,23 @@ proc check*[T](g: Generator[T], property: Property[T], seed = 0'u64, cases = 100
       var witness = value
       var tape = tc.tape
       if shrink:
-        proc fails(draws: seq[JsonNode]): bool =
-          let trial = initCase(nil, draws, true)
-          let candidate = g(trial)
-          if trial.tape != draws or property(candidate): return false
-          witness = candidate
-          true
-        tape = reduceCallback(tc.nodes, tape, fails)
-        if not fails(tape): raise newException(ValueError, "unstable callback failure")
+        proc fails(draws: seq[JsonNode], repair: bool): TestCase =
+          let trial = initCase(nil, draws)
+          var candidate: T
+          try:
+            candidate = g(trial)
+            if repair: discard trial.checkedTape
+          except ValueError:
+            # A changed prefix can invalidate a previously legal suffix.
+            # Retry without it. A generator error on fresh draws propagates.
+            if repair: return nil
+            raise
+          if not property(candidate): return trial
+        tape = reduceCallback(tc, fails)
+        let finalCase = initCase(nil, tape, true)
+        witness = g(finalCase)
+        if finalCase.tape != tape or property(witness):
+          raise newException(ValueError, "unstable callback failure")
       let failure = newException(PropertyFailure,"seed " & $seed & ", case " & $i & ", value " & $witness)
       failure.blob = blob(tape)
       raise failure

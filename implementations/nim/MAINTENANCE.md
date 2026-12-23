@@ -30,9 +30,14 @@ mapping functions and properties propagate to the caller.
 The [typed reducer](src/hegel/callback_reduction.nim) recurses into
 clone tapes. It bisects integer and float choices, tries false for
 unforced flags and shortens text and bytes in chunks before simplifying
-individual elements. It preserves the generator's sequence of choices,
-without the full upstream search schedule. A local result may depend on
-the order of choices or miss smaller nonmonotone failures.
+individual elements. With `flatMap` and `repeated`, reducing a count can
+drop obsolete suffix choices. It also tries removing a contiguous block
+after a candidate count to preserve subsequent independent draws. If the
+old suffix is incompatible, the generator can rebuild later draws from
+their simplest legal values. Each accepted tape supplies new constraints
+for subsequent proposals. The reducer refuses to increase the total
+number of choices. It does not reproduce the full upstream search schedule
+or guarantee the smallest failure for a nonmonotone predicate.
 
 With Nim 2.2.4 and bigints 1.1.0, run these from this directory.
 
@@ -57,6 +62,13 @@ The suite covers signed and unsigned integers, arbitrary precision,
 forced flags, floats, constrained characters, Unicode strings, bytes,
 mapped draws, nested clones and changed predicates. It also checks that
 the application can opt out of shrinking.
+
+The two-line `readings` exercise in the manual uses seed 275 and one
+case. The raw choices were `[3,7,3,3]` and the reduced choices were
+`[1,0]`. Both reproduced under the same callback. The tests additionally
+check a following marker, a cloned sequence, changed reading bounds and
+dependent text whose width must be regenerated after lowering a count.
+The printed sequence omits its length draw.
 
 ## Independent checks
 

@@ -531,7 +531,23 @@ end
     @test mapped.blob == small.blob
     @test capture(<(33), twice; reproduce=mapped.blob).value == 34
     @test capture(==(0), g; seed=123, shrink=true).value == 1
-    @test_throws ArgumentError check(_ -> false, tuples(g, g); shrink=true)
+    @test_throws ArgumentError check(_ -> false, floats(); shrink=true)
+    packet = chain(integers(0, 10)) do count
+        tuples(ntuple(_ -> integers(0, 10), count)...)
+    end
+    original = capture(isempty, packet; seed=275, cases=1)
+    @test original.value == (7, 3, 3)
+    reduced = capture(isempty, packet; seed=275, cases=1, shrink=true)
+    @test reduced.value == (0,)
+    @test A.choices(reduced.blob) == [1, 0]
+    @test reduced.blob == "AAIAAAAACgEAAAABAAoBAAAAAA=="
+    two = capture(xs -> length(xs) < 2, packet; seed=275, cases=1, shrink=true)
+    @test A.choices(two.blob) == [2, 0, 0]
+    @test capture(isempty, packet; reproduce=reduced.blob).value == (0,)
+    @test_throws ArgumentError check(!isempty, packet; reproduce=reduced.blob)
+    mixed = tuples(booleans(), integers(-100, -1), booleans(1))
+    @test capture(_ -> false, mixed; seed=42, cases=1, shrink=true).value == (false, -1, true)
+    @test capture(_ -> false, integers(); seed=42, cases=1, shrink=true).value == 0
     calls = Ref(0)
     @test_throws ArgumentError check(_ -> (calls[] += 1) > 1, g; shrink=true)
 end

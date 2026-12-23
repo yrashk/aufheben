@@ -15,7 +15,7 @@ julia --project test/runtests.jl
 julia --project worker.jl
 ```
 
-The [worker](../../properties/README.md) reads one request per line. Integer generation includes 64-bit boundaries, narrow CDF windows and the two-word range sampler. The portable interpreter shrinks scalar and affine thresholds and nonnegative list sums. The public API offers integer, boolean, float, text and byte generators, mapping, sampling and first-failure checks. Compound callbacks still need shrinking and rejection support. See [open coverage](../../CONFORMANCE.md).
+The [worker](../../properties/README.md) reads one request per line. Integer generation includes 64-bit boundaries, narrow CDF windows and the two-word range sampler. The portable interpreter shrinks scalar and affine thresholds and nonnegative list sums. The public API offers integer, boolean, float, text and byte generators, mapping, sampling and first-failure checks. General callback rejection remains open. See [open coverage](../../CONFORMANCE.md).
 
 Distribution algorithms follow Hegel and the other Aufheben ports. See [Hegel's license](LICENSE.hegel), [the SunPro notice for the inverse-CDF tail](LICENSE.expm1) and [source inventory](../PORTS.md).
 
@@ -308,8 +308,13 @@ needs **two** choices, `[1, 7]`.
 `shrink=true` shares the scalar reducer with the program interpreter.
 The judge reconstructs the generator's public value on every unique
 probe. Repeated probes use the cached verdict. Confirmations and final
-replay execute the callback again. One raw integer is supported,
-with interval width at most `typemax(Int)`. Other shapes remain open.
+replay execute the callback again. For interval widths through `typemax(Int)`, one raw
+integer uses that schedule. Wider values and compound integer/Boolean
+callbacks use local coordinate reduction. The generator reruns with a
+strict prefix, and unused suffix choices drop from the final blob.
+The packet at seed 275, budget 1 produces the same final two choices
+and blob as the pinned counted runner. The probe schedule differs.
+Automatic extension, child streams and nonnumeric shrinking remain open.
 
 Run the native tests here. From the oracle environment, compare the
 public callback sequence, final value and blob on 20 scalar programs.

@@ -20,11 +20,16 @@ unused or missing draws. The codec accepts flat Boolean and signed
 128-bit integer choices, including unsigned 64-bit draws, up to a 1 MiB
 unpacked body. Bodies over 8192 bytes use the uncompressed envelope.
 
-The callback reducer visits each position once. It tries the permitted
-value closest to zero and bisects back toward the witness if needed.
-Only compatible, still-failing proposals replace the witness. This is a
-local reduction for fixed draw shapes. It does not reproduce the full
-reference search schedule or explore all nonmonotone predicates.
+The callback reducer tries the permitted value closest to zero and
+bisects back toward the witness if needed. A failing trial that consumes
+the changed draw can discard an unused suffix. Each retained draw must
+still fit its current type and bounds. An empty dependent interval or a
+request for an extra draw rules out that trial. The reducer revisits
+earlier positions after simplifying later ones because a smaller item
+can make a shorter count legal. Public replay always checks the entire
+recording. This local search cannot delete arbitrary interior choices,
+explore all nonmonotone predicates or reproduce the full reference
+search schedule.
 
 With Free Pascal 3.2.2, run the following from this directory.
 
@@ -48,6 +53,12 @@ packing code printed `Eggs = 1`. Its saved token failed on the mutation
 and printed `Saved case passed` on the original. Native regressions cover
 mixed choices, dependent bounds, negative thresholds, a changed predicate,
 incompatible shapes, a truncated recording and disabling reduction.
+
+At seed 275 with one trial, the nonempty basket failure reduces from
+`[3,7,3,3]` to `[1,0]`. Requiring a positive sum instead gives `[1,1]`.
+The tests also exercise an empty basket, retry after a bound changes,
+an incompatible fixed reading and strict rejection of leftover choices
+on both passing and failing replays.
 
 ## Reproduce the sampling checks
 

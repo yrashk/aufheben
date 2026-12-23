@@ -121,4 +121,6 @@ With the defect in place, run `build/postage AAEAAAAACgEAAAAB`. Only the saved o
 
 Passing `blob=saved` to `check` asks for a reduced example of the first failure. Add `shrink=.false.` to keep the original. On success `saved` stays unallocated. `replay_case` distinguishes a changed verdict from an invalid token or an incompatible set of draws.
 
-**API gap** The callback shrinker simplifies individual integers and Booleans. It cannot remove draws or guarantee the smallest failure. Keep `stamps(1_wide) == 1` as a regression and run `build/postage` without arguments to sample more letters.
+Try a whole tray of letters in [batch.f90](batch.f90). Run `make build/batch && build/batch` and look for `Slots passed`. Each letter has a slot from 1 to the tray size. Change `zero_based = slot - 1` to `zero_based = slot` and rerun. The three-letter tray shrinks to `Letters = 1, slot = 1`. That slot belongs at index zero. Restore the subtraction and rerun.
+
+When a smaller count needs fewer draws, the shrinker drops the unused tail and clamps retained values to their new bounds. Public replay still rejects spare or out-of-range values. The shrinker cannot insert new draws, delete arbitrary middle choices or guarantee the smallest failure.

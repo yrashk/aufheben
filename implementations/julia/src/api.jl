@@ -1,4 +1,4 @@
-export tuples, integers, booleans, sample, check, PropertyFailure
+export chain, tuples, integers, booleans, sample, check, PropertyFailure
 
 struct Generator{F}
     draw::F
@@ -15,6 +15,9 @@ function booleans(q::Real=0.5)
     0 <= q <= 1 || throw(ArgumentError("invalid probability"))
     Generator(tc->flag!(tc,Float64(q),q in (0,1) ? Bool(q) : nothing))
 end
+
+"""Use the first draw to construct the generator for the next draw."""
+chain(f, g::Generator) = Generator(tc -> f(g.draw(tc)).draw(tc))
 
 Base.map(f,g::Generator) = Generator(tc->f(g.draw(tc)))
 sample(g::Generator; seed::Integer=0) = g.draw(Case(spawn!(Stream(seed))))
@@ -42,13 +45,71 @@ function replayfailure(property,g::Generator,encoded,seed)
     PropertyFailure(seed,1,x,consumed),tc.nodes
 end
 
+# For dependent generators, removing a count can remove later draws.
+# Replay the generator to discover the actual new shape before testing.
+function reduce_compound(property, g, tc, seed, i)
+    best = tc
+    function propose(index, candidate)
+        xs = tape(best)
+        xs[index] = candidate
+        trial = Case(nothing, xs; strict=true)
+        value = try
+            g.draw(trial)
+        catch err
+            err isa Interrupted || rethrow()
+            return false
+        end
+        validprefix(tape(trial), xs) || return false
+        property(value) && return false
+        best = trial
+        true
+    end
+    function simplify(index)
+        node = best.nodes[index]
+        node["was_forced"] && return
+        x = node["value"]
+        if node["type"] == "boolean"
+            x && propose(index, false)
+        elseif node["type"] == "integer"
+            bounds = node["constraints"]
+            center = clamp(big(0), big(bounds["min_value"]), big(bounds["max_value"]))
+            x == center && return
+            propose(index, canonical(center)) && return
+            # Work in unbounded distances, even for typemin(Int).
+            distance = big(x) - center
+            a, b = big(0), abs(distance)
+            while b - a > 1
+                mid = (a + b) ÷ 2
+                if propose(index, canonical(center + sign(distance) * mid))
+                    b = mid
+                else
+                    a = mid
+                end
+            end
+        end
+    end
+    for _ in 1:500
+        before = best
+        j = 1
+        while j <= length(best.nodes)
+            simplify(j)
+            j += 1
+        end
+        before === best && break
+    end
+    failure, _ = replayfailure(property, g, blob(tape(best)), seed)
+    PropertyFailure(seed, i, failure.value, failure.blob)
+end
+
 function reduce_failure(property, g, tc, r, seed, i)
-    length(tc.nodes) == 1 && only(tc.nodes)["type"] == "integer" ||
-        throw(ArgumentError("shrink=true requires one integer choice"))
+    all(n -> n["type"] in ("integer", "boolean"), tc.nodes) ||
+        throw(ArgumentError("callback reduction requires integer or Boolean choices"))
+    if length(tc.nodes) != 1 || only(tc.nodes)["type"] != "integer"
+        return reduce_compound(property, g, tc, seed, i)
+    end
     c = only(tc.nodes)["constraints"]
     lo, hi = c["min_value"], c["max_value"]
-    big(hi) - lo <= typemax(Int) ||
-        throw(ArgumentError("integer interval too wide for callback shrinking"))
+    big(hi) - lo <= typemax(Int) || return reduce_compound(property, g, tc, seed, i)
     p = Object("kind"=>"integer", "lo"=>lo, "hi"=>hi)
     trace = Object[Object("choice_nodes"=>tc.nodes)]
     # Rebuild the public value on every trial, including mapped generators.
@@ -63,7 +124,7 @@ function reduce_failure(property, g, tc, r, seed, i)
     PropertyFailure(seed, i, value, result["blob"])
 end
 
-"""Check draws until a false result. For a single bounded integer choice,
+"""Check draws until a false result. For integer and Boolean draws,
 `shrink=true` reruns the callback on simpler inputs. Keep the predicate
 deterministic. Pass `reproduce=err.blob` to replay the saved choice once."""
 

@@ -3,7 +3,7 @@
 ## own interpretation of a draw.
 import std/[json, unicode, base64, math]
 import bigints
-import ./wire
+import ./wire, ./generation
 
 type Proposal = proc(x: JsonNode): bool {.closure.}
 
@@ -24,7 +24,8 @@ proc reduceFloat(node: JsonNode, propose: Proposal) =
   let lo = cast[float](bounds["min_value"].floatBits)
   let hi = cast[float](bounds["max_value"].floatBits)
   let tiny = bounds["smallest_nonzero_magnitude"].getFloat
-  let target = if hi <= 0.0: min(hi, if hi == 0.0: hi else: -tiny)
+  let target = if hi == 0.0: hi
+               elif hi < 0.0: min(hi, -tiny)
                elif lo > 0.0: max(lo, tiny)
                else: 0.0
   let bits = node["value"].floatBits
@@ -75,25 +76,77 @@ proc reduceSequence(node: JsonNode, propose: Proposal) =
     items[i] = simple
     if not attempt(items): items[i] = original
 
-proc reduceCallback*(nodes: seq[JsonNode], tape: seq[JsonNode],
-                     fails: proc(draws: seq[JsonNode]): bool {.closure.}): seq[JsonNode] =
-  let tree = (%tape).copy
-  proc visit(group, slots: JsonNode) =
-    for i in 0..<group.len:
+proc choiceCount(values: seq[JsonNode]): int =
+  for item in values:
+    inc result
+    if item.kind == JObject and item.hasKey("clone"):
+      result += choiceCount(item["clone"].elems)
+
+proc reduceCallback*(initial: TestCase,
+                     fails: proc(draws: seq[JsonNode], repair: bool): TestCase {.closure.}): seq[JsonNode] =
+  var best = initial
+  var tape = initial.tape
+  var size = choiceCount(tape)
+
+  proc accept(draws: seq[JsonNode], repair: bool): bool =
+    let trial = fails(draws, repair)
+    if trial.isNil: return false
+    let used = trial.tape
+    let count = choiceCount(used)
+    if count > size: return false
+    best = trial
+    tape = used
+    size = count
+    true
+
+  proc visit(path: seq[int]) =
+    var i = 0
+    while true:
+      # Earlier proposals may change the number, type or bounds of later
+      # draws. Always read the constraints from the last accepted run.
+      var group = best.nodes
+      for parent in path: group = group[parent]["value"].elems
+      if i >= group.len: break
       let node = group[i]
-      if node["was_forced"].getBool: continue
       proc propose(x: JsonNode): bool =
-        let saved = slots[i]
+        let tree = (%tape).copy
+        var slots = tree
+        var suffix = false
+        for parent in path:
+          if slots.len > parent + 1: suffix = true
+          slots = slots[parent]["clone"]
         slots.elems[i] = x
-        result = fails(tree.elems)
-        if not result: slots.elems[i] = saved
-      case node["type"].str
-      of "boolean":
-        if node["value"].getBool: discard propose(%false)
-      of "integer": reduceInteger(node, propose)
-      of "float": reduceFloat(node, propose)
-      of "bytes", "string": reduceSequence(node, propose)
-      of "clone": visit(node["value"], slots[i]["clone"])
-      else: discard
-  visit(%nodes, tree)
-  tree.elems
+        suffix = suffix or slots.len > i + 1
+        if suffix and node["type"].str == "integer":
+          # A length may introduce one draw per item and be followed by
+          # unrelated choices. Keep those choices aligned after deletion.
+          let old = node["value"].asBig
+          let wanted = x.asBig
+          let available = slots.len - i - 1
+          if wanted >= initBigInt(0) and wanted < old and old < initBigInt(available):
+            let original = slots.elems
+            slots.elems = original[0..i+x.asInt] & original[i+1+node["value"].asInt..^1]
+            if accept(tree.elems, true): return true
+            slots.elems = original
+        if accept(tree.elems, suffix): return true
+        if suffix:
+          # Rebuild the dependent suffix from its simplest legal draws
+          # when the old choices conflict with the changed prefix.
+          slots = tree
+          for parent in path:
+            slots.elems.setLen(parent + 1)
+            slots = slots[parent]["clone"]
+          slots.elems.setLen(i + 1)
+          return accept(tree.elems, false)
+      if not node["was_forced"].getBool:
+        case node["type"].str
+        of "boolean":
+          if node["value"].getBool: discard propose(%false)
+        of "integer": reduceInteger(node, propose)
+        of "float": reduceFloat(node, propose)
+        of "bytes", "string": reduceSequence(node, propose)
+        of "clone": visit(path & i)
+        else: discard
+      inc i
+  visit(@[])
+  tape

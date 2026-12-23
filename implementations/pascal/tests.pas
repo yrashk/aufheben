@@ -439,6 +439,47 @@ begin
   Result := B < 3;
 end;
 
+function EmptyBasket(var TC: TCase): Boolean;
+var N,I: Integer;
+begin
+  N := TC.DrawInteger(0,10);
+  for I := 1 to N do TC.DrawInteger(0,10);
+  Result := N = 0;
+end;
+
+function BasketUnderLimit(var TC: TCase): Boolean;
+var N,I,Total: Integer;
+begin
+  N := TC.DrawInteger(0,10);
+  Total := 0;
+  for I := 1 to N do Inc(Total,TC.DrawInteger(0,10));
+  Result := Total < Threshold;
+end;
+
+function BoundedBasket(var TC: TCase): Boolean;
+var N,I: Integer;
+begin
+  N := TC.DrawInteger(0,10);
+  for I := 1 to N do TC.DrawInteger(0,N);
+  Result := N = 0;
+end;
+
+function FixedBasket(var TC: TCase): Boolean;
+var N,I: Integer;
+begin
+  N := TC.DrawInteger(0,10);
+  for I := 1 to N do TC.DrawInteger(N,N);
+  Result := N = 0;
+end;
+
+function PositiveReading(var TC: TCase): Boolean;
+var N: Integer;
+begin
+  N := TC.DrawInteger(0,10);
+  TC.DrawInteger(1,N);
+  Result := False;
+end;
+
 function Outside(var TC: TCase): Boolean;
 begin
   Result := TC.DrawInteger(4,10) > 0;
@@ -491,6 +532,36 @@ begin
   Assert(Replay(F.Blob,@MixedCallback));
   Assert(not Check(42,128,@DependentCallback,F));
   Assert(not Replay(F.Blob,@DependentCallback));
+  Assert(not Check(275,1,@EmptyBasket,F,False));
+  Saved := F.Blob;
+  Assert(Saved=RecordSmallIntegers([3,7,3,3]));
+  Assert(not Check(275,1,@EmptyBasket,F));
+  Assert(F.Blob=RecordSmallIntegers([1,0]));
+  Assert(not Replay(F.Blob,@EmptyBasket));
+  Threshold := 1;
+  Assert(Replay(F.Blob,@BasketUnderLimit));
+  Assert(not Replay(Saved,@BasketUnderLimit));
+  Assert(not Check(275,1,@BasketUnderLimit,F));
+  Assert(F.Blob=RecordSmallIntegers([1,1]));
+  Invalid(RecordSmallIntegers([1,1,2]),@BasketUnderLimit);
+  Threshold := 2;
+  Assert(Replay(F.Blob,@BasketUnderLimit));
+  Invalid(RecordSmallIntegers([1,1,2]),@BasketUnderLimit);
+  Invalid(RecordSmallIntegers([2,1]),@BasketUnderLimit);
+  Threshold := 0;
+  Assert(not Check(275,1,@BasketUnderLimit,F));
+  Assert(F.Blob=RecordSmallIntegers([0]));
+  Invalid(RecordSmallIntegers([1,2]),@BoundedBasket);
+  Assert(not Check(275,1,@BoundedBasket,F,False));
+  { The first item blocks a count of one until reduced on a later step. }
+  Assert(DecodeCallback(F.Blob)[1].Value.Decimal='2');
+  Assert(not Check(275,1,@BoundedBasket,F));
+  Assert(F.Blob=RecordSmallIntegers([1,0]));
+  Assert(not Check(275,1,@FixedBasket,F));
+  Assert(F.Blob=RecordSmallIntegers([3,3,3,3]));
+  Invalid(RecordSmallIntegers([0,1]),@PositiveReading);
+  Assert(not Check(275,1,@PositiveReading,F));
+  Assert(F.Blob=RecordSmallIntegers([1,1]));
   Assert(not Check(0,4,@OnlyFalse,F));
   Assert(not Replay(F.Blob,@OnlyFalse));
   Assert(not Check(42,1,@NoChoices,F));

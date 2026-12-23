@@ -85,22 +85,30 @@
   },
   {
     "api": "fortran",
-    "task": "Shrink a compound input by removing choices and regenerating dependent values",
-    "open": true
+    "task": "Drop unused trailing choices after reducing a dependent count",
+    "example": "make build/batch && build/batch",
+    "test": "tests.f90",
+    "assertion": "error stop 'shortened readings'"
   },
   {
     "api": "pascal",
-    "task": "Shrink a compound input by removing choices and regenerating dependent values",
-    "open": true
+    "task": "Drop unused trailing choices after reducing a dependent count",
+    "example": "reduces `[3,7,3,3]` to `[1,0]`",
+    "test": "tests.pas",
+    "assertion": "Assert(F.Blob=RecordSmallIntegers([1,0]));"
   },
   {
     "api": "julia",
-    "task": "Shrink a compound input by removing choices and regenerating dependent values",
-    "open": true
+    "task": "Drop unused trailing choices after reducing a dependent count",
+    "example": "julia --project packet.jl",
+    "test": "test/runtests.jl",
+    "assertion": "@test A.choices(reduced.blob) == [1, 0]"
   },
   {
     "api": "nim",
-    "task": "Drop unused suffix choices after reducing a dependent count",
-    "open": true
+    "task": "Drop unused trailing choices after reducing a dependent count",
+    "example": "readings.check(proc(xs: seq[int]): bool = xs.len == 0, seed = 275, cases = 1)",
+    "test": "tests/check.nim",
+    "assertion": "doAssert readings.failedTape(empty, 275) == @[%1, %0]"
   }
 ]

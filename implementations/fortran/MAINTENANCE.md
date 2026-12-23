@@ -25,9 +25,19 @@ bytes, with larger bodies emitted uncompressed.
 
 The callback reducer tries the nearest permitted value to zero and
 bisects toward the witness when that fails to preserve the bug. Each
-trial rechecks dependent bounds and consumes exactly the saved choice
-types. This is a fixed-shape local search, without the general reference
-shrink schedule. The native suite covers negative and positive limits,
+trial must consume the edited choice. It can drop trailing draws and
+clamp subsequent values to new bounds, including forced Booleans.
+A changed draw type, missing choice, inverted interval or invalid
+probability invalidates the trial. Only a failing trial commits the new
+prefix. Public replay still requires exact consumption and valid values.
+This local search cannot add choices or delete arbitrary interior draws.
+It does not reproduce the general reference shrink schedule.
+
+At seed 275 and budget 1, `is_empty` in `tests.f90` draws a count and
+that many readings, all in 0 through 10. The original failure
+`[3,7,3,3]` shrinks to `[1,0]`. With each reading forced to equal the
+count, `batch_limit` reduces `[3,3,3,3]` to `[1,1]` and rejects a saved
+`[1,3]`. The native suite also covers negative and positive limits,
 dependent bounds, mixed wide choices, malformed input, a changed
 predicate, extra and missing choices, and disabling reduction.
 
@@ -37,7 +47,8 @@ With GNU Fortran 14.2, run the following from this directory.
 make test
 sed 's/+ rest //' duration.f90 >build/badtime.f90
 sed 's/(grams + 99)/grams/' postage.f90 >build/badpost.f90
-for name in badtime badpost; do
+sed 's/zero_based = slot - 1/zero_based = slot/' batch.f90 >build/badbatch.f90
+for name in badtime badpost badbatch; do
   gfortran -std=f2018 -Ibuild build/$name.f90 build/aufheben.o build/recordings.o build/short_deflate.o -lz -o build/$name
   if build/$name; then exit 1; fi
 done
@@ -45,7 +56,9 @@ if build/badpost AAEAAAAACgEAAAAB; then exit 1; fi
 build/postage AAEAAAAACgEAAAAB
 ```
 
-Both examples passed. Both mutations stopped with status 1. The
+All three examples passed. All mutations stopped with status 1.
+The tray mutation printed `Letters = 1, slot = 1` and the tape
+`AXicY2IAAi5GIMEIpQABDgAb`. The
 postage mutation printed a one-gram failure. Its saved tape reproduced
 the failure and printed `Saved case passed` on the original.
 

@@ -82,4 +82,9 @@ the reduced input alone. Restore `abs(x)` and replay again. Julia now
 reports that the failure did not reproduce. Remove the replay argument
 to resume generation.
 
-**API gap** Callback shrinking currently supports a single bounded integer choice, including a mapped value. A compound generator still needs a way to shrink several choices together.
+To try a changing number of inputs, run [packet.jl](packet.jl) with
+`julia --project packet.jl`. The `chain` combinator lets the first draw
+set the length of the tuple. The count falls from three to one before
+the surviving reading falls to zero. This reducer works with integer
+and Boolean choices. A dependent branch that needs more draws than
+the recorded input supplies cannot be reduced this way.

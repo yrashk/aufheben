@@ -63,6 +63,30 @@ contains
     if(replay_case(flag_draw,raw)/=replay_invalid)error stop 'changed kind'
     if(replay_case(dependent,raw)/=replay_invalid)error stop 'missing choice'
     if(replay_case(empty,raw)/=replay_invalid)error stop 'extra choice'
+    ! Seed 275 draws [3,7,3,3]. Shorten to [1,7], then reduce to [1,0].
+    index=check(is_empty,275_wide,1,raw,shrink=.false.)
+    if(index/=1.or.raw/='AXicY2EAAi5GIMEModhReMwABDgAQQ==')error stop 'raw readings'
+    index=check(is_empty,275_wide,1,blob)
+    if(index/=1.or.blob/='AAIAAAAACgEAAAABAAoBAAAAAA==')error stop 'shortened readings'
+    if(replay_case(is_empty,blob)/=replay_failed)error stop 'shortened replay'
+    if(replay_case(is_empty,'AXicY2YAAi5GIMGIQiUDAAKIAIo=')/=replay_invalid)error stop 'unused reading'
+    if(replay_case(is_empty,'AAEAAAAACgEAAAAB')/=replay_invalid)error stop 'missing reading'
+    ! Each retained reading must equal the new count, even if the old value was 3.
+    threshold=1
+    index=check(batch_limit,275_wide,1,raw,shrink=.false.)
+    if(index/=1.or.raw/='AXicY2EAAi5GIMGMlQIAA/wAPQ==')error stop 'raw dependent batch'
+    index=check(batch_limit,275_wide,1,blob)
+    if(index/=1.or.blob/='AXicY2IAAi5GIMEIpQABDgAb')error stop 'shortened dependent prefix'
+    if(replay_case(batch_limit,blob)/=replay_failed)error stop 'dependent prefix replay'
+    if(replay_case(batch_limit,'AAIAAAAACgEAAAABAAoBAAAAAw==')/=replay_invalid)error stop 'no replay repair'
+    threshold=2
+    if(replay_case(batch_limit,blob)/=replay_passed)error stop 'changed limit'
+    threshold=0
+    index=check(batch_limit,275_wide,1,blob)
+    if(index/=1.or.blob/='AAEAAAAACgEAAAAA')error stop 'drop all readings'
+    index=check(guarded,275_wide,1,blob)
+    if(index/=1.or.blob/='AXicY2IAAi5GIMEIpQABDgAb')error stop 'inverted trial bounds'
+    if(replay_case(guarded,'AXicY2IAAi5GBjjFCAABBgAa')/=replay_invalid)error stop 'inverted replay bounds'
     index=check(negative,0_wide,1,blob)
     if(index/=1.or.last/=-17)error stop 'negative shrink'
     if(replay_case(negative,blob)/=replay_failed)error stop 'negative replay'
@@ -81,6 +105,36 @@ contains
     index=check(in_range,0_wide,3,blob)
     if(index/=0.or.allocated(blob))error stop 'stale tape'
   end subroutine
+
+  logical function is_empty(c)
+    type(test_case),intent(inout)::c
+    integer::j,n
+    n=int(c%integer(0_wide,10_wide))
+    do j=1,n
+       last=c%integer(0_wide,10_wide)
+    end do
+    is_empty=n==0
+  end function
+
+  logical function batch_limit(c)
+    type(test_case),intent(inout)::c
+    integer::j
+    integer(wide)::n
+    n=c%integer(0_wide,10_wide)
+    do j=1,int(n)
+       last=c%integer(n,n)
+       if(last/=n)error stop 'illegal reading'
+    end do
+    batch_limit=n<threshold
+  end function
+
+  logical function guarded(c)
+    type(test_case),intent(inout)::c
+    integer(wide)::n
+    n=c%integer(0_wide,10_wide)
+    last=c%integer(1_wide,n)
+    guarded=.false.
+  end function
 
   logical function under_limit(c)
     type(test_case),intent(inout)::c

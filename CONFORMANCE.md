@@ -4925,3 +4925,38 @@ readings with upper bounds through ten. Seed 2 with fixed bounds 0…10
 and budget one starts with zero, so the failure disappears if we keep
 only the first reading. That case, larger thresholds and filters remain
 outside this subset. Rattle runs separately. No ranking points change.
+
+### From a manual exercise to a callback test
+
+Each API in the [catalog](docs/ports.json) has a two-example manual.
+The [edition-one task list](implementations/manual-tasks.json) records
+12 capabilities identified while writing the manuals and four follow-up
+checks for dependent counts. The [manual audit](docs/manuals.py) checks
+each task's public example and native regression. This is separate from
+the worker rankings. A matching text fragment cannot prove an API works.
+
+- The [Julia comparison](properties/julia_callbacks.py) feeds 20 scalar
+  searches into [the public callback test](implementations/julia/test/callback.jl).
+  Each call in order, the reduced value and the blob agreed with the oracle.
+  That result covers the four bounded intervals in the comparison.
+- Seed 275, budget one, count 0…10 followed by that many readings
+  in 0…10 gives `[3,7,3,3]`. If every nonempty packet fails, a zero
+  count would lose the failure. Fortran, Free Pascal, Julia and Nim each
+  reduced their public callback to `[1,0]`. The reference made 68 calls
+  and saved `AAIAAAAACgEAAAABAAoBAAAAAA==`. The native checks establish
+  the witness, without asserting agreement on all 68 calls.
+- For the [lift property](implementations/prolog/README.md), the Prolog
+  and Logtalk reducer reached the same trip and recording in 16 callbacks
+  as the pinned runner reached in 4,822. The search schedule is still
+  different. See [the comparison](implementations/prolog/MAINTENANCE.md#reducing-a-callback-failure).
+- The [Rattle test](implementations/rattle/src/tests.rs) calls the public
+  integer runner. Its local bisection has a different probe order. The
+  rustc compatibility run exercises the executable subset. The separate
+  Rattle workflow checks the native target and proof obligations.
+
+Future editions should continue to challenge the documented APIs with
+real properties. A reduced example must still fail when replayed and
+the repaired predicate must accept it. Prioritize generalizing the local
+reducers to the pinned scheduling rules, including interrupted attempts
+and dependent intervals. Preserve separate results for the original
+implementations and the native APIs.

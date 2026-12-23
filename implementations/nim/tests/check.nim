@@ -619,3 +619,29 @@ block callbackReduction:
     n)
   doAssertRaises(ValueError):
     partial.check(underTwo, seed = 275, cases = 1)
+
+  proc packet(n: int): Generator[seq[int]] = integers(1, n+1).repeated(n)
+  let packets = integers(0, 10).flatMap(packet)
+  proc short(xs: seq[int]): bool = xs.len < 2
+  let longTape = packets.failedTape(short, 275, false)
+  doAssert longTape.len == 4 and longTape[0] == %3
+  doAssert packets.failedTape(short, 275) == @[%2, %1, %1]
+  doAssertRaises(ValueError): discard integers().repeated(-1)
+  let nestedPackets = cloned(packets)
+  var start = 0'u64
+  while start < 100 and nestedPackets.sample(start).len < 3: inc start
+  doAssert start < 100
+  doAssert nestedPackets.failedTape(short, start) == @[%*{"clone":[2,1,1]}]
+  proc dependentText(n: int): Generator[string] = text(n, n)
+  let words = integers(0, 10).flatMap(dependentText)
+  doAssert words.failedTape(proc(s: string): bool = s.runeLen < 2, 275) == @[%2, %"00"]
+
+  let readings = integers(0, 10).flatMap(proc(n: int): Generator[seq[int]] =
+    integers(0, 10).repeated(n))
+  proc empty(xs: seq[int]): bool = xs.len == 0
+  doAssert readings.failedTape(empty, 275, false) == @[%3, %7, %3, %3]
+  doAssert readings.failedTape(empty, 275) == @[%1, %0]
+
+  let packetWithMarker = pairs(readings, integers(99, 99))
+  proc emptyPacket(v: (seq[int], int)): bool = v[0].len == 0 or v[1] != 99
+  doAssert packetWithMarker.failedTape(emptyPacket, 275) == @[%1, %0, %99]

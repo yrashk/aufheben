@@ -16,7 +16,7 @@ module aufheben
      real(dp) :: weights(4)
      logical :: simple
      type(callback_choice),allocatable :: tape(:)
-     integer :: used=0
+     integer :: used=0,repair_after=0
      logical :: replaying=.false.,invalid=.false.
    contains
      procedure :: integer => draw_integer
@@ -103,7 +103,7 @@ contains
        if (.not.predicate(tc)) then
           failure=i
           if(present(blob))then
-             if(reduce)call reduce_callback(predicate,tc%tape(:tc%used))
+             if(reduce)call reduce_callback(predicate,tc%tape,tc%used)
              blob=encode_callback(tc%tape(:tc%used))
              if(replay_case(predicate,blob)/=replay_failed)error stop 'unstable callback failure'
           end if
@@ -122,28 +122,42 @@ contains
     if(ok)status=evaluate(predicate,choices)
   end function
 
-  integer function evaluate(predicate,choices) result(status)
+  ! Public replay is exact. Only a shrink trial may leave an unused
+  ! suffix or repair bounds that depend on a choice it just changed.
+  integer function evaluate(predicate,choices,changed,consumed) result(status)
     procedure(property)::predicate
     type(callback_choice),intent(inout)::choices(:)
+    integer,optional,intent(in)::changed
+    integer,optional,intent(out)::consumed
     type(test_case)::tc
     logical::passed
     tc%replaying=.true.
+    if(present(changed))tc%repair_after=changed
     tc%tape=choices
     passed=predicate(tc)
     status=replay_invalid
-    if(tc%invalid.or.tc%used/=size(choices))return
-    choices=tc%tape
+    if(tc%invalid)return
+    if(present(changed))then
+       if(tc%used<changed)return
+    else if(tc%used/=size(choices))then
+       return
+    end if
+    if(present(consumed))consumed=tc%used
+    choices(:tc%used)=tc%tape(:tc%used)
     status=merge(replay_passed,replay_failed,passed)
   end function
 
   ! Try each choice at its closest allowed value to zero, then bisect
-  ! toward the failure. A candidate must still consume the tape exactly.
-  subroutine reduce_callback(predicate,choices)
+  ! toward the failure. Commit only choices read by a failing trial.
+  subroutine reduce_callback(predicate,choices,used)
     procedure(property)::predicate
     type(callback_choice),intent(inout)::choices(:)
+    integer,intent(inout)::used
     integer(wide)::current,target,proposal,half
     integer::i
-    do i=1,size(choices)
+    do i=1,used
+       ! The DO limit was evaluated before any prefix was shortened.
+       if(i>used)exit
        current=choices(i)%value
        target=max(choices(i)%lo,min(0_wide,choices(i)%hi))
        if(current==target)cycle
@@ -163,10 +177,14 @@ contains
     logical function accept(value)
       integer(wide),intent(in)::value
       type(callback_choice),allocatable::trial(:)
-      trial=choices
+      integer::consumed
+      trial=choices(:used)
       trial(i)%value=value
-      accept=evaluate(predicate,trial)==replay_failed
-      if(accept)choices=trial
+      accept=evaluate(predicate,trial,i,consumed)==replay_failed
+      if(accept)then
+         used=consumed
+         choices(:used)=trial(:used)
+      end if
     end function
   end subroutine
 
@@ -188,11 +206,21 @@ contains
           self%invalid=.true.
           return
        end if
-       if((self%tape(k)%flag.neqv.flag).or.self%tape(k)%value<lo.or.self%tape(k)%value>hi)then
+       if(self%tape(k)%flag.neqv.flag)then
           self%invalid=.true.
           return
        end if
-       x=self%tape(k)%value
+       if(self%tape(k)%value<lo.or.self%tape(k)%value>hi)then
+          if(self%repair_after==0.or.k<=self%repair_after)then
+             self%invalid=.true.
+             return
+          end if
+          ! A changed count may narrow a later interval or force a flag.
+          ! The callback sees a legal value, which replaces the old one.
+          x=max(lo,min(hi,self%tape(k)%value))
+       else
+          x=self%tape(k)%value
+       end if
     else if(k>size(self%tape))then
        allocate(larger(2*size(self%tape)))
        larger(:k-1)=self%tape
@@ -304,7 +332,12 @@ contains
     integer(wide) :: value
     q=.5_dp
     if(present(p))q=p
-    if(.not.(q>=0.and.q<=1))error stop 'invalid probability'
+    if(.not.(q>=0.and.q<=1))then
+       if(.not.self%replaying)error stop 'invalid probability'
+       self%invalid=.true.
+       draw_boolean=.false.
+       return
+    end if
     value=merge(1_wide,0_wide,q==1)
     if(.not.self%replaying)then
        if(.not.self%simple.and.q>0.and.q<1)then
@@ -482,7 +515,12 @@ contains
   integer(wide) function draw_integer(self,lo,hi) result(x)
     class(test_case),intent(inout) :: self
     integer(wide),intent(in) :: lo,hi
-    if(hi<lo)error stop 'inverted interval'
+    if(hi<lo)then
+       if(.not.self%replaying)error stop 'inverted interval'
+       self%invalid=.true.
+       x=lo
+       return
+    end if
     if(.not.self%replaying)x=sample_integer(self,lo,hi)
     call choice(self,.false.,lo,hi,x)
   end function

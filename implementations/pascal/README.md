@@ -117,4 +117,6 @@ With the bug still in place, run `build/boxes AAEAAAAACgEAAAAB`. The program pri
 
 The four-argument `Check` records the first failing case, tries simpler choices and saves the reduced example in `Failure.Blob`. Pass `False` as a fifth argument to keep the original instead. `Replay` returns the current verdict for those choices. A missing, unused or incompatible draw raises `ECallbackReplay`.
 
-**API gap** The callback shrinker changes individual integer and Boolean values while preserving the sequence of draw types. It cannot delete draws or guarantee a global minimum. Keep `BoxesNeeded(1) = 1` as a regression and run `build/boxes` without arguments to check more orders.
+Keep `BoxesNeeded(1) = 1` as a regression and run `build/boxes` without arguments to check more orders.
+
+For an order with several items, draw a count from 0 to 10 and then that many quantities from the same range. Try the deliberately false claim that every order is empty. With seed 275 and one trial, `Check` reduces `[3,7,3,3]` to `[1,0]`, one item with quantity zero. A smaller count lets it drop unused trailing draws. It skips proposals that need extra draws or violate a new bound. It cannot delete an arbitrary middle item or guarantee the smallest possible failure.
