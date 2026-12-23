@@ -419,7 +419,8 @@ clever test worker.clvr --law childReplay --n 12 --seed 42
 
 The worker accepts up to 1,024 steps with at most 100 levels of nesting.
 Generation and replay support interleaved Boolean and integer draws.
-Shrinking currently covers a single integer at the end of a chain.
+Shrink a single integer or a pair at the end of a chain, or one integer
+in each of two root children.
 The following comparison matched 646 histories, including 322 child
 tape compression cases. Run from `properties/` after building the worker.
 
@@ -427,4 +428,32 @@ tape compression cases. Run from `properties/` after building the worker.
 python report_matrix.py reports/{v-streams,stream-mutations,branch-blocks-before,branch-blocks,branch-probe}.json \
   --worker clever ../implementations/clever/worker --out /tmp/clever-branch-check.json
 python clone_prefix.py --worker clever ../implementations/clever/worker --out /tmp/clever-branch-prefix.json
+```
+
+### Shrink two child draws
+
+The `pairShrink` law fails when the sum reaches 17. At seed 42 with a
+budget of 32 it checks three schedules. Each case replays the final tape
+and passes after the threshold increases to 18.
+
+| Schedule | Minimum in callback order | Callbacks |
+| --- | --- | ---: |
+| Two draws from one child | 0, 17 | 82 |
+| Two siblings drawn in reverse creation order | 17, 0 | 129 |
+| Two draws from a grandchild with the second capped at 9 | 8, 9 | 167 |
+
+The worker's self-test runs these examples. From `properties/` the
+following command regenerates 204 fresh cases across the 17 pair and
+sibling families. All 204 matched. The replay check reproduced 146
+failures and passed 146 changed predicates, skipping 58 nonfailures.
+
+```bash
+pairs=()
+for family in $(python -c 'import json; print(*(b["family"] for b in json.load(open("reports/erlang-pairs.json"))["batches"]))'); do
+  pairs+=(--family "$family")
+done
+python differential.py "${pairs[@]}" --vary-budget --seed 1452612 --cases 12 \
+  --out /tmp/clever-pairs.json --worker ../implementations/clever/worker
+python recheck.py /tmp/clever-pairs.json --replay-only --check-fixed --exact-blob \
+  --worker ../implementations/clever/worker
 ```

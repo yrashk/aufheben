@@ -125,4 +125,15 @@ Unused records are validated before the replay result is serialized.
 Single-integer chains reuse the local scalar reducer. Failed attempts to
 delete a required child leave interrupted callbacks in the trace. The
 reducer skips those entries when consulting cached scalar verdicts.
-Shrinking two or more leaf draws is still unsupported.
+For two integers the reducer follows [V's paired passes](../v/hegel/branch_pair.v)
+and [sibling scheduling](../v/hegel/branch_two.v). Coordinates measure
+distance from the closest legal value to zero. The original arbitrary-size
+values are reconstructed for each callback. A pair in the same child can
+transfer part of the first choice to the second and compare both ranks
+lexicographically. Siblings shrink in creation order. The verdict cache
+filters on the untouched sibling before each scalar sweep. Interrupted
+deletions preserve partial draws and both spans at an exhausted leaf.
+
+Each domain can span at most 2⁶⁰. Two draws in one child need equal
+domains or two zero-based nonnegative domains. Shrinking deeper sibling
+trees, Boolean leaves and three or more child draws remains open.
