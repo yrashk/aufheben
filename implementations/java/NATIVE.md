@@ -30,3 +30,9 @@ miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
 48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+
+For bounded sum lists the shrinker prioritizes passes that deleted
+choices, then passes that changed values, then idle passes. Ties keep
+their earlier order. The worker records completed list callbacks even
+when a raised threshold lets the property pass. Public reproduction
+still requires a failure.

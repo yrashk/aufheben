@@ -276,8 +276,12 @@ function invoke(fn: Property, rng: Stream | null, tape?: Choice[], partial = fal
     throw new InvalidReplay("unused replay choices");
   return result;
 }
+/** @internal Expose the callback result before the public failure check. */
+export function replayOutcome(fn: Property, blob: string) {
+  return invoke(fn, null, decode(blob), false, true);
+}
 export function replay(fn: Property, blob: string) {
-  const outcome = invoke(fn, null, decode(blob), false, true);
+  const outcome = replayOutcome(fn, blob);
   if (outcome.verdict !== "fail")
     throw new InvalidReplay(
       "reproduceFailure: the supplied failure blob did not reproduce a failure",

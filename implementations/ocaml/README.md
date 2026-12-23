@@ -198,3 +198,11 @@ From `properties/` run
 o=../implementations/ocaml/_build/default
 python recheck.py reports/{list-minima-before,ruby-list-minima-before}.json /tmp/minfresh187.json --replay --check-fixed --worker "$o/check.exe" --worker "$o/adapted/check.exe"
 ```
+
+### List pass order and replay
+
+All [114 saved histories](../../properties/README.md#strict-list-replay-after-a-threshold-change)
+matched, including the probe after deleting an item at seed 1451900.
+All 55 failure tapes reproduced and showed a passing callback when the
+threshold increased. The seven focused checks also exercise unused
+choices, malformed tapes, changed bounds and a missing predicate.

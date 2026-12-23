@@ -145,3 +145,11 @@ The [saved list checks](../../properties/README.md#checking-the-saved-list-regre
 and 528 varied-budget sum programs matched 667 traces in total, with
 495 independent replays and 495 raised thresholds. General predicates
 and nested list reduction remain open.
+
+### List pass order and replay
+
+All [114 saved histories](../../properties/README.md#strict-list-replay-after-a-threshold-change)
+matched, including the probe after deleting an item at seed 1451900.
+All 55 failure tapes reproduced and showed a passing callback when the
+threshold increased. The seven focused checks also exercise unused
+choices, malformed tapes, changed bounds and a missing predicate.

@@ -293,7 +293,7 @@ public final class Check {
         return nodes;
     }
 
-    private static JsonObject replayProgram(JsonObject p, String blob) {
+    static JsonObject replayProgram(JsonObject p, String blob) {
         boolean list = p.get("kind").getAsString().equals("list");
         boolean scalar = Set.of("integer", "affine").contains(p.get("kind").getAsString());
         if (!list && !scalar && !p.get("kind").getAsString().equals("tuple"))
@@ -301,25 +301,33 @@ public final class Check {
         var generator = compile(p);
         var output = new JsonObject();
         var failure = new AssertionError("program replay");
-        var report = Hegel.run(tc -> {
-            var draw = tc.draw(generator);
-            output.add("event",JSON.toJsonTree(Map.of("draws",List.of(list || scalar ? encoded(draw) : portableDraw(draw,tc)),
-                "choice_nodes",choiceNodes(tc),"verdict","fail","phase","final")));
-            output.addProperty("blob",Tape.encode(tc.choices));
-            if (scalar) {
-                predicate(p,tc,(BigInteger)draw,failure);
-                return;
-            }
-            if (list) {
-                BigInteger total = ((List<?>)draw).stream().map(BigInteger.class::cast)
-                    .reduce(BigInteger.ZERO,BigInteger::add);
-                predicate(p,tc,total,failure);
-                return;
-            }
-            throw failure;
-        },new Settings().reproduceFailure(blob));
-        if (report.status()!=RunStatus.FAILED || !output.has("blob"))
-            throw new IllegalArgumentException("Program replay failed");
+        try {
+            var report = Hegel.run(tc -> {
+                var draw = tc.draw(generator);
+                output.add("event",JSON.toJsonTree(Map.of("draws",List.of(list || scalar ? encoded(draw) : portableDraw(draw,tc)),
+                    "choice_nodes",choiceNodes(tc),"verdict","fail","phase","final")));
+                output.addProperty("blob",Tape.encode(tc.choices));
+                if (scalar) {
+                    predicate(p,tc,(BigInteger)draw,failure);
+                    return;
+                }
+                if (list) {
+                    BigInteger total = ((List<?>)draw).stream().map(BigInteger.class::cast)
+                        .reduce(BigInteger.ZERO,BigInteger::add);
+                    predicate(p,tc,total,failure);
+                    if (p.has("fail_at")) output.getAsJsonObject("event").addProperty("verdict","pass");
+                    return;
+                }
+                throw failure;
+            },new Settings().reproduceFailure(blob));
+            if (report.status()!=RunStatus.FAILED || !output.has("blob"))
+                throw new IllegalArgumentException("Program replay failed");
+        } catch (DidNotReproduceException e) {
+            // Only a completed list callback can establish a repaired predicate.
+            if (!output.has("event") || !output.getAsJsonObject("event").get("verdict").getAsString().equals("pass"))
+                throw e;
+            new Tape(blob).finish();
+        }
         return output;
     }
 

@@ -65,3 +65,9 @@ descending order. Two different intervals may interrupt at exactly the
 same prefix. The [shared tests](native.ml) check those interruptions and
 the five confirmations before shrinking. The engine verifies the entire
 list tape shape before selecting this reducer.
+
+For bounded sum lists the shrinker prioritizes passes that deleted
+choices, then passes that changed values, then idle passes. Ties keep
+their earlier order. The worker records completed list callbacks even
+when a raised threshold lets the property pass. Public reproduction
+still requires a failure.

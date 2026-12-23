@@ -452,3 +452,20 @@ let () =
   match run_hegel_test ~settings property with
   | exception Pair _ -> assert (!calls = 1)
   | () -> failwith "lost mixed-shape exception"
+
+(* The first value probes on the shorter tape precede duplicate lowering. *)
+let () =
+  let settings = Settings.create ~seed:1451900 ~test_cases:3 () in
+  let gen = lists (integers ~min_value:0 ~max_value:3 ())
+    ~group_elements:true ~min_size:3 ~max_size:5 () in
+  let calls = ref 0 in
+  let property tc =
+    incr calls;
+    let xs = draw tc gen in
+    if !calls = 132 then assert (xs = [3;0;3]);
+    if !calls = 137 then assert (xs = [1;1;1]);
+    if List.fold_left (+) 0 xs >= 9 then raise (Pair (xs, failure_blob tc))
+  in
+  match run_hegel_test ~settings property with
+  | exception Pair (xs, _) -> assert (!calls = 198 && xs = [3;3;3])
+  | () -> failwith "expected failure after a list deletion"

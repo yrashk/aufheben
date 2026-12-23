@@ -221,12 +221,11 @@ export function shrinkList(
         i += k;
       }
   }
-  function coordinated() {
+  function two(i: number, x: bigint, j: number, y: bigint) {
+    return attempt(best.with(i, x).with(j, y));
+  }
+  function transfer() {
     const n = best.length;
-    function two(i: number, x: bigint, j: number, y: bigint) {
-      return attempt(best.with(i, x).with(j, y));
-    }
-    // Transfer to nearby integers, then lower both together.
     for (;;) {
       const start = best;
       for (let gap = 1; gap < Math.min(n, 8); gap++) {
@@ -245,6 +244,9 @@ export function shrinkList(
       }
       if (best === start) break;
     }
+  }
+  function coordinated() {
+    const n = best.length;
     for (let i = 0; i < n; i++)
       for (let j = i + 1; j < Math.min(n, i + 4); j++) {
         const x = best[i],
@@ -283,20 +285,10 @@ export function shrinkList(
         }
       }
   }
-  function redistribute() {
-    if (best.length >= 2 && best.reduce((a, b) => a + b) > hi)
+  function lowerTogether() {
+    if (!best.length) return;
+    if (pair || (best.length >= 2 && best.reduce((a, b) => a + b) > hi))
       return coordinated();
-    if (best.length > 1) {
-      let old;
-      do {
-        old = best;
-        for (let gap = 1; gap < Math.min(8, best.length); gap++)
-          for (let i = best.length - gap - 1; i >= 0; i--) {
-            const j = i + gap;
-            attempt(best.with(i, 0n).with(j, best[i] + best[j]));
-          }
-      } while (old !== best);
-    }
     if (best.length > 1 && best.length < maximum) attempt(best.slice(0, -1));
     for (let k = 1; k < best.length; k++) attempt(best.slice(0, k));
     for (const target of new Set([0n, best.at(-1)! - 1n])) {
@@ -310,32 +302,15 @@ export function shrinkList(
   for (let i = 0; i < best.length; i++)
     if (best[i] <= 10n) replace(i, 0n, "inspect");
   if (pair) attempt([0n, 0n]);
-  let early = false,
-    afterDelete = false,
-    groupsFirst = false;
-  for (;;) {
-    const original = best;
-    if (early) binary();
-    if (pair) duplicates();
-    else if (groupsFirst) {
-      duplicates();
-      const size = best.length;
-      deleteSpans();
-      if (best.length < size) groupsFirst = false;
-    } else {
-      const size = best.length;
-      deleteSpans();
-      const beforeGroups = best;
-      duplicates();
-      groupsFirst = size === best.length && best !== beforeGroups;
-    }
-    if (afterDelete) binary();
+  function simplify() {
     if (minimum) attempt(Array<bigint>(minimum).fill(0n));
     let previous: bigint[];
     do {
       previous = best;
       for (let i = 0; i < best.length; i++) replace(i, 0n);
     } while (!pair && previous !== best);
+  }
+  function reorder() {
     if (pair) {
       if (attempt(best.toSorted((a, b) => Number(a - b)))) {
         replace(0, 0n);
@@ -347,17 +322,12 @@ export function shrinkList(
       }
     } else if (best.length > 1) {
       attempt(best.toSorted((a, b) => Number(a - b)));
-      chunks();
     }
-    const before = best;
-    if (!early && !afterDelete) binary();
-    afterDelete =
-      original.length > best.length &&
-      best.length === minimum &&
-      minimum > 1 &&
-      before !== best;
-    early =
-      original.length === best.length && best.length > 1 && before !== best;
+  }
+  function deleteBlocks() {
+    if (!pair && best.length > 1) chunks();
+  }
+  function bisect() {
     let old;
     do {
       old = best;
@@ -371,9 +341,8 @@ export function shrinkList(
         }
       }
     } while (old !== best);
-    lowerOffset();
-    if (pair) coordinated();
-    else if (best.length) redistribute();
+  }
+  function probe() {
     for (let i = 0; i < best.length; i++) {
       replace(i, best[i] + 1n, "probe");
       replace(i, hi, "probe");
@@ -399,6 +368,23 @@ export function shrinkList(
         replace(i, best[i] + d, "inspect");
         replace(i, best[i] - d, "inspect");
       }
-    if (original === best) return tape(best);
+  }
+
+  // Stable priority within each sweep. Moving value between two slots
+  // can make progress independently of lowering both together.
+  let passes = pair ? [] : [deleteSpans];
+  passes.push(duplicates, simplify, reorder, deleteBlocks, binary, bisect,
+              lowerOffset, transfer, lowerTogether, probe);
+  for (;;) {
+    const shorter: (() => void)[] = [], changed: (() => void)[] = [], idle: (() => void)[] = [];
+    for (const pass of passes) {
+      const before = best;
+      pass();
+      if (best.length < before.length) shorter.push(pass);
+      else if (before !== best) changed.push(pass);
+      else idle.push(pass);
+    }
+    if (!shorter.length && !changed.length) return tape(best);
+    passes = [...shorter, ...changed, ...idle];
   }
 }

@@ -512,7 +512,7 @@ let list root minimum maximum q grouped hi initial evaluate =
         List.iter (fun x -> partial (set !best (n-2) x)) (targets (get (n-2)))
     with Shortened -> ()
   in
-  let redistribute () =
+  let transfer_values () =
     let n = size () in
     repeat (fun () ->
       (* Exhaust wider gaps before revisiting adjacent values. *)
@@ -523,8 +523,12 @@ let list root minimum maximum q grouped hi initial evaluate =
           let transfer x = two i x j (Z.sub total x) in
           if not (transfer Z.zero) then bisect Z.zero (get i) transfer
         done
-      done);
-    if n > 1 && Z.gt (List.fold_left Z.add Z.zero !best) hi then coordinated n
+      done)
+  in
+  let lower_together () =
+    let n = size () in
+    if n = 0 then ()
+    else if n > 1 && Z.gt (List.fold_left Z.add Z.zero !best) hi then coordinated n
     else (
       if n > 1 && n < maximum then try_list (List.take (n-1) !best);
       for k = 1 to size () - 1 do try_list (List.take k !best) done;
@@ -534,30 +538,18 @@ let list root minimum maximum q grouped hi initial evaluate =
         try_list lowered;
         partial lowered) (targets (get last)))
   in
-  let structural = ref [delete;duplicates] in
-  let rec sweep early =
-    let original = !best in
-    if early = `First then binary ();
-    let scored = List.map (fun pass ->
-      let old = !best in pass ();
-      (if size () < List.length old then -1 else Bool.to_int (old = !best)), pass)
-      !structural in
-    structural := List.map snd (List.stable_sort (fun (a,_) (b,_) -> compare a b) scored);
-    if early = `After_delete then binary ();
+  let simplify () =
     if minimum > 0 then try_list (List.init minimum (fun _ -> Z.zero));
     repeat (fun () ->
-      for i = 0 to size () - 1 do ignore (replace i Reduce Z.zero) done);
-    if size () > 1 then (try_list (List.sort Z.compare !best); chunks ());
-    let before = !best in
-    if early = `Normal then binary ();
-    let promote =
-      if size () <= 1 || before = !best then `Normal
-      else if size () = List.length original then `First
-      else if size () = minimum then `After_delete else `Normal in
+      for i = 0 to size () - 1 do ignore (replace i Reduce Z.zero) done)
+  in
+  let reorder () = if size () > 1 then try_list (List.sort Z.compare !best) in
+  let delete_blocks () = if size () > 1 then chunks () in
+  let bisect_values () =
     repeat (fun () ->
-      for i = 0 to size () - 1 do bisect Z.zero (get i) (replace i Reduce) done);
-    offset ();
-    if size () > 0 then redistribute ();
+      for i = 0 to size () - 1 do bisect Z.zero (get i) (replace i Reduce) done)
+  in
+  let probe () =
     for i = 0 to size () - 1 do
       ignore (replace i Probe (Z.succ (get i)));
       ignore (replace i Probe hi)
@@ -578,11 +570,23 @@ let list root minimum maximum q grouped hi initial evaluate =
         ignore (replace i Inspect (Z.add (get i) (Z.of_int d)));
         ignore (replace i Inspect (Z.sub (get i) (Z.of_int d)))
       done
-    done;
-    if original <> !best then sweep promote
+    done
+  in
+  (* Prioritize deletions, then value improvements, preserving the
+     preceding sweep's order among passes with equal progress. *)
+  let rec sweep passes =
+    let original = !best in
+    let scored = List.map (fun pass ->
+      let old = !best in
+      pass ();
+      (if size () < List.length old then -1 else Bool.to_int (old = !best)), pass)
+      passes in
+    if original <> !best then
+      sweep (List.map snd (List.stable_sort (fun (a,_) (b,_) -> compare a b) scored))
   in
   for i = 0 to size () - 1 do
     if Z.leq (get i) (Z.of_int 10) then ignore (replace i Inspect Z.zero)
   done;
-  sweep `Normal;
+  sweep [delete; duplicates; simplify; reorder; delete_blocks; binary;
+         bisect_values; offset; transfer_values; lower_together; probe];
   tape !best

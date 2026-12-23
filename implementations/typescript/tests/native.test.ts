@@ -1,7 +1,7 @@
 import { test, expect } from "vitest";
 import * as hegel from "@hegeldev/hegel";
 import * as gs from "@hegeldev/hegel/generators";
-import { parse, stringify, run } from "../dist/portable.js";
+import { parse, stringify, run, dispatch } from "../dist/portable.js";
 
 test("seeded intervals across the safe integer boundary", () => {
   hegel.test(
@@ -175,4 +175,17 @@ test("distinct cuts can exhaust the same required list prefix", () => {
     }
     expect(result).toMatchObject({ status: "fail", draws: [[0n, 0n, fail_at]] });
   }
+});
+
+test("list probes after deletion and passing replay", () => {
+  const program = { kind: "list" as const, minimum: 3, maximum: 5, lo: 0n, hi: 3n, fail_at: 9n };
+  const { trace } = run({ seed: 1451900n, budget: 3, program });
+  expect(trace).toHaveLength(198);
+  expect(trace[130]).toMatchObject({ accepted: true });
+  expect(trace.slice(131, 137)).toMatchObject(
+    [[3,0,3],[3,1,3],[3,3,0],[3,3,1],[3,3,2],[1,1,1]].map(xs => ({ draws: [xs.map(BigInt)] })),
+  );
+  const blob = "AXicY2dgYGBkZOBiBNLMWBgMAAQZADk=";
+  expect(dispatch({ op: "replay", program: { ...program, fail_at: 10n }, blob }))
+    .toMatchObject({ event: { verdict: "pass", draws: [[3n, 3n, 3n]] } });
 });

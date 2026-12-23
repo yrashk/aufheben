@@ -131,6 +131,26 @@ class NativeTest {
         },new Settings().seed(42).testCases(128));
     }
 
+    @Test void listPriorityAndPassingReplay() {
+        var gen = lists(integers().min(0).max(3)).minSize(3).maxSize(5);
+        var calls = new java.util.ArrayList<java.util.List<Integer>>();
+        Hegel.run(tc -> {
+            var xs = tc.draw(gen);
+            if (xs.stream().mapToInt(Integer::intValue).sum()>=9) throw new AssertionError(xs);
+        }, new Settings().seed(1451900).testCases(3), (tc,phase,outcome,accepted) ->
+            calls.add(tc.choices.stream().filter(TestCase.IntegerChoice.class::isInstance)
+                .map(c -> ((TestCase.IntegerChoice)c).value().intValueExact()).toList()));
+        assertEquals(198,calls.size());
+        assertEquals(java.util.List.of(3,0,3),calls.get(131));
+        assertEquals(java.util.List.of(1,1,1),calls.get(136));
+        var p = JsonParser.parseString("""
+            {"kind":"list","lo":0,"hi":3,"minimum":3,"maximum":5,"fail_at":10}
+            """).getAsJsonObject();
+        var event = Check.replayProgram(p,"AXicY2dgYGBkZOBiBNLMWBgMAAQZADk=").getAsJsonObject("event");
+        assertEquals("pass",event.get("verdict").getAsString());
+        assertEquals(7,event.getAsJsonArray("choice_nodes").size());
+    }
+
     @Test void repeatedRequiredChoices() {
         var gen = lists(integers().min(0).max(2)).minSize(3).maxSize(4);
         for (int threshold : new int[]{1,2}) {

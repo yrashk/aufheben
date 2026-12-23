@@ -112,7 +112,7 @@ let run req =
     | `Null | `String "run" -> false
     | _ -> invalid_arg "unsupported operation"
   in
-  let history = ref [] in
+  let history = ref [] and passing = ref None in
   let body tc =
     let x = try scalar tc (get req "program") with
       | Interrupted when phase tc = Generate ->
@@ -133,7 +133,7 @@ let run req =
     let multiple n = Z.equal (Z.rem (score ()) n) Z.zero in
     let reject = (field "even_only" = `Bool true && not (multiple (Z.of_int 2))) ||
       (field "multiple_of" <> `Null && not (multiple (num (field "multiple_of")))) in
-    let fail = if field "fail_at" = `Null then replay else
+    let fail = if field "fail_at" = `Null then replay && field "kind" <> `String "list" else
       Z.geq (score ()) (num (field "fail_at")) &&
       (field "fail_through" = `Null || Z.leq (score ()) (num (field "fail_through"))) in
     let verdict = if reject then "reject" else if fail then "fail" else "pass" in
@@ -149,7 +149,9 @@ let run req =
       "phase",`String name; "verdict",`String verdict] @ extra) in
     history := event :: !history;
     assume tc (not reject);
-    if fail then raise (Failed (failure_blob tc))
+    if fail then raise (Failed (failure_blob tc));
+    if replay && field "kind" = `String "list" && field "fail_at" <> `Null then
+      passing := Some (failure_blob tc)
   in
   let seed = if replay then 0L else Z.to_int64_unsigned (num (get req "seed")) in
   let test_cases = Option.value ~default:32 (to_int_option (get req "budget")) in
@@ -162,6 +164,8 @@ let run req =
   | exception Filter_too_much ->
     result ["status",`String "health_check"; "check",`String "filter_too_much"]
   | exception Unsatisfiable -> result ["status",`String "unsatisfiable"]
+  | exception Did_not_reproduce when Option.is_some !passing ->
+    `Assoc ["event",List.hd !history; "blob",`String (Option.get !passing)]
   | exception Failed blob when replay ->
     `Assoc ["event",List.hd !history; "blob",`String blob]
   | exception Failed blob ->

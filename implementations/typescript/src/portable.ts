@@ -1,6 +1,6 @@
 import { encode } from "./blob.js";
 import { ipv4, ipv6 } from "./addresses.js";
-import { execute, replay, type TestCase } from "./index.js";
+import { execute, replay, replayOutcome, type TestCase } from "./index.js";
 import * as gs from "./generators.js";
 import { bits, real } from "./floats.js";
 type Program =
@@ -264,12 +264,14 @@ function property(p: Program, record: (value: unknown) => void) {
 }
 export function replayEvent(program: Program, blob: string) {
   let draws: unknown[] = [];
-  const out = replay(
+  const evaluate = program.kind === "list" && program.fail_at !== undefined ? replayOutcome : replay;
+  const out = evaluate(
     property(program, (x) => (draws = program.kind === "dependent" && Array.isArray(x) ? x : [x])),
     blob,
   );
-  if (out.error !== failure) throw out.error;
-  return { phase: "final", draws, verdict: "fail", choice_nodes: out.tc.nodes };
+  if (out.verdict !== "pass" && (out.verdict !== "fail" || out.error !== failure))
+    throw new Error("Invalid replay");
+  return { phase: "final", draws, verdict: out.verdict, choice_nodes: out.tc.nodes };
 }
 export function dispatch(request: Request | { op: "replay"; program: Program; blob: string }) {
   if (request.op === undefined || request.op === "run") return run(request);

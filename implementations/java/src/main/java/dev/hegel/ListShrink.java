@@ -361,7 +361,7 @@ final class ListShrink {
         return new LinkedHashSet<>(List.of(ZERO,x.subtract(ONE)));
     }
 
-    private void coordinated() {
+    private void transfer() {
         int n = best.size();
         List<BigInteger> old;
         do {
@@ -369,6 +369,10 @@ final class ListShrink {
             for (int gap=1; gap<n && gap<8; gap++)
                 for (int i=n-gap-1; i>=0; i--) balance(i,i+gap);
         } while (!old.equals(best));
+    }
+
+    private void coordinated() {
+        int n = best.size();
         for (int i=0; i<n; i++)
             for (int j=i+1; j<n && j<=i+3; j++) decreasePair(i,j);
 
@@ -412,19 +416,13 @@ final class ListShrink {
         }
     }
 
-    private void redistribute() {
+    private void lowerTogether() {
+        if (best.isEmpty()) return;
         if (best.size()>1) {
-            if (best.stream().reduce(ZERO,BigInteger::add).compareTo(hi)>0) {
+            if (minimum==maximum || best.stream().reduce(ZERO,BigInteger::add).compareTo(hi)>0) {
                 coordinated();
                 return;
             }
-            List<BigInteger> old;
-            do {
-                old = best;
-                for (int gap=1; gap<Math.min(8,best.size()); gap++)
-                    for (int j=best.size()-1; j>=gap; j--)
-                        pair(j-gap,ZERO,j,best.get(j-gap).add(best.get(j)));
-            } while (!old.equals(best));
             if (best.size()<maximum) attempt(best.subList(0,best.size()-1));
         }
         for (int k=1; k<best.size(); k++) attempt(best.subList(0,k));
@@ -494,31 +492,18 @@ final class ListShrink {
             if (best.get(i).compareTo(TEN)<=0) replace(i,ZERO,Mode.INSPECT);
         boolean fixed = minimum==maximum;
         if (fixed) attempt(List.of(ZERO,ZERO));
-        boolean early = false, afterDelete = false, groupsFirst = false;
-        List<BigInteger> start;
-        do {
-            start = best;
-            if (early) binary();
-            // Prioritize successful passes, keeping stable order on ties.
-            if (fixed) duplicates();
-            else if (groupsFirst) {
-                duplicates();
-                int n = best.size();
-                deleteSpans();
-                if (best.size()<n) groupsFirst = false;
-            } else {
-                deleteSpans();
-                var beforeGroups = best;
-                duplicates();
-                groupsFirst = start.size()==best.size() && !beforeGroups.equals(best);
-            }
-            if (afterDelete) binary();
+        List<Runnable> passes = new ArrayList<>();
+        if (!fixed) passes.add(this::deleteSpans);
+        passes.add(this::duplicates);
+        passes.add(() -> {
             if (minimum>0) attempt(Collections.nCopies(minimum,ZERO));
             List<BigInteger> previous;
             do {
                 previous = best;
                 for (int i=0; i<best.size(); i++) replace(i,ZERO,Mode.REDUCE);
             } while (!fixed && previous!=best);
+        });
+        passes.add(() -> {
             if (fixed) {
                 if (attempt(best.stream().sorted().toList()))
                     for (int i=0;i<2;i++) replace(i,ZERO,Mode.REDUCE);
@@ -527,18 +512,33 @@ final class ListShrink {
                     for (int i=0;i<2;i++) evaluate(List.of(tail),"shrink",false);
             } else if (best.size()>1) {
                 attempt(best.stream().sorted().toList());
-                chunks();
             }
-            var before = best;
-            if (!early && !afterDelete) binary();
-            afterDelete = minimum>1 && best.size()==minimum && start.size()>minimum && !before.equals(best);
-            early = best.size()>1 && start.size()==best.size() && !before.equals(best);
-            bisect();
-            offset();
-            if (fixed) coordinated();
-            else if (!best.isEmpty()) redistribute();
-            probe();
-        } while (!start.equals(best));
+        });
+        if (!fixed) passes.add(() -> { if (best.size()>1) chunks(); });
+        passes.add(this::binary);
+        passes.add(this::bisect);
+        passes.add(this::offset);
+        passes.add(this::transfer);
+        passes.add(this::lowerTogether);
+        passes.add(this::probe);
+        // Preserve the previous order among passes of equal priority.
+        while (true) {
+            var shorter = new ArrayList<Runnable>();
+            var changed = new ArrayList<Runnable>();
+            var idle = new ArrayList<Runnable>();
+            for (Runnable pass : passes) {
+                var before = best;
+                pass.run();
+                if (best.size()<before.size()) shorter.add(pass);
+                else if (!before.equals(best)) changed.add(pass);
+                else idle.add(pass);
+            }
+            if (shorter.isEmpty() && changed.isEmpty()) break;
+            passes.clear();
+            passes.addAll(shorter);
+            passes.addAll(changed);
+            passes.addAll(idle);
+        }
         var last = evaluate(tape(best),"final",false);
         if (last.failure()==null) return flaky();
         return Hegel.failed(last.tc(),last.failure(),stats(),Tape.encode(last.tc().choices));
