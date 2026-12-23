@@ -323,7 +323,7 @@ json execute(const json& request) {
         else draw_program(tc,p,draws);
     };
     if (request.value("op","run") == "replay") {
-        // Preserve the consumed prefix even when the list threshold now passes.
+        // Preserve the consumed prefix even when a changed predicate passes.
         // Public hegel::test still reports a stale failure on a normal return.
         struct Replay { json event; std::string blob; };
         try {
@@ -331,7 +331,8 @@ json execute(const json& request) {
                 bool failed = p.at("kind")=="tree";
                 try { property(tc); }
                 catch (const Failure&) { failed = true; }
-                if (!failed && (p.at("kind") != "list" || !p.contains("fail_at"))) return;
+                bool inspect = p.at("kind") == "list" || p.at("kind") == "integer";
+                if (!failed && (!inspect || !p.contains("fail_at"))) return;
                 throw Replay{{{"phase","final"},{"verdict",failed ? "fail" : "pass"},{"draws",draws},
                               {"choice_nodes",nodes_of(tc.state())}},
                              engine::detail::blob(tc.state().consumed())};

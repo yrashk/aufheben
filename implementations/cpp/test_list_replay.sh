@@ -15,3 +15,17 @@ pair='{"seed":0,"budget":32,"program":{"kind":"list","minimum":2,"maximum":2,"lo
 reply=$(printf '%s\n' "$pair" | "$worker")
 test "$(printf '%s\n' "$reply" | grep -o '"phase"' | wc -l)" -eq 21
 printf '%s\n' "$reply" | grep -Fq '"draws":[[0,1]],"phase":"final","verdict":"fail"'
+
+# Scalar replays can pass on either side of the failure interval.
+integer_replay() {
+    printf '{"op":"replay","program":{"kind":"integer","lo":0,"hi":20,%s},"blob":"%s"}\n' \
+        "$1" "$2" | "$worker"
+}
+for predicate in '"fail_at":11' '"fail_at":0,"fail_through":9'; do
+    result=$(integer_replay "$predicate" AAEAAAAACgEAAAAK)
+    printf '%s\n' "$result" | grep -Fq '"draws":[10],"phase":"final","verdict":"pass"'
+    printf '%s\n' "$result" | grep -Fq '"blob":"AAEAAAAACgEAAAAK"'
+done
+integer_replay '"fail_at":11,"multiple_of":3' AAEAAAAACgEAAAAK | grep -Fq '"error":'
+integer_replay '"fail_at":11' AAEAAAAACgEAAAAV | grep -Fq '"error":'
+integer_replay '"fail_at":11' AAEAAAAACgEAAAA= | grep -Fq '"error":'

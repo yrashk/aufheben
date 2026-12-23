@@ -494,8 +494,12 @@ json replay_program(const json& p, const std::string& blob) {
                     auto divisor = big_bound(p.at("multiple_of"));
                     if (divisor == 0 || x%divisor != 0) return;
                 }
-                if (!p.contains("fail_at") || x < big_bound(p.at("fail_at")) ||
-                    (p.contains("fail_through") && x > big_bound(p.at("fail_through")))) return;
+                if (!p.contains("fail_at")) return;
+                if (x < big_bound(p.at("fail_at")) ||
+                    (p.contains("fail_through") && x > big_bound(p.at("fail_through")))) {
+                    if (p.at("kind") != "integer") return;
+                    verdict = "pass";
+                }
             } else draw = tc.draw(compile(p));
             throw Replay{{{"draws",json::array({draw})},{"phase","final"},{"verdict",verdict},
                            {"choice_nodes",nodes_of(tc)}},hegel::detail::blob(tc.consumed())};

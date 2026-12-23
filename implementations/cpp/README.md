@@ -382,3 +382,20 @@ and one boundary witness. Before the scheduler change each worker
 differed on three histories. Both now pass all seven replay variants,
 55 independent replays and 55 changed predicates. The remaining 59
 programs passed during generation and supplied no failure blob.
+
+### Integer replay after a predicate change
+
+Both comparison workers retain the passing callback and consumed choices
+when an integer lies outside a changed failure interval. Public
+`hegel::test` still reports a stale failure. The [worker regression](test_list_replay.sh)
+replays 10 with a failure threshold of 11 and again with a failure
+interval of 0 through 9. Both return a pass on the original tape.
+Rejecting 10 with a divisibility constraint, replaying 21 outside the
+draw bounds or truncating the tape each returns an error.
+
+To check wide values as well, run from `properties/` with both workers built.
+
+```sh
+python recheck.py reports/signed-wide.json --replay-only --check-fixed \
+  --worker ../implementations/cpp/build/check --worker ../implementations/cpp/build/adapted-worker
+```
