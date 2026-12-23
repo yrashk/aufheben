@@ -57,3 +57,12 @@ every attempt back before calling the property and recording the trace.
 The [single-block compressor](hegel/short_deflate.v) follows the Go port
 and miniz_oxide 0.8.9 ([license](LICENSE.miniz)) through 147 payload bytes.
 Larger tapes may have different envelope bytes.
+
+**Child streams.** [BranchPlan](hegel/branches.v) derives four state
+words from the selected parent and inherits the parent's weights. It
+groups parent choices for copy attempts and stores child choices by
+creation order while preserving the callback order separately.
+[Scalar descent](hegel/shrink.v) retries structural deletions at each
+level and retains interrupted trials. The [worker](branches.v) projects
+the pinned frontend's generator and primitive spans, including zero-width
+spans when a deletion interrupts the leaf draw.

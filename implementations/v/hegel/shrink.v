@@ -145,6 +145,7 @@ fn (mut s Reducer) simplify() {
 }
 
 enum Pass {
+	delete_leaf
 	zero
 	positive
 	simplify
@@ -154,8 +155,9 @@ enum Pass {
 	neighbors
 }
 
-fn (mut s Reducer) run_pass(pass Pass) {
+fn (mut s Reducer) run_pass(pass Pass, depth int) {
 	match pass {
+		.delete_leaf { s.interrupt(depth, 9) }
 		.zero { s.try_value(0, false) }
 		.positive {
 			if s.best < 0 { s.try_value(-s.best, false) }
@@ -185,6 +187,10 @@ fn (mut s Reducer) run_pass(pass Pass) {
 }
 
 fn (mut r Runner) shrink(x i64) !i64 {
+	return r.shrink_at(x, 0)!
+}
+
+fn (mut r Runner) shrink_at(x i64, depth int) !i64 {
 	lo, hi := r.gen.low, r.gen.high
 	if u64(hi) - u64(lo) > u64(max_i64) - 5 { return error('shrink distance too large') }
 	origin := math.max(lo, math.min(hi, i64(0)))
@@ -197,10 +203,35 @@ fn (mut r Runner) shrink(x i64) !i64 {
 		best:   initial
 		origin: origin
 		sign:   sign
-		coarse: lo == 0 && x <= 10
+		coarse: depth == 0 && lo == 0 && x <= 10
 	}
 	s.seen[initial] = true
+	s.descend(0, depth)
+	r.trace = s.runner.trace.clone()
+	return origin + sign * s.best
+}
+
+fn (mut s Reducer) descend(level int, depth int) {
+	if level < depth {
+		// Only descent can improve a chain. Retry that pass first on
+		// improvement, then repeat the interrupted structural attempts.
+		if level > 0 { s.interrupt(level, 9) }
+		s.interrupt(level + 1, 1)
+		start := s.best
+		for {
+			old := s.best
+			s.descend(level + 1, depth)
+			if old == s.best { break }
+		}
+		if start != s.best {
+			s.descend(level + 1, depth)
+			if level > 0 { s.interrupt(level, 9) }
+			s.interrupt(level + 1, 1)
+		}
+		return
+	}
 	mut order := [Pass.zero, .positive, .simplify, .binary, .adjacent, .bounds, .neighbors]
+	if depth > 0 { order.insert(1, Pass.delete_leaf) }
 	for {
 		mut improved := []Pass{}
 		mut idle := []Pass{}
@@ -208,17 +239,15 @@ fn (mut r Runner) shrink(x i64) !i64 {
 			start := s.best
 			for {
 				before := s.best
-				s.run_pass(pass)
+				s.run_pass(pass, depth)
 				if s.best == before || pass == .neighbors { break }
 			}
 			if s.best != start { improved << pass } else { idle << pass }
 		}
 		if improved.len == 0 {
-			r.trace = s.runner.trace.clone()
-			return origin + sign * s.best
+			return
 		}
 		improved << idle
 		order = improved.clone()
 	}
-	return error('no result')
 }

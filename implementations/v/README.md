@@ -119,7 +119,7 @@ Sized generation and single-value replay support up to 1,024 bytes or
 Unicode scalars. Sized shrinking remains unsupported.
 Series support covers generation and copy attempts. Collection
 shrinking, general nested composition, floating draws, wider shrink
-spans, clone schedules and database behavior remain open.
+spans, multi-value branch reductions and database behavior remain open.
 
 Scalar and sized replay read the first choice and validate the structure
 of all declared trailing records, including nested clones up to depth
@@ -268,3 +268,39 @@ python recheck.py reports/signed-wide.json reports/wide-offset-before.json \
 The first two runs matched 58 boundary cases and 1,548 generated tape
 variants. The historical run matched 323 failure replays and 323 changed
 predicates. It skipped 60 histories without a failure.
+
+## Child streams
+
+A `BranchPlan` numbers children from one in creation order. Its property
+receives integers and Booleans in draw order. Here the callback fails for
+values at least 17. The runner shrinks the nested choice and independently
+replays the resulting failure tape.
+
+```v
+import hegel
+import math.big
+
+fn main() {
+    bounds := hegel.WideIntegers{ low: big.zero_int, high: big.integer_from_int(100) }
+    plan := hegel.BranchPlan{
+        steps: [
+            hegel.BranchStep{ op: .branch },
+            hegel.BranchStep{ op: .branch, source: 1 },
+            hegel.BranchStep{ op: .integer, source: 2, bounds: bounds },
+        ]
+        shrink: true
+    }
+    property := fn (xs []hegel.BranchValue) hegel.Verdict {
+        if (xs[0] as big.Integer) >= big.integer_from_int(17) { return .fail }
+        return .pass
+    }
+    run := plan.check(hegel.Settings{ seed: 5, budget: 80 }, property)!
+    replay := plan.replay(run.blob, property)!
+    assert (replay.trace[0].draws[0] as big.Integer) == big.integer_from_int(17)
+}
+```
+
+Generation and replay support fixed schedules with nested children and
+interleaved draws. Each stream may consume a prefix of its saved choices.
+Setting `shrink` requires one integer at the end of a chain with span
+at most 2⁶³ − 6. Pair and sibling reduction remain open.

@@ -49,6 +49,7 @@ pub:
 }
 
 pub struct Event {
+	interrupted_depth int
 pub:
 	phase    Phase
 	verdict  Verdict
