@@ -3653,7 +3653,7 @@ second record (`AAIAAAAAAAA=`) the reference raises `InvalidArgument`.
 Appending an empty clone (`AAIAAAAAAAAFAAAAAA==`) produces a valid
 failure at 0. The worker must re-encode just the zero it consumed.
 
-### Counted draws across nineteen paths
+### Counted draws and replay
 
 The shared matrix uses eighteen counted families. A program draws a count
 and then that many integers, with a constant upper bound or a bound
@@ -3671,9 +3671,12 @@ uses maximum 11 and seed 16. The groups are 9, 3 and 1. Removing only
 these attempts preserves the final result and fails trace comparison.
 
 The [joint comparison](reports/counted-joint-matrix.json) combines those
-Erlang cases with an [SBCL campaign](reports/sbcl-counted.json) and
-[one-case budgets](reports/counted-one-single.json). The 585 entries
-include 583 distinct combinations of program, seed and budget. The
+Erlang cases with an [SBCL campaign](reports/sbcl-counted.json),
+[one-case budgets](reports/counted-one-single.json) and 288 newly generated
+[TypeScript cases](reports/typescript-counted.json). The 873 entries
+include 870 distinct combinations of program, seed and budget. One
+Erlang witness is repeated as a reduction. SBCL and TypeScript each
+generated one repeated input, at counts eight and nine respectively. The
 [initial replay controls](reports/counted-pass-errors.json) showed nine
 workers that returned errors on all 76 changed predicates. The [strict
 comparison](reports/counted-joint-replay.json) requires the complete
@@ -3688,7 +3691,7 @@ then one beyond it. Only the latter tape should be rejected. A missing
 predicate remains an error, including on scalar and affine requests.
 
 Build the [worker arrays](#checking-the-saved-list-regressions) in
-`properties/` and select the paths measured at d302341.
+`properties/` and select the paths measured at afd7135.
 
 ```bash
 (cd ../implementations/go && CGO_ENABLED=0 go build -o /tmp/go200 ./cmd/worker)
@@ -3702,17 +3705,26 @@ for i in "${!ids[@]}"; do
   cmd=${cmds[2*i+1]}
   case $name in
     clojure*|sbcl|elixir*|erlang) new+=(--worker "$name" "$cmd") ;;
-    lean|zig|odin|go|ruby*|racket|python*|nim|julia|nassersala|semantical) ;;
+    typescript|lean|zig|odin|go|ruby*|racket|python*|nim|julia|nassersala|semantical) ;;
     *) continue ;;
   esac
   names+=("$name")
   commands+=(--worker "$cmd")
   counted+=(--worker "$name" "$cmd")
 done
+(cd ../implementations/typescript && npm test)
+families=()
+for family in $(python -c 'import json; print(*sorted(b["family"] for b in json.load(open("reports/typescript-counted.json"))["batches"]))'); do
+  families+=(--family "$family")
+done
+python differential.py --seed 1452019 --cases 16 --vary-budget "${families[@]}" \
+  --out /tmp/typescript-counted.json --worker node ../implementations/typescript/dist/worker.js
+python matrix.py --out /tmp/ts.json --worker typescript "node ../implementations/typescript/dist/worker.js"
 python matrix.py --out /tmp/six.json "${new[@]}"
-python report_matrix.py reports/{erlang-counted-before,sbcl-counted,counted-one-single}.json \
+python report_matrix.py reports/{erlang-counted-before,sbcl-counted,counted-one-single,typescript-counted}.json \
   --out /tmp/generation.json "${counted[@]}"
-python recheck.py reports/counted-one-single.json --replay-only --check-fixed \
+python recheck.py reports/{erlang-counted-before,sbcl-counted,counted-one-single,typescript-counted}.json \
+  --replay-only --check-fixed \
   "${commands[@]}" --ids "${names[@]}" --record /tmp/replay.json
 python counted_replay.py reports/counted-replay.json "${commands[@]}"
 python counted_replay.py reports/counted-replay-shrunk.json --all-histories "${commands[@]}"

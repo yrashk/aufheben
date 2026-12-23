@@ -1289,14 +1289,15 @@
       "category": "Replay",
       "title": "A passing count still requires its elements",
       "case": "Replay the count 1 followed by 0. Change the failure interval so only count 0 fails. A complete replay draws both integers and passes.",
-      "body": "The original failure tape is `AAIAAAAACgEAAAABAAoBAAAAAA==`. Its count determines the number of draws. The predicate applies to the count after the element has been read.\n\n| Edit | Expected worker response |\n| --- | --- |\n| Change the failing count to zero | Return both draws, verdict pass and the consumed tape |\n| Remove the failure predicate | Reject the reproduction request |\n| Omit the element or exceed its bound | Reject the tape |\n\n[Nine of the thirteen earlier paths](properties/reports/counted-pass-errors.json) returned an error for all 76 changed predicates. That response did not establish whether the property ran. Separately, the [removed predicate probes](properties/reports/removed-predicate-before.json) caught an unconditional failure in Odin, Lean and both Swift workers. The public reference runner signals that the failure disappeared. The comparison protocol also checks the completed callback for a changed predicate.\n\nThe [new checks](properties/README.md#counted-draws-across-nineteen-paths) cover the paths that match the ranked counted-draw property. The generation table counts the saved reduction separately, even though it repeats the original Erlang witness.",
+      "body": "The original failure tape is `AAIAAAAACgEAAAABAAoBAAAAAA==`. Its count determines the number of draws. The predicate applies to the count after the element has been read.\n\n| Edit | Expected worker response |\n| --- | --- |\n| Change the failing count to zero | Return both draws, verdict pass and the consumed tape |\n| Remove the failure predicate | Reject the reproduction request |\n| Omit the element or exceed its bound | Reject the tape |\n\n[Nine of the thirteen earlier paths](properties/reports/counted-pass-errors.json) returned an error for all 76 changed predicates. That response did not establish whether the property ran. Separately, the [removed predicate probes](properties/reports/removed-predicate-before.json) caught an unconditional failure in Odin, Lean and both Swift workers. The public reference runner signals that the failure disappeared. The comparison protocol also checks the completed callback for a changed predicate.\n\nThe [new checks](properties/README.md#counted-draws-and-replay) cover the paths that match the ranked counted-draw property. The generation table counts the saved reduction separately, even though it repeats the original Erlang witness.",
       "matrix": "counted-joint-matrix.json",
       "strict_replay": "counted-joint-replay.json",
       "replay_family": "counted-draws",
       "campaigns": {
         "erlang-counted-before.json": "Erlang generation and continuation cases with the retained witness",
         "sbcl-counted.json": "All eighteen counted families with fresh seeds and budgets",
-        "counted-one-single.json": "One-case budgets with a minimum count of one"
+        "counted-one-single.json": "One-case budgets with a minimum count of one",
+        "typescript-counted.json": "TypeScript campaign covering eighteen count and suffix families"
       }
     }
   ]

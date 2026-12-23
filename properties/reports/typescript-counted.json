@@ -1,0 +1,3705 @@
+{
+  "seed": 1452019,
+  "cases": 16,
+  "control": false,
+  "batches": [
+    {
+      "family": "counted-continuation",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 15,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 0,
+            "fail_through": 0
+          },
+          "seed": 7624080738303460543,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 16,
+            "sized": false,
+            "multiple_of": 5,
+            "fail_at": 0,
+            "fail_through": 2
+          },
+          "seed": 7624080738303468735,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 65,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 0,
+            "fail_through": 8
+          },
+          "seed": 7624080738303464639,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 63,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 0,
+            "fail_through": 39
+          },
+          "seed": 7624080738303460480,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 16,
+            "sized": false,
+            "multiple_of": 2,
+            "fail_at": 0,
+            "fail_through": 16
+          },
+          "seed": 7624080738303469543,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 65,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 0,
+            "fail_through": 32
+          },
+          "seed": 7624080738090344265,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 63,
+            "sized": false,
+            "multiple_of": 4,
+            "fail_at": 0,
+            "fail_through": 40
+          },
+          "seed": 7624080738303459031,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 33,
+            "sized": true,
+            "multiple_of": 5,
+            "fail_at": 0,
+            "fail_through": 5
+          },
+          "seed": 7624080738303460581,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 15,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 0,
+            "fail_through": 11
+          },
+          "seed": 7624080738302750935,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 32,
+            "sized": false,
+            "multiple_of": 2,
+            "fail_at": 0,
+            "fail_through": 0
+          },
+          "seed": 10822663335406091073,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 32,
+            "sized": false,
+            "multiple_of": 4,
+            "fail_at": 0,
+            "fail_through": 8
+          },
+          "seed": 7624080738303458112,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 16,
+            "sized": true,
+            "multiple_of": 3,
+            "fail_at": 0,
+            "fail_through": 4
+          },
+          "seed": 7624080738303788810,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 65,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 0,
+            "fail_through": 20
+          },
+          "seed": 7624080738303468017,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 64,
+            "sized": false,
+            "multiple_of": 5,
+            "fail_at": 0,
+            "fail_through": 9
+          },
+          "seed": 7624080738303474114,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 31,
+            "sized": true,
+            "multiple_of": 4,
+            "fail_at": 0,
+            "fail_through": 8
+          },
+          "seed": 7624080738303461377,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 16,
+            "sized": true,
+            "multiple_of": 4,
+            "fail_at": 0,
+            "fail_through": 6
+          },
+          "seed": 7624080738303459564,
+          "budget": 11
+        }
+      ]
+    },
+    {
+      "family": "counted-draws",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 1
+          },
+          "seed": 15455433497563819320,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9
+          },
+          "seed": 15455433497563818865,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8
+          },
+          "seed": 15455433548255984418,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10
+          },
+          "seed": 15455433497563817931,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10
+          },
+          "seed": 15455433497563773066,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10
+          },
+          "seed": 15455433497563819463,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 1
+          },
+          "seed": 15455433497563819304,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5
+          },
+          "seed": 15455433497563774654,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8
+          },
+          "seed": 17852231117206383929,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8
+          },
+          "seed": 15455433497563796742,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 1
+          },
+          "seed": 15455433497563818695,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 1
+          },
+          "seed": 15455433497540446102,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 6
+          },
+          "seed": 15455433497563819322,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10
+          },
+          "seed": 15455433497563819391,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 1
+          },
+          "seed": 15455433497563817272,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10
+          },
+          "seed": 15455433497563819463,
+          "budget": 11
+        }
+      ]
+    },
+    {
+      "family": "counted-eight",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 8,
+            "fail_through": 8
+          },
+          "seed": 6988740676778293166,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 8,
+            "fail_through": 8
+          },
+          "seed": 6988728828999928052,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 8,
+            "fail_through": 9
+          },
+          "seed": 6988740676778292817,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 8,
+            "fail_through": 8
+          },
+          "seed": 6988740677134148643,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 8,
+            "fail_at": 6,
+            "fail_through": 9
+          },
+          "seed": 6988740676778293167,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": false,
+            "multiple_of": 8,
+            "fail_at": 8,
+            "fail_through": 8
+          },
+          "seed": 6988740676778292524,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 8,
+            "fail_at": 5,
+            "fail_through": 8
+          },
+          "seed": 6988740676778292897,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 8,
+            "fail_through": 8
+          },
+          "seed": 6988740681730478711,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 8,
+            "fail_at": 5,
+            "fail_through": 9
+          },
+          "seed": 6988740676781807496,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 8,
+            "fail_through": 8
+          },
+          "seed": 6988740676778293008,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 8,
+            "fail_through": 8
+          },
+          "seed": 6988740676778293008,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 8,
+            "fail_through": 8
+          },
+          "seed": 6988740676778218198,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 8,
+            "fail_through": 8
+          },
+          "seed": 6988740676778218198,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": true,
+            "multiple_of": 8,
+            "fail_at": 8,
+            "fail_through": 8
+          },
+          "seed": 6988740676778293157,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 8,
+            "fail_through": 9
+          },
+          "seed": 6988740951656200110,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 8,
+            "fail_at": 2,
+            "fail_through": 9
+          },
+          "seed": 6988740676778293164,
+          "budget": 1
+        }
+      ]
+    },
+    {
+      "family": "counted-exact-length",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 578051483917107412,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 7,
+            "fail_through": 7
+          },
+          "seed": 578051483917107592,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 8,
+            "fail_through": 8
+          },
+          "seed": 578051487714991088,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 578051484057157462,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": false,
+            "multiple_of": 4,
+            "fail_at": 4,
+            "fail_through": 4
+          },
+          "seed": 578051483912063021,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 578051483917121764,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 578025021102167640,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 4,
+            "sized": false,
+            "multiple_of": 2,
+            "fail_at": 4,
+            "fail_through": 4
+          },
+          "seed": 578051484211721859,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": false,
+            "multiple_of": 7,
+            "fail_at": 7,
+            "fail_through": 7
+          },
+          "seed": 578051483918575850,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 10,
+            "fail_at": 10,
+            "fail_through": 10
+          },
+          "seed": 578051483917091540,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 5,
+            "fail_at": 10,
+            "fail_through": 10
+          },
+          "seed": 578051483917108436,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 578052761622455805,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 4,
+            "fail_through": 4
+          },
+          "seed": 578051483917109666,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 17868692589792444202,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 9,
+            "fail_through": 9
+          },
+          "seed": 17868692589792444202,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 17868692589792444202,
+          "budget": 9
+        }
+      ]
+    },
+    {
+      "family": "counted-filter",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2,
+            "sized": false,
+            "multiple_of": 2
+          },
+          "seed": 10708086180189971143,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 31,
+            "sized": false,
+            "multiple_of": 11
+          },
+          "seed": 10708086180189964400,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 27,
+            "sized": true,
+            "multiple_of": 3
+          },
+          "seed": 10708086180173434161,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 26,
+            "sized": true,
+            "multiple_of": 12
+          },
+          "seed": 10708086180189976222,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 28,
+            "sized": false,
+            "multiple_of": 7
+          },
+          "seed": 10708086180189970969,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 17,
+            "sized": true,
+            "multiple_of": 6
+          },
+          "seed": 10708086180189660043,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 31,
+            "sized": true,
+            "multiple_of": 4
+          },
+          "seed": 10708086180189971136,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 4,
+            "sized": false,
+            "multiple_of": 2
+          },
+          "seed": 10708086180190003013,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 29,
+            "sized": false,
+            "multiple_of": 20
+          },
+          "seed": 10708086180189977912,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": true,
+            "multiple_of": 3
+          },
+          "seed": 16962029930374356280,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 14,
+            "sized": false,
+            "multiple_of": 15
+          },
+          "seed": 10708086180189903275,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 30,
+            "sized": false,
+            "multiple_of": 20
+          },
+          "seed": 10708086180673357811,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 15,
+            "sized": false,
+            "multiple_of": 6
+          },
+          "seed": 10708086180189973063,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": true,
+            "multiple_of": 4
+          },
+          "seed": 10708086180164595082,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 13,
+            "sized": false,
+            "multiple_of": 2
+          },
+          "seed": 10708086180187873991,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 25,
+            "sized": true,
+            "multiple_of": 12
+          },
+          "seed": 10708086076840495106,
+          "budget": 2
+        }
+      ]
+    },
+    {
+      "family": "counted-filter-window",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2,
+            "sized": false,
+            "multiple_of": 2,
+            "fail_at": 0,
+            "fail_through": 0
+          },
+          "seed": 970713236354110235,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": false,
+            "multiple_of": 6,
+            "fail_at": 0,
+            "fail_through": 3
+          },
+          "seed": 970713236354110034,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 4,
+            "sized": false,
+            "multiple_of": 2,
+            "fail_at": 0,
+            "fail_through": 1
+          },
+          "seed": 970713236354112283,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": false,
+            "multiple_of": 5,
+            "fail_at": 1,
+            "fail_through": 4
+          },
+          "seed": 970713236354110237,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": false,
+            "multiple_of": 2,
+            "fail_at": 2,
+            "fail_through": 6
+          },
+          "seed": 970713236354110436,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 4,
+            "sized": false,
+            "multiple_of": 2,
+            "fail_at": 2,
+            "fail_through": 3
+          },
+          "seed": 970713236354126378,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 2,
+            "fail_at": 2,
+            "fail_through": 3
+          },
+          "seed": 970713236354110232,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 4,
+            "sized": false,
+            "multiple_of": 2,
+            "fail_at": 2,
+            "fail_through": 2
+          },
+          "seed": 970713237439376612,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": true,
+            "multiple_of": 2,
+            "fail_at": 2,
+            "fail_through": 5
+          },
+          "seed": 970713236354110238,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 2,
+            "fail_at": 2,
+            "fail_through": 5
+          },
+          "seed": 970713236354111222,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 2,
+            "fail_at": 2,
+            "fail_through": 3
+          },
+          "seed": 970713236354120244,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true,
+            "multiple_of": 7,
+            "fail_at": 1,
+            "fail_through": 3
+          },
+          "seed": 970713236354109947,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 10,
+            "fail_at": 1,
+            "fail_through": 3
+          },
+          "seed": 970713236354109668,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 5,
+            "fail_at": 0,
+            "fail_through": 10
+          },
+          "seed": 970713236354110404,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 4,
+            "sized": false,
+            "multiple_of": 2,
+            "fail_at": 2,
+            "fail_through": 2
+          },
+          "seed": 970713236354109791,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": false,
+            "multiple_of": 5,
+            "fail_at": 1,
+            "fail_through": 1
+          },
+          "seed": 970713236354113293,
+          "budget": 31
+        }
+      ]
+    },
+    {
+      "family": "counted-five",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 5,
+            "fail_through": 5
+          },
+          "seed": 9680084366227800943,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 5,
+            "fail_through": 6
+          },
+          "seed": 9680084366227820403,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true,
+            "multiple_of": 5,
+            "fail_at": 5,
+            "fail_through": 6
+          },
+          "seed": 7802276987732515695,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 5,
+            "fail_through": 6
+          },
+          "seed": 9680084366217023029,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": false,
+            "multiple_of": 5,
+            "fail_at": 3,
+            "fail_through": 5
+          },
+          "seed": 9680084211451842918,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true,
+            "multiple_of": 5,
+            "fail_at": 4,
+            "fail_through": 7
+          },
+          "seed": 9680084366227800941,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 5,
+            "fail_at": 1,
+            "fail_through": 10
+          },
+          "seed": 9680084366227802009,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 5,
+            "fail_through": 9
+          },
+          "seed": 9679673825793704815,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true,
+            "multiple_of": 5,
+            "fail_at": 5,
+            "fail_through": 5
+          },
+          "seed": 9680084366227801040,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 5,
+            "fail_through": 6
+          },
+          "seed": 9680084366227801994,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true,
+            "multiple_of": 5,
+            "fail_at": 2,
+            "fail_through": 6
+          },
+          "seed": 9680084366227800932,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 5,
+            "fail_through": 6
+          },
+          "seed": 9680084366227801994,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true,
+            "multiple_of": 5,
+            "fail_at": 2,
+            "fail_through": 6
+          },
+          "seed": 9680084366227800932,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 5,
+            "fail_through": 7
+          },
+          "seed": 9680084359793454145,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 5,
+            "fail_at": 3,
+            "fail_through": 7
+          },
+          "seed": 9680084366227800226,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 5,
+            "fail_at": 3,
+            "fail_through": 7
+          },
+          "seed": 9680084366227800226,
+          "budget": 9
+        }
+      ]
+    },
+    {
+      "family": "counted-four",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 4,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 4,
+            "fail_through": 4
+          },
+          "seed": 16726113620614154074,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": true,
+            "multiple_of": 4,
+            "fail_at": 2,
+            "fail_through": 5
+          },
+          "seed": 16726113620614158170,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": false,
+            "multiple_of": 4,
+            "fail_at": 3,
+            "fail_through": 4
+          },
+          "seed": 16726113620614308453,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 4,
+            "fail_through": 5
+          },
+          "seed": 16726113620614161199,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": true,
+            "multiple_of": 4,
+            "fail_at": 1,
+            "fail_through": 4
+          },
+          "seed": 16726113620614154075,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 4,
+            "fail_through": 4
+          },
+          "seed": 16726113620614152620,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 4,
+            "fail_through": 5
+          },
+          "seed": 16726113620613784211,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 4,
+            "fail_through": 5
+          },
+          "seed": 16726113620614153584,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 4,
+            "sized": true,
+            "multiple_of": 4,
+            "fail_at": 4,
+            "fail_through": 4
+          },
+          "seed": 16726113620614153755,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 4,
+            "fail_through": 5
+          },
+          "seed": 16726113620470576929,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 4,
+            "fail_at": 2,
+            "fail_through": 5
+          },
+          "seed": 16726113620614154072,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 4,
+            "fail_at": 2,
+            "fail_through": 5
+          },
+          "seed": 16726113620614154072,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 6,
+            "sized": false,
+            "multiple_of": 4,
+            "fail_at": 4,
+            "fail_through": 6
+          },
+          "seed": 16726113620614151852,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 6,
+            "sized": true,
+            "multiple_of": 4,
+            "fail_at": 4,
+            "fail_through": 6
+          },
+          "seed": 16726113620614151852,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true,
+            "multiple_of": 4,
+            "fail_at": 1,
+            "fail_through": 4
+          },
+          "seed": 16726113620614153926,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 4,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 4,
+            "fail_through": 4
+          },
+          "seed": 16726113620614417577,
+          "budget": 11
+        }
+      ]
+    },
+    {
+      "family": "counted-nine",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 9,
+            "fail_through": 9
+          },
+          "seed": 18389455496101491651,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 9,
+            "fail_through": 9
+          },
+          "seed": 18389455496081051995,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 9,
+            "fail_at": 5,
+            "fail_through": 9
+          },
+          "seed": 18389455496101483850,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 9,
+            "fail_through": 9
+          },
+          "seed": 18389455496100228501,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 9,
+            "fail_at": 4,
+            "fail_through": 9
+          },
+          "seed": 18389455496101491659,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 9,
+            "fail_through": 9
+          },
+          "seed": 18389455527853120149,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 9,
+            "fail_at": 5,
+            "fail_through": 10
+          },
+          "seed": 18389455496101491543,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 9,
+            "fail_at": 4,
+            "fail_through": 9
+          },
+          "seed": 18389455496101491523,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 9,
+            "fail_at": 9,
+            "fail_through": 9
+          },
+          "seed": 18389455496101468434,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 9,
+            "fail_at": 4,
+            "fail_through": 9
+          },
+          "seed": 18389455496100876268,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 9,
+            "fail_at": 9,
+            "fail_through": 9
+          },
+          "seed": 57288577608059964,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 9,
+            "fail_through": 9
+          },
+          "seed": 18389455496101429799,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 9,
+            "fail_at": 9,
+            "fail_through": 10
+          },
+          "seed": 18389455496101491656,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 9,
+            "fail_at": 6,
+            "fail_through": 9
+          },
+          "seed": 18389455496101491711,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 9,
+            "fail_through": 9
+          },
+          "seed": 18389455496101491658,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 9,
+            "fail_through": 9
+          },
+          "seed": 18389455496101491658,
+          "budget": 2
+        }
+      ]
+    },
+    {
+      "family": "counted-one",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 1,
+            "sized": false,
+            "fail_at": 1,
+            "fail_through": 1
+          },
+          "seed": 15062771745126816497,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "fail_at": 1,
+            "fail_through": 3
+          },
+          "seed": 15062771745126815427,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2,
+            "sized": false,
+            "fail_at": 1,
+            "fail_through": 1
+          },
+          "seed": 13909850240519969521,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": false,
+            "fail_at": 1,
+            "fail_through": 4
+          },
+          "seed": 15062771745126816330,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": false,
+            "fail_at": 1,
+            "fail_through": 1
+          },
+          "seed": 15062771745126816632,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true,
+            "fail_at": 1,
+            "fail_through": 2
+          },
+          "seed": 15062771745127086600,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2,
+            "sized": true,
+            "fail_at": 1,
+            "fail_through": 1
+          },
+          "seed": 15062774080807175363,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": false,
+            "fail_at": 1,
+            "fail_through": 3
+          },
+          "seed": 15062771745126816526,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": false,
+            "fail_at": 1,
+            "fail_through": 4
+          },
+          "seed": 15062771745126816481,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true,
+            "fail_at": 1,
+            "fail_through": 2
+          },
+          "seed": 15062771745125598178,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2,
+            "sized": false,
+            "fail_at": 1,
+            "fail_through": 1
+          },
+          "seed": 15062771745126824689,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2,
+            "sized": false,
+            "fail_at": 1,
+            "fail_through": 1
+          },
+          "seed": 15062771745127641242,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": false,
+            "fail_at": 1,
+            "fail_through": 4
+          },
+          "seed": 15062771745126814449,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 1,
+            "sized": false,
+            "fail_at": 1,
+            "fail_through": 1
+          },
+          "seed": 15062771745126835470,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 4,
+            "sized": false,
+            "fail_at": 1,
+            "fail_through": 2
+          },
+          "seed": 15062771745127243423,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "fail_at": 1,
+            "fail_through": 4
+          },
+          "seed": 15062771745409465940,
+          "budget": 33
+        }
+      ]
+    },
+    {
+      "family": "counted-seven",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 7,
+            "fail_through": 7
+          },
+          "seed": 14034769931164646297,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 7,
+            "fail_through": 7
+          },
+          "seed": 14034769931164608347,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 7,
+            "fail_at": 3,
+            "fail_through": 8
+          },
+          "seed": 14034769931164232215,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 7,
+            "fail_at": 1,
+            "fail_through": 8
+          },
+          "seed": 14034769931165103373,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 7,
+            "fail_at": 5,
+            "fail_through": 7
+          },
+          "seed": 14034769931164646329,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 7,
+            "fail_through": 7
+          },
+          "seed": 14034769931164621921,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 7,
+            "fail_at": 4,
+            "fail_through": 7
+          },
+          "seed": 14034769931164645630,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 7,
+            "fail_through": 7
+          },
+          "seed": 14034769931164645702,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 7,
+            "fail_through": 9
+          },
+          "seed": 14034769931164641175,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 7,
+            "fail_at": 6,
+            "fail_through": 9
+          },
+          "seed": 13635346179399681126,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 7,
+            "fail_at": 2,
+            "fail_through": 7
+          },
+          "seed": 14034769931144478888,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": true,
+            "multiple_of": 7,
+            "fail_at": 3,
+            "fail_through": 8
+          },
+          "seed": 14034769931164645785,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 7,
+            "fail_at": 5,
+            "fail_through": 8
+          },
+          "seed": 14034769931159343890,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 7,
+            "fail_through": 8
+          },
+          "seed": 14034769931164646289,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 7,
+            "fail_at": 5,
+            "fail_through": 8
+          },
+          "seed": 14034769931159343890,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 7,
+            "fail_through": 10
+          },
+          "seed": 14034769931124786385,
+          "budget": 64
+        }
+      ]
+    },
+    {
+      "family": "counted-six",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 6,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 6,
+            "fail_through": 6
+          },
+          "seed": 2634055111841447812,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 6,
+            "fail_at": 5,
+            "fail_through": 7
+          },
+          "seed": 2634055111841439038,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 6,
+            "fail_through": 6
+          },
+          "seed": 2634055111841588937,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 6,
+            "sized": false,
+            "multiple_of": 6,
+            "fail_at": 3,
+            "fail_through": 6
+          },
+          "seed": 2634055111841447556,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 6,
+            "fail_through": 7
+          },
+          "seed": 2634055111841473608,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 6,
+            "fail_at": 5,
+            "fail_through": 7
+          },
+          "seed": 2634055113126441972,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 6,
+            "fail_at": 2,
+            "fail_through": 9
+          },
+          "seed": 2634055111844545750,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 6,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 6,
+            "fail_through": 6
+          },
+          "seed": 15812688961868103803,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": false,
+            "multiple_of": 6,
+            "fail_at": 2,
+            "fail_through": 6
+          },
+          "seed": 2634055111841439620,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 6,
+            "fail_through": 9
+          },
+          "seed": 2634055111841447803,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 6,
+            "fail_at": 2,
+            "fail_through": 7
+          },
+          "seed": 2634055111841447811,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 6,
+            "fail_at": 2,
+            "fail_through": 7
+          },
+          "seed": 2634055111841447811,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 6,
+            "fail_at": 2,
+            "fail_through": 7
+          },
+          "seed": 2634055111841447811,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 6,
+            "fail_through": 7
+          },
+          "seed": 2634055111841447810,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 6,
+            "fail_through": 7
+          },
+          "seed": 2634055111841446982,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 6,
+            "fail_through": 7
+          },
+          "seed": 2634055111841446982,
+          "budget": 3
+        }
+      ]
+    },
+    {
+      "family": "counted-ten",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 10,
+            "fail_through": 10
+          },
+          "seed": 11343426241715138520,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 10,
+            "fail_at": 10,
+            "fail_through": 10
+          },
+          "seed": 11343426241715135998,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 10,
+            "fail_at": 4,
+            "fail_through": 10
+          },
+          "seed": 11343426241715138504,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 10,
+            "fail_through": 10
+          },
+          "seed": 11343426241715137415,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 10,
+            "fail_at": 5,
+            "fail_through": 10
+          },
+          "seed": 11343426244108984474,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 10,
+            "fail_through": 10
+          },
+          "seed": 11343426245201527489,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 10,
+            "fail_through": 10
+          },
+          "seed": 11343426241715138523,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 10,
+            "fail_through": 10
+          },
+          "seed": 11343426241715037001,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 10,
+            "fail_at": 8,
+            "fail_through": 10
+          },
+          "seed": 11343426241715138017,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 10,
+            "fail_at": 6,
+            "fail_through": 10
+          },
+          "seed": 11343426241715138087,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 10,
+            "fail_through": 10
+          },
+          "seed": 11343426241715115958,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 10,
+            "fail_at": 9,
+            "fail_through": 10
+          },
+          "seed": 11343426241715138504,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 10,
+            "fail_at": 9,
+            "fail_through": 10
+          },
+          "seed": 11343426241715138504,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 10,
+            "fail_at": 6,
+            "fail_through": 10
+          },
+          "seed": 11343426241715138525,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 10,
+            "fail_at": 6,
+            "fail_through": 10
+          },
+          "seed": 11343426241715138525,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 10,
+            "fail_through": 10
+          },
+          "seed": 11343426241715138514,
+          "budget": 10
+        }
+      ]
+    },
+    {
+      "family": "counted-three",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 1,
+            "fail_through": 3
+          },
+          "seed": 12371428055677308720,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 12372687420608717229,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": true,
+            "multiple_of": 3,
+            "fail_at": 1,
+            "fail_through": 3
+          },
+          "seed": 12371428055677308556,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 2,
+            "fail_through": 3
+          },
+          "seed": 12371428055587546658,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": true,
+            "multiple_of": 3,
+            "fail_at": 1,
+            "fail_through": 3
+          },
+          "seed": 13597078938831906352,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": true,
+            "multiple_of": 3,
+            "fail_at": 2,
+            "fail_through": 3
+          },
+          "seed": 12371428055677308002,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 2,
+            "fail_through": 3
+          },
+          "seed": 12371428055677308688,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": true,
+            "multiple_of": 3,
+            "fail_at": 2,
+            "fail_through": 3
+          },
+          "seed": 12371518199759102411,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 12371428055669932702,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 12371428055677306595,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": true,
+            "multiple_of": 3,
+            "fail_at": 2,
+            "fail_through": 3
+          },
+          "seed": 12371428055677308813,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 12371428055677308756,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 12371428055677307152,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 12371428055677307152,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": true,
+            "multiple_of": 3,
+            "fail_at": 2,
+            "fail_through": 3
+          },
+          "seed": 12371428055675862001,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 2,
+            "fail_through": 3
+          },
+          "seed": 12371428055677384892,
+          "budget": 12
+        }
+      ]
+    },
+    {
+      "family": "counted-three-wide",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 4,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 5325398801290955589,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": true,
+            "multiple_of": 3,
+            "fail_at": 1,
+            "fail_through": 4
+          },
+          "seed": 5325398801290955678,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 3,
+            "fail_through": 9
+          },
+          "seed": 5325398307238006590,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 3,
+            "fail_at": 3,
+            "fail_through": 5
+          },
+          "seed": 5325398801290955962,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 6,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 5325398801290955605,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 3,
+            "fail_through": 5
+          },
+          "seed": 5325422615866801620,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 3,
+            "fail_through": 5
+          },
+          "seed": 5325398801290955350,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 4,
+            "sized": true,
+            "multiple_of": 3,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 5325398801290955594,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 1,
+            "fail_through": 3
+          },
+          "seed": 5325398801290955683,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "multiple_of": 3,
+            "fail_at": 3,
+            "fail_through": 7
+          },
+          "seed": 5325398801186782005,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "multiple_of": 3,
+            "fail_at": 3,
+            "fail_through": 7
+          },
+          "seed": 5325398801186782005,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 3,
+            "fail_through": 8
+          },
+          "seed": 5325398801290958934,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": false,
+            "multiple_of": 1,
+            "fail_at": 3,
+            "fail_through": 8
+          },
+          "seed": 5325398801290958934,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 1,
+            "fail_at": 3,
+            "fail_through": 10
+          },
+          "seed": 5325398801290954248,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 3,
+            "fail_at": 2,
+            "fail_through": 4
+          },
+          "seed": 5325398801290955586,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "multiple_of": 3,
+            "fail_at": 2,
+            "fail_through": 4
+          },
+          "seed": 5325398801290955586,
+          "budget": 33
+        }
+      ]
+    },
+    {
+      "family": "counted-two",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2,
+            "sized": false,
+            "fail_at": 2,
+            "fail_through": 2
+          },
+          "seed": 8016742490740463366,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2,
+            "sized": false,
+            "fail_at": 2,
+            "fail_through": 2
+          },
+          "seed": 8016742490740463374,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": true,
+            "fail_at": 2,
+            "fail_through": 5
+          },
+          "seed": 8016742490734495753,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9,
+            "sized": false,
+            "fail_at": 2,
+            "fail_through": 3
+          },
+          "seed": 8016742490740464250,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true,
+            "fail_at": 2,
+            "fail_through": 2
+          },
+          "seed": 8016742490740463430,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 6,
+            "sized": true,
+            "fail_at": 2,
+            "fail_through": 2
+          },
+          "seed": 8016742490740462920,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": false,
+            "fail_at": 2,
+            "fail_through": 2
+          },
+          "seed": 8016742490740463481,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2,
+            "sized": false,
+            "fail_at": 2,
+            "fail_through": 2
+          },
+          "seed": 8016742490740186502,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": true,
+            "fail_at": 2,
+            "fail_through": 3
+          },
+          "seed": 8016742490740574627,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 6,
+            "sized": true,
+            "fail_at": 2,
+            "fail_through": 2
+          },
+          "seed": 8016742491570604157,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "fail_at": 2,
+            "fail_through": 2
+          },
+          "seed": 10430001582969088249,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 10,
+            "sized": true,
+            "fail_at": 2,
+            "fail_through": 10
+          },
+          "seed": 10430001582969088249,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2,
+            "sized": true,
+            "fail_at": 2,
+            "fail_through": 2
+          },
+          "seed": 10430001582969088249,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 6,
+            "sized": false,
+            "fail_at": 2,
+            "fail_through": 3
+          },
+          "seed": 8016742490740164288,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": false,
+            "fail_at": 2,
+            "fail_through": 6
+          },
+          "seed": 10430001582969088249,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": false,
+            "fail_at": 2,
+            "fail_through": 4
+          },
+          "seed": 8016744774337790182,
+          "budget": 1
+        }
+      ]
+    },
+    {
+      "family": "counted-zero",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 0,
+            "sized": false,
+            "fail_at": 0,
+            "fail_through": 0
+          },
+          "seed": 3662056925803618012,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 23,
+            "sized": true,
+            "fail_at": 0,
+            "fail_through": 18
+          },
+          "seed": 3662056925803610403,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 23,
+            "sized": false,
+            "fail_at": 0,
+            "fail_through": 3
+          },
+          "seed": 3662056925803634979,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 15,
+            "sized": true,
+            "fail_at": 0,
+            "fail_through": 6
+          },
+          "seed": 3662056925803622083,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 0,
+            "sized": false,
+            "fail_at": 0,
+            "fail_through": 0
+          },
+          "seed": 3662056925803618010,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 24,
+            "sized": true,
+            "fail_at": 0,
+            "fail_through": 11
+          },
+          "seed": 3662056925803618012,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 13,
+            "sized": true,
+            "fail_at": 0,
+            "fail_through": 10
+          },
+          "seed": 3662056925867723061,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 13,
+            "sized": true,
+            "fail_at": 0,
+            "fail_through": 11
+          },
+          "seed": 3662056925803617701,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 11,
+            "sized": false,
+            "fail_at": 0,
+            "fail_through": 0
+          },
+          "seed": 3662056925803770414,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 25,
+            "sized": true,
+            "fail_at": 0,
+            "fail_through": 24
+          },
+          "seed": 3662056925803613965,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 4,
+            "sized": true,
+            "fail_at": 0,
+            "fail_through": 4
+          },
+          "seed": 3662056925803617500,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 18,
+            "sized": false,
+            "fail_at": 0,
+            "fail_through": 1
+          },
+          "seed": 3662056925803617942,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 11,
+            "sized": false,
+            "fail_at": 0,
+            "fail_through": 10
+          },
+          "seed": 3662056925803617976,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 26,
+            "sized": false,
+            "fail_at": 0,
+            "fail_through": 12
+          },
+          "seed": 3662056925803617923,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 16,
+            "sized": false,
+            "fail_at": 0,
+            "fail_through": 10
+          },
+          "seed": 3662056925803617987,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 3,
+            "sized": true,
+            "fail_at": 0,
+            "fail_through": 3
+          },
+          "seed": 3662056925803627024,
+          "budget": 2
+        }
+      ]
+    },
+    {
+      "family": "sized-draws",
+      "cases": 16,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2,
+            "sized": true
+          },
+          "seed": 8409404243177466189,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 16,
+            "sized": true
+          },
+          "seed": 8409404243177479654,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 26,
+            "sized": true
+          },
+          "seed": 8409404243177466178,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2,
+            "sized": true
+          },
+          "seed": 8409404243177466194,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 19,
+            "sized": true
+          },
+          "seed": 8409404243177465522,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 27,
+            "sized": true
+          },
+          "seed": 8409404243177467231,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 31,
+            "sized": true
+          },
+          "seed": 8409404243177466701,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8,
+            "sized": true
+          },
+          "seed": 8409404243177466162,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 12,
+            "sized": true
+          },
+          "seed": 8409404243083105102,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 22,
+            "sized": true
+          },
+          "seed": 8409404243177466197,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 6,
+            "sized": true
+          },
+          "seed": 8409404243177467570,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 7,
+            "sized": true
+          },
+          "seed": 8409404243177457997,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 15,
+            "sized": true
+          },
+          "seed": 18335024475976144562,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 17,
+            "sized": true
+          },
+          "seed": 8409404243177466178,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2,
+            "sized": true
+          },
+          "seed": 8409404243177466701,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 18,
+            "sized": true
+          },
+          "seed": 8409404240938901872,
+          "budget": 32
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

@@ -1,105 +1,113 @@
 {
   "hegeltest": "0.6.1",
   "libhegel": "0.53.8",
-  "revision": "d302341db5b39a0818a9a26b5576596f9cc5af0f",
+  "revision": "afd7135670cb810057cb73e408cec610f891df43",
   "sources": {
-    "counted-one-single.json": "f0165023eadbfe3c6d4e160c95865c6466b3a6500cb36a7eb1405e62dc0419da"
+    "counted-one-single.json": "f0165023eadbfe3c6d4e160c95865c6466b3a6500cb36a7eb1405e62dc0419da",
+    "erlang-counted-before.json": "ee16e33b2e8714f2344d6a5b42e290321f269cd926c765987da0ce1dc11968f1",
+    "sbcl-counted.json": "9b9d05feefca1c226d72a396319ca9900becc3f333735345b6e276c55e5b9b3c",
+    "typescript-counted.json": "7ec8e2784d6894997e06178a282b6bc7a654345eaa30496c0da0e377929b0eaa"
   },
   "workers": {
     "clojure": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "clojure-adapted": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "elixir": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "elixir-adapted": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "erlang": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "go": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "julia": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "lean": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "nassersala": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "nim": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "odin": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "python": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "python-frontend": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "racket": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "ruby": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "ruby-meganemura-adapted": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "sbcl": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "semantical": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
+    },
+    "typescript": {
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     },
     "zig": {
-      "changed": 76,
-      "replays": 76,
-      "skipped": 52
+      "changed": 490,
+      "replays": 490,
+      "skipped": 383
     }
   }
 }

@@ -3155,7 +3155,7 @@ The remaining eleven paths without full counted coverage are the two
 C++ paths, C#, F#, Haskell, Java, both OCaml paths, both Rust paths
 and TypeScript.
 
-At d302341, the [joint campaign](properties/README.md#counted-draws-across-nineteen-paths)
+At d302341, the [joint campaign](properties/README.md#counted-draws-and-replay)
 matched all 11,115 generation comparisons across the 19 paths. On each
 path the 128 unshrunk tapes supplied 1,799 checks and the 64 shrunk tapes
 supplied 975, including repeated historical controls. All 52,706 replay
@@ -3169,3 +3169,28 @@ a property that depends on arbitrary element values or multiple counted
 draws remains open. The ranked sample still has 101 families matched by
 every path. See F175 and F176 for the grouped reductions, changed
 predicates and the distinction between passing and missing predicates.
+
+
+### TypeScript counted draws at afd7135
+
+TypeScript on Node 24.22.3 matched 142 of 168 families, up from 124.
+Its 852 matches include all 108 ranked counted cases. The matrix now
+has 23,520 matches and 6,720 unsupported or errored cases, with no
+completed differences. Both C++ paths, C#, F#, Haskell, Java, both OCaml
+paths and both Rust paths still lack counted coverage.
+
+All 136 native tests passed. The [counted tests](implementations/typescript/tests/counted.test.ts)
+exercise the public callback and failure replay, including the seed 16
+regression. The worker matched all 64 saved histories, 975 checks on
+shrunk tapes and 1,799 checks on unshrunk tapes. The reducer discovers
+the minimum by executing the callback. The count-only and maximum
+restrictions above still apply.
+
+
+The [expanded campaign](properties/README.md#counted-draws-and-replay)
+includes 288 new entries at seed 1452019. Across the 20 paths, all
+17,460 generation comparisons matched. Each path reproduced 490 failures
+and returned the complete passing event after the predicate changed.
+The other 383 entries had no failure tape. The standalone TypeScript
+verifier matched 739 runs, 25,261 calls and 198 failure replays. The
+26 remaining TypeScript gaps in this sample concern cloned streams.

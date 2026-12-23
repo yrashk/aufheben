@@ -40,7 +40,7 @@ python differential.py --family bigint --cases 600 --vary-budget --out /tmp/fres
 python differential.py --family integer --cases 12 --vary-budget --seed 4628297716282153373 --control --out /tmp/control.json --worker node "$worker"
 ```
 
-All 132 tests pass, including the pinned upstream tests for text, binary
+All 136 tests pass, including the pinned upstream tests for text, binary
 and floats. The native verifier requires every frozen program to be
 supported. It matched 739 runs, 25,261 calls and 198 failure replays.
 The control command deliberately alters forced flags.

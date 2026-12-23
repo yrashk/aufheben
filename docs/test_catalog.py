@@ -196,9 +196,16 @@ class CatalogTest(unittest.TestCase):
         replay_name = 'counted-joint-replay.json'
         report = json.loads((directory / matrix_name).read_text())
         inputs, workers = supplemental_data(report, directory)
-        self.assertEqual(len(inputs), 585)
-        self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 583)
-        self.assertEqual(len(workers), 19)
+        self.assertEqual(len(inputs), 873)
+        self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 870)
+        ranked = json.loads((directory / 'matrix.json').read_text())
+        families = {row['family'] for row in ranked['inputs'] if row['program']['kind'] == 'counted'}
+        fresh = json.loads((directory / 'typescript-counted.json').read_text())
+        self.assertEqual({b['family'] for b in fresh['batches']}, families)
+        self.assertTrue(all(len(b['inputs']) == 16 and b['failures'] == 0 for b in fresh['batches']))
+        self.assertTrue(all(ranked['workers'][worker][family]['matched'] == ranked['count']
+                            for worker in workers for family in families))
+        self.assertEqual(len(workers), 20)
         self.assertTrue(all(row['matched'] == len(inputs) for row in workers.values()))
         old = json.loads((directory / 'counted-pass-errors.json').read_text())
         self.assertEqual(old['sha256'], report['sources'][old['source']]['sha256'])
@@ -206,7 +213,10 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(len(old['errors']), 9)
         self.assertTrue(all(row['count'] == 76 and row['example'] for row in old['errors'].values()))
         summary = strict_replay_summary(directory, matrix_name, replay_name, 'counted-draws')
-        self.assertIn('matched 76 failures and 76 changed predicates', summary)
+        self.assertIn('matched 490 failures and 490 changed predicates', summary)
+        replay = json.loads((directory / replay_name).read_text())
+        self.assertEqual(replay['sources'].keys(), report['sources'].keys())
+        self.assertEqual(replay['revision'], report['revision'])
         with self.assertRaisesRegex(ValueError, 'Missing strict replay worker'):
             strict_replay_summary(directory, matrix_name, replay_name)
 
