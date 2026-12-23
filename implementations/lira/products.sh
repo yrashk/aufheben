@@ -7,10 +7,21 @@ b='{"kind":"weighted","p":0.5}'
 z='{"kind":"weighted","p":0.0}'
 pair() { printf '{"kind":"tuple","parts":[%s,%s]}' "$1" "$2"; }
 last_draw() {
-    printf '{"seed":0,"budget":11,"program":%s}\n' "$1" |
+    printf '{"seed":%s,"budget":%s,"program":%s}\n' "${2:-0}" "${3:-11}" "$1" |
         build/worker | sed 's/.*"draws":\(.*\),"phase".*/\1/'
 }
 flat=$(printf '{"kind":"tuple","parts":[%s,%s,%s,%s]}' "$a" "$z" "$b" "$z")
 grouped=$(pair "$(pair "$a" "$z")" "$(pair "$b" "$z")")
 test "$(last_draw "$flat")" = '[[false,false,false,false]]'
 test "$(last_draw "$grouped")" = '[[[true,false],[false,false]]]'
+
+# Copying the first tuple replaces -67 with the first alternative to -65.
+positive='{"kind":"integer","lo":33,"hi":36}'
+negative='{"kind":"integer","lo":-68,"hi":-65}'
+mixed=$(pair "$(pair "$a" "$(pair "$positive" "$b")")" "$(pair "$b" "$(pair "$negative" "$a")")")
+test "$(last_draw "$mixed" 1467011 10)" = '[[[false,[35,true]],[true,[-67,false]]]]'
+test "$(last_draw "$mixed" 1467011 11)" = '[[[false,[35,true]],[false,[-66,true]]]]'
+
+# Hegel's CDF starts bending beyond 256. A uniform sampler would give 261.
+test "$(last_draw '{"kind":"integer","lo":6,"hi":261}' 1439 1)" = '[260]'
+test "$(last_draw '{"kind":"integer","lo":-5,"hi":-5}' 42 1)" = '[-5]'

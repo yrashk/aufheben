@@ -37,7 +37,20 @@
 01 ah-pool.
    02 ah-element usage binary-long occurs 256.
 01 ah-size usage binary-long.
-01 ah-absolute usage binary-long.
+01 ah-weights.
+   02 ah-weight usage comp-2 occurs 4.
+01 ah-total usage comp-2.
+01 ah-power usage binary-long.
+01 ah-bound usage comp-2.
+01 ah-position usage comp-2.
+01 ah-left usage comp-2.
+01 ah-coordinate usage comp-2.
+*> Scale the CDF by dividing out Alpha and centering it at zero.
+*> Density is the outer derivative at 256. Offset is outer(256)
+*> minus 0.5 minus 256 times that derivative.
+78 ah-density value 0.00011766388187814011.
+78 ah-offset value 0.16949782665870367.
+78 ah-log2 value 0.6931471805599453.
 01 ah-threshold pic 9v99.
 01 ah-denominator pic 9(36) packed-decimal.
 01 ah-significand pic 9(16) packed-decimal.

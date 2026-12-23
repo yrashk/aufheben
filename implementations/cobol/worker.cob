@@ -20,10 +20,10 @@ copy "aufheben-data.cpy".
 01 p-text pic x(48).
 01 forced-text pic x(5).
 01 verdict-text pic x(6).
-01 output-number pic -(4)9.
-01 lo-text pic -(4)9.
-01 hi-text pic -(4)9.
-01 value-text pic x(5).
+01 output-number pic -(5)9.
+01 lo-text pic -(5)9.
+01 hi-text pic -(5)9.
+01 value-text pic x(6).
 01 result-text pic x(64).
 01 parse-error usage binary-char.
 01 pos-in-program usage binary-long.
@@ -50,7 +50,7 @@ copy "aufheben-data.cpy".
         03 flag-probability pic 9v9(37) packed-decimal.
         03 flag-p-text pic x(48).
         03 flag-forced pic x(5).
-        03 leaf-value pic x(5).
+        03 leaf-value pic x(6).
 copy "tuple-data.cpy".
 procedure division.
     perform forever
@@ -97,16 +97,16 @@ request-case.
       when '"integer"'
         move 0 to boolean-case
         move '"lo":' to field-name perform extract-field
-        if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 4
+        if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 6
             perform unsupported exit paragraph
         end-if
         compute ah-min = function numval(field-token)
         move '"hi":' to field-name perform extract-field
-        if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 4
+        if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 6
             perform unsupported exit paragraph
         end-if
         compute ah-max = function numval(field-token)
-        if ah-min < -255 or ah-max > 255 or ah-min > ah-max or ah-max - ah-min > 255
+        if ah-min < -32768 or ah-max > 32767 or ah-min > ah-max
             perform unsupported exit paragraph
         end-if
         move ah-min to lo-text move ah-max to hi-text
@@ -293,13 +293,13 @@ finish-part.
 compile-integer.
     if function test-numval(frame-low(depth-now)) not = 0
        or function test-numval(frame-high(depth-now)) not = 0
-       or function length(function trim(frame-low(depth-now))) > 4
-       or function length(function trim(frame-high(depth-now))) > 4
+       or function length(function trim(frame-low(depth-now))) > 6
+       or function length(function trim(frame-high(depth-now))) > 6
         move 1 to parse-error exit paragraph
     end-if
     compute ah-min = function numval(frame-low(depth-now))
     compute ah-max = function numval(frame-high(depth-now))
-    if ah-min < -255 or ah-max > 255 or ah-min > ah-max or ah-max - ah-min > 255
+    if ah-min < -32768 or ah-max > 32767 or ah-min > ah-max
         move 1 to parse-error exit paragraph
     end-if
     move ah-min to leaf-low(item-count)

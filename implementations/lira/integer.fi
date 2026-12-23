@@ -1,0 +1,196 @@
+; Integer slots pack lo and hi in two signed 16-bit fields. s2 contains
+; the slot descriptor, s3 the field index and s4 the callback mode.
+draw_integer:
+    call bounds
+    jeq r4, r5, lowest
+    jeq s4, 1, sample_integer
+    jeq s4, 0, clamp_zero
+    call supplied
+    jlt r0, r4, clamp_zero
+    jle r0, r5, integer_done
+clamp_zero:
+    set r0, 0
+    jlt r0, r4, positive_interval
+    jle r0, r5, centered
+    mov r0, r5
+    jmp centered
+positive_interval:
+    mov r0, r4
+centered:
+    ; A copied integer outside the destination uses the first alternative
+    ; to the simplest value. Prefer increasing, then decrease.
+    jeq s4, 0, integer_done
+    jge r0, r5, previous_integer
+    add r0, 1
+    jmp integer_done
+previous_integer:
+    sub r0, 1
+    jmp integer_done
+lowest:
+    mov r0, r4
+integer_done:
+    set r1, 0
+    return
+
+bounds:
+    mov r4, s2
+    shl r4, 48
+    sar r4, 48
+    mov r5, s2
+    shl r5, 32
+    sar r5, 48
+    return
+
+sample_integer:
+    ; Build a sorted, unique pool of endpoints and special values.
+    ; In this domain these are -8..8 and signed 2^n or (2^n - 1).
+    mov r0, r4
+    set r1, 0
+    mov r2, s0
+    add r2, 664
+pool_loop:
+    jeq r0, r4, pool_add
+    jeq r0, r5, pool_add
+    mov r3, r0
+    jge r3, 0, magnitude
+    set r3, 0
+    sub r3, r0
+magnitude:
+    jle r3, 8, pool_add
+    mov r6, r3
+    sub r6, 1
+    and r6, r3
+    jeq r6, 0, pool_add
+    mov r6, r3
+    add r6, 1
+    and r6, r3
+    jne r6, 0, pool_next
+pool_add:
+    st [r2 + 0], r0
+    add r2, 8
+    add r1, 1
+pool_next:
+    add r0, 1
+    jle r0, r5, pool_loop
+    ; Probability = pool size / 100 (always below the 0.5 cap).
+    push r1
+    call child_word
+    pop r1
+    shr r0, 11
+    mul r0, 100
+    mov r2, r1
+    shl r2, 53
+    jge r0, r2, sample_cdf
+    mov s2, r1
+    add s0, 32
+    call index
+    sub s0, 32
+    shl r0, 3
+    add r0, s0
+    ld r0, [r0 + 664]
+    jmp integer_done
+
+sample_cdf:
+    call child_word
+    shr r0, 11
+    mov r6, r0
+    call bounds
+    mov r0, r4
+    sub r0, 1
+    call boundary
+    mov r3, r0
+    mov r0, r5
+    call boundary
+    sub r0, r3
+    ; Multiply the interval mass by a 53-bit fraction without an
+    ; overflowing intermediate. The least significant bit enters first.
+    set r1, 53
+    set r2, 0
+scale_loop:
+    mov r5, r6
+    and r5, 1
+    jeq r5, 0, halve
+    add r2, r0
+halve:
+    shr r2, 1
+    shr r6, 1
+    sub r1, 1
+    jne r1, 0, scale_loop
+    mov r6, r2
+    add r6, r3
+    call bounds
+bisect:
+    jeq r4, r5, lowest
+    mov r3, r4
+    add r3, r5
+    sar r3, 1
+    mov r0, r3
+    call boundary
+    jlt r6, r0, lower_half
+    mov r4, r3
+    add r4, 1
+    jmp bisect
+lower_half:
+    mov r5, r3
+    jmp bisect
+
+; CDF at x = k + 0.5, centered at zero, measured in units of the
+; central density and scaled by 2^44. The center is exactly linear.
+; For x > 256, z = log2(1+x)/13, F(x)=0.5+0.5*z/sqrt(2+z*z).
+; Tail constants are round(2^44 * (256 + (F(x)-F(256))/F'(256))).
+; Mirror negative boundaries at k' = -1-k.
+boundary:
+    mov r1, r0
+    jge r1, 0, nonnegative
+    set r1, 0
+    sub r1, r0
+    sub r1, 1
+nonnegative:
+    jge r1, 256, tail
+    mov r2, r1
+    shl r2, 1
+    add r2, 1
+    shl r2, 43
+signed_mass:
+    jlt r0, 0, negative_mass
+    mov r0, r2
+    return
+negative_mass:
+    set r0, 0
+    sub r0, r2
+    return
+tail:
+    set r2, 4512386439044010
+    jeq r1, 256, signed_mass
+    set r2, 4529904598229131
+    jeq r1, 257, signed_mass
+    set r2, 4547349299135969
+    jeq r1, 258, signed_mass
+    set r2, 4564721128366227
+    jeq r1, 259, signed_mass
+    set r2, 4582020665621531
+    jeq r1, 260, signed_mass
+    set r2, 4599248483810501
+    jeq r1, 261, signed_mass
+    set r2, 4616405149153762
+    jeq r1, 262, signed_mass
+    set r2, 4633491221286944
+    jeq r1, 263, signed_mass
+    set r2, 4650507253361707
+    jeq r1, 264, signed_mass
+    set r2, 4667453792144850
+    jeq r1, 265, signed_mass
+    set r2, 4684331378115541
+    jeq r1, 266, signed_mass
+    set r2, 4701140545560707
+    jeq r1, 267, signed_mass
+    set r2, 4717881822668629
+    jeq r1, 268, signed_mass
+    set r2, 4734555731620786
+    jeq r1, 269, signed_mass
+    set r2, 4751162788681979
+    jeq r1, 270, signed_mass
+    set r2, 4767703504288781
+    jeq r1, 271, signed_mass
+    set r2, 4784178383136344
+    jmp signed_mass

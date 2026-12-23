@@ -123,3 +123,40 @@ for (const listing of document.querySelectorAll('.lesson .listing')) {
     timer = setTimeout(() => { button.textContent = 'Copy example'; }, 3000);
   });
 }
+
+// Keep the full table of contents usable without JavaScript.
+const finder = document.querySelector('.chapter-search');
+const chapters = [...document.querySelectorAll('.chapters')];
+if (finder && chapters.length) {
+  finder.hidden = false;
+  const input = finder.querySelector('input');
+  const status = finder.querySelector('[role=status]');
+  let expanded;
+  function findChapter() {
+    const term = input.value.trim().toLowerCase();
+    if (term && !expanded) expanded = chapters.map(section => section.open);
+    let count = 0;
+    chapters.forEach((section, i) => {
+      let found = false;
+      for (const link of section.querySelectorAll('a')) {
+        link.hidden = !link.textContent.toLowerCase().includes(term);
+        if (!link.hidden) {
+          count++;
+          found = true;
+        }
+      }
+      section.hidden = !found;
+      if (term) section.open = found;
+      else if (expanded) section.open = expanded[i];
+    });
+    if (!term) expanded = undefined;
+    status.textContent = term ? (count ? count + (count === 1 ? ' section' : ' sections') : 'No matching headings') : '';
+  }
+  input.addEventListener('input', findChapter);
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      document.querySelector('.chapters a:not([hidden])')?.click();
+    }
+  });
+}

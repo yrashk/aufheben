@@ -194,7 +194,6 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
 .reading{display:block;padding-top:12px}
 .reading aside{display:flex;position:static;flex-wrap:wrap;gap:6px 16px;margin-bottom:24px}
 .reading aside>a{padding:0;border:0;font-size:14px;text-decoration:underline}
-.reading aside details{display:none}
 .identity a:first-of-type{margin:0}
 .identity{gap:6px 18px;font-size:14px}
 .worker{padding:12px}
@@ -252,3 +251,15 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
 }
 .listing .codehead button{font:inherit;color:#fff;background:transparent;border:1px solid #899f93;border-radius:4px;padding:6px 10px}
 .listing .codehead button:is(:hover,:focus-visible){background:#c8dfd8;color:#20251f}
+.chapter-search{padding:0 0 16px;width:100%}
+.chapter-search label{display:block;font-weight:600;margin-bottom:5px}
+.chapter-search input{width:100%;min-width:0;background:transparent;border:1px solid var(--dim);padding:8px;font:inherit;color:inherit}
+.chapter-search span{display:block;font-size:14px;color:var(--dim)}
+.reading aside .chapters a[hidden]{display:none}
+.reading aside .chapters a{border-left:2px solid var(--line);line-height:1.35}
+.reading aside .chapters a:is(:hover,:focus-visible){border-color:var(--red);background:#efece2}
+@media(max-width:850px){
+  .reading aside .chapters{flex-basis:100%;font-size:16px}
+  .reading aside .chapters a{padding-block:10px}
+  .reading aside .chapter-search{padding-bottom:6px}
+}
