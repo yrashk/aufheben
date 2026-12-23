@@ -8,6 +8,8 @@ both negations representable.
 Run [the example](example.adb) from this directory with
 `./build.sh && build/example`.
 
+[Build and check](#build-and-check)
+
 ```ada
 with Hegel; use Hegel;
 with Ada.Text_IO; use Ada.Text_IO;

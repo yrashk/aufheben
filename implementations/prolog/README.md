@@ -5,6 +5,8 @@
 A proof of the predicate counts as a pass. Compare a claim about squares with
 a claim that every generated integer is nonnegative.
 
+[Run the two checks](#run-the-two-checks)
+
 ```prolog
 :- use_module(aufheben).
 
@@ -22,6 +24,11 @@ The first check succeeds 100 times. The second finds −1, so the goal succeeds
 by matching `counterexample(-1)`.
 
 ---
+
+## Run the two checks
+
+Save the example as `example.pl` next to `aufheben.pl`. From that directory run
+`swipl -q -s example.pl -g example -t halt`. A successful run exits silently.
 
 A budget greater than one starts with the simplest value. Here zero passes
 and the next draw is −1. Each callback receives a fresh child stream.

@@ -5,6 +5,8 @@
 Open the adapted module and combine two constant generators. Each draw chooses
 a branch.
 
+[Build and test](#build-and-test)
+
 ```ocaml
 open Hegel_adapted
 open Hegel

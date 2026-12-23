@@ -5,6 +5,8 @@
 Use a do block to test each integer drawn from −100 through 100. The range
 keeps multiplication safely within machine limits.
 
+[Prepare the Julia project](#prepare-the-julia-project)
+
 ```julia
 using Aufheben
 
@@ -19,6 +21,8 @@ Zero is the interesting boundary. Replace `>=` with `>` to make its square a
 counterexample.
 
 ---
+
+## Prepare the Julia project
 
 **From scratch.** This package introduces a new API.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)

@@ -179,6 +179,10 @@ def render_guide(path, p, siblings, prefix, *, first_property=False):
             if url.startswith('https://'):
                 continue
             file, sep, fragment = url.partition('#')
+            if not file and fragment:
+                child.attrSet('href', f'#{prefix}-{fragment}')
+                child.attrSet('class', 'lesson-link')
+                continue
             target = (path.parent/file).resolve()
             require(target.is_relative_to(ROOT) and target.exists(), f'Broken link in {path}: {url}')
             folder = ROOT/'implementations'/p['directory']
@@ -212,6 +216,10 @@ def render_guide(path, p, siblings, prefix, *, first_property=False):
     fence = intro[idx]
     require(fence.info.strip() not in ('', 'bash', 'sh', 'text') and fence.content.strip(),
             f'Expected a language example in {path}')
+    links = [child.attrGet('href') for token in intro[:idx] for child in token.children or []
+             if child.type == 'link_open' and child.attrGet('class') == 'lesson-link']
+    require(len(links) == 1 and links[0][1:] in dict(headings[3:]),
+            f'Expected one link to setup or usage in {path}, found {links}')
     start, stop = fence.map
     url = f'{BLOB}/{path.relative_to(ROOT)}#L{start+2}-L{stop-1}'
     lesson = f'''<section id="start" class="lesson">
@@ -1108,6 +1116,59 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
+def list_prefix_law(data):
+    def report(name):
+        return json.loads((ROOT / f'properties/reports/{name}.json').read_text())
+
+    old, main, fresh = (report('list-prefix-' + s) for s in ('before', 'main', 'fresh'))
+    long, retry = (report('long-list-recording' + s) for s in ('', '-recheck'))
+    labels, profiles = worker_labels(data), profile_links(data)
+    keys = old['workers'].keys()
+    require(old['sha256'] == main['sha256'] and all(r['workers'].keys() == keys
+            for r in (main, fresh, long)) and retry['workers'].keys() <= keys <= labels.keys(),
+            'List replay samples or paths changed')
+    require(all(long[k] == retry[k] for k in ('program', 'seed', 'result')), 'Signed list changed')
+    signed = long['workers'] | retry['workers']
+    outcomes = {'exact': 'Exact', 'replay:envelope': 'Encoding differs', 'replay:error': 'Error'}
+    rows = []
+    for key in sorted(keys, key=labels.get):
+        name = worker_link(labels[key], key, profiles)
+        cells = ''
+        for r in (old, main, fresh):
+            groups = r['workers'][key]
+            matched, different, missing = (sum(g[k] for g in groups.values())
+                                           for k in ('matched', 'different', 'untested'))
+            require(matched + different + missing == len(r['cases']) * 18, 'Incomplete replay sample')
+            cells += f'<td>{matched} / {different} / {missing}</td>'
+        rows.append(f'<tr><th>{name}</th>{cells}<td>{outcomes[signed[key]["category"]]}</td></tr>')
+    source = (ROOT / 'properties/list_prefix.py').read_text()
+    lines = source.splitlines(keepends=True)
+    code = ''.join(excerpt(lines, node, node.name, 'list_prefix.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    links = ' · '.join(f'<a href="{BLOB}/properties/reports/list-prefix-{s}.json">{s}</a>'
+                       for s in ('before', 'main', 'fresh'))
+    return f'''<details class="prose" id="list-prefix">
+    <summary>Replay only the part of a list the property reads</summary>
+    <p>A receipt contains three prices, <code>[2, 3, 7]</code>. A new rule checks only the first
+    two. With a limit of 5, their sum reaches the limit and the failure comes back.
+    Raise the limit to 6 and the same recording passes.</p>
+    <p>The new recording of the failure contains just <code>[2, 3]</code>.
+    Even replacing the third price with a Boolean is harmless until the property asks for it.
+    Read the example in <a href="implementation-sbcl.html#guide-replay-a-shorter-shopping-list">Common Lisp</a>,
+    <a href="implementation-lira.html#guide-can-the-receipt-stop-at-two-items">Lira</a> or
+    <a href="implementation-dart.html#guide-read-just-the-first-two-prices">Dart</a>.</p>
+    <p>Each batch uses 24 lists, nine changes per list and both raw and compressed input.
+    We count a rejection only after the full valid list worked in that form.
+    See <a href="findings.html#F257">why pairs alone were misleading</a>.</p>
+    <details><summary>Compare {len(keys)} paths · 432 checks per batch</summary>
+    <p>Each cell shows matches / differences / untested. The last column is a separate
+    <a href="findings.html#F258">64-item recording</a>. These checks carry no ranking points.</p>
+    <div class="scroll"><table><thead><tr><th>Path</th><th>Before</th><th>Same inputs</th>
+    <th>Fresh inputs</th><th>Signed list</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+    <p>Reports · {links}</p></details>
+    <details><summary>Read the generator and replay checks</summary>{code}</details></details>'''
+
+
 def recording_width_law(data):
     directory = ROOT / 'properties/reports'
     before, after, far = [json.loads((directory / f'recording-widths{suffix}.json').read_text())
@@ -1730,6 +1791,7 @@ def guide(items, branches, source, data):
     {pair_shrink_law()}
     {unequal_pair_law()}
     {recording_width_law(data)}
+    {list_prefix_law(data)}
     {mapped_pair_replay()}
     {address_law(data)}
     {translated_law(data)}

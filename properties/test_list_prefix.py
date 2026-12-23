@@ -1,0 +1,95 @@
+import hashlib
+import json
+from pathlib import Path
+from unittest import TestCase
+
+from list_prefix import SEED, canonical, examples, measure, probes
+from mixed_campaign import payload
+from pair_replay import body
+from recheck import replay_difference
+
+REPORTS = Path(__file__).parent / 'reports'
+
+
+class ListPrefix(TestCase):
+    def test_signed_byte_boundaries(self):
+        for x, width in ((-129, 2), (-128, 1), (-32768, 2), (-32769, 3), (127, 1), (128, 2)):
+            raw = payload(canonical((x,)))
+            self.assertEqual(len(raw), 10 + width)
+            self.assertEqual(raw, body([x]))
+
+    def test_consumed_prefix_and_verdict_controls(self):
+        cases = {name: (req, exp) for name, req, exp in probes([2, 3, 7], 2)}
+        original, full = cases['full']
+        _, prefix = cases['prefix']
+        _, passing = cases['raised']
+        self.assertEqual(prefix, cases['unused'][1])
+        self.assertEqual(passing, cases['above'][1])
+        self.assertEqual(prefix['trace'][0]['draws'], [[2, 3]])
+        self.assertEqual(prefix['trace'][0]['choice_nodes'][0]['constraints']['max_value'], 6)
+        self.assertEqual(payload(cases['empty'][1]['result']['blob']), bytes(4))
+        # Echoing the input or reusing the original verdict must be detected.
+        echo = dict(event=prefix['trace'][0], blob=original['blob'])
+        self.assertEqual(replay_difference(prefix, echo)['category'], 'replay:tape')
+        stale = dict(event=full['trace'][0], blob=full['result']['blob'])
+        self.assertEqual(replay_difference(passing, stale)['category'], 'replay:event')
+
+    def test_reports(self):
+        workers = json.loads((REPORTS / 'recording-widths-suite.json').read_text())['workers']
+        distinct = set()
+        for sample in ('main', 'fresh'):
+            seed = SEED if sample == 'main' else 8422399
+            cases = examples() if sample == 'main' else examples(seed, 25, False)[1:]
+            rows = [list(probes(**case)) for case in cases]
+            self.assertEqual(len(rows), 24)
+            for case in cases:
+                xs = tuple(case['xs'])
+                self.assertNotIn(xs, distinct)
+                distinct.add(xs)
+                self.assertLess(max(xs[:-1]), xs[-1])
+                self.assertTrue(0 < case['cut'] < len(xs))
+            digest = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+            current = json.loads((REPORTS / f'list-prefix-{sample}.json').read_text())
+            self.assertEqual((current['cases'], current['seed'], current['sha256']), (cases, seed, digest))
+            self.assertEqual(current['workers'].keys(), workers.keys())
+            self.assertEqual(measure('python -S ../implementations/python/worker.py', rows),
+                             current['workers']['python'])
+            names = {name for name, _, _ in rows[0]}
+            self.assertEqual(len(names), 9)
+            for worker, groups in current['workers'].items():
+                self.assertEqual(groups.keys(), names)
+                for name, counts in groups.items():
+                    self.assertEqual(counts, dict(matched=48, different=0, untested=0), (worker, name))
+        old = json.loads((REPORTS / 'list-prefix-before.json').read_text())
+        main = json.loads((REPORTS / 'list-prefix-main.json').read_text())
+        for field in ('cases', 'seed', 'sha256', 'hegeltest', 'libhegel'):
+            self.assertEqual(old[field], main[field])
+        self.assertEqual(old['workers'].keys(), workers.keys())
+        scores = {}
+        for key, groups in old['workers'].items():
+            scores[key] = sum(g['matched'] for g in groups.values())
+            for g in groups.values():
+                self.assertEqual(g['matched'] + g['different'] + g['untested'], 48)
+            for name in ('short', 'narrow', 'wrong-kind'):
+                self.assertEqual(groups[name]['untested'], groups['full']['different'])
+        self.assertEqual(scores['sbcl'], 72)
+        self.assertEqual(sum(n == 432 for n in scores.values()), 32)
+        self.assertEqual(sum(n == 0 for n in scores.values()), 9)
+
+    def test_long_recording(self):
+        from long_list_recording import witness
+        run = witness()
+        before, retry = [json.loads((REPORTS / f'long-list-recording{s}.json').read_text())
+                         for s in ('', '-recheck')]
+        for report in before, retry:
+            for key in ('program', 'seed', 'result'):
+                self.assertEqual(report[key], run[key])
+        self.assertEqual(before['workers'].keys(),
+                         json.loads((REPORTS / 'list-prefix-main.json').read_text())['workers'].keys())
+        self.assertEqual({k for k, v in before['workers'].items() if v['category'] == 'exact'},
+                         {'rust', 'rust-adapted'})
+        self.assertEqual(before['workers']['lira']['category'], 'replay:error')
+        self.assertEqual(set(retry['workers']), {'dart', 'cobol', 'python', 'python-frontend'})
+        for k, row in retry['workers'].items():
+            self.assertEqual(before['workers'][k]['category'], 'replay:envelope')
+            self.assertEqual(row, {'category': 'exact'})

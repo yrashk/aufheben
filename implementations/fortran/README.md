@@ -8,6 +8,8 @@ preserves their sum.
 Run [the example](example.f90) from this directory with
 `make build/example && build/example`.
 
+[Running the example](#running-the-example)
+
 ```fortran
 program example
   use aufheben

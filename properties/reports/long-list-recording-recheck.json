@@ -1,0 +1,101 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "3979e3399db86617d7dad5c7ade6859a6289e29d",
+  "program": {
+    "kind": "list",
+    "lo": -32768,
+    "hi": 32767,
+    "minimum": 64,
+    "maximum": 64,
+    "fail_at": -2097152
+  },
+  "seed": 713414,
+  "budget": 1,
+  "result": {
+    "status": "fail",
+    "draws": [
+      [
+        -5026,
+        350,
+        136,
+        763,
+        511,
+        -13513,
+        -4906,
+        -1711,
+        2714,
+        3036,
+        -31,
+        54,
+        32,
+        21030,
+        -32176,
+        550,
+        -63,
+        -1811,
+        6103,
+        428,
+        28664,
+        -128,
+        273,
+        -903,
+        -1254,
+        -9458,
+        3385,
+        -11870,
+        6727,
+        -5636,
+        -38,
+        16443,
+        1110,
+        -570,
+        -2603,
+        752,
+        -3174,
+        1342,
+        32767,
+        -2218,
+        32766,
+        417,
+        -6769,
+        2983,
+        -8,
+        12456,
+        27038,
+        -2876,
+        -371,
+        6469,
+        2019,
+        -1,
+        -407,
+        -29,
+        -20379,
+        -24741,
+        335,
+        -981,
+        -32768,
+        20419,
+        -571,
+        17403,
+        8989,
+        -3263
+      ]
+    ],
+    "blob": "AXicNdC/SwJhHMdxPYrgoqApEoIgaGlpKiIII6LRamgJ2hycnJ0UJxdxd1B00cHBf0H8sTg5qKAuIg6CgqCicnp68P54w734fJ/nuee+X6/LeUzDef2PpRtjqlsG7lR/qmNL+7/XmDSxd+oy3Y59eIQbFu9+8CuqbLBcIk5W2L7Egu5cBdkWIV6oHNqgx8LzLj6fYbaBnx7cjPhMh/jixd8jrG2xucCpOk/O8PVYkwjr3BJt5Yx+KzHEnCahpvIPmApgZY5xGz+ucHDCsR0xYBMHRH8R/9Lo06X3msVhRmUfVtWU9Y7Xt/g22wO8CUCZ"
+  },
+  "workers": {
+    "python": {
+      "category": "exact"
+    },
+    "python-frontend": {
+      "category": "exact"
+    },
+    "dart": {
+      "category": "exact"
+    },
+    "cobol": {
+      "category": "exact"
+    }
+  }
+}

@@ -5,6 +5,8 @@
 Use the first integer as the inclusive minimum for the next draw. This
 guarantees ordering without throwing away cases.
 
+[Reproduce](#reproduce)
+
 ```rust
 use hegel::{TestCase, generators as gs};
 

@@ -5,6 +5,8 @@
 Use an Odin test procedure to draw from an inclusive interval. Naming the draw
 makes it easier to locate in a failure.
 
+[Verification](#verification)
+
 ```odin
 package example
 

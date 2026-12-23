@@ -5,6 +5,8 @@
 Build a generator with a minimum of 2²⁰⁰. Use JavaScript bigint literals for
 the bound and seed to keep both exact.
 
+[Reproduce](#reproduce)
+
 ```ts
 import * as hegel from "@hegeldev/hegel";
 import * as gs from "@hegeldev/hegel/generators";

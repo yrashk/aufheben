@@ -5,6 +5,8 @@
 Discard odd integers. For even integers from 17 upwards, raise an error
 carrying the value.
 
+[Verification](#verification)
+
 ```erlang
 Property = fun(TC) ->
     X = hegel:draw(TC, "x", hegel_gen:integer(0,255)),

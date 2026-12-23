@@ -5,6 +5,8 @@
 Clever generates the seed for each trial. The first integer becomes the lower
 bound for the next one.
 
+[Running the law](#running-the-law)
+
 ```clever
 fun bounded(seed: U64): Bool {
     var root = stream(seed)

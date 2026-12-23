@@ -5,6 +5,8 @@
 Reject odd values, then fail on accepted values of 17 or more. The test checks
 the runner’s result and replays its blob.
 
+[Build with V](#build-with-v)
+
 ```v
 import hegel
 
@@ -28,6 +30,8 @@ An input of 17 is rejected before it can fail. The test expects the replay to
 return 18.
 
 ---
+
+## Build with V
 
 This native subset uses V 0.5.3 (`c5e0272`) on Linux x86-64. The
 [weekly.2026.50 compiler](https://github.com/vlang/v/releases/tag/weekly.2026.50)

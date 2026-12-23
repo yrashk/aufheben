@@ -5,6 +5,8 @@
 Use the adapted header to draw integers from 0 through 100. Both endpoints are
 legal.
 
+[Build the adapted headers](#build-the-adapted-headers)
+
 ```cpp
 #include <hegel/hegel.h>
 #include <cassert>
@@ -24,6 +26,8 @@ Run with assertions enabled. Replace `>=` with `>` and the simplest draw,
 zero, fails immediately.
 
 ---
+
+## Build the adapted headers
 
 **Native adaptation.** This frontend retains upstream headers and shares
 the from-scratch frontend’s C++ engine. Neither links to Hegel’s Rust core.

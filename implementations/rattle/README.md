@@ -5,6 +5,8 @@
 With a budget of 32 the runner begins at the simplest input and then draws
 from a child stream.
 
+[Native build to reproduce](#native-build-to-reproduce)
+
 ```rust
 use aufheben::stream::Runner;
 

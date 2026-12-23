@@ -5,6 +5,8 @@
 Load [Aufheben.st](Aufheben.st) into Pharo and evaluate the expression in a Playground. The
 first block supplies a number and the second tests its square.
 
+[Running the port](#running-the-port)
+
 ```smalltalk
 | result |
 result := Aufheben

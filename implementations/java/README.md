@@ -5,6 +5,8 @@
 Use the first Boolean to select probability zero or one for the second draw.
 This makes agreement deterministic.
 
+[Reproduce](#reproduce)
+
 ```java
 import dev.hegel.*;
 import static dev.hegel.Generators.*;

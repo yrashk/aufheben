@@ -8,6 +8,8 @@ square is divisible by four.
 Run [the example](example.blood) from this directory with
 `blood test -k square`.
 
+[Running the test](#running-the-test)
+
 ```blood
 namespace hegel
 

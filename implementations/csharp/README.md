@@ -5,6 +5,8 @@
 Reference `Hegel/Hegel.csproj` in a .NET application. This property throws
 when an integer reaches 10. The runner captures the exception in a report.
 
+[Build with .NET](#build-with-net)
+
 ```csharp
 using System;
 using System.Linq;
@@ -25,6 +27,8 @@ The program prints the failure blob. Pass it back through `ReproduceFailure`
 to exercise the same input without searching again.
 
 ---
+
+## Build with .NET
 
 **Native adaptation.** This frontend retains upstream code and runs on a local engine.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)

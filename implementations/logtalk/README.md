@@ -5,6 +5,8 @@
 Define a property with a public `holds/1` message. The runner sends that
 message once per draw.
 
+[Load the objects](#load-the-objects)
+
 ```logtalk
 :- object(nonnegative).
     :- public(holds/1).
@@ -26,6 +28,8 @@ Zero passes. The second draw is −1, which contradicts the property. The last
 message checks that the counterexample still fails.
 
 ---
+
+## Load the objects
 
 A property object answers `holds/1`. The runner sends that message once
 per generated value. Save a counterexample term to check it against

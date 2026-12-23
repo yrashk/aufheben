@@ -5,6 +5,8 @@
 Draw a nonpositive lower bound and a nonnegative upper bound. Pass both values
 to the next generator in the same test case.
 
+[Install in a virtual environment](#install-in-a-virtual-environment)
+
 ```python
 import hegel
 from hegel import generators as g
@@ -24,6 +26,8 @@ The check returns silently. Replace the inclusive comparisons with strict ones
 and the first interval, [0, 0], exposes the mistake.
 
 ---
+
+## Install in a virtual environment
 
 **Native adaptation.** This frontend retains upstream code and runs on a local engine.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)

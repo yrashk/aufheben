@@ -6,6 +6,8 @@ Which even number breaks the rule that every even byte is less than 17?
 Start in `implementations/clojure`. Run `./test.sh` once to fetch and verify
 the jars, then open a REPL with `java -cp 'src:build/deps/*' clojure.main`.
 
+[Prepare the JVM](#prepare-the-jvm)
+
 ```clojure
 (require '[hegel-clj.core :as h] '[hegel-clj.generator :as g])
 (defn property [opts]
@@ -28,6 +30,8 @@ Try removing `(h/assume! (even? x))` and evaluating the forms again.
 Now 17 is a legal input and the smallest failure.
 
 ---
+
+## Prepare the JVM
 
 **From scratch.** This frontend independently implements part of an existing API.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)

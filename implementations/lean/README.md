@@ -5,6 +5,8 @@
 Draw a natural number through 100. A value of 12 already contradicts the claim
 that every draw is smaller.
 
+[Checks](#checks)
+
 ```lean
 import Hegel
 open Hegel Hegel.Property

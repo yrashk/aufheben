@@ -7,6 +7,8 @@ Does the generator include its upper endpoint? Start in
 `java -cp 'adapted/src:src:build/deps/*' clojure.main`. Putting
 `adapted/src` first selects the adapted macros.
 
+[Test the adapted macros](#test-the-adapted-macros)
+
 ```clojure
 (require '[hegel-clj.core :as h] '[hegel-clj.generator :as g])
 (def result
@@ -26,6 +28,8 @@ Change `<` to `<=` and evaluate the forms again. Both inputs now pass,
 so you get `true` and `nil` respectively.
 
 ---
+
+## Test the adapted macros
 
 The adapted entry point runs upstream property macros on a Clojure engine.
 Only the separate upstream test environment loads dev.hegel or libhegel.

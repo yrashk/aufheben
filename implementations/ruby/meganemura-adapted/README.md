@@ -5,6 +5,8 @@
 Create one generator for a die and draw from it twice. Each draw is recorded
 separately.
 
+[Set the Ruby load path](#set-the-ruby-load-path)
+
 ```ruby
 require "hegel"
 
@@ -21,6 +23,8 @@ Run `ruby -Ilib dice.rb` here. The sum can be as low as 2. Change the lower
 bound to 3 to see that counterexample.
 
 ---
+
+## Set the Ruby load path
 
 Use this frontend alone on the load path with CRuby 3.4.6. From this directory run
 

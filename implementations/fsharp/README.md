@@ -5,6 +5,8 @@
 Reference `Hegel/Hegel.fsproj`. Run a threshold check with a single generated
 integer, then use its failure blob as the input for a second run.
 
+[Checks](#checks)
+
 ```fsharp
 open System
 open Hegel.FSharp

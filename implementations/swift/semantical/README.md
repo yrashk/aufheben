@@ -5,6 +5,8 @@
 Use the Hegel test attribute to fix the seed and budget. Discard odd values
 before evaluating the expectation.
 
+[Add the Swift package](#add-the-swift-package)
+
 ```swift
 import Hegel
 import Testing
@@ -25,6 +27,8 @@ Run this test with Swift Testing. An even value of 18 or more breaks the
 expectation. The assumption excludes 17.
 
 ---
+
+## Add the Swift package
 
 Use `.package(path: "implementations/swift/semantical")` and
 `.product(name: "Hegel", package: "semantical")`.

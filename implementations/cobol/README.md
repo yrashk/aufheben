@@ -8,6 +8,8 @@ Addition must give the same answer in either order.
 Run [the example](example.cob) from this directory with
 `make build/example && build/example`.
 
+[Prepare GnuCOBOL](#prepare-gnucobol)
+
 ```cobolfree
 identification division.
 program-id. addition.
@@ -44,6 +46,8 @@ The example finishes silently on success. Replace both additions with
 subtraction and the first unequal pair prints its callback number.
 
 ---
+
+## Prepare GnuCOBOL
 
 The free-format copybooks run with GnuCOBOL 3.2.0 on Linux x86-64.
 Install the system zlib development package (`zlib1g-dev` on Debian) for

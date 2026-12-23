@@ -5,6 +5,8 @@
 Use a local function to draw an integer, reject odd values and fail at seven
 or above.
 
+[Verification](#verification)
+
 ```lisp
 (load "hegel.lisp")
 (in-package #:aufheben)

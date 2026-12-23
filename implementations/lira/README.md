@@ -5,6 +5,8 @@
 The property receives a Boolean in `r0`. Count each invocation in `s4`, then
 return one to continue or zero to stop.
 
+[Run the example](#run-the-example)
+
 ```lira
 evaluate_property:
     add s4, 1

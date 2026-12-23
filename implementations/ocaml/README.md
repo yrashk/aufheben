@@ -5,6 +5,8 @@
 Draw a byte-sized integer and require a positive value. Zero is discarded
 before it can reach the assertion.
 
+[Verification](#verification)
+
 ```ocaml
 open Hegel
 open Generators

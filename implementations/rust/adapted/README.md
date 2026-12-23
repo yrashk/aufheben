@@ -5,6 +5,8 @@
 Use `flat_map` to select a second generator after drawing the lower bound. The
 inner `map` keeps both endpoints in the result.
 
+[Verification](#verification)
+
 ```rust
 use hegel::{TestCase, generators as gs, generators::Generator};
 

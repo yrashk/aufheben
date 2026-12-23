@@ -5,6 +5,8 @@
 Combine a key from a short list with an integer in a single generator. Match
 the pair inside the test.
 
+[Choose the Mix project](#choose-the-mix-project)
+
 ```elixir
 alias Hegel.{Generators, TestCase}
 pair = Generators.tuple([Generators.sampled_from([:a, :b]), Generators.integer()])
@@ -20,6 +22,8 @@ Both tags are valid. Remove one from the membership check to turn that tag
 into a counterexample.
 
 ---
+
+## Choose the Mix project
 
 Use Elixir 1.19.7 on OTP 28.5.0.9. Run the two projects in separate BEAM
 processes since both expose Hegel.Generators. From this directory run

@@ -5,6 +5,8 @@
 Pass a Boolean procedure to the integer generator. The procedure checks
 whether each square is nonnegative.
 
+[Independent checks](#independent-checks)
+
 ```nim
 import aufheben
 integers(-100,100).check(proc(x:int):bool = x*x >= 0, seed=123)

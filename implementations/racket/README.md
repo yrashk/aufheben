@@ -5,6 +5,8 @@
 The first check draws two endpoints and a third value between them. The second
 searches for a list whose sum reaches seven.
 
+[Run independently](#run-independently)
+
 ```racket
 #lang racket/base
 (require "hegel.rkt")

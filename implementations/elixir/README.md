@@ -5,6 +5,8 @@
 Use an assumption to discard odd numbers. Raise when an accepted number
 reaches 17.
 
+[Verification](#verification)
+
 ```elixir
 alias Hegel.{Generators, TestCase}
 

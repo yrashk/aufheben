@@ -5,6 +5,8 @@
 Save this as `slice_test.go` in the Go module. Run `go test -run TestSlice`
 to generate slices containing at most eight integers.
 
+[Use the local Go module](#use-the-local-go-module)
+
 ```go
 package hegel_test
 
@@ -27,6 +29,8 @@ Empty slices are legal. Add `len(xs) == 0` to the failure condition to catch
 an assumption that every slice has a first element.
 
 ---
+
+## Use the local Go module
 
 **Native adaptation.** This frontend retains upstream code and runs on a local engine.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)

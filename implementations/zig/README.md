@@ -5,6 +5,8 @@
 A rejected case does not count as a failure. Reject odd values and
 deliberately fail on even values of 17 or more.
 
+[Build with Zig](#build-with-zig)
+
 ```zig
 const std = @import("std");
 const h = @import("hegel");
@@ -31,6 +33,8 @@ The test checks the reduced value, 18, then encodes and replays it. Changing
 the threshold changes the expected minimum.
 
 ---
+
+## Build with Zig
 
 Build with Zig 0.14.1. From this directory run
 

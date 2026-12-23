@@ -5,6 +5,8 @@
 Define the two inclusive bounds once. Each call to draw requests a new roll
 from that generator.
 
+[Set the Ruby load path](#set-the-ruby-load-path)
+
 ```ruby
 require "hegel"
 
@@ -21,5 +23,7 @@ Run `ruby -Ilib dice.rb` here. Exclude 2 from the legal
 totals to catch a pair of ones.
 
 ---
+
+## Set the Ruby load path
 
 Use this directory alone on the load path. See the [shared guide](../README.md) for the engine tests and replay limits.

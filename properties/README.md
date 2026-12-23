@@ -6474,3 +6474,28 @@ boundary inputs under a different predicate. For each singleton value
 requires one passing callback with the original choices and the same
 canonical recording. The [raised results](reports/recording-widths-raised.json)
 measure this additional behavior separately from the distinct input count.
+
+### Replay a shorter shopping list
+
+Suppose a recording holds prices `[2, 3, 7]`. A property that reads two prices
+and fails at a sum of five should return a failure recording of `[2, 3]`.
+A Boolean in the third slot is harmless until a property tries to read it
+as an integer. An empty list consumes no choices.
+
+From `properties/` with the pinned oracle installed, start with one worker.
+
+```sh
+python -m unittest test_list_prefix
+python list_prefix.py --worker prolog ../implementations/prolog/worker.sh --out /tmp/main.json
+python list_prefix.py --fresh --worker prolog ../implementations/prolog/worker.sh --out /tmp/fresh.json
+python long_list_recording.py --worker prolog ../implementations/prolog/worker.sh --out /tmp/signed.json
+```
+
+Repeat `--worker NAME COMMAND` to compare more paths. Check the group counts
+in each report. An unsupported full replay leaves the negative controls
+untested for that input form. The reference replay exposes a failure or
+a failure to reproduce. The worker protocol also requires a passing callback
+when the predicate changes. A separate reference run writes the consumed
+choices as singleton integers so we can check the returned bytes independently.
+The signed example checks a single 64-item recording and distinguishes
+a changed callback from different compression of identical choices.

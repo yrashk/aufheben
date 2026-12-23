@@ -1631,6 +1631,8 @@ class CatalogTest(unittest.TestCase):
             self.assertLess(body.index('id="sample"'), body.index('id="native"'))
             lesson = body.split('id="start"', 1)[1].split('</section>', 1)[0]
             self.assertIn('What to expect', lesson)
+            setup, = re.findall(r'href="#([^"]+)" class="lesson-link"', lesson)
+            self.assertEqual(body.count(f'id="{setup}"'), 1)
             self.assertEqual(lesson.count('class="language-'), 1)
             self.assertIn('<span class=', lesson)
             self.assertNotIn('class="err"', lesson)

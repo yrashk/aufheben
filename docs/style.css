@@ -264,3 +264,5 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
   .reading aside .chapter-search{padding-bottom:6px}
 }
 .reading .listing{margin:1.25em 0 1.5em}
+.lesson-copy .lesson-link{display:inline-flex;align-items:baseline;gap:.55em;font-size:16px;font-weight:600;text-underline-offset:4px}
+.lesson-link::after{content:"↓";font-family:var(--mono)}

@@ -5,6 +5,8 @@
 Generate an unsigned byte and discard odd draws with `assume`. Check whether
 every remaining value is below 17.
 
+[Verification](#verification)
+
 ```haskell
 {-# LANGUAGE OverloadedStrings, ImportQualifiedPost #-}
 import Data.Function ((&))

@@ -8,6 +8,8 @@ checks that negating it twice returns the starting value.
 Run [the example](example.pas) from this directory with
 `./build.sh && build/example`.
 
+[Build and check](#build-and-check)
+
 ```pascal
 program Example;
 {$mode objfpc}

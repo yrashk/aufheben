@@ -5,6 +5,8 @@
 Pass a filtered generator to `forAll`. The closure throws when the value is at
 least 17.
 
+[Add the Swift package](#add-the-swift-package)
+
 ```swift
 import Hegel
 
@@ -22,6 +24,8 @@ Call `try example()` from a test. Catch `PropertyFailure` and save its
 `reproduceBlob` to rerun the counterexample.
 
 ---
+
+## Add the Swift package
 
 Use `.package(path: "implementations/swift/nassersala")` and
 `.product(name: "Hegel", package: "nassersala")`.

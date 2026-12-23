@@ -6,6 +6,8 @@ Choose a positive length, then draw an index using that length. The upper
 bound is one less than the length. Run [the example](example.dart) with
 `dart example.dart` in this directory.
 
+[Using the runner](#using-the-runner)
+
 ```dart
 import 'lib/hegel.dart';
 

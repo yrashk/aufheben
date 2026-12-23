@@ -4460,3 +4460,22 @@ keep raw bodies outside their supported range. Pharo's standalone verifier
 matched 327 histories and skipped 412. The other five new encoders were
 checked through native tests and worker replay, without claiming the
 standalone corpus for those ports.
+
+### Fixed integer list replay and compression
+
+With hegeltest 0.6.1 and libhegel 0.53.8, [list_prefix.py](properties/list_prefix.py)
+varies list length (2–10), the position where reading stops, the legal maximum,
+the failure window and whether the recording is compressed. Nine probes include
+empty consumption, a wrong type just beyond the prefix, missing input and a
+narrower bound. The 24 [initial tapes](properties/reports/list-prefix-main.json)
+include nine boundary cases and 15 generated examples (seed 8421831).
+The [fresh batch](properties/reports/list-prefix-fresh.json) uses seed 8422399,
+omitting the shared minimal example. All 42 measured paths matched 432 checks
+in each batch at 5c5a9fa, up from [32 paths](properties/reports/list-prefix-before.json)
+on the first batch at c3593b8. The counts include expected refusals. They
+do not cover variable length generation, general shrinking or native Rattle.
+
+A [separate 64-item signed recording](properties/reports/long-list-recording.json)
+exposed 39 encoding differences and one error. [Four reruns](properties/reports/long-list-recording-recheck.json)
+at 3979e33 matched after length limiting in Python (both paths), Dart and COBOL.
+These supplemental checks leave the ranked property totals unchanged.

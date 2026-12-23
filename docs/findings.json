@@ -2282,6 +2282,20 @@
       "title": "A one-byte saving changed the recording flag",
       "case": "Keep a 47-byte body. Seven low zero bytes give a tie. Eight reduce the compressed size to 46 bytes.",
       "body": "**Fixed on the measured inputs.** Rust keeps the raw form in a tie. It switches to compression when the result saves even one byte. The flag occupies one byte in either form.\n\nThe [first comparison](properties/reports/recording-widths-edges-before.json) found that Ada, COBOL, Fortran, Lira, Pascal and Smalltalk always wrote raw bytes on these inputs. Each matched 34 of 40 recordings. Checking just the integer or its decoded bytes missed the other six.\n\nAll 42 measured paths matched the [combined sample](properties/reports/recording-widths-suite.json), including eight ties. Raising the [failure threshold](properties/reports/recording-widths-raised.json) changed the verdict and preserved the recording. [Try the two adjacent cases in Pascal](implementations/pascal/README.md#when-does-one-byte-matter)."
+    },
+    {
+      "id": "F257",
+      "category": "Replay",
+      "title": "A valid shopping list was rejected before replay",
+      "case": "Read [2, 3, 7] in SBCL. Two prices worked, but adding a third caused an error.",
+      "body": "The SBCL worker checked whether it could **shrink** the requested list before it tried to read it. The short-list shrinker supported pairs. Rust could replay all three prices without shrinking anything.\n\nThe worker now checks the operation separately. SBCL matched 72 of 432 checks before the change and all 432 afterward. Another 432 checks used fresh lists. This says nothing about shrinking longer lists.\n\n[Try the shorter receipt](implementations/sbcl/README.md#replay-a-shorter-shopping-list) · [Original results](properties/reports/list-prefix-before.json)"
+    },
+    {
+      "id": "F258",
+      "category": "Replay",
+      "title": "The same 64 integers came back in different bytes",
+      "case": "Generate 64 signed 16-bit integers with seed 713414 and a budget of one. Replay the failure and compare its recording.",
+      "body": "**Still open.** Both Rust paths returned the original recording. On 39 paths the callback and decoded choices agreed but the compressed bytes differed. Lira reported an error.\n\nThe 507-byte body exposes a limit in the DEFLATE header. A code there would take eight bits, but only seven are available. The reference redistributes lengths. Python previously switched to zlib, producing a valid but different stream.\n\nA reduced 31-item example now guards Python, Dart and COBOL. Both Python paths, Dart and COBOL matched the full witness on rerun. That leaves 35 encoding differences and one error. Other paths may have different causes.\n\n[Generator](properties/long_list_recording.py) · [First comparison](properties/reports/long-list-recording.json) · [Four reruns](properties/reports/long-list-recording-recheck.json)"
     }
   ]
 }

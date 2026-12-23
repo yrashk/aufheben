@@ -5,6 +5,8 @@
 A probability of one guarantees a true value. Use this small program to check
 your compiler and the public header together.
 
+[Compile the example](#compile-the-example)
+
 ```cpp
 #include <hegel/hegel.h>
 #include <cassert>
@@ -21,6 +23,8 @@ With assertions enabled the program exits normally. Change the probability to
 zero and the first assertion fails.
 
 ---
+
+## Compile the example
 
 [Origin and native implementation](NATIVE.md)
 See also the [adapted upstream C++ frontend](adapted/README.md) sharing this engine.
