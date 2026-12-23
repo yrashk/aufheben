@@ -153,16 +153,12 @@ fn (g WideIntegers) draw(mut s Stream) big.Integer {
 	return clipped(integral(x), lo, hi)
 }
 
-pub fn (g WideIntegers) generate(s Settings) ![]big.Integer {
+fn (g WideIntegers) validate_settings(s Settings) ! {
 	if s.budget < 1 || g.low > g.high || g.low.bit_len() > 1088 || g.high.bit_len() > 1088 {
 		return error('unsupported program')
 	}
-	mut rows := []big.Integer{}
-	mut parent := root(s.seed)
-	if s.budget > 1 { rows << clipped(big.zero_int, g.low, g.high) }
-	for rows.len < s.budget {
-		mut child := parent.spawn_case()
-		rows << g.draw(mut child)
-	}
-	return rows
+}
+
+pub fn (g WideIntegers) generate(s Settings) ![]big.Integer {
+	return g.check(s, fn (_ big.Integer) Verdict {return .pass})!.trace.map(it.value)
 }

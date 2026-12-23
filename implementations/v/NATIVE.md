@@ -49,5 +49,11 @@ floating point. Recorded draws and constraints stay integral.
 **Wide integer replay.** The [V codec](hegel/wide_replay.v) uses the
 existing envelope and nested-record validator. It decodes signed and
 unsigned fixed-width integers and variable-length two's complement
-records. The writer uses the minimum signed byte width. Compression
-can vary, so the differential harness compares decoded choice bytes.
+records. The writer uses the minimum signed byte width.
+
+The [wide reducer](hegel/wide_check.v) translates narrow intervals into
+signed offsets, preserving sign and whether zero is reachable. It translates
+every attempt back before calling the property and recording the trace.
+The [single-block compressor](hegel/short_deflate.v) follows the Go port
+and miniz_oxide 0.8.9 ([license](LICENSE.miniz)) through 147 payload bytes.
+Larger tapes may have different envelope bytes.

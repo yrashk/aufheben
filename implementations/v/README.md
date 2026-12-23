@@ -111,15 +111,15 @@ tests retain this case and a separate missing factorial landmark.
 
 ## Limits
 
-The shrinking API uses signed 64-bit bounds and unsigned 64-bit seeds.
+The standard integer API uses signed 64-bit bounds and unsigned 64-bit seeds.
 Affine results must fit the signed range. Shrinking requires a span
 of at most `max_i64 - 5`. Scalar tape replay accepts raw and zlib
 envelopes. Exact compression for all short payloads is unverified.
 Sized generation and single-value replay support up to 1,024 bytes or
 Unicode scalars. Sized shrinking remains unsupported.
 Series support covers generation and copy attempts. Collection
-shrinking, general nested composition, floating draws, shrinking wide
-integers, clone schedules and database behavior remain open.
+shrinking, general nested composition, floating draws, wider shrink
+spans, clone schedules and database behavior remain open.
 
 Scalar and sized replay read the first choice and validate the structure
 of all declared trailing records, including nested clones up to depth
@@ -196,8 +196,8 @@ fn main() {
 
 The native tests exercise 32 seeds across four intervals and compare
 the signed and unsigned APIs on their common domain. Above the signed limit the worker can generate unfiltered programs
-and replay scalar failures. It does not yet shrink new failures or
-replay dependent triples.
+and use the wide API to shrink and replay scalar failures. Dependent
+triple replay remains open.
 
 ## Larger scalar domains
 
@@ -224,6 +224,30 @@ limited to the machine-word domains described above.
 
 ## Wide failure tapes
 
+`WideIntegers.check` can shrink intervals of width at most 2⁶³ − 6.
+The property receives the original big integers, including during
+shrink attempts. This example rejects odd offsets and finds the first
+even failure.
+
+```v
+import hegel
+import math.big
+
+fn main() {
+    pivot := big.one_int.left_shift(1024)
+    g := hegel.WideIntegers{ low: pivot, high: pivot + big.integer_from_int(256) }
+    property := fn [pivot] (x big.Integer) hegel.Verdict {
+        d := x - pivot
+        if d % big.integer_from_int(2) != big.zero_int { return .reject }
+        if d >= big.integer_from_int(17) { return .fail }
+        return .pass
+    }
+    r := g.check(hegel.Settings{ seed: 42, budget: 64 }, property)!
+    assert g.inspect(r.blob)! == pivot + big.integer_from_int(18)
+}
+```
+
+
 `WideIntegers.inspect(blob)` reads the first integer and checks both
 bounds. `WideIntegers.replay(blob, fails)` also requires the callback
 to fail. `WideIntegers.blob(x)` writes a canonical signed integer record
@@ -238,7 +262,7 @@ python scalar_replay.py --signed-boundary --worker "$w"
 python scalar_replay.py --cases 32 --seed 1452466 --worker "$w"
 python recheck.py reports/signed-wide.json reports/wide-offset-before.json \
     reports/wide-residue-local.json reports/ocaml-block-before.json \
-    --replay-only --check-fixed --worker "$w"
+    --replay --check-fixed --exact-blob --worker "$w"
 ```
 
 The first two runs matched 58 boundary cases and 1,548 generated tape

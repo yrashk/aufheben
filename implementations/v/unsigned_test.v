@@ -7,8 +7,8 @@ fn test_unsigned_tag_boundary() ! {
 	assert out.contains('"min_value":9223372036854775807,"max_value":["integer","9223372036854775808"]')
 }
 
-fn test_unsupported_unsigned_inputs() ! {
-	for fields in ['"lo":0,"hi":["integer","18446744073709551616"],"even_only":true',
+fn test_unsupported_shrink_distance() ! {
+	for fields in ['"lo":0,"hi":["integer","18446744073709551616"],"fail_at":0',
 		'"lo":0,"hi":["integer","18446744073709551615"],"fail_at":0'] {
 		req := decode_json('{"program":{"kind":"integer",' + fields + '},"seed":42}')!
 		if _ := execute(req) {

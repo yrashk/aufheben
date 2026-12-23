@@ -108,7 +108,7 @@ fn execute(req Object) !string {
 	budget := if 'budget' in req { req['budget']!.int() } else { 32 }
 	if budget < 1 || budget > 100000 { return error('invalid budget') }
 	s := hegel.Settings{ seed: seed.u64(), budget: budget, suppress_filter: (p['suppress_filter'] or { json2.Any(false) }).bool() }
-	if op == 'replay' && kind == 'integer' { return wide_replay(p, req['blob']!.str())! }
+	if op == 'replay' && kind == 'integer' { return wide_request(s,p,req,op)! }
 	if op == 'replay' && kind in ['list', 'counted'] {
 		return replay_sequence(p, kind == 'counted', req['blob']!.str())!
 	}
@@ -117,15 +117,14 @@ fn execute(req Object) !string {
 		prob := if kind == 'boolean' { 0.5 } else { p['p']!.f64() }
 		return response(hegel.booleans(s, prob)!)
 	}
-	if op == 'run' && kind in ['integer', 'dependent'] && 'fail_at' !in p
-		&& 'multiple_of' !in p && 'even_only' !in p {
+	if op == 'run' && (kind == 'integer' || (kind == 'dependent' && 'fail_at' !in p)) {
 		lo := number(p['lo']!)!
 		hi := number(p['hi']!)!
 		if lo.i64().str() != lo || hi.i64().str() != hi {
-			if lo.u64().str() == lo && hi.u64().str() == hi {
+			if lo.u64().str() == lo && hi.u64().str() == hi && 'fail_at' !in p && 'multiple_of' !in p && 'even_only' !in p {
 				return unsigned_run(s, p, kind == 'dependent')!
 			}
-			if kind == 'integer' { return wide_run(s, lo, hi)! }
+			if kind == 'integer' { return wide_request(s,p,req,op)! }
 		}
 	}
 	if op == 'run' && 'fail_at' !in p && kind in ['list', 'dependent', 'filter', 'flatmap', 'sequence',
