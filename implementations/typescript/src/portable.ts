@@ -282,7 +282,7 @@ function property(p: Program, record: (value: unknown) => void) {
 export function replayEvent(program: Program, blob: string) {
   let draws: unknown[] = [];
   const observePass =
-    (program.kind === "counted" || program.kind === "list" || program.kind === "integer") && program.fail_at !== undefined;
+    (program.kind === "counted" || program.kind === "list" || program.kind === "integer" || program.kind === "affine") && program.fail_at !== undefined;
   const evaluate = observePass ? replayOutcome : replay;
   const out = evaluate(
     property(program, (x) => (draws = (program.kind === "dependent" || program.kind === "counted") && Array.isArray(x) ? x : [x])),

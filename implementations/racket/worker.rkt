@@ -20,7 +20,7 @@
              [else (error 'replay "unsupported replay program")]))
          (define event (replay spec (hash-ref input 'blob)))
          (define passing-replay?
-           (and (member (hash-ref p 'kind) '("list" "integer" "counted")) (hash-has-key? p 'fail_at)
+           (and (member (hash-ref p 'kind) '("list" "integer" "affine" "counted")) (hash-has-key? p 'fail_at)
                 (equal? (hash-ref event 'verdict) "pass")))
          (unless (or passing-replay? (equal? "fail" (hash-ref event 'verdict)))
            (error 'replay "failure did not reproduce"))

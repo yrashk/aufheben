@@ -331,7 +331,7 @@ json execute(const json& request) {
                 bool failed = p.at("kind")=="tree";
                 try { property(tc); }
                 catch (const Failure&) { failed = true; }
-                bool inspect = p.at("kind") == "list" || p.at("kind") == "integer";
+                bool inspect = p.at("kind") == "list" || p.at("kind") == "integer" || p.at("kind") == "affine";
                 if (!failed && (!inspect || !p.contains("fail_at"))) return;
                 throw Replay{{{"phase","final"},{"verdict",failed ? "fail" : "pass"},{"draws",draws},
                               {"choice_nodes",nodes_of(tc.state())}},

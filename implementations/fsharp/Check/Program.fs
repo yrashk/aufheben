@@ -220,7 +220,7 @@ let run (request:JsonNode) (budget:int) replay =
         // A passing replay is observable even though the public API reports
         // a vanished failure. Decoder errors must still propagate.
         try execute() |> ignore
-        with DidNotReproduceException _ when (kind="list" || kind="integer") &&
+        with DidNotReproduceException _ when (kind="list" || kind="integer" || kind="affine") &&
                                              not (isNull p["fail_at"]) && passed -> ()
         JsonNode.Parse(JsonSerializer.Serialize(dict ["event",trace[0]; "blob",box encoded]))
     else

@@ -497,7 +497,6 @@ json replay_program(const json& p, const std::string& blob) {
                 if (!p.contains("fail_at")) return;
                 if (x < big_bound(p.at("fail_at")) ||
                     (p.contains("fail_through") && x > big_bound(p.at("fail_through")))) {
-                    if (p.at("kind") != "integer") return;
                     verdict = "pass";
                 }
             } else draw = tc.draw(compile(p));

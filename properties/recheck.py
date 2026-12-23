@@ -58,7 +58,7 @@ def changed_predicate(case, result):
         value = sum(draws) if program["kind"] == "streams" else draws[0]
         target = value-1 if value > 0 else value+1
         edited = dict(program, fail_at=target, fail_through=target)
-    if program["kind"] in ("counted", "streams", "list", "integer"):
+    if program["kind"] in ("counted", "streams", "list", "integer", "affine"):
         oracle_check(edited, case["seed"], result["blob"], None)
     return dict(op="replay", blob=result["blob"], program=ref.encode(edited))
 
@@ -144,7 +144,7 @@ def main():
                         failures += 1
                     if fixed:
                         response = request(worker, fixed)
-                        if args.replay_only or case["program"]["kind"] in ("list", "integer", "counted"):
+                        if args.replay_only or case["program"]["kind"] in ("list", "integer", "affine", "counted"):
                             # A decoder error must not count as successful predicate repair.
                             passing = dict(expected, trace=[dict(expected["trace"][-1], verdict="pass")])
                             invalid = replay_difference(passing, response)

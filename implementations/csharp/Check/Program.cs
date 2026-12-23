@@ -204,7 +204,7 @@ internal static class Program
             // The public API signals a vanished failure after observing the callback.
             // A decoder error has no completed callback and must still propagate.
             try { engine.Run(); }
-            catch (DidNotReproduceException) when ((kind is "list" or "integer") && p["fail_at"] != null &&
+            catch (DidNotReproduceException) when ((kind is "list" or "integer" or "affine") && p["fail_at"] != null &&
                 trace.Count == 1 &&
                 Equals(trace[0]["verdict"], "pass")) { }
             return JsonSerializer.SerializeToNode(new { @event = trace.Single(), blob = encoded }, Options)!;

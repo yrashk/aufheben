@@ -1,0 +1,417 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "requests": [
+    {
+      "blob": "AAEAAAAACgEAAAAA",
+      "op": "replay",
+      "program": {
+        "hi": 0,
+        "kind": "integer",
+        "lo": 0
+      }
+    },
+    {
+      "blob": "AAEAAAAACgEAAAAA",
+      "op": "replay",
+      "program": {
+        "hi": 0,
+        "kind": "affine",
+        "lo": 0,
+        "offset": 1,
+        "scale": 2
+      }
+    }
+  ],
+  "revision": "185420b3e9295ebbb2d49160281480889bb42bc7",
+  "workers": {
+    "clojure": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "clojure-adapted": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "cpp": {
+      "affine": {
+        "fail": "fail",
+        "pass": {
+          "unverified": "failure did not reproduce"
+        },
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "cpp-adapted": {
+      "affine": {
+        "fail": "fail",
+        "pass": {
+          "unverified": "failure did not reproduce"
+        },
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "csharp": {
+      "affine": {
+        "fail": "fail",
+        "pass": {
+          "unverified": "Failure did not reproduce"
+        },
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "elixir": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "elixir-adapted": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "erlang": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "fsharp": {
+      "affine": {
+        "fail": "fail",
+        "pass": {
+          "unverified": "DidNotReproduceException \"Failure disappeared\""
+        },
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "go": {
+      "affine": {
+        "fail": "fail",
+        "pass": {
+          "unverified": "no reproduction blob reproduced the failure"
+        },
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "haskell": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "java": {
+      "affine": {
+        "fail": "fail",
+        "pass": {
+          "unverified": "dev.hegel.DidNotReproduceException: Stored failures no longer reproduce"
+        },
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "julia": {
+      "affine": {
+        "fail": "fail",
+        "pass": {
+          "unverified": "ArgumentError: did not reproduce"
+        },
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "lean": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "nassersala": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "nim": {
+      "affine": {
+        "fail": "fail",
+        "pass": {
+          "unverified": "did not reproduce"
+        },
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "ocaml": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "ocaml-adapted": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "odin": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "python": {
+      "affine": {
+        "fail": "fail",
+        "pass": {
+          "unverified": "failure did not reproduce"
+        },
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "python-frontend": {
+      "affine": {
+        "fail": "fail",
+        "pass": {
+          "unverified": "reproduce_failure: the supplied failure blob did not reproduce a failure. The failure may have been fixed, or, for a nondeterministic blob, it may not have recurred within the replay budget (a bug failing 10% of the time escapes it about 5% of the time). Re-run to retry, or remove the decorator once the failure is fixed."
+        },
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "racket": {
+      "affine": {
+        "fail": "fail",
+        "pass": {
+          "unverified": "replay: failure did not reproduce"
+        },
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "ruby": {
+      "affine": {
+        "fail": "fail",
+        "pass": {
+          "unverified": "reproduction passed instead of failing"
+        },
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "affine": {
+        "fail": "fail",
+        "pass": {
+          "unverified": "reproduction passed instead of failing"
+        },
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "rust": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "rust-adapted": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "sbcl": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "semantical": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "typescript": {
+      "affine": {
+        "fail": "fail",
+        "pass": {
+          "unverified": "Error: reproduceFailure: the supplied failure blob did not reproduce a failure"
+        },
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "zig": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    }
+  }
+}

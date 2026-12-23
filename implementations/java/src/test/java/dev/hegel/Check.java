@@ -311,7 +311,7 @@ public final class Check {
                     BigInteger value = scalar ? (BigInteger)draw : ((List<?>)draw).stream()
                         .map(BigInteger.class::cast).reduce(BigInteger.ZERO,BigInteger::add);
                     predicate(p,tc,value,failure);
-                    if (p.has("fail_at") && (list || p.get("kind").getAsString().equals("integer")))
+                    if (p.has("fail_at"))
                         output.getAsJsonObject("event").addProperty("verdict","pass");
                     return;
                 }
