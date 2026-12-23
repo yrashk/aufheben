@@ -31,6 +31,17 @@ scheduler can compare donor domains and derive a new interval
 without rounding either parent. A copied choice outside an
 unsigned interval falls back to the lower endpoint.
 
+**Wide integer generation.** The sampler shares the signed 128-bit
+distribution and landmark pools with the narrower paths. For nearly
+coincident cumulative probabilities, it multiplies a 128-bit random
+integer by the inclusive interval size and uses both halves of
+the 256-bit product to round the offset. The conversion to binary64
+retains a sticky bit for rounding. Values outside the signed 128-bit
+range use a local sign and little-endian magnitude implementation.
+This path follows the [Python sampler](../python/hegel/randomness.py)
+for the endpoint pool, magnitude width and byte-wise rejection loop.
+The worker serializes the full decimal value in the choice and bounds.
+
 **Scalar replay.** The local decoder accepts a signed integer encoded
 as a variable-length integer in two's complement or a legacy
 fixed-width signed or unsigned choice that fits `I64`. The worker checks

@@ -114,7 +114,7 @@ fun specials(pool: &mut Buf<I128>, lo: I128, hi: I128) {
 
 fun landmarks(pool: &mut Buf<I128>, lo: I128, hi: I128) {
     if (lo > -65535i128 && hi < 65535i128) { return }
-    for (i in 16u64 until 65u64) { landmark(pool,1i128 << i,lo,hi) }
+    for (i in 16u64 until 66u64) { landmark(pool,1i128 << i,lo,hi) }
     var ten = 10000i128
     for (i in 5u64 until 20u64) {
         ten = ten * 10
@@ -128,6 +128,7 @@ fun landmarks(pool: &mut Buf<I128>, lo: I128, hi: I128) {
     landmark(pool,510510,lo,hi)
     landmark(pool,6469693230,lo,hi)
     landmark(pool,304250263527210,lo,hi)
+    landmark(pool,32589158477190044730i128,lo,hi)
 }
 
 const EDGE: F64 = 0.4544300216602538
@@ -179,14 +180,56 @@ fun inverse(u: F64): F64 {
     if (y < 0.0) { -x } else { x }
 }
 
-data Product(val high: U64, val middle: U64, val low: U64)
+// Multiply two u128s using four double-width partial products. The
+// inclusive integer fallback keeps the high half and occasionally
+// rounds it up using a second sample. The low RNG word comes first.
+data Product(val high: U128, val low: U128)
 
-fun Stream.product(&mut this, n: U64): Product {
-    val a = this.word()
-    val b = this.word()
-    val low = a *% n
-    val mid = b *% n +% mulHi(a,n)
-    Product(mulHi(b,n) + (if (mid < (b *% n)) { 1u64 } else { 0u64 }),mid,low)
+fun Stream.product(&mut this, n: U128): Product {
+    val a = this.word().toU128()
+    val b = this.word().toU128()
+    val c = n.truncU64().toU128()
+    val d = n >> 64
+    val p = a*c
+    val q = b*c+(p >> 64)
+    val r = a*d+q.truncU64().toU128()
+    Product(b*d+(q >> 64)+(r >> 64),(r << 64) | p.truncU64().toU128())
+}
+
+fun Stream.uniformOffset(&mut this, n: U128): U128 {
+    val p = this.product(n)
+    if (p.low > 0u128 -% n && this.product(n).high >= 0u128 -% p.low) {
+        return p.high+1
+    }
+    p.high
+}
+
+// Clever converts floats to and from integers of at most 64 bits.
+// Preserve a sticky bit below the leading 64 bits so the conversion
+// rounds just once, even at a binary64 halfway point.
+fun magnitudeFloat(m: U128): F64 {
+    if (m >> 64 == 0) { return m.truncU64().toF64() }
+    val shift = bitWidth((m >> 65).truncI64())+1
+    val retained = (m >> shift).truncU64()
+    val sticky = if (retained.toU128() << shift == m) { 0u64 } else { 1u64 }
+    (retained | sticky).toF64().scaleB(shift.truncI64())
+}
+
+fun machineFloat(x: I128): F64 =
+    if (x < 0) { -magnitudeFloat(0u128 -% x.truncU128()) }
+    else { magnitudeFloat(x.truncU128()) }
+
+fun roundedInteger(x: F64): I128 {
+    val abs = x.fabs()
+    val top = 1u128 << 127
+    if (abs >= 1.0f64.scaleB(127)) {
+        return if (x < 0.0) { top.truncI128() } else { (top-1).truncI128() }
+    }
+    val bits = abs.toBits()
+    val mantissa = (bits & 0x000fffffffffffffu64) | 0x0010000000000000u64
+    val n = if (abs < 18446744073709551616.0) { abs.truncU64().toI128() }
+            else { mantissa.toI128() << ((bits >> 52)-1075) }
+    if (x < 0.0) { -n } else { n }
 }
 
 fun clamp(x: I64, lo: I64, hi: I64): I64 =
@@ -200,18 +243,12 @@ fun Case.unsignedInteger(&mut this, lo: U64, hi: U64): U64 requires lo <= hi {
     return this.machineInteger(lo.toI128(),hi.toI128()).truncU64()
 }
 
-fun machineFloat(x: I128): F64 =
-    if (x < 0) { x.truncI64().toF64() } else { x.truncU64().toF64() }
-
-// Intermediate arithmetic includes both signed and unsigned endpoints.
-fun Case.machineInteger(&mut this, lo: I128, hi: I128): I128
-    requires lo <= hi && lo >= MIN.toI128() && hi <= 0xffffffffffffffffu64.toI128()
-             && hi-lo <= 0xffffffffffffffffu64.toI128() {
+fun Case.machineInteger(&mut this, lo: I128, hi: I128): I128 requires lo <= hi {
     if (lo == hi) { return lo }
     if (this.minimal) { return if (lo > 0) { lo } else if (hi < 0) { hi } else { 0i128 } }
     val u = this.rng.unit()
     var pool = Buf<I128>()
-    val span = (hi-lo).truncU64()
+    val span = hi.truncU128() -% lo.truncU128()
     if (span < 256) {
         add(pool,lo,lo,hi)
         add(pool,hi,lo,hi)
@@ -236,19 +273,10 @@ fun Case.machineInteger(&mut this, lo: I128, hi: I128): I128
     val low = cdf(machineFloat(lo)-0.5)
     val high = cdf(machineFloat(hi)+0.5)
     if (high-low < 1.0e-13) {
-        val n = span+1
-        val product = this.rng.product(n)
-        var i = product.high
-        val mask = 0xffffffffffffffffu64
-        if (product.middle == mask && product.low > mask - n + 1) {
-            if (this.rng.product(n).high > mask - product.low) { i = i+1 }
-        }
-        return lo+i.toI128()
+        val offset = this.rng.uniformOffset(span+1)
+        return (lo.truncU128() +% offset).truncI128()
     }
-    val x = inverse(low+this.rng.unit()*(high-low)).round()
-    if (x >= 18446744073709551616.0) { return hi }
-    if (x <= -9223372036854775808.0) { return lo }
-    val result = if (x < 0.0) { x.truncI64().toI128() } else { x.truncU64().toI128() }
+    val result = roundedInteger(inverse(low+this.rng.unit()*(high-low)).round())
     if (result < lo) { lo } else if (result > hi) { hi } else { result }
 }
 
@@ -349,9 +377,14 @@ fun generate(req: &JsonValue, defaultBudget: &String): Bytes? {
     if (sizedKind(kind)) { return sizedResponse(p,kind,seed,budget) }
     val coin = kind == "boolean" || kind == "weighted"
     if (!coin && kind != "integer" && kind != "affine") { return seriesResponse(p,kind,seed,budget) }
-    if (kind == "integer" && signed(token(p,"hi") ?: "") == null) {
+    if (kind == "integer" && (signed(token(p,"hi") ?: "") == null ||
+                              signed(token(p,"lo") ?: "") == null)) {
         if (p.get("multiple_of") != null || flag(p,"even_only") ||
             p.get("offset") != null || p.get("scale") != null) { return null }
+        if (p.get("fail_at") != null) { return null }
+        if (unsigned(token(p,"lo") ?: "") == null || unsigned(token(p,"hi") ?: "") == null) {
+            return wideResponse(p,seed,budget)
+        }
         return seriesResponse(p,kind,seed,budget)
     }
     if (coin) {
@@ -494,7 +527,7 @@ fun main(io: Io): U8 {
         }
         for (i in 0u64 until 64u64) {
             val seed = mix(47,i)
-            if (!betweenParents(seed) || !unsignedBounds(seed) || !seriesControls(seed) || !unicodeRoundTrip(seed)) {
+            if (!betweenParents(seed) || !unsignedBounds(seed) || !wideControls(seed) || !seriesControls(seed) || !unicodeRoundTrip(seed)) {
                 io.out.println("Series or Unicode property failed at seed $seed")
                 return 1
             }
@@ -503,7 +536,7 @@ fun main(io: Io): U8 {
             io.out.println("List, counted or sized replay control failed")
             return 1
         }
-        io.out.println("64 seeds passed signed and unsigned dependent bounds, filter controls, positional sampling and Unicode replay")
+        io.out.println("64 seeds passed wide arithmetic, signed and unsigned dependent bounds, filter controls, positional sampling and Unicode replay")
         io.out.println("4096 seeds passed ordering, shrinking and tape round trips")
         return 0
     }
@@ -2259,3 +2292,295 @@ fun sizeControls(): Bool {
         empty.inspect(zero) != null && g.inspect(zero) == null
 }
 law sizedControls(): sizeControls()
+
+// Sign and little-endian magnitude. Zero has no digits and no sign.
+// Arithmetic outside i128 is needed only for endpoint offsets, the
+// random magnitude and lossless decimal conversion.
+data Whole(val negative: Bool, val digits: Bytes)
+
+fun canonicalWhole(negative: Bool, digits: Bytes): Whole {
+    var bytes = digits
+    while (bytes.len > 0 && bytes[bytes.len-1] == 0u8) decreases (bytes.len) {
+        val last = bytes.pop()
+    }
+    Whole(negative && bytes.len > 0,bytes)
+}
+
+fun fromMachine(x: I128): Whole {
+    var m = if (x < 0) { 0u128 -% x.truncU128() } else { x.truncU128() }
+    var bytes = Bytes()
+    for (i in 0u64 until 16u64) {
+        if (m == 0) { break }
+        bytes.push(m.truncU8())
+        m = m >> 8
+    }
+    Whole(x < 0,bytes)
+}
+
+fun Whole.machine(&this): I128? {
+    if (this.digits.len > 16) { return null }
+    var m = 0u128
+    for (i in 0u64 until this.digits.len) {
+        m = (m << 8) | this.digits[this.digits.len-1-i].toU128()
+    }
+    val top = 1u128 << 127
+    if (m > top || (m == top && !this.negative)) { return null }
+    if (this.negative) { (0u128 -% m).truncI128() } else { m.truncI128() }
+}
+
+fun parseWhole(src: &Bytes): Whole? {
+    if (src.len == 0 || src.len > 1024) { return null }
+    val negative = src[0] == 45u8
+    val start = if (negative) { 1u64 } else { 0u64 }
+    if (start == src.len) { return null }
+    var bytes = Bytes()
+    for (i in start until src.len) {
+        if (src[i] < 48u8 || src[i] > 57u8) { return null }
+        var carry = src[i].toU64()-48
+        for (j in 0u64 until bytes.len) {
+            val d = bytes[j].toU64()*10 + carry
+            bytes[j] = d.truncU8()
+            carry = d >> 8
+        }
+        if (carry > 0) { bytes.push(carry.truncU8()) }
+    }
+    canonicalWhole(negative,bytes)
+}
+
+fun Whole.toWire(&this): String {
+    val small = this.machine()
+    if (small != null) {
+        val x = small
+        if (x >= MIN.toI128() && x <= MAX.toI128()) { return wire(x.truncI64()) }
+        return "[\"integer\",\"$x\"]"
+    }
+    var bytes = this.digits.share()
+    var reversed = Bytes()
+    var end = bytes.len
+    for (j in 0u64 until bytes.len*3) {
+        if (end == 0) { break }
+        var remainder = 0u64
+        for (i in 0u64 until end) {
+            val index = end-i-1
+            val v = 256*remainder+bytes[index].toU64()
+            bytes[index] = (v/10).truncU8()
+            remainder = v%10
+        }
+        reversed.push((remainder+48).truncU8())
+        if (bytes[end-1] == 0u8) { end = end-1 }
+    }
+    var out = Bytes()
+    if (this.negative) { out.push(45u8) }
+    for (i in 0u64 until reversed.len) { out.push(reversed[reversed.len-i-1]) }
+    val text = String.fromUtf8(out) ?: ""
+    "[\"integer\",\"$text\"]"
+}
+
+fun Whole.cmpAbs(&this, b: &Whole): I64 {
+    val n = this.digits.len
+    if (n < b.digits.len) { return -1 }
+    if (n > b.digits.len) { return 1 }
+    for (i in 0u64 until n) {
+        val d = this.digits[n-1-i].toI64()-b.digits[n-1-i].toI64()
+        if (d != 0) { return d }
+    }
+    0
+}
+
+fun Whole.less(&this, b: &Whole): Bool {
+    if (this.negative != b.negative) { return this.negative }
+    if (this.negative) { this.cmpAbs(b) > 0 } else { this.cmpAbs(b) < 0 }
+}
+
+fun Whole.negated(&this): Whole = Whole(this.digits.len > 0 && !this.negative,this.digits.share())
+
+fun combine(a: &Whole, b: &Whole): Whole {
+    val sameSign = a.negative == b.negative
+    var bytes = Bytes()
+    var carry = 0i64
+    for (i in 0u64 until a.digits.len) {
+        val d = if (i < b.digits.len) { b.digits[i].toI64() } else { 0i64 }
+        val value = a.digits[i].toI64()+carry+if (sameSign) { d } else { -d }
+        bytes.push(value.truncU8())
+        carry = if (value < 0) { -1i64 } else { value/256 }
+    }
+    if (carry > 0) { bytes.push(carry.truncU8()) }
+    canonicalWhole(a.negative,bytes)
+}
+
+fun Whole.plus(&this, b: &Whole): Whole =
+    if (this.cmpAbs(b) >= 0) { combine(this,b) } else { combine(b,this) }
+
+fun Whole.bits(&this): U64 {
+    val n = this.digits.len
+    if (n == 0) { return 0 }
+    (n-1)*8+bitWidth(this.digits[n-1].toI64())
+}
+
+fun powerOfTwo(n: U64): Whole {
+    var bytes = Bytes.zeros(n/8)
+    bytes.push((1u64 << (n%8)).truncU8())
+    Whole(false,bytes)
+}
+
+fun Whole.absoluteFloat(&this): F64 {
+    val n = this.digits.len
+    val start = if (n > 8) { n-8 } else { 0u64 }
+    var value = 0u64
+    for (i in start until n) {
+        value = (value << 8) | this.digits[n-1-(i-start)].toU64()
+    }
+    for (i in 0u64 until start) {
+        if (this.digits[i] != 0u8) { value = value | 1u64; break }
+    }
+    val x = value.toF64().scaleB((8*start).truncI64())
+    val maximum = F64.fromBits(0x7fefffffffffffffu64)
+    if (x > maximum) { maximum } else { x }
+}
+
+fun Whole.duplicate(&this): Whole = Whole(this.negative,this.digits.share())
+
+fun centered(lo: &Whole, hi: &Whole): Whole {
+    val zero = fromMachine(0)
+    if (hi.negative) { return hi.duplicate() }
+    if (zero.less(lo)) { return lo.duplicate() }
+    zero
+}
+
+data Wide(val lo: Whole, val hi: Whole, val center: Whole, val below: Whole, val above: Whole,
+          val edges: Buf<Whole>, val special: Buf<Whole>, val powers: Buf<Whole>)
+
+// The reference changes the distribution as soon as either endpoint
+// leaves i128. Endpoint order matters, and the power pool is sorted.
+fun wide(lo: &Whole, hi: &Whole): Wide {
+    val center = centered(lo,hi)
+    val below = center.plus(lo.negated())
+    val above = hi.plus(center.negated())
+    val span = below.plus(above)
+    var edges = Buf<Whole>()
+    edges.push(lo.duplicate())
+    if (lo.less(hi)) { edges.push(hi.duplicate()) }
+    if (fromMachine(1).less(span)) { edges.push(lo.plus(fromMachine(1))) }
+    if (fromMachine(2).less(span)) { edges.push(hi.plus(fromMachine(-1))) }
+    var unusual = Buf<Whole>()
+    var powers = Buf<Whole>()
+    if (lo.machine() == null || hi.machine() == null) {
+        var small = Buf<I128>()
+        specials(small,MIN.toI128(),MAX.toI128())
+        small.sort()
+        for (i in 0u64 until small.len) {
+            val x = fromMachine(small[i])
+            if (!x.less(lo) && !hi.less(x)) { unusual.push(x) }
+        }
+        val bits = span.bits()
+        val limit = if (bits < 128) { bits } else { 128u64 }
+        for (i in 0u64 until 2*limit) {
+            val x = if (i < limit) { powerOfTwo(limit-i).negated() } else { powerOfTwo(i-limit+1) }
+            if (!x.less(lo) && !hi.less(x)) { powers.push(x) }
+        }
+    }
+    Wide(lo.duplicate(),hi.duplicate(),center,below,above,edges,unusual,powers)
+}
+
+// Each residual byte uses the low byte of a separate next_u32.
+fun Stream.offset(&mut this, room: &Whole): Whole? {
+    val bits = room.bits()
+    val bytes = (bits+7)/8
+    for (attempt in 0u64 until 1024u64) {
+        var digits = Bytes()
+        for (j in 0u64 until bytes) {
+            var byte = (this.word() >> 32).truncU8()
+            if (j+1 == bytes && bits%8 != 0) {
+                byte = byte & ((1u64 << (bits%8))-1).truncU8()
+            }
+            digits.push(byte)
+        }
+        val x = canonicalWhole(false,digits)
+        if (!room.less(x)) { return x }
+    }
+    null
+}
+
+fun Stream.magnitude(&mut this, reach: &Whole): Whole? {
+    val a = cdf(-0.5)
+    val b = cdf(reach.absoluteFloat()+0.5)
+    val x = inverse(a+this.unit()*(b-a)).round().fabs()
+    if (x < 1.0) { return fromMachine(0) }
+    val exponent = x.toBits() >> 52
+    val bits = reach.bits()
+    val width = if (exponent == 2047 || exponent-1022 > bits) { bits } else { exponent-1022 }
+    val base = powerOfTwo(width-1)
+    val remaining = reach.plus(base.negated())
+    val mask = base.plus(fromMachine(-1))
+    val extra = if (remaining.less(mask)) { this.offset(remaining) } else { this.offset(mask) }
+    base.plus(extra ?: return null)
+}
+
+fun Case.whole(&mut this, g: &Wide): Whole? {
+    if (this.minimal || g.edges.len == 1) { return g.center.duplicate() }
+    val a = g.lo.machine()
+    val b = g.hi.machine()
+    if (a != null && b != null) { return fromMachine(this.machineInteger(a,b)) }
+    val u = this.rng.unit()
+    if (u < this.edge) { return g.edges[this.rng.index(g.edges.len)].duplicate() }
+    if (u < this.edge+this.special && g.special.len > 0) {
+        return g.special[this.rng.index(g.special.len)].duplicate()
+    }
+    if (u < this.edge+this.special+this.diffuse && g.powers.len > 0) {
+        return g.powers[this.rng.index(g.powers.len)].duplicate()
+    }
+    val reach = if (g.below.less(g.above)) { g.above.duplicate() } else { g.below.duplicate() }
+    val m = this.rng.magnitude(reach) ?: return null
+    if (!g.below.less(m) && (g.above.less(m) || this.rng.word() >> 63 != 0)) {
+        return g.center.plus(m.negated())
+    }
+    g.center.plus(m)
+}
+
+fun wideResponse(p: &JsonValue, seed: U64, budget: U64): Bytes? {
+    val lo = parseWhole((token(p,"lo") ?: "").utf8) ?: return null
+    val hi = parseWhole((token(p,"hi") ?: "").utf8) ?: return null
+    if (hi.less(lo)) { return null }
+    val g = wide(lo,hi)
+    val lower = lo.toWire()
+    val upper = hi.toWire()
+    var root = stream(seed)
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    for (i in 0u64 until budget) {
+        if (i > 0) { out.push(44u8) }
+        var s = root.child(i == 0 && budget > 1)
+        val x = s.whole(g) ?: return null
+        val draw = x.toWire()
+        val node = integerNode(draw,lower,upper)
+        val event = "{\"phase\":\"generate\",\"verdict\":\"pass\",\"draws\":[$draw],\"choice_nodes\":[$node]}"
+        out.append(event.utf8)
+    }
+    out.append(b"],\"result\":{\"status\":\"pass\"}}")
+    out
+}
+
+// A product by 2^128-1 exposes both halves without a second multiplier.
+fun wideControls(seed: U64): Bool {
+    var root = stream(seed)
+    var replay = stream(seed)
+    val a = root.word().toU128()
+    val b = root.word().toU128()
+    val x = (b << 64) | a
+    val p = replay.product(0u128 -% 1u128)
+    if (p.low != 0u128 -% x || p.high != (if (x == 0) { 0u128 } else { x-1 })) { return false }
+    val s = x.truncI128()
+    val n = fromMachine(s)
+    if (n.machine() != s) { return false }
+    val text = "$s"
+    val parsed = parseWhole(text.utf8) ?: return false
+    if (parsed.machine() != s) { return false }
+    val power = powerOfTwo(128+seed%897)
+    val shifted = power.plus(n)
+    if (shifted.plus(power.negated()).machine() != s) { return false }
+    val g = wide(shifted.negated(),shifted)
+    var child = root.child(false)
+    val value = child.whole(g) ?: return false
+    !value.less(g.lo) && !g.hi.less(value)
+}
+law signedWidth(x: I64): fromMachine(x.toI128()).machine() == x.toI128()

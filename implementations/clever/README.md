@@ -160,21 +160,22 @@ and the minimum failing threshold over 4,096 seeds. It needs no fixtures.
 ## Limits
 
 The worker generates Booleans, weighted Booleans, bounded integers
-and affine maps with signed 64-bit outputs. Plain integers and
-dependent triples accept bounds that fit either a signed or an
-unsigned 64-bit domain. A negative lower bound combined with an
-upper bound above 2⁶³ − 1 is unsupported. Filtering, failure generation
-and replay for integers require signed 64-bit values.
-It supports parity and divisibility rejection and the corresponding
-filter health check. It accepts unsigned 64-bit seeds and test budgets
-from 1 through 10,000. Unsupported requests return a worker error.
+and affine maps with signed 64-bit outputs. Plain integer generation
+accepts decimal bounds up to 1,024 characters each, including the
+minus sign. A residual offset that fails 1,024 consecutive rejection
+attempts returns an error. Dependent triples require both bounds to
+fit either a signed or an unsigned 64-bit domain. Filtering, failure
+generation and replay for integers require signed 64-bit values.
+The worker supports parity and divisibility rejection and the
+corresponding filter health check. It accepts unsigned 64-bit seeds
+and test budgets from 1 through 10,000.
 Replay accepts raw and zlib envelopes for integers, affine draws,
 integer lists, counted sequences, bytes and Unicode strings. The scalar writer uses zlib when
 the compressed payload is shorter. Failure shrinking currently requires a domain
 width of at most 2⁶³ − 6, leaving room for neighbor probes.
-Series generation supports up to 1,024 elements and signed 64-bit
+List generation supports up to 1,024 elements and signed 64-bit
 integer bounds. The worker accepts string populations. Collection
-failure shrinking, arbitrary-width integers, shrinking text and bytes,
+failure shrinking, wide integer replay, shrinking text and bytes,
 and state machines remain open.
 
 Gamma sampling
@@ -231,6 +232,33 @@ In a former counterexample, both endpoints were exactly 2⁶³. The
 worker rejected the request at seed `13306735003900153069`. With
 budget one it now draws that exact value and uses the decimal
 integer tag in the callback, choice and both bounds.
+
+### Wide integer generation
+
+`Case.machineInteger` accepts signed 128-bit endpoints. For larger
+values, `parseWhole` reads decimal bytes, `wide(lo,hi)` prepares a
+domain, and `Case.whole` draws from it. The self-test checks a
+double-width product, decimal round trips, addition and subtraction
+across powers of two, and bounds on generated values over 64 seeds.
+
+Before this change, bounds below −2⁶³ and above 2⁶⁴ − 1 were
+unsupported. At seed 1452470, the worker rejected 23 of 24 signed tail programs,
+11 of 24 intervals crossing the signed 64-bit boundary, and all 72
+programs in the three families exercising wider integers. It matched
+all 24 intervals crossing the positive boundary. All 144 inputs now
+match. A fresh campaign matched another 576 varied-budget programs
+across the same six families. The historical comparison matched
+2,724 inputs and reduced witnesses.
+
+```bash
+w=../implementations/clever/worker
+families=(--family bigint --family integer-i128-seam --family signed-cardinality
+          --family signed-wide-tail --family integer-seam --family integer-upper-seam)
+python differential.py "${families[@]}" --cases 96 --seed 1452473 --vary-budget \
+  --out /tmp/clever-bigint.json --worker "$w"
+python report_matrix.py reports/{bigint-before,bigint,cpp-bigint,go-bigint,java-bigint,julia-bigint,lean-seam,nim-bigint,signed-cardinality-before,signed-cardinality-extra,upper-seam}.json \
+  --worker clever "$w" --out /tmp/clever-bigint-history.json
+```
 
 ## Replay an integer list
 
