@@ -428,3 +428,19 @@ fn uniform_product_carries() {
         }
     }
 }
+
+impl Case {
+    // Cloning consumes four words of the owner only. The child's mixture
+    // is inherited, without a second round of gamma proposals.
+    pub fn child(&mut self) -> Self {
+        let mut s = [0; 4];
+        for slot in &mut s {
+            *slot = self.words.next();
+        }
+        Case {
+            words: Words { s },
+            weights: self.weights,
+            minimal: self.minimal,
+        }
+    }
+}

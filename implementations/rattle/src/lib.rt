@@ -511,3 +511,12 @@ pub fn pass_priority(before: u32, after: u32, changed: bool) -> u8
 {
     if after < before { 0 } else if changed { 1 } else { 2 }
 }
+
+#[total]
+pub fn child_depth(parent: u32) -> Option<u32>
+    ensures { 100 ≤ parent → result ≡ None }
+    ensures { parent < 100 → result ≡ Some (parent + 1) }
+    ensures { (n : ℕ) → result ≡ Some n → (parent < n) × (n ≤ 100) }
+{
+    if parent >= 100 { None } else { Some(parent + 1) }
+}

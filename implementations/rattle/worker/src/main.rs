@@ -4,6 +4,7 @@ mod deflate;
 mod json;
 mod mutation;
 mod shrink;
+mod streams;
 mod vector;
 mod verify;
 use aufheben::stream::{Case, Runner};
@@ -227,7 +228,13 @@ impl Draw {
     }
 
     fn draws(&mut self, p: &Json) -> Option<String> {
-        if p.get("kind")?.text()? == "counted" {
+        if p.get("kind")?.text()? == "streams" {
+            let (values, complete) = streams::execute(self, p)?;
+            if !complete {
+                return None;
+            }
+            Some(values)
+        } else if p.get("kind")?.text()? == "counted" {
             let high = p.int("hi")?;
             if p.int("lo")? != 0 || high < 0 || high > 65 {
                 return None;
@@ -301,6 +308,10 @@ fn generate(p: &Json, seed: u64, budget: usize) -> Option<String> {
                 }
             }
             "fail" => {
+                if p.get("kind")?.text()? == "streams" {
+                    result = streams::failure(p, &mut trace, &draw.tape.values)?;
+                    break;
+                }
                 if p.get("kind")?.text()? == "list" {
                     result = vector::failure(p, &mut trace, &mut runner, &draw.tape.values)?;
                     break;
@@ -381,19 +392,29 @@ fn tenth_case_supplies_copy_candidates() {
 
 fn verdict(p: &Json, draws: &str, replay: bool) -> Option<&'static str> {
     let kind = p.get("kind")?.text()?;
-    if !matches!(kind, "integer" | "list" | "affine" | "counted") {
+    if !matches!(kind, "integer" | "list" | "affine" | "counted" | "streams") {
         return Some(if replay { "fail" } else { "pass" });
     }
     let fields = json::parse(draws)?;
-    let first = fields.array()?.first()?;
-    let n = if kind == "list" {
+    let all = fields.array()?;
+    let n = if kind == "streams" {
         let mut sum = 0i64;
-        for item in first.array()? {
+        for x in all {
+            let value = match x {
+                Json::Bool(b) => i64::from(*b),
+                _ => x.number()?.parse().ok()?,
+            };
+            sum = sum.checked_add(value)?;
+        }
+        sum
+    } else if kind == "list" {
+        let mut sum = 0i64;
+        for item in all.first()?.array()? {
             sum = sum.checked_add(item.number()?.parse().ok()?)?;
         }
         sum
     } else {
-        first.number()?.parse().ok()?
+        all.first()?.number()?.parse().ok()?
     };
     if p.get("even_only") == Some(&Json::Bool(true)) && n % 2 != 0 {
         return Some("reject");
@@ -519,14 +540,14 @@ fn final_list_rebuilds_only_forced_slots() {
     .unwrap();
     for first in [Flag(true), Flag(false), Int(2)] {
         for last in [Some(Flag(true)), Some(Flag(false)), Some(Int(2)), None] {
-            let mut prefix = vec![first, Int(1), Flag(true), Int(1)];
+            let mut prefix = vec![first.clone(), Int(1), Flag(true), Int(1)];
             if let Some(marker) = last {
                 prefix.push(marker);
             }
             assert_eq!(replay(&p, prefix).as_ref(), Some(&canonical));
         }
-        assert!(replay(&p, vec![first, Int(1)]).is_none());
-        assert!(replay(&p, vec![first, Int(1), Int(1)]).is_none());
+        assert!(replay(&p, vec![first.clone(), Int(1)]).is_none());
+        assert!(replay(&p, vec![first.clone(), Int(1), Int(1)]).is_none());
         assert!(replay(&p, vec![first, Int(2), Flag(false)]).is_none());
     }
 }

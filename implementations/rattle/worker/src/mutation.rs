@@ -2,14 +2,16 @@
 // must never use the generation fallback for incompatible choices.
 use super::{Json, Runner};
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Value {
+    Child(Vec<Value>),
     Int(i64),
     Flag(bool),
 }
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Bounds {
+    Child,
     Int(i64, i64),
     Flag(f64),
 }
