@@ -316,8 +316,11 @@ include clone_shrink
 proc generate*(p: JsonNode, rng: Stream, budget: int): JsonNode =
   if budget <= 0: raise newException(ValueError,"invalid budget")
   if p["kind"].str == "counted-sum":
-    if not p.hasKey("shrink") or p["shrink"] != %false or budget > 24 or
-        p["lo"].asInt != 0 or p["hi"].asInt notin 1..10 or not p.hasKey("fail_at") or
+    let hi = p["hi"].asInt
+    if not p.hasKey("shrink") or p["shrink"].kind != JBool or
+        p["lo"].asInt != 0 or not p.hasKey("fail_at") or
+        (p["shrink"].getBool and (hi notin 0..65 or (budget == 1 and hi > 10) or p["fail_at"].asInt != 0)) or
+        (not p["shrink"].getBool and (budget > 24 or hi notin 1..10)) or
         p["fail_at"].asBig < initBigInt(0) or
         (p.hasKey("fail_through") and p["fail_through"].asBig < p["fail_at"].asBig) or
         (p.hasKey("multiple_of") and p["multiple_of"].asBig <= initBigInt(0)):
@@ -356,7 +359,7 @@ proc generate*(p: JsonNode, rng: Stream, budget: int): JsonNode =
           emit(initCase(rng.spawn, proposal))
           if done: break
   if outcome["status"].str == "fail":
-    if p["kind"].str in ["streams", "counted-sum"]:
+    if p["kind"].str == "streams" or (p["kind"].str == "counted-sum" and not p["shrink"].getBool):
       let shrinking = p{"shrink"}.getBool
       let initial = trace[^1]["choice_nodes"].elems
       var tape = values(initial)
@@ -370,7 +373,7 @@ proc generate*(p: JsonNode, rng: Stream, budget: int): JsonNode =
       if trace[^1]["verdict"].str != "fail": raise newException(ValueError,"unstable failure")
       outcome["draws"] = trace[^1]["draws"]
       outcome["blob"] = %blob(tape)
-    elif p["kind"].str == "counted": outcome = shrinkCounted(p,trace,rng)
+    elif p["kind"].str in ["counted","counted-sum"]: outcome = shrinkCounted(p,trace,rng)
     else: outcome = shrink(p,trace,rng)
   %*{"trace": trace, "result": outcome}
 

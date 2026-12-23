@@ -266,7 +266,7 @@ var
     if Trace <> '' then Trace := Trace + ',';
     Trace := Trace + '{"draws":[' + Draws + '],"choice_nodes":[' + Nodes
       + '],"phase":"generate","verdict":"fail"}';
-    if UseTotal then Steps := Counts.ConfirmTotal(MinimumCount, Through)
+    if UseTotal and not P.Booleans['shrink'] then Steps := Counts.ConfirmTotal(MinimumCount, Through)
     else Steps := Counts.ReduceWindow(MinimumCount, Through);
     for I := 0 to High(Steps) do begin
       CountedFields(Steps[I].Draws, Draws, Nodes);
@@ -452,7 +452,7 @@ begin
   UseTotal := Kind = 'counted-sum';
   Counted := (Kind = 'counted') or UseTotal;
   if UseTotal and ((P.Find('shrink') = nil) or (P.Elements['shrink'].JSONType <> jtBoolean)
-    or P.Booleans['shrink'] or (P.Find('fail_at') = nil)) then
+    or (P.Find('fail_at') = nil)) then
     raise EUnsupported.Create('counted sum requires explicit generation mode');
   MinimumCount := 0;
   Through := -1;
@@ -489,7 +489,11 @@ begin
     if Digits(P.Elements['lo']) <> '0' then raise EUnsupported.Create('count lower bound');
     Hi := StrToQWord(Digits(P.Elements['hi']));
     if (Hi > MaxGeneratedCount) or (Budget > 1000) then raise EUnsupported.Create('count settings');
-    if UseTotal and ((Hi < 1) or (Hi > 10) or (Budget > 24) or EvenOnly or Suppressed) then
+    if UseTotal and (EvenOnly or Suppressed) then raise EUnsupported.Create('unsupported sum settings');
+    if UseTotal and P.Booleans['shrink'] then begin
+      if (MinimumCount <> 0) or ((Budget = 1) and (Hi > 10)) then
+        raise EUnsupported.Create('unsupported total reduction');
+    end else if UseTotal and ((Hi < 1) or (Hi > 10) or (Budget > 24)) then
       raise EUnsupported.Create('counted total settings');
     Signed := False;
     Mask := 0;

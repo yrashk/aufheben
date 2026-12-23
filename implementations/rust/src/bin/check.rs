@@ -357,9 +357,11 @@ fn run(req: &J) -> J {
     };
     if total && !replay {
         assert!(
-            p["shrink"] == false
+            ((p["shrink"] == false
                 && matches!(p["hi"].as_u64(), Some(1..=10))
-                && matches!(req["budget"].as_u64(), Some(1..=24))
+                && matches!(req["budget"].as_u64(), Some(1..=24)))
+                || (p["shrink"] == true && p["fail_at"] == 0
+                    && (req["budget"] != 1 || matches!(p["hi"].as_u64(), Some(0..=10)))))
                 && !p["fail_at"].is_null()
                 && big(&p["fail_at"]) >= IBig::ZERO
                 && (p["fail_through"].is_null() || big(&p["fail_through"]) >= big(&p["fail_at"]))
@@ -511,7 +513,7 @@ fn run(req: &J) -> J {
     let runner = Hegel::new(body).settings(
         Settings::new()
             .shrink_clones(!streams || p["shrink"] == true)
-            .shrink_counted(!total)
+            .shrink_counted(!total || p["shrink"] == true)
             .test_cases(budget)
             .seed(Some(seed))
             .suppress_filter(p["suppress_filter"] == true),
@@ -950,4 +952,14 @@ fn counted_sum_confirms_the_first_packet() {
     assert_eq!(failure["trace"][5]["phase"], "final");
     request["program"]["sized"] = json!(true);
     assert_eq!(run(&request)["result"]["status"], "pass");
+}
+
+#[test]
+fn counted_sum_shrinks_to_empty() {
+    let r = run(&json!({"seed":275,"budget":1,"program":{"kind":"counted-sum",
+        "lo":0,"hi":10,"shrink":true,"fail_at":0}}));
+    assert_eq!(r["trace"][0]["draws"], json!([3, 7, 3, 3]));
+    assert_eq!(r["trace"][6]["draws"], json!([0]));
+    assert_eq!(r["trace"][6]["accepted"], false);
+    assert_eq!(r["result"]["blob"], "AAEAAAAACgEAAAAA");
 }

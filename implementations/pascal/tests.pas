@@ -105,6 +105,12 @@ begin
     Values := Steps[I].Draws;
     Expect([3,7,3,3]);
   end;
+  Steps := Series.ReduceToEmpty(13);
+  Assert(not Steps[5].Accepted);
+  Values := Steps[5].Draws;
+  Expect([0]);
+  Values := Steps[High(Steps)].Draws;
+  Expect([0]);
   Series.Init(275, 1, 10, True, 1, True);
   Series.Next(Values, Accepted);
   Assert(Accepted and (Series.LastValue <= 10));

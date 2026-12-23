@@ -57,6 +57,9 @@ contains
     do k=1,5
        if(any(history(k)%draws/=[3,7,3,3]).or.history(k)%verdict/='fail')error stop 'changed packet'
     end do
+    call series%reduce_to_empty(13,history)
+    if(any(history(6)%draws/=[0]).or.history(6)%accepted)error stop 'empty total probe'
+    if(any(history(size(history))%draws/=[0]))error stop 'empty total minimum'
     call series%start(275_wide,1,10,.true.,sum_readings=.true.)
     call series%next(xs,accepted)
     if(.not.accepted.or.sum(xs)>10)error stop 'shared packet'

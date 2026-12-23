@@ -73,3 +73,13 @@ fn test_total_retains_original_readings() ! {
 		}
 	}
 }
+
+fn test_counted_sum_to_empty() ! {
+	g := Counted{ high: 10 }
+	r := g.check_empty_total(Settings{ seed: 275, budget: 1 }, fn (_ i64) Verdict {
+		return .fail
+	})!
+	assert r.trace[6].draws == [i64(0)]
+	assert !r.trace[6].accepted
+	assert r.blob == 'AAEAAAAACgEAAAAA'
+}

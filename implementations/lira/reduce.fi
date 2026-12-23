@@ -52,7 +52,8 @@ reduce_count:
     ld s4, [s0 + 656]
     set s3, 5
     ld r0, [s0 + 4416]
-    jeq r0, 0, repeat_count
+    ; Total mode 1 preserves the first failure. Mode 2 minimizes to zero.
+    jne r0, 1, repeat_count
     set s3, 4
 repeat_count:
     mov r0, s1
@@ -63,7 +64,7 @@ repeat_count:
     sub s3, 1
     jne s3, 0, repeat_count
     ld r0, [s0 + 4416]
-    jeq r0, 0, shrink_count
+    jne r0, 1, shrink_count
     ; No shrinking. Encode the original packet after confirmation.
     mov r0, s1
     mov r1, s4

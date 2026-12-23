@@ -578,16 +578,21 @@ var
   N, I, Used, Retained: Integer;
 
   procedure Emit(const Row: array of Byte; const Phase: String; Accepted: Boolean);
-  var K: Integer;
+  var K, Value: Integer;
   begin
+    Value := Row[0];
+    if SumReadings then begin
+      Value := 0;
+      for K := 1 to High(Row) do Inc(Value, Row[K]);
+    end;
     if Used = Length(Steps) then SetLength(Steps, 2*Used);
     Steps[Used].Phase := Phase;
     Steps[Used].Accepted := Accepted;
     SetLength(Steps[Used].Draws, Length(Row));
     for K := 0 to High(Row) do Steps[Used].Draws[K] := Row[K];
     if Length(Row) <> Row[0]+1 then Steps[Used].Verdict := 'interrupted'
-    else if Row[0] mod Divisor <> 0 then Steps[Used].Verdict := 'reject'
-    else if (Row[0] >= Minimum) and (Row[0] <= Through) then Steps[Used].Verdict := 'fail'
+    else if Value mod Divisor <> 0 then Steps[Used].Verdict := 'reject'
+    else if (Value >= Minimum) and (Value <= Through) then Steps[Used].Verdict := 'fail'
     else Steps[Used].Verdict := 'pass';
     Inc(Used);
   end;
@@ -876,13 +881,13 @@ var
   end;
 
 begin
-  if SumReadings then raise ERangeError.Create('total shrinking unsupported');
+  if SumReadings and (Minimum <> 0) then raise ERangeError.Create('positive total minimum unsupported');
   if Calls = 0 then raise ERangeError.Create('no counted sample');
   if (Minimum < 0) or (Minimum > 10) or ((Minimum > 0) and (Maximum > 10)) then
     raise ERangeError.Create('unsupported counted minimum');
   Original := Seen[Calls-1];
   N := Original[0];
-  if (N < Minimum) or (N > Through) or (N mod Divisor <> 0) then
+  if (Metric < Minimum) or (Metric > Through) or (Metric mod Divisor <> 0) then
     raise ERangeError.Create('last sample did not fail');
   SetLength(Steps, 64);
   Used := 0;

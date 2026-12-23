@@ -413,8 +413,12 @@ static int counted_request(struct devices *table, Json *p, Json *seed, U budget,
     int64_t start=json_object_get_int64(get(p,"fail_at"));
     if (total) {
         Json *shrink=get(p,"shrink");
-        if (!get(p,"fail_at") || start<0 || !get(p,"lo") || hi<1 || hi>10 || budget>24 ||
-            !shrink || json_object_get_type(shrink)!=1 || json_object_get_int64(shrink)) return 0;
+        if (!get(p,"fail_at") || start<0 || !get(p,"lo") ||
+            !shrink || json_object_get_type(shrink)!=1) return 0;
+        if (json_object_get_int64(shrink)) {
+            if (start || (budget==1 && hi>10)) return 0;
+            total=2;
+        } else if (hi<1 || hi>10 || budget>24) return 0;
     } else if (start<0 || start>10 || (start>0 && hi>10)) return 0;
     if (!seed || !budget || budget>100 || !get(p,"hi") || hi<0 || hi>65 ||
         json_object_get_int64(get(p,"lo")) || divisor<1 ||

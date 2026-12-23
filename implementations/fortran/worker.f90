@@ -301,7 +301,7 @@ contains
     type(counted_series)::counts
     integer,allocatable::readings(:)
     integer::minimum,through
-    logical::sized,accepted,failing,total,counted
+    logical::sized,accepted,failing,total,counted,reduce_total
     type(runner)::r
     type(test_case)::tc
     integer::valid,invalid
@@ -315,11 +315,12 @@ contains
     program=field(s,'program','')
     kind=field(program,'kind','')
     total=kind=='"counted-sum"'
+    reduce_total=total.and.field(program,'shrink','')=='true'
     counted=kind=='"counted"'.or.total
     minimum=0
     through=-1
     if(total)then
-       if(field(program,'shrink','')/='false')return
+       if(.not.reduce_total.and.field(program,'shrink','')/='false')return
        if(field(program,'even_only','false')/='false'.or.field(program,'suppress_filter','false')/='false')return
        x=number(field(program,'fail_at',''),ok)
        if(.not.ok.or.x<0.or.x>huge(minimum))return
@@ -365,7 +366,11 @@ contains
     if((kind=='"tuple"'.or.kind=='"dependent"'.or.kind=='"affine"').and.multiple/=1)return
     if(counted)then
        if(lo/=0.or.hi>max_generated_count)return
-       if(total.and.(hi<1.or.hi>10.or.budget>24))return
+       if(reduce_total)then
+          if(minimum/=0.or.(budget==1.and.hi>10))return
+       else if(total.and.(hi<1.or.hi>10.or.budget>24))then
+          return
+       end if
        ! No admissible count means generation can run without a reducer.
        if(minimum>0.and.multiple<=min(hi,int(through,wide)))then
           if(hi>10)return
@@ -419,7 +424,7 @@ contains
        if(len(trace)>0)trace=trace//','
        trace=trace//'{"phase":"generate","draws":['//value//'],"choice_nodes":['//node//'],"verdict":"'//verdict//'"}'
        if(failing)then
-          call counted_failure(counts,hi,sized,total,minimum,through,trace,status)
+          call counted_failure(counts,hi,sized,total.and..not.reduce_total,minimum,through,trace,status)
           exit
        end if
        if(valid<10.and.invalid>=50.and..not.suppress)then

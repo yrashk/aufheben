@@ -1,11 +1,11 @@
-//! Reduction of a single counted sequence with a count-only predicate.
+//! Reduction of a counted sequence with a count predicate or an empty failing minimum.
 use super::{Phase, Stream, TestCase};
 use std::collections::HashSet;
 
 impl TestCase {
     /// Draw the length first, then one integer per element. With sizing,
     /// the upper bound for an element is the maximum divided by the length.
-    /// Use one sequence per property. Shrinking assumes a count-only verdict.
+    /// Use one sequence per property. Positive minima assume a count-only verdict.
     /// Generation allows maxima through 65. Replay checks the actual count
     /// against the remaining tape before allocating the result.
     pub fn draw_counted(&self, maximum: usize, sized: bool) -> Vec<i128> {

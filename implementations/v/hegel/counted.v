@@ -78,16 +78,24 @@ fn (mut d CountSearch) trial(prefix []i64, extra int, minimal bool, phase Phase,
 }
 
 pub fn (g Counted) check(s Settings, property CountProperty) !Report {
-	return g.check_mode(s, property, false)
+	return g.check_mode(s, property, false, true)
 }
 
 // Evaluate the reading total and keep the original failing packet.
 pub fn (g Counted) check_total(s Settings, property CountProperty) !Report {
 	if g.high < 1 || g.high > 10 || s.budget > 24 { return error('invalid total settings') }
-	return g.check_mode(s, property, true)
+	return g.check_mode(s, property, true, false)
 }
 
-fn (g Counted) check_mode(s Settings, property CountProperty, total bool) !Report {
+// A total predicate known to fail at zero can reuse the empty-packet search.
+pub fn (g Counted) check_empty_total(s Settings, property CountProperty) !Report {
+	if g.high > 65 || (s.budget == 1 && g.high > 10) {
+		return error('unsupported total reduction')
+	}
+	return g.check_mode(s, property, true, true)
+}
+
+fn (g Counted) check_mode(s Settings, property CountProperty, total bool, shrink bool) !Report {
 	if g.low != 0 || g.high < 0 || g.high > 1024 || s.budget < 1 {
 		return error('invalid count settings')
 	}
@@ -113,13 +121,13 @@ fn (g Counted) check_mode(s Settings, property CountProperty, total bool) !Repor
 		if e.verdict == .fail {
 			d.initial = e.draws.clone()
 			d.best = e.draws.clone()
-			checks := if total { 4 } else { 5 }
+			checks := if shrink { 5 } else { 4 }
 			for _ in 0 .. checks {
 				if d.trial(d.initial, 0, false, .unreported, false).verdict != .fail {
 					return error('unstable counted property')
 				}
 			}
-			if !total { d.reduce()! }
+			if shrink { d.reduce()! }
 			last := d.trial(d.best, 0, false, .final, false)
 			if last.verdict != .fail { return error('unstable counted minimum') }
 			return Report{ status: .fail, trace: d.trace, blob: encode(last.nodes)! }
@@ -194,6 +202,7 @@ fn (mut d CountSearch) reduce() ! {
 		}
 		return
 	}
+	if d.total { return error('positive total minimum unsupported') }
 	if hi > 10 { return error('positive minimum requires maximum ten or less') }
 	mut k := 1
 	for ; k < n; k++ {

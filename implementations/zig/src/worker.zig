@@ -606,6 +606,7 @@ fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
         try w.print(",\"blob\":\"{s}\"}}", .{h.encodeEvent(p, event, &buf)});
         return trace.out.items;
     }
+    if (p.sum_readings and get(raw, "shrink") != .bool) return error.Unsupported;
     settings.seed = std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
     if (get(req, "budget") != .null) settings.budget = std.math.cast(usize, try int(get(req, "budget"))) orelse return error.InvalidBudget;
     if (settings.budget > 100000) return error.Unsupported;

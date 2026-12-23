@@ -561,3 +561,16 @@ The first run fails with `[3,7,3,3]`. The readings sum to exactly 13.
 With the shared limit each of three readings can reach at most 3.
 This time `[3,2,1,1]` passes. Set `shrink` to `false` explicitly to
 keep the first failure unchanged.
+
+## What if an empty packet fails?
+
+Lower the alarm threshold to zero. The same readings still fail, but
+so does a packet with no readings. Ask the runner to shrink it.
+
+```sh
+printf '%s\n' '{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"fail_at":0,"shrink":true}}' |
+  build/worker | grep -o '"draws":\[[0-9,]*\]' | sed -n '1p;$p'
+```
+
+The first draw is `[3,7,3,3]`. The last is `[0]`, the count alone.
+Its total is zero. Shrinking a positive minimum is still unsupported.

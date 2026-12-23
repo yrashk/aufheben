@@ -92,3 +92,8 @@ printf "$packet\n" ',"sized":true,"shrink":false' | build/worker | grep -Fq '"re
 for extra in '' ',"shrink":true'; do
     printf "$packet\n" "$extra" | build/worker | grep -Fq '"error":'
 done
+
+# A zero threshold admits an empty minimum, with five confirmations.
+row=$(printf '%s\n' '{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"fail_at":0,"shrink":true}}' | build/worker)
+test "$(printf '%s\n' "$row" | grep -o '"phase":"unreported"' | wc -l)" -eq 5
+printf '%s\n' "$row" | grep -Fq '"result":{"status":"fail","draws":[0],"blob":"AAEAAAAACgEAAAAA"}'

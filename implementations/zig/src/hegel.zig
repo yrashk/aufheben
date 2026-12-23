@@ -104,7 +104,9 @@ pub const Program = struct {
     }
     pub fn validate(self: Program) !void {
         try self.validateForReplay();
-        if (self.sum_readings and (self.shrink_counted or self.bounds.hi < 1 or self.bounds.hi > 10 or self.fail_at == null)) return error.Unsupported;
+        if (self.sum_readings and self.fail_at == null) return error.Unsupported;
+        if (self.sum_readings and self.shrink_counted and self.fail_at.? != 0) return error.Unsupported;
+        if (self.sum_readings and !self.shrink_counted and (self.bounds.hi < 1 or self.bounds.hi > 10)) return error.Unsupported;
         if (self.sum_readings and (self.fail_at.? < 0 or (self.fail_through orelse self.fail_at.?) < self.fail_at.?)) return error.InvalidProgram;
         if (self.kind == .counted and self.bounds.hi >= capacity) return error.Unsupported;
         if (self.kind == .list) {
@@ -366,7 +368,8 @@ pub fn replay(p: Program, settings: Settings, values: Values) !Event {
 pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Result {
     try p.validate();
     if (p.kind == .list and p.fail_at != null and !p.fixedPair() and !p.variableIntegers()) return error.Unsupported;
-    if (settings.budget == 0 or (p.sum_readings and settings.budget > 24)) return error.InvalidBudget;
+    if (settings.budget == 0) return error.InvalidBudget;
+    if (p.sum_readings and ((!p.shrink_counted and settings.budget > 24) or (settings.budget == 1 and p.bounds.hi > 10))) return error.Unsupported;
     const r = Runner{ .p = p, .settings = settings };
     var root = Stream.root(settings.seed);
     var valid: usize = 0;
@@ -1147,4 +1150,10 @@ test "a counted total can retain its first failing packet" {
     try testing.expectEqualSlices(i128, &.{ 3, 7, 3, 3 }, e.values[0..e.count]);
     p.sized = true;
     try testing.expectEqual(.pass, (try check(testing.allocator, p, opts)).status);
+}
+
+test "a counted total can shrink to an empty packet" {
+    const p = Program{ .kind = .counted, .bounds = .{ .lo = 0, .hi = 10 }, .sum_readings = true, .fail_at = 0 };
+    const e = (try check(testing.allocator, p, .{ .seed = 275, .budget = 1 })).final.?;
+    try testing.expectEqualSlices(i128, &.{0}, e.values[0..e.count]);
 }

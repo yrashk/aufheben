@@ -85,3 +85,12 @@ func TestGenerateCountedSum(t *testing.T) {
 		t.Fatal("shared packet exceeded its limit")
 	}
 }
+
+func TestShrinkCountedTotalToEmpty(t *testing.T) {
+	p := object{"kind": "counted-sum", "lo": int64(0), "hi": int64(10), "fail_at": int64(0), "shrink": true}
+	r := program(p, 275, 1)
+	probe := r["trace"].([]object)[6]
+	if probe["accepted"] != false || len(probe["draws"].([]any)) != 1 || r["result"].(object)["blob"] != "AAEAAAAACgEAAAAA" {
+		t.Fatal(r)
+	}
+}

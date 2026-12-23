@@ -617,12 +617,14 @@ contains
     type(counted_probe),allocatable::steps(:)
     integer,allocatable::original(:)
     integer::n,i,used,amount
-    if(self%sum_readings)error stop 'total shrinking unsupported'
+    if(self%sum_readings.and.minimum/=0)error stop 'positive total minimum unsupported'
     if(minimum<0.or.minimum>10)error stop 'unsupported counted minimum'
     if(minimum>0.and.self%maximum>10)error stop 'unsupported positive reduction'
     if(self%calls==0)error stop 'no counted sample'
     n=self%seen(0,self%calls)
-    if(n<minimum.or.n>through.or.mod(n,self%divisor)/=0)error stop 'last sample did not fail'
+    amount=n
+    if(self%sum_readings)amount=sum(self%seen(1:n,self%calls))
+    if(amount<minimum.or.amount>through.or.mod(amount,self%divisor)/=0)error stop 'last sample did not fail'
     original=self%seen(0:n,self%calls)
     allocate(steps(64))
     used=0
@@ -906,6 +908,9 @@ contains
       character(*),intent(in)::phase
       logical,intent(in)::accepted
       type(counted_probe),allocatable::expanded(:)
+      integer::metric
+      metric=draws(1)
+      if(self%sum_readings)metric=sum(draws(2:))
       if(used==size(steps))then
          allocate(expanded(2*used))
          expanded(:used)=steps
@@ -917,9 +922,9 @@ contains
       steps(used)%accepted=accepted
       if(size(draws)/=draws(1)+1)then
          steps(used)%verdict='interrupted'
-      else if(mod(draws(1),self%divisor)/=0)then
+      else if(mod(metric,self%divisor)/=0)then
          steps(used)%verdict='reject'
-      else if(draws(1)>=minimum.and.draws(1)<=through)then
+      else if(metric>=minimum.and.metric<=through)then
          steps(used)%verdict='fail'
       else
          steps(used)%verdict='pass'
