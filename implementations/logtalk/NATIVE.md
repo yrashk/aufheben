@@ -32,3 +32,8 @@ The `dependent(Low,High)` generator sends `triple(A,B,X)` to the
 property. The shared [product runner](../prolog/products.pl) updates
 the third interval after each endpoint copy. The Logtalk object checks
 the distance identity using the backend’s arbitrary-size integers.
+
+The `integer_blob/2` and `replay_integer/3` messages use the shared
+[integer grammar](../prolog/integer_tape.pl). Object tests exercise
+both property outcomes for the same saved 161-bit magnitude and
+verify that an incompatible generator rejects it.

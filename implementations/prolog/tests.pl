@@ -54,6 +54,30 @@ float_tests :-
     real(64,0xfff0000000000123,Nan), draw_hex(Nan,["f64","fff0000000000123"]),
     real(64,1,5.0e-324), pattern(64,5.0e-324,1).
 
+integer_replay_tests :-
+    G=integer(-200,300),
+    integer_blob(-129,Canonical), Canonical="AAEAAAAACgIAAAB//w==",
+    % Redundant ff sign extension, compressed and uncompressed.
+    P=_{kind:"integer",lo: -200,hi:300,fail_at: -129,fail_through: -129},
+    forall(member(Tape,["AAEAAAAACgMAAAB///8=","AXicY2QAAi5mIFH//z8ABPkCjA=="]),
+           (answer(_{op:"replay",program:P,blob:Tape},R),
+            R.blob=Canonical, R.event.phase=final, R.event.verdict=fail,
+            R.event.draws=[-129], [Node]=R.event.choice_nodes, Node.value= -129)),
+    forall(member(Changed,[P.put(fail_at,-128),P.put(_{fail_at: -200,fail_through: -130})]),
+           (answer(_{op:"replay",program:Changed,blob:Canonical},Pass),
+            Pass.event.verdict=pass, Pass.blob=Canonical)),
+    % Same bit pattern in legacy signed and unsigned single-byte records.
+    replay_integer(G,"AAEAAAAAAP8=", -1),
+    replay_integer(G,"AAEAAAAABf8=",255),
+    replay_integer(G,"AAEAAAAACgAAAAA=",0),
+    forall(member(Bad,["AAEAAAAACgIAAAB/","AXicY2QAAi4mIFH/HwACZwE=","AAEAAAABAQ=="]),
+           \+ replay_integer(G,Bad,_)),
+    \+ replay_integer(integer(-128,300),Canonical,_),
+    \+ replay_integer(integer(100,0),Canonical,_),
+    forall((member(K,[7,63,127,255,1023,4095]), Limit is 1<<K,
+            member(Expr,[Limit,Limit-1,-Limit,-Limit-1]), X is Expr),
+           (integer_blob(X,B), replay_integer(integer(X,X),B,X))).
+
 replay_tests :-
     Raw = 1.0000000596046448,
     float_blob(Raw,Blob), Blob="AAEAAAACAAAAEAAA8D8=",
@@ -100,6 +124,7 @@ dependent_tests :-
 tests :-
     dependent_tests,
     replay_tests,
+    integer_replay_tests,
     float_tests,
     address_tests,
     Nested = tuple([boolean(0.0),tuple([boolean(1.0),boolean(0.5)]),boolean(0.25)]),

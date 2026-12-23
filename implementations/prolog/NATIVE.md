@@ -87,3 +87,13 @@ For `dependent(-20,20)` with seed 42 and budget 12, callback ten draws
 The third interval collapses first to [4,4] and then to [16,16].
 The [regression tests](tests.pl) check these bounds and the decimal
 tags used for large values. On the wire the three draws are peers.
+
+## Integer replay
+
+The [envelope reader](v1.pl) shares raw and zlib decoding with float
+replay. The [integer grammar](integer_tape.pl) accepts V1 signed
+little-endian bytes and the ten legacy signed and unsigned widths.
+It validates all declared records, including unused nested clones.
+The current bounds apply to the first integer. The worker re-encodes
+only that choice, removing redundant sign bytes. For example, the
+three bytes `7f ff ff` represent −129 and become `7f ff` on output.

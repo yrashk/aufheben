@@ -143,6 +143,28 @@ The binary32 property receives 1.0. With an upper bound of 1.0 the
 saved choice is too large, so replay fails before rounding. This
 example appears in the [object tests](properties.lgt).
 
+## Recheck a saved integer with two objects
+
+Using `nonnegative` above and the `square` object from
+[properties.lgt](properties.lgt), try this goal inside an object.
+
+```logtalk
+recheck :-
+    Low is -(1<<160),
+    Saved is Low-1,
+    hegel::integer_blob(Saved, Blob),
+    hegel::replay_integer(integer(Saved,0), Blob, X),
+    hegel::replay(nonnegative, counterexample(X), fail),
+    hegel::replay(square, counterexample(X), pass),
+    \+ hegel::replay_integer(integer(Low,0), Blob, _).
+```
+
+Both objects receive the same negative integer. Raising the lower bound
+by one excludes that choice, so the last replay fails before dispatch.
+The [shared decoder](../prolog/integer_tape.pl) accepts raw and
+zlib-compressed V1 tapes up to 1 MiB after decompression. The returned
+blob uses the shortest signed encoding of the consumed integer.
+
 ## Reproduce
 
 Tested on Logtalk 3.104.0 with SWI-Prolog 9.2.9. Set the standard
@@ -157,5 +179,5 @@ The worker matched all 24 ranked IP address and UUID histories.
 Its trace endpoint shares the [SWI-Prolog engine](../prolog/README.md).
 The four Boolean stream campaigns matched 192 histories and
 1,024 callbacks. The object tests exercise property dispatch separately. Scalar filters
-and exhaustion are supported by the shared endpoint. Replay beyond a single float,
+and exhaustion are supported by the shared endpoint. Replay beyond a single float or integer,
 general shrinking and variable-length sequences remain open.

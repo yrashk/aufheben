@@ -68,12 +68,23 @@ result(filtered, _{status:health_check,check:filter_too_much}).
 
 answer(Q,_{event:Event,blob:Blob}) :-
     get_dict(op,Q,"replay"), !,
-    P=Q.program, P.kind="float", generator(P.kind,P,G),
-    replay_choice(G,Q.blob,Value,Choice),
-    Choice=floating(_,Raw), float_blob(Raw,Blob),
-    event(trial(Value,fail,[Choice]),Generated), Event=Generated.put(phase,final).
+    P=Q.program, generator(P.kind,P,G),
+    replay(G,P,Q.blob,Value,Choice,Verdict,Blob),
+    event(trial(Value,Verdict,[Choice]),Generated), Event=Generated.put(phase,final).
 answer(Q,_{trace:Trace,result:Result}) :-
     (\+ get_dict(op,Q,_) ; Q.op="run"), P=Q.program, generator(P.kind,P,G),
     (get_dict(budget,Q,Budget) -> true ; Budget=32),
     run(G,Q.seed,Budget,judge(P),Trials,Outcome),
     result(Outcome,Result), maplist(event,Trials,Trace).
+
+replay(floating(W,P),P,Input,Value,Choice,fail,Blob) :-
+    replay_choice(floating(W,P),Input,Value,Choice),
+    Choice=floating(_,Raw), float_blob(Raw,Blob).
+replay(G,P,Input,Value,integer(L,H,X),Verdict,Blob) :-
+    ( G=integer(L,H) -> A=1, B=0
+    ; G=affine(integer(L,H),A,B), integer(A), integer(B) ),
+    get_dict(fail_at,P,Start), integer(Start),
+    ( get_dict(fail_through,P,End) -> integer(End) ; true ),
+    replay_integer(integer(L,H),Input,X),
+    Value is A*X+B, judge(P,Value,Verdict), memberchk(Verdict,[pass,fail]),
+    integer_blob(X,Blob).

@@ -1,0 +1,57 @@
+:- module(integer_tape, [integer_blob/2, replay_integer/3]).
+:- use_module(v1).
+:- use_module(library(lists)).
+:- use_module(library(apply)).
+
+% V1 always emits sub-tag 10. Stop as soon as the last byte can carry
+% the sign: 127 fits in one byte, but 128 requires a leading zero.
+integer_blob(X,Blob) :-
+    integer(X), signed_bytes(X,Bytes), length(Bytes,N),
+    phrase(size_le(N),Tail,Bytes), raw_blob([1,0,0,0,0,10|Tail],Blob).
+
+signed_bytes(X,[B|Bs]) :-
+    B is X /\ 255,
+    ( between(-128,127,X) -> Bs=[] ; Y is X>>8, signed_bytes(Y,Bs) ).
+
+size_le(N) -->
+    { A is N /\ 255, B is (N>>8) /\ 255, C is (N>>16) /\ 255, D is N>>24 },
+    [A,B,C,D].
+
+replay_integer(integer(L,H),Blob,X) :-
+    integer(L), integer(H), L=<H,
+    read_payload(Blob,1048576,Payload),
+    phrase(first_integer(X),Payload,_),
+    between(L,H,X).
+
+u32(N) --> [A,B,C,D], { N is A+(B<<8)+(C<<16)+(D<<24) }.
+
+first_integer(X) -->
+    u32(Count), { Count>0, Rest is Count-1 },
+    [0,Tag], width(Tag,N), take(N,Bytes),
+    { reverse(Bytes,Rev), signed_value(Rev,Tag,X) },
+    suffix(Rest,0).
+
+width(10,N) --> !, u32(N).
+width(Tag,N) --> { between(0,9,Tag), N is 1<<(Tag mod 5) }.
+
+take(0,[]) --> !.
+take(N,[B|Bs]) --> [B], { M is N-1 }, take(M,Bs).
+
+signed_value([],_,0).
+signed_value([B|Bs],Tag,X) :-
+    ( B>=128, \+ between(5,9,Tag) -> Head is B-256 ; Head=B ),
+    foldl(next_byte,Bs,Head,X).
+next_byte(B,A,X) :- X is (A<<8)+B.
+
+% An integer callback consumes one choice. Validate every remaining
+% declared record, including clone children, before accepting that prefix.
+suffix(0,_) --> !.
+suffix(N,Depth) --> [Tag], skip_record(Tag,Depth), { M is N-1 }, suffix(M,Depth).
+skip_record(0,_) --> [Tag], width(Tag,N), skip_bytes(N).
+skip_record(1,_) --> [_].
+skip_record(2,_) --> skip_bytes(8).
+skip_record(3,_) --> u32(N), skip_bytes(N).
+skip_record(4,_) --> u32(N), { K is 4*N }, skip_bytes(K).
+skip_record(5,D) --> { D<100, Next is D+1 }, u32(N), suffix(N,Next).
+skip_bytes(0) --> !.
+skip_bytes(N) --> [_], { K is N-1 }, skip_bytes(K).
