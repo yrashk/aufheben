@@ -80,3 +80,12 @@ controls. Raw binary64 choices are stored directly on the version-1 tape.
 tape cursors and nested observations. [CloneShrink.lean](Hegel/CloneShrink.lean)
 ports the ordered passes from the project's Julia implementation using
 Lean integers and local caches. Both compile into the Lean package.
+
+## Fair and weighted Boolean spans
+
+Both program names use `Gen.bool`. The worker now gives them a common
+outer label, including inside nested tuple labels. Copy proposals select
+a pair by span group first, then require equal probability constraints.
+Seed 0 with budget 11 and probabilities 0.5, 0 and 0.5 exercises that
+distinction. The eleventh callback draws three false values. All 384
+supplemental Boolean stream and copy histories matched after the change.

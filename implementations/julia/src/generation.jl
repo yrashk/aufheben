@@ -89,6 +89,7 @@ end
 
 function label(p)
     kind = p["kind"]
+    kind == "weighted" && return "boolean"
     kind in ("branch","tuple") && return (kind,Tuple(label.(p["parts"])))
     kind == "sequence" && return (kind,label(p["element"]))
     kind

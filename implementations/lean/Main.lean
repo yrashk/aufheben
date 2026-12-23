@@ -204,6 +204,9 @@ private def recipe (p : Json) : Nat → Option (String × Gen Json)
         let values ← Gen.uniqueArray ints lo hi
         if kind == "set" then return .arr #[.str "set",.arr ((values.qsort (· < ·)).map wire)]
         return .arr (values.map wire)
+    -- Choose copy spans by generator type, then compare probabilities.
+    -- Normalize here so enclosing tuple labels agree as well.
+    | "weighted" => return wrap "boolean" (← scalar p)
     | _ => return wrap kind (← scalar p)
 
 private def hex128 (n : Nat) : Json := .str <| String.ofList <|
