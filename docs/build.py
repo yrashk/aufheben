@@ -732,6 +732,50 @@ def strict_replay_summary(directory, matrix_name, filename, family=None):
             'failure tape.</p>')
 
 
+def address_replay_table(directory, data):
+    generation = json.loads((directory / 'addresses-joint-matrix.json').read_text())
+    _, workers = supplemental_data(generation, directory)
+    labels = worker_labels(data)
+    links = profile_links(data)
+    require(workers.keys() == labels.keys(), 'Incomplete address comparison')
+    counts, headers = [], []
+    expected = {}
+    size = 0
+    for name in ('lean-addresses.json', 'ipv4-prefixes.json'):
+        source = generation['sources'][name]
+        expected[name] = dict(source, start=size)
+        size += source['count']
+    for stage, label in [('before', 'Before'), ('current', 'After')]:
+        filename = f'addresses-replay-{stage}.json'
+        replay = json.loads((directory / filename).read_text())
+        revision = replay['revision']
+        require(re.fullmatch('[0-9a-f]{40}', revision) and
+                all(replay[k] == generation[k] for k in ('hegeltest', 'libhegel')),
+                'Bad address replay metadata')
+        require(replay['sources'] == expected, 'Different address replay inputs')
+        require(replay['workers'].keys() == workers.keys(), 'Missing address replay worker')
+        stage_counts = {}
+        for key, row in replay['workers'].items():
+            n = row['matched']
+            require(type(n) is int and 0 <= n <= size and ('first' in row) == (n < size),
+                    'Invalid address replay count')
+            if n < size:
+                first = row['first']
+                require(type(first['index']) is int and 0 <= first['index'] <= n and first['error'],
+                        'Invalid address replay witness')
+            stage_counts[key] = n
+        counts.append(stage_counts)
+        headers.append(f'<th><a href="{BLOB}/properties/reports/{filename}">{label}</a> · '
+                       f'<a href="{REPO}/commit/{revision}">{revision[:7]}</a></th>')
+    rows = []
+    for key in sorted(workers, key=lambda k: (counts[0][k], labels[k])):
+        title = worker_link(labels[key], key, links)
+        rows.append(f'<tr><th scope="row">{title}</th><td>{counts[0][key]} / {size}</td>'
+                    f'<td>{counts[1][key]} / {size}</td></tr>')
+    return ('<div class="prose"><table><thead><tr><th>Native path</th>'
+            f'{"".join(headers)}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+
+
 def tree_marker_table(directory):
     generation = json.loads((directory / 'tree-native-matrix.json').read_text())
     rows, sample = [], None
@@ -863,6 +907,8 @@ def findings():
         if e.get('strict_replay'):
             extra = strict_replay_summary(ROOT / 'properties/reports', e['matrix'], e['strict_replay'],
                                           e.get('replay_family')) + extra
+        if e.get('address_replay'):
+            extra += address_replay_table(ROOT / 'properties/reports', implementations)
         if e.get('tree_replay'):
             extra = tree_marker_table(ROOT / 'properties/reports') + extra
         if e.get('signed_tree_replay'):

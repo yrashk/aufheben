@@ -3782,7 +3782,7 @@ in how the first implementations grouped the fields for mutation.
 Both diverged on the eleventh callback. Each report retains reductions
 for IPv4, IPv6 and UUIDs. The IPv4 boundaries agreed throughout.
 
-At 664e141 the [joint comparison](reports/addresses-joint-matrix.json)
+At dbd2d4c the [joint comparison](reports/addresses-joint-matrix.json)
 also included [fresh Rust inputs](reports/rust-addresses.json), a
 [Lean campaign](reports/lean-addresses.json), the [initial Clojure
 campaign](reports/clojure-addresses-before.json) and [all IPv4
@@ -3818,3 +3818,36 @@ python address_coverage.py "${addresses[@]}"
 python report_matrix.py "${addresses[@]}" --out /tmp/addresses.json "${args[@]}"
 python -m unittest test_addresses
 ```
+
+### IP and UUID failure replay
+
+[The first run](reports/addresses-replay-before.json) used the workers
+at 664e141. Fourteen paths matched 289 probes each. The remaining 16
+rejected all 289. The [repeat run](reports/addresses-replay-current.json)
+uses the same inputs. Rebuild the workers from the indicated revision
+and use the [worker arrays](#checking-the-saved-list-regressions) from
+`properties/`. Ensure the Go command points at a current binary.
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go build -o /tmp/go204 ./cmd/worker)
+cmds[9]=/tmp/go204
+args=()
+for i in "${!ids[@]}"; do args+=(--worker "${ids[i]}" "${cmds[2*i+1]}"); done
+python address_replay.py reports/{lean-addresses,ipv4-prefixes}.json \
+  --out /tmp/addresses-replay.json "${args[@]}"
+python -m unittest test_address_replay test_addresses
+```
+
+For each seed the [probe](address_replay.py) uses a one-case budget
+and fails immediately with shrinking disabled. The pinned runner must
+reproduce its own failure and reject the same tape with the last
+choice removed. Each native worker must generate the same single case,
+replay the original and two alternate encodings, and reject the shortened
+tape. The comparison requires identical choice bounds, raw values and
+consumed payload bytes. A changed UUID version can conceal a change in
+the source words. The tests flip an overwritten bit and require the
+comparison to fail even when the projected value is unchanged.
+
+The probes are unconditional. They do not test general address
+predicates or shrinking. A worker error on a missing field alone does
+not establish why the worker rejected it.

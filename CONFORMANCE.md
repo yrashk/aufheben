@@ -3274,3 +3274,14 @@ cases. All 30 paths match 123 of the 168 sampled families. Six paths
 match 142 and eight match all 168. Remaining gaps cover 26 clone
 families on 22 paths and 19 byte, text and floating-point families
 on 16 paths. These generation scores do not measure independent replay.
+
+### Independent replay for IP and UUID failures
+
+At 664e141 only 14 of 30 paths accepted all 289 unshrunk failure
+probes. The other 16 matched none. At dbd2d4c all 8,670 worker and
+program combinations passed. The [replay check](properties/README.md#ip-and-uuid-failure-replay)
+requires the exact raw choices, both envelopes and rejection of an
+incomplete tape. The post-fix generation comparison at dbd2d4c matched
+all 35,760 cases again. See [F180](https://yrashk.com/aufheben/findings.html#F180)
+for the individual results. These unconditional failure callbacks do
+not establish general address shrinking or changed-predicate support.

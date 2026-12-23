@@ -265,6 +265,29 @@ class CatalogTest(unittest.TestCase):
             for family in ('ipv4', 'ipv4-boundaries', 'ipv6', 'uuid'):
                 self.assertEqual(ranked['workers'][key][family]['matched'], ranked['count'])
 
+    def test_address_replay_table(self):
+        from build import address_replay_table
+        from pathlib import Path
+        from unittest.mock import patch
+        directory = DOCS.parent / 'properties/reports'
+        data = ports(json.loads((DOCS / 'ports.json').read_text()))
+        table = address_replay_table(directory, data)
+        self.assertEqual(table.count('<td>0 / 289</td>'), 16)
+        self.assertEqual(table.count('<td>289 / 289</td>'), 44)
+        path = directory / 'addresses-replay-current.json'
+        current = json.loads(path.read_text())
+        self.assertTrue(all(row == {'matched': 289} for row in current['workers'].values()))
+        read = Path.read_text
+        def corrupted(file):
+            return json.dumps(current) if file == path else read(file)
+        with patch.object(Path, 'read_text', corrupted):
+            current['workers'].pop('lean')
+            with self.assertRaisesRegex(ValueError, 'Missing address replay worker'):
+                address_replay_table(directory, data)
+            current['sources']['ipv4-prefixes.json']['start'] += 1
+            with self.assertRaisesRegex(ValueError, 'Different address replay inputs'):
+                address_replay_table(directory, data)
+
     def test_signed_integer_evidence(self):
         from build import supplemental_data, strict_replay_summary
         from pathlib import Path
