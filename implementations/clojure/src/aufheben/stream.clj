@@ -183,3 +183,7 @@
 
 (defn leaf-target [rng maximum] (uniform64 rng 2 maximum))
 (defn sign-bit [rng] (neg? (word (:state rng))))
+
+(defn child [{:keys [state] :as parent}]
+  (when parent
+    (assoc parent :state (long-array (repeatedly 4 #(word state))))))

@@ -52,6 +52,9 @@ fn wire(x: f64) -> J {
 }
 fn node(n: Choice) -> J {
     match n {
+        Choice::Clone { value, spans } => {
+            json!({"type":"clone","value":value.into_iter().map(node).collect::<Vec<_>>(),"constraints":{"spans":spans},"was_forced":false})
+        }
         Choice::Float {
             lo,
             hi,
@@ -115,6 +118,7 @@ fn sizes(p: &J) -> (usize, usize) {
 
 fn supported(p: &J) -> bool {
     match p["kind"].as_str() {
+        Some("streams") => true,
         Some("tuple" | "branch") => p["parts"]
             .as_array()
             .is_some_and(|xs| xs.iter().all(supported)),
@@ -332,6 +336,7 @@ struct Completed(J);
 fn run(req: &J) -> J {
     let p = &req["program"];
     let counted = p["kind"] == "counted";
+    let streams = p["kind"] == "streams";
     if counted {
         assert!(
             p["lo"] == 0 && p["hi"].as_u64().is_some_and(|v| v <= 65),
@@ -346,15 +351,40 @@ fn run(req: &J) -> J {
         _ => panic!("unsupported operation"),
     };
     let inspect = replay
-        && (counted || p["kind"] == "list" || p["kind"] == "integer" || p["kind"] == "affine");
+        && (streams
+            || counted
+            || p["kind"] == "list"
+            || p["kind"] == "integer"
+            || p["kind"] == "affine");
     assert!(
         !inspect || !p["fail_at"].is_null(),
         "missing replay predicate"
     );
     let mut trace = vec![];
     let body = |tc: TestCase| {
+        let mut draws = vec![];
         let value = match catch_unwind(AssertUnwindSafe(|| {
-            if counted {
+            if streams {
+                let mut children = Vec::<TestCase>::new();
+                for step in p["steps"].as_array().unwrap() {
+                    let i = step[1].as_u64().unwrap() as usize;
+                    let owner = if i == 0 { &tc } else { &children[i - 1] };
+                    match step[0].as_str().unwrap() {
+                        "clone" => children.push(owner.clone()),
+                        "boolean" => draws.push(json!(owner.draw(gs::booleans()))),
+                        "int" => {
+                            let (lo, hi) = if step[2].is_null() {
+                                (&p["lo"], &p["hi"])
+                            } else {
+                                (&step[2], &step[3])
+                            };
+                            draws.push(encode_big(&owner.big_integer(big(lo), big(hi))));
+                        }
+                        _ => panic!("unknown operation"),
+                    }
+                }
+                J::Array(std::mem::take(&mut draws))
+            } else if counted {
                 let xs = tc.draw_counted(p["hi"].as_u64().unwrap() as usize, p["sized"] == true);
                 let mut out = vec![json!(xs.len())];
                 out.extend(xs.into_iter().map(encode));
@@ -371,7 +401,9 @@ fn run(req: &J) -> J {
                 }
                 if tc.phase() == Phase::Shrink {
                     let nodes = tc.choices().into_iter().map(node).collect::<Vec<_>>();
-                    let draws = if counted {
+                    let draws = if streams {
+                        draws
+                    } else if counted {
                         nodes.iter().map(|n| n["value"].clone()).collect::<Vec<_>>()
                     } else {
                         vec![]
@@ -382,7 +414,17 @@ fn run(req: &J) -> J {
             }
         };
         let numeric = || {
-            if counted {
+            if streams {
+                value
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|v| match v.as_bool() {
+                        Some(b) => IBig::from(u8::from(b)),
+                        None => big(v),
+                    })
+                    .sum::<IBig>()
+            } else if counted {
                 big(&value[0])
             } else if p["kind"] == "list" {
                 value.as_array().unwrap().iter().map(big).sum::<IBig>()
@@ -405,7 +447,7 @@ fn run(req: &J) -> J {
             Phase::Shrink => "shrink",
             Phase::Final => "final",
         };
-        let draws = if counted || p["kind"] == "dependent" {
+        let draws = if streams || counted || p["kind"] == "dependent" {
             value
         } else {
             json!([value])
@@ -433,6 +475,7 @@ fn run(req: &J) -> J {
     let budget = req["budget"].as_u64().unwrap_or(32);
     let runner = Hegel::new(body).settings(
         Settings::new()
+            .shrink_clones(!streams || p["shrink"] == true)
             .test_cases(budget)
             .seed(Some(seed))
             .suppress_filter(p["suppress_filter"] == true),

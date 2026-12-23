@@ -1,6 +1,7 @@
 (ns hegel-clj.generator
   (:refer-clojure :exclude [float double boolean long vector set filter])
-  (:require [aufheben.stream :as stream]
+  (:require [aufheben.clones :as clones]
+            [aufheben.stream :as stream]
             [aufheben.floats :as fp]
             [aufheben.sized :as sized]
             [aufheben.recursion :as recursion]))
@@ -25,7 +26,7 @@
 (defn fmap [f g] (grouped :mapped (comp f (:sample g))))
 (defn bind [f g] (->Generator (fn [tc] ((:sample (f ((:sample g) tc))) tc))))
 
-(defn- choice [{:keys [nodes tape rng phase]} kind constraints forced valid generate repair]
+(defn- choice [{:keys [nodes tape rng phase child-spans]} kind constraints forced valid generate repair]
   (let [i (count @nodes)
         ;; A generated prefix may change the length and types of later fields.
         ;; Actual replay requires a compatible recorded choice at each step.
@@ -35,6 +36,7 @@
             (>= i (count tape)) (generate rng)
             (valid (tape i)) (tape i)
             :else repair)]
+    (clones/primitive! child-spans kind i (if (nil? v) i (inc i)))
     (when-not (valid v) (throw (ex-info "choice did not reproduce" {::invalid true})))
     (vswap! nodes conj {:type kind :value v :constraints constraints :was_forced forced})
     v))

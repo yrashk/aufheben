@@ -100,3 +100,8 @@ tape codec. The codec counts Unicode scalars and writes them as UTF-32LE.
 The [floating-point sampler](src/aufheben/floats.clj) and raw choice codec
 are shared with the adaptation. Both run on the JVM. The typed public
 generators and the worker's widened projection are tested separately.
+
+Both public APIs expose `clone!` as an Aufheben extension. Child state,
+nested tape serialization, integer and pair reduction live in the
+shared Clojure namespaces. The observation labels describe the pinned
+oracle's primitive draws.

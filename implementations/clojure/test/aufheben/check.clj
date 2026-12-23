@@ -29,7 +29,7 @@
     "ipv4" (if base (g/ipv4 base prefix) (g/ipv4))
     "ipv6" (if mixed (g/ip-address) (g/ipv6))
     "uuid" (g/uuid {:version (when (pos? version) version) :allow-nil? allow_nil})
-    "counted" nil
+    ("streams" "counted") nil
     "tree" (g/recursive {:max-depth depth :max-leaves leaves} (g/wide-integer lo hi)
                         (fn [child] (g/tuple child child)))
     "permutation" (g/permutation values)
@@ -58,7 +58,7 @@
     ("tuple" "branch") (every? supported? parts)
     "sequence" (supported? element)
     "list" (or (nil? fail_at) (and (or (< minimum maximum) (= 2 minimum maximum)) (= 0 lo)))
-    ("float" "binary" "text" "characters" "ipv4" "ipv6" "uuid" "tree" "permutation" "subsequence" "dict" "integer" "dependent" "affine" "weighted" "boolean" "constant" "sample" "set" "unique" "filter" "flatmap") true
+    ("streams" "float" "binary" "text" "characters" "ipv4" "ipv6" "uuid" "tree" "permutation" "subsequence" "dict" "integer" "dependent" "affine" "weighted" "boolean" "constant" "sample" "set" "unique" "filter" "flatmap") true
     false))
 
 (defn- portable [v]
@@ -70,6 +70,16 @@
     (instance? java.net.Inet6Address v) (format "%032x" (java.math.BigInteger. 1 (.getAddress v)))
     (instance? java.util.UUID v) (.replace (str v) "-" "")
     :else v))
+
+(defn- stream-sum [{:keys [steps lo hi]}]
+  (loop [owners [h/*test-case*] total 0 todo steps]
+    (if-let [[op index a b] (first todo)]
+      (let [owner (owners index)]
+        (case op
+          "clone" (recur (conj owners (h/clone! owner)) total (next todo))
+          "boolean" (recur owners (if (h/draw! owner nil (g/boolean)) (inc' total) total) (next todo))
+          "int" (recur owners (+' total (h/draw! owner nil (g/wide-integer (or a lo) (or b hi)))) (next todo))))
+      total)))
 
 (defn run [request]
   (let [{:keys [op seed budget program blob]} (postwalk decode request)
@@ -85,11 +95,16 @@
                                 (vswap! events conj
                                   (update event :draws
                                     #(mapv portable %))))}
+               (= "streams" (:kind program)) (assoc :shrink? (boolean (:shrink program)))
                replay (assoc :reproduce-failure blob)
                suppress_filter (assoc :suppress-health-checks [:filter-too-much]))
         report (h/test! opts
                  ;; The adapted test! macro gives its callback the local name case.
                  (clojure.core/case (:kind program)
+                   "streams"
+                   (let [x (stream-sum program)]
+                     (when (and fail_at (<= fail_at x (or fail_through x)))
+                       (throw (ex-info "counterexample" {}))))
                    "counted"
                    (let [xs (h/draw-counted! (:hi program) (:sized program))
                          n (count xs)]

@@ -109,3 +109,9 @@ bounds at the chosen width and records the effective constraints. The
 presence flag and inner value locally without the upstream printer.
 The first 165 lines of [the upstream float tests](adapted/tests/numbers/test_floats.rs)
 exercise both widths with the local [test helpers](adapted/tests/upstream.rs).
+
+The two Rust paths share nested choice tapes and the reducer in
+`src/shrink/clones.rs`. The public `Clone` implementation creates a
+new child stream. On the adapted path the borrowed root and owned
+child are represented with `Cow`. The test in `tests/child.rs` runs
+against both public APIs.

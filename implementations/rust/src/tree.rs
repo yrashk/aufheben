@@ -78,7 +78,7 @@ impl TestCase {
             return 1;
         }
         self.span("raw.int", || {
-            let mut s = self.0.borrow_mut();
+            let mut s = self.0.lock();
             let value = match s.next() {
                 Some(Value::Number(x)) if x >= 2.into() && x <= max.into() => {
                     usize::try_from(x).unwrap()
@@ -109,7 +109,7 @@ impl TestCase {
     // even when its recorded value is stale or the tape has ended.
     fn forced_tree_stop(&self, p: f64) -> bool {
         self.span("raw.bool", || {
-            self.0.borrow_mut().nodes.push(Choice::Boolean {
+            self.0.lock().nodes.push(Choice::Boolean {
                 value: false,
                 p,
                 forced: true,
@@ -124,7 +124,7 @@ impl TestCase {
             return self.forced_tree_stop(0.5);
         }
         self.span("raw.bool", || {
-            let mut s = self.0.borrow_mut();
+            let mut s = self.0.lock();
             let value = match s.next() {
                 Some(Value::Flag(b)) => b,
                 Some(_) if s.phase == Phase::Generate => true,

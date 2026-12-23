@@ -39,7 +39,7 @@ struct Element<'a, G>(&'a G);
 
 impl<T, G: Generator<T>> engine::generators::Generator<T> for Element<'_, G> {
     fn do_draw(&self, tc: &engine::TestCase) -> T {
-        TestCase(tc).draw_silent(self.0)
+        TestCase(std::borrow::Cow::Borrowed(tc)).draw_silent(self.0)
     }
 }
 

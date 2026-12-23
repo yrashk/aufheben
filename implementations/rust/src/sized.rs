@@ -71,7 +71,7 @@ fn filtered(lo: u32, hi: u32, include: &str, exclude: &str) -> Ranges {
 impl TestCase {
     pub fn binary(&self, lo: usize, hi: usize) -> Vec<u8> {
         assert!(lo <= hi && hi <= u32::MAX as usize);
-        let mut s = self.0.borrow_mut();
+        let mut s = self.0.lock();
         let value = match s.next() {
             Some(Value::Bytes(v)) if (lo..=hi).contains(&v.len()) => v,
             Some(_) if s.phase == Phase::Generate => vec![0; lo],
@@ -161,7 +161,7 @@ impl TestCase {
                     .all(|c| ranges.iter().any(|&(a, b)| (a..=b).contains(&(c as u32))))
         };
         let first = at(0).to_string();
-        let mut s = self.0.borrow_mut();
+        let mut s = self.0.lock();
         let value = match s.next() {
             Some(Value::Text(v)) if valid(&v) => v,
             Some(_) if s.phase == Phase::Generate => first.repeat(lo),

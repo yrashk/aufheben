@@ -10,27 +10,32 @@
 (defn- little [n]
   (.array (.putInt (.order (ByteBuffer/allocate 4) ByteOrder/LITTLE_ENDIAN) (int n))))
 
+(defn- write-records [^ByteArrayOutputStream out values]
+  (.write out ^bytes (little (count values)))
+  (doseq [v values]
+    (cond
+      (and (map? v) (:clone v))
+      (do (.write out 5) (write-records out (:clone v)))
+      (double? v) (do (.write out 2)
+                      (.write out ^bytes (.array (.putLong (.order (ByteBuffer/allocate 8)
+                                                                    ByteOrder/LITTLE_ENDIAN)
+                                                          (Double/doubleToRawLongBits v)))))
+      (bytes? v) (do (.write out 3) (.write out ^bytes (little (alength ^bytes v))) (.write out ^bytes v))
+      (string? v) (let [xs (.toArray (.codePoints ^String v))]
+                    (.write out 4)
+                    (.write out ^bytes (little (alength xs)))
+                    (doseq [x xs] (.write out ^bytes (little x))))
+      (boolean? v)
+      (do (.write out 1) (.write out (int (if v 1 0))))
+      :else (let [bs (.toByteArray (biginteger v))]
+        (.write out 0)
+        (.write out 10)
+        (.write out ^bytes (little (alength bs)))
+        (.write out (byte-array (reverse bs)))))))
+
 (defn encode [values]
   (let [out (ByteArrayOutputStream.) packed (ByteArrayOutputStream.)]
-    (.write out ^bytes (little (count values)))
-    (doseq [v values]
-      (cond
-        (double? v) (do (.write out 2)
-                        (.write out ^bytes (.array (.putLong (.order (ByteBuffer/allocate 8)
-                                                                      ByteOrder/LITTLE_ENDIAN)
-                                                            (Double/doubleToRawLongBits v)))))
-        (bytes? v) (do (.write out 3) (.write out ^bytes (little (alength ^bytes v))) (.write out ^bytes v))
-        (string? v) (let [xs (.toArray (.codePoints ^String v))]
-                      (.write out 4)
-                      (.write out ^bytes (little (alength xs)))
-                      (doseq [x xs] (.write out ^bytes (little x))))
-        (boolean? v)
-        (do (.write out 1) (.write out (int (if v 1 0))))
-        :else (let [bs (.toByteArray (biginteger v))]
-          (.write out 0)
-          (.write out 10)
-          (.write out ^bytes (little (alength bs)))
-          (.write out (byte-array (reverse bs))))))
+    (write-records out values)
     (if-let [block (block/pack (.toByteArray out))]
       (.write packed ^bytes block)
       (with-open [z (DeflaterOutputStream. packed)] (.writeTo out z)))

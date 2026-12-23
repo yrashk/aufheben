@@ -358,7 +358,7 @@ impl TestCase {
     }
 
     fn draw_float(&self, d: Domain) -> f64 {
-        let mut s = self.0.borrow_mut();
+        let mut s = self.0.lock();
         let value = match s.next() {
             Some(Value::Float(bits)) if d.valid(f64::from_bits(bits)) => f64::from_bits(bits),
             Some(_) if s.phase == Phase::Generate => d.simplest(),

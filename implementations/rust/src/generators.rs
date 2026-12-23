@@ -109,7 +109,7 @@ impl<T, G: Generator<T>> Generator<Vec<T>> for VecGenerator<G, T> {
         let max = self.max.expect("requires an explicit maximum");
         let p = crate::collections::probability(self.min, max);
         let mut xs = Vec::new();
-        let outer = tc.0.borrow().nodes.is_empty();
+        let outer = tc.0.lock().nodes.is_empty();
         while if max == self.min {
             xs.len() < max
         } else {
@@ -118,7 +118,7 @@ impl<T, G: Generator<T>> Generator<Vec<T>> for VecGenerator<G, T> {
             xs.push(tc.draw(&self.elements));
         }
         if outer {
-            tc.0.borrow_mut().vector = Some((self.min, max, p));
+            tc.0.lock().vector = Some((self.min, max, p));
         }
         xs
     }

@@ -324,3 +324,24 @@ Run `./worker.sh ../../fixtures` and `./adapted/worker.sh ../../fixtures`.
 Each runs 28 tests with 473 assertions and verifies 739 histories, 25,261
 callbacks and 198 failure replays with no skips. The older partial counts
 above describe earlier runs.
+
+## Cloned streams
+
+`(h/clone!)` creates a child during a callback. Pass an existing child
+to `h/clone!` to create a grandchild. Draw with `(h/draw! child nil gen)`.
+Children share the callback lifetime. Each owns a stream seeded with
+four parent words and inherits the parent weights. Its tape slot is
+reserved at creation even if a sibling draws first.
+
+The two workers use the same nested tape and reducer. The reducer handles
+a chain ending in an integer or a bounded pair, and two siblings drawing
+one integer each. Arbitrary interleaving is tested with shrinking disabled.
+A missing choice interrupts a draw and records zero-length spans. The
+regression with first interval [0, 0] and second interval [0, 127] checks
+that the fixed first coordinate still allows probes on the second.
+
+On OpenJDK 21.0.13 both workers passed 30 tests with 482 assertions,
+739 frozen runs, 25,261 callbacks and 198 independent replay checks.
+Seed 1452107 exercised 12 programs in each of the 26 clone families.
+The 220 failing programs yielded 1,533 schedule and domain edits on
+each path, including 79 rescheduled pairs of independent draws.

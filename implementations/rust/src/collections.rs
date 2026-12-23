@@ -96,7 +96,7 @@ impl TestCase {
     /// repeated instances of a generator with the same structural shape.
     pub fn span<T>(&self, label: &str, draw: impl FnOnce() -> T) -> T {
         let (group, start) = {
-            let mut s = self.0.borrow_mut();
+            let mut s = self.0.lock();
             if s.phase != Phase::Generate {
                 drop(s);
                 return draw();
@@ -104,7 +104,7 @@ impl TestCase {
             (s.groups.start(label), s.nodes.len())
         };
         let result = draw();
-        let mut s = self.0.borrow_mut();
+        let mut s = self.0.lock();
         let end = s.nodes.len();
         s.groups.finish(group, (start, end));
         result

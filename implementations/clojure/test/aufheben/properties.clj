@@ -399,3 +399,37 @@
                      (assert (not= expected (Double/doubleToRawLongBits (double x)))))))]
     (is (= blob (get-in (replay 0x47ed891d20000000) [:failures 0 :reproduce-blob])))
     (is (= :error (:status (replay 0))))))
+
+(deftest independent-streams
+  (let [escaped (atom nil)
+        events (atom [])
+        blob (tape/encode [{:clone [23]} {:clone [true {:clone [-8]}]}])
+        attempt (fn [threshold]
+                  (h/test! {:reproduce-failure blob :observe #(swap! events conj %)}
+                    (let [left (h/clone!) right (h/clone!)
+                          flag (h/draw! right nil (g/boolean))
+                          deep (h/clone! right)
+                          a (h/draw! deep nil (g/integer -10 0))
+                          b (h/draw! left nil (g/integer 0 30))]
+                      (reset! escaped deep)
+                      (assert (or (not flag) (< (+ a b) threshold))))))]
+    (is (= blob (get-in (attempt 15) [:failures 0 :reproduce-blob])))
+    (is (= [true -8 23] (:draws (first @events))))
+    (is (= :error (:status (attempt 16))))
+    (is (thrown? IllegalStateException (h/clone! @escaped)))
+    (is (thrown? IllegalStateException (h/draw! @escaped nil (g/boolean))))))
+
+(deftest nested-pair-shrink
+  (let [events (atom [])
+        run (fn [opts threshold]
+              (h/test! opts
+                (let [child (h/clone! (h/clone!))
+                      first (h/draw! child nil (g/integer 0 0))
+                      second (h/draw! child nil (g/integer 0 127))]
+                  (assert (not (<= threshold (+ first second) 107))))))
+        failure (run {:seed 14670109992689814405N :test-cases 8 :observe #(swap! events conj %)} 56)
+        blob (get-in failure [:failures 0 :reproduce-blob])]
+    (is (= [0 57] (:draws (get @events 51))))
+    (is (= [{:clone [{:clone [0 56]}]}] (tape/decode blob)))
+    (is (= :failed (:status (run {:reproduce-failure blob} 56))))
+    (is (= :error (:status (run {:reproduce-failure blob} 57))))))

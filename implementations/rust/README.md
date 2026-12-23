@@ -291,3 +291,18 @@ and 198 replays with no skips. With varied budgets, the independent
 worker matched 864 fresh float programs at seed 1452061 and the
 adaptation matched 576 at 1452063. Both passed 101 mixed replay
 programs at 1452062. General float shrinking remains open.
+
+## Child streams
+
+Calling `tc.clone()` reserves a child on the parent tape. It consumes
+four words to seed a stream with the parent's weights. Subsequent draws
+can interleave. Each child has a separate lock, and child spans are
+relative to its own choices. The adapted API wraps the native child
+in an owned handle. Both workers use the same Rust engine.
+
+Run `cargo test --locked --test child` in this directory and again
+in `adapted/`. The same property on both frontends shrinks a grandchild
+integer to 17, reproduces its failure and rejects that tape when the
+threshold changes to 18. The reducer handles integer leaves, pairs
+and sibling integers. The broader interleaving campaign disables
+shrinking. Arbitrary clone trees are outside this reducer's scope.

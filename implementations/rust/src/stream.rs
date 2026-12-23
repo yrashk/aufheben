@@ -54,6 +54,14 @@ impl Stream {
             }
         }
     }
+    // A clone inherits both mixtures. Only a new root example resamples them.
+    pub fn child(&mut self) -> Self {
+        Self {
+            state: std::array::from_fn(|_| self.word()),
+            weights: self.weights,
+            float_weights: self.float_weights,
+        }
+    }
     pub fn spawn(&mut self) -> Self {
         let mut child = Self {
             state: std::array::from_fn(|_| self.word()),
