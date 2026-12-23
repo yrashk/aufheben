@@ -191,11 +191,14 @@ set `minimum` and `maximum` within the population size.
 Use `series_blob(event.choices)` to save a generated history entry as a
 v1 choice tape. `Series.inspect_list(blob, predicate)` invokes a verdict
 callback with the list elements. `Series.replay_list` returns a result
-only when the failure still reproduces. For variable lengths the tape
-must include every continuation marker, including the final stop. A fixed
-length consumes exactly that many integers with no markers. The worker
-uses Blood's `BigInt` for sums and thresholds so a sum can exceed the
-signed 64-bit range of an individual element.
+only when the failure still reproduces. Variable lists require a Boolean
+at each optional continuation. Before the minimum length, a forced
+continuation consumes one tape slot regardless of its type or value.
+At the maximum length the list always stops, even if the tape ends just
+after the last element. Replay returns the canonical markers in both
+cases. A fixed length consumes exactly that many integers with no markers.
+The worker uses Blood's `BigInt` for sums and thresholds so a sum can
+exceed the signed 64-bit range of an individual element.
 
 `Counted.inspect` and `Counted.replay` read a count followed by that many
 integer choices. Their callback receives the count followed by the values.
@@ -408,7 +411,8 @@ python differential.py --family permutation --family subsequence \
 python recheck.py /tmp/blood214.json --worker ../implementations/blood/worker
 ```
 
-The list replay suite passed 117 checks. The fixed-pair suite checked
+The list replay suite passed 117 checks. Both F220 tapes reproduced the
+same failing list and canonical blob. The fixed-pair suite checked
 42 reproductions and 42 negative controls. Two saved counted campaigns
 passed 1,799 and 975 checks. A fresh counted run passed 493 checks across
 32 examples, including malformed tapes and predicates that no longer fail.
@@ -418,6 +422,7 @@ predicates, skipping 244 programs with no failure tape.
 ```bash
 w=../implementations/blood/worker
 python list_replay.py --worker "$w" --ids blood --record /tmp/blood216list.json
+python list_forced.py --worker blood "$w" --out /tmp/blood-forced.json
 python pair_replay.py reports/fixed-pair-wide.json --worker "$w"
 python counted_replay.py reports/counted-replay.json --worker "$w"
 python counted_replay.py reports/counted-replay-shrunk.json --worker "$w"

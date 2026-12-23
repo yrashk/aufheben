@@ -43,7 +43,13 @@ test "a list must stop at maximum and inspect can report a repaired predicate" {
     let .Some(fixed) = inspected else { assert false
         return }
     assert fixed.verdict == .Pass && fixed.event.draws == replay.event.draws
-    for bad in [series_blob([more,n]),series_blob([more,n,more]),series_blob([n,n,stop])] {
+    for altered in [series_blob([more,n]),series_blob([more,n,more]),series_blob([more,n,n])] {
+        let .Some(r) = g.replay_list(altered,sum_at_least_nine) else { assert false
+            return }
+        assert r.event.draws == [9]
+        assert series_blob(r.event.choices) == series_blob([more,n,stop])
+    }
+    for bad in [series_blob([n,n,stop]),series_blob([more,stop]),series_blob([more])] {
         assert g.inspect_list(bad,sum_at_least_nine).is_none()
     }
     let required = Series { kind: .List, minimum: 1, maximum: 3 }
@@ -85,5 +91,30 @@ test "sum thresholds can exceed signed machine bounds" {
             assert replay.field("event")?.field("verdict")?.as_str()? == expected
             assert replay.field("blob")?.as_str()? == blob
         }
+    }
+}
+
+test "F220 consumes forced slots and validates ordinary markers and elements" {
+    let g = Series { kind: .List, high: 9, minimum: 2, maximum: 3 }
+    let more = Choice { flag: true, value: 1 }
+    let stop = Choice { flag: true, value: 0 }
+    let a = Choice { value: 4 }
+    let b = Choice { value: 5 }
+    let outside = Choice { value: 100 }
+    let canonical = series_blob([more,a,more,b,stop])
+    for first in [more,stop,outside] {
+        for second in [more,stop,outside] {
+            let blob = series_blob([first,a,second,b,stop])
+            let .Some(r) = g.replay_list(blob,sum_at_least_nine) else { assert false
+                return }
+            assert r.event.draws == [4,5]
+            assert r.event.choices[0].forced && r.event.choices[2].forced
+            assert !r.event.choices[4].forced
+            assert series_blob(r.event.choices) == canonical
+        }
+    }
+    for bad in [series_blob([stop,a,stop,b]),series_blob([stop,a,stop,b,a]),
+                series_blob([stop,a,stop,outside,stop]),series_blob([stop,a,stop,b,more])] {
+        assert g.inspect_list(bad,sum_at_least_nine).is_none()
     }
 }

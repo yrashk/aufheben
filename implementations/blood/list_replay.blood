@@ -56,9 +56,14 @@ pub fn Series.inspect_list(g: Series, blob: str, pred: Vec<i64> -> Verdict) -> O
     let p = g.continuation_probability()
     for i in 0..g.maximum+1 {
         if g.variable() {
-            let .Some(more) = tape.marker(choices.len()) else { return .None }
+            // F220. Forced markers advance one logical slot regardless of
+            // its type or value. The final forced stop can be absent.
             let forced = i < g.minimum || i == g.maximum
-            if forced && more != (i < g.maximum) { return .None }
+            let more = i < g.minimum
+            if !forced {
+                let .Some(value) = tape.marker(choices.len()) else { return .None }
+                more = value
+            }
             choices.push(Choice { flag: true, value: if more { 1 } else { 0 }, probability: p, forced })
             if !more { break }
         } else if i == g.maximum { break }
