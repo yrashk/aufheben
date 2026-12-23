@@ -6357,3 +6357,45 @@ precedence over a difference confined to the envelope.
 The separate distance checks repeat a 15-byte marker across a gap. They
 exercise the DEFLATE distance codes immediately below and above 385,
 513 and 769 bytes and a 999-byte distance in a 1,024-byte body.
+
+### Decimal length and signed width
+
+Run `python recording_widths.py --decimal --worker clever ../implementations/clever/worker --out /tmp/decimal.json`
+after building the [Clever worker](../implementations/clever/README.md).
+For each exponent in 1022, 1023, 1024 and 2441, replay both signs of
+10 raised to that exponent and of its predecessor. These 16 inputs
+separate the cost of a sign in decimal from the signed binary width.
+The last four fill a 1,024-byte body. The
+[previous Clever run](reports/recording-widths-decimal-before.json)
+and [cross-language run](reports/recording-widths-decimal.json)
+share a digest. Score this subset separately from the 597 width checks.
+
+### Odin limb boundaries
+
+The decimal run exposed a partial-byte read on a 63-bit limb boundary.
+Check both endpoints of signed ranges at each boundary and one bit to
+either side. This is a separate stress test of the repaired writer.
+Run from `properties` after building the [Odin checker](../implementations/odin/README.md).
+
+```sh
+python - <<'PY'
+from recording_widths import measure, probes, summary
+
+def signs():
+    for limbs in range(3, 129):
+        for shift in (-1, 0, 1):
+            n = limbs * 63 + shift
+            for x in (-(1 << n), (1 << n) - 1):
+                program = dict(kind='integer', lo=x, hi=x, fail_at=x)
+                yield 'limbs', dict(program=program, budget=1, seed=0)
+
+rows = list(probes(signs()))
+print(summary(rows))
+result = measure('../implementations/odin/build/check', rows)['limbs']
+assert result['exact'] == 756, result
+PY
+```
+
+Odin at `a7d4f5f` matched all 756. The sample digest was
+`1493b99abf36c7e8af72129922010a1246cce6c74e2bf861782ffd90d2c8138f`.
+The subset includes widths already tested elsewhere. It adds no ranked points.

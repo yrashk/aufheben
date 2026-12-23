@@ -2261,6 +2261,20 @@
       "title": "COBOL read part of a recording as another request",
       "case": "Send one 9,500-character line followed by a short request through a single open worker.",
       "body": "The original console input path could split a long JSON line. A reply then belonged to an earlier request, so later comparisons appeared to report unrelated bounds. That shift explains why testing individual values in a fresh process missed the problem.\n\n| Outcome across 597 inputs | Before | After |\n| --- | ---: | ---: |\n| Wrong event or payload | 140 | 0 |\n| Error | 21 | 0 |\n| Same choices, different encoding | 222 | 323 |\n| Exact recording | 214 | 274 |\n\nThe [worker](implementations/cobol/worker.cob) now consumes a line-sequential record and drains oversized lines before returning one error. The [test](implementations/cobol/tuple-check.sh) verifies the following request too. The remaining encoding differences reflect plain records where the reference compressed them."
+    },
+    {
+      "id": "F254",
+      "category": "Replay",
+      "title": "A minus sign pushed Clever past its decimal input limit",
+      "case": "Replay 10¹⁰²³ and −10¹⁰²³. Both take 425 signed bytes. Only the negative input was rejected.",
+      "body": "**Fixed in Clever.** Rust and Python replay both signs. The old Clever parser counted the minus sign towards a 1,024-character limit. The smallest negative magnitude that crossed it was 10¹⁰²³. Its predecessor still fit with a sign.\n\nThe [16 boundary checks](properties/reports/recording-widths-decimal-before.json) exposed two limits. Eight inputs exceeded the parser limit. The other eight produced the correct choices in different envelopes because the writer stopped compressing above 300 bytes.\n\nClever now accepts up to 2,443 characters and tries compression through 1,024 body bytes. It matched all 16 cases in the [recheck](properties/reports/recording-widths-decimal.json). [Run the example](implementations/clever/README.md#does-a-minus-sign-cost-a-byte)."
+    },
+    {
+      "id": "F255",
+      "category": "Replay",
+      "title": "Odin could save a positive integer after observing a negative one",
+      "case": "Replay −10⁶²⁴. The callback saw the right number. The last byte of the saved integer was 7e instead of fe.",
+      "body": "**Fixed in Odin.** The [decimal comparison](properties/reports/recording-widths-decimal.json) caught two changed payloads near −10¹⁰²⁴. Checking smaller powers of ten reproduced the problem at −10⁶²⁴. The bad byte was present before compression.\n\nOdin stores the magnitude in 63-bit limbs. Reading eight bits for a partial final byte could include bits beyond the last limb. The writer now reads only the significant bits before inverting the magnitude minus one. The [native regression](implementations/odin/tests/decimal_test.odin) checks the byte and the reopened number. Both Odin and Clever matched all 16 [reference recordings](properties/reports/recording-widths-recheck-decimal.json)."
     }
   ]
 }

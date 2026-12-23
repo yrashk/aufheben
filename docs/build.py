@@ -1117,7 +1117,14 @@ def recording_width_law(data):
     labels, profiles = worker_labels(data), profile_links(data)
     require(far['workers'].keys() <= after['workers'].keys() <= labels.keys(),
             'Unknown recording worker')
-    size, extra = (sum(report['counts'].values()) for report in (after, far))
+    decimal = json.loads((directory / 'recording-widths-decimal.json').read_text())
+    for target, suffix in ((after, 'all'), (far, 'distances'), (decimal, 'decimal')):
+        retry = json.loads((directory / f'recording-widths-recheck-{suffix}.json').read_text())
+        require(retry['sha256'] == target['sha256'] and set(retry['workers']) == {'clever', 'odin'},
+                'Recording recheck sample changed')
+        target['workers'].update(retry['workers'])
+    require(decimal['workers'].keys() == after['workers'].keys(), 'Missing decimal worker')
+    size, extra, digits = (sum(report['counts'].values()) for report in (after, far, decimal))
     rows = []
     for key, groups in after['workers'].items():
         exact, envelope, event, error = (sum(row[k] for row in groups.values())
@@ -1126,8 +1133,9 @@ def recording_width_law(data):
         previous = before['matched'].get(key, 'Blocked' if key in before['blocked'] else '—')
         bonus = sum(r['exact'] for r in far['workers'][key].values()) if key in far['workers'] else '—'
         name = worker_link(labels[key], key, profiles)
+        signed = decimal['workers'][key]['decimal']['exact']
         rows.append((exact, labels[key], f'<tr><th>{name}</th><td>{previous}</td><td>{exact}</td>'
-                     f'<td>{envelope}</td><td>{event}</td><td>{error}</td><td>{bonus}</td></tr>'))
+                     f'<td>{envelope}</td><td>{event}</td><td>{error}</td><td>{bonus}</td><td>{signed}</td></tr>'))
     table = ''.join(row for _, _, row in sorted(rows))
     complete = sum(n == size for n, _, _ in rows)
     source = (ROOT / 'properties/recording_widths.py').read_text()
@@ -1148,14 +1156,21 @@ def recording_width_law(data):
     <details><summary>{complete} of {len(rows)} paths matched all {size} recordings byte for byte</summary>
     <p>Before and exact count full matches out of {size}. Bytes only means the value, constraints
     and decoded choices agree. Event covers wrong callbacks or payloads. Error means the worker
-    rejected at least one input. The last column separately tests {extra} long-distance matches.
+    rejected at least one input. The final columns count exact matches on two separate samples.
+    Distance tests {extra} gaps between repeated bytes. Decimal tests {digits} integers
+    around powers of ten. A minus sign costs one character in the request and can
+    leave the recorded width unchanged. See <a href="findings.html#F254">the Clever example</a> and <a href="findings.html#F255">Odin’s sign change</a>.
     A dash means unmeasured. The first run stalled on an Ada line and left two later totals
     unavailable. These supplemental results do not affect rankings.</p>
     <table><thead><tr><th>Path</th><th>Before</th><th>Exact</th><th>Bytes only</th>
-    <th>Event</th><th>Error</th><th>Distance / {extra}</th></tr></thead><tbody>{table}</tbody></table>
+    <th>Event</th><th>Error</th><th>Distance / {extra}</th><th>Decimal / {digits}</th></tr></thead><tbody>{table}</tbody></table>
     <p><a href="{BLOB}/properties/reports/recording-widths-before.json">Before</a> ·
     <a href="{BLOB}/properties/reports/recording-widths.json">Recheck and witnesses</a> ·
-    <a href="{BLOB}/properties/reports/recording-widths-distance.json">Distance checks</a></p></details>
+    <a href="{BLOB}/properties/reports/recording-widths-distance.json">Distance checks</a> ·
+    <a href="{BLOB}/properties/reports/recording-widths-recheck-all.json">Clever and Odin recheck</a> ·
+    <a href="{BLOB}/properties/reports/recording-widths-recheck-distances.json">Distance recheck</a> ·
+    <a href="{BLOB}/properties/reports/recording-widths-decimal.json">Decimal results</a> ·
+    <a href="{BLOB}/properties/reports/recording-widths-recheck-decimal.json">Decimal recheck</a></p></details>
     <details><summary>Read the executable checks</summary>{code}</details></details>"""
 
 

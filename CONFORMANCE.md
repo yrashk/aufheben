@@ -4402,3 +4402,14 @@ updated encoders separately. CI regenerates both sample hashes, reruns
 both Python paths and checks all saved counts and witness indices. No
 ranked properties changed. Bodies over 1,024 bytes and unusual Huffman
 trees remain outside the evidence here.
+
+The [decimal comparison](properties/reports/recording-widths-decimal.json)
+then checked 16 signed inputs on all 42 paths. Odin returned correct
+callbacks but changed two payloads. Clever had already fixed its decimal
+parser. Both paths passed the [decimal recheck](properties/reports/recording-widths-recheck-decimal.json),
+[597 width cases](properties/reports/recording-widths-recheck-all.json)
+and [seven distances](properties/reports/recording-widths-recheck-distances.json).
+With these results substituted for the same inputs, 26 of 42 paths match
+every byte on the width sample and 26 on the decimal sample. The remaining
+16 preserve every event and payload in both samples. Distance coverage
+is limited to 24 paths. The site retains the older reports separately.

@@ -1,0 +1,49 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "counts": {
+    "decimal": 16
+  },
+  "sha256": "267110e03c8dabdc70d3411d566a14e64997a5a8c25ff3ba399cbca1dcd91afd",
+  "revision": "60194d5ff7bf8ae133c377e19f2cc0453ddbe1f1",
+  "workers": {
+    "clever": {
+      "decimal": {
+        "exact": 0,
+        "envelope": 8,
+        "event": 0,
+        "error": 8,
+        "first": {
+          "envelope": {
+            "index": 0,
+            "size": 435,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXicxcBpK4MBAADgTbFZzFFyE0WskWTZmjVHhmkz02pfVptWc8wsMZJps8mspcU2SxSa1VvUSjKZpYm1+aAU29okWUhsww5mDf/CAwb9gQFgEOjnf+Fhu8JqbcGoxWvhYhrexR95B0IEOduaQMuoBB5cK17+PW7P4isTzYloz31fTAIQYvmg69Ke/RL2sluExRqKVZIzYbv+tEPJygn2V0hrBU3hLKN28LhwCJkEccaMzVtqCqcrl/RkoIPK6x1TALwR70hWTLI1aal8MOTVz5ixygIVwyqe7EUzLhfBsCyTxByS380z/BGZye9sQYQDj1heALdgV7ogXApZmy5W3BihFwhpitlGeuPCz9emNZE6wkAn55ZYGlUFbZmQ7nyPkfCJ9GSXFO3oqfgYcfYbdXJFRW9uoNDqQ8zlWEoGMr5aS1+0XTPsvUx8RFced7fW8LcdAvBRAFjyTqTmtY0kZLmpuqpEQRQO/QV0KRDM",
+              "candidate": "AAEAAAAACqkBAAD/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////PwqzfS6YHHTC5MJsOTzygfMauX0qThfHAlURKanm2ZrkcOM9tcLuJYCHgFXqaPlgRqn1Ye4IoIRTtyFkl9uAOzuwH5SDxn1IpsVJkGEY9GkohDJ2QfYVuJhrwB1tLAYH2Py4QqWVUGdPGU3osFgAJjfXfKkOQD/XCYx6ZJYPDXABB+3vXYLHiPAob5RuiOyWd4qACjthvIO+9YrhiV3v94i879hDKvbw5ztu8D2OypDZB2xQTpgQgYzduAjPKoQMvslN8WwOy51+lvc0RmpLZ99KIvqU9MkSB1Eb3LhG+CzcFyEeraZSP/xKhfs1w9VSOKKhNTiVuznSdQwRLP6cMliSydZdymJgP/ekJv7bRTBwrNd2Ab3wqZPkeA0aR3ICFdtSpC0FdvoOCA=="
+            }
+          },
+          "error": {
+            "index": 7,
+            "size": 435,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:error",
+              "error": "unsupported or invalid request"
+            }
+          }
+        }
+      }
+    },
+    "python": {
+      "decimal": {
+        "exact": 16,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    }
+  }
+}
