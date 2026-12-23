@@ -23,3 +23,10 @@ then idle passes. Equal priorities retain the last sweep's order. Moving
 value between two elements has a separate priority from lowering both.
 This covers the retained integer-list cases. It does not implement every
 upstream pass or its stochastic retry policy.
+
+[Address constructors](hegel.rkt) use native Racket exact integers for
+network and UUID fields. The [worker](worker.rkt) now dispatches IPv4,
+IPv6 and UUID replay requests to the existing [composite runner](composite.rkt).
+It previously rejected these requests before reaching the decoder.
+The replay probe uses an unconditional failure. Native callers can
+supply their own predicate on the same tape.

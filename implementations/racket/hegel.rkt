@@ -1,6 +1,6 @@
 #lang racket/base
 (require "streams.rkt" racket/list "composite.rkt" "engine.rkt" "shrink.rkt" "blob.rkt")
-(provide cloned-draws characters tuple branch constant sampled sequence-of affine integers booleans lists dependent run replay check-property)
+(provide ipv4 ipv6 uuids cloned-draws characters tuple branch constant sampled sequence-of affine integers booleans lists dependent run replay check-property)
 (define (integers lo hi)
   (unless (and (exact-integer? lo) (exact-integer? hi) (<= lo hi))
     (error 'integers "invalid bounds"))
@@ -12,6 +12,23 @@
     (error 'characters "invalid character bounds or filters"))
   (hash 'kind "characters" 'codec codec 'min_codepoint lo 'max_codepoint hi
         'include_characters include 'exclude_characters exclude))
+(define ipv4
+  (case-lambda
+    [() (hash 'kind "ipv4")]
+    [(base prefix)
+     (unless (and (exact-integer? base) (<= 0 base #xffffffff)
+                  (exact-integer? prefix) (<= 0 prefix 32)
+                  (zero? (bitwise-bit-field base 0 (- 32 prefix))))
+       (error 'ipv4 "expected a canonical IPv4 network and prefix length"))
+     (hash 'kind "ipv4" 'base base 'prefix prefix)]))
+(define (ipv6 #:mixed? [mixed? #f])
+  (unless (boolean? mixed?) (error 'ipv6 "expected a boolean"))
+  (hash 'kind "ipv6" 'mixed mixed?))
+(define (uuids #:version [version 0] #:allow-nil? [allow-nil? #f])
+  (unless (and (exact-integer? version) (<= 0 version 5) (boolean? allow-nil?)
+               (or (not allow-nil?) (zero? version)))
+    (error 'uuids "expected version 0 through 5 with nil allowed only at version 0"))
+  (hash 'kind "uuid" 'version version 'allow_nil allow-nil?))
 (define (booleans) (hash 'kind "boolean"))
 (define (dependent lo hi) (hash-set (integers lo hi) 'kind "dependent"))
 (define (lists ints minimum maximum)

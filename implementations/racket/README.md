@@ -175,3 +175,26 @@ checks 88 generated programs and two reductions with three to five
 required integers. All 90 traces, independent failure replays and
 changed thresholds matched. The smallest examples include three
 identical interruptions before the engine finishes shrinking.
+
+### IP addresses and UUIDs
+
+`(ipv4)` draws a dotted IPv4 address. `(ipv4 #xc0000200 24)` restricts
+it to 192.0.2.0/24, including both endpoints. The network must be
+canonical. `(ipv6)` and `(uuids #:version 4)` return 32 lowercase hex
+digits. `(ipv6 #:mixed? #t)` can also return dotted IPv4 addresses.
+UUID versions 1 through 5 set version and variant bits. The default
+version zero leaves them unrestricted. Only unversioned draws allow
+the nil branch with `(uuids #:allow-nil? #t)`.
+
+The native [properties](properties.rkt) check a failing predicate,
+a passing change and a missing final choice for each generator.
+From `properties/`, this campaign matched 289 unshrunk failures,
+including every IPv4 prefix length. It checks raw and compressed
+envelopes and rejects truncated tapes. General address shrinking
+remains open.
+
+```bash
+python address_replay.py reports/{lean-addresses,ipv4-prefixes}.json \
+  --worker racket 'racket ../implementations/racket/worker.rkt' \
+  --out /tmp/racket-address-replay.json
+```
