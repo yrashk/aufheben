@@ -270,7 +270,7 @@ fn cumulative(x: f64) -> f64 {
  */
 
 // Positive integer quantile tails only. Adapted from libm 0.2.16
-// src/math/expm1.rs (see LICENSE.libm). Here 5 < input < 45, so k >= 2.
+// src/math/expm1.rs (see LICENSE.libm). The noncentral branch has k >= 2.
 fn tail_magnitude(input: f64) -> f64 {
     const LN2_HI: f64 = 6.93147180369123816490e-01; /* 0x3fe62e42, 0xfee00000 */
     const LN2_LO: f64 = 1.90821492927058770002e-10; /* 0x3dea39ef, 0x35793c76 */
@@ -283,6 +283,9 @@ fn tail_magnitude(input: f64) -> f64 {
     const Q5: f64 = -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
 
     let k = (INVLN2 * input + 0.5) as i32;
+    if k > 1023 {
+        return f64::INFINITY;
+    }
     let hi = input - k as f64 * LN2_HI;
     let lo = k as f64 * LN2_LO;
     let x = hi - lo;
@@ -552,5 +555,20 @@ impl Case {
         } else {
             Some(self.words.index(256) as u32)
         }
+    }
+}
+
+pub fn small_pool() -> Vec<i128> {
+    landmarks(i128::MIN, i128::MAX, false)
+}
+impl Case {
+    pub fn integer_weights(&self) -> [f64; 4] {
+        self.weights
+    }
+    pub fn magnitude_bits(&mut self, radius: f64) -> usize {
+        let a = cumulative(-0.5);
+        let mass = cumulative(radius + 0.5) - a;
+        let draw = inverse(a + self.unit() * mass).round().abs();
+        ((draw.to_bits() >> 52) as usize).saturating_sub(1022)
     }
 }

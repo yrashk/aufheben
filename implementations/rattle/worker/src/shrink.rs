@@ -1,11 +1,11 @@
 // Scalar reductions in distance from the nearest point to zero. Compare
 // implementations/rust/src/shrink.rs for the general, wide-domain schedule.
-use super::{blob, verdict, Draw, Json, Tape, Value};
+use super::{blob, verdict, Big, Draw, Json, Tape, Value};
 
 struct Search<'a> {
     p: &'a Json,
     trace: &'a mut Vec<String>,
-    origin: i64,
+    origin: Big,
     sign: i64,
     low: i64,
     high: i64,
@@ -28,8 +28,10 @@ enum Mode {
 }
 
 impl Search<'_> {
-    fn absolute(&self, x: i64) -> i64 {
-        self.origin + self.sign * x
+    fn absolute(&self, x: i64) -> Value {
+        self.origin
+            .plus(&Big::from((self.sign * x) as i128))
+            .value()
     }
 
     fn trial(&mut self, x: i64, mode: Mode) -> Option<bool> {
@@ -284,27 +286,33 @@ impl Search<'_> {
     }
 }
 
-fn single(n: i64) -> Draw {
+fn single(n: Value) -> Draw {
     Draw {
         case: None,
         tape: Tape::default(),
-        prefix: vec![Value::Int(n)],
+        prefix: vec![n],
         nodes: Vec::new(),
         remaining: 4096,
     }
 }
 
-pub fn failure(p: &Json, trace: &mut Vec<String>, initial: i64) -> Option<String> {
-    let lo = p.int("lo")?;
-    let hi = p.int("hi")?;
-    if hi.checked_sub(lo)? > u32::MAX as i64 {
+pub fn failure(p: &Json, trace: &mut Vec<String>, initial: &Value) -> Option<String> {
+    let lo = Big::get(p, "lo")?;
+    let hi = Big::get(p, "hi")?;
+    if lo > hi || hi.distance(&lo)? > u32::MAX as i64 {
         return None;
     }
-    let origin = aufheben::project_i64(lo, hi, 0)?;
-    let sign = if hi < 0 { -1 } else { 1 };
-    let best = (initial - origin) * sign;
+    let origin = Big::default().clamp(lo.clone(), hi.clone());
+    let sign = if hi < Big::default() { -1 } else { 1 };
+    let best = Big::read(initial)?.distance(&origin)? * sign;
+    let low = if sign < 0 { 0 } else { lo.distance(&origin)? };
+    let high = if sign < 0 {
+        hi.distance(&lo)?
+    } else {
+        hi.distance(&origin)?
+    };
     for _ in 0..5 {
-        let values = single(initial).draws(p)?;
+        let values = single(initial.clone()).draws(p)?;
         if verdict(p, &values, false)? != "fail" {
             return None;
         }
@@ -317,8 +325,8 @@ pub fn failure(p: &Json, trace: &mut Vec<String>, initial: i64) -> Option<String
         trace,
         origin,
         sign,
-        low: if hi < 0 { 0 } else { lo - origin },
-        high: if hi < 0 { hi - lo } else { hi - origin },
+        low,
+        high,
         best,
         cache: vec![(best, true)],
     };

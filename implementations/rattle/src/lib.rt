@@ -689,3 +689,23 @@ pub fn project_i128(lo: i128, hi: i128, value: i128) -> Option<i128>
     else if value > hi { Some(hi) }
     else { Some(value) }
 }
+
+// A base-256 digit step for arbitrary precision arithmetic. The returned
+// pair is (low byte, carry). Splitting at 256 is lossless.
+#[total]
+pub fn add_digit(a: u8, b: u8, carry: u8) -> (u8, u8)
+    ensures { result.0 + 256 * result.1 ≡ a + b + carry }
+    ensures { carry ≤ 1 → result.1 ≤ 1 }
+{
+    let n = a as u16 + b as u16 + carry as u16;
+    ((n % 256) as u8, (n / 256) as u8)
+}
+
+#[total]
+pub fn decimal_digit(a: u8, carry: u8) -> (u8, u8)
+    ensures { result.0 + 256 * result.1 ≡ 10 * a + carry }
+    ensures { carry ≤ 9 → result.1 ≤ 9 }
+{
+    let n = (a as u16) * 10 + carry as u16;
+    ((n % 256) as u8, (n / 256) as u8)
+}

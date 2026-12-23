@@ -1,6 +1,6 @@
 // A child reserves a slot in its parent at creation. Draws are returned in
 // callback order, but nodes and failure tapes follow the ownership tree.
-use super::{blob, integer_json, verdict, Bounds, Draw, Json, Tape, Value};
+use super::{blob, verdict, Big, Bounds, Draw, Json, Tape, Value};
 use aufheben::stream::Case;
 
 struct Frame {
@@ -83,17 +83,13 @@ pub fn execute(root: &mut Draw, p: &Json) -> Option<(String, bool)> {
             }
             "int" => {
                 let (lo, hi) = if args.len() == 2 {
-                    (p.int("lo")?, p.int("hi")?)
+                    (Big::get(p, "lo")?, Big::get(p, "hi")?)
                 } else {
-                    (
-                        args.get(2)?.number()?.parse().ok()?,
-                        args.get(3)?.number()?.parse().ok()?,
-                    )
+                    (Big::parse(args.get(2)?)?, Big::parse(args.get(3)?)?)
                 };
                 let group = draw.tape.start("integer");
-                let x = draw.integer(lo, hi)?;
+                values.push(draw.number(lo, hi)?);
                 draw.tape.end(group);
-                values.push(integer_json(x));
             }
             "boolean" => {
                 let group = draw.tape.start("boolean");

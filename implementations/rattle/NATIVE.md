@@ -66,3 +66,11 @@ The IPv4 and IPv6 special-purpose network tables follow Hegel's
 `special.rs` via the [Rust port](../rust/src/addresses.rs). The native
 worker implements the field draws, masks, UUID rules and presentation
 locally. These tables and algorithms are outside the proof boundary.
+
+[Large integer sampling](worker/src/big.rs) follows the decision schedule
+in [the Rust implementation](../rust/src/stream.rs), using a local signed
+byte vector and Rattle's checked digit operations. The signed 128-bit
+path uses the same landmark tables as the 64-bit path. Magnitude
+approximation accumulates bytes in binary64 and may round differently
+from a single correctly rounded conversion. The empirical checks cover
+specific seeds, widths and offsets.

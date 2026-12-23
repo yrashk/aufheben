@@ -23,7 +23,7 @@ directly at −22. Keep the budget as well as the seed to repeat a run.
 This experimental library uses two parts of [Rattle](https://github.com/anthropics/rattle). Plain Rattle declares contracts for interval operations. Its [Rust dialect](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/dialect/README.md) implements the sampler. The checked build places both in one Rattle crate. There is no dependency on the Hegel core.
 
 - `boolean(p)` accepts probabilities in the closed unit interval.
-- `integer(lo, hi)` wraps `integer64(lo, hi)` for signed 32-bit callers. The worker uses signed 64-bit bounds. Narrow intervals use a combined landmark pool. Wider ones mix edges, two landmark pools and the inverse distribution using per-case gamma weights. A CDF gap under 1e-13 switches to a two-word uniform draw. Floating-point agreement and the mixture are empirical. Scalar shrinking uses signed 64-bit distances and unsigned 64-bit ranks for spans up to 4,294,967,295.
+- `integer(lo, hi)` wraps `integer64(lo, hi)` for signed 32-bit callers. The worker also supports signed 128-bit and larger integer choices. Narrow intervals use a combined landmark pool. Wider ones mix edges, two landmark pools and the inverse distribution using per-case gamma weights. A CDF gap under 1e-13 switches to a two-word uniform draw. Floating-point agreement and the mixture are empirical. Scalar shrinking uses signed 64-bit distances and unsigned 64-bit ranks for spans up to 4,294,967,295.
 - Invalid parameters yield `None`. Rejected and fixed draws consume no random words.
 
 ## What the contracts say
@@ -151,9 +151,9 @@ in `properties/list_markers.py` and passed [117 list replay checks](witnesses/li
 decision for all unsigned 32-bit lengths and optional Boolean inputs.
 The parsing, slot consumption and event comparisons have test evidence only.
 It accepts canonical base64 envelopes up to 1 MiB of text, with
-Boolean bytes 0 or 1 and integer records fitting signed 64 bits.
-Integer and affine replay accept signed 64-bit bounds and checked affine
-results. Lists and dependent draws share the signed 64-bit sampler.
+Boolean bytes 0 or 1 and signed or unsigned integer records.
+Affine replay uses signed 64-bit bounds and checked results. Lists use
+signed 64-bit elements. Dependent draws allow signed 128-bit bounds.
 Float, byte and text records can also appear inside clone tapes through
 depth 100. Unused fields are checked for framing. As in the oracle, bytes beyond
 the declared record count are ignored.
@@ -495,3 +495,21 @@ copy spans. With seed 6260705757531687057 and budget 11 the last IPv4
 address was 100.64.15.255 instead of 192.0.0.9. The regression test in
 [addresses.rs](worker/src/addresses.rs) keeps the outer span and excludes
 the internal fields from copy proposals.
+
+## Large signed values
+
+The [worker](worker/src/big.rs) uses signed magnitude internally, decimal
+tags on the wire and shortest signed little-endian records on the tape.
+It accepts decimal inputs through 4,096 digits. Beyond signed 128 bits
+generation uses edge, small landmark and power-of-two pools followed
+by magnitude sampling with byte rejection. Scalar shrinking operates on
+distances from the projection of zero, bounded by a span of 2^32 − 1.
+The failure predicate sums stream draws without machine-word overflow.
+Wide divisibility uses nonzero signed 64-bit divisors.
+
+AnTT checks the digit equations and carry bounds for base-256 addition
+and decimal input. The canonical representation, loops, magnitude to
+binary64 conversion, rejection sampling and wire conversions remain
+outside these proofs. Native tests exercise signed boundaries through
+2^1024, including short encodings and cancellation. Exact compressed
+output is still limited by the encoder's supported block sizes.

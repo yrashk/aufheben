@@ -10,16 +10,18 @@ pub enum Value {
     Child(Vec<Value>),
     Int(i64),
     Wide(i128),
+    Big(super::big::Big),
     Flag(bool),
 }
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Bounds {
     Float(u32, u64, u64),
     Bytes(usize, usize),
     Text(usize, usize),
     Child,
     Int(i128, i128),
+    Big(super::big::Big, super::big::Big),
     Flag(f64),
 }
 

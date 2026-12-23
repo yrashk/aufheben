@@ -53,36 +53,6 @@ impl Draw {
     }
 }
 
-pub fn verdict(p: &Json, draws: &str, replay: bool) -> Option<&'static str> {
-    let x = super::json::parse(draws)?
-        .array()?
-        .first()?
-        .number()?
-        .parse::<i128>()
-        .ok()?;
-    if p.get("even_only") == Some(&Json::Bool(true)) && x % 2 != 0 {
-        return Some("reject");
-    }
-    if p.get("multiple_of").is_some() && x.checked_rem(int(p, "multiple_of")?)? != 0 {
-        return Some("reject");
-    }
-    if p.get("fail_at").is_none() {
-        return if replay { None } else { Some("pass") };
-    }
-    let hi = if p.get("fail_through").is_some() {
-        int(p, "fail_through")?
-    } else {
-        i128::MAX
-    };
-    Some(
-        if aufheben::replay_i128(int(p, "fail_at")?, hi, x).is_some() {
-            "fail"
-        } else {
-            "pass"
-        },
-    )
-}
-
 #[test]
 fn replay_across_unsigned_boundary() {
     use super::{blob, json, replay};

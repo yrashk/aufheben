@@ -1,4 +1,6 @@
 mod addresses;
+mod big;
+use big::Big;
 mod blob;
 mod collections;
 mod counted;
@@ -137,11 +139,7 @@ impl Draw {
                     "suppress_filter",
                 ]) =>
             {
-                Some(wide::wire(self.wide(
-                    wide::int(p, "lo")?,
-                    wide::int(p, "hi")?,
-                    false,
-                )?))
+                self.number(Big::get(p, "lo")?, Big::get(p, "hi")?)
             }
             "affine"
                 if p.only(&[
@@ -328,10 +326,10 @@ fn generate(p: &Json, seed: u64, budget: usize) -> Option<String> {
                     result = counted::failure(p, &mut trace, &mut runner, &draw.tape.values)?;
                     break;
                 }
-                let [Value::Int(initial)] = draw.tape.values.as_slice() else {
+                let [initial] = draw.tape.values.as_slice() else {
                     return None;
                 };
-                result = shrink::failure(p, &mut trace, *initial)?;
+                result = shrink::failure(p, &mut trace, initial)?;
                 break;
             }
             _ => {
@@ -403,25 +401,16 @@ fn verdict(p: &Json, draws: &str, replay: bool) -> Option<&'static str> {
     if !matches!(kind, "integer" | "list" | "affine" | "counted" | "streams") {
         return Some(if replay { "fail" } else { "pass" });
     }
-    if kind == "integer" && (p.int("lo").is_none() || p.int("hi").is_none()) {
-        return wide::verdict(p, draws, replay);
+    if kind == "streams" || (kind == "integer" && (p.int("lo").is_none() || p.int("hi").is_none()))
+    {
+        return big::verdict(p, draws, replay);
     }
     let fields = json::parse(draws)?;
     let all = fields.array()?;
     if kind == "list" && p.get("fail_at").is_none() && !replay {
         return Some("pass");
     }
-    let n = if kind == "streams" {
-        let mut sum = 0i64;
-        for x in all {
-            let value = match x {
-                Json::Bool(b) => i64::from(*b),
-                _ => x.number()?.parse().ok()?,
-            };
-            sum = sum.checked_add(value)?;
-        }
-        sum
-    } else if kind == "list" {
+    let n = if kind == "list" {
         let mut sum = 0i64;
         for item in all.first()?.array()? {
             sum = sum.checked_add(item.number()?.parse().ok()?)?;
