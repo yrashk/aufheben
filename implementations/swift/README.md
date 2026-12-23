@@ -78,7 +78,7 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 26 | 739 | 25,261 | 198 | 0 |
+| Shared engine | 29 | 739 | 25,261 | 198 | 0 |
 | Nassersala | 5 original + 12 local | 739 | 25,261 | 198 | 0 |
 | Semantical | 6 original + 13 local | 739 | 25,261 | 198 | 0 |
 
@@ -274,6 +274,16 @@ python recheck.py reports/nim-redistribution-before.json --replay --check-fixed 
 python list_minima.py --worker "$w" --seed 2451900 --cases 20 --out /tmp/sw190fresh.json
 python recheck.py /tmp/sw190fresh.json --replay --check-fixed "${paths[@]}"
 ```
+
+### Shrink order after sorting a pair
+
+The [fixed-pair regression](../../properties/reports/pair-order.json)
+uses seed `8802065995614469676`, a budget of three and a sum threshold
+of seven on two integers in `0...9`. Sorting improves `[6, 5]` to `[5, 6]`,
+so the next sweep prioritizes sorting. The following probes have their
+own priority. The [engine test](Tests/EngineTests/Engine.swift) checks
+the last four of 37 callbacks. The property receives `[0, 1]`, then two
+attempts stop after the first choice of seven, then `[0, 7]` replays.
 
 ### Shrink order after deleting an element
 

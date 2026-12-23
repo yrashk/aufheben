@@ -226,6 +226,22 @@ private enum Bug: Error { case threshold }
     #expect(failure?.blob == "AXicfcahAQAABATAe5H99xU17QaJjhd1sAkyAFI=")
 }
 
+@Test func sortingDoesNotPromoteFixedPairProbes() throws {
+    var events = [Event]()
+    _ = try check(.init(seed:8802065995614469676,budget:3),observe:{ events.append($0) }) { tc in
+        let xs = try tc.list(2...2) { try tc.integer(0...9) }
+        if xs.reduce(0,+) >= 7 { throw Bug.threshold }
+    }
+    try #require(events.count == 37)
+    let attempts: [[Int128]] = events[33...36].map { event in
+        event.nodes.compactMap { node in
+            if case let .integer(n,_) = node { return n }
+            return nil
+        }
+    }
+    #expect(attempts == [[0,1], [7], [7], [0,7]])
+}
+
 @Test func selfHostedPairThresholds() throws {
     let outer = try check(.init(seed:15,budget:24)) { source in
         let limit = try source.integer(1...12)

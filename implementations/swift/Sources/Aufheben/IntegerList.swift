@@ -418,12 +418,14 @@ struct IntegerList {
         func reorder() throws {
             guard best.count > 1 else { return }
             try attempt(best.sorted())
-            if pair {
-                for i in best.indices { try replace(i,0) }
-                let tail = best[1]
-                if improvements < 500 && !seen.keys.contains(where: { $0.first == tail }) {
-                    for _ in 0..<2 { _ = try evaluate([.integer(tail)],false) }
-                }
+        }
+
+        // A successful sort promotes only the sort on the next sweep.
+        func fixedProbes() throws {
+            for i in best.indices { try replace(i,0) }
+            let tail = best[1]
+            if improvements < 500 && !seen.keys.contains(where: { $0.first == tail }) {
+                for _ in 0..<2 { _ = try evaluate([.integer(tail)],false) }
             }
         }
 
@@ -443,11 +445,11 @@ struct IntegerList {
         if pair { try attempt([0,0]) }
 
         enum Pass: CaseIterable {
-            case spans, duplicates, simplify, reorder, chunks, binary, bisect
+            case spans, duplicates, simplify, reorder, fixedProbes, chunks, binary, bisect
             case offset, transfer, lowerTogether, probe
         }
         // Fixed pairs have no continuation slots for the deletion passes.
-        var order = Pass.allCases.filter { !pair || ($0 != .spans && $0 != .chunks) }
+        var order = Pass.allCases.filter { pair ? ($0 != .spans && $0 != .chunks) : $0 != .fixedProbes }
         try untilStable {
             var shorter = [Pass](), improved = [Pass](), idle = [Pass]()
             for pass in order {
@@ -457,6 +459,7 @@ struct IntegerList {
                 case .duplicates: try duplicates()
                 case .simplify: try simplify()
                 case .reorder: try reorder()
+                case .fixedProbes: try fixedProbes()
                 case .chunks: if best.count > 1 { try chunks() }
                 case .binary: try binary()
                 case .bisect: try bisect()

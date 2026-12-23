@@ -411,12 +411,14 @@ private def reorder : M Unit := do
   let s ← get
   if s.best.size < 2 then return
   discard <| attempt (s.best.qsort (· < ·))
-  if s.lo == s.hi then
-    zero
-    let tail ← slot 1
-    let t ← get
-    if t.improvements < 500 && !t.seen.toList.any (fun e => e.1[0]! == tail) then
-      for _ in [:2] do discard <| t.test #[.integer tail] false
+
+-- Promoting a successful sort should leave the following probes in place.
+private def fixedProbes : M Unit := do
+  zero
+  let tail ← slot 1
+  let t ← get
+  if t.improvements < 500 && !t.seen.toList.any (fun e => e.1[0]! == tail) then
+    for _ in [:2] do discard <| t.test #[.integer tail] false
 
 private def neighbors : M Unit := do
   let s ← get
@@ -439,7 +441,8 @@ private partial def sweep : M Tape := do
   if s.lo == s.hi then discard <| attempt #[0,0]
   else passes := passes.push deleteSpans
   passes := passes ++ #[duplicates, simplify, reorder]
-  if s.lo != s.hi then
+  if s.lo == s.hi then passes := passes.push fixedProbes
+  else
     passes := passes.push (do if (← best).size > 1 then chunks)
   passes := passes ++ #[binary, bisect, offset, transfer, lowerTogether, neighbors]
   repeat

@@ -168,6 +168,13 @@ and a five-element minimum whose sum is four. One regression checks the
 property varies size bounds, seeds and thresholds, then replays each
 minimum against both the failing predicate and a raised threshold.
 
+The [fixed-pair regression](../../properties/reports/pair-order.json) uses
+seed `8802065995614469676`, a budget of three and two integers in 0…9.
+Failing when the sum reaches seven causes an improving sort. The next
+sweep must promote sorting alone. The 37-event test checks that `[0, 1]`
+precedes the two interrupted attempts with prefix `[7]` and the final
+replay of `[0, 7]`.
+
 From `properties/`, reproduce the saved cases and the varied-budget sum
 campaign with the pinned oracle and the built worker.
 

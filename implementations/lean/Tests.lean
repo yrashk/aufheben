@@ -101,6 +101,14 @@ private def probes : IO Unit := do
   let pair ← events.get
   ensure (pair.size == 21 && pair.back!.nodes.map Internal.Node.value == #[.integer 0,.integer 1])
     "fixed pair minimum"
+  events.set #[]
+  let _ ← checkObserved "pair order" (sumBelow 2 2 9 7)
+    {seed := some 8802065995614469676, maxExamples := 3} observe
+  let reordered ← events.get
+  let attempts := (reordered.extract 33 37).map fun e => e.nodes.map Internal.Node.value
+  ensure (reordered.size == 37 && attempts ==
+    #[#[.integer 0,.integer 1], #[.integer 7], #[.integer 7], #[.integer 0,.integer 7]])
+    "sorting promoted fixed-pair probes"
   let calls ← IO.mkRef #[]
   let prop : Property Unit := do
     let n ← draw (Gen.int (-170) (-1))
