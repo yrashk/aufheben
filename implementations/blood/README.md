@@ -362,8 +362,11 @@ test "an integer in a child stream" {
 ```
 
 The [native tests](branches_tests.blood) also replay the reduced failure
-with a changed predicate. Shrinking currently covers a chain ending in one
-integer. Interleaved and sibling streams support generation and replay.
+with a changed predicate. Shrinking covers a chain ending in one
+integer, two integers in a shared child, and one integer in each of two
+siblings. More general interleavings support generation and replay.
+For two draws the maximum interval width per axis is 2⁶⁰. A shared child
+requires matching bounds or two nonnegative ranges starting at zero.
 The short-block encoder covers tapes through 300 bytes. Exact compression
 outside that range or with exceptional Huffman tables is unverified.
 
@@ -381,6 +384,31 @@ done
 python differential.py "${families[@]}" --vary-budget --seed 1452591 --cases 48 --out /tmp/blood-streams259.json --worker "$w"
 python recheck.py /tmp/blood-streams259.json reports/{v-streams,java-streams,java-streams-before,branch-blocks-before,branch-blocks,branch-probe}.json --replay-only --check-fixed --exact-blob --worker "$w"
 python clone_prefix.py --worker blood "$w" --out /tmp/blood-prefix.json
+```
+
+### Shrinking pairs
+
+Two draws with the same failure predicate can reduce to different answers
+depending on the stream structure. At seed 42 with a budget of 32, fail
+when the sum of two integers from 0 through 100 reaches 17. In one child
+the final draws are `[0,17]`. With two siblings drawn in reverse creation
+order the final draws are `[17,0]`. In the [native test](branches_tests.blood)
+the traces include 46 and 82 interrupted attempts respectively. Each
+replay passes after raising the threshold by one.
+
+All 204 fresh programs across 17 paired and sibling families matched the
+pinned oracle. Adding 96 wide reduction cases to the replay check yielded
+237 byte-exact failures, 237 successful predicate changes and 63 skipped
+nonfailures. To regenerate the sample from `properties/`, use the same
+worker as above.
+
+```bash
+pairs=()
+for f in $(python -c 'import json; print(*(b["family"] for b in json.load(open("reports/erlang-pairs.json"))["batches"]))'); do
+  pairs+=(--family "$f")
+done
+python differential.py "${pairs[@]}" --vary-budget --seed 1452611 --cases 12 --out /tmp/blood-pairs261.json --worker "$w"
+python recheck.py /tmp/blood-pairs261.json reports/branch-blocks-shrink.json --replay-only --check-fixed --exact-blob --worker "$w"
 ```
 
 ## Frozen corpus

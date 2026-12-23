@@ -131,3 +131,68 @@ test "an integer in a child stream" {
     assert report.status == .Fail
     assert report.trace[report.trace.len()-1].draws[0] == whole(17)
 }
+
+fn pair_threshold(xs: Vec<std.bigint.BigInt>) -> Verdict {
+    if xs[0].add(xs[1]).sub(whole(17)).is_neg() { return .Pass }
+    .Fail
+}
+
+fn check_pair(plan: BranchPlan, calls: u64, cuts: u64, updates: u64, x: i64, y: i64) {
+    let .Some(report) = plan.check(Settings { seed: 42, budget: 32 },pair_threshold) else {
+        assert false
+        return
+    }
+    assert report.status == .Fail
+    assert report.trace.len() == calls
+    let interrupted: u64 = 0
+    let accepted: u64 = 0
+    let partial = false
+    for event in report.trace {
+        if event.interrupted_depth > 0 {
+            interrupted = interrupted+1
+            if event.draws.len() == 1 { partial = true }
+            assert !event.accepted
+        }
+        if event.accepted { accepted = accepted+1 }
+    }
+    assert interrupted == cuts && accepted == updates && partial
+    let last = report.trace[calls-1]
+    assert last.phase == .Final
+    assert last.draws[0] == whole(x) && last.draws[1] == whole(y)
+    let .Some(replay) = plan.replay(report.blob,pair_threshold) else {
+        assert false
+        return
+    }
+    assert replay.status == .Fail && replay.blob == report.blob
+    let changed = plan.replay(report.blob) { xs =>
+        if xs[0].add(xs[1]).sub(whole(17)).is_pos() { Verdict.Fail } else { Verdict.Pass }
+    }
+    let .Some(fixed) = changed else {
+        assert false
+        return
+    }
+    assert fixed.status == .Pass && fixed.blob == report.blob
+}
+
+test "integer pair reduction preserves call order and partial attempts" {
+    let pair = BranchPlan { shrink: true, steps: [
+        BranchStep { op: .Fork, source: 0 },
+        BranchStep { op: .Integer, source: 1, high: whole(100) },
+        BranchStep { op: .Integer, source: 1, high: whole(100) },
+    ] }
+    check_pair(pair,82,46,4,0,17)
+    let siblings = BranchPlan { shrink: true, steps: [
+        BranchStep { op: .Fork, source: 0 },
+        BranchStep { op: .Fork, source: 0 },
+        BranchStep { op: .Integer, source: 2, high: whole(100) },
+        BranchStep { op: .Integer, source: 1, high: whole(100) },
+    ] }
+    check_pair(siblings,129,82,9,17,0)
+    let nested = BranchPlan { shrink: true, steps: [
+        BranchStep { op: .Fork, source: 0 },
+        BranchStep { op: .Fork, source: 1 },
+        BranchStep { op: .Integer, source: 2, high: whole(100) },
+        BranchStep { op: .Integer, source: 2, high: whole(9) },
+    ] }
+    check_pair(nested,167,108,4,8,9)
+}

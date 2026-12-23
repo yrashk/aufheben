@@ -10,7 +10,7 @@ fn child_node(values: str, spans: str) -> str {
     "{\"type\":\"clone\",\"value\":[$values],\"was_forced\":false,\"constraints\":{\"spans\":[$spans]}}"
 }
 
-fn BranchLayout.nodes(l: BranchLayout, p: BranchPlan, draws: Vec<std.bigint.BigInt>, id: u64) -> str {
+fn BranchLayout.nodes(l: BranchLayout, p: BranchPlan, draws: Vec<std.bigint.BigInt>, id: u64, depth: u64) -> str {
     let values = ""
     let spans = ""
     let index: u64 = 0
@@ -18,9 +18,17 @@ fn BranchLayout.nodes(l: BranchLayout, p: BranchPlan, draws: Vec<std.bigint.BigI
         let step = p.steps[i]
         if step.source != id { continue }
         let slot = l.slots[i]
+        if step.op == .Fork && depth > 0 && slot > depth { break }
+        if step.op != .Fork && slot >= draws.len() {
+            if slot == draws.len() && depth == l.counts.len()-1 {
+                if !spans.is_empty() { spans.push(",") }
+                spans.push(branch_spans(step.op == .Flag,index,index))
+            }
+            break
+        }
         if index > 0 { values.push(",") }
         if step.op == .Fork {
-            values.push(l.nodes(p,draws,slot))
+            values.push(l.nodes(p,draws,slot,depth))
         } else {
             if id != 0 {
                 if !spans.is_empty() { spans.push(",") }
@@ -59,12 +67,7 @@ fn BranchLayout.event(l: BranchLayout, p: BranchPlan, e: BranchEvent) -> str {
     let verdict = if e.interrupted_depth > 0 { "interrupted" } else {
         match e.verdict { .Pass => "pass", .Reject => "reject", .Fail => "fail" }
     }
-    let nodes = if e.phase == .Unreported { "null" } else if e.interrupted_depth > 0 {
-        let spans = if e.interrupted_depth == p.steps.len()-1 { branch_spans(false,0,0) } else { "" }
-        let child = child_node("",spans)
-        for i in 1..e.interrupted_depth { child = child_node(child,"") }
-        "[$child]"
-    } else { l.nodes(p,e.draws,0) }
+    let nodes = if e.phase == .Unreported { "null" } else { l.nodes(p,e.draws,0,e.interrupted_depth) }
     let accepted = if e.phase == .Shrink { ",\"accepted\":${e.accepted}" } else { "" }
     let draws = l.values(p,e.draws)
     "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":$draws,\"choice_nodes\":$nodes$accepted}"

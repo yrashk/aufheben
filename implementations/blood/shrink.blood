@@ -130,19 +130,19 @@ enum Step { Mask, Shift, Pair, Single }
 
 fn width(x: i64) -> i64 { 64-x.to_u64().leading_zeros().to_i64() }
 
-fn Reducer.try_step(mut r: Reducer, mode: Step, x: i64, k: i64, pred: i64 -> Verdict) -> bool {
+fn try_step<T>(mut r: T, mode: Step, x: i64, k: i64, magnitude: (mut T,bool,i64) -> bool) -> bool {
     match mode {
-        .Mask => k < width(x) && r.magnitude(x & ((1i64 << (width(x)-k))-1),pred),
-        .Shift => k < 128 && r.magnitude(if k >= 63 { 0 } else { x >> k },pred),
-        .Pair => k <= x/2 && r.magnitude(x-2*k,pred),
-        .Single => k <= x && r.magnitude(x-k,pred),
+        .Mask => k < width(x) && magnitude(mut r,true,x & ((1i64 << (width(x)-k))-1)),
+        .Shift => k < 128 && magnitude(mut r,true,if k >= 63 { 0 } else { x >> k }),
+        .Pair => k <= x/2 && magnitude(mut r,true,x-2*k),
+        .Single => k <= x && magnitude(mut r,true,x-k),
     }
 }
 
-fn Reducer.search(mut r: Reducer, mode: Step, pred: i64 -> Verdict) {
-    let x = r.best.abs()
+fn search<T>(mut r: T, mode: Step, active: T -> i64, magnitude: (mut T,bool,i64) -> bool) {
+    let x = active(r).abs()
     let k: i64 = 1
-    while r.try_step(mode,x,k,pred) {
+    while try_step(mut r,mode,x,k,magnitude) {
         if k > 4611686018427387903 { return }
         k = if k < 5 { k+1 } else { 2*k }
     }
@@ -150,7 +150,7 @@ fn Reducer.search(mut r: Reducer, mode: Step, pred: i64 -> Verdict) {
     let a = k/2
     while k-a > 1 {
         let mid = a+(k-a)/2
-        if r.try_step(mode,x,mid,pred) { a = mid } else { k = mid }
+        if try_step(mut r,mode,x,mid,magnitude) { a = mid } else { k = mid }
     }
 }
 
@@ -160,50 +160,57 @@ fn strip(n: i64, d: i64) -> i64 {
     v
 }
 
-fn Reducer.simplify(mut r: Reducer, pred: i64 -> Verdict) {
-    let _ = r.magnitude(0,pred)
-    let _ = r.magnitude(1,pred)
-    r.search(.Mask,pred)
-    let x = r.best.abs()
+fn simplify_coordinate<T>(mut r: T, active: T -> i64, magnitude: (mut T,bool,i64) -> bool) {
+    let _ = magnitude(mut r,true,0)
+    let _ = magnitude(mut r,true,1)
+    search(mut r,.Mask,active,magnitude)
+    let x = active(r).abs()
     if width(x) > 8 {
-        let _ = r.magnitude(x >> (width(x)-8),pred)
-        let _ = r.magnitude(x & 255,pred)
+        let _ = magnitude(mut r,true,x >> (width(x)-8))
+        let _ = magnitude(mut r,true,x & 255)
     }
-    while r.best != 0 {
-        let before = r.best.abs()
-        r.search(.Shift,pred)
+    while active(r) != 0 {
+        let before = active(r).abs()
+        search(mut r,.Shift,active,magnitude)
         for d in [3i64,5,7,10] {
-            if r.best.abs() >= d { let _ = r.magnitude(r.best.abs()/d,pred) }
+            if active(r).abs() >= d { let _ = magnitude(mut r,true,active(r).abs()/d) }
         }
-        let n = r.best.abs()
+        let n = active(r).abs()
         let d: i64 = 2
         while d <= 1000 && d*d <= n {
             let q = strip(n,d)
-            if d > 7 && q < n { let _ = r.magnitude(r.best.abs()/d,pred) }
+            if d > 7 && q < n { let _ = magnitude(mut r,true,active(r).abs()/d) }
             n = q
             d = d+1
         }
-        if n > 7 { let _ = r.magnitude(r.best.abs()/n,pred) }
+        if n > 7 { let _ = magnitude(mut r,true,active(r).abs()/n) }
         for base in [10i64,2] {
-            let m = r.best.abs()
+            let m = active(r).abs()
             if m == 0 { break }
             let power = m/strip(m,base)
-            if power > 1 && power < m { let _ = r.magnitude(power,pred) }
+            if power > 1 && power < m { let _ = magnitude(mut r,true,power) }
         }
-        r.search(.Pair,pred)
-        r.search(.Single,pred)
-        if before == r.best.abs() { break }
+        search(mut r,.Pair,active,magnitude)
+        search(mut r,.Single,active,magnitude)
+        if before == active(r).abs() { break }
     }
-    let size = width(r.best.abs())
+    let size = width(active(r).abs())
     if size > 8 {
         let step: i64 = 1
         let k: i64 = 2
         while k < size {
-            if r.attempt(r.best / (1i64 << (size-k)),false,pred) { break }
+            if magnitude(mut r,false,active(r) / (1i64 << (size-k))) { break }
             if k >= 8 && (k & (k-1)) == 0 { step = k/2 }
             k = k+step
         }
     }
+}
+
+fn Reducer.simplify(mut r: Reducer, pred: i64 -> Verdict) {
+    simplify_coordinate(mut r,{ s => s.best },
+        { (mut s: Reducer, both: bool, x: i64) -> bool =>
+            if both { s.magnitude(x,pred) } else { s.attempt(x,false,pred) }
+        })
 }
 
 @derive(Copy, Eq)

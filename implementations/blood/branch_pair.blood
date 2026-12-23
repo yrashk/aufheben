@@ -1,0 +1,300 @@
+namespace hegel
+
+// Same-child pairs share a lexicographic order. In contrast to siblings,
+// a proposal may change both coordinates or transfer a distance to the next.
+@derive(Copy, Eq)
+enum Proposal { Reduce, Probe, Resume }
+
+fn PairSearch.attempt(mut s: PairSearch, x: i64, y: i64, mode: Proposal, pred: Vec<std.bigint.BigInt> -> Verdict) -> bool {
+    if x < s.axes[0].low || x > s.axes[0].high || y < s.axes[1].low || y > s.axes[1].high { return false }
+    let lower = rank(x) < rank(s.best[0]) || (x == s.best[0] && rank(y) < rank(s.best[1]))
+    if !lower && mode == .Reduce { return false }
+    let coords = [x,y]
+    let known = false
+    let failed = false
+    for probe in s.seen {
+        if probe.coords == coords {
+            known = true
+            failed = probe.failed
+            break
+        }
+    }
+    if !known || mode == .Resume {
+        let draws = s.values(coords)
+        let verdict = pred(draws)
+        failed = verdict == .Fail
+        if !known { s.seen.push(PairProbe { coords, failed }) }
+        s.trace.push(BranchEvent { phase: .Shrink, draws, verdict, accepted: lower && failed })
+    }
+    if lower && failed {
+        s.best = coords
+        for i in 0..2 {
+            if s.best[i] != s.checkpoint[i] { s.changed = s.changed | (1 << i) }
+        }
+        return true
+    }
+    false
+}
+
+fn PairSearch.single(mut s: PairSearch, x: i64, inspect: bool, pred: Vec<std.bigint.BigInt> -> Verdict) -> bool {
+    if x == s.best[s.index] { return true }
+    let mode = if inspect { Proposal.Probe } else { Proposal.Reduce }
+    if s.index == 0 { return s.attempt(x,s.best[1],mode,pred) }
+    s.attempt(s.best[0],x,mode,pred)
+}
+
+fn direction(x: i64) -> i64 { if x < 0 { -1 } else { 1 } }
+
+fn Axis.position(a: Axis, x: i64) -> i64 {
+    let paired = std.num.min(-a.low,a.high)
+    if x.abs() <= paired { return rank(x).to_i64() }
+    x.abs()+paired
+}
+
+fn Axis.coordinate(a: Axis, j: i64) -> i64 {
+    let paired = std.num.min(-a.low,a.high)
+    if j <= 2*paired { return if j%2 == 1 { (j+1)/2 } else { -(j/2) } }
+    if a.low == 0 || a.high > -a.low { j-paired } else { paired-j }
+}
+
+@derive(Copy, Eq)
+enum PairMove { Offset, Invert, Together, Shift, DoubleStep, Step }
+
+fn PairSearch.propose(mut s: PairSearch, mode: PairMove, x: i64, y: i64, k: i64, pred: Vec<std.bigint.BigInt> -> Verdict) -> bool {
+    match mode {
+        .Offset | .Invert => {
+            if k > std.num.min(x.abs(),y.abs()) { return false }
+            let d: i64 = if mode == .Invert { -1 } else { 1 }
+            s.attempt(d*(x-direction(x)*k),d*(y-direction(y)*k),.Reduce,pred)
+        },
+        .Together => {
+            if k > x.abs() { return false }
+            s.attempt(x-direction(x)*k,y-direction(x)*k,.Reduce,pred)
+        },
+        .Shift => {
+            let v = if k >= 63 { 0 } else { direction(x)*(x.abs()>>k) }
+            s.attempt(v,v,.Reduce,pred)
+        },
+        .DoubleStep | .Step => {
+            let v = s.best[0]-direction(x)*k*(if mode == .DoubleStep { 2 } else { 1 })
+            s.attempt(v,v,.Reduce,pred)
+        },
+    }
+}
+
+fn PairSearch.search_move(mut s: PairSearch, mode: PairMove, x: i64, y: i64, pred: Vec<std.bigint.BigInt> -> Verdict) {
+    let k: i64 = 1
+    while s.propose(mode,x,y,k,pred) {
+        k = if k < 5 { k+1 } else { k*2 }
+    }
+    if k <= 5 { return }
+    let a = k/2
+    while k-a > 1 {
+        let mid = (a+k)/2
+        if s.propose(mode,x,y,mid,pred) { a = mid } else { k = mid }
+    }
+}
+
+fn PairSearch.offset(mut s: PairSearch, pred: Vec<std.bigint.BigInt> -> Verdict) {
+    let x = s.best[0]
+    let y = s.best[1]
+    if s.changed != 3 || x == 0 || y == 0 { return }
+    s.search_move(.Offset,x,y,pred)
+    if s.axes[0].low < 0 { s.search_move(.Invert,x,y,pred) }
+    s.changed = 0
+    s.checkpoint = s.best
+}
+
+fn PairSearch.simplify(mut s: PairSearch, pred: Vec<std.bigint.BigInt> -> Verdict) {
+    simplify_coordinate(mut s,{ r => r.best[r.index] },
+        { (mut r: PairSearch, both: bool, x: i64) -> bool =>
+            if !both { return r.single(x,false,pred) }
+            if r.single(x,false,pred) || (x > 0 && r.single(-x,false,pred)) {
+                r.offset(pred)
+                return true
+            }
+            false
+        })
+}
+
+fn PairSearch.deletions(mut s: PairSearch) {
+    let x = s.best[0]
+    let y = s.best[1]
+    let a = s.axes[0]
+    let donor = if y > a.high { std.num.min(1i64,a.high) } else { y }
+    s.cut(s.depth,[])
+    s.cut(s.depth,[a.value(donor)])
+    s.cut(s.depth,[a.value(x)])
+    for i in 0..7 { s.cut(s.depth,[]) }
+    s.cut(s.depth,[a.value(donor)])
+}
+
+fn PairSearch.transfer(mut s: PairSearch, pred: Vec<std.bigint.BigInt> -> Verdict) {
+    loop {
+        let x = s.best[0]
+        let y = s.best[1]
+        if x == 0 || s.attempt(0,x+y,.Reduce,pred) { return }
+        let low: i64 = 0
+        let high = x.abs()
+        while high-low > 1 {
+            let mid = (low+high)/2
+            let v = direction(x)*mid
+            if s.attempt(v,x+y-v,.Reduce,pred) { high = mid } else { low = mid }
+        }
+        if s.best[0] == x { return }
+    }
+}
+
+fn PairSearch.bump(mut s: PairSearch, pred: Vec<std.bigint.BigInt> -> Verdict) {
+    let x = s.best[0]
+    let y = s.best[1]
+    let axis = s.axes[0]
+    let j = axis.position(x)
+    if j == 0 { return }
+    if x < 0 { let _ = s.attempt(-x,-y,.Reduce,pred) }
+    let limit = s.axes[1].high-axis.low
+    for a in [0i64,axis.coordinate(j-1)] {
+        let _ = s.attempt(a,y,.Reduce,pred)
+        let _ = s.attempt(a,0,.Reduce,pred)
+        let success = false
+        for k in [1i64,2,4] {
+            let b = axis.position(y)+k
+            if b <= limit && s.attempt(a,axis.coordinate(b),.Reduce,pred) {
+                success = true
+                break
+            }
+        }
+        if !success {
+            let k: i64 = 1
+            while k <= 128 && k <= limit {
+                let _ = s.attempt(a,axis.coordinate(k-1),.Reduce,pred)
+                let _ = s.attempt(a,axis.coordinate(k),.Reduce,pred)
+                k = k*2
+            }
+            let _ = s.attempt(a,axis.coordinate(limit),.Reduce,pred)
+        }
+        if j == 1 { break }
+    }
+}
+
+@derive(Eq, Copy)
+enum PairPass {
+    Duplicates, Trivial, Reorder, Delete, Zero, Signs, Simplify, Bisect,
+    Offset, Transfer, Together, Bump, Bounds, Mutate
+}
+
+fn PairSearch.run_pass(mut s: PairSearch, pass: PairPass, pred: Vec<std.bigint.BigInt> -> Verdict) {
+    let x = s.best[0]
+    let y = s.best[1]
+    match pass {
+        .Duplicates => {
+            if x == y && x != 0 {
+                let _ = s.attempt(0,0,.Reduce,pred)
+                let v = s.best[0]
+                s.search_move(.Shift,v,v,pred)
+                if s.best[0] != 0 { s.search_move(.DoubleStep,v,v,pred) }
+                if s.best[0] != 0 { s.search_move(.Step,v,v,pred) }
+            }
+        },
+        .Trivial | .Zero | .Signs => {
+            if pass == .Zero { let _ = s.attempt(0,0,.Reduce,pred) }
+            for i in 0..2 {
+                s.index = i
+                let _ = s.single(0,false,pred)
+                if pass == .Signs && s.best[i] < 0 { let _ = s.single(-s.best[i],false,pred) }
+            }
+        },
+        .Reorder => {
+            if rank(y) >= rank(x) { return }
+            if x <= s.axes[1].high { let _ = s.attempt(y,x,.Reduce,pred) }
+            else {
+                // Both the generator and primitive spans retry the displaced donor.
+                let fallback = std.num.min(1i64,s.axes[1].high)
+                for i in 0..2 { if s.attempt(y,fallback,.Resume,pred) { break } }
+            }
+        },
+        .Delete => s.deletions(),
+        .Simplify => {
+            for i in 0..2 {
+                s.index = i
+                s.simplify(pred)
+            }
+        },
+        .Bisect => {
+            if s.axes[0].sign < 0 { return }
+            for i in 0..2 {
+                s.index = i
+                let a: i64 = 0
+                let b = s.best[i]
+                while b-a > 1 {
+                    let m = (a+b)/2
+                    if s.single(m,false,pred) { b = m } else { a = m }
+                }
+            }
+        },
+        .Offset => s.offset(pred),
+        .Transfer => s.transfer(pred),
+        .Together => s.search_move(.Together,x,y,pred),
+        .Bump => s.bump(pred),
+        .Bounds | .Mutate => {
+            let axis = s.axes[0]
+            let anchors = [x,y]
+            for i in 0..2 {
+                s.index = i
+                let limit = s.axes[i].high-s.axes[i].low
+                let pos = axis.position(anchors[i])
+                if pass == .Bounds {
+                    if pos < limit { let _ = s.single(axis.coordinate(pos+1),true,pred) }
+                    let _ = s.single(axis.coordinate(limit),true,pred)
+                } else {
+                    for k in 1..6 {
+                        let d = k.to_i64()
+                        if pos+d <= limit { let _ = s.single(axis.coordinate(pos+d),true,pred) }
+                        if pos >= d { let _ = s.single(axis.coordinate(pos-d),true,pred) }
+                    }
+                }
+            }
+        },
+    }
+}
+
+fn PairSearch.passes(mut s: PairSearch, pred: Vec<std.bigint.BigInt> -> Verdict) {
+    let order: Vec<PairPass> = [.Duplicates,.Trivial,.Reorder,.Delete,.Zero,.Signs,.Simplify,
+        .Bisect,.Offset,.Transfer,.Together,.Bump,.Bounds,.Mutate]
+    loop {
+        let improved = Vec.new<PairPass>()
+        let idle = Vec.new<PairPass>()
+        for pass in order {
+            let start = s.best
+            loop {
+                let before = s.best
+                s.run_pass(pass,pred)
+                if before == s.best || !(pass == .Duplicates || pass == .Trivial || pass == .Simplify || pass == .Bisect) { break }
+            }
+            if start != s.best { improved.push(pass) } else { idle.push(pass) }
+        }
+        if improved.is_empty() { return }
+        for pass in idle { improved.push(pass) }
+        order = improved
+    }
+}
+
+fn PairSearch.descend(mut s: PairSearch, level: u64, pred: Vec<std.bigint.BigInt> -> Verdict) {
+    if level == s.depth {
+        s.passes(pred)
+        return
+    }
+    if level > 0 { for i in 0..9 { s.cut(level,[]) } }
+    s.cut(level+1,[])
+    let start = s.best
+    loop {
+        let before = s.best
+        s.descend(level+1,pred)
+        if s.best == before { break }
+    }
+    if s.best != start {
+        s.descend(level+1,pred)
+        if level > 0 { for i in 0..9 { s.cut(level,[]) } }
+        s.cut(level+1,[])
+    }
+}

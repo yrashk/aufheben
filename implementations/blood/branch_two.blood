@@ -1,0 +1,149 @@
+namespace hegel
+
+// Keep the original arbitrary-width origin. Only distances participate in
+// the ordered search, reflecting negative-only intervals toward zero.
+struct Axis {
+    origin: std.bigint.BigInt
+    sign: i64
+    low: i64
+    high: i64
+}
+
+fn axis(step: BranchStep) -> Option<Axis> {
+    if step.op != .Integer || step.high.sub(step.low).sub(whole(1i64<<60)).is_pos() { return .None }
+    let origin = clip(whole(0),step.low,step.high)
+    let .Ok(low) = try step.low.sub(origin).to_i64_checked() else { return .None }
+    let .Ok(high) = try step.high.sub(origin).to_i64_checked() else { return .None }
+    if step.high.is_neg() { return .Some(Axis { origin, sign: -1, low: 0, high: -low }) }
+    .Some(Axis { origin, sign: 1, low, high })
+}
+
+fn Axis.value(a: Axis, distance: i64) -> std.bigint.BigInt {
+    a.origin.add(whole(a.sign*distance))
+}
+
+@derive(Copy)
+struct PairProbe {
+    coords: [i64;2]
+    failed: bool
+}
+
+struct PairSearch {
+    axes: [Axis;2]
+    depth: u64
+    best: [i64;2]
+    checkpoint: [i64;2]
+    changed: u64 = 0
+    index: u64 = 0
+    seen: Vec<PairProbe>
+    trace: Vec<BranchEvent>
+}
+
+fn PairSearch.values(s: PairSearch, pair: [i64;2]) -> Vec<std.bigint.BigInt> {
+    [s.axes[0].value(pair[0]),s.axes[1].value(pair[1])]
+}
+
+fn PairSearch.cut(mut s: PairSearch, level: u64, draws: Vec<std.bigint.BigInt>) {
+    s.trace.push(BranchEvent { phase: .Shrink, verdict: .Reject, interrupted_depth: level, draws: draws.clone() })
+}
+
+fn PairSearch.partial(mut s: PairSearch, count: u64) {
+    let draws = Vec.new<std.bigint.BigInt>()
+    if count > 0 { draws.push(s.axes[0].value(s.best[0])) }
+    s.cut(2,draws)
+}
+
+// Visit siblings by creation order even if draws interleave in reverse.
+// A deletion may retain a prefix already known from an earlier probe.
+fn PairSearch.structural(mut s: PairSearch, first: bool, i: u64) {
+    let j = 1-i
+    let a = s.axes[i]
+    let x = a.value(s.best[i])
+    let y = s.axes[j].value(s.best[j])
+    let prefix = y.clone()
+    let lo = a.value(if a.sign > 0 { a.low } else { a.high })
+    let hi = a.value(if a.sign > 0 { a.high } else { a.low })
+    if first && !inside(y,lo,hi) {
+        prefix = if s.best[j] == 0 || a.low == a.high { a.origin.clone() }
+            else { a.value(if a.high > 0 { 1 } else { -1 }) }
+    }
+    let known = false
+    for probe in s.seen {
+        if a.value(probe.coords[i]) == prefix { known = true
+            break }
+    }
+    if !known { s.cut(1,[])
+        s.cut(1,[]) }
+    if x == y { s.partial(0) }
+    s.partial(0)
+    s.partial(i)
+    s.partial(j)
+}
+
+fn PairSearch.siblings(mut s: PairSearch, first: u64, pred: Vec<std.bigint.BigInt> -> Verdict) {
+    for i in [first,1-first] {
+        let current = s.best
+        let a = s.axes[i]
+        let reducer = Reducer {
+            gen: Integers { low: a.low, high: a.high }, depth: 1, origin: 0, sign: a.sign,
+            low: a.low, high: a.high, best: current[i], coarse: false, seen: Map.new<i64,bool>(), trace: [],
+        }
+        // Reuse a verdict only if the untouched sibling still agrees.
+        for probe in s.seen {
+            if probe.coords[1-i] == current[1-i] { reducer.seen.insert(probe.coords[i],probe.failed) }
+        }
+        reducer.descend(1) { offset =>
+            let pair = current
+            pair[i] = offset*a.sign
+            pred(s.values(pair))
+        }
+        for e in reducer.trace {
+            if e.interrupted_depth > 0 {
+                s.partial(i)
+                continue
+            }
+            let coords = current
+            coords[i] = e.draw*a.sign
+            s.seen.push(PairProbe { coords, failed: e.verdict == .Fail })
+            let draws = s.values(coords)
+            s.trace.push(BranchEvent { phase: .Shrink, verdict: e.verdict, accepted: e.accepted, draws })
+        }
+        s.best[i] = reducer.best
+    }
+}
+
+fn BranchPlan.reduce_two(p: BranchPlan, draws: Vec<std.bigint.BigInt>, mut trace: Vec<BranchEvent>, pred: Vec<std.bigint.BigInt> -> Verdict) -> Option<Vec<std.bigint.BigInt>> {
+    if draws.len() != 2 || p.steps.len() < 3 { return .None }
+    let depth = p.steps.len()-2
+    let .Some(a) = axis(p.steps[depth]) else { return .None }
+    let .Some(b) = axis(p.steps[depth+1]) else { return .None }
+    let .Ok(x) = try draws[0].sub(a.origin).to_i64_checked() else { return .None }
+    let .Ok(y) = try draws[1].sub(b.origin).to_i64_checked() else { return .None }
+    let coords = [x*a.sign,y*b.sign]
+    let siblings = depth == 2 && p.steps[1].source == 0 && p.steps[0].op == .Fork &&
+        p.steps[1].op == .Fork && p.steps[2].source+p.steps[3].source == 3
+    if !siblings {
+        for i in 0..depth { if p.steps[i].op != .Fork || p.steps[i].source != i { return .None } }
+        if p.steps[depth].source != depth || p.steps[depth+1].source != depth { return .None }
+        if a.origin != b.origin || a.sign != b.sign || a.low != b.low ||
+            (a.high != b.high && (a.low != 0 || !a.origin.is_zero() || a.sign < 0)) { return .None }
+    }
+    let s = PairSearch { axes: [a,b], depth, best: coords, checkpoint: coords,
+        seen: [PairProbe { coords, failed: true }], trace: [] }
+    if siblings {
+        let first = p.steps[2].source-1
+        s.structural(true,first)
+        loop {
+            let before = s.best
+            s.siblings(first,pred)
+            if before == s.best { break }
+        }
+        if coords != s.best {
+            s.siblings(first,pred)
+            s.structural(false,first)
+        }
+    } else { s.descend(0,pred) }
+    let result = s.values(s.best)
+    for event in s.trace { trace.push(event.clone()) }
+    .Some(result)
+}

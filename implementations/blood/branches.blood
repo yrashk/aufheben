@@ -242,7 +242,10 @@ pub fn BranchPlan.check(p: BranchPlan, settings: Settings, pred: Vec<std.bigint.
                 if pred(draws) != .Fail { return .None }
                 trace.push(BranchEvent { phase: .Unreported, verdict, draws: copy_draws(draws) })
             }
-            if p.shrink {
+            if p.shrink && draws.len() == 2 {
+                let .Some(values) = p.reduce_two(draws,mut trace,pred) else { return .None }
+                draws = values
+            } else if p.shrink {
                 let .Some(best) = p.reduce_leaf(draws,mut trace,pred) else { return .None }
                 draws = [best]
             }
