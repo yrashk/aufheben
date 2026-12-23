@@ -491,6 +491,18 @@ Inside the replay callback, `auto xs = tc.draw_counted(66, true);` returns
 Lower the maximum to 65 and the two elements can each use at most
 `floor(65 / 2) = 32`. Replay rejects 33. It never rounds the value down.
 
+### Can a long recording round-trip unchanged?
+
+The [native example](test_counted.h) replays 1,024 readings. Both the first
+and last are 65,600. Use `tc.draw_counted(65600, false)`
+to allow each reading to reach the maximum independently.
+
+The uncompressed recording occupies exactly 8,192 bytes. The writer
+can refer back 8,171 bytes to the first reading. The test checks
+every value and then compares the new recording byte for byte with
+the original. Larger recordings use a fallback compressor and may
+differ in their encoded bytes.
+
 With Clang 21.0.0, both C++ workers matched 432 histories across all
 eighteen counted families from the SBCL and Rust campaigns. The replay
 checks covered 128 unshrunk and 64 shrunk tapes per worker. Run these

@@ -200,7 +200,7 @@ corresponding filter health check. It accepts unsigned 64-bit seeds
 and test budgets from 1 through 10,000.
 Replay accepts raw and zlib envelopes for integers, affine draws,
 integer lists, counted sequences, child streams, binary trees, bytes and Unicode strings.
-The scalar, list, counted, tree and child writers try zlib for payloads of 9–4,096 bytes and keep the shorter representation. Failure shrinking currently requires a domain
+The scalar, list, counted, tree and child writers try zlib for payloads of 9–8,192 bytes and keep the shorter representation. Failure shrinking currently requires a domain
 width of at most 2⁶³ − 6, leaving room for neighbor probes.
 List generation supports up to 1,024 elements and signed 64-bit
 integer bounds. The worker accepts string populations. Work on structured

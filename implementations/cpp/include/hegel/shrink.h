@@ -264,13 +264,10 @@ inline Tape nested_tape(Tape tape,unsigned depth) {
 inline std::string blob(const Tape& tape) {
     Bytes bytes{0};
     append_records(bytes,tape);
-    if (bytes.size()-1 <= 4096) {
-        auto packed = short_block::pack(std::span(bytes).subspan(1));
-        if (!packed.empty()) {
-            if (packed.size() >= bytes.size()-1) return base64(bytes);
-            packed.insert(packed.begin(),1);
-            return base64(packed);
-        }
+    if (auto packed = short_block::pack(std::span(bytes).subspan(1)); !packed.empty()) {
+        if (packed.size() >= bytes.size()-1) return base64(bytes);
+        packed.insert(packed.begin(),1);
+        return base64(packed);
     }
     if (bytes.size()-1 <= (64u << 20)) {
         uLongf size = compressBound(bytes.size()-1);

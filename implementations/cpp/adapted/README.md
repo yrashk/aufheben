@@ -167,6 +167,10 @@ Use `tc.draw_counted(66, true)` in the adapted callback to get
 Lower the maximum to 65 and the two elements can each use at most
 `floor(65 / 2) = 32`. Replay rejects 33. It never rounds the value down.
 
+The [long recording example](../README.md#can-a-long-recording-round-trip-unchanged)
+also runs through this frontend. It checks every reading and all the
+encoded bytes for a sequence of 1,024 readings.
+
 ## Child streams
 
 `TestCase::branch()` returns a callback-scoped facade over an independent

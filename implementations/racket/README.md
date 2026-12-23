@@ -252,3 +252,29 @@ or an out-of-range value as opaque data. A callback can stop before
 that field, but cannot consume it as Unicode text. A missing word still
 invalidates the whole tape. At seed 1452225 the scalar replay matrix
 matched all 1,296 probes, including 484 changed predicates.
+
+## Will saving the same readings produce the same bytes?
+
+The recording begins with a count, followed by that many readings.
+Here the first and last readings match, but the writer has to look
+back 8,171 bytes to find the first one.
+
+Save this beside [blob.rkt](blob.rkt) and run it with Racket.
+
+```racket
+#lang racket/base
+(require racket/list "blob.rkt")
+
+(define readings
+  (append '(65600) (make-list 14 1) (make-list 1008 128) '(65600)))
+(define tape (cons (length readings) readings))
+(define saved (failure-blob tape))
+(displayln (list (length readings) (string-length saved)))
+(displayln (equal? (blob-choices saved) tape))
+(displayln (equal? (failure-blob (blob-choices saved)) saved))
+```
+
+Expect `(1024 88)` followed by two true values. The first check
+recovers all the integers. The second checks the exact recording
+after saving it again. The [native properties](properties.rkt)
+also compare the full string against the pinned writer.

@@ -1632,7 +1632,7 @@ fun TinyWriter.header(&mut this, out: &mut Buf<U8>, literals: &Bytes, distances:
 }
 
 fun tinyEnvelope(envelope: &Bytes, src: &Bytes): String {
-    if (src.len < 9 || src.len > 4096) { return tapeEncode(envelope) }
+    if (src.len < 9 || src.len > 8192) { return tapeEncode(envelope) }
     var out = Bytes()
     out.append(b"\x01\x78\x9c")
     var bits = TinyWriter(0)

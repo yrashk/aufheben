@@ -14,6 +14,25 @@ void test_counted(Encode encode) {
         },{}, {wide});
         assert(false);
     } catch (const Found&) {}
+    // Repeating 65,600 at distances 5,579 and 8,171 exercises both
+    // new DEFLATE distance symbols. The second body fills 8,192 bytes.
+    auto distant = [&](size_t n, const std::string& saved) {
+        try {
+            hegel::test([&](hegel::TestCase& tc) {
+                auto readings = tc.draw_counted(65600,false);
+                assert(readings.size()==n);
+                for (size_t i=0; i<n; ++i) {
+                    size_t value = (i==0 || i==n-1) ? 65600 : i<=14 ? 1 : 128;
+                    assert(readings[i]==value);
+                }
+                assert(encode(tc)==saved);
+                throw Found{};
+            },{}, {saved});
+            assert(false);
+        } catch (const Found&) {}
+    };
+    distant(700,"AXic7dihFcAgFAPAQN2fqqN1sHa3wnssgMCdycXF5+tJasbbU9fwTku1Uc4yJ5+QJEmSJEmSJHddV+4PBiB47Q==");
+    distant(1024,"AXic7dmxDYBADANAB77KVIzG6ASJDdB31/jceQDXStLHRFb6HK5Uuqbs5Z28Q5IkSZIkSZIkSZIk//hd/Q91qyi4");
     size_t calls = 0;
     std::vector<size_t> last;
     auto all = [&](hegel::TestCase& tc) {

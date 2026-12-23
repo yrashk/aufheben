@@ -56,8 +56,13 @@ and tests/test_generators_combinators.cpp.
 The adapted umbrella header adds a local GMP generator alongside the upstream numeric templates. Both C++ frontends use the same encoder.
 
 The native encoder follows [miniz_oxide 0.8.9](LICENSE.miniz) for
-single-block replay bodies up to 4,096 bytes. Header codes use at most seven bits.
+single-block replay bodies up to 8,192 bytes. Header codes use at most seven bits.
 Longer tapes fall back to zlib and may differ in compressed bytes.
+
+The [counted replay tests](test_counted.h) repeat 65,600 at distances
+5,579 and 8,171 bytes. Both frontends check the readings and the
+exact recording, exercising DEFLATE distance symbols 24 and 25.
+The second recording fills the entire 8,192-byte block.
 
 The matcher follows hash chains in groups of three. It limits the search
 to 43 groups for short matches and 11 when extending 32 or more bytes.

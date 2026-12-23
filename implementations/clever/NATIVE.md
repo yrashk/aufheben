@@ -80,7 +80,7 @@ room for adjacent probes, so the span cannot exceed 2⁶³ − 6.
 [Python implementation](../python/hegel/short_deflate.py) of
 miniz_oxide ([license](LICENSE.miniz)). It walks matching three-byte
 hashes in reverse order with a bounded search and lazy lookahead.
-For 9–47 bytes it uses fixed Huffman codes. For 48–4,096 bytes it builds
+For 9–47 bytes it uses fixed Huffman codes. For 48–8,192 bytes it builds
 dynamic tables. The encoder limits header codes to seven bits and literal
 and distance codes to fifteen. Outside the single-block range and on
 ties it keeps the raw payload.

@@ -326,3 +326,29 @@ one item in each basket and prints `(-3, -2)`.
 Replay is stricter. If you replay that final recording with a second
 basket of capacity zero, the recorded one no longer fits. The runner
 reports that it could not reproduce the failure.
+
+## Will saving the same readings produce the same bytes?
+
+The first and last reading below are identical. The recording places
+them 8,171 bytes apart. The writer can refer back to the first reading
+when it reaches the last.
+
+Run this in the package directory with `python -S`. It uses the local
+recording codec and needs no reference installation.
+
+```python
+from hegel.wire import blob, choices
+
+readings = [65600] + [1] * 14 + [128] * 1008 + [65600]
+tape = [len(readings), *readings]
+saved = blob(tape)
+print(len(readings), len(saved))
+assert list(choices(saved)) == tape
+assert blob(list(choices(saved))) == saved
+```
+
+Expect `1024 88`. The second number is the length of the base64 string.
+The uncompressed body takes 8,192 bytes. The
+[regression test](test_engine.py) also checks the complete string
+against the pinned writer. A successful round trip alone would miss
+a change of compression format.

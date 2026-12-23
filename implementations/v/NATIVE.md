@@ -80,7 +80,7 @@ The [wide reducer](hegel/wide_check.v) translates narrow intervals into
 signed offsets, preserving sign and whether zero is reachable. It translates
 every attempt back before calling the property and recording the trace.
 The [single-block compressor](hegel/short_deflate.v) follows the Go port
-and miniz_oxide 0.8.9 ([license](LICENSE.miniz)) through 4,096 payload bytes.
+and miniz_oxide 0.8.9 ([license](LICENSE.miniz)) through 8,192 payload bytes.
 Larger tapes may have different envelope bytes.
 
 The [F258 regression](hegel/short_deflate_test.v) decodes a 31-item
