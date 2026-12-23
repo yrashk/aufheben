@@ -4864,3 +4864,34 @@ The expected partial tape is `[2]`. Lower maxima miss this interruption.
 [Run the comparison and replay checks](properties/README.md#why-keep-searching-after-reaching-zero).
 The tested maxima extend to ten for random starts and 65 for empty starts.
 Positive minimum totals, including the exact-ten example, remain open.
+
+### Preserve a signal while shortening the packet
+
+[The unit-total comparison](properties/total_unit.py) asks when a shorter
+packet still fails. A generation-only scan selects packets whose first
+reading is one. Fail on any positive total, then cap that window at the
+original sum. Compare the same generation prefix and every attempt to
+reduce it. [Follow five attempts](properties/README.md#which-reading-broke-the-silence)
+for seed 42, maximum two and a budget of 16.
+
+At 645001e all 42 local paths returned errors for the 32 initial requests.
+At d79afc5 each matched both batches. They cover 50 distinct requests
+in 64 runs. On 46 runs the runner accepted a shorter packet. The other
+18 already had one reading. Narrowing the window changed 66 verdicts
+without changing which probes the runner accepted. Shared limits and
+incomplete tapes produced 3,936 interrupted attempts per path.
+
+[Replay](properties/reports/total-unit-replay.json) checks the exact
+recording and moves the failure window to two. The same tape must now
+pass. The earlier empty-total comparison still covers failures at zero.
+Rattle runs separately. This subset adds no ranking points.
+
+The tested range is unfiltered, with maximum count and reading from one
+through ten. Seed 275 with a maximum of ten and budget one gives readings
+of seven, three and three. The first reading must change to reach one.
+That reduction and failures requiring several readings remain open.
+
+After committing the workers, a [third batch](properties/reports/total-unit-holdout.json)
+with seed `6614336215161530687` matched on all 42 paths. Twelve requests
+repeat the fixed examples. The remaining 20 are new. This extra run
+compares generation and shrinking separately from the two replay batches.

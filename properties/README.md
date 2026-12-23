@@ -7468,3 +7468,58 @@ Compare [before](reports/total-empty-before.json), [after](reports/total-empty.j
 [a fresh seed](reports/total-empty-fresh.json) and [exact replay](reports/total-empty-replay.json).
 The 128 runs end with the same empty tape. Replaying each under the
 rule “fail at exactly one” must pass.
+
+### Which reading broke the silence?
+
+A disconnected meter should report only zeros. With seed 42, a limit of
+two and a budget of 16, the first packet with a signal has readings
+`[1, 0]`. The count is stored first, so its tape is `[2, 1, 0]`.
+Follow the search in [Dart](../implementations/dart/signal.dart) or
+[Python](../implementations/python/README.md#which-reading-broke-the-silence).
+
+| Proposed tape | Fail above zero | Fail only at one | Why keep or discard it? |
+| --- | --- | --- | --- |
+| `[0]` | Pass | Pass | Empty packets have no signal |
+| `[1, 1]` | Fail | Fail | Keep the shorter packet |
+| `[1, 0]` | Pass | Pass | The remaining reading went silent |
+| `[2, 1, 0]` | Fail | Fail | Restoring the original packet adds a reading |
+| `[1, 2]` | Fail | Pass | Increasing the reading cannot improve the minimum |
+
+[The unit comparison](total_unit.py) draws seeds, limits, budgets and
+sharing rules with Hegel. Starting at each seed, a generation-only scan
+selects the first run whose first failure begins with a reading of one.
+This selects a specific reduction path before any worker is consulted.
+Each program runs twice with shrinking enabled. The second rule caps
+the failure window at the original sum. Both must generate the same
+packets as the scan and accept the same shorter tape. When the first
+packet already contains just one reading, no improvement is accepted.
+
+With a shared limit, changing the count changes the allowed range of
+the next draw. A repair may consume a new reading and still run out of
+input. The check counts these attempts separately from complete probes
+and verifies their partial tapes, bounds and verdicts.
+
+```sh
+w="python -S ../implementations/python/worker.py"
+for seed in 8423321 8423322; do
+  python total_unit.py --seed "$seed" --worker python "$w" --out "/tmp/unit-$seed.json"
+done
+python recheck.py reports/total-unit.json reports/total-unit-fresh.json \
+  --replay-only --exact-blob --check-fixed --worker "$w"
+python -m unittest test_list_prefix.ListPrefix.test_total_unit_controls \
+  test_list_prefix.ListPrefix.test_total_unit_reports
+```
+
+Compare [before](reports/total-unit-before.json), [after](reports/total-unit.json),
+[a fresh seed](reports/total-unit-fresh.json) and [exact replay](reports/total-unit-replay.json).
+This subset covers unfiltered programs with maxima through ten. Seed
+275, budget one and maximum ten start at `[3, 7, 3, 3]`. Reducing that
+first reading is a separate capability outside this comparison.
+
+To isolate a single rule, use `--family positive` or `--family bounded`.
+For example, run only the capped window with its replay control.
+
+```sh
+python recheck.py reports/total-unit.json --family bounded --replay \
+  --exact-blob --check-fixed --worker "python -S ../implementations/python/worker.py"
+```

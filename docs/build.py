@@ -1431,6 +1431,37 @@ def count_single_law(data):
     {comparison}</details></details>'''
 
 
+def total_unit_law(data):
+    summary, comparison = count_comparison(data, 'total-unit')
+    return f'''<details class="prose" id="total-unit">
+    <summary>Which reading broke the silence? · {summary}</summary>
+    <p>A disconnected meter should report only zeros. With seed 42 and a budget
+    of 16, the first signal is a one followed by a zero. The count comes first
+    on the tape, so the packet reads <code>[2, 1, 0]</code>.</p>
+    <table><thead><tr><th>Attempt</th><th>Fail above zero</th><th>Fail only at one</th><th>Keep it?</th></tr></thead>
+    <tbody><tr><th>[0]</th><td>Pass</td><td>Pass</td><td>No signal</td></tr>
+    <tr><th>[1, 1]</th><td>Fail</td><td>Fail</td><td>Yes, shorter</td></tr>
+    <tr><th>[1, 0]</th><td>Pass</td><td>Pass</td><td>No signal</td></tr>
+    <tr><th>[2, 1, 0]</th><td>Fail</td><td>Fail</td><td>Too long</td></tr>
+    <tr><th>[1, 2]</th><td>Fail</td><td>Pass</td><td>Reading increased</td></tr></tbody></table>
+    <p>Print the attempts in <a href="implementation-dart.html#guide-which-reading-broke-the-silence">Dart</a>,
+    run the property in <a href="implementation-python.html#guide-which-reading-broke-the-silence">Python</a>
+    or try the same idea with <a href="implementation-racket.html#guide-keep-one-price">a basket of free samples in Racket</a>.</p>
+    <details><summary>Compare paths and inspect the test</summary>
+    <p>We select seeds whose first failing packet begins with a reading of one.
+    The second rule caps the failure window at the initial sum. Throughout both
+    batches, 66 probe verdicts change while the choices and accepted steps stay
+    fixed. The 64 runs cover 50 distinct requests, including shared limits.</p>
+    <p>A <a href="{BLOB}/properties/reports/total-unit-holdout.json">third batch</a>
+    used a seed drawn after the code was committed. All 42 paths matched
+    20 new requests and 12 repeated examples.</p>
+    <p>The <a href="{BLOB}/properties/reports/total-unit-replay.json">replay report</a>
+    checks the same failure bytes against both the original rule and a new rule
+    that passes. This subset adds no ranking points. Failures that need more
+    than one reading or a different first reading remain open.</p>
+    {comparison}</details></details>'''
+
+
 def total_empty_law(data):
     summary, comparison = count_comparison(data, 'total-empty')
     return f'''<details class="prose" id="total-empty">
@@ -1451,7 +1482,7 @@ def total_empty_law(data):
     <p>The two batches cover 94 distinct requests. They include 2,358 interrupted probes.
     The <a href="{BLOB}/properties/reports/total-empty-replay.json">replay check</a>
     requires identical failure bytes and a passing callback after moving the failure window to one.
-    Positive minimum totals remain open. This comparison adds no ranking points.</p>
+    See <a href="#total-unit">the one-reading comparison</a> for a positive minimum. This comparison adds no ranking points.</p>
     {comparison}</details></details>'''
 
 
@@ -2770,6 +2801,7 @@ def guide(items, branches, source, data):
     {count_totals_law(data)}
     {total_schedule_law(data)}
     {total_empty_law(data)}
+    {total_unit_law(data)}
     {count_span_law(data)}
     {count_edit_law(data)}
     {count_limits_law(data)}

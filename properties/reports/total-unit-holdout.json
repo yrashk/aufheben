@@ -1,0 +1,947 @@
+{
+ "hegeltest": "0.6.1",
+ "inputs": [
+  {
+   "budget": 1,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 1
+  },
+  {
+   "budget": 1,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 1
+  },
+  {
+   "budget": 16,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 42
+  },
+  {
+   "budget": 16,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 42
+  },
+  {
+   "budget": 1,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 3,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 4
+  },
+  {
+   "budget": 1,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 3,
+    "hi": 3,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 4
+  },
+  {
+   "budget": 16,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 42
+  },
+  {
+   "budget": 16,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 42
+  },
+  {
+   "budget": 1,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 38
+  },
+  {
+   "budget": 1,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 15,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 38
+  },
+  {
+   "budget": 16,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 8,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 42
+  },
+  {
+   "budget": 16,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 3,
+    "hi": 8,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 42
+  },
+  {
+   "budget": 1,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 6614336215161530687
+  },
+  {
+   "budget": 1,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 6614336215161530687
+  },
+  {
+   "budget": 5,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 9,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 6614336215161287225
+  },
+  {
+   "budget": 5,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 6,
+    "hi": 9,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 6614336215161287225
+  },
+  {
+   "budget": 11,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 7,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 6614336215161509571
+  },
+  {
+   "budget": 11,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 3,
+    "hi": 7,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 6614336215161509571
+  },
+  {
+   "budget": 10,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 4,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 6614336215161534992
+  },
+  {
+   "budget": 10,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 7,
+    "hi": 4,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 6614336215161534992
+  },
+  {
+   "budget": 3,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 6614336215161511093
+  },
+  {
+   "budget": 3,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 6614336215161511093
+  },
+  {
+   "budget": 9,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 3,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 6614336215161550292
+  },
+  {
+   "budget": 9,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 3,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 6614336215161550292
+  },
+  {
+   "budget": 1,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 6614336215218301603
+  },
+  {
+   "budget": 1,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 6614336215218301603
+  },
+  {
+   "budget": 12,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 7,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 6614336215161530675
+  },
+  {
+   "budget": 12,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 20,
+    "hi": 7,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 6614336215161530675
+  },
+  {
+   "budget": 4,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 9,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 6614336215161531092
+  },
+  {
+   "budget": 4,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 5,
+    "hi": 9,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 6614336215161531092
+  },
+  {
+   "budget": 10,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 9,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 6614336215161531712
+  },
+  {
+   "budget": 10,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 3,
+    "hi": 9,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 6614336215161531712
+  }
+ ],
+ "libhegel": "0.53.8",
+ "revision": "d79afc59f953aaf1d7a1c0cb70e7491edb8fb208",
+ "seed": 6614336215161530687,
+ "sha256": "d1af7f70efcabd72b6a6ff5be7bc476b120309d7618b8c1151c053529fbf3ca5",
+ "workers": {
+  "ada": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "blood": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "clever": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "clojure": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "clojure-adapted": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "cobol": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "cpp": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "cpp-adapted": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "csharp": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "dart": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "elixir": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "elixir-adapted": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "erlang": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "fortran": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "fsharp": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "go": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "haskell": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "java": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "julia": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "lean": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "lira": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "logtalk": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "nassersala": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "nim": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "ocaml": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "ocaml-adapted": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "odin": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "pascal": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "prolog": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "python": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "python-frontend": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "racket": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "ruby": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "ruby-meganemura-adapted": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "rust": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "rust-adapted": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "sbcl": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "semantical": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "smalltalk": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "typescript": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "v": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "zig": {
+   "bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  }
+ }
+}

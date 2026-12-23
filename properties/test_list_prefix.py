@@ -1550,3 +1550,55 @@ class ListPrefix(TestCase):
             self.assertEqual(encode(restore_seed(wire)), wire)
         with self.assertRaises(ValueError):
             restore_seed(dict(seed=['integer', '18446744073709551615.0']))
+
+    def test_total_unit_controls(self):
+        from copy import deepcopy
+        from total_unit import cycle, validate
+
+        positive, bounded = cycle(42, 2, 16, False)
+        _, case, run = positive
+        self.assertEqual(case['seed'], 42)
+        probes = [e for e in run['trace'] if e['phase'] == 'shrink']
+        self.assertEqual([e['draws'] for e in probes],
+                         [[0], [1, 1], [1, 0], [2, 1, 0], [1, 2]])
+        self.assertEqual([e['verdict'] for e in probes], ['pass','fail','pass','fail','fail'])
+        self.assertEqual(bounded[2]['trace'][-2]['verdict'], 'pass')
+        self.assertEqual(bounded[2]['result'], run['result'])
+        for index in (1, 3):
+            bad = deepcopy(run)
+            event = [e for e in bad['trace'] if e['phase'] == 'shrink'][index]
+            event['accepted'] = not event['accepted']
+            with self.assertRaisesRegex(ValueError, 'accepted reduction'):
+                validate(case['program'], 16, bad)
+        wrong = deepcopy(bounded[2])
+        wrong['trace'][-2]['verdict'] = 'fail'
+        with self.assertRaisesRegex(ValueError, 'incorrect counted verdict'):
+            validate(bounded[1]['program'], 16, wrong)
+
+    def test_total_unit_reports(self):
+        from total_unit import examples
+        batches = self.check_total_reports('total-unit', examples, 8423321,
+                                           ('positive', 'bounded'), 16, 50)
+        for cases, interrupted, accepted, changes in zip(batches, (2160, 1776), (24, 22), (39, 27)):
+            probes = [e for _, _, r in cases for e in r['trace'] if e['phase'] == 'shrink']
+            self.assertEqual(sum(e['verdict'] == 'interrupted' for e in probes), interrupted)
+            self.assertEqual(sum(e['accepted'] for e in probes), accepted)
+            self.assertEqual(sum(a['verdict'] != b['verdict']
+                                 for (_, _, x), (_, _, y) in zip(cases[::2], cases[1::2])
+                                 for a, b in zip(x['trace'], y['trace'])), changes)
+
+    def test_total_unit_holdout(self):
+        from total_unit import examples
+
+        first, fresh, extra = [json.loads((REPORTS/f'total-unit{s}.json').read_text())
+                               for s in ('', '-fresh', '-holdout')]
+        self.assertEqual(extra['seed'], 6614336215161530687)
+        self.assertEqual(extra['revision'], first['revision'])
+        cases = examples(extra['seed'])
+        self.assertEqual(extra['sha256'], hashlib.sha256(
+            json.dumps(cases, sort_keys=True).encode()).hexdigest())
+        self.assertEqual(extra['inputs'], [dict(family=k, **c) for k, c, _ in cases])
+        self.assertEqual(extra['workers'], first['workers'])
+        def requests(report):
+            return {json.dumps(c, sort_keys=True) for c in report['inputs']}
+        self.assertEqual(len(requests(extra) - requests(first) - requests(fresh)), 20)
