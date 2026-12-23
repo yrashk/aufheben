@@ -26,8 +26,12 @@ def schedules(seed, count):
         bits = 8 << tag
         sign = 1 << (bits-1)
         # Include the two high-bit endpoints even for the smallest campaign.
+        seen = set()
         for word, compressed in [(0, False), (sign-1, True), *rows]:
             value = sign | (word & (sign-1))
+            if (value, compressed) in seen:
+                continue
+            seen.add((value, compressed))
             for signed in (True, False):
                 yield dict(bits=bits, tag=tag if signed else tag+5, compressed=compressed,
                            word=str(value))
@@ -67,7 +71,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worker', nargs=2, action='append', required=True)
     parser.add_argument('--seed', type=int, default=1473001)
-    parser.add_argument('--cases', type=int, default=12)
+    parser.add_argument('--cases', type=int, default=32)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     if args.cases < 1 or len(dict(args.worker)) != len(args.worker):
