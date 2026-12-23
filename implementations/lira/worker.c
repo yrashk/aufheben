@@ -144,7 +144,7 @@ static int replay_request(Json *r, Json *p, const char *kind) {
     }
     if (!strcmp(kind,"list")) {
         if (!endpoints || !read_number(get(p,"minimum"),0) || !read_number(get(p,"maximum"),3) ||
-            mpz_cmp(slots[0],slots[3])>0 || mpz_sgn(slots[0])<0 || mpz_cmp_ui(slots[3],96)>0 ||
+            mpz_cmp(slots[0],slots[3])>0 || mpz_sgn(slots[0])<0 || mpz_cmp_ui(slots[3],LIST_LIMIT)>0 ||
             !mpz_fits_sint_p(slots[1]) || !mpz_fits_sint_p(slots[2]) || mpz_cmp(slots[1],slots[2])>0 ||
             !mpz_fits_slong_p(slots[4]) || !mpz_fits_slong_p(slots[5]) ||
             get(p,"unique") || get(p,"element")) goto done;

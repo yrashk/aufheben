@@ -14,7 +14,8 @@ include "lib/elf-obj.fi"
 obj.func "pack"
     c.enter
     jlt r2, 9, raw
-    jgt r2, 1024, raw
+    ; At most 2,049 tokens including the end symbol. They end before 45,000.
+    jgt r2, 2048, raw
     st [ctx + 0], r3
     set r0, 24
     st [ctx + 8], r0
@@ -451,7 +452,7 @@ dynamic:
     mov s0, ctx
     add s0, 9344
     set s1, 1
-    set s2, 20
+    set s2, 22
     call tree
     pop s3
     jgt r0, 15, raw

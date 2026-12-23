@@ -9,7 +9,7 @@ extern uint64_t pack(void *, const unsigned char *, uint64_t, unsigned char *);
 
 static size_t check(const unsigned char *data, size_t size) {
     uint64_t scratch[6250]={0};
-    unsigned char output[1026], plain[1024];
+    unsigned char output[2050], plain[2048];
     memset(output,0xa5,sizeof output);
     size_t n=pack(scratch,data,size,output);
     assert(output[size+1]==0xa5);
@@ -61,8 +61,20 @@ int main(void) {
     assert(edge(47,8)==47);
     assert(edge(48,20)==0);
     assert(edge(48,22)==48);
-    unsigned char body[1024];
-    for (int size=9;size<=1024;size++) {
+    // Repeat A..K after 1,990 bytes. The match needs distance symbol 21.
+    unsigned char body[2048]={1,0,0,0,0,10,246,7}, result[2049];
+    memcpy(body+10,"ABCDEFGHIJK",11);
+    memcpy(body+2000,"ABCDEFGHIJK",11);
+    body[2047]=1;
+    const unsigned char far[]={
+        1,120,156,237,213,57,13,0,32,16,69,193,191,21,9,174,184,
+        47,255,86,168,193,2,37,201,27,19,99,186,252,118,82,136,41,
+        151,218,250,152,75,0,0,224,39,143,139,219,1,167,22,7,14,
+    };
+    memset(scratch,0,sizeof scratch);
+    assert(pack(scratch,body,sizeof body,result)==sizeof far);
+    assert(!memcmp(result,far,sizeof far));
+    for (int size=9;size<=2048;size++) {
         for (int i=0;i<size;i++) body[i]=(unsigned char)(i%13);
         if (size>=64) assert(check(body,size)>0);
         else check(body,size);

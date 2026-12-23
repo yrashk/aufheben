@@ -57,21 +57,21 @@ code lengths, bit ordering and Adler-32 checksum follow the single-block
 algorithm in [miniz_oxide 0.8.9](LICENSE.miniz) via Aufheben's
 [Python port](../python/hegel/short_deflate.py). The C transport provides
 50,000 zeroed scratch bytes and the output buffer. It uses the raw envelope
-when Lira returns zero. This includes ties, bodies outside 9–1,024 bytes
+when Lira returns zero. This includes ties, bodies outside 9–2,048 bytes
 and literal or distance codes longer than 15 bits. Lira redistributes
 header codes longer than seven bits. The independent
 [test driver](pack_test.c) uses system zlib to read Lira's output.
 
-## Fixed list replay
+## Integer list replay
 
-[replay.fi](replay.fi) also consumes a fixed prefix of zero to 96
+[replay.fi](replay.fi) also consumes a fixed prefix of zero to 128
 signed 32-bit integer records. The sum uses signed 64-bit arithmetic.
 Lira checks the signed value of each consumed field, accumulates the
 sum, tests an inclusive failure window and writes the consumed prefix.
 The [transport](worker.c) accepts signed 64-bit thresholds and supplies
 the [request layout](replay.h). The [direct tests](replay_test.c)
 exercise both a valid unused choice and a type error at that position.
-For variable lengths through 96, the Lira cursor consumes a slot for
+For variable lengths through 128, the Lira cursor consumes a slot for
 each forced continuation and supplies the final forced stop at the
 maximum. It validates unused records, including nested clones. It passes
 twice the probability denominator to the JSON writer for conversion to

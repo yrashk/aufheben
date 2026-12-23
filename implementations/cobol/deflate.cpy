@@ -2,7 +2,7 @@
 *> 0.8.9 and Aufheben's short_deflate.py. See LICENSE.miniz.
 df-compress.
     compute df-size = rec-size - 1
-    if df-size < 9 or df-size > 1024 exit paragraph end-if
+    if df-size < 9 or df-size > length of df-raw exit paragraph end-if
     move rec-envelope(2:df-size) to df-raw
     initialize df-tables df-chain
     move 1 to df-power(1)
@@ -73,7 +73,7 @@ df-tokenize.
             compute df-symbol(df-count) = 256 + df-i
             compute df-extra(df-count) = df-length - df-length-base(df-i)
             add 1 to df-frequency(1, df-symbol(df-count) + 1)
-            move 20 to df-i
+            move 22 to df-i
             perform until df-distance-base(df-i) <= df-distance
                 subtract 1 from df-i
             end-perform

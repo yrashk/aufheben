@@ -5,7 +5,7 @@ pub const Choice = union(enum) { integer: i128, boolean: bool };
 pub const capacity = 1024; // Includes abandoned recursive attempts and retry markers
 const max_raw = 4 + capacity * 22;
 const wideBytes = @bitSizeOf(i1096) / 8;
-const max_block = 1024;
+const max_block = 4096;
 const compressed_capacity = max_block + 8;
 pub const WideBuffer = [codec.Encoder.calcSize(11 + wideBytes)]u8;
 pub const Buffer = [codec.Encoder.calcSize(max_raw + 1)]u8;
@@ -495,7 +495,7 @@ fn dynamicHeader(bits: *Bits, lit: *const Book, dist: *const Book) void {
 
 fn pack(data: []const u8, out: *[compressed_capacity]u8) []const u8 {
     const lengths = [_]usize{ 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258 };
-    const distances = [_]usize{ 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769 };
+    const distances = [_]usize{ 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073 };
     const Token = struct { symbol: usize, m: Match = .{} };
     var tokens: [max_block + 1]Token = undefined;
     var literals: [286]u16 = @splat(0);
@@ -625,4 +625,15 @@ test "seven-bit header limit on a reduced signed list from seed 713414" {
     for (values) |x| records.append(.{ .integer = x });
     var output: Buffer = undefined;
     try std.testing.expectEqualStrings("AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw=", records.encode(&output));
+}
+
+test "single block with a 4050-byte backwards distance" {
+    // A 4086-byte signed integer with the same eleven bytes in two places.
+    var data: [4097]u8 = @splat(0);
+    @memcpy(data[1..11], "\x01\x00\x00\x00\x00\x0a\xf6\x0f\x00\x00");
+    @memcpy(data[11..22], "ABCDEFGHIJK");
+    @memcpy(data[4061..4072], "ABCDEFGHIJK");
+    data[4096] = 1;
+    var output: Buffer = undefined;
+    try std.testing.expectEqualStrings("AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW", finish(&data, data.len, &output));
 }

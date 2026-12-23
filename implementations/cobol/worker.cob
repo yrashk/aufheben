@@ -611,13 +611,13 @@ replay-case.
 
 bounded-list-replay.
     move '"minimum":' to field-name perform extract-field
-    if function length(function trim(field-token)) > 2
+    if function length(function trim(field-token)) > 3
        or function trim(field-token) is not numeric
         move 0 to rec-ok exit paragraph
     end-if
     compute rec-list-min = function numval(field-token)
     move '"maximum":' to field-name perform extract-field
-    if function length(function trim(field-token)) > 2
+    if function length(function trim(field-token)) > 3
        or function trim(field-token) is not numeric
         move 0 to rec-ok exit paragraph
     end-if

@@ -101,9 +101,9 @@ COBOL with [bounded working storage](deflate-data.cpy). It follows
 0.8.9 ([license](LICENSE.miniz)). The writer searches three-byte hash
 chains, tries a longer match one byte ahead, and emits a zlib stream
 with an Adler-32 checksum. It uses fixed codes for 9–47 bytes and dynamic
-codes for 48–1,024. It redistributes codes longer than 15 bits for data
+codes for 48–2,048. It redistributes codes longer than 15 bits for data
 or seven bits for the header in miniz_oxide frequency and symbol order.
-It keeps the raw body on a tie and for bodies above 1,024 bytes. Larger
+It keeps the raw body on a tie and for bodies above 2,048 bytes. Larger
 recordings can differ from the reference.
 
 The copybooks accept 8,192 base64 characters, 1 MiB of decoded data,
@@ -116,7 +116,7 @@ uses signed 16-bit bounds.
 ## Integer list replay
 
 `rec-replay-list` uses the scalar decoder and encoder. Set `rec-list-size`
-to a count from zero through 96 and supply signed 32-bit decimal bounds.
+to a count from zero through 128 and supply signed 32-bit decimal bounds.
 It checks each consumed integer, accumulates `rec-list-sum` in a signed
 64-bit field and returns the consumed choices in `rec-canonical`. Check
 `rec-ok` before reading these results. The parser checks the structure
@@ -128,6 +128,9 @@ range and perform `rec-replay-bounded-list`. The number of readings consumed
 is returned in `rec-list-size`. Before the minimum, any well-formed record
 can occupy a forced continuation slot. Ordinary slots must be Boolean.
 At the maximum, the stop is forced even when its slot is absent.
+The largest list has 257 choices and a 1,542-byte body when each integer
+uses four bytes. The writer stores both significant bytes of the count
+in little-endian order and compresses the body in one block.
 `rec-probability` rounds the quotient and subtraction separately to match
 the two binary64 operations used by the reference.
 

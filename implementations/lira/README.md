@@ -201,3 +201,25 @@ done | build/worker
 The first response passes with `[-3]`. The second fails with `[-3, 5]`.
 Find the Boolean just before `5` in the second response. Its
 `was_forced` flag tells you why the reader kept going.
+
+## Does the last reading trip the alarm?
+
+A sensor reports 128 units every minute. The alarm trips when the total
+reaches 16,384. Read one minute less from the same recording and check
+which observation changes the verdict.
+
+```sh
+for minutes in 127 128; do
+  printf '%s\n' '{"op":"replay","blob":"AXic7cYxAQAwCMCwdudUIx0h9IuC8h8wKaV0TSx28kcE","program":{"kind":"list","lo":0,"hi":255,"minimum":0,"maximum":'"$minutes"',"fail_at":16384}}'
+done | build/worker | jq -c '[.event.draws[0] | length, add] + [.event.verdict]'
+```
+
+Expect `[127,16256,"pass"]` followed by `[128,16384,"fail"]`. The first
+run replaces a continuation with a forced stop. Its saved recording
+contains 127 readings. The second run keeps all 128 and reproduces
+the original recording byte for byte.
+
+Why does this test compression? A positive 128 needs two signed bytes.
+With its record header and continuation flag, each reading takes ten
+bytes. The count and final stop add six more. Even the shorter body
+takes 1,276 bytes before compression.

@@ -94,7 +94,25 @@ int main(void) {
     list.count=1;
     const unsigned char too_big[]={1,0,0,0,0,7,0,0,0,128};
     assert(!replay(&devices,too_big,sizeof too_big,&work));
-    list.count=97;
-    assert(!replay(&devices,empty,sizeof empty,&work));
+    // 128 full-width values, each with a continuation, plus the final stop.
+    unsigned char batch[6+12*128]={1,1};
+    for (int i=0;i<128;i++) {
+        const unsigned char entry[]={1,1,0,10,4,0,0,0,0,0,0,128};
+        memcpy(batch+4+12*i,entry,sizeof entry);
+    }
+    batch[sizeof batch-2]=1;
+    list=(struct list_request){.maximum=128,.low=INT32_MIN,.high=0,
+                              .floor=128LL*INT32_MIN,.ceiling=128LL*INT32_MIN};
+    assert(replay(&devices,batch,sizeof batch,&work)==2);
+    assert(list.count==128 && list.values[127]==INT32_MIN && list.sum==list.floor);
+    assert(list.length==sizeof batch && !memcmp(work.tape,batch,sizeof batch));
+    list.maximum=127;
+    assert(replay(&devices,batch,sizeof batch,&work)==1);
+    assert(list.count==127 && list.length==sizeof batch-12 && !work.tape[list.length-1]);
+    list.maximum=129;
+    assert(!replay(&devices,batch,sizeof batch,&work));
+    list.maximum=0;
+    list.count=129;
+    assert(!replay(&devices,batch,sizeof batch,&work));
     assert(loads==3);
 }

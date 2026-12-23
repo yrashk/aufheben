@@ -21,7 +21,7 @@
     88 rec-integer value 2.
 01 rec-capture usage binary-char.
 01 rec-list-values.
-    02 rec-element pic x(11) occurs 96.
+    02 rec-element pic x(11) occurs 128.
 01 rec-list-mode usage binary-char.
 01 rec-needed usage binary-long.
 01 rec-taken usage binary-long.
@@ -51,7 +51,7 @@
 01 rec-used usage binary-long.
 01 rec-negative usage binary-char.
 01 rec-limbs.
-    02 rec-part usage binary-long occurs 400.
+    02 rec-part usage binary-long occurs 412.
 01 rec-carry usage binary-long-long.
 01 rec-chunk pic 9(9).
 01 rec-leading pic z(8)9.

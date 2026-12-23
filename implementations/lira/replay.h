@@ -1,15 +1,21 @@
 // Shared layout for the Lira replay routine, JSON transport and direct tests.
+#include <stddef.h>
+enum { LIST_LIMIT = 128 };
 struct list_request {
     U count;
     int64_t high;
     int64_t floor, ceiling;
     U length;
     int64_t sum, low;
-    int32_t values[96];
+    int32_t values[LIST_LIMIT];
     // A nonzero maximum enables interleaved continuation choices.
     U minimum, maximum, state, twice_denominator;
 };
 struct workspace { U remaining[101]; unsigned char tape[4106]; };
+// Offsets and bounds used by replay.fi.
+_Static_assert(offsetof(struct list_request, minimum)==568 &&
+               offsetof(struct list_request, twice_denominator)==592, "list layout");
+_Static_assert(6 + 12*LIST_LIMIT <= sizeof(((struct workspace *)0)->tape), "marked tape capacity");
 struct replay_devices {
     void (*load)(const unsigned char *,U,U);
     int64_t (*compare)(U,U);

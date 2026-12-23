@@ -120,8 +120,8 @@ spans, including zero-width spans at exhausted children.
 
 The [single-block writer](src/tape.zig) follows the bounded hash-chain
 and lookahead algorithm used by [native Python](../python/hegel/short_deflate.py)
-and miniz_oxide (see [license](LICENSE.miniz)). The 1,024-byte cutoff
-covers the tested pairs of wide integers. Longer bodies use the raw
+and miniz_oxide (see [license](LICENSE.miniz)). The 4,096-byte cutoff
+covers the tested pairs of wide integers and signed list recordings. Longer bodies use the raw
 envelope and can differ from the reference's compressed bytes.
 
 ## Signed list replay
@@ -137,6 +137,14 @@ Longer generated lists exposed a separate size check. The
 with alternating 32-bit endpoints and a final out-of-range reading
 that must stay unread. Each length is replayed against a failing and a
 passing threshold. The other generators keep their previous limits.
+
+In F262, the JSON worker and the reader both checked a variable-length
+list against the 66 slots used by the reducer. Blob replay now checks
+the 128 slots available in the event. A separate regression reads 128
+alternating signed endpoints, then lowers the maximum to 127. This
+forces an earlier stop and changes the encoded body from 1,542 bytes
+to 1,530. The [writer test](src/tape.zig) also checks a 4,050-byte
+backwards reference near the new compression limit.
 
 ## Copy candidates in weighted tuples
 

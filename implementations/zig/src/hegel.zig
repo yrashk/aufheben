@@ -98,6 +98,13 @@ pub const Program = struct {
         return self.kind == .boolean or self.kind == .weighted;
     }
     pub fn validate(self: Program) !void {
+        try self.validateForReplay();
+        if (self.kind == .list) {
+            const limit: usize = if (self.minimum == self.maximum) fixed_list_capacity else capacity;
+            if (self.maximum > limit) return error.Unsupported;
+        }
+    }
+    pub fn validateForReplay(self: Program) !void {
         if (self.positional() and self.population > capacity) return error.Unsupported;
         if (self.kind == .dict and self.maximum > capacity / 2) return error.Unsupported;
         if ((self.kind == .subsequence or self.kind == .dict) and (self.minimum > self.maximum or self.maximum > self.population)) return error.InvalidProgram;
@@ -105,12 +112,11 @@ pub const Program = struct {
         if (self.kind == .flatmap and (self.bounds.lo < 0 or self.bounds.hi >= capacity)) return error.Unsupported;
         if (self.kind == .list) {
             if (self.minimum > self.maximum) return error.InvalidProgram;
-            const limit: usize = if (self.minimum == self.maximum) fixed_list_capacity else capacity;
-            if (self.maximum > limit or self.parts.len > 1 or
+            if (self.maximum > replay_list_capacity or self.parts.len > 1 or
                 self.even_only or self.multiple_of != 1) return error.Unsupported;
             const leaf = self.part(0);
             switch (leaf.kind) {
-                .integer, .boolean, .weighted, .sample, .affine => try leaf.validate(),
+                .integer, .boolean, .weighted, .sample, .affine => try leaf.validateForReplay(),
                 else => return error.Unsupported,
             }
         }
@@ -118,7 +124,7 @@ pub const Program = struct {
             if (self.parts.len > capacity) return error.Unsupported;
             for (self.parts) |leaf| {
                 if (leaf.positional() or leaf.kind == .counted or leaf.kind == .filter or leaf.kind == .flatmap or leaf.kind == .tuple or leaf.kind == .dependent or leaf.kind == .list) return error.Unsupported;
-                try leaf.validate();
+                try leaf.validateForReplay();
             }
         }
         if (self.kind == .filter and self.divisor <= 0) return error.InvalidProgram;
@@ -160,10 +166,10 @@ pub const Continuation = struct {
         return if (rng) |s| s.continueCollection(self.p) else false;
     }
 };
-// Only fixed lists can use the additional slots. Other generators retain
-// their existing limits, including the counted and variable-list reducers.
+// Replay reads directly into an event and never allocates a shrink mask.
 pub const fixed_list_capacity = 96;
-pub const Values = [fixed_list_capacity]i128;
+pub const replay_list_capacity = 128;
+pub const Values = [replay_list_capacity]i128;
 const zeros: Values = @splat(0);
 pub fn scalar(x: i128) Values {
     var result = zeros;
@@ -225,7 +231,7 @@ pub const Event = struct {
     verdict: Verdict,
     values: Values,
     draws: Values,
-    bounds: [fixed_list_capacity]Range,
+    bounds: [replay_list_capacity]Range,
     count: usize,
     accepted: bool = false,
     partial: enum { complete, marker, element } = .complete,
@@ -440,7 +446,7 @@ pub const tape = @import("tape.zig");
 // Decode only the choices used by this property. A shorter replay body
 // can consume a prefix of a longer tape, including the empty prefix.
 pub fn replayEvent(p: Program, settings: Settings, blob: []const u8) !Event {
-    try p.validate();
+    try p.validateForReplay();
     if (p.kind == .integer or p.kind == .affine) {
         const x = std.math.cast(i128, try tape.decodeWide(blob)) orelse return error.InvalidReplay;
         const runner = Runner{ .p = p, .settings = settings };
@@ -1056,5 +1062,33 @@ test "replay every fixed length through 96 and ignore a trailing integer" {
     }
     p.minimum = 97;
     p.maximum = 97;
+    try testing.expectError(error.InvalidReplay, replayEvent(p, opts, blob));
+    p.minimum = 129;
+    p.maximum = 129;
     try testing.expectError(error.Unsupported, replayEvent(p, opts, blob));
+}
+
+test "replay 128 marked readings and drop the final credit" {
+    const saved = "AXic7cixCQAgAMTAPFi5tG7+guASklThEkiYg9t+33bpuq7rnzsHb/QHEw==";
+    const shorter = "AXic7cjBCQAgDMXQFDy5tG7+BaFLlOQUXoAq9uJ3+5McXdd1faDzABz6BIQ=";
+    const opts = Settings{ .seed = 0 };
+    var p = Program{
+        .kind = .list,
+        .maximum = 128,
+        .bounds = .{ .lo = std.math.minInt(i32), .hi = std.math.maxInt(i32) },
+        .fail_at = -64,
+    };
+    try testing.expectError(error.Unsupported, check(testing.allocator, p, opts));
+    const all = try replayBlob(p, opts, saved);
+    try testing.expectEqual(128, all.count);
+    for (all.draws[0..all.count], 0..) |x, i| try testing.expectEqual(if (i % 2 == 0) p.bounds.lo else p.bounds.hi, x);
+    var output: tape.Buffer = undefined;
+    try testing.expectEqualStrings(saved, encodeEvent(p, all, &output));
+    p.maximum = 127;
+    const prefix = try replayEvent(p, opts, saved);
+    try testing.expectEqual(127, prefix.count);
+    try testing.expectEqual(Verdict.pass, prefix.verdict);
+    try testing.expectEqualStrings(shorter, encodeEvent(p, prefix, &output));
+    p.maximum = 129;
+    try testing.expectError(error.Unsupported, replayEvent(p, opts, saved));
 }

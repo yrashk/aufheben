@@ -10,10 +10,10 @@ rec-replay-list.
 rec-replay-bounded-list.
     move 0 to rec-ok rec-list-sum
     move spaces to rec-list-values rec-canonical
-    if rec-list-min < 0 or rec-list-max > 96 or rec-list-min > rec-list-max
+    if rec-list-min < 0 or rec-list-max > 128 or rec-list-min > rec-list-max
         exit paragraph
     end-if
-    *> 96 signed 32-bit elements need at most 39 signed bits for their sum.
+    *> 128 signed 32-bit elements need at most 39 signed bits for their sum.
     move 1 to rec-ok rec-list-mode
     move '-2147483648' to rec-a move rec-low to rec-b perform rec-compare
     if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
@@ -63,7 +63,11 @@ rec-prefix.
     if not rec-done move 0 to rec-ok end-if
     if rec-ok = 1
         if rec-list-mode = 2
-            move function char(2 * rec-taken + 2) to rec-envelope(2:1)
+            *> 128 entries use 257 choices including the stop.
+            compute rec-count = 2 * rec-taken + 1
+            divide rec-count by 256 giving rec-i remainder rec-j
+            move function char(rec-j + 1) to rec-envelope(2:1)
+            move function char(rec-i + 1) to rec-envelope(3:1)
         end-if
         perform rec-encode
     end-if.
@@ -296,7 +300,7 @@ rec-compare.
 
 rec-encode.
     move rec-written to rec-size
-    if rec-size <= 1025 perform df-compress end-if
+    perform df-compress
     move 0 to rec-acc rec-bits rec-pos
     perform varying rec-i from 1 by 1 until rec-i > rec-size
         compute rec-acc = rec-acc * 256 + function ord(rec-envelope(rec-i:1)) - 1

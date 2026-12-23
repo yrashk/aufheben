@@ -91,7 +91,7 @@ Singleton integer ranges and samples still record a choice.
 
 The [mixed tuple campaign](../../properties/README.md#zig-mixed-tuples-and-empty-tapes)
 checks repeated integers, affine copies, booleans and mixed samples.
-The fixed-size `Values` array has 96 slots. Use `event.count` for the
+The fixed-size `Values` array has 128 slots. Use `event.count` for the
 active length and `h.scalar(x)` to prepare a single replay value.
 
 ## Nested weighted flags
@@ -140,11 +140,51 @@ verdict. A passing result makes `replayBlob` return `error.DidNotReproduce`.
 This example exercises replay only. Shrinking long fixed lists remains
 unsupported.
 
+## Skip the last meter reading
+
+What if a meter has an extra reading at the end of the day? Store 64
+pairs of −2 and +3. Each pair adds one to the total. A Boolean before
+each reading says to continue, and one final Boolean says to stop.
+
+```zig
+var readings = h.tape.Records{};
+for (0..64) |_| {
+    for ([_]i128{ -2, 3 }) |value| {
+        readings.append(.{ .boolean = true });
+        readings.append(.{ .integer = value });
+    }
+}
+readings.append(.{ .boolean = false });
+var buf: h.tape.Buffer = undefined;
+const saved = readings.encode(&buf);
+var day = h.Program{
+    .kind = .list, .maximum = 128,
+    .bounds = .{ .lo = -2, .hi = 3 }, .fail_at = 64,
+};
+const opts = h.Settings{ .seed = 0 };
+const alarm = try h.replayBlob(day, opts, saved);
+try std.testing.expectEqual(128, alarm.count);
+day.maximum = 127;
+const quiet = try h.replayEvent(day, opts, saved);
+try std.testing.expectEqual(127, quiet.count);
+try std.testing.expectEqual(h.Verdict.pass, quiet.verdict);
+```
+
+| Maximum | Last reading | Total | Alarm at 64 |
+| ---: | ---: | ---: | --- |
+| 128 | +3 | 64 | Fires |
+| 127 | −2 | 61 | Silent |
+
+The shorter replay must stop even though the recording says to
+continue. Set `day.fail_at` to 61 and the alarm fires again. The
+[regression test](src/hegel.zig) repeats this experiment with 32-bit
+endpoints and checks the exact bytes saved after the last reading drops out.
+
 ## Bounded lists
 
-Use `.kind = .list`, `.minimum` and `.maximum` for lists. Set equal
-bounds on the length for up to 96 elements. Variable lengths allow up
-to 66 elements. Set `.bounds` for an integer list or provide one scalar
+Use `.kind = .list`, `.minimum` and `.maximum` for lists. Blob replay handles
+up to 128 elements. Generation supports 96 elements at a fixed length
+and 66 at a variable length. Set `.bounds` for an integer list or provide one scalar
 element program in `.parts`. The callback receives exactly the elements
 drawn. The observer also receives continuation metadata for variable
 lengths. Fixed lengths have no continuation choices. Mutation tracks the
@@ -196,9 +236,9 @@ and bounds of consumed choices and re-encodes only that prefix. A tape
 holds up to 1,024 integer or Boolean records, including decisions from
 abandoned tree attempts. The reader accepts raw and zlib bodies. The
 writer tries fixed Huffman codes below 48 bytes and dynamic codes for
-48 through 1,024 bytes. It redistributes overlong codes to fit the
+48 through 4,096 bytes. It redistributes overlong codes to fit the
 seven-bit header and fifteen-bit data limits. It keeps the raw body if
-compression saves no space or the body exceeds 1,024 bytes. Longer bodies
+compression saves no space or the body exceeds 4,096 bytes. Longer bodies
 can produce different bytes from Rust.
 
 Run these checks from `properties/` using the pinned oracle environment.

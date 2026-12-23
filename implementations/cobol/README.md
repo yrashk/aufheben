@@ -122,7 +122,7 @@ To try this in COBOL, use the copybooks from the negative balance example.
 ```
 
 Read the prices from `rec-element(1)` through `rec-element(rec-list-size)`.
-The list can contain zero to 96 integers in the signed 32-bit range.
+The list can contain zero to 128 integers in the signed 32-bit range.
 
 ## Read past a stop marker
 
@@ -149,6 +149,34 @@ The totals are 0, −5 and −1. The first pass consumes just a stop.
 The second reads −5 and stops at the next marker. The third reads
 both values. In each case `rec-canonical` holds the new recording.
 [The native tests](recording-tests.cob) check these results.
+
+## What changes at the 128th reading?
+
+A meter reports its highest possible reading, 2,147,483,647, on every
+sample. Read the same recording twice. First allow up to 128 samples,
+then lower the limit by one.
+
+```cobolfree
+    move 'AXic7caxDQAwDMMwGejUp3O6c0i0MYGE/4C2o7XW+pBZTUPGEw==' to rec-blob
+    move '0' to rec-low
+    move '2147483647' to rec-high
+    move 0 to rec-list-min
+    perform varying rec-list-max from 128 by -1 until rec-list-max < 127
+        perform rec-replay-bounded-list
+        if rec-ok not = 1 stop run returning 1 end-if
+        display rec-list-size ' readings, sum ' rec-list-sum
+    end-perform
+```
+
+| Readings | Total | Saved choices |
+| ---: | ---: | ---: |
+| 128 | 274,877,906,816 | 257 |
+| 127 | 272,730,423,169 | 255 |
+
+Each sample needs two choices, a decision to continue and an integer.
+One final choice ends the list. That last sample pushes the count past
+255, so a second byte in the recording header becomes significant.
+[The regression](recording-tests.cob) checks the saved bytes both times.
 
 ## Which recording should I keep?
 

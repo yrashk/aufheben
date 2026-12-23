@@ -171,6 +171,31 @@ procedure division.
     move 3 to rec-list-max
     perform rec-replay-bounded-list
     if rec-ok not = 0 stop run returning 31 end-if
+    *> 128 readings occupy 257 slots. Reading one fewer drops back to 255.
+    move '-2147483648' to rec-low
+    move '2147483647' to rec-high
+    move 0 to rec-list-min
+    move 128 to rec-list-max
+    move 'AXic7caxDQAwDMMwGejUp3O6c0i0MYGE/4C2o7XW+pBZTUPGEw==' to rec-blob
+    perform rec-replay-bounded-list
+    if rec-ok not = 1 or rec-list-size not = 128 or rec-element(128) not = '2147483647'
+        or rec-list-sum not = 274877906816 or rec-canonical not = rec-blob
+        stop run returning 32
+    end-if
+    move 127 to rec-list-max
+    perform rec-replay-bounded-list
+    if rec-ok not = 1 or rec-list-size not = 127 or rec-list-sum not = 272730423169
+        or rec-canonical not = 'AXic7caxDQAwCMRAI6XK0oz+MAdydRegiv/WJO299/74GQXCw4Q='
+        stop run returning 33
+    end-if
+    move 129 to rec-list-max
+    perform rec-replay-bounded-list
+    if rec-ok not = 0 stop run returning 34 end-if
+    *> A 1,536-byte integer repeats ASCII A..K at distance 1,500.
+    move all '9' to rec-high
+    move 'AXic7dQ5EQAgEATBvYQAV/yffz8ggfhqWkSbnqggpVxq62OufQQA8OHjdrvGvwYX' to rec-blob
+    perform rec-replay
+    if rec-ok not = 1 or rec-canonical not = rec-blob stop run returning 35 end-if
     display 'COBOL recording checks passed'
     goback.
 copy "recordings.cpy".

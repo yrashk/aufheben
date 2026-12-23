@@ -97,7 +97,7 @@ fn parseProgram(a: Allocator, v: J) anyerror!h.Program {
     if (get(v, "multiple_of") != .null) p.multiple_of = try int(get(v, "multiple_of"));
     if (get(v, "fail_at") != .null) p.fail_at = try int(get(v, "fail_at"));
     if (get(v, "fail_through") != .null) p.fail_through = try int(get(v, "fail_through"));
-    try p.validate();
+    try p.validateForReplay();
     return p;
 }
 // Avoid one full-width division per digit on every observation. Divide
