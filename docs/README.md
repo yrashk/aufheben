@@ -77,6 +77,18 @@ and project name in NATIVE.md. Each page includes that project's notes
 and shared sections. A project subdirectory's README, if present, appears
 before the shared guide.
 
+Start the first README with the package title, a level-two heading naming
+a property and one paragraph explaining the experiment. Include one fenced
+example in the language of the implementation. Follow it with a level-three
+heading `What to expect`, the expected result and a horizontal rule (`---`).
+Where possible, show a small change that breaks the property. Put setup,
+API details, limitations and longer experiments below the rule.
+
+The page renders the example next to its explanation and links directly
+to the source lines. Keep the example runnable. When the code is also
+checked into a source file, add the path to `test_guide_lexers.py` so
+the build will catch changes to either copy.
+
 Property totals and links come from the same worker report as the property
 guide. Both Python workers link to a single API page. The shared Ruby
 worker links to both Ruby API pages. Original binding results use the
