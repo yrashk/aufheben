@@ -333,9 +333,9 @@ public struct Harness {
     private func run(_ request: JSON, budget: Int = 32) throws -> JSON {
         let p = request["program"], replay = request["op"].text == "replay"
         try validate(p)
-        // Structural, address and UUID tape probes fail unconditionally.
+        // Structural, sized, address and UUID tape probes fail unconditionally.
         // A removed predicate cannot reproduce an earlier counterexample.
-        if replay, p["fail_at"] == .null, !["tuple", "tree", "ipv4", "ipv6", "uuid"].contains(p["kind"].text ?? "") {
+        if replay, p["fail_at"] == .null, !["tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters"].contains(p["kind"].text ?? "") {
             throw EngineError.invalidTape
         }
         if p["kind"].text == "list", p["fail_at"] != .null {

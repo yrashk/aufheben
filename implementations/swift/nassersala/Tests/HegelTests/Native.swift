@@ -143,3 +143,24 @@ private enum Witness: Error { case threshold }
         #expect(pair.1.count <= 10)
     }
 }
+
+@Test func sizedReplay() throws {
+    let recipe = zip(Gen<[UInt8]>.bytes(in: 1...5),
+                     Gen<String>.text(in: 3...4, from: ScalarDomain(alphabet: "🙂\u{301}")))
+    var last: ([UInt8], String)?
+    do {
+        try forAll(recipe, testCases: 1, seed: 1452053) { value in
+            last = value
+            throw Witness.threshold
+        }
+        Issue.record("Missing bytes and text failure")
+    } catch let failure as PropertyFailure {
+        let blob = try #require(failure.failures.first?.reproduceBlob)
+        let value = try replay(recipe, blob: blob)
+        let expected = try #require(last)
+        #expect(value.0 == expected.0 && value.1.utf8.elementsEqual(expected.1.utf8))
+        #expect(throws: (any Error).self) {
+            try replay(Gen<[UInt8]>.bytes(in: 0...0), blob: blob)
+        }
+    }
+}

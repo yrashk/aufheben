@@ -195,3 +195,27 @@ func sizedValues() throws {
         #expect(bytes.count <= 10)
     }
 }
+
+@Test func sizedReplay() throws {
+    let settings = Settings(testCases: 1, seed: .fixed(1452053))
+    var values: [([UInt8], String)] = []
+    func draw(_ tc: borrowing TestCase) throws {
+        let bytes = try tc.draw(Gen<[UInt8]>.bytes(in: 1...5))
+        let text = try tc.draw(Gen<String>.text(in: 3...4, from: ScalarDomain(alphabet: "🙂\u{301}")))
+        values.append((bytes, text))
+    }
+    do {
+        try property(settings: settings) { tc in
+            try draw(tc)
+            throw Witness.threshold
+        }
+        Issue.record("Missing bytes and text failure")
+    } catch let failure as PropertyFailure {
+        let expected = try #require(values.last)
+        values.removeAll()
+        try property(settings: settings, reproducing: [failure.blob], draw)
+        #expect(values.count == 1)
+        let value = try #require(values.last)
+        #expect(value.0 == expected.0 && value.1.utf8.elementsEqual(expected.1.utf8))
+    }
+}

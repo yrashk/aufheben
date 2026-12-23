@@ -78,9 +78,9 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 22 | 707 | 24,237 | 198 | 32 |
-| Nassersala | 5 original + 9 local | 707 | 24,237 | 198 | 32 |
-| Semantical | 6 original + 10 local | 707 | 24,237 | 198 | 32 |
+| Shared engine | 23 | 707 | 24,237 | 198 | 32 |
+| Nassersala | 5 original + 10 local | 707 | 24,237 | 198 | 32 |
+| Semantical | 6 original + 11 local | 707 | 24,237 | 198 | 32 |
 
 With no arguments each checker accepts JSON lines. The frontend checkers
 exercise the public generators on the common runner. The runner supplies
@@ -405,8 +405,7 @@ let token = Gen<String>.text(in: 4...8, from: restricted)
 Text bounds count Unicode scalars. The default includes all scalars except
 surrogates. Explicit alphabets deduplicate code points. The character
 filter accepts ASCII, Latin-1 and UTF-8 bounds, inclusions and exclusions.
-The worker limits sized requests to 4,194,304 elements. Generation has
-been checked independently. Byte and string replay and shrinking remain open.
+The worker limits sized requests to 4,194,304 elements. General byte and string shrinking remains open.
 
 From `properties/` with the pinned oracle and both checkers built, each
 frontend matched the 320 fresh cases in this comparison.
@@ -420,4 +419,14 @@ for f in binary byte-lengths byte-plateau alphabet alphabet-order text string-bo
 done
 python differential.py "${families[@]}" --cases 32 --seed 1452053 --vary-budget --out /tmp/sw205.json --worker "$n"
 python recheck.py /tmp/sw205.json --worker "$s"
+```
+
+For standalone replay, both workers matched 320 cases from the same
+saved programs. The check compares draws, choice nodes and tape payloads
+across raw and compressed envelopes. For nonempty tapes it also requires
+rejection after dropping the final choice. Run from `properties/` using
+the paths above.
+
+```bash
+python address_replay.py reports/clojure-sized.json --worker nassersala "$n" --worker semantical "$s" --out /tmp/swift-sized-replay.json
 ```

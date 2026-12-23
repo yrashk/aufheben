@@ -131,4 +131,8 @@ The text generator retains scalar arrays so Swift grapheme segmentation
 cannot change the choice count. The [constant pool](Sources/Aufheben/StringPool.swift)
 uses Hegel's ordered GLOBAL_CONSTANTS_STRINGS under the
 [MIT license](LICENSE.hegel). Byte and scalar lengths share a bounded
-geometric distribution. The verifier tests generation for these kinds.
+geometric distribution.
+
+Standalone replay decodes bytes directly and text as little-endian
+Unicode scalar values. The engine checks lengths and alphabet membership
+before exposing a recorded value to the property.

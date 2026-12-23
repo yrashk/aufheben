@@ -106,6 +106,26 @@ enum Tape {
             for _ in 0..<count {
                 let kind = try byte()
                 if kind == 5 { values.append(.clone(try records(depth+1))); continue }
+                if kind == 3 {
+                    let n = try length()
+                    guard n <= raw.count-pos else { throw EngineError.invalidTape }
+                    values.append(.bytes(Array(raw[pos..<pos+n])))
+                    pos += n
+                    continue
+                }
+                if kind == 4 {
+                    let n = try length()
+                    guard n <= (raw.count-pos)/4 else { throw EngineError.invalidTape }
+                    var xs = [UInt32]()
+                    xs.reserveCapacity(n)
+                    for _ in 0..<n {
+                        let x = UInt32(try length())
+                        guard Unicode.Scalar(x) != nil else { throw EngineError.invalidTape }
+                        xs.append(x)
+                    }
+                    values.append(.string(xs))
+                    continue
+                }
                 let tag = try byte()
                 if kind == 1 { values.append(.boolean(tag != 0)); continue }
                 guard kind == 0, tag <= 10 else { throw EngineError.invalidTape }

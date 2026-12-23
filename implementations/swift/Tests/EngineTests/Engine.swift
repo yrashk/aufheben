@@ -334,3 +334,32 @@ private enum Bug: Error { case threshold }
         try ScalarDomain(codec:"ascii",range:0...127,include:"🙂")
     }
 }
+
+@Test func sizedTapes() throws {
+    let xs: [UInt32] = [0x1f642,0x301,0,0x10ffff]
+    let data: [UInt8] = [0,0xff,0x80,0]
+    let tape = Tape.encode([.bytes(data),.string(xs)])
+    let options = Options(seed:0,reproduce:tape)
+    let result = try check(options) { tc in
+        let bytes = try tc.bytes(4...4)
+        let text = try tc.text(4...4)
+        #expect(bytes == data)
+        #expect(text.unicodeScalars.map(\.value) == xs)
+        throw Bug.threshold
+    }
+    #expect(result?.blob == tape)
+    #expect(try check(options) { tc in
+        _ = try tc.bytes(0...5)
+        _ = try tc.text(0...5)
+    } == nil)
+    for invalid in [Value.bytes(data),.string([0xd800]),.string([0x110000]),.string([0x41])] {
+        #expect(throws: EngineError.invalidTape) {
+            try check(.init(seed:0,reproduce:Tape.encode([invalid]))) { tc in
+                _ = try tc.text(1...1,from:ScalarDomain(alphabet:"Z"))
+            }
+        }
+    }
+    #expect(throws: EngineError.invalidTape) {
+        try check(options) { tc in _ = try tc.bytes(0...3) }
+    }
+}
