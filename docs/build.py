@@ -1020,6 +1020,10 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if 'followup' in e:
+            followup = e['followup']
+            extra += '<h4>Follow-up comparison</h4>' + supplemental_table(
+                e['id'] + '-followup', followup['matrix'], implementations, followup['campaigns'])
         if e.get('strict_replay'):
             extra = strict_replay_summary(ROOT / 'properties/reports', e['matrix'], e['strict_replay'],
                                           e.get('replay_family')) + extra

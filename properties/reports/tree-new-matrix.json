@@ -1,0 +1,199 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "d530ac210b02b61e0ec747036fab57c302678362",
+  "sources": {
+    "blood-tree-integers.json": {
+      "count": 96,
+      "sha256": "7bac643780232fb9798b74587320cef30b66964ce0ea06c2fbd8c286460ed0ac",
+      "start": 128
+    },
+    "blood-trees.json": {
+      "count": 128,
+      "sha256": "dabefb5cdae10634f989c16dcf4fad1f0460b984ac714bf26ee4c193584ce963",
+      "start": 0
+    },
+    "clever-tree-integers.json": {
+      "count": 64,
+      "sha256": "cf78f15482b96ad519ef1fc0b541d324b6493b73606c2252018c5bfadfb0b7d2",
+      "start": 352
+    },
+    "clever-trees.json": {
+      "count": 128,
+      "sha256": "171cd3135896170e9aff9b22df9258cfc6da78bcab7926eeb08596b3a34662b7",
+      "start": 224
+    },
+    "v-tree-integers.json": {
+      "count": 96,
+      "sha256": "8cc182bfa91af5c4a01bb075d034e9eac85bf9bd6988a666d55f093ecf80a4e0",
+      "start": 672
+    },
+    "v-trees.json": {
+      "count": 256,
+      "sha256": "4947279265247562c3e22cb33601abb761af1a10a735eceeb7784d4cf8f2bfb0",
+      "start": 416
+    }
+  },
+  "workers": {
+    "blood": {
+      "blood-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "blood-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "clever-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "clever-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "v-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "v-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      }
+    },
+    "clever": {
+      "blood-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "blood-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "clever-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "clever-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "v-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "v-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      }
+    },
+    "go": {
+      "blood-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "blood-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "clever-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "clever-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "v-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "v-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      }
+    },
+    "racket": {
+      "blood-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "blood-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "clever-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "clever-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "v-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "v-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      }
+    },
+    "v": {
+      "blood-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "blood-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "clever-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "clever-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "v-tree-integers.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "v-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      }
+    }
+  }
+}

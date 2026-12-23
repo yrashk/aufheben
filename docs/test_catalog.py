@@ -155,6 +155,58 @@ class CatalogTest(unittest.TestCase):
             for errors in data['workers'].values():
                 self.assertEqual(set(errors), failed if stage == 'before' else set())
 
+    def test_v_address_replay(self):
+        from hashlib import sha256
+        directory = DOCS.parent / 'properties/reports'
+        replay = json.loads((directory / 'v-address-replay.json').read_text())
+        bounds = json.loads((directory / 'v-address-bounds.json').read_text())
+        reference = json.loads((directory / 'address-bounds.json').read_text())
+        self.assertEqual(bounds['examples'], reference['examples'])
+        self.assertEqual(bounds['workers'], {'v': {}})
+        for key in ('hegeltest', 'libhegel', 'revision'):
+            self.assertEqual(bounds[key], replay[key])
+        self.assertEqual(replay['workers'], {'v': {'matched': 289}})
+        sources = {}
+        for name, start, count in [('v-address.json', 0, 256), ('ipv4-prefixes.json', 256, 33)]:
+            raw = (directory / name).read_bytes()
+            sources[name] = dict(start=start, count=count, sha256=sha256(raw).hexdigest())
+            report = json.loads(raw)
+            self.assertEqual(count, len(report['examples']) if 'examples' in report else
+                             sum(len(b['inputs']) + len(b['findings']) for b in report['batches']))
+        self.assertEqual(replay['sources'], sources)
+
+    def test_recursive_port_evidence(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(name):
+            return json.loads((directory / (name + '.json')).read_text())
+
+        ranked = read('matrix')
+        current = set(ranked['workers'])
+        three = {'blood', 'clever', 'v'}
+        for name, size, paths in [('tree-new-matrix', 768, three | {'racket', 'go'}),
+                                  ('tree-new-history', 1711, three),
+                                  ('tree-ports-matrix', 96, current)]:
+            inputs, workers = supplemental_data(read(name), directory)
+            self.assertEqual(len(inputs), size)
+            self.assertEqual(workers.keys(), paths)
+            for worker, row in workers.items():
+                self.assertEqual(row['matched'], size, worker)
+        comparison = read('tree-ports-matrix')
+        source = comparison['sources']['v-tree-integers.json']
+        replay = read('tree-ports-replay')
+        self.assertEqual(replay['source'], 'v-tree-integers.json')
+        self.assertEqual(replay['sha256'], source['sha256'])
+        self.assertEqual(replay['programs'], source['count'])
+        self.assertEqual(replay['workers'], dict.fromkeys(current, source['count']))
+        self.assertTrue(0 <= replay['forced_stops'] <= replay['programs'])
+        positions = read('tree-positions')
+        self.assertEqual(positions['workers'], dict.fromkeys(current, {}))
+        for report in (positions, replay):
+            for key in ('hegeltest', 'libhegel', 'revision'):
+                self.assertEqual(report[key], comparison[key])
+
     def test_signed_tree_reports(self):
         from pathlib import Path
         from build import signed_tree_table, supplemental_data
@@ -999,6 +1051,7 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('id="result-odin--F172"', pages['findings.html'])
         self.assertIn('matched 77 failures and 77 changed predicates', pages['findings.html'])
         self.assertIn('id="result-lean--F170"', pages['findings.html'])
+        self.assertIn('id="result-v--F170-followup"', pages['findings.html'])
         self.assertIn('id="result-haskell--F169"', pages['findings.html'])
         self.assertIn('Matching tree replays', pages['findings.html'])
         self.assertIn('162 / 297', pages['findings.html'])

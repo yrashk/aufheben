@@ -1,0 +1,335 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "d530ac210b02b61e0ec747036fab57c302678362",
+  "sources": {
+    "cpp-tree-integers-before.json": {
+      "count": 65,
+      "sha256": "d5aa545fe6dc979b42c339ba88714ad8934fd74e3514fd5b7e5d884470be4ca4",
+      "start": 1245
+    },
+    "cpp-tree-map-before.json": {
+      "count": 50,
+      "sha256": "17542b6294135d07fca101bcccc7b29bb950c0c43b472e4214f31b3b8372e5cb",
+      "start": 0
+    },
+    "haskell-trees.json": {
+      "count": 128,
+      "sha256": "7317ee63a0f1c46408b43f665d68b7041c1b5c82f65af4c895e52f0816cb2c25",
+      "start": 50
+    },
+    "java-tree-capacity.json": {
+      "count": 96,
+      "sha256": "18eafcbf3a91f8680af0d977b8b83eedd5db515a1a9dae59d382a81dd591bcf1",
+      "start": 178
+    },
+    "java-trees.json": {
+      "count": 144,
+      "sha256": "d6866c50b76af470cae8f6defa8fb9c3775f8edddc3da8916ce246dc27a43307",
+      "start": 274
+    },
+    "lean-trees.json": {
+      "count": 128,
+      "sha256": "3a44f0752380f00e5cd458da2510251c29a1f09c3ac71a63ffe7f226759aea2f",
+      "start": 1310
+    },
+    "ocaml-root-before.json": {
+      "count": 34,
+      "sha256": "ea1a2b18aa4b1e09033a0b127736347d484d4f5519151debb846258b943d8f84",
+      "start": 418
+    },
+    "ocaml-trees.json": {
+      "count": 192,
+      "sha256": "81a79bf3db735f72d1002ab9d85fa9aa38020af9a95be6015f5d67055a416178",
+      "start": 452
+    },
+    "odin-trees.json": {
+      "count": 128,
+      "sha256": "ce5c6163a777d805abef1f2370717dfc2b6ed27fc24ca0e23db6c14e027f33b1",
+      "start": 1438
+    },
+    "swift-trees.json": {
+      "count": 128,
+      "sha256": "2e41c1229c27fdc6f880f2546b5ad6470c0bee3c1f6d616721b205b06359da74",
+      "start": 644
+    },
+    "tree-budgets.json": {
+      "count": 64,
+      "sha256": "ec381f410ce7ff667f885be8d5d05d896a9df663dcef1e9f7d5ff6c9fb6805db",
+      "start": 772
+    },
+    "tree-discard-control.json": {
+      "count": 13,
+      "sha256": "29ff94729ae05709b02f03be005f2767a18207a318e6103e39b8808285288b98",
+      "start": 836
+    },
+    "tree-integers-control.json": {
+      "count": 17,
+      "sha256": "6046a62cc2bd51abd8ab0164305380b21e1fa146dc9fd632a8f3e9b63be485a7",
+      "start": 1566
+    },
+    "tree-varied.json": {
+      "count": 96,
+      "sha256": "917014c840d9a4447d6c979294fc6e6e83ae0a7cafd6c6019051363552ce2fb4",
+      "start": 849
+    },
+    "trees.json": {
+      "count": 300,
+      "sha256": "49e0f9276288914f118460002a9e36f3cf7753cc92616a19a564689f193eded7",
+      "start": 945
+    },
+    "zig-trees.json": {
+      "count": 128,
+      "sha256": "ad6d606e5fe13b17f16c56bc9a3ba827e51dd3f779f97053f09293f119e27d77",
+      "start": 1583
+    }
+  },
+  "workers": {
+    "blood": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "cpp-tree-map-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 50
+      },
+      "haskell-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "java-tree-capacity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "java-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "ocaml-root-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 34
+      },
+      "ocaml-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "swift-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-budgets.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 300
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "clever": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "cpp-tree-map-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 50
+      },
+      "haskell-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "java-tree-capacity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "java-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "ocaml-root-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 34
+      },
+      "ocaml-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "swift-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-budgets.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 300
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "v": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "cpp-tree-map-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 50
+      },
+      "haskell-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "java-tree-capacity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "java-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "ocaml-root-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 34
+      },
+      "ocaml-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "swift-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-budgets.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 300
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    }
+  }
+}

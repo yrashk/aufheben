@@ -13,7 +13,8 @@ REPORTS = Path(__file__).parent / "reports"
 class RecursiveCampaign(unittest.TestCase):
     def test_regenerate_inputs(self):
         for name in ("tree-varied", "tree-discard-control", "cpp-tree-map-before", "cpp-adapted-values", "ocaml-trees", "ocaml-root-before",
-                     "haskell-trees", "swift-trees", "lean-trees", "odin-trees", "zig-trees"):
+                     "haskell-trees", "swift-trees", "lean-trees", "odin-trees", "zig-trees",
+                     "v-trees", "blood-trees", "clever-trees"):
             report = json.loads((REPORTS / (name + ".json")).read_text())
             for batch in report["batches"]:
                 family = batch["family"]
@@ -126,3 +127,38 @@ class RecursiveCampaign(unittest.TestCase):
             raw = base64.b64decode(request.call_args.args[1]["blob"])
             self.assertEqual(raw[0], 0)
             self.assertEqual(int.from_bytes(raw[1:5], "little"), len(item["event"]["choice_nodes"]) - 1)
+
+
+class TreePositionTests(unittest.TestCase):
+    def test_published_position_edits(self):
+        import tree_positions
+        items = list(tree_positions.probes())
+        report = json.loads((REPORTS / 'tree-positions.json').read_text())
+        self.assertEqual(report['examples'], items)
+        by_name = {item['name']: item for item in items}
+        self.assertEqual(len(by_name), 24)
+        self.assertEqual(sum(item['expected'] is not None for item in items), 8)
+        for label in ('pair-3-integer', 'pair-5-true', 'overflow-1-true', 'overflow-3-integer'):
+            item = by_name[label]
+            expected = item['expected']
+            self.assertIsNotNone(expected)
+            self.assertNotEqual(item['blob'], expected['blob'])
+            stale = dict(expected, blob=item['blob'])
+            with patch('tree_positions.request', return_value=stale):
+                self.assertEqual(tree_positions.verify(None, item)['stage'], 'forced choice')
+        item = by_name['overflow-4-integer']
+        self.assertIsNone(item['expected'])
+        with patch('tree_positions.request', return_value=expected):
+            self.assertEqual(tree_positions.verify(None, item)['stage'], 'required choice')
+
+    def test_new_tree_inputs(self):
+        import tree_integers
+        for port in ('v', 'blood', 'clever'):
+            report = json.loads((REPORTS / f'{port}-tree-integers.json').read_text())
+            batch, = report['batches']
+            generated = []
+            h.run(lambda tc: generated.append(tree_integers.draw(tc, report['seed'])),
+                  seed=report['seed'], test_cases=report['cases'], phases=[h.Phase.generate],
+                  database=None, print_blob=False, suppress_health_check=[h.HealthCheck.too_slow])
+            self.assertEqual(batch['inputs'], generated)
+            self.assertFalse(batch['findings'])

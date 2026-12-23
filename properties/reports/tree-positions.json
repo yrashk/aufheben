@@ -1,0 +1,994 @@
+{
+  "examples": [
+    {
+      "blob": "AAgAAAAACgEAAAABAAoBAAAAAgEBAQAACgEAAAACAQAACgEAAAADAQA=",
+      "expected": null,
+      "name": "pair-0-integer",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 2,
+        "lo": 1
+      },
+      "seed": 1
+    },
+    {
+      "blob": "AAgAAAABAQEAAQEBAAAKAQAAAAIBAAAKAQAAAAMBAA==",
+      "expected": null,
+      "name": "pair-1-boolean",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 2,
+        "lo": 1
+      },
+      "seed": 1
+    },
+    {
+      "blob": "AAgAAAABAQAKAQAAAAQBAQEAAAoBAAAAAgEAAAoBAAAAAwEA",
+      "expected": null,
+      "name": "pair-1-outside",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 2,
+        "lo": 1
+      },
+      "seed": 1
+    },
+    {
+      "blob": "AAgAAAABAQAKAQAAAAIACgEAAAABAQAACgEAAAACAQAACgEAAAADAQA=",
+      "expected": null,
+      "name": "pair-2-integer",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 2,
+        "lo": 1
+      },
+      "seed": 1
+    },
+    {
+      "blob": "AAgAAAABAQAKAQAAAAIBAQEBAAoBAAAAAgEAAAoBAAAAAwEA",
+      "expected": {
+        "blob": "AXic42BgYGBkZOBiBNJMjEAWjAllMDMyAAAEVwA4",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.75
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 2,
+                "min_value": 2,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 3,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            [
+              2,
+              3
+            ]
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      },
+      "name": "pair-3-true",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 2,
+        "lo": 1
+      },
+      "seed": 1
+    },
+    {
+      "blob": "AAgAAAABAQAKAQAAAAIBAQAKAQAAAAEACgEAAAACAQAACgEAAAADAQA=",
+      "expected": {
+        "blob": "AXic42BgYGBkZOBiBNJMjEAWjAllMDMyAAAEVwA4",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.75
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 2,
+                "min_value": 2,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 3,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            [
+              2,
+              3
+            ]
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      },
+      "name": "pair-3-integer",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 2,
+        "lo": 1
+      },
+      "seed": 1
+    },
+    {
+      "blob": "AAgAAAABAQAKAQAAAAIBAQEAAQABAAAKAQAAAAMBAA==",
+      "expected": null,
+      "name": "pair-4-boolean",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 2,
+        "lo": 1
+      },
+      "seed": 1
+    },
+    {
+      "blob": "AAgAAAABAQAKAQAAAAIBAQEAAAoBAAAABAEAAAoBAAAAAwEA",
+      "expected": null,
+      "name": "pair-4-outside",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 2,
+        "lo": 1
+      },
+      "seed": 1
+    },
+    {
+      "blob": "AAgAAAABAQAKAQAAAAIBAQEAAAoBAAAAAgEBAAoBAAAAAwEA",
+      "expected": {
+        "blob": "AXic42BgYGBkZOBiBNJMjEAWjAllMDMyAAAEVwA4",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.75
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 2,
+                "min_value": 2,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 3,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            [
+              2,
+              3
+            ]
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      },
+      "name": "pair-5-true",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 2,
+        "lo": 1
+      },
+      "seed": 1
+    },
+    {
+      "blob": "AAgAAAABAQAKAQAAAAIBAQEAAAoBAAAAAgAKAQAAAAEACgEAAAADAQA=",
+      "expected": {
+        "blob": "AXic42BgYGBkZOBiBNJMjEAWjAllMDMyAAAEVwA4",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.75
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 2,
+                "min_value": 2,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 3,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            [
+              2,
+              3
+            ]
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      },
+      "name": "pair-5-integer",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 2,
+        "lo": 1
+      },
+      "seed": 1
+    },
+    {
+      "blob": "AAgAAAABAQAKAQAAAAIBAQEAAAoBAAAAAgEAAQABAA==",
+      "expected": null,
+      "name": "pair-6-boolean",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 2,
+        "lo": 1
+      },
+      "seed": 1
+    },
+    {
+      "blob": "AAgAAAABAQAKAQAAAAIBAQEAAAoBAAAAAgEAAAoBAAAABAEA",
+      "expected": null,
+      "name": "pair-6-outside",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 2,
+        "lo": 1
+      },
+      "seed": 1
+    },
+    {
+      "blob": "AAgAAAABAQAKAQAAAAIBAQEAAAoBAAAAAgEAAAoBAAAAAwAKAQAAAAE=",
+      "expected": null,
+      "name": "pair-7-integer",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 2,
+        "lo": 1
+      },
+      "seed": 1
+    },
+    {
+      "blob": "AAcAAAAACgEAAAABAQAACgEAAAACAQABAAAKAQAAAAMBAA==",
+      "expected": null,
+      "name": "overflow-0-integer",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 1,
+        "lo": 1
+      },
+      "seed": 4
+    },
+    {
+      "blob": "AAcAAAABAQEBAAoBAAAAAgEAAQAACgEAAAADAQA=",
+      "expected": {
+        "blob": "AAcAAAABAQEAAAoBAAAAAgEAAQAACgEAAAADAQA=",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "p": 0.2
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 3,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            3
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      },
+      "name": "overflow-1-true",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 1,
+        "lo": 1
+      },
+      "seed": 4
+    },
+    {
+      "blob": "AAcAAAABAQAKAQAAAAEACgEAAAACAQABAAAKAQAAAAMBAA==",
+      "expected": {
+        "blob": "AAcAAAABAQEAAAoBAAAAAgEAAQAACgEAAAADAQA=",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "p": 0.2
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 3,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            3
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      },
+      "name": "overflow-1-integer",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 1,
+        "lo": 1
+      },
+      "seed": 4
+    },
+    {
+      "blob": "AAcAAAABAQEAAQABAAEAAAoBAAAAAwEA",
+      "expected": null,
+      "name": "overflow-2-boolean",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 1,
+        "lo": 1
+      },
+      "seed": 4
+    },
+    {
+      "blob": "AAcAAAABAQEAAAoBAAAABAEAAQAACgEAAAADAQA=",
+      "expected": null,
+      "name": "overflow-2-outside",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 1,
+        "lo": 1
+      },
+      "seed": 4
+    },
+    {
+      "blob": "AAcAAAABAQEAAAoBAAAAAgEBAQAACgEAAAADAQA=",
+      "expected": {
+        "blob": "AAcAAAABAQEAAAoBAAAAAgEAAQAACgEAAAADAQA=",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "p": 0.2
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 3,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            3
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      },
+      "name": "overflow-3-true",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 1,
+        "lo": 1
+      },
+      "seed": 4
+    },
+    {
+      "blob": "AAcAAAABAQEAAAoBAAAAAgAKAQAAAAEBAAAKAQAAAAMBAA==",
+      "expected": {
+        "blob": "AAcAAAABAQEAAAoBAAAAAgEAAQAACgEAAAADAQA=",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.3333333333333333
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "p": 0.2
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 3,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            3
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      },
+      "name": "overflow-3-integer",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 1,
+        "lo": 1
+      },
+      "seed": 4
+    },
+    {
+      "blob": "AAcAAAABAQEAAAoBAAAAAgEAAAoBAAAAAQAKAQAAAAMBAA==",
+      "expected": null,
+      "name": "overflow-4-integer",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 1,
+        "lo": 1
+      },
+      "seed": 4
+    },
+    {
+      "blob": "AAcAAAABAQEAAAoBAAAAAgEAAQABAAEA",
+      "expected": null,
+      "name": "overflow-5-boolean",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 1,
+        "lo": 1
+      },
+      "seed": 4
+    },
+    {
+      "blob": "AAcAAAABAQEAAAoBAAAAAgEAAQAACgEAAAAEAQA=",
+      "expected": null,
+      "name": "overflow-5-outside",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 1,
+        "lo": 1
+      },
+      "seed": 4
+    },
+    {
+      "blob": "AAcAAAABAQEAAAoBAAAAAgEAAQAACgEAAAADAAoBAAAAAQ==",
+      "expected": null,
+      "name": "overflow-6-integer",
+      "program": {
+        "depth": 1,
+        "hi": 3,
+        "kind": "tree",
+        "leaves": 1,
+        "lo": 1
+      },
+      "seed": 4
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "d530ac210b02b61e0ec747036fab57c302678362",
+  "workers": {
+    "blood": {},
+    "clever": {},
+    "clojure": {},
+    "clojure-adapted": {},
+    "cpp": {},
+    "cpp-adapted": {},
+    "csharp": {},
+    "elixir": {},
+    "elixir-adapted": {},
+    "erlang": {},
+    "fsharp": {},
+    "go": {},
+    "haskell": {},
+    "java": {},
+    "julia": {},
+    "lean": {},
+    "nassersala": {},
+    "nim": {},
+    "ocaml": {},
+    "ocaml-adapted": {},
+    "odin": {},
+    "python": {},
+    "python-frontend": {},
+    "racket": {},
+    "ruby": {},
+    "ruby-meganemura-adapted": {},
+    "rust": {},
+    "rust-adapted": {},
+    "sbcl": {},
+    "semantical": {},
+    "typescript": {},
+    "v": {},
+    "zig": {}
+  }
+}

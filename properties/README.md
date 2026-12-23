@@ -5003,3 +5003,57 @@ At 1c340c2 the same probes reproduce [four wrong projections](reports/float-roun
 At f04ba26 all 31 paths preserve each raw word and return its expected
 projection. An excluded domain must give an error without an event.
 This control cannot establish why a worker rejected that request.
+
+### Tree positions and integer leaves across native ports
+
+Run in `properties/` with Bash and the versions in the implementation
+guides. These checks use hegeltest 0.6.1 over libhegel 0.53.8. Four
+families vary the depth, capacity, budget and sign of leaves. A separate
+generator places the leaf interval near signed 32-bit and 64-bit limits
+and around the limit for consecutive binary64 integers.
+
+```bash
+b=../implementations
+bl=$b/blood/worker
+cl=$b/clever/worker
+v=$b/v/build/worker
+trees=(--family tree --family tree-budgets --family tree-capacity --family tree-limits)
+python differential.py "${trees[@]}" --vary-budget --cases 32 --seed 1452671 --out /tmp/blood-trees.json --worker "$bl"
+python differential.py "${trees[@]}" --vary-budget --cases 32 --seed 1452672 --out /tmp/clever-trees.json --worker "$cl"
+python differential.py "${trees[@]}" --vary-budget --cases 64 --seed 1452673 --out /tmp/v-trees.json --worker "$v"
+python tree_integers.py --worker "$bl" --cases 96 --seed 14526711 --out /tmp/blood-tree-integers.json
+python tree_integers.py --worker "$cl" --cases 64 --seed 1452679 --out /tmp/clever-tree-integers.json
+python tree_integers.py --worker "$v" --cases 96 --seed 1452674 --out /tmp/v-tree-integers.json
+ports=(--worker v "$v" --worker blood "$bl" --worker clever "$cl")
+fresh=(reports/{blood,clever,v}-{trees,tree-integers}.json)
+python report_matrix.py "${fresh[@]}" "${ports[@]}" --worker racket "$rk" --worker go "$go" --out /tmp/tree-new-matrix.json
+history=($(python -c 'import json; print(*("reports/"+s for n in ["tree-all-history","tree-signed-matrix"] for s in json.load(open("reports/"+n+".json"))["sources"]))'))
+python report_matrix.py "${history[@]}" "${ports[@]}" --out /tmp/tree-new-history.json
+python report_matrix.py reports/v-tree-integers.json "${ports[@]}" --out /tmp/tree-ports-matrix.json
+python tree_replay.py reports/v-tree-integers.json --worker "$v" --worker "$bl" --worker "$cl" \
+  --record /tmp/tree-ports-replay.json --ids v blood clever
+python tree_positions.py "${ports[@]}" --out /tmp/tree-positions.json
+python -m unittest test_tree_replay
+```
+
+The last three campaigns above show a subset. For the published
+[comparison](reports/tree-ports-matrix.json), [replay](reports/tree-ports-replay.json)
+and [position edits](reports/tree-positions.json), include the other 30
+workers using the same IDs as the ranked matrix. Supply commands and IDs
+in matching order to `tree_replay.py`. It checks decoded records in both
+envelopes. Compression output can differ.
+
+For the position edits, seed 1 with a two-leaf cap generates a pair.
+Seed 4 with a one-leaf cap starts a pair, reaches the limit, then draws a
+single leaf. Replacing the forced branch of that abandoned second child
+must leave the full history intact. Replacing the following ordinary
+decision with an integer must fail. The oracle checks the public replay
+result, while the expected choices and consumed tape come from the
+original generation callback.
+
+To check V's separate address replay implementation, run
+
+```bash
+python address_replay.py reports/{v-address,ipv4-prefixes}.json --worker v "$v" --jobs 2 --out /tmp/v-address-replay.json
+python address_bounds.py --worker v "$v" --out /tmp/v-address-bounds.json
+```

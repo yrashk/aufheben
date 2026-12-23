@@ -3762,3 +3762,36 @@ and all 1,008 ranked inputs. Their standalone checks each matched
 
 [Commands and seeds](properties/README.md#counted-sequences-and-binary32-rounding)
 cover generation, replay and negative controls.
+
+### Recursive generation and replay on 33 paths
+
+At d530ac2 every path matched [96 fresh tree programs](properties/reports/tree-ports-matrix.json)
+with integer leaves at precision boundaries. [Independent replay](properties/reports/tree-ports-replay.json)
+passed for all 3,168 combinations. One program per path required a forced
+final stop after truncation. The other 95 required an error. The replay
+comparison checks decoded tape contents and complete callbacks, leaving
+byte equality of compressed envelopes open.
+
+The [position probes](properties/reports/tree-positions.json) independently
+edit 24 choices in a complete pair and an abandoned attempt. Eight edits
+must rebuild the same consumed tape. Sixteen must fail. The reference
+exposes only the public draw on direct replay, so the original generation
+callback supplies the expected nodes.
+
+| Path | Ranked families | Matched inputs | Errors | Frozen histories | Callbacks | Replays | Skipped generation |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Blood | 127 | 762 | 246 | 583 | 19,701 | 198 | 156 |
+| Clever | 127 | 762 | 246 | 583 | 19,701 | 198 | 156 |
+| V | 154 | 924 | 84 | 675 | 22,650 | 198 | 64 |
+
+Each of these three workers matched [1,711 saved cases](properties/reports/tree-new-history.json).
+They also matched [768 fresh inputs](properties/reports/tree-new-matrix.json)
+each alongside Racket and Go. These campaigns do not cover recursive
+shrinking. Blood and Clever accept depths through 64 and leaf budgets
+through 1,024. V allows depth 100 and 4,096 leaves.
+
+V also matched [289 address replays](properties/reports/v-address-replay.json)
+including every IPv4 prefix length, plus [44 network limits](properties/reports/v-address-bounds.json)
+with invalid offsets immediately above the last host.
+[Reproduction commands](properties/README.md#tree-positions-and-integer-leaves-across-native-ports)
+include fresh seeds and worker cohorts.
