@@ -4064,7 +4064,8 @@ checks one shared random stream across flat and nested products. Its
 and [recheck](properties/reports/boolean-stream-recheck.json) at 41cdc25
 cover 42 native paths. All matched the short histories. At budget 24,
 35 paths matched and seven reported unsupported programs. Ada, COBOL,
-Dart, Fortran, Lira, Free Pascal and Pharo still need copy scheduling.
+Dart, Fortran, Lira, Free Pascal and Pharo later gained Boolean copy
+scheduling in the [block recheck](properties/reports/boolean-block-recheck.json).
 Rattle was untested. These are separate from the ranked sample.
 
 The reduced regression uses seed 2 and a tuple containing a forced
@@ -4082,3 +4083,20 @@ histories and 198 failure replays. The [fresh samples](properties/README.md#nati
 add 376 comparisons. The contracts cover scalar rank, ordered floating
 keys and replay given the computed keys. These checks leave the policy
 construction and the floating sampler outside the proof.
+
+### Repeated Boolean blocks
+
+[The block law](properties/README.md#which-choices-can-be-copied-together)
+changes tuple boundaries while holding seeds, field order and probabilities
+fixed. The [initial comparison](properties/reports/boolean-block-matrix.json)
+at 497124c found seven paths where the outer label retained the difference
+between a fair draw and an explicit half weight. Those paths each matched
+the 32 flat histories but missed 60 of the 64 grouped and nested histories.
+
+The [recheck](properties/reports/boolean-block-recheck.json) at be90067
+repeats all 384 stream histories and 96 block histories for those seven
+and the seven newly supported paths. All 14 matched. All 42 paths
+also matched the [48 fresh histories](properties/reports/boolean-long-matrix.json)
+at ee866d7. Each path therefore has evidence for 528 histories across
+the four subsets. Repeated measurements count once. These checks do not
+cover Rattle, mixed integer products, shrinking or failure replay.

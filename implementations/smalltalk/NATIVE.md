@@ -26,5 +26,13 @@ shape and the observations retain individual leaves in draw order.
 [Tests](Tests.st) compare 32 streams with and without a forced prefix,
 including the next random word and the exact constraints. The worker
 matched 192 plain, forced, fair and weighted tuple histories through
-budget ten. It rejects larger tuple budgets until copy proposals are
-implemented.
+budget ten. It also matched 192 repetitions at budget 24 and 96 regrouped layouts
+with budgets through 32.
+
+The generator groups repeated subtrees by shape and records separate
+generator and raw flag spans. Each successful proposal still spawns a
+new child stream. The [test at seed 1](Tests.st) copies a pair ending
+in false into a pair that must end in true. Only the first flag of the
+destination pair changes. Forced values are restored after the raw
+proposal passes the history check. See the [Prolog model](../prolog/products.pl)
+for the shared scheduling rules.

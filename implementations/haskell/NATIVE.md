@@ -146,3 +146,13 @@ against the full property. Replay uses the existing recursive tag 5
 codec. The [local tests](test/Spec.hs) check interleaving, nested replay,
 changed predicates and handle lifetime. No upstream Zizek source files
 were imported for these additions.
+
+## Boolean product labels
+
+The [portable runner](test/Main.hs) computes a structural label recursively.
+Fair and weighted Boolean leaves use the same public generator and now
+give enclosing tuples the same label. A proposed copy still checks the
+leading probabilities. Splitting the labels made 60 of 96 block histories
+differ even when the original leaf draws matched. After normalization the
+worker matched all 96 block histories and 384 plain, forced, fair and
+weighted stream and copy histories with libhegel 0.53.8.

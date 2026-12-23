@@ -645,6 +645,21 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(row['matched'], 192 if key in limited else 384)
             self.assertEqual(row['errors'], 192 if key in limited else 0)
 
+        blocks, first = read('block-matrix')
+        combined, fixed = read('block-recheck')
+        fresh, later = read('long-matrix')
+        self.assertEqual(len(blocks), 96)
+        self.assertEqual(len(fresh), 48)
+        self.assertEqual(combined, cases + blocks)
+        self.assertEqual(first.keys(), workers.keys() - limited)
+        affected = {k for k, row in first.items() if row['differences']}
+        self.assertEqual(affected, {'haskell', 'ocaml', 'ocaml-adapted', 'odin',
+                                    'sbcl', 'nassersala', 'semantical'})
+        self.assertEqual(fixed.keys(), limited | affected)
+        self.assertTrue(all(v['matched'] == len(combined) for v in fixed.values()))
+        self.assertEqual(later.keys(), workers.keys())
+        self.assertTrue(all(v['matched'] == len(fresh) for v in later.values()))
+
     def test_boolean_boundary_recheck(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'

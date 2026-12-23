@@ -100,6 +100,9 @@ parts :: J.Object -> [J.Object]
 parts p = get p "parts" []
 
 shape :: J.Object -> T.Text
+-- The outer span groups generators by type. Fair and weighted flags
+-- both use G.bool. Their probabilities are checked at copy time.
+shape p | kind p == "weighted" = "boolean"
 shape p = kind p <> case kind p of
   "tuple" -> children
   "branch" -> children

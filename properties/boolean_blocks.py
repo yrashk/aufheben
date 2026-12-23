@@ -34,12 +34,12 @@ def observe(program, seed, budget):
     return [event['choice_nodes'] for event in run['trace']]
 
 
-def generate(seed, count):
+def generate(seed, count, *, long=False):
     groups = {name: [] for name in ('flat', 'grouped', 'nested')}
 
     def body(tc):
         s = tc.draw(g.integers(0, 2**64-1)) ^ seed
-        budget = tc.draw(g.sampled_from([11, 12, 16, 24, 32]))
+        budget = tc.draw(g.sampled_from([33, 48, 64] if long else [11, 12, 16, 24, 32]))
         for name, program in programs(tc).items():
             nodes = observe(program, s, budget)
             for stop in (10, 11):
@@ -65,7 +65,9 @@ if __name__ == '__main__':
     parser.add_argument('--seed', type=int, default=1465921)
     parser.add_argument('--count', type=int, default=32)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--long', action='store_true', help='Use budgets 33, 48 and 64')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    for name, data in generate(args.seed, args.count).items():
-        (args.out / f'boolean-block-{name}.json').write_text(json.dumps(data, indent=2)+'\n')
+    prefix = 'boolean-long' if args.long else 'boolean-block'
+    for name, data in generate(args.seed, args.count, long=args.long).items():
+        (args.out / f'{prefix}-{name}.json').write_text(json.dumps(data, indent=2)+'\n')

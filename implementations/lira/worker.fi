@@ -5,28 +5,223 @@ obj.func "check"
     mov s0, r1
     mov s1, r3
     mov r0, r2
-    call check_boolean
-    c.leave
-evaluate_property:
-    ; Emit leaves in order. After the first draw, stay on the same child.
-    ; Word 8 holds the first weight. A negative sentinel ends the vector.
-    mov s4, r2
-    mov s3, s0
-    add s3, 64
-leaf:
-    dev 2
-    add s3, 8
-    ld s2, [s3 + 0]
-    jlt s2, 0, complete
-    jeq s4, 0, random_leaf
-    call simplest
-    jmp leaf
-random_leaf:
+    call seed_stream
+    call group_spans
+    set s4, 0
+    jne s1, 1, draw_case
+fresh:
+    call spawn
+    set s4, 1
+draw_case:
+    ; Mode s4: simplest, fresh or copied. Pack each callback in one word.
+    set s3, 0
+    set r0, 0
+    st [s0 + 648], r0
+field:
+    mov r0, s3
+    shl r0, 3
+    add r0, s0
+    ld s2, [r0 + 64]
+    jeq s4, 0, initial
+    jeq s4, 2, copied
     call draw_boolean
-    jmp leaf
-complete:
-    ld s2, [s0 + 64]
+    jmp emit
+initial:
+    call simplest
+    jmp emit
+copied:
+    ; Normalize a forced destination after checking the raw proposal.
+    call simplest
+    jne r1, 0, emit
+    ld r0, [s0 + 656]
+    shrv r0, s3
+    and r0, 1
+emit:
+    mov r2, r0
+    shlv r2, s3
+    ld r3, [s0 + 648]
+    or r3, r2
+    st [s0 + 648], r3
+    dev 2
+    add s3, 1
+    ld r0, [s0 + 576]
+    jlt s3, r0, field
+    sub s1, 1
+    jeq s1, 0, done
+    ld r0, [s0 + 624]
+    ld r1, [s0 + 608]
+    mov r2, r0
+    shl r2, 3
+    add r1, r2
+    ld r2, [s0 + 648]
+    st [r1 + 0], r2
+    add r0, 1
+    st [s0 + 624], r0
+    jlt r0, 10, fresh
+    ld r0, [s0 + 616]
+    jeq r0, 0, fresh
+    jeq s4, 2, attempt
+    st [s0 + 632], r2
+    set r1, 5
+    st [s0 + 640], r1
+attempt:
+    ld r0, [s0 + 640]
+    jeq r0, 0, fresh
+    sub r0, 1
+    st [s0 + 640], r0
+    ld s2, [s0 + 616]
+    call index
+    mul r0, 520
+    ld s3, [s0 + 584]
+    add s3, r0
+    ld s2, [s3 + 0]
+    call index
+    mov s4, r0
+    sub s2, 1
+    call index
+    jlt r0, s4, ordered
+    add r0, 1
+    mov r1, s4
+    mov s4, r0
+    mov r0, r1
+ordered:
+    ; r0 is the earlier span, s4 the later one.
+    shl r0, 3
+    shl s4, 3
+    add r0, s3
+    add s4, s3
+    ld r0, [r0 + 8]
+    ld s4, [s4 + 8]
+    ld s2, [r0 + 16]
+    ld s3, [r0 + 8]
+    ld s4, [s4 + 8]
+    mov r1, s3
+    mov r2, s4
+    shl r1, 3
+    shl r2, 3
+    add r1, s0
+    add r2, s0
+    ld r1, [r1 + 64]
+    ld r2, [r2 + 64]
+    jne r1, r2, attempt
+    mov r0, s0
+    call next_word
+    jlt r0, 0, duplicate
+    mov r0, s3
+    mov s3, s4
+    mov s4, r0
+duplicate:
+    ; Copy s2 bits from s3 into s4. Equal-shaped siblings never overlap.
+    ld r0, [s0 + 632]
+    mov r1, r0
+    shrv r1, s3
+    mov r2, r0
+    shrv r2, s4
+    xor r1, r2
+    set r2, 1
+    shlv r2, s2
+    sub r2, 1
+    and r1, r2
+    shlv r1, s4
+    xor r0, r1
+    ld r1, [s0 + 608]
+    ld r2, [s0 + 624]
+search_seen:
+    ld r3, [r1 + 0]
+    jeq r3, r0, attempt
+    add r1, 8
+    sub r2, 1
+    jne r2, 0, search_seen
+    st [s0 + 656], r0
+    call spawn
+    set s4, 2
+    jmp draw_case
+done:
     set r0, 1
+    c.leave
+
+; Sample [0,s2) from a high half-word including the rare carry correction.
+index:
+    mov r0, s0
+    call next_word
+    shr r0, 32
+    mul r0, s2
+    mov r1, r0
+    shr r0, 32
+    set r2, 0xffffffff
+    and r1, r2
+    add r1, s2
+    set r2, 0x100000000
+    jle r1, r2, index_done
+    sub r1, s2
+    push r0
+    push r1
+    mov r0, s0
+    call next_word
+    shr r0, 32
+    mul r0, s2
+    shr r0, 32
+    pop r1
+    add r0, r1
+    shr r0, 32
+    pop r1
+    add r0, r1
+index_done:
+    return
+
+; Group structural labels in opening order. Compare the preorder arity
+; sequence, ignoring probabilities. Each retained group has at least two
+; occurrences. The start positions are already sorted.
+group_spans:
+    ld s2, [s0 + 592]
+    ld s3, [s0 + 600]
+    ld s4, [s0 + 584]
+group_next:
+    jge s2, s3, groups_done
+    ld r0, [s2 + 32]
+    jne r0, 0, advance
+    mov r0, s2
+    set r1, 0
+scan:
+    ld r2, [s2 + 24]
+    sub r2, s2
+    ld r3, [r0 + 24]
+    sub r3, r0
+    jne r2, r3, skip
+    mov r3, s2
+    mov r4, r0
+compare:
+    ld r5, [r3 + 0]
+    ld r6, [r4 + 0]
+    jne r5, r6, skip
+    add r3, 40
+    add r4, 40
+    sub r2, 40
+    jne r2, 0, compare
+    mov r2, r1
+    shl r2, 3
+    add r2, s4
+    st [r2 + 8], r0
+    add r1, 1
+    st [r0 + 32], r1
+skip:
+    add r0, 40
+    jlt r0, s3, scan
+    jlt r1, 2, advance
+    st [s4 + 0], r1
+    add s4, 520
+    ld r0, [s0 + 616]
+    add r0, 1
+    st [s0 + 616], r0
+advance:
+    add s2, 40
+    jmp group_next
+groups_done:
+    return
+
+; The scalar harness in hegel.fi uses this callback.
+evaluate_property:
+    dev 2
     return
 include "hegel.fi"
 obj.end

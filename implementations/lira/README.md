@@ -72,6 +72,14 @@ which can change the next field.
 
 Lira walks the weights in order on one child stream per callback.
 The JSON device flattens the request and restores nesting in the reply.
-The worker accepts nonempty products up to 64 leaves, 32 levels and
-ten callbacks. It rejects longer tuple runs because copy mutations
-start after the tenth case.
+It accepts nonempty products up to 64 leaves, 32 levels and 100,000
+callbacks.
+
+## Try a copy
+
+Run `make FIAT=/path/to/fiatasm test-products` to compare the two
+shapes in [products.sh](products.sh). At seed zero they agree for ten
+cases. On case eleven the flat tuple contains four false values.
+Grouping the same fields in pairs gives `[[true, false], [false, false]]`.
+The additional pair boundaries give the scheduler a new way to copy
+earlier choices.

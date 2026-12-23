@@ -9,5 +9,5 @@ let package = Package(
         .target(name: "Aufheben", dependencies: ["CZlib"]),
         .target(name: "Conformance", dependencies: ["Aufheben"]),
         .executableTarget(name: "Check", dependencies: ["Conformance"]),
-        .testTarget(name: "EngineTests", dependencies: ["Aufheben"])
+        .testTarget(name: "EngineTests", dependencies: ["Aufheben", "Conformance"])
     ])

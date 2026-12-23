@@ -67,6 +67,8 @@ private enum JSON: Decodable, Equatable {
         case "tuple": .tuple(self["parts"].list!.map(\.shape))
         case "branch": .branch(self["parts"].list!.map(\.shape))
         case "sequence": .sequence(self["element"].shape)
+        // Probability constrains the leaf without changing its enclosing tuple label.
+        case "weighted": .named("boolean")
         default: .named(self["kind"].text!)
         }
     }
@@ -490,12 +492,16 @@ public struct Harness {
         return .object(["trace":.array(events),"result":result])
     }
 
+    func response(to line: String, decoder: JSONDecoder = JSONDecoder()) throws -> String {
+        try run(decoder.decode(JSON.self, from: Data(line.utf8))).encoded
+    }
+
     public func main() throws {
         let paths = CommandLine.arguments.dropFirst()
         let decoder = JSONDecoder()
         if paths.isEmpty {
             while let line = readLine() {
-                do { print(try run(decoder.decode(JSON.self,from: Data(line.utf8))).encoded) }
+                do { print(try response(to: line, decoder: decoder)) }
                 catch { print(JSON.object(["error":.string(String(describing:error))]).encoded) }
                 fflush(nil)
             }

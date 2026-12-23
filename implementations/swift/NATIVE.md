@@ -164,3 +164,17 @@ with Swift’s integer list reducer. A child reserves a tape position at
 creation and accumulates its own choices until the callback returns.
 Completed leaf attempts can reuse a recorded outcome. Missing fields
 still produce interrupted callbacks, including their empty spans.
+
+## Boolean tuple shape
+
+Both Swift paths use [the same program translator](Sources/Conformance/Harness.swift).
+A fair flag and an explicitly weighted flag share one label in a tuple
+shape. Their probabilities remain separate choice constraints. Distinct
+labels prevented the mutation scheduler from recognizing repeated pairs.
+
+[The regression](Tests/EngineTests/BooleanProducts.swift) draws two pairs
+at seed 1, budget 12. The first pair starts with a fair flag and the
+second with a weighted flag of probability 0.5. Their respective final
+flags are forced false and true. Callback 11 must produce
+`[[false,false],[false,true]]`. Each Swift path matched 480 histories,
+including 96 regrouped Boolean products, using Swift 6.4.2.

@@ -2025,6 +2025,35 @@
           "boolean-copy-forced.json": "Two forced draws · 24 cases"
         }
       }
+    },
+    {
+      "id": "F232",
+      "category": "Generation",
+      "title": "Two pairs give the engine a new place to copy",
+      "case": "Draw a fair flag, a forced false, a half-weighted flag and a forced false. Use seed 1465921 and eleven cases.",
+      "body": "Group the four fields into pairs. The first uses a fair Boolean and the second spells out its probability as `0.5`. Both pairs have the same structure. Their values agree with the flat run through the tenth case.\n\n| Layout | Callback 11 in the reference |\n| --- | --- |\n| Four separate fields | `[true, false, false, false]` |\n| Two pairs | `[[false, false], [true, false]]` |\n\nBoth OCaml paths, Odin, Haskell, SBCL and both Swift paths originally returned `[[true, false], [false, false]]` for the second row. They recognized the two kinds of Boolean leaf as equivalent but kept different labels on the enclosing pairs. That removed the opportunity to copy a whole pair. The repair makes structural labels agree recursively. Each leaf still records its own probability.\n\n[Try the example in Dart](implementations/dart/README.md#keep-pairs-together). The first table covers 35 paths. The follow-up reruns the seven affected paths and adds the seven that previously stopped before callback eleven. It also repeats the earlier stream tests.",
+      "matrix": "boolean-block-matrix.json",
+      "campaigns": {
+        "boolean-block-flat.json": "Flat leaves",
+        "boolean-block-grouped.json": "Repeated tuples",
+        "boolean-block-nested.json": "Nested tuples"
+      },
+      "followup": {
+        "matrix": "boolean-block-recheck.json",
+        "campaigns": {
+          "boolean-stream-plain.json": "Control tuple · 1–10 cases",
+          "boolean-stream-forced.json": "Forced pair · 1–10 cases",
+          "boolean-stream-fair.json": "Extra fair draw · 1–10 cases",
+          "boolean-stream-weighted.json": "Weighted draw · 1–10 cases",
+          "boolean-copy-plain.json": "Control tuple · 24 cases",
+          "boolean-copy-forced.json": "Forced pair · 24 cases",
+          "boolean-copy-fair.json": "Extra fair draw · 24 cases",
+          "boolean-copy-weighted.json": "Weighted draw · 24 cases",
+          "boolean-block-flat.json": "Flat leaves",
+          "boolean-block-grouped.json": "Repeated tuples",
+          "boolean-block-nested.json": "Nested tuples"
+        }
+      }
     }
   ]
 }

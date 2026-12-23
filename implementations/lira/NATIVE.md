@@ -10,3 +10,10 @@ Fiat with `make` at the root of its checkout.
 and JSON transport. The devices share proposal state within a single
 thread. They never read the random state. No Rust core or other port is
 linked. Other Fiat targets have not been tested.
+
+For tuple runs, the JSON device supplies the tree in preorder and storage
+for previous tapes. [worker.fi](worker.fi) groups identical subtrees by
+arity, selects donors, tests the first probability, and copies a range of
+bits. It compares proposals with previous tapes before restoring forced
+values. The scheduler uses a 64-bit word per tape, hence the 64-field
+limit. The scalar example still runs without JSON support.
