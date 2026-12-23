@@ -5380,3 +5380,33 @@ for ((i=0; i<${#all[@]}; i+=3)); do
 done
 python list_replay.py "${commands[@]}" --record /tmp/list-markers-after-replay.json --ids "${ids[@]}"
 ```
+
+## Rattle evidence
+
+See the [experimental port](../implementations/rattle/README.md) for
+the compiler pin, worker and standalone verifier. Use only the native
+Bazel executable for worker ID `rattle`. The supplementary rustc harness
+strips contracts and must stay outside the ranked matrix. For a native
+sample after a checked build, run from this directory with the pinned
+Python oracle environment active.
+
+```sh
+python matrix.py --out /tmp/rattle-native.json \
+  --worker rattle ../implementations/rattle/bazel-bin/worker/worker
+```
+
+Review the input triples, worker revision, unsupported requests and
+differing events before merging evidence. The matrix measures sampled
+trace agreement. It does not assess proofs.
+
+The [native comparison](reports/rattle-native.json) used fadd92d,
+hegeltest 0.6.1 and libhegel 0.53.8. Reproduce its 608 inputs with
+
+```sh
+python differential.py --seed 13767128339819841347 --vary-budget --cases 32 \
+  --family boolean --family integer --family dependent --family list --family flags \
+  --family palette --family product --family branch --family records --family nested \
+  --family weighted --family threshold --family even --family mapped --family mapped-even \
+  --family sparse --family window --family divisible --family exhausted \
+  --out /tmp/rattle-fresh.json --worker ../implementations/rattle/bazel-bin/worker/worker
+```

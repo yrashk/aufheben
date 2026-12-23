@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 import oracle
+from historical_workers import workers_33
 from differential import BUDGETS, compare, h, ref
 from list_minima import draw_case
 
@@ -33,7 +34,7 @@ class ListMinima(unittest.TestCase):
         cases = {k: dict(blob=c["blob"], expected=e) for k, c, e in probes()}
         self.assertEqual(first["cases"], cases)
         self.assertEqual(len(cases), 21)
-        self.assertEqual(first["workers"].keys(), json.loads((root / "matrix.json").read_text())["workers"].keys())
+        self.assertEqual(first["workers"].keys(), workers_33(json.loads((root / "matrix.json").read_text())))
         repaired = set(replay["passing_callbacks"])
         self.assertEqual(len(repaired), 12)
         for k in ("revision", "hegeltest", "libhegel"):
@@ -96,7 +97,7 @@ class ListMinima(unittest.TestCase):
         before = read("list-forced-before")
         after = read("list-forced-racket")
         self.assertEqual(before["inputs"], dict(probes()))
-        self.assertEqual(before["workers"].keys(), read("matrix")["workers"].keys())
+        self.assertEqual(before["workers"].keys(), workers_33(read("matrix")))
         for field in ("inputs", "hegeltest", "libhegel"):
             self.assertEqual(before[field], after[field])
         canonical = before["workers"]["racket"]["continue"]
@@ -115,7 +116,7 @@ class ListMinima(unittest.TestCase):
         root = Path(__file__).parent / "reports"
         current = json.loads((root / "list-replay-current.json").read_text())
         matrix = json.loads((root / "matrix.json").read_text())
-        self.assertEqual(set(current["passing_callbacks"]), matrix["workers"].keys() - {"blood", "clever", "v"})
+        self.assertEqual(set(current["passing_callbacks"]), workers_33(matrix) - {"blood", "clever", "v"})
         self.assertEqual(current["errors"], {})
         for key in ("request", "inputs", "failures", "nonfailures", "hegeltest", "libhegel"):
             self.assertEqual(after[key], report[key])

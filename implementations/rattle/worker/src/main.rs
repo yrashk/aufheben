@@ -1,0 +1,484 @@
+mod blob;
+mod json;
+mod mutation;
+mod shrink;
+mod verify;
+use aufheben::stream::{Case, Runner};
+use json::Json;
+use mutation::{shape, Bounds, Mutator, Tape, Value};
+use std::io::{self, BufRead, Write};
+
+struct Draw {
+    case: Option<Case>,
+    tape: Tape,
+    prefix: Vec<Value>,
+    nodes: Vec<String>,
+    remaining: usize,
+}
+
+fn integer_json(x: i64) -> String {
+    if x == i64::MIN {
+        format!(r#"["integer","{x}"]"#)
+    } else {
+        x.to_string()
+    }
+}
+
+impl Draw {
+    fn integer(&mut self, lo: i32, hi: i32) -> Option<i32> {
+        self.bounded(lo, hi, false)
+    }
+
+    fn bounded(&mut self, lo: i32, hi: i32, dependent: bool) -> Option<i32> {
+        let span = self.tape.start("raw.int");
+        if self.case.is_some() && (lo < -255 || hi > 255 || lo > hi || hi - lo >= 256) {
+            return None;
+        }
+        let x = match self.prefix.get(self.tape.values.len()) {
+            Some(Value::Int(x)) if self.case.is_none() => {
+                aufheben::replay_integer(lo, hi, i32::try_from(*x).ok()?)?
+            }
+            _ if self.case.is_none() => return None,
+            Some(Value::Int(x)) if i64::from(lo) <= *x && *x <= i64::from(hi) => {
+                i32::try_from(*x).ok()?
+            }
+            Some(_) => {
+                let center = aufheben::simplest(lo, hi);
+                if dependent {
+                    center
+                } else if center < hi {
+                    center + 1
+                } else {
+                    (center - 1).max(lo)
+                }
+            }
+            None => self.case.as_mut()?.integer(lo, hi)?,
+        };
+        self.tape.values.push(Value::Int(i64::from(x)));
+        self.tape.bounds.push(Bounds::Int(lo, hi));
+        self.tape.end(span);
+        self.nodes.push(format!(r#"{{"type":"integer","value":{x},"was_forced":false,"constraints":{{"min_value":{lo},"max_value":{hi},"weights":null,"shrink_towards":0}}}}"#));
+        Some(x)
+    }
+
+    fn flag(&mut self, p: f64, x: bool, forced: bool) -> bool {
+        self.tape.values.push(Value::Flag(x));
+        self.tape.bounds.push(Bounds::Flag(p));
+        self.nodes.push(format!(
+            r#"{{"type":"boolean","value":{x},"was_forced":{forced},"constraints":{{"p":{p:?}}}}}"#
+        ));
+        x
+    }
+
+    fn value(&mut self, p: &Json) -> Option<String> {
+        let group = self.tape.start(&shape(p)?);
+        let value = self.inner(p)?;
+        self.tape.end(group);
+        Some(value)
+    }
+    fn inner(&mut self, p: &Json) -> Option<String> {
+        self.remaining = self.remaining.checked_sub(1)?;
+        let kind = p.get("kind")?.text()?;
+        match kind {
+            "boolean" | "weighted" => {
+                let prob = if kind == "boolean" {
+                    0.5
+                } else {
+                    p.get("p")?.number()?.parse().ok()?
+                };
+                let group = self.tape.start("boolean");
+                let raw = self.tape.start("raw.bool");
+                if !(0.0 <= prob && prob <= 1.0) {
+                    return None;
+                }
+                let b = match self.prefix.get(self.tape.values.len()) {
+                    Some(Value::Flag(b)) if self.case.is_none() => {
+                        aufheben::replay_flag(prob == 0.0 || prob == 1.0, prob == 1.0, *b)?
+                    }
+                    _ if self.case.is_none() => return None,
+                    Some(Value::Flag(b)) if prob > 0.0 && prob < 1.0 => *b,
+                    Some(_) => prob != 0.0,
+                    None => self.case.as_mut()?.boolean(prob)?,
+                };
+                self.flag(prob, b, prob == 0.0 || prob == 1.0);
+                self.tape.end(raw);
+                self.tape.end(group);
+                Some(b.to_string())
+            }
+            "integer" | "affine" if self.case.is_none() => {
+                let number = |k: &str| p.get(k)?.number()?.parse::<i64>().ok();
+                let lo = number("lo")?;
+                let hi = number("hi")?;
+                let Value::Int(raw) = *self.prefix.get(self.tape.values.len())? else {
+                    return None;
+                };
+                let x = aufheben::replay_i64(lo, hi, raw)?;
+                self.tape.values.push(Value::Int(x));
+                let minimum = integer_json(lo);
+                let maximum = integer_json(hi);
+                let value = integer_json(x);
+                self.nodes.push(format!(r#"{{"type":"integer","value":{value},"was_forced":false,"constraints":{{"min_value":{minimum},"max_value":{maximum},"weights":null,"shrink_towards":0}}}}"#));
+                if kind == "integer" {
+                    Some(value)
+                } else {
+                    Some(integer_json(
+                        x.checked_mul(number("scale")?)?
+                            .checked_add(number("offset")?)?,
+                    ))
+                }
+            }
+            "integer"
+                if p.only(&[
+                    "kind",
+                    "lo",
+                    "hi",
+                    "fail_at",
+                    "fail_through",
+                    "multiple_of",
+                    "even_only",
+                    "suppress_filter",
+                ]) =>
+            {
+                Some(self.integer(p.int("lo")?, p.int("hi")?)?.to_string())
+            }
+            "affine"
+                if p.only(&[
+                    "kind",
+                    "lo",
+                    "hi",
+                    "scale",
+                    "offset",
+                    "fail_at",
+                    "fail_through",
+                    "multiple_of",
+                    "even_only",
+                    "suppress_filter",
+                ]) =>
+            {
+                let group = self.tape.start("integer");
+                let x = self.integer(p.int("lo")?, p.int("hi")?)?;
+                self.tape.end(group);
+                Some(
+                    x.checked_mul(p.int("scale")?)?
+                        .checked_add(p.int("offset")?)?
+                        .to_string(),
+                )
+            }
+            "constant" => Some(p.get("value")?.encode()),
+            "sample" | "branch" => {
+                let a = p
+                    .get(if kind == "sample" { "values" } else { "parts" })?
+                    .array()?;
+                let i = self.integer(0, i32::try_from(a.len()).ok()? - 1)?;
+                let child = a.get(i as usize)?;
+                if kind == "sample" {
+                    Some(child.encode())
+                } else {
+                    self.value(child)
+                }
+            }
+            "tuple" => {
+                let mut values = Vec::new();
+                for child in p.get("parts")?.array()? {
+                    values.push(self.value(child)?);
+                }
+                Some(format!("[{}]", values.join(",")))
+            }
+            "sequence" | "list"
+                if self.case.is_none()
+                    || p.only(&["kind", "lo", "hi", "minimum", "maximum", "element"]) =>
+            {
+                let min = p.int("minimum")?;
+                let max = p.int("maximum")?;
+                if min < 0 || max < min || max > 1024 {
+                    return None;
+                }
+                let prob = 1.0 - 1.0 / (2.0 + (min.max(5) as f64).min((max - min) as f64 / 2.0));
+                let mut values = Vec::new();
+                for i in 0..=max {
+                    if min != max {
+                        let forced = i < min || i == max;
+                        let more = if self.case.is_none() {
+                            let Value::Flag(bit) = *self.prefix.get(self.tape.values.len())? else {
+                                return None;
+                            };
+                            aufheben::replay_flag(forced, i < min, bit)?
+                        } else if forced {
+                            i < min
+                        } else {
+                            match self.prefix.get(self.tape.values.len()) {
+                                Some(Value::Flag(b)) => *b,
+                                Some(_) => true,
+                                None => self.case.as_mut()?.continuation(prob),
+                            }
+                        };
+                        if !self.flag(prob, more, forced) {
+                            break;
+                        }
+                    } else if i == max {
+                        break;
+                    }
+                    values.push(if kind == "sequence" {
+                        self.value(p.get("element")?)?
+                    } else {
+                        self.remaining = self.remaining.checked_sub(1)?;
+                        self.integer(p.int("lo")?, p.int("hi")?)?.to_string()
+                    });
+                }
+                Some(format!("[{}]", values.join(",")))
+            }
+            _ => None,
+        }
+    }
+
+    fn draws(&mut self, p: &Json) -> Option<String> {
+        if p.get("kind")?.text()? == "dependent" {
+            let lo = p.int("lo")?;
+            let hi = p.int("hi")?;
+            let a = self.integer(lo, hi)?;
+            let b = self.integer(lo, hi)?;
+            let c = self.bounded(a.min(b), a.max(b), true)?;
+            Some(format!("[{a},{b},{c}]"))
+        } else {
+            Some(format!("[{}]", self.value(p)?))
+        }
+    }
+}
+
+fn generate(p: &Json, seed: u64, budget: usize) -> Option<String> {
+    if budget == 0 || budget > 10000 {
+        return None;
+    }
+    let mut runner = Runner::new(seed, budget);
+    let mut trace = Vec::new();
+    let mut mutations = Mutator::default();
+    let mut valid = 0;
+    let mut rejected = 0;
+    let mut result = String::from(r#"{"status":"pass"}"#);
+    while valid < budget {
+        let prefix = mutations.prefix(&mut runner);
+        let source = prefix.is_none() && valid >= 9;
+        let mut draw = Draw {
+            case: Some(runner.next_case()),
+            tape: Tape::default(),
+            prefix: prefix.unwrap_or_default(),
+            nodes: Vec::new(),
+            remaining: 4096,
+        };
+        let values = draw.draws(p)?;
+        let empty = draw.nodes.is_empty();
+        let outcome = verdict(p, &values, false)?;
+        let nodes = draw.nodes.join(",");
+        trace.push(format!(r#"{{"phase":"generate","verdict":"{outcome}","draws":{values},"choice_nodes":[{nodes}]}}"#));
+        match outcome {
+            "reject" => {
+                rejected += 1;
+                if valid < 10
+                    && rejected >= 50
+                    && p.get("suppress_filter") != Some(&Json::Bool(true))
+                {
+                    result = String::from(r#"{"status":"health_check","check":"filter_too_much"}"#);
+                    break;
+                }
+                if rejected > 458 + 100 * valid {
+                    if valid == 0 {
+                        result = String::from(r#"{"status":"unsatisfiable"}"#);
+                    }
+                    break;
+                }
+            }
+            "fail" => {
+                let [Value::Int(initial)] = draw.tape.values.as_slice() else {
+                    return None;
+                };
+                result = shrink::failure(p, &mut trace, i32::try_from(*initial).ok()?)?;
+                break;
+            }
+            _ => {
+                if empty {
+                    break;
+                }
+                valid += 1;
+            }
+        }
+        mutations.remember(draw.tape, source && outcome == "pass");
+    }
+    Some(format!(
+        r#"{{"trace":[{}],"result":{result}}}"#,
+        trace.join(",")
+    ))
+}
+
+fn request(line: &str) -> Option<String> {
+    let req = json::parse(line)?;
+    if req.get("op").and_then(Json::text) == Some("replay") {
+        return replay(req.get("program")?, blob::decode(req.get("blob")?.text()?)?);
+    }
+    if !req.only(&["program", "seed", "budget"]) {
+        return None;
+    }
+    generate(
+        req.get("program")?,
+        req.get("seed")?.number()?.parse().ok()?,
+        req.get("budget")?.number()?.parse().ok()?,
+    )
+}
+
+fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--verify") {
+        return verify::stdin();
+    }
+    let mut out = io::stdout().lock();
+    for line in io::stdin().lock().lines() {
+        let Ok(line) = line else { break };
+        let response = request(&line)
+            .unwrap_or_else(|| r#"{"error":"invalid or unsupported request"}"#.into());
+        if writeln!(out, "{response}").is_err() || out.flush().is_err() {
+            break;
+        }
+    }
+}
+
+#[test]
+fn isolated_requests() {
+    let line = r#"{"program":{"kind":"integer","lo":-100,"hi":-1},"seed":0,"budget":2}"#;
+    let a = request(line).unwrap();
+    assert!(a.contains("\"draws\":[-22]"));
+    assert!(request("{}").is_none());
+    assert_eq!(request(line), Some(a));
+}
+
+// Reduced from the pre-mutation differential run in witnesses/.
+#[test]
+fn tenth_case_supplies_copy_candidates() {
+    let p = json::parse(r#"{"kind":"dependent","lo":0,"hi":1}"#).unwrap();
+    let result = generate(&p, 15755400392279383411, 11).unwrap();
+    let obj = json::parse(&result).unwrap();
+    let last = &obj.get("trace").unwrap().array().unwrap()[10];
+    assert_eq!(last.get("draws").unwrap().encode(), "[0,0,0]");
+}
+
+fn verdict(p: &Json, draws: &str, replay: bool) -> Option<&'static str> {
+    let kind = p.get("kind")?.text()?;
+    if !matches!(kind, "integer" | "list" | "affine") {
+        return Some(if replay { "fail" } else { "pass" });
+    }
+    let fields = json::parse(draws)?;
+    let first = fields.array()?.first()?;
+    let n = if kind == "list" {
+        let mut sum = 0i64;
+        for item in first.array()? {
+            sum = sum.checked_add(item.number()?.parse().ok()?)?;
+        }
+        sum
+    } else {
+        first.number()?.parse().ok()?
+    };
+    if p.get("even_only") == Some(&Json::Bool(true)) && n % 2 != 0 {
+        return Some("reject");
+    }
+    if let Some(m) = p.get("multiple_of") {
+        if n.checked_rem(m.number()?.parse().ok()?)? != 0 {
+            return Some("reject");
+        }
+    }
+    if let Some(min) = p.get("fail_at") {
+        if n < min.number()?.parse::<i64>().ok()? {
+            return Some("pass");
+        }
+        if let Some(max) = p.get("fail_through") {
+            if n > max.number()?.parse::<i64>().ok()? {
+                return Some("pass");
+            }
+        }
+        Some("fail")
+    } else if replay {
+        None
+    } else {
+        Some("pass")
+    }
+}
+
+fn replay(p: &Json, prefix: Vec<Value>) -> Option<String> {
+    let mut draw = Draw {
+        case: None,
+        tape: Tape::default(),
+        prefix,
+        nodes: Vec::new(),
+        remaining: 4096,
+    };
+    let draws = draw.draws(p)?;
+    let outcome = verdict(p, &draws, true)?;
+    if outcome == "reject" {
+        return None;
+    }
+    let blob = blob::encode(&draw.tape.values);
+    let nodes = draw.nodes.join(",");
+    Some(format!(
+        r#"{{"event":{{"phase":"final","verdict":"{outcome}","draws":{draws},"choice_nodes":[{nodes}]}},"blob":"{blob}"}}"#
+    ))
+}
+
+#[test]
+fn strict_replay() {
+    let p = json::parse(r#"{"kind":"integer","lo":-2,"hi":3,"fail_at":3}"#).unwrap();
+    for bad in [
+        vec![],
+        vec![Value::Flag(false)],
+        vec![Value::Int(4)],
+        vec![Value::Int(-3)],
+    ] {
+        assert!(replay(&p, bad).is_none());
+    }
+    let response = replay(&p, vec![Value::Int(3), Value::Int(5)]).unwrap();
+    assert!(response.contains("AAEAAAAACgEAAAAD"));
+    assert!(replay(&p, vec![Value::Int(-2)])
+        .unwrap()
+        .contains("\"pass\""));
+    let flags = json::parse(
+        r#"{"kind":"sequence","element":{"kind":"weighted","p":1.0},"minimum":1,"maximum":2}"#,
+    )
+    .unwrap();
+    for bits in [
+        [false, true, false],
+        [true, false, false],
+        [true, true, true],
+    ] {
+        assert!(replay(&flags, bits.into_iter().map(Value::Flag).collect()).is_none());
+    }
+    assert!(replay(
+        &flags,
+        vec![Value::Flag(true), Value::Flag(true), Value::Flag(false)]
+    )
+    .is_some());
+}
+
+#[test]
+fn replay_preserves_values_across_signed_boundaries() {
+    for (lo, hi, x) in [
+        (2147483647i64, 2147483658i64, 2147483648i64),
+        (-2147483653, -2147483635, -2147483649),
+        (i64::MIN, i64::MIN + 1, i64::MIN),
+    ] {
+        let lower = integer_json(lo);
+        let upper = integer_json(hi);
+        let program = json::parse(&format!(
+            r#"{{"kind":"integer","lo":{lower},"hi":{upper},"fail_at":{lower}}}"#
+        ))
+        .unwrap();
+        let tape = blob::encode(&[Value::Int(x)]);
+        let event = replay(&program, blob::decode(&tape).unwrap()).unwrap();
+        let response = json::parse(&event).unwrap();
+        assert_eq!(response.get("blob").unwrap().text(), Some(tape.as_str()));
+        assert_eq!(
+            response
+                .get("event")
+                .unwrap()
+                .get("draws")
+                .unwrap()
+                .encode(),
+            format!("[{}]", integer_json(x))
+        );
+        assert!(replay(&program, vec![Value::Int(hi + 1)]).is_none());
+    }
+}

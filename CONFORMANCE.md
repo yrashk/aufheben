@@ -3902,3 +3902,37 @@ the expected canonical choices and compare the consumed tape separately.
 The new probes are supplemental. Rechecking the ranked sample preserved
 every worker's score. The result leaves the stream, float and address
 gaps above open, along with behavior outside these finite tests.
+
+## Experimental Rattle
+
+At fadd92d, [Rattle](implementations/rattle/README.md) passed 15 native
+tests and the linked worker verdict. AnTT checked the 17 total functions
+and methods in the library, including signed replay, forced Boolean
+choices, bounded interval projection, offset round trips and local shrink
+ordering. The contracts do not cover the full generator or shrink schedule.
+
+The standalone verifier matched 477 frozen generation histories, skipped
+262 and independently replayed all 198 failures. The native worker matched
+[608 fresh runs](properties/reports/rattle-native.json) across 19 families.
+On the shared sample it matched 223 inputs, returned unsupported errors
+for 785 and differed on none of the returned traces. It matched all six
+inputs for 29 of 168 families. Collection shrinking, compressed output,
+wide generation and floating-point choices remain open.
+
+The [extended contracts](implementations/rattle/README.md#additional-checked-kernels)
+add multiply-high sampling equivalence, minimum signed byte widths,
+one-byte and Boolean round trips, and an independent total binary search
+for the least failing nonnegative threshold choice. Both native targets
+passed again (18 tests). A rerun at 178859c matched the earlier matrix
+results on the same 1,008 inputs. The [negative control](properties/reports/rattle-control.json)
+detected every deliberately altered forced flag.
+
+The [signed replay campaign](implementations/rattle/README.md#signed-64-bit-replay-probes)
+checks compressed input as well as raw envelopes. All 1,042 valid responses
+matched and all 640 invalid probes were rejected after widening scalar
+replay to signed 64-bit values. This adds a checked identity and rejection
+contract for signed 64-bit choices. The native suite now has 20 tests.
+
+After the catalog expanded to 170 families, the 178859c worker matched
+223 of 1,020 inputs across the same 29 complete families. It reported
+797 unsupported inputs and no differing returned traces.
