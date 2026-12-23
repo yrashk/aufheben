@@ -14,8 +14,11 @@
   (if (and (integer? x) (>= (abs (bigint x)) 9223372036854775808N))
     ["integer" (str x)] x))
 
-(defn- generator [{:keys [kind p lo hi scale offset parts minimum maximum element value values divisor depth leaves]}]
+(defn- generator [{:keys [kind p lo hi scale offset parts minimum maximum element value values divisor depth leaves base prefix mixed version allow_nil]}]
   (case kind
+    "ipv4" (if base (g/ipv4 base prefix) (g/ipv4))
+    "ipv6" (if mixed (g/ip-address) (g/ipv6))
+    "uuid" (g/uuid {:version (when (pos? version) version) :allow-nil? allow_nil})
     "counted" nil
     "tree" (g/recursive {:max-depth depth :max-leaves leaves} (g/wide-integer lo hi)
                         (fn [child] (g/tuple child child)))
@@ -45,8 +48,16 @@
     ("tuple" "branch") (every? supported? parts)
     "sequence" (supported? element)
     "list" (or (nil? fail_at) (and (or (< minimum maximum) (= 2 minimum maximum)) (= 0 lo)))
-    ("tree" "permutation" "subsequence" "dict" "integer" "dependent" "affine" "weighted" "boolean" "constant" "sample" "set" "unique" "filter" "flatmap") true
+    ("ipv4" "ipv6" "uuid" "tree" "permutation" "subsequence" "dict" "integer" "dependent" "affine" "weighted" "boolean" "constant" "sample" "set" "unique" "filter" "flatmap") true
     false))
+
+(defn- portable [v]
+  (cond
+    (set? v) ["set" (vec (sort v))]
+    (instance? java.net.Inet4Address v) (.getHostAddress v)
+    (instance? java.net.Inet6Address v) (format "%032x" (java.math.BigInteger. 1 (.getAddress v)))
+    (instance? java.util.UUID v) (.replace (str v) "-" "")
+    :else v))
 
 (defn run [request]
   (let [{:keys [op seed budget program blob]} (postwalk decode request)
@@ -61,7 +72,7 @@
                       :observe (fn [event]
                                 (vswap! events conj
                                   (update event :draws
-                                    #(mapv (fn [v] (if (set? v) ["set" (vec (sort v))] v)) %))))}
+                                    #(mapv portable %))))}
                replay (assoc :reproduce-failure blob)
                suppress_filter (assoc :suppress-health-checks [:filter-too-much]))
         report (h/test! opts

@@ -337,3 +337,26 @@
                    (assert (<= (count xs) 17))
                    (assert (<= (reduce + xs) 17))))]
     (is (:passed? report))))
+
+(deftest network-values
+  (let [result (h/test! {:seed 1452043 :test-cases 128}
+                 (h/let [ip (g/ipv4 0xc0000200 24)
+                         ip6 (g/ipv6)
+                         v (g/integer 1 5)
+                         id (g/uuid {:version v})]
+                   (assert (.startsWith (.getHostAddress ip) "192.0.2."))
+                   (assert (= 16 (alength (.getAddress ip6))))
+                   (assert (= v (.version id)))
+                   (assert (= 2 (.variant id)))))]
+    (is (:passed? result)))
+  (is (thrown? IllegalArgumentException (g/ipv4 1 16)))
+  (is (thrown? IllegalArgumentException (g/uuid {:version 4 :allow-nil? true}))))
+
+(deftest uuid-replay
+  (let [blob (tape/encode [3 16])
+        run (fn [version]
+              (h/test! {:reproduce-failure blob}
+                (h/let [id (g/uuid {:version version})]
+                  (assert (not= "00000000-0000-1003-8000-000000000010" (str id))))))]
+    (is (= blob (get-in (run 1) [:failures 0 :reproduce-blob])))
+    (is (= :error (:status (run 2))))))

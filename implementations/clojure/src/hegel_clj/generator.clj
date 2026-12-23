@@ -49,16 +49,18 @@
                         (pos? p)))]
      (grouped :boolean (:sample raw)))))
 
-(defn- raw-integer [lo hi dependent?]
+(defn- integer-field [lo hi dependent?]
   (when-not (and (integer? lo) (integer? hi) (<= lo hi))
     (throw (IllegalArgumentException. "invalid integer bounds")))
   (let [center (min hi (max lo 0))
         repair (cond dependent? center (< center hi) (inc' center)
                      (> center lo) (dec' center) :else center)]
-    (grouped :int
-      #(choice % "integer" {:min_value lo :max_value hi :shrink_towards 0 :weights nil}
+    #(choice % "integer" {:min_value lo :max_value hi :shrink_towards 0 :weights nil}
                false (fn [v] (and (integer? v) (<= lo v hi)))
-               (fn [rng] (if rng (stream/draw rng lo hi) center)) repair))))
+               (fn [rng] (if rng (stream/draw rng lo hi) center)) repair)))
+
+(defn- raw-integer [lo hi dependent?]
+  (grouped :int (integer-field lo hi dependent?)))
 
 (defn wide-integer [lo hi] (grouped :integer (:sample (raw-integer lo hi false))))
 (defn dependent-integer [lo hi] (grouped :integer (:sample (raw-integer lo hi true))))
@@ -202,3 +204,114 @@
                              ((:sample g) tc)))
                          (fn [again forced]
                            (decision 0.5 forced #(if (and % (not forced)) again false)))))))))
+
+;; Ordered special networks from Hegel special.rs (LICENSE.hegel).
+;; Pairs hold network bases and the number of host bits.
+(def ^:private v4-networks
+  [[0x00000000 24]
+   [0x0a000000 24]
+   [0x64400000 22]
+   [0x7f000000 24]
+   [0xa9fe0000 16]
+   [0xac100000 20]
+   [0xc0000000 8]
+   [0xc0000000 3]
+   [0xc0000008 0]
+   [0xc0000009 0]
+   [0xc000000a 0]
+   [0xc00000aa 0]
+   [0xc00000ab 0]
+   [0xc0000200 8]
+   [0xc01fc400 8]
+   [0xc034c100 8]
+   [0xc0586300 8]
+   [0xc0a80000 16]
+   [0xc0af3000 8]
+   [0xc6120000 17]
+   [0xc6336400 8]
+   [0xcb007100 8]
+   [0xf0000000 28]
+   [0xffffffff 0]])
+(def ^:private v6-networks
+  [[0x00000000000000000000000000000001 0]
+   [0x00000000000000000000000000000000 0]
+   [0x00000000000000000000ffff00000000 32]
+   [0x0064ff9b000000000000000000000000 32]
+   [0x0064ff9b000100000000000000000000 80]
+   [0x01000000000000000000000000000000 64]
+   [0x20010000000000000000000000000000 105]
+   [0x20010000000000000000000000000000 96]
+   [0x20010001000000000000000000000001 0]
+   [0x20010001000000000000000000000002 0]
+   [0x20010002000000000000000000000000 80]
+   [0x20010003000000000000000000000000 96]
+   [0x20010004011200000000000000000000 80]
+   [0x20010010000000000000000000000000 100]
+   [0x20010020000000000000000000000000 100]
+   [0x20010db8000000000000000000000000 96]
+   [0x20020000000000000000000000000000 112]
+   [0x2620004f800000000000000000000000 80]
+   [0xfc000000000000000000000000000000 121]
+   [0xfe800000000000000000000000000000 118]])
+
+(defn- field [tc hi]
+  ((integer-field 0 hi false) tc))
+
+(defn- network-value [tc networks]
+  (let [[base bits] (networks (int (field tc (dec (count networks)))))]
+    (+ base (field tc (dec (stream/pow2 bits))))))
+
+(defn- octets [width n]
+  (let [x (biginteger n)]
+    (byte-array (for [i (reverse (range width))]
+                  (.byteValue (.shiftRight x (* 8 i)))))))
+
+(defn- sample-v4 [tc]
+  (java.net.InetAddress/getByAddress
+    (if (zero? (field tc 1))
+      (byte-array (repeatedly 4 #(unchecked-byte (int (field tc 255)))))
+      (octets 4 (network-value tc v4-networks)))))
+
+(defn ipv4
+  "Generate an Inet4Address, optionally in a canonical IPv4 subnet."
+  ([] (->Generator sample-v4))
+  ([base prefix]
+   (when-not (and (integer? base) (integer? prefix) (<= 0 prefix 32) (<= 0 base 4294967295))
+     (throw (IllegalArgumentException. "invalid IPv4 network")))
+   (let [size (stream/pow2 (- 32 prefix))]
+     (when-not (zero? (mod base size))
+       (throw (IllegalArgumentException. "noncanonical IPv4 network")))
+     (let [draw (integer-field base (dec (+ base size)) false)]
+       (->Generator #(java.net.InetAddress/getByAddress (octets 4 (draw %))))))))
+
+(defn- words128 [tc]
+  (let [size (stream/pow2 64) hi (dec size)]
+    (+ (* size (field tc hi)) (field tc hi))))
+
+(defn- sample-v6 [tc]
+  ;; The generic factory collapses IPv4-mapped addresses to four bytes.
+  (java.net.Inet6Address/getByAddress nil
+    (octets 16 (if (zero? (field tc 1)) (words128 tc) (network-value tc v6-networks))) (int -1)))
+
+(defn ipv6 [] (->Generator sample-v6))
+(defn ip-address []
+  (->Generator #(if (zero? (field % 1)) (sample-v4 %) (sample-v6 %))))
+
+(defn uuid
+  "Generate a java.util.UUID. Specify :version 1..5 or :allow-nil? true."
+  ([] (uuid {}))
+  ([{:keys [version allow-nil?]}]
+   (when (and (some? version) (or allow-nil? (not (#{1 2 3 4 5} version))))
+     (throw (IllegalArgumentException. "invalid UUID options")))
+   (->Generator
+     (fn [tc]
+       (if (and allow-nil? (choice tc "boolean" {:p 0.1} false boolean?
+                                  #(and (some? %) (stream/coin % 0.1)) true))
+         (java.util.UUID. 0 0)
+         (let [bits (words128 tc)
+               n (biginteger (if version bits (max 1 bits)))
+               hi (.longValue (.shiftRight n 64)) lo (.longValue n)]
+           (if version
+             (java.util.UUID. (bit-or (bit-and-not hi 0xf000) (bit-shift-left (clojure.core/long version) 12))
+                              (bit-or Long/MIN_VALUE (bit-and lo 0x3fffffffffffffff)))
+             (java.util.UUID. hi lo))))))))

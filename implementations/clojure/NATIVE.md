@@ -86,3 +86,8 @@ can exhaust the supplied prefix or draw a bounded suffix from a fresh
 stream. The algorithm follows the counted passes in
 [the Go port](../go/counted.go) and [the Python port](../python/hegel/counted.py).
 The adapted upstream macros are unchanged.
+
+The shared generator namespace builds JVM address and UUID objects from
+raw fields. The network order follows Hegel special.rs under
+[MIT](LICENSE.hegel). Separate component draws carry no mutation spans.
+The worker alone renders network bytes and UUIDs in the comparison format.

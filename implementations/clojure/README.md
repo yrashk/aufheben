@@ -280,3 +280,17 @@ python differential.py --seed 1452008 --cases 12 --vary-budget "${families[@]}" 
 python differential.py --seed 1452009 --cases 20 --vary-budget "${families[@]}" --out /tmp/clj-adapted.json --worker "$a"
 python counted_replay.py reports/counted-replay.json --worker "$w" --worker "$a"
 ```
+
+### Addresses and UUIDs
+
+`(g/ipv4)`, `(g/ipv6)` and `(g/ip-address)` produce JVM address objects.
+`(g/ipv4 0xc0000200 24)` includes both endpoints of the network.
+`(g/uuid {:version 4})` generates a java.util.UUID. Versions 1 through 5
+are supported. Only an unversioned UUID may use `{:allow-nil? true}`.
+
+Both frontends share these generators. The native tests check subnet
+membership, bit fields and a version change on the same tape. The
+[initial campaign](../../properties/reports/clojure-addresses-before.json)
+exposed a name collision with `g/long`. After qualifying the numeric cast
+all 128 varied-budget programs matched on the adapted path. General
+address shrinking remains unverified.

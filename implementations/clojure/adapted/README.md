@@ -35,3 +35,6 @@ for shared engine limits.
 The additional [counted integer API](../README.md#counted-integer-draws)
 invokes this frontend’s native `draw!` for each choice. It shares the
 counted reducer and JSON worker with the independent Clojure frontend.
+
+The retained macros also accept the [shared address and UUID generators](../README.md#addresses-and-uuids).
+The extension uses the same Clojure choice stream as the other native generators.
