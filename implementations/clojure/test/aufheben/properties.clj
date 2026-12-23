@@ -21,6 +21,10 @@
   (let [prefix (biginteger 91020243411355680035258945N)
         x (+' prefix (.shiftLeft prefix 8000) (.shiftLeft java.math.BigInteger/ONE 8104))]
     (is (= "AXic7dM5EQAwCATAY9LFVf7Pv5XU0GKBufWwApN/Akptfcy1z30gopjcc1ED/gcK" (tape/encode [x]))))
+  ;; A 4,096-byte body repeats ASCII A..K after 4,050 bytes.
+  (let [prefix (biginteger 91020243411355680035258945N)
+        x (+' prefix (.shiftLeft prefix 32400) (.shiftLeft java.math.BigInteger/ONE 32680))]
+    (is (= "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW" (tape/encode [x]))))
   (is (= "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw=="
          (tape/encode [(+ 2N (.shiftLeft java.math.BigInteger/ONE 511))])))
   (let [encode #(.encodeToString (java.util.Base64/getEncoder) (block/pack %))

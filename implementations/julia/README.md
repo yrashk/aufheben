@@ -116,12 +116,12 @@ python recheck.py reports/lean-{counted-before,counted,sized}.json \
 See the [filtered campaign](../../properties/README.md#filtered-counted-draws)
 for the rejection and health check comparisons.
 
-Short replay bodies up to 1,024 bytes use a native single-block encoder
+Short replay bodies up to 4,096 bytes use a native single-block encoder
 following miniz_oxide 0.8.9 ([license](LICENSE.miniz)). When the Huffman
 table describing the block needs a code longer than seven bits, the
 encoder redistributes code lengths. The regression test checks the
 exact recording of a 31-item list reduced from [seed 713414](https://yrashk.com/aufheben/findings.html#F258)
-and decodes it back to the original signed values. Bodies above 1,024 bytes
+and decodes it back to the original signed values. Bodies above 4,096 bytes
 use zlib, which may produce different strings for the same choices.
 See [F126](https://yrashk.com/aufheben/findings.html#F126).
 

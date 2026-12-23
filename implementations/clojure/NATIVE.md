@@ -27,7 +27,7 @@ paths are mapped and how to interpret the output.
 
 The [native writer](src/aufheben/short_deflate.clj) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 1,024 bytes. The three-byte
+48 bytes and computes dynamic codes through 4,096 bytes. The three-byte
 hash chain limits probes in groups of three and checks for a longer
 match one byte ahead for lengths below 128. Native tests check exact
 bytes for a 258-byte match and distances of 288 and 1,000 bytes.
@@ -37,7 +37,7 @@ The table describing the compressed block needed an eight-bit code where
 DEFLATE allows only seven. The writer now redistributes those lengths,
 giving shorter codes to more frequent symbols. A reduced 31-reading
 test checks the exact recording and decodes it back to the original values.
-Bodies above 1,024 bytes still use the existing compressor. Exact output
+Bodies above 4,096 bytes still use the existing compressor. Exact output
 there is unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
 
 ## Clojure adapted

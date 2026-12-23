@@ -75,6 +75,10 @@ class NativeTest < Minitest::Test
     prefix = 91_020_243_411_355_680_035_258_945
     x = prefix + (prefix << 8000) + (1 << 8104)
     assert_equal "AXic7dM5EQAwCATAY9LFVf7Pv5XU0GKBufWwApN/Akptfcy1z30gopjcc1ED/gcK", Hegel::Blob.encode([x])
+    # A 4,096-byte body repeats ASCII A..K after 4,050 bytes.
+    prefix = 91_020_243_411_355_680_035_258_945
+    x = prefix + (prefix << 32400) + (1 << 32680)
+    assert_equal "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW", Hegel::Blob.encode([x])
     assert_equal "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==", Hegel::Blob.encode([2**511+2])
     assert_equal "eJztwIEAAAAAgKD9qVcY4GCVASwAAQ==", [Hegel::ShortDeflate.encode("\0".b * 300)].pack("m0")
     distant = "!ABCDEFGHIJK".b + "\0" * 277 + "ABCDEFGHIJK"

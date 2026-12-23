@@ -451,6 +451,13 @@ end
     @test A.blob([x]) == encoded
     @test A.choices(encoded) == [x]
 end
+@testset "4,096-byte body repeating ASCII A..K after 4,050 bytes" begin
+    prefix = big"91020243411355680035258945"
+    x = prefix + (prefix << 32400) + (big(1) << 32680)
+    encoded = "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW"
+    @test A.blob([x]) == encoded
+    @test A.choices(encoded) == [x]
+end
 
 @testset "300-byte block with a 258-byte match" begin
     expected = "AXic7cABEQAAAMHAOVH07yiCAl6AI24rL0sAKQ=="

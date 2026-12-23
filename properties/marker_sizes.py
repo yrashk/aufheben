@@ -92,17 +92,34 @@ def campaign(seed=None):
     return cases, digest
 
 
+def battery():
+    cases, digests = [], {}
+    for label, (rows, digest) in [
+        ('size', campaign()), ('reduced', reduced_counts()),
+        ('8423151', campaign(8423151)), ('8423159', campaign(8423159))
+    ]:
+        digests[label] = digest
+        cases.extend((f'{label}/{name}', checks) for name, checks in rows)
+    return cases, digests
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worker', nargs=2, action='append', required=True)
     parser.add_argument('--out', type=Path, required=True)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--battery', action='store_true')
     mode.add_argument('--reduced-counts', action='store_true')
     mode.add_argument('--equal-size-seed', type=int, help='vary entry counts at fixed byte sizes')
     args = parser.parse_args()
     if len(dict(args.worker)) != len(args.worker):
         parser.error('duplicate worker')
-    cases, digest = reduced_counts() if args.reduced_counts else campaign(args.equal_size_seed)
+    if args.battery:
+        cases, digest = battery()
+    elif args.reduced_counts:
+        cases, digest = reduced_counts()
+    else:
+        cases, digest = campaign(args.equal_size_seed)
     report = dict(hegeltest=ref.h.__version__, libhegel=ref.h._native.version(),
                   revision=subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip(),
                   sha256=digest, workers={})
