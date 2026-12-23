@@ -454,6 +454,8 @@ class TestCase {
     bool partial;
     unsigned depth = 0;
     bool reduce_branches = true;
+    bool has_branches = false;
+    unsigned open_spans = 0;
     std::shared_ptr<const detail::Tape> child_tape;
     size_t vector_low = 0, vector_limit = 0;
     size_t vector_choices = 0;
@@ -490,10 +492,11 @@ public:
     const auto& span_groups() const { return spans; }
     template<class F> auto span(const std::string& label,F generate) {
         const size_t index = group(label), start = nodes.size();
+        ++open_spans;
         struct Close {
             TestCase& tc;
             size_t index,start;
-            ~Close() { tc.spans[index].emplace_back(start,tc.nodes.size()); }
+            ~Close() { --tc.open_spans; tc.spans[index].emplace_back(start,tc.nodes.size()); }
         } close{*this,index,start};
         return generate();
     }
@@ -538,6 +541,7 @@ public:
         auto child = std::make_shared<TestCase>(rng,replay.get(),nullptr,partial);
         child->child_tape = std::move(replay);
         child->depth = depth+1;
+        has_branches = true;
         nodes.emplace_back(CloneChoice{child});
         return *child;
     }
@@ -577,7 +581,10 @@ public:
     }
 
     std::string draw(const Generator<std::string>& generator) { return generator.generate(*this); }
-    template<class T> T draw(Generator<T> generator) { return integer(generator.lo,generator.hi,true); }
+    template<class T> T draw(Generator<T> generator) {
+        auto draw_integer = [&] { return integer(generator.lo,generator.hi,true); };
+        return has_branches && !open_spans ? span("integer",draw_integer) : draw_integer();
+    }
 
 private:
     friend Generator<std::string> generators::text(const generators::TextParams&);
@@ -655,7 +662,10 @@ public:
         auto p = generator.p;
         std::optional<bool> forced;
         if (p == 0 || p == 1) forced = p == 1;
-        return boolean(p,forced,false);
+        // A direct draw alongside a clone contributes both generator and
+        // primitive mutation groups. The adapted facade opens its own span.
+        auto draw_flag = [&] { return boolean(p,forced,false); };
+        return has_branches && !open_spans ? span("boolean",draw_flag) : draw_flag();
     }
 
     template<class G,class F> auto draw(const Filtered<G,F>& generator) {
