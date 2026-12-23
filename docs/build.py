@@ -656,6 +656,64 @@ def original_campaign(data, filename, group):
         <tbody>{''.join(rows)}</tbody></table></div>"""
 
 
+def wide_replay_law(data):
+    directory = ROOT / 'properties/reports'
+    links = profile_links(data)
+    labels = worker_labels(data)
+    evidence = []
+
+    def read(stage):
+        name = f'wide-replay-{stage}.json'
+        report = json.loads((directory / name).read_text())
+        evidence.append(f'<a href="{BLOB}/properties/reports/{name}">{stage} · {report["revision"][:7]}</a>')
+        return report['workers']
+
+    first = read('before') | read('many')
+    repeat = read('five') | read('recheck')
+    require(repeat.keys() == {k for k, v in first.items() if v['matched'] < 80},
+            'Missing wide replay recheck')
+    rows = []
+    for key in sorted(first, key=lambda k: (first[k]['matched'], labels[k])):
+        label = worker_link(labels[key], key, links)
+        prior = first[key]
+        after = repeat[key]['matched'] if key in repeat else '—'
+        failure = prior['groups']['original'].get('first')
+        witness = '—'
+        if failure:
+            side, index = divmod(failure['index'], 40)
+            name = ('near', 'far')[side]
+            witness = f'<a href="{BLOB}/properties/reports/translate-integer-{name}.json">{name} [{index}]</a>'
+        rows.append(f'<tr><th scope="row">{label}</th><td>{prior["matched"]}</td>'
+                    f'<td>{after}</td><td>{witness}</td></tr>')
+    filename = 'wide_replay.py'
+    source = (ROOT / 'properties' / filename).read_text()
+    code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, filename)
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f"""<details class="prose" id="wide-integer-replay"><summary>Replay · can a recorded integer survive a change to the property?</summary>
+    <p>Imagine a counter with three possible readings. It starts at 2¹⁶⁰.
+    Yesterday the middle reading triggered an alarm. Today you raise the alarm
+    threshold by one. Replay should still produce the middle reading, this time
+    without an alarm. If you instead raise the minimum legal reading past it,
+    replay should reject the recording before the property runs.
+    <a href="implementation-dart.html#guide-replay-one-integer-after-changing-the-property">Try it in Dart</a>.</p>
+    <h3>Ten checks for each recording</h3>
+    <ul><li>Reproduce the failure with the original recording, raw bytes,
+    compressed bytes, extra sign bytes and a range containing only the recorded value.</li>
+    <li>Move either edge of the failure window past the reading. Check that the
+    callback now passes and still records the same integer.</li>
+    <li>Exclude the reading on either side or cut off the last byte.
+    Require an error without a callback. These checks stay untested if the original failed to replay.</li></ul>
+    <p>We compare the final event and decoded choice bytes. Compression can differ.
+    Each column counts complete histories out of 80. Only paths with a mismatch
+    ran again. The last column links to the original programs by zero-based index.</p>
+    <table><thead><tr><th>Native path</th><th>First run</th><th>Recheck</th><th>First mismatch</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p>Read about <a href="findings.html#F240">Swift’s range check</a> and
+    <a href="findings.html#F241">the size of a single choice</a>.
+    This supplemental check leaves rankings unchanged.</p>
+    <p>Reports · {' · '.join(evidence)}</p>{code}</details>"""
+
+
 def translated_law(data):
     directory = ROOT / 'properties/reports'
     links = profile_links(data)
@@ -1140,6 +1198,7 @@ def guide(items, branches, source, data):
     {mixed_block_law(data)}
     {address_law(data)}
     {translated_law(data)}
+    {wide_replay_law(data)}
     {dependent_law(data)}
     {float_interval_law(data)}
     {interval_law(report)}

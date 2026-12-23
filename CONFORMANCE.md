@@ -4219,3 +4219,20 @@ uses the same 160 inputs. Six original bindings match all of them, Lean
 matches 14 and Elixir 20. Eleven comparison adapters skip these intervals.
 The direct Lean control covers only the scalar subset. Its result isolates
 a core version difference on those histories.
+
+### Wide integer replay after changing the property
+
+[Ten replay variants](properties/wide_replay.py) use 80 single-draw programs
+and seeds from the translation campaign with hegeltest 0.6.1 and libhegel
+0.53.8. At 380298d, [five paths](properties/reports/wide-replay-before.json)
+and [32 more](properties/reports/wide-replay-many.json) yielded 28 complete
+matches. [Blood, Dart, Logtalk, Pharo and SWI-Prolog](properties/reports/wide-replay-five.json)
+and [both Swift frontends, V and Zig](properties/reports/wide-replay-recheck.json)
+then matched all 80 histories on recheck. The first five also matched the
+[1,296 earlier scalar probes](properties/reports/scalar-tapes-five.json) each.
+
+These results compare final events, tagged integers, constraints and signed
+choice bytes after decompression. They leave compressed byte identity, general
+shrinking and the Ada, COBOL, Fortran, Lira, Pascal and Rattle paths open.
+This campaign supplements the ranked catalog. See the
+[reproduction commands](properties/README.md#replay-a-wide-integer-after-editing-a-property).

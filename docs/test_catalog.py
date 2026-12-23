@@ -684,6 +684,7 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(row['matched'], 544, key)
         folder = DOCS.parent / 'implementations/dart'
         self.assertIn((folder/'offsets.dart').read_text(), (folder/'README.md').read_text())
+        self.assertIn((folder/'recorded.dart').read_text(), (folder/'README.md').read_text())
         crossing, versions = read('zig-extra-matrix')
         identical, cross_paths = read('translated-crossing')
         self.assertEqual(crossing, identical)

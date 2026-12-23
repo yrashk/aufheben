@@ -6106,3 +6106,33 @@ deterministic grid of 60 dependent programs, including intervals crossing
 zero through 2⁴⁰⁹⁶. Their comparison keeps the [development build](reports/zig-extra-matrix.json)
 separate from [eight other implementations](reports/translated-crossing.json).
 See also the [unmodified binding checks](../baselines/README.md#compare-the-same-positions-in-very-large-intervals).
+
+### Replay a wide integer after editing a property
+
+Imagine raising an alarm threshold. Yesterday’s reading is still legal, even
+if it no longer triggers the alarm. Now raise the minimum legal reading past
+that value. Replay must stop before the callback. Try the
+[Dart example](../implementations/dart/README.md#replay-one-integer-after-changing-the-property)
+to see the difference between a recorded choice and a verdict.
+
+From this directory, with the pinned oracle and Dart on PATH, run
+
+```sh
+python wide_replay.py --worker dart 'dart ../implementations/dart/worker.dart' --out /tmp/dart-wide.json
+python scalar_matrix.py --seed 1452225 --cases 16 --worker dart 'dart ../implementations/dart/worker.dart' --out /tmp/dart-scalar.json
+python -m unittest test_wide_replay
+```
+
+The wide test takes only the program and seed from each of the 40 near and
+40 far single-integer translation examples. It sets the failure threshold to
+the lower bound and generates one failure without shrinking. For each new
+recording it checks five ways to reproduce, two changes that should pass and
+three invalid inputs. The Python frontend raises `DidNotReproduce` for both
+changed predicates and incompatible bounds. We independently require a passing
+event for the former and an error without an event for the latter. Truncation
+raises `InvalidArgument` in Python. If the original fails to replay, invalid
+inputs stay untested so blanket rejection earns no credit.
+
+Read `workers.dart.groups` for the breakdown. A first discrepancy at index 41
+comes from far example 1, counting from zero. The separate scalar test covers
+smaller values, repaired predicates and malformed recordings.

@@ -1,0 +1,148 @@
+"""Replay signed integers beyond 128 bits under changes to the domain and failure window."""
+import argparse
+import base64
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import redirect_stderr
+import hashlib
+import io
+import json
+from pathlib import Path
+import shlex
+import subprocess
+import zlib
+
+from conformance import difference, request
+from counted_replay import oracle_check
+from mixed_campaign import payload
+import reference as ref
+
+
+def tape(x, extra=0):
+    n = (x if x >= 0 else ~x).bit_length() // 8 + 1 + extra
+    return b'\1\0\0\0\0\x0a' + n.to_bytes(4, 'little') + x.to_bytes(n, 'little', signed=True)
+
+
+def envelope(raw, compressed=False):
+    return base64.b64encode(b'\1' + zlib.compress(raw) if compressed else b'\0' + raw).decode()
+
+
+def event(p, x, verdict):
+    constraints = dict(min_value=p['lo'], max_value=p['hi'], weights=None, shrink_towards=0)
+    node = dict(type='integer', value=x, was_forced=False, constraints=constraints)
+    return ref.encode(dict(phase='final', verdict=verdict, draws=[x], choice_nodes=[node]))
+
+
+def probes(case):
+    seed = case['seed']
+    p = dict(case['program'], fail_at=case['program']['lo'])
+    run = ref.record(p, seed, budget=1, phases=(ref.h.Phase.generate,))
+    blob = run['result']['blob']
+    x, = run['result']['draws']
+    raw = tape(x)
+    if not p['lo'] <= x <= p['hi'] or payload(blob) != raw or difference(
+            ref.encode(run['trace'][-1]), event(p, x, 'fail')):
+        raise ValueError(('invalid reference failure', case))
+    same = dict(p, fail_at=x, fail_through=x)
+    for name, program, encoded, verdict in [
+        ('original', p, blob, 'fail'),
+        ('raw', same, envelope(raw), 'fail'),
+        ('compressed', same, envelope(raw, True), 'fail'),
+        ('extended', same, envelope(tape(x, 2)), 'fail'),
+        ('singleton', dict(same, lo=x, hi=x), blob, 'fail'),
+        ('raise_floor', dict(p, fail_at=x+1), blob, 'pass'),
+        ('lower_ceiling', dict(p, fail_at=x-2, fail_through=x-1), blob, 'pass'),
+        ('exclude_low', dict(same, lo=x+1, hi=x+2), blob, None),
+        ('exclude_high', dict(same, lo=x-2, hi=x-1), blob, None),
+        ('truncated', same, envelope(raw[:-1]), None),
+    ]:
+        if name == 'truncated':
+            with redirect_stderr(io.StringIO()):
+                try:
+                    ref.record(program, seed, encoded)
+                except ref.h.InvalidArgument:
+                    pass
+                else:
+                    raise ValueError('reference accepted truncated integer')
+        else:
+            oracle_check(program, seed, encoded, [x] if verdict == 'fail' else None)
+        req = dict(op='replay', program=ref.encode(program), blob=encoded)
+        yield name, req, event(program, x, verdict) if verdict else None, raw
+
+
+def mismatch(response, expected, raw):
+    if expected is None:
+        if not isinstance(response.get('error'), str) or not response['error'] or 'event' in response:
+            return 'accepted incompatible recording'
+        return
+    if 'error' in response:
+        return ['worker error', str(response['error'])[:160]]
+    delta = difference(expected, response.get('event'))
+    if delta:
+        return delta
+    try:
+        if payload(response['blob']) != raw:
+            return 'changed choice bytes'
+    except (KeyError, ValueError, TypeError, zlib.error):
+        return 'invalid returned tape'
+
+
+def measure(command, examples):
+    groups = {}
+    matched = 0
+    with subprocess.Popen(shlex.split(command), text=True, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE) as worker:
+        for index, variants in enumerate(examples):
+            ok = True
+            original = False
+            for name, req, expected, raw in variants:
+                row = groups.setdefault(name, dict(matched=0, differences=0, untested=0))
+                if expected is None and not original:
+                    row['untested'] += 1
+                    continue
+                diff = mismatch(request(worker, req), expected, raw)
+                if name == 'original':
+                    original = not diff
+                if diff:
+                    row['differences'] += 1
+                    row.setdefault('first', dict(index=index, difference=diff))
+                    ok = False
+                else:
+                    row['matched'] += 1
+            matched += ok
+        worker.stdin.close()
+        if worker.wait():
+            raise RuntimeError(command)
+    return dict(matched=matched, groups=groups)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--worker', nargs=2, action='append', required=True)
+    parser.add_argument('--out', type=Path, required=True)
+    args = parser.parse_args()
+    commands = dict(args.worker)
+    if len(commands) != len(args.worker):
+        parser.error('duplicate worker')
+    report = dict(hegeltest=ref.h.__version__, libhegel=ref.h._native.version(),
+                  revision=subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip(),
+                  sources={}, workers={})
+    examples = []
+    for side in ('near', 'far'):
+        path = Path(__file__).parent / 'reports' / f'translate-integer-{side}.json'
+        data = path.read_bytes()
+        source = json.loads(data)
+        if any(source[k] != report[k] for k in ('hegeltest', 'libhegel')):
+            raise ValueError('different oracle')
+        report['sources'][path.name] = dict(start=len(examples), count=len(source['examples']),
+                                          sha256=hashlib.sha256(data).hexdigest())
+        examples.extend(list(probes(row['case'])) for row in source['examples'])
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        tasks = {key: pool.submit(measure, cmd, examples) for key, cmd in commands.items()}
+        for key, task in tasks.items():
+            result = report['workers'][key] = task.result()
+            print(key, result['matched'], '/', len(examples), flush=True)
+    args.out.write_text(json.dumps(report, indent=2, sort_keys=True)+'\n')
+
+
+if __name__ == '__main__':
+    main()

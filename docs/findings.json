@@ -2163,6 +2163,20 @@
       "title": "An infinite span distorted a finite Zig draw",
       "case": "Draw two endpoints in [−2¹¹⁰⁰, 2¹¹⁰⁰ − 1] and a third integer between them. Use seed 2418832116394813018 and 24 cases.",
       "body": "On the second callback, the first endpoint agreed. The second endpoint became zero in a development build of Zig’s arbitrary-size generator. That also changed the interval for the final draw.\n\n| Path | First | Second | Third |\n| --- | ---: | ---: | ---: |\n| Reference | −1,023 | −6,634,965 | −309,862 |\n| Initial wide Zig build | −1,023 | 0 | −63 |\n\nThe integer span was too large to convert to a finite binary64 value. The reference caps the distribution input at the largest finite double while retaining the actual integer endpoints. Applying that rule in Zig repaired six of 60 histories without changing the other 54.\n\n[The development comparison](properties/reports/zig-extra-matrix.json) labels the two experimental binaries `before` and `after`. Its revision identifies the checkout during development. [Eight other workers](properties/reports/translated-crossing.json) matched all 60 histories. These examples reach 2⁴⁰⁹⁶ and cover generation only."
+    },
+    {
+      "id": "F240",
+      "category": "Replay",
+      "title": "Swift checked whether it could shrink a value before replaying it",
+      "case": "With seed 461358, draw once from the interval ending at −2¹⁰²⁴ and starting 2¹²⁸ + 1 below that. Fail on every draw.",
+      "body": "Rust 0.53.8 replayed the integer 4,272 below the upper bound. Both Swift APIs rejected the recording. Narrow the range to that exact integer and both accepted the very same bytes.\n\nThe shared Swift engine checked whether the distance between endpoints fit its signed 128-bit shrinker. Replay only has to compare the stored integer with the two endpoints. Moving the distance check to the generation path fixed replay. Shrinking across this interval remains limited.\n\nSee [near example 4](properties/reports/translate-integer-near.json), counting from zero. Each Swift path went from [56 complete histories](properties/reports/wide-replay-many.json) to [80](properties/reports/wide-replay-recheck.json)."
+    },
+    {
+      "id": "F241",
+      "category": "Replay",
+      "title": "Three possible readings still needed 145 bytes",
+      "case": "At seed 1265952, draw once between 2¹¹⁵³ and 2¹¹⁵³ + 2. Fail on every draw.",
+      "body": "Rust 0.53.8 picked the upper bound. The offset is only 2, but the recording stores the full signed value. Its little-endian representation takes 145 bytes before the header.\n\n[Blood](properties/reports/wide-replay-before.json), [V and Zig](properties/reports/wide-replay-many.json) rejected the recording. Blood and V had fixed size limits on individual integers. Zig needed to decode the signed bytes directly into an arbitrary-precision integer.\n\nEach path now completes all 80 histories, up from 73. The implementations still bound total tape size. See [far example 1](properties/reports/translate-integer-far.json), counting from zero, and the rechecks for [Blood](properties/reports/wide-replay-five.json) and [V and Zig](properties/reports/wide-replay-recheck.json)."
     }
   ]
 }
