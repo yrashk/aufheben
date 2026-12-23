@@ -104,22 +104,6 @@ impl Codes {
     }
 }
 
-const LENGTH: [usize; 29] = [
-    3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131,
-    163, 195, 227, 258,
-];
-const DISTANCE: [usize; 17] = [
-    1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257,
-];
-
-fn index(table: &[usize], value: usize) -> usize {
-    let mut i = 0;
-    while i + 1 < table.len() && value >= table[i + 1] {
-        i += 1;
-    }
-    i
-}
-
 // Store each symbol together with the low-order bits that follow it.
 type Symbol = (usize, usize, usize);
 
@@ -249,17 +233,13 @@ pub fn pack(data: &[u8]) -> Option<Vec<u8>> {
             tokens.push(((data[pos] as usize, 0, 0), None));
             pos += 1;
         } else {
-            let l = index(&LENGTH, len);
-            let d = index(&DISTANCE, distance);
-            let bits = if l == 28 {
-                0
-            } else {
-                (l / 4).saturating_sub(1)
-            };
-            tokens.push((
-                (257 + l, len - LENGTH[l], bits),
-                Some((d, distance - DISTANCE[d], (d / 2).saturating_sub(1))),
-            ));
+            // Check the proof preconditions at the dialect boundary.
+            if len < 3 || len > 258 || distance > 299 {
+                return None;
+            }
+            let (l, (le, lw)) = aufheben::deflate_length(len);
+            let (d, (de, dw)) = aufheben::deflate_distance(distance);
+            tokens.push(((l, le, lw), Some((d, de, dw))));
             pos += len;
         }
     }
@@ -302,12 +282,8 @@ pub fn pack(data: &[u8]) -> Option<Vec<u8>> {
             out.extra(y, k);
         }
     }
-    let (mut a, mut b) = (1u32, 0u32);
-    for &x in data {
-        a = (a + x as u32) % 65521;
-        b = (b + a) % 65521;
-    }
-    out.bytes.extend_from_slice(&((b << 16) | a).to_be_bytes());
+    out.bytes
+        .extend_from_slice(&aufheben::frame_checksum(data).to_be_bytes());
     if out.bytes.len() <= data.len() {
         Some(out.bytes)
     } else {
@@ -328,9 +304,44 @@ fn branch_block_lazy_match() {
         }
     }
     let expected = vec![
-        1, 120, 156, 157, 203, 177, 9, 0, 0, 8, 196, 192, 188, 32,
-        136, 27, 185, 255, 96, 42, 184, 129, 41, 174, 139, 0, 183,
-        133, 172, 37, 248, 165, 219, 155, 95, 26, 113, 232, 1, 152,
+        1, 120, 156, 157, 203, 177, 9, 0, 0, 8, 196, 192, 188, 32, 136, 27, 185, 255, 96, 42, 184,
+        129, 41, 174, 139, 0, 183, 133, 172, 37, 248, 165, 219, 155, 95, 26, 113, 232, 1, 152,
     ];
     assert_eq!(pack(&raw), Some(expected));
+}
+
+#[test]
+fn verify_all_short_tokens() {
+    // Independent RFC base tables for the worker's one-block range.
+    const LENGTH: [usize; 29] = [
+        3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115,
+        131, 163, 195, 227, 258,
+    ];
+    const DISTANCE: [usize; 17] = [
+        1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257,
+    ];
+
+    for n in 3..=258 {
+        assert!(n >= 3 && n <= 258);
+        let i = LENGTH.iter().rposition(|&base| base <= n).unwrap();
+        let bits = if i == 28 {
+            0
+        } else {
+            (i / 4).saturating_sub(1)
+        };
+        assert_eq!(
+            aufheben::deflate_length(n),
+            (257 + i, (n - LENGTH[i], bits))
+        );
+    }
+    for n in 1..=299 {
+        assert!(n >= 1 && n <= 299);
+        let i = DISTANCE.iter().rposition(|&base| base <= n).unwrap();
+        assert_eq!(
+            aufheben::deflate_distance(n),
+            (i, (n - DISTANCE[i], (i / 2).saturating_sub(1)))
+        );
+    }
+    assert_eq!(aufheben::frame_checksum(b""), 1);
+    assert_eq!(aufheben::frame_checksum(b"Wikipedia"), 0x11e60398);
 }

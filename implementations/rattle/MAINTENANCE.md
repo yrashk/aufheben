@@ -649,3 +649,20 @@ copy. The worker tests include 4096-bit divisibility. The verifier
 matched 739 fixtures and replayed 198 failures with no skips. At seed
 609123481, `check_campaign.py --count 16` matched 2,720 histories and
 942 failure replays against the pinned oracle across 170 families.
+
+## Compression proof boundary
+
+AnTT checks that each DEFLATE length (3–258) and short-block distance
+(1–299) maps to a symbol in the right group with the prescribed number
+of extra bits. The low bits fit, and decoding the group and extra value
+recovers the input. The worker's guard discharges the two preconditions.
+The special length 258 must use symbol 285. Substituting 284 failed its
+postcondition. The native suite also compares all 555 cases to separate
+base tables. The checked Adler-32 loop covers arbitrary byte slices
+and matches the two-sum fold in [the model](specs/Lib.antt).
+
+Match selection, Huffman construction, bit emission, frame assembly,
+fallback and byte identity with miniz still require testing. The native
+worker matched 1,429 supplemental histories including 418 branch cases,
+all 739 fixtures and 198 replays. Seed 80993712 with 18 inputs per family
+matched 3,060 histories and 1,071 independently replayed failures.

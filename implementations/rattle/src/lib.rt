@@ -853,3 +853,64 @@ pub fn magnitude_mod(bytes: &[u8], d: u64) -> Option<u64>
     }
     Some(rem)
 }
+
+// RFC 1951 section 3.2.5. Return (symbol, (extra value, extra width)).
+// Contracts reconstruct the input from a symbol group and its low bits.
+
+#[total]
+pub fn deflate_length(n: usize) -> (usize, (usize, usize))
+    requires { 3 ≤ n }
+    requires { n ≤ 258 }
+    ensures { 3 ≤ n → n < 11 → (result.0 ≤ 264) × (257 ≤ result.0) × (result.1.1 ≡ 0) × (result.1.0 < 1) × (n ≡ 3 + (result.0 - 257) * 1 + result.1.0) }
+    ensures { 11 ≤ n → n < 19 → (result.0 ≤ 268) × (265 ≤ result.0) × (result.1.1 ≡ 1) × (result.1.0 < 2) × (n ≡ 11 + (result.0 - 265) * 2 + result.1.0) }
+    ensures { 19 ≤ n → n < 35 → (result.0 ≤ 272) × (269 ≤ result.0) × (result.1.1 ≡ 2) × (result.1.0 < 4) × (n ≡ 19 + (result.0 - 269) * 4 + result.1.0) }
+    ensures { 35 ≤ n → n < 67 → (result.0 ≤ 276) × (273 ≤ result.0) × (result.1.1 ≡ 3) × (result.1.0 < 8) × (n ≡ 35 + (result.0 - 273) * 8 + result.1.0) }
+    ensures { 67 ≤ n → n < 131 → (result.0 ≤ 280) × (277 ≤ result.0) × (result.1.1 ≡ 4) × (result.1.0 < 16) × (n ≡ 67 + (result.0 - 277) * 16 + result.1.0) }
+    ensures { 131 ≤ n → n < 258 → (result.0 ≤ 284) × (281 ≤ result.0) × (result.1.1 ≡ 5) × (result.1.0 < 32) × (n ≡ 131 + (result.0 - 281) * 32 + result.1.0) }
+    ensures { n ≡ 258 → result ≡ (285, (0, 0)) }
+{
+    if n < 11 { return (257 + (n - 3), (0, 0)); }
+    if n < 19 { return (265 + (n - 11) / 2, ((n - 11) % 2, 1)); }
+    if n < 35 { return (269 + (n - 19) / 4, ((n - 19) % 4, 2)); }
+    if n < 67 { return (273 + (n - 35) / 8, ((n - 35) % 8, 3)); }
+    if n < 131 { return (277 + (n - 67) / 16, ((n - 67) % 16, 4)); }
+    if n < 258 { return (281 + (n - 131) / 32, ((n - 131) % 32, 5)); }
+    (285, (0, 0))
+}
+
+#[total]
+pub fn deflate_distance(n: usize) -> (usize, (usize, usize))
+    requires { 1 ≤ n }
+    requires { n ≤ 299 }
+    ensures { 1 ≤ n → n < 5 → (result.0 ≤ 3) × (0 ≤ result.0) × (result.1.1 ≡ 0) × (result.1.0 < 1) × (n ≡ 1 + (result.0 - 0) * 1 + result.1.0) }
+    ensures { 5 ≤ n → n < 9 → (result.0 ≤ 5) × (4 ≤ result.0) × (result.1.1 ≡ 1) × (result.1.0 < 2) × (n ≡ 5 + (result.0 - 4) * 2 + result.1.0) }
+    ensures { 9 ≤ n → n < 17 → (result.0 ≤ 7) × (6 ≤ result.0) × (result.1.1 ≡ 2) × (result.1.0 < 4) × (n ≡ 9 + (result.0 - 6) * 4 + result.1.0) }
+    ensures { 17 ≤ n → n < 33 → (result.0 ≤ 9) × (8 ≤ result.0) × (result.1.1 ≡ 3) × (result.1.0 < 8) × (n ≡ 17 + (result.0 - 8) * 8 + result.1.0) }
+    ensures { 33 ≤ n → n < 65 → (result.0 ≤ 11) × (10 ≤ result.0) × (result.1.1 ≡ 4) × (result.1.0 < 16) × (n ≡ 33 + (result.0 - 10) * 16 + result.1.0) }
+    ensures { 65 ≤ n → n < 129 → (result.0 ≤ 13) × (12 ≤ result.0) × (result.1.1 ≡ 5) × (result.1.0 < 32) × (n ≡ 65 + (result.0 - 12) * 32 + result.1.0) }
+    ensures { 129 ≤ n → n < 257 → (result.0 ≤ 15) × (14 ≤ result.0) × (result.1.1 ≡ 6) × (result.1.0 < 64) × (n ≡ 129 + (result.0 - 14) * 64 + result.1.0) }
+    ensures { 257 ≤ n → n < 300 → (result.0 ≤ 16) × (16 ≤ result.0) × (result.1.1 ≡ 7) × (result.1.0 < 128) × (n ≡ 257 + (result.0 - 16) * 128 + result.1.0) }
+{
+    if n < 5 { return (n - 1, (0, 0)); }
+    if n < 9 { return (4 + (n - 5) / 2, ((n - 5) % 2, 1)); }
+    if n < 17 { return (6 + (n - 9) / 4, ((n - 9) % 4, 2)); }
+    if n < 33 { return (8 + (n - 17) / 8, ((n - 17) % 8, 3)); }
+    if n < 65 { return (10 + (n - 33) / 16, ((n - 33) % 16, 4)); }
+    if n < 129 { return (12 + (n - 65) / 32, ((n - 65) % 32, 5)); }
+    if n < 257 { return (14 + (n - 129) / 64, ((n - 129) % 64, 6)); }
+    (16 + (n - 257) / 128, ((n - 257) % 128, 7))
+}
+
+// RFC 1950. Keep both sums reduced after each byte.
+#[total]
+pub fn frame_checksum(bytes: &[u8]) -> u32
+    ensures { result ≡ specs.checksum bytes.now }
+{
+    let mut low = 1u32;
+    let mut high = 0u32;
+    for &byte in bytes {
+        low = (low + byte as u32) % 65521;
+        high = (high + low) % 65521;
+    }
+    high * 65536 + low
+}

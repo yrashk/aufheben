@@ -7,3 +7,10 @@ append_mod d r x = (256 * r + x) % d
 
 abbrev pub residue : ℕ → List ℕ → ℕ
 residue d = foldl (append_mod d) 0
+
+-- The low half is the running sum, the high half sums those prefixes.
+abbrev pub accumulate : ℕ × ℕ → ℕ → ℕ × ℕ
+accumulate pair x = let low = (pair.0 + x) % 65521 in (low, (pair.1 + low) % 65521)
+
+abbrev pub checksum : List ℕ → ℕ
+checksum xs = let pair = foldl accumulate (1, 0) xs in pair.1 * 65536 + pair.0

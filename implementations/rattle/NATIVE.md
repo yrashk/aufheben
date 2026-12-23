@@ -82,3 +82,9 @@ with radius at most 2^32 − 1 and leaf depth at most 32. The native
 compressed replay test draws siblings in reverse order around ±2^128.
 Cache identity, reconstruction and the sequence of proposals rely on
 test evidence. The checked rank and ordering contracts apply locally.
+
+The Adler-32 loop invariant follows the fold in Anthropic's
+[Rattle format example](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/format)
+(Copyright 2026 Anthropic PBC, Apache-2.0). The local implementation
+uses the two running sums from RFC 1950. DEFLATE symbol groups follow
+RFC 1951 section 3.2.5, restricted to distances inside the short encoder.
