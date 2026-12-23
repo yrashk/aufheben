@@ -275,3 +275,15 @@ reductions, with 188 independent replays and 188 changed predicates.
 The second command matched 132 generated inputs, one reduction and
 19 witnesses, with 68 replays and 68 changed predicates per worker.
 These checks cover bounded integer lists and fixed pairs.
+
+For explicit list replay with a threshold, both workers expose the final
+callback even when a raised threshold makes it pass. They return the
+actual choices and encode only the consumed prefix. The public
+`Engine#replay` still requires a failure. With the same workers, run
+
+```bash
+python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary}.json --replay-only --check-fixed "${ruby_workers[@]}"
+```
+
+Each path matched 55 failure replays and 55 passing callbacks after the
+threshold changed. The 59 inputs without failures supplied no replay tape.

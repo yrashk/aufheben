@@ -157,6 +157,31 @@ class NativeTest < Minitest::Test
     end
   end
 
+  def test_worker_list_replay_exposes_a_passing_callback_and_consumed_choices
+    p = {kind: "list", lo: 0, hi: 3, minimum: 1, maximum: 3, fail_at: 2}
+    tape = [true, 2, false]
+    req = {op: "replay", program: p, blob: Hegel::Blob.encode(tape + [1])}
+    failure = Portable.run(req)
+    passing = p.merge(fail_at: 3)
+    replay = Portable.run(req.merge(program: passing))
+    assert_equal failure[:event].merge(verdict: "pass"), replay[:event]
+    assert_equal [[2]], replay[:event][:draws]
+    assert_equal tape, Hegel::Blob.decode(replay[:blob])
+    assert_raises(Hegel::ReproductionMismatch) { Portable.run({program: passing}, blob: req[:blob]) }
+    [p.except(:fail_at), passing.merge(multiple_of: 3)].each do |program|
+      assert_raises(Hegel::ReproductionMismatch) { Portable.run(req.merge(program: program)) }
+    end
+    [[true], [true, 4, false]].each do |invalid|
+      assert_raises(Hegel::ReproductionMismatch) do
+        Portable.run(req.merge(program: passing, blob: Hegel::Blob.encode(invalid)))
+      end
+    end
+    scalar = {kind: "integer", lo: 0, hi: 3, fail_at: 3}
+    assert_raises(Hegel::ReproductionMismatch) do
+      Portable.run(req.merge(program: scalar, blob: Hegel::Blob.encode([2])))
+    end
+  end
+
   def test_duplicate_groups_reform_after_reduction
     p = {kind: "list", lo: 0, hi: 9, minimum: 0, maximum: 3, fail_at: 9}
     events = Portable.run({program: p, seed: 18121792426341327168, budget: 1})[:trace]

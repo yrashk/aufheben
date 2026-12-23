@@ -156,8 +156,15 @@ module Portable
       tc.assume(x % p[:multiple_of] == 0) if p[:multiple_of]
       raise Failure if p[:fail_at] && x.between?(p[:fail_at], p.fetch(:fail_through,x))
     end
-    result = blob ? engine.replay(blob) : engine.run
-    raise engine.final.error if engine.final && !engine.final.error.is_a?(Failure)
+    begin
+      result = blob ? engine.replay(blob) : engine.run
+    rescue Hegel::ReproductionMismatch
+      # The worker can inspect a changed list predicate that now passes.
+      # Engine#replay still requires a failure. Invalid tapes never set final.
+      raise unless replay && p[:kind] == "list" && p[:fail_at] && engine.final&.verdict == "pass"
+    end
+    error = engine.final&.error
+    raise error if error && !error.is_a?(Failure)
     return encode({event: trace.fetch(0), blob: Hegel::Blob.encode(engine.final.tc.values)}) if replay
     encode({trace: trace, result: result})
   end
