@@ -16,3 +16,8 @@ verdict independent of earlier invocations.
 Use `return ah_reject(tc)` to discard a case. The caller can inspect
 `result.cases - result.rejected` after `ah_check_filtered`. The result
 structure changed to hold both 64-bit counters. Rebuild existing callers.
+
+The [single integer reducer](scalar.inc) implements the pass order of
+Aufheben's [independent Python model](../python/hegel/shrink.py) in C.
+Its temporary cache uses heap storage and is released after each failure.
+The [internal observer](internal.h) exposes callback phases to the worker.

@@ -22,7 +22,7 @@ integer-int63 also matched. All 30 signed-endpoints and 30
 signed-cardinality programs returned unsupported. The worker accepts
 plain signed 64-bit integer and Boolean generation, including weighted
 probabilities. Integer draws support even_only, multiple_of and suppress_filter.
-Requests with failure conditions remain unsupported.
+Integer and affine requests can include a failure threshold and an optional upper bound.
 The standalone verifier
 compared draws in 232 scalar generation runs and replayed 116 final
 failures, including changed predicates and incompatible bounds. It skipped
@@ -34,8 +34,8 @@ reporting zero, one row, and a one-element buffer. Replaying the one-row
 recording failed before repair and passed after repair.
 
 A case supports up to 64 signed integer and Boolean choices. Input
-recordings can be raw or zlib compressed. Output always uses a raw V1
-envelope, so compressed reference bytes may differ. The local reducer
+recordings can be raw or zlib compressed. Single integers use zlib when it shortens the body. Other outputs use raw V1
+envelopes, so compressed reference bytes may differ. The multi-choice reducer
 tries each coordinate's nearest zero then bisects. It drops unused
 suffixes and confirms the final failure. It does not reproduce the
 reference shrink schedule, regenerate suffixes or guarantee a minimal
@@ -104,3 +104,23 @@ change. The suite then passed normally and with -fsanitize=undefined.
 Both manual tasks passed, both documented mutations failed, and the
 repaired pages function passed on the saved one-row case. The verifier
 retained 232 generation traces, 116 final replays and 174 skips.
+
+## Single integer search
+
+The scalar pass schedule applies to failures that drew one integer.
+The reducer caches callback outcomes, alternates signs, simplifies bits,
+divides and subtracts, then inspects nearby ranks. A pass that improves
+the result moves earlier in the next sweep. The five unreported calls
+and final replay invoke the public callback. Only generation contributes
+to the case and rejection counters. Properties that change draw count
+during reduction still lack suffix generation.
+
+Run make test and the verifier above. From properties run
+`python filtered_history.py --worker c ../implementations/c/build/worker --out /tmp/c-filtered.json`
+and repeat with --seed 1473923. The first schedule matched 108 checks.
+The older affine_history.py schedule matched 85. The varied-budget
+differential run at 1473961 matched 24 programs each for mapped,
+mapped-even, mapped-window, even, divisible, divisible-window,
+integer-tag-window, window, negative-window, threshold and descending-map.
+The verifier retained 232 generation cases, 116 final replays and
+174 skips. Both guide examples passed and both mutations failed.

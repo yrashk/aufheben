@@ -102,7 +102,25 @@ static void compressed_replay(void) {
     assert(untouched[0] == 42);
 }
 
+static bool filtered_window(ah_case *tc, void *ctx) {
+    int64_t *x = ctx;
+    *x = ah_int(tc, -63, 63);
+    if (*x % 2) return ah_reject(tc);
+    return *x < 31;
+}
+
+static void scalar_history(void) {
+    int64_t x;
+    ah_result short_run = ah_check(filtered_window, &x, 306251199, 3);
+    assert(short_run.status == AH_PASS && short_run.cases == 7 && short_run.rejected == 4);
+    ah_result full = ah_check(filtered_window, &x, 306251199, 4);
+    assert(full.status == AH_FAIL && full.cases == 8 && full.rejected == 4);
+    assert(x == 32 && !strcmp(full.blob, "AAEAAAAACgEAAAAg"));
+    assert(ah_replay(filtered_window, &x, full.blob).status == AH_FAIL && x == 32);
+}
+
 int main(void) {
+    scalar_history();
     rejection_tests();
     compressed_replay();
     int64_t pair[] = {0, 17};

@@ -1,5 +1,5 @@
 #define _POSIX_C_SOURCE 200809L
-#include "hegel.h"
+#include "internal.h"
 #include <json-c/json.h>
 #include <errno.h>
 #include <inttypes.h>
@@ -53,8 +53,13 @@ static bool evaluate(ah_case *tc, void *ctx) {
     return p->value < p->floor || p->value > p->ceiling;
 }
 
-static void emit(const program *p, const char *phase, const char *verdict) {
+static void emit(const program *p, const char *phase, const char *verdict, bool accepted) {
     printf("{\"phase\":\"%s\",\"verdict\":\"%s\",\"draws\":[", phase, verdict);
+    if (!strcmp(phase, "unreported")) {
+        integer(p->value);
+        printf("],\"choice_nodes\":null}");
+        return;
+    }
     if (p->integer) {
         integer(p->value);
         printf("],\"choice_nodes\":[{\"type\":\"integer\",\"value\":");
@@ -69,16 +74,17 @@ static void emit(const program *p, const char *phase, const char *verdict) {
                "\"was_forced\":%s,\"constraints\":{\"p\":%.17g", v, v, flag(p->p==1 || p->p==0), p->p);
         if (p->p == 0 || p->p == 1) printf(".0");
     }
-    printf("}}]}");
+    printf("}}]");
+    if (!strcmp(phase, "shrink")) printf(",\"accepted\":%s", flag(accepted));
+    putchar('}');
 }
 
-static bool observe(ah_case *tc, void *ctx) {
+static void observe(void *ctx, const char *phase, enum ah_status status, bool accepted) {
     program *p = ctx;
     if (!p->first) putchar(',');
     p->first = false;
-    bool pass = evaluate(tc, p);
-    emit(p, "generate", rejected(p) ? "reject" : "pass");
-    return pass;
+    emit(p, phase, status == AH_REJECT ? "reject" : status == AH_FAIL ? "fail" :
+         status == AH_PASS ? "pass" : "interrupted", accepted);
 }
 
 static bool request(json *input) {
@@ -115,7 +121,7 @@ static bool request(json *input) {
             suppress = json_object_get_boolean(v);
             fields--;
         }
-        if (op) {
+        if (op || json_object_object_get(obj, "fail_at")) {
             if (!number(json_object_object_get(obj, "fail_at"), &p.floor)) return false;
             fields--;
             p.ceiling = INT64_MAX;
@@ -148,7 +154,7 @@ static bool request(json *input) {
             return true;
         }
         printf("{\"blob\":\"%s\",\"event\":", replay.blob);
-        emit(&p, "final", replay.status == AH_FAIL ? "fail" : "pass");
+        emit(&p, "final", replay.status == AH_FAIL ? "fail" : "pass", false);
         puts("}");
         return true;
     }
@@ -160,7 +166,13 @@ static bool request(json *input) {
     int64_t n;
     if (!number(json_object_object_get(input, "budget"), &n) || n < 1 || n > 100000) return false;
     printf("{\"trace\":[");
-    ah_result r = ah_check_filtered(observe, &p, s, n, suppress);
+    ah_result r = ah_check_traced(evaluate, &p, s, n, suppress, observe);
+    if (r.status == AH_FAIL) {
+        printf("],\"result\":{\"status\":\"fail\",\"draws\":[");
+        integer(p.value);
+        printf("],\"blob\":\"%s\"}}\n", r.blob);
+        return true;
+    }
     if (r.status == AH_FILTER_TOO_MUCH) {
         puts("],\"result\":{\"status\":\"health_check\",\"check\":\"filter_too_much\"}}");
         return true;

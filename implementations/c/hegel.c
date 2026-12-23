@@ -1,4 +1,4 @@
-#include "hegel.h"
+#include "internal.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -232,7 +232,7 @@ bool ah_bool(ah_case *tc, double p) {
     return draw(tc, true, p == 1, p != 0, p);
 }
 
-/* V1 uncompressed envelope. The reader also accepts compressed envelopes. */
+/* V1 recordings with a raw or zlib envelope. */
 static const char digits[] =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
@@ -254,6 +254,16 @@ static void encode(const ah_case *tc, char *out) {
                    ((data[n-1] == 0 && data[n-2] < 128) ||
                     (data[n-1] == 255 && data[n-2] >= 128))) data[--n] = 0;
             data[pos] = n - pos - 4;
+        }
+    }
+    // A scalar can compress even when its magnitude fits in eight bytes.
+    if (tc->used == 1 && !tc->tape[0].flag) {
+        unsigned char packed[32];
+        uLongf length = sizeof packed;
+        if (compress(packed, &length, data+1, n-1) == Z_OK && length < n-1) {
+            data[0] = 1;
+            memcpy(data+1, packed, length);
+            n = 1 + length;
         }
     }
     for (unsigned i = 0; i < n; i += 3) {
@@ -421,6 +431,13 @@ bool ah_reject(ah_case *tc) {
 
 ah_result ah_check_filtered(ah_property property, void *ctx, u64 seed,
                             unsigned cases, bool suppress_filter) {
+    return ah_check_traced(property, ctx, seed, cases, suppress_filter, NULL);
+}
+
+#include "scalar.inc"
+
+ah_result ah_check_traced(ah_property property, void *ctx, u64 seed,
+                          unsigned cases, bool suppress_filter, ah_observer observe) {
     ah_result result = {.status=AH_INVALID};
     if (!property || !cases) return result;
     stream parent = start(seed);
@@ -431,6 +448,7 @@ ah_result ah_check_filtered(ah_property property, void *ctx, u64 seed,
         bool pass = property(&tc, ctx);
         result.cases++;
         if (tc.invalid) return result;
+        if (observe) observe(ctx, "generate", tc.rejected ? AH_REJECT : pass ? AH_PASS : AH_FAIL, false);
         if (tc.rejected) {
             result.rejected++;
             if (!suppress_filter && valid < 10 && result.rejected >= 50) {
@@ -445,9 +463,14 @@ ah_result ah_check_filtered(ah_property property, void *ctx, u64 seed,
         }
         valid++;
         if (!pass) {
-            reduce(&tc, property, ctx);
+            if (tc.used == 1 && !tc.tape[0].flag) {
+                if (!reduce_scalar(&tc, property, ctx, observe)) return result;
+            } else {
+                reduce(&tc, property, ctx);
+            }
             encode(&tc, result.blob);
             ah_result confirmed = ah_replay(property, ctx, result.blob);
+            if (observe) observe(ctx, "final", confirmed.status, false);
             confirmed.cases = result.cases;
             confirmed.rejected = result.rejected;
             if (confirmed.status != AH_FAIL) confirmed.status = AH_INVALID;
