@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 50 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 51 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
 
 ## Native properties
 
@@ -484,3 +484,29 @@ python address_replay.py reports/rust-floats.json --worker zig "$w" --out /tmp/z
 python report_matrix.py reports/{rust-floats,rust-adapted-floats,float-rank-before,float-zero-before,float-zero-neighbor,java-floats-before}.json \
   --worker zig "$w" --out /tmp/zigg208.json
 ```
+
+## Mixed primitive tuples
+
+The worker uses one random stream for all fields. Each replay consumes a
+typed prefix, preserves raw float bits and normalizes nonzero Boolean bytes
+to one. Before this change even a float followed by a Boolean was rejected
+as unsupported. Try width 32 and seed 25 with a one-call budget. The
+same regression is part of every unbounded campaign below.
+
+With Zig 0.14.1, hegeltest 0.6.1 and libhegel 0.53.8, these campaigns
+passed 69, 129 and 133 programs, including fixed probes. They check
+generation, reverse replay, every tuple prefix and incompatible layouts.
+The integer-only controls passed 64 saved and 128 generated programs.
+
+```bash
+cd ../../properties
+w=../implementations/zig/zig-out/bin/worker
+python mixed_campaign.py --seed 1452085 --cases 64 --unbounded --repeated --seams --worker "$w"
+python mixed_campaign.py --seed 1452086 --cases 128 --repeated --seams --worker "$w"
+python mixed_campaign.py --seed 1452087 --cases 128 --unbounded --repeated --seams --worker "$w"
+python -S mixed_campaign.py --offline reports/prefix-integers.json --worker "$w"
+python mixed_campaign.py --integer-tapes --cases 128 --seed 1451803 --worker "$w"
+```
+
+The mixed path expects one typed choice per primitive field. It excludes
+empty text alphabets, nested mixed structures and general float shrinking.

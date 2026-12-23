@@ -485,6 +485,7 @@ fn sizedRun(a: Allocator, req: J, default_budget: usize) ![]const u8 {
 fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const raw = get(req, "program");
     const kind = try str(get(raw, "kind"));
+    if (eq(kind, "tuple") and get(raw, "parts") == .array and primitiveTuple(get(raw, "parts").array.items, get(req, "op") != .null)) return tupleRun(a, req, get(raw, "parts").array.items, default_budget);
     if (eq(kind, "float")) return floatRun(a, req, default_budget);
     if (eq(kind, "binary") or eq(kind, "text") or eq(kind, "characters")) return sizedRun(a, req, default_budget);
     if (eq(kind, "integer")) {
@@ -700,4 +701,90 @@ fn executeWide(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     }
     try w.writeAll("}}");
     return trace.out.items;
+}
+
+fn primitiveTuple(parts: []const J, replay: bool) bool {
+    var mixed = replay;
+    for (parts) |part| {
+        const tag = str(get(part, "kind")) catch return false;
+        if (eq(tag, "float") or eq(tag, "text") or eq(tag, "binary")) mixed = true else if (!eq(tag, "integer") and !eq(tag, "boolean")) return false;
+    }
+    return mixed;
+}
+
+fn tupleRun(a: Allocator, req: J, parts: []const J, default_budget: usize) ![]const u8 {
+    const Stream = @import("stream.zig");
+    const op = if (get(req, "op") == .null) "run" else try str(get(req, "op"));
+    const replay = eq(op, "replay");
+    if (!replay and !eq(op, "run")) return error.Unsupported;
+    const seed = if (replay) 0 else std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
+    const budget = if (replay) 1 else if (get(req, "budget") == .null) default_budget else std.math.cast(usize, try int(get(req, "budget"))) orelse return error.InvalidBudget;
+    if (budget == 0 or budget > 100000 or parts.len > tape.capacity) return error.InvalidBudget;
+    const fields = if (replay) try tape.Fields.readPrefix(a, try str(get(req, "blob")), parts.len) else null;
+    var root = Stream.root(seed);
+    var out = std.ArrayList(u8).init(a);
+    const w = out.writer();
+    try w.writeAll(if (replay) "{\"event\":" else "{\"trace\":[");
+    for (0..budget) |i| {
+        if (i != 0) try w.writeByte(',');
+        try w.writeAll(if (replay) "{\"phase\":\"final\",\"verdict\":\"fail\",\"draws\":[[" else "{\"phase\":\"generate\",\"verdict\":\"pass\",\"draws\":[[");
+        var nodes = std.ArrayList(u8).init(a);
+        const nw = nodes.writer();
+        const minimal = i == 0 and budget > 1;
+        var child = if (minimal) undefined else root.child();
+        const rng: ?*Stream = if (minimal) null else &child;
+        for (parts, 0..) |p, j| {
+            if (j != 0) {
+                try w.writeByte(',');
+                try nw.writeByte(',');
+            }
+            const record = if (fields) |f| f.items[j] else null;
+            const tag = try str(get(p, "kind"));
+            if (eq(tag, "integer")) {
+                const low = try parseInteger(i1088, get(p, "lo"));
+                const high = try parseInteger(i1088, get(p, "hi"));
+                if (low > high) return error.InvalidBounds;
+                const x = if (record) |b| try tape.decodeWide(b) else if (rng) |r| r.wideInteger(low, high) else std.math.clamp(@as(i1088, 0), low, high);
+                if (x < low or x > high) return error.InvalidReplay;
+                try std.json.stringify(num(x), .{}, w);
+                try std.json.stringify(.{ .type = "integer", .value = num(x), .was_forced = false, .constraints = .{ .min_value = num(low), .max_value = num(high), .weights = null, .shrink_towards = 0 } }, .{}, nw);
+            } else if (eq(tag, "boolean")) {
+                const x = if (record) |b| blk: {
+                    const t = try tape.read(b);
+                    if (t.items[0] != .boolean) return error.InvalidReplay;
+                    break :blk t.items[0].boolean;
+                } else if (rng) |r| r.boolean(0.5) else false;
+                try std.json.stringify(x, .{}, w);
+                try std.json.stringify(.{ .type = "boolean", .value = x, .was_forced = false, .constraints = .{ .p = @as(f64, 0.5) } }, .{}, nw);
+            } else if (eq(tag, "float")) {
+                const lo = if (get(p, "lo") == .null) -std.math.inf(f64) else try number(get(p, "lo"));
+                const hi = if (get(p, "hi") == .null) std.math.inf(f64) else try number(get(p, "hi"));
+                const d = try h.floats.Domain.init(std.math.cast(usize, try int(get(p, "width"))) orelse return error.InvalidWidth, lo, hi);
+                const draw = if (record) |b| try d.replay(b) else d.draw(rng);
+                try w.print("[\"f64\",\"{x:0>16}\"]", .{@as(u64, @bitCast(draw.value))});
+                try std.json.stringify(.{ .type = "float", .value = FloatWire{ .x = draw.raw }, .was_forced = false, .constraints = .{ .min_value = FloatWire{ .x = lo }, .max_value = FloatWire{ .x = hi }, .smallest_nonzero_magnitude = d.minimum, .allow_nan = d.allowNan(), .allow_infinity = d.allowInfinity() } }, .{}, nw);
+            } else {
+                const k: h.sized.Kind = if (eq(tag, "binary")) .binary else .{ .text = if (get(p, "alphabet") == .null) null else try str(get(p, "alphabet")) };
+                const low = std.math.cast(usize, try int(get(p, "minimum"))) orelse return error.InvalidBounds;
+                const high = std.math.cast(usize, try int(get(p, "maximum"))) orelse return error.InvalidBounds;
+                const g = try h.sized.Generator.init(a, seed, budget, k, low, high);
+                if (!g.binary and g.ranges().len == 0) return error.Unsupported;
+                const x = if (record) |b| (try g.replay(b)).value else try g.draw(rng);
+                if (g.binary) {
+                    const enc = std.base64.standard.Encoder;
+                    const draw = .{ "bytes", enc.encode(try a.alloc(u8, enc.calcSize(x.len)), x) };
+                    try std.json.stringify(draw, .{}, w);
+                    try std.json.stringify(.{ .type = "bytes", .value = draw, .was_forced = false, .constraints = .{ .min_size = low, .max_size = high } }, .{}, nw);
+                } else {
+                    try std.json.stringify(x, .{}, w);
+                    try std.json.stringify(.{ .type = "string", .value = x, .was_forced = false, .constraints = .{ .min_size = low, .max_size = high, .intervals = g.ranges() } }, .{}, nw);
+                }
+            }
+        }
+        try w.writeAll("]],\"choice_nodes\":[");
+        try w.writeAll(nodes.items);
+        try w.writeAll("]}");
+    }
+    if (fields) |f| try w.print(",\"blob\":\"{s}\"}}", .{f.prefix}) else try w.writeAll("],\"result\":{\"status\":\"pass\"}}");
+    return out.items;
 }

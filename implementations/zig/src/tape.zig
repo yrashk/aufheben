@@ -456,3 +456,52 @@ test "scalar prefix validates nested records but ignores undeclared bytes" {
     try std.testing.expectError(error.BadTape, decodeWide(codec.Encoder.encode(&buf, &(prefix ++ .{ 255, 1 }))));
     try std.testing.expectError(error.BadTape, decodeWide(codec.Encoder.encode(&buf, &(prefix ++ .{ 4, 1, 0, 0, 0, 0, 216, 0, 0 }))));
 }
+
+// Split a heterogeneous tape into individual typed choices. Keep the original
+// wire bytes for a consumed prefix, normalizing nonzero Boolean encodings.
+pub const Fields = struct {
+    items: [][]const u8,
+    prefix: []const u8,
+
+    pub fn readPrefix(a: std.mem.Allocator, input: []const u8, used: usize) !Fields {
+        var buf: [max_raw + 128]u8 = undefined;
+        var raw: [max_raw]u8 = undefined;
+        const body = try envelope(input, &buf, &raw);
+        var data = body;
+        const count = try length(&data);
+        if (count > capacity or used > count) return error.BadTape;
+        const fields = try a.alloc([]const u8, used);
+        const out = try a.alloc(u8, body.len + 1);
+        out[0] = 0;
+        std.mem.writeInt(u32, out[1..5], @intCast(used), .little);
+        var pos: usize = 5;
+        for (fields) |*field| {
+            const before = data;
+            try validateSuffix(&data, 1, 0);
+            const size = before.len - data.len;
+            @memcpy(out[pos..][0..size], before[0..size]);
+            if (before[0] == 1 and before[1] != 0) out[pos + 1] = 1;
+            const single = try a.alloc(u8, size + 5);
+            single[0..5].* = .{ 0, 1, 0, 0, 0 };
+            @memcpy(single[5..], out[pos..][0..size]);
+            field.* = codec.Encoder.encode(try a.alloc(u8, codec.Encoder.calcSize(single.len)), single);
+            pos += size;
+        }
+        try validateSuffix(&data, count - used, 0);
+        return .{ .items = fields, .prefix = codec.Encoder.encode(try a.alloc(u8, codec.Encoder.calcSize(pos)), out[0..pos]) };
+    }
+};
+
+test "typed prefixes canonicalize Boolean bytes and preserve signed zero" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const bytes = [_]u8{ 0, 2, 0, 0, 0, 1, 255, 2, 0, 0, 0, 0, 0, 0, 0, 128 };
+    var buf: [32]u8 = undefined;
+    const blob = codec.Encoder.encode(&buf, &bytes);
+    const pair = try Fields.readPrefix(a, blob, 2);
+    try std.testing.expectEqual(@as(u64, 1 << 63), @as(u64, @bitCast(try readFloat(pair.items[1]))));
+    const prefix = try Fields.readPrefix(a, blob, 1);
+    try std.testing.expectEqualStrings("AAEAAAABAQ==", prefix.prefix);
+    try std.testing.expectError(error.BadTape, Fields.readPrefix(a, blob, 3));
+}
