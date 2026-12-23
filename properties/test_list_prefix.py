@@ -1303,3 +1303,43 @@ class ListPrefix(TestCase):
             self.assertGreater(controls['history'], 0)
             for path, counts in report['workers'].items():
                 self.assertEqual(counts, dict(controls), path)
+
+    def test_count_totals_controls(self):
+        from copy import deepcopy
+        from count_totals import chain
+        from marker_chain import compare
+
+        steps = chain(8, [2, 3, 4, 8])
+        self.assertEqual(payload(steps[0][1]['blob']), body([2, 3, 4, 8]))
+        self.assertEqual(payload(steps[1][1]['blob']), body([2, 3, 4]))
+        self.assertEqual([t['trace'][0]['verdict'] if t else 'reject' for _, _, t in steps],
+                         ['fail', 'pass', 'fail', 'pass', 'fail', 'fail', 'reject', 'fail'])
+        self.assertEqual(steps[4][2]['trace'][0]['choice_nodes'][1]['constraints']['max_value'], 4)
+        for xs in ([0, 4], [2, 0, 0, 1]):
+            self.assertEqual(chain(4, xs)[-2][2]['trace'][0]['verdict'], 'fail')
+
+        def trial(change):
+            def send(req):
+                name, wanted, target = next(row for row in queue if row[1] == req)
+                if name == 'filter':
+                    return {} if change == name else {'error': 'filtered'}
+                event = target['trace'][0]
+                blob = target['result']['blob']
+                if name == change:
+                    if name == 'restart':
+                        blob = req['blob']
+                    elif name == 'share':
+                        event['choice_nodes'][1]['constraints']['max_value'] = 8
+                    else:
+                        event['verdict'] = 'fail' if event['verdict'] == 'pass' else 'pass'
+                return dict(event=event, blob=blob)
+
+            queue = iter(deepcopy(steps))
+            return compare([(8, steps)], send)['counts']
+
+        self.assertEqual(trial(None), {name: {'exact': 1} for name, _, _ in steps})
+        for name, _, _ in steps:
+            counts = trial(name)
+            self.assertNotIn('exact', counts[name])
+            if name != 'restart':
+                self.assertEqual(counts['restart'], {'exact': 1})

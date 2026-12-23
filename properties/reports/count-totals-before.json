@@ -1,0 +1,1773 @@
+{
+  "seed": 8423291,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "a423b5975b4c1257dee5a8be0d5dc534549d55de",
+  "sha256": "c8f55bf2a3c526adce3ccfc2f46ae9888196ac4504b1a1b8fada3d12a176f88d",
+  "workers": {
+    "racket": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "python": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "python-frontend": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "ruby": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "julia": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "clojure": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "clojure-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "typescript": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "sbcl": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "csharp": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "fsharp": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "haskell": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "lean": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "nassersala": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "semantical": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "blood": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "odin": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "go": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "zig": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "nim": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "erlang": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "elixir": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "elixir-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "ocaml": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "ocaml-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "v": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "cpp": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "cpp-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "rust": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "rust-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "java": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "clever": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "dart": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "prolog": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "logtalk": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "smalltalk": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "pascal": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "ada": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "fortran": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "cobol": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    },
+    "lira": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "switch": {
+          "replay:error": 16
+        },
+        "exact": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "share": {
+          "untested": 16
+        },
+        "multiple": {
+          "untested": 16
+        },
+        "filter": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            8,
+            [
+              2,
+              3,
+              4,
+              8
+            ]
+          ],
+          "switch"
+        ]
+      }
+    }
+  }
+}

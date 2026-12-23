@@ -84,13 +84,14 @@ def draw(tc, p, draws):
     ints = g.integers(p["lo"], p["hi"])
     if p["kind"] == "integer":
         return take(ints)
-    if p["kind"] == "counted":
+    if p["kind"] in ("counted", "counted-sum"):
         n = take(ints)
         if p.get("sized"):
             ints = g.integers(0, p["hi"] // max(n, 1))
+        total = 0
         for _ in range(n):
-            take(ints)
-        return n
+            total += take(ints)
+        return total if p["kind"] == "counted-sum" else n
     if p["kind"] == "dependent":
         a, b = take(ints), take(ints)
         return take(g.integers(min(a, b), max(a, b)))
