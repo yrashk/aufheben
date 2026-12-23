@@ -1324,8 +1324,18 @@
       "campaigns": {
         "sbcl-addresses-before.json": "512 SBCL inputs and three reduced examples",
         "ocaml-addresses-before.json": "128 OCaml inputs and three reduced examples",
-        "rust-addresses.json": "128 fresh Rust cases"
+        "rust-addresses.json": "128 fresh Rust cases",
+        "lean-addresses.json": "256 fresh Lean programs with varied budgets",
+        "ipv4-prefixes.json": "All 33 IPv4 prefix lengths with Hegel-generated bases and seeds",
+        "clojure-addresses-before.json": "128 Clojure cases and one reduced UUID failure"
       }
+    },
+    {
+      "id": "F179",
+      "category": "Generation",
+      "title": "A Clojure generator shadowed the numeric cast inside UUID generation",
+      "case": "With seed 10615391314450644882 and one case, a version 1 UUID should use the words 3 and 16. The first Clojure adaptation returned no UUID.",
+      "body": "**The reduction.** The [initial campaign](properties/reports/clojure-addresses-before.json) found 22 differences in 32 UUID programs. Hegel reduced the first example from version 5 and two cases to version 1 and a single case in 220 attempts.\n\n| Step | Pinned core | Initial Clojure worker |\n| --- | --- | --- |\n| Draw two words | 3 and 16 | 3 and 16 |\n| Set version and variant | `00000000-0000-1003-8000-000000000010` | Bit shift raised an exception |\n\n**Why it happened.** The generator namespace defines `long` to construct a generator. Calling `(long version)` passed a generator object to a bit operation. The shared [Clojure implementation](implementations/clojure/src/hegel_clj/generator.clj) now uses `clojure.core/long` for the cast. This was a local porting mistake. The upstream binding was outside this campaign.\n\nBoth native paths now [test the same two-word tape](implementations/clojure/test/aufheben/properties.clj) with versions 1 and 2. The [joint generation comparison](#F178) includes the reduction and all 128 original cases."
     }
   ]
 }

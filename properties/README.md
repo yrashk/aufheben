@@ -3782,29 +3782,39 @@ in how the first implementations grouped the fields for mutation.
 Both diverged on the eleventh callback. Each report retains reductions
 for IPv4, IPv6 and UUIDs. The IPv4 boundaries agreed throughout.
 
-At c05e636 the [joint comparison](reports/addresses-joint-matrix.json)
-also included [fresh Rust inputs](reports/rust-addresses.json).
-All 20 paths matched 774 histories each, including 769 distinct
-program, seed and budget combinations. The oracle independently rebuilds
-each draw using CIDR ranges and UUID version rules, checks raw integer
-bounds and encodings, and requires the exact number of choices. This
-campaign covers generation. No address failure tapes were produced.
+At 664e141 the [joint comparison](reports/addresses-joint-matrix.json)
+also included [fresh Rust inputs](reports/rust-addresses.json), a
+[Lean campaign](reports/lean-addresses.json), the [initial Clojure
+campaign](reports/clojure-addresses-before.json) and [all IPv4
+prefixes](reports/ipv4-prefixes.json). The Clojure campaign exposed
+a numeric cast calling a generator during UUID versioning. All 30
+paths matched the 1,192 histories after the fixes. These include
+1,185 distinct program, seed and budget combinations and seven
+retained reductions.
+
+The oracle rebuilds each draw using CIDR ranges and UUID version rules,
+checks raw integer bounds and encodings, and requires the exact number of
+choices. Across 20,989 callbacks it observed every special range (24 IPv4
+and 20 IPv6), both mixed families, both unrestricted branches, all six
+version options and both outcomes of the nil flag. The prefix schedule
+uses Hegel to choose a network base, seed and budget for each prefix
+length from 0 to 32. These checks measure generation.
 
 From `properties/` use the [worker arrays](#checking-the-saved-list-regressions)
-and the current Go build as in [counted draws](#counted-draws-and-replay).
+and current builds as in [counted draws](#counted-draws-and-replay).
 
 ```bash
 families=(--family ipv4 --family ipv4-boundaries --family ipv6 --family uuid)
 python differential.py "${families[@]}" --seed 1452037 --cases 32 --vary-budget \
   --out /tmp/rust-addresses.json --worker "$rust/check"
-addresses=()
-for i in "${!ids[@]}"; do
-  case ${ids[i]} in
-    cpp*|csharp|fsharp|go|haskell|java|julia|nim|ocaml*|python*|racket|ruby*|rust*|sbcl|typescript)
-      addresses+=(--worker "${ids[i]}" "${cmds[2*i+1]}") ;;
-  esac
-done
-python report_matrix.py reports/{sbcl-addresses-before,ocaml-addresses-before,rust-addresses}.json \
-  --out /tmp/addresses.json "${addresses[@]}"
+python differential.py "${families[@]}" --seed 1452041 --cases 64 --vary-budget \
+  --out /tmp/lean-addresses.json --worker ../implementations/lean/.lake/build/bin/checker
+python differential.py "${families[@]}" --seed 1452043 --cases 32 --vary-budget \
+  --out /tmp/clojure-addresses.json --worker ../implementations/clojure/adapted/worker.sh
+python address_coverage.py --seed 1452047 --out /tmp/ipv4-prefixes.json
+cmp /tmp/ipv4-prefixes.json reports/ipv4-prefixes.json
+addresses=(reports/{sbcl-addresses-before,ocaml-addresses-before,rust-addresses,lean-addresses,ipv4-prefixes,clojure-addresses-before}.json)
+python address_coverage.py "${addresses[@]}"
+python report_matrix.py "${addresses[@]}" --out /tmp/addresses.json "${args[@]}"
 python -m unittest test_addresses
 ```

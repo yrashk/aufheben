@@ -3259,3 +3259,18 @@ families. The gaps span 26 clone families on 22 paths, 19 byte, text
 and float families on 16 paths and four IP and UUID families on ten
 paths. Neither the sample nor the replay campaigns establish general
 conformance.
+
+### IP addresses and UUIDs across all 30 paths
+
+At 664e141 the two Clojure, two Elixir and two Swift frontends plus
+Erlang, Lean, Odin and Zig gained four families each. All ten matched
+738 of 1,008 ranked programs and 679 frozen runs with 23,402 callbacks,
+198 replays and 60 skips each. See [the generation campaign](properties/README.md#addresses-and-uuid-components)
+for 35,760 comparisons with zero differences and the seven reductions.
+The Clojure reduction for F179 preserves the version 1 UUID failure.
+
+The ranked matrix now has 24,984 matches and 5,256 errors or unsupported
+cases. All 30 paths match 123 of the 168 sampled families. Six paths
+match 142 and eight match all 168. Remaining gaps cover 26 clone
+families on 22 paths and 19 byte, text and floating-point families
+on 16 paths. These generation scores do not measure independent replay.

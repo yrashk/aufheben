@@ -19952,23 +19952,28 @@
  "libhegel": "0.53.8",
  "revision": "b029e119107ee0edaa009e91614a1e4c0ce2b7e2",
  "revisions": {
-  "clojure": "5258daa8e3b6f381b7638ee2c06b1afbd0cabef4",
-  "clojure-adapted": "5258daa8e3b6f381b7638ee2c06b1afbd0cabef4",
+  "clojure": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
+  "clojure-adapted": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
   "cpp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
   "cpp-adapted": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
   "csharp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
-  "elixir": "5258daa8e3b6f381b7638ee2c06b1afbd0cabef4",
-  "elixir-adapted": "5258daa8e3b6f381b7638ee2c06b1afbd0cabef4",
-  "erlang": "5258daa8e3b6f381b7638ee2c06b1afbd0cabef4",
+  "elixir": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
+  "elixir-adapted": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
+  "erlang": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
   "fsharp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
   "haskell": "c05e636b041df6bcde0c809a77fcfdf9dfe722fd",
   "java": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
+  "lean": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
+  "nassersala": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
   "ocaml": "c05e636b041df6bcde0c809a77fcfdf9dfe722fd",
   "ocaml-adapted": "c05e636b041df6bcde0c809a77fcfdf9dfe722fd",
+  "odin": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
   "rust": "c05e636b041df6bcde0c809a77fcfdf9dfe722fd",
   "rust-adapted": "c05e636b041df6bcde0c809a77fcfdf9dfe722fd",
   "sbcl": "c05e636b041df6bcde0c809a77fcfdf9dfe722fd",
-  "typescript": "afd7135670cb810057cb73e408cec610f891df43"
+  "semantical": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
+  "typescript": "afd7135670cb810057cb73e408cec610f891df43",
+  "zig": "664e1413cd56ba68f7bb3517f7c267141a10a2d1"
  },
  "seed": 8019339572,
  "workers": {
@@ -20634,30 +20639,18 @@
    },
    "ipv4": {
     "differences": 0,
-    "error": {
-     "index": 246,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"ipv4\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 336,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"ipv4\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv6": {
     "differences": 0,
-    "error": {
-     "index": 252,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"ipv6\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list": {
     "differences": 0,
@@ -20977,12 +20970,8 @@
    },
    "uuid": {
     "differences": 0,
-    "error": {
-     "index": 258,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"uuid\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "weighted": {
     "differences": 0,
@@ -21672,30 +21661,18 @@
    },
    "ipv4": {
     "differences": 0,
-    "error": {
-     "index": 246,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"ipv4\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 336,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"ipv4\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv6": {
     "differences": 0,
-    "error": {
-     "index": 252,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"ipv6\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list": {
     "differences": 0,
@@ -22015,12 +21992,8 @@
    },
    "uuid": {
     "differences": 0,
-    "error": {
-     "index": 258,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"uuid\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "weighted": {
     "differences": 0,
@@ -25548,30 +25521,18 @@
    },
    "ipv4": {
     "differences": 0,
-    "error": {
-     "index": 246,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 336,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv6": {
     "differences": 0,
-    "error": {
-     "index": 252,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list": {
     "differences": 0,
@@ -25891,12 +25852,8 @@
    },
    "uuid": {
     "differences": 0,
-    "error": {
-     "index": 258,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "weighted": {
     "differences": 0,
@@ -26586,30 +26543,18 @@
    },
    "ipv4": {
     "differences": 0,
-    "error": {
-     "index": 246,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 336,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv6": {
     "differences": 0,
-    "error": {
-     "index": 252,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list": {
     "differences": 0,
@@ -26929,12 +26874,8 @@
    },
    "uuid": {
     "differences": 0,
-    "error": {
-     "index": 258,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "weighted": {
     "differences": 0,
@@ -27624,30 +27565,18 @@
    },
    "ipv4": {
     "differences": 0,
-    "error": {
-     "index": 246,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 336,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv6": {
     "differences": 0,
-    "error": {
-     "index": 252,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list": {
     "differences": 0,
@@ -27967,12 +27896,8 @@
    },
    "uuid": {
     "differences": 0,
-    "error": {
-     "index": 258,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "weighted": {
     "differences": 0,
@@ -33260,30 +33185,18 @@
    },
    "ipv4": {
     "differences": 0,
-    "error": {
-     "index": 246,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 336,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv6": {
     "differences": 0,
-    "error": {
-     "index": 252,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list": {
     "differences": 0,
@@ -33603,12 +33516,8 @@
    },
    "uuid": {
     "differences": 0,
-    "error": {
-     "index": 258,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "weighted": {
     "differences": 0,
@@ -34298,30 +34207,18 @@
    },
    "ipv4": {
     "differences": 0,
-    "error": {
-     "index": 246,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 336,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv6": {
     "differences": 0,
-    "error": {
-     "index": 252,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list": {
     "differences": 0,
@@ -34641,12 +34538,8 @@
    },
    "uuid": {
     "differences": 0,
-    "error": {
-     "index": 258,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "weighted": {
     "differences": 0,
@@ -38222,30 +38115,18 @@
    },
    "ipv4": {
     "differences": 0,
-    "error": {
-     "index": 246,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 336,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv6": {
     "differences": 0,
-    "error": {
-     "index": 252,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list": {
     "differences": 0,
@@ -38565,12 +38446,8 @@
    },
    "uuid": {
     "differences": 0,
-    "error": {
-     "index": 258,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "weighted": {
     "differences": 0,
@@ -46536,30 +46413,18 @@
    },
    "ipv4": {
     "differences": 0,
-    "error": {
-     "index": 246,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 336,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv6": {
     "differences": 0,
-    "error": {
-     "index": 252,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list": {
     "differences": 0,
@@ -46879,12 +46744,8 @@
    },
    "uuid": {
     "differences": 0,
-    "error": {
-     "index": 258,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "weighted": {
     "differences": 0,
@@ -48520,30 +48381,18 @@
    },
    "ipv4": {
     "differences": 0,
-    "error": {
-     "index": 246,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 336,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv6": {
     "differences": 0,
-    "error": {
-     "index": 252,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "list": {
     "differences": 0,
@@ -48863,12 +48712,8 @@
    },
    "uuid": {
     "differences": 0,
-    "error": {
-     "index": 258,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "weighted": {
     "differences": 0,

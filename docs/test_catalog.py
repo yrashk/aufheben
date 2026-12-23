@@ -254,10 +254,12 @@ class CatalogTest(unittest.TestCase):
         directory = DOCS.parent / 'properties/reports'
         report = json.loads((directory / 'addresses-joint-matrix.json').read_text())
         inputs, workers = supplemental_data(report, directory)
-        self.assertEqual(len(inputs), 774)
-        self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 769)
-        self.assertEqual(len(workers), 20)
+        self.assertEqual(len(inputs), 1192)
+        self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 1185)
         ranked = json.loads((directory / 'matrix.json').read_text())
+        self.assertEqual(workers.keys(), ranked['workers'].keys())
+        prefixes = json.loads((directory / 'ipv4-prefixes.json').read_text())
+        self.assertEqual([x['case']['program']['prefix'] for x in prefixes['examples']], list(range(33)))
         for key, row in workers.items():
             self.assertEqual(row['matched'], len(inputs))
             for family in ('ipv4', 'ipv4-boundaries', 'ipv6', 'uuid'):

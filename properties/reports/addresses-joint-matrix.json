@@ -1,8 +1,23 @@
 {
   "hegeltest": "0.6.1",
   "libhegel": "0.53.8",
-  "revision": "c05e636b041df6bcde0c809a77fcfdf9dfe722fd",
+  "revision": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
   "sources": {
+    "clojure-addresses-before.json": {
+      "count": 129,
+      "sha256": "ece6a99c870a2d8ee7e8695e6d894ddd1ee249b397134dedfadfa7bb8bcd8013",
+      "start": 1063
+    },
+    "ipv4-prefixes.json": {
+      "count": 33,
+      "sha256": "e91f51f35d7ff16ba00dcd40a8e5638bd70108c291aa0d780da1283f5c1bbbab",
+      "start": 1030
+    },
+    "lean-addresses.json": {
+      "count": 256,
+      "sha256": "53229e2afbc52919298466819dfdafb2191e5c952f436ba15f1944f194f70ee2",
+      "start": 774
+    },
     "ocaml-addresses-before.json": {
       "count": 131,
       "sha256": "a082f45713e961f60ab9cd730f600073eb5d429440bda286c970f847e85b7486",
@@ -20,7 +35,86 @@
     }
   },
   "workers": {
+    "clojure": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "ocaml-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 131
+      },
+      "rust-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "sbcl-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 515
+      }
+    },
+    "clojure-adapted": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "ocaml-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 131
+      },
+      "rust-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "sbcl-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 515
+      }
+    },
     "cpp": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -38,6 +132,21 @@
       }
     },
     "cpp-adapted": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -55,6 +164,117 @@
       }
     },
     "csharp": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "ocaml-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 131
+      },
+      "rust-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "sbcl-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 515
+      }
+    },
+    "elixir": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "ocaml-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 131
+      },
+      "rust-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "sbcl-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 515
+      }
+    },
+    "elixir-adapted": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "ocaml-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 131
+      },
+      "rust-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "sbcl-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 515
+      }
+    },
+    "erlang": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -72,6 +292,21 @@
       }
     },
     "fsharp": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -89,6 +324,21 @@
       }
     },
     "go": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -106,6 +356,21 @@
       }
     },
     "haskell": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -123,6 +388,21 @@
       }
     },
     "java": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -140,6 +420,85 @@
       }
     },
     "julia": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "ocaml-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 131
+      },
+      "rust-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "sbcl-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 515
+      }
+    },
+    "lean": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "ocaml-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 131
+      },
+      "rust-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "sbcl-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 515
+      }
+    },
+    "nassersala": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -157,6 +516,21 @@
       }
     },
     "nim": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -174,6 +548,21 @@
       }
     },
     "ocaml": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -191,6 +580,53 @@
       }
     },
     "ocaml-adapted": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "ocaml-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 131
+      },
+      "rust-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "sbcl-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 515
+      }
+    },
+    "odin": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -208,6 +644,21 @@
       }
     },
     "python": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -225,6 +676,21 @@
       }
     },
     "python-frontend": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -242,6 +708,21 @@
       }
     },
     "racket": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -259,6 +740,21 @@
       }
     },
     "ruby": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -276,6 +772,21 @@
       }
     },
     "ruby-meganemura-adapted": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -293,6 +804,21 @@
       }
     },
     "rust": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -310,6 +836,21 @@
       }
     },
     "rust-adapted": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -327,6 +868,53 @@
       }
     },
     "sbcl": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "ocaml-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 131
+      },
+      "rust-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "sbcl-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 515
+      }
+    },
+    "semantical": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
@@ -344,6 +932,53 @@
       }
     },
     "typescript": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "ocaml-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 131
+      },
+      "rust-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "sbcl-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 515
+      }
+    },
+    "zig": {
+      "clojure-addresses-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "ipv4-prefixes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 33
+      },
+      "lean-addresses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
       "ocaml-addresses-before.json": {
         "differences": 0,
         "errors": 0,
