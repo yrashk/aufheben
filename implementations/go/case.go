@@ -29,6 +29,7 @@ type testCase struct {
 	drawLimit    int
 	nodes        []node
 	prefix       []any
+	treeStops    []int
 	groups       [][]span
 	labels       map[label]int
 	stack        []frame
@@ -224,6 +225,21 @@ func (tc *testCase) tape() []any {
 // A failure may occur before the last recorded choice. Validate only the
 // consumed prefix on replay, but require exact shape for shrink candidates.
 func (tc *testCase) matchesReplay(prefix []any) bool {
+	// Tree stops claim a position even if the source lacks that final
+	// choice. Normalize only those slots, without changing the saved tape.
+	if len(tc.treeStops) != 0 {
+		prefix = append([]any(nil), prefix...)
+		for _, i := range tc.treeStops {
+			if i > len(prefix) {
+				return false
+			}
+			if i == len(prefix) {
+				prefix = append(prefix, false)
+			} else {
+				prefix[i] = false
+			}
+		}
+	}
 	return len(tc.nodes) <= len(prefix) && tc.matches(prefix[:len(tc.nodes)])
 }
 func (tc *testCase) matches(prefix []any) bool {

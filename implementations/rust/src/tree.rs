@@ -56,7 +56,12 @@ impl Attempt {
         } else {
             self.tail
         };
-        if !tc.flag(p) {
+        let split = if p == 0. {
+            tc.forced_tree_stop(p)
+        } else {
+            tc.flag(p)
+        };
+        if !split {
             self.left = self.left.checked_sub(1)?;
             return Some(leaf());
         }
@@ -100,15 +105,31 @@ impl TestCase {
         })
     }
 
+    // The tape cursor follows nodes.len(). A forced stop occupies a slot
+    // even when its recorded value is stale or the tape has ended.
+    fn forced_tree_stop(&self, p: f64) -> bool {
+        self.span("raw.bool", || {
+            self.0.borrow_mut().nodes.push(Choice::Boolean {
+                value: false,
+                p,
+                forced: true,
+            });
+            false
+        })
+    }
+
     // This choice records a budget decision. It consumes no random word.
     fn retry_tree(&self, retry: bool, forced: bool) -> bool {
+        if forced {
+            return self.forced_tree_stop(0.5);
+        }
         self.span("raw.bool", || {
             let mut s = self.0.borrow_mut();
             let value = match s.next() {
-                Some(Value::Flag(b)) if !forced || !b => b,
-                Some(_) if s.phase == Phase::Generate => !forced,
+                Some(Value::Flag(b)) => b,
+                Some(_) if s.phase == Phase::Generate => true,
                 Some(_) => panic!("incompatible tree retry"),
-                None => !forced && s.rng.is_some() && retry,
+                None => s.rng.is_some() && retry,
             };
             s.nodes.push(Choice::Boolean {
                 value,

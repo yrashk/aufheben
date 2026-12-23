@@ -222,7 +222,9 @@ The worker matched all 96 [tree programs](../../properties/reports/tree-varied.j
 with one draw per program. The [replay check](../../properties/tree_replay.py)
 compares the final event and consumed choices, cross-decodes the failure
 in both directions, tries raw and compressed envelopes and removes the
-finish marker to test rejection. Run from this directory with the pinned
+ordinary finish marker to test rejection. After two completed retries,
+the next marker is forced false even if its tape slot is missing or
+stale. Run from this directory with the pinned
 oracle environment active.
 
 ```bash

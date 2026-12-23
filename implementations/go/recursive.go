@@ -109,6 +109,9 @@ func (s *recursion) branch(tc *testCase, depth int) bool {
 	}
 	tc.startSpan(labelFromName("bool"))
 	defer tc.stopSpan(false)
+	if q == 0 && tc.rng == nil {
+		tc.treeStops = append(tc.treeStops, len(tc.nodes))
+	}
 	return tc.boolean(q, q == 0, false, false)
 }
 func (tc *testCase) leafTarget(maximum int) int {
@@ -144,6 +147,9 @@ func (s *recursion) finish(tc *testCase, initial float64) bool {
 	}
 	forced := s.reprices >= 2
 	if forced {
+		if tc.rng == nil {
+			tc.treeStops = append(tc.treeStops, len(tc.nodes))
+		}
 		retry = false
 	} else if i := len(tc.nodes); i < len(tc.prefix) {
 		// Explicit replay has no RNG, but retains abandoned trees.

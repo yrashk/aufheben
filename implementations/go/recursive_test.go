@@ -138,3 +138,25 @@ func TestRecursiveWorkerReplayAfterRetry(t *testing.T) {
 		t.Fatal("accepted a tree missing the finish marker")
 	}
 }
+
+func TestRecursiveForcedStopReplay(t *testing.T) {
+	// Both forced positions ignore stale kinds. The final position may
+	// also be absent after two completed retries.
+	want := []any{false, int64(1), true, false, int64(2), true, false, int64(3), false}
+	for _, suffix := range [][]any{nil, {true}, {int64(2)}} {
+		tape := append([]any{int64(1)}, want[1:8]...)
+		encoded, err := blob(append(tape, suffix...))
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := parse(ExecuteProgram([]byte(`{"op":"replay","program":{"kind":"tree","depth":0,"leaves":1,"lo":1,"hi":3},"blob":"` + encoded + `"}`)))
+		saved, ok := out["blob"].(string)
+		if !ok {
+			t.Fatalf("failed to replay forced stop: %v", out)
+		}
+		got, err := choices(saved)
+		if err != nil || !reflect.DeepEqual(got, want) {
+			t.Fatalf("replayed choices = %v, err = %v", got, err)
+		}
+	}
+}

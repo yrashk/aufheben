@@ -258,3 +258,29 @@ fn repeated_required_list_cuts() {
         );
     }
 }
+
+#[test]
+fn forced_tree_stop_can_complete_a_short_replay() {
+    // Three depth-zero leaves. The third stop is absent after two retries.
+    let tape = "AAgAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEBAQAACgEAAAAD";
+    let failure = catch_unwind(|| {
+        Hegel::new(|tc| {
+            let leaf = tc.binary_tree(0, 1, || tc.integer(1, 3), |_, _| unreachable!());
+            let choices = tc.choices();
+            assert_eq!(choices.len(), 9);
+            assert!(matches!(
+                choices.last(),
+                Some(hegel::Choice::Boolean {
+                    p: 0.5,
+                    value: false,
+                    forced: true
+                })
+            ));
+            resume_unwind(Box::new(leaf));
+        })
+        .reproduce_failure(tape)
+        .run()
+    })
+    .unwrap_err();
+    assert_eq!(*failure.downcast::<i128>().unwrap(), 3);
+}
