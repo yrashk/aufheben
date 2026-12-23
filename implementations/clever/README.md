@@ -249,6 +249,20 @@ domain, and `Case.whole` draws from it. The self-test checks a
 double-width product, decimal round trips, addition and subtraction
 across powers of two, and bounds on generated values over 64 seeds.
 
+For dependent triples, call `wide(lo,hi).triples(seed,budget)`. Each row
+holds three exact `Whole` values. The first two, `a` and `b`, bound the
+third, `x`. The `translatedTriples` law compares offsets when moving the
+same interval from 2¹²⁹ to 2¹¹⁵³ over 24 callbacks, including the span
+copy phase. These triples support generation only.
+
+From `properties/`, compare scalar and dependent draws on both sides
+of zero, including the raw bounds of every choice.
+
+```bash
+python report_matrix.py reports/translate-{integer,dependent}-{near,far}.json \
+  --worker clever ../implementations/clever/worker --out /tmp/clever-translation.json
+```
+
 Before this change, bounds below −2⁶³ and above 2⁶⁴ − 1 were
 unsupported. At seed 1452470, the worker rejected 23 of 24 signed tail programs,
 11 of 24 intervals crossing the signed 64-bit boundary, and all 72

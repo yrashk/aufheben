@@ -397,6 +397,15 @@ fun generate(req: &JsonValue, defaultBudget: &String, original: &JsonValue): Byt
     if (kind == "streams") { return branchResponse(p,seed,budget,null) }
     if (sizedKind(kind)) { return sizedResponse(p,kind,seed,budget) }
     val coin = kind == "boolean" || kind == "weighted"
+    if (kind == "dependent") {
+        val low = token(p,"lo") ?: return null
+        val high = token(p,"hi") ?: return null
+        if ((signed(low) == null || signed(high) == null) &&
+            (unsigned(low) == null || unsigned(high) == null)) {
+            if (p.get("fail_at") != null || p.get("multiple_of") != null || flag(p,"even_only")) { return null }
+            return wideResponse(p,seed,budget)
+        }
+    }
     if (!coin && kind != "integer" && kind != "affine") { return seriesResponse(p,kind,seed,budget) }
     if (kind == "integer" && (signed(token(p,"hi") ?: "") == null ||
                               signed(token(p,"lo") ?: "") == null)) {
@@ -602,6 +611,10 @@ fun main(io: Io): U8 {
                 io.out.println("Series or Unicode property failed at seed $seed")
                 return 1
             }
+        }
+        if (!wideTranslation(1471013)) {
+            io.out.println("Wide dependent translation failed")
+            return 1
         }
         if (!listMarkerControls() || !listPredicates() || !countedBounds() || !atLeastThree() || !countMinima() || !countControls() || !sizeControls()) {
             io.out.println("List, counted or sized replay control failed")
@@ -2835,11 +2848,101 @@ fun Case.whole(&mut this, g: &Wide): Whole? {
     g.center.plus(m)
 }
 
+// Intern exact signed magnitudes. Copies only compares domains for equality,
+// so endpoint IDs 0 and 1 suffice even when the bounds exceed I128.
+data WholeIds(val ids: HashMap<Bytes,I64>, val values: Buf<Whole>)
+fun WholeIds.id(&mut this, x: &Whole): I64 {
+    var key = x.digits.share()
+    key.push(if (x.negative) { 1u8 } else { 0u8 })
+    val known = this.ids.get(key)
+    if (known != null) { return known }
+    val id = this.values.len.truncI64()
+    this.ids.set(key,id)
+    this.values.push(x.duplicate())
+    id
+}
+
+data WideTriple(val a: Whole, val b: Whole, val x: Whole)
+
+fun Wide.triples(&this, seed: U64, budget: U64): Buf<WideTriple>? {
+    if (this.hi.less(this.lo) || budget == 0 || budget > 10000) { return null }
+    var pool = WholeIds(hashMapOf<Bytes,I64>(),Buf<Whole>())
+    val lo = pool.id(this.lo)
+    val hi = pool.id(this.hi)
+    val slots = Series(Shape.Dependent,lo,hi,0,0,1)
+    var copies = Copies(Buf<I64>(),0)
+    var seen = hashSetOf<Bytes>()
+    var root = stream(seed)
+    var rows = Buf<WideTriple>()
+    for (i in 0u64 until budget) {
+        val prefix = copies.next(root,slots,seen)
+        var child = root.child(i == 0 && budget > 1)
+        val a = if (prefix.len == 0) { child.whole(this) ?: return null }
+                else { pool.values[prefix[0].truncU64()].duplicate() }
+        val b = if (prefix.len == 0) { child.whole(this) ?: return null }
+                else { pool.values[prefix[1].truncU64()].duplicate() }
+        val inner = if (b.less(a)) { wide(b,a) } else { wide(a,b) }
+        val x = if (prefix.len == 0) { child.whole(inner) ?: return null } else {
+            val donor = pool.values[prefix[2].truncU64()].duplicate()
+            if (donor.less(inner.lo) || inner.hi.less(donor)) { inner.center.duplicate() } else { donor }
+        }
+        var words = Buf<I64>()
+        words.push(pool.id(a))
+        words.push(pool.id(b))
+        words.push(pool.id(x))
+        seen.add(rowKey(words))
+        if (i >= 9 && prefix.len == 0) { copies = Copies(words,5) }
+        rows.push(WideTriple(a,b,x))
+    }
+    rows
+}
+
+fun Wide.tripleResponse(&this, seed: U64, budget: U64): Bytes? {
+    val rows = this.triples(seed,budget) ?: return null
+    val lo = this.lo.toWire()
+    val hi = this.hi.toWire()
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    for (i in 0u64 until rows.len) {
+        if (i > 0) { out.push(44u8) }
+        val a = rows[i].a.toWire()
+        val b = rows[i].b.toWire()
+        val x = rows[i].x.toWire()
+        val first = integerNode(a,lo,hi)
+        val second = integerNode(b,lo,hi)
+        val third = if (rows[i].b.less(rows[i].a)) { integerNode(x,b,a) } else { integerNode(x,a,b) }
+        val event = "{\"phase\":\"generate\",\"verdict\":\"pass\",\"draws\":[$a,$b,$x],\"choice_nodes\":[$first,$second,$third]}"
+        out.append(event.utf8)
+    }
+    out.append(b"],\"result\":{\"status\":\"pass\"}}")
+    out
+}
+
+fun wideTranslation(seed: U64): Bool {
+    val near = powerOfTwo(129)
+    val far = powerOfTwo(1153)
+    val span = powerOfTwo(128).plus(fromMachine(1))
+    val delta = far.plus(near.negated())
+    val a = wide(near,near.plus(span)).triples(seed,24) ?: return false
+    val b = wide(far,far.plus(span)).triples(seed,24) ?: return false
+    if (a.len != 24 || b.len != a.len) { return false }
+    for (i in 0u64 until a.len) {
+        if (a[i].a.plus(delta).cmpAbs(b[i].a) != 0 ||
+            a[i].b.plus(delta).cmpAbs(b[i].b) != 0 ||
+            a[i].x.plus(delta).cmpAbs(b[i].x) != 0) { return false }
+        if (b[i].x.less(b[i].a) && b[i].x.less(b[i].b)) { return false }
+        if (b[i].a.less(b[i].x) && b[i].b.less(b[i].x)) { return false }
+    }
+    true
+}
+law translatedTriples(seed: U64): wideTranslation(seed)
+
 fun wideResponse(p: &JsonValue, seed: U64, budget: U64): Bytes? {
     val lo = parseWhole((token(p,"lo") ?: "").utf8) ?: return null
     val hi = parseWhole((token(p,"hi") ?: "").utf8) ?: return null
     if (hi.less(lo)) { return null }
     val g = wide(lo,hi)
+    if ((token(p,"kind") ?: "") == "dependent") { return g.tripleResponse(seed,budget) }
     if (p.get("fail_at") != null) { return wideFailure(p,g,seed,budget) }
     val lower = lo.toWire()
     val upper = hi.toWire()

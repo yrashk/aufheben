@@ -41,6 +41,11 @@ range use a local sign and little-endian magnitude implementation.
 This path follows the [Python sampler](../python/hegel/randomness.py)
 for the endpoint pool, magnitude width and byte-wise rejection loop.
 The worker serializes the full decimal value in the choice and bounds.
+`Wide.triples` follows the [Blood scheduler](../blood/wide.blood) by
+assigning exact signed magnitudes distinct IDs. The existing `Copies`
+scheduler compares those IDs for equality. After a copy, the generator
+rebuilds the third interval from the actual parent values and replaces
+an out-of-range donor with the nearest legal value to zero.
 
 **Scalar replay.** The local decoder accepts a signed integer encoded
 as a variable-length integer in two's complement or a legacy
