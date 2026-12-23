@@ -1,0 +1,800 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "5a93ae1dd879f6301b4983f12d62f091963e88a0",
+  "sources": {
+    "boolean-decision.json": {
+      "count": 32,
+      "sha256": "85aa6f25cdd67dd4d4f77d6cb089942f50e9b80f6fe237d37155db066fda541e",
+      "start": 0
+    },
+    "boolean-endpoints.json": {
+      "count": 64,
+      "sha256": "9abb5b7381470dddf4688b6b84217622b4d000e3406defdfd19c16d04f7502db",
+      "start": 32
+    },
+    "boolean-fair.json": {
+      "count": 32,
+      "sha256": "1c67861fa2663e7871ecf3b7e51039b4ddfbf131d1b857de500076ff8fcd5954",
+      "start": 96
+    }
+  },
+  "workers": {
+    "ada": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported Ada program"
+        },
+        "errors": 32,
+        "matched": 0
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "error": {
+          "index": 32,
+          "message": "unsupported Ada program"
+        },
+        "errors": 64,
+        "matched": 0
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "error": {
+          "index": 97,
+          "message": "unsupported Ada program"
+        },
+        "errors": 16,
+        "matched": 16
+      }
+    },
+    "blood": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "clever": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "clojure": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "clojure-adapted": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "cobol": {
+      "boolean-decision.json": {
+        "difference": {
+          "call": 0,
+          "candidate": false,
+          "candidate_draws": [
+            false
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 11,
+          "rust": true,
+          "rust_draws": [
+            true
+          ]
+        },
+        "differences": 3,
+        "errors": 0,
+        "matched": 29
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "cpp": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "cpp-adapted": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "csharp": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "dart": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "Unsupported operation: generation only"
+        },
+        "errors": 32,
+        "matched": 0
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "error": {
+          "index": 32,
+          "message": "Unsupported operation: generation only"
+        },
+        "errors": 64,
+        "matched": 0
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "error": {
+          "index": 97,
+          "message": "Unsupported operation: generation only"
+        },
+        "errors": 16,
+        "matched": 16
+      }
+    },
+    "elixir": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "elixir-adapted": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "erlang": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "fortran": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "fsharp": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "go": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "haskell": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "java": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "julia": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "lean": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "lira": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported program"
+        },
+        "errors": 32,
+        "matched": 0
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "error": {
+          "index": 32,
+          "message": "unsupported program"
+        },
+        "errors": 64,
+        "matched": 0
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "error": {
+          "index": 97,
+          "message": "unsupported program"
+        },
+        "errors": 16,
+        "matched": 16
+      }
+    },
+    "logtalk": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "nassersala": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "nim": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ocaml": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ocaml-adapted": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "odin": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "pascal": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported Pascal program"
+        },
+        "errors": 32,
+        "matched": 0
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "error": {
+          "index": 32,
+          "message": "unsupported Pascal program"
+        },
+        "errors": 64,
+        "matched": 0
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "error": {
+          "index": 97,
+          "message": "unsupported Pascal program"
+        },
+        "errors": 16,
+        "matched": 16
+      }
+    },
+    "prolog": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "python": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "python-frontend": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "racket": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ruby": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "rust": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "rust-adapted": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "sbcl": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "semantical": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "smalltalk": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "typescript": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "v": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "zig": {
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    }
+  }
+}
