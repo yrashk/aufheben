@@ -9,6 +9,14 @@ module Hegel = struct
     include Generators_collections
     let composite draw = printable (leaf_core ~name:"composite" ~draw)
         (fun _ -> Sexp.Atom "<composite>")
+    let ipv4_network prefix =
+      let gen = Engine.Generators.ipv4_network prefix in
+      printable (leaf_core ~name:"ipv4_network" ~draw:(fun tc -> Engine.draw tc gen))
+        (fun ip -> Sexp.Atom (Ipaddr.to_string ip))
+    let uuids ?version ?allow_nil () =
+      let gen = Engine.Generators.uuids ?version ?allow_nil () in
+      printable (leaf_core ~name:"uuid" ~draw:(fun tc -> Engine.draw tc gen))
+        (fun uuid -> Sexp.Atom uuid)
     let counted ?sized ~maximum () =
       let gen = Engine.Generators.counted ?sized ~maximum () in
       let draw tc = Engine.draw tc gen in

@@ -574,3 +574,79 @@ let () =
     let n = List.length xs in
     assert (List.length (choices tc) = n+1);
     assert (n<=65 && List.for_all (fun x -> x>=0 && x*n<=65) xs))
+
+(* A raw address field is a choice, but not a separately drawn generator
+   span. At callback eleven a spurious span would allow a copied field. *)
+let () =
+  let eleventh seed gen =
+    let settings = Settings.with_seed64 ~test_cases:11 (Int64.of_string ("0u" ^ seed)) in
+    let last = ref None in
+    run_hegel_test ~settings (fun tc -> last := Some (draw tc gen));
+    Option.get !last
+  in
+  let v4 = eleventh "6260705749513799520" (ip_addresses ~version:`V4 ()) in
+  let v6 = eleventh "17661420568836998005" (ip_addresses ~version:`V6 ()) in
+  assert (v4 = Ipaddr.of_string_exn "192.0.0.0");
+  assert (v6 = Ipaddr.of_string_exn "::1c65:0:0:0:3ff");
+  assert (eleventh "10615391314450644874" (uuids ~version:1 ()) =
+          "00000000-001a-16ea-8000-00000aa39d5c");
+  assert (eleventh "1737456412597681957" (uuids ~allow_nil:true ()) =
+          "1c6787a4-520a-5d00-0000-000000000005")
+
+let () =
+  let settings = Settings.create ~seed:493 ~test_cases:128 () in
+  let network = Ipaddr.V4.Prefix.of_string_exn "255.255.255.254/31" in
+  let seen = ref [] in
+  run_hegel_test ~settings (fun tc ->
+    let address = draw tc (ipv4_network network) in
+    assert (List.length (choices tc) = 1);
+    seen := Ipaddr.to_string address :: !seen);
+  assert (List.sort_uniq compare !seen = ["255.255.255.254";"255.255.255.255"]);
+  let host = Ipaddr.V4.Prefix.of_string_exn "192.0.2.1/32" in
+  run_hegel_test ~settings (fun tc ->
+    assert (Ipaddr.to_string (draw tc (ipv4_network host)) = "192.0.2.1"))
+
+let () =
+  let settings = Settings.create ~seed:8251 ~test_cases:128 () in
+  let nil = "00000000-0000-0000-0000-000000000000" in
+  let saw_nil = ref false in
+  run_hegel_test ~settings (fun tc ->
+    if draw tc (uuids ~allow_nil:true ()) = nil then (
+      saw_nil := true;
+      assert (choices tc = [Boolean (0.1,true)])));
+  assert !saw_nil;
+  run_hegel_test ~settings (fun tc -> assert (draw tc (uuids ()) <> nil));
+  for version=1 to 5 do
+    run_hegel_test ~settings (fun tc ->
+      let uuid = draw tc (uuids ~version ()) in
+      assert (String.length uuid = 36);
+      assert (uuid.[14] = Char.chr (48+version));
+      assert (String.contains "89ab" uuid.[19]))
+  done;
+  List.iter (fun (version,allow_nil) ->
+    match uuids ~version ~allow_nil () with
+    | exception Usage_error _ -> ()
+    | _ -> failwith "invalid UUID options accepted")
+    [0,false;6,false;4,true]
+
+let () =
+  let exception Address of Ipaddr.t * string * string in
+  let saved = ref None in
+  let sample tc =
+    let ip = draw tc (ip_addresses ~version:`V6 ()) in
+    let uuid = draw tc (uuids ~version:4 ()) in
+    ip,uuid,failure_blob tc
+  in
+  run_hegel_test ~settings:(Settings.create ~test_cases:1 ~seed:43 ())
+    (fun tc -> saved := Some (sample tc));
+  let ip,uuid,blob = Option.get !saved in
+  let property version tc =
+    let address,value,tape = sample tc in
+    if value.[14] = version then raise (Address (address,value,tape))
+  in
+  (match run_hegel_test ~failure_blobs:[blob] (property '4') with
+   | exception Address (a,v,b) -> assert (a = ip && v = uuid && b = blob)
+   | () -> failwith "lost address replay");
+  match run_hegel_test ~failure_blobs:[blob] (property '5') with
+  | exception Did_not_reproduce -> ()
+  | () -> failwith "changed UUID predicate failed"

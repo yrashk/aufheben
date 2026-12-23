@@ -1,12 +1,12 @@
 (library
  (name hegel)
- (modules hegel stream short_deflate tape shrink counted)
- (libraries zarith base64 zip))
+ (modules hegel stream short_deflate tape shrink counted addresses)
+ (libraries ipaddr zarith base64 zip))
 (executable
  (name check)
  (modules check)
- (libraries hegel yojson zarith))
+ (libraries ipaddr hegel yojson zarith))
 (test
  (name native)
  (modules native)
- (libraries hegel zarith))
+ (libraries ipaddr hegel zarith))

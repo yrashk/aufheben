@@ -31,6 +31,9 @@ module Generators : sig
   val composite : (test_case -> 'a) -> ('a, printable) generator
   val binary_tree : max_depth:int -> max_leaves:int -> leaf:('a, 'p) generator ->
     branch:('a -> 'a -> 'a) -> ('a, printable) generator
+  val ip_addresses : ?version:[ `V4 | `V6 ] -> unit -> (Ipaddr.t, printable) generator
+  val ipv4_network : Ipaddr.V4.Prefix.t -> (Ipaddr.t, printable) generator
+  val uuids : ?version:int -> ?allow_nil:bool -> unit -> (string, printable) generator
   val booleans : ?p:float -> unit -> (bool, printable) generator
   val integers : ?min_value:int -> ?max_value:int -> unit -> (int, printable) generator
   (* A single count followed by that many integers. Shrinking requires

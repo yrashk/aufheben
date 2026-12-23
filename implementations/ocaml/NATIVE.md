@@ -89,3 +89,12 @@ callback on shorter prefixes, retries passing or rejected counts with
 new suffixes, and revisits duplicate groups in first-occurrence order.
 The [adapted constructor](adapted/hegel_adapted.ml) uses the retained
 printable generator interface with an integer list renderer.
+
+## IP addresses and UUIDs
+
+Both frontends share [address generation](addresses.ml). The network
+tables follow libhegel 0.53.8 special.rs ([MIT license](LICENSE.hegel)).
+The adapted frontend retains the pinned OCaml `ip_addresses` combinator
+and three tests, with local primitives, synchronous assertions and direct
+printer checks. The independent frontend uses its own generator functions.
+Both expose the same local IPv4 prefix and UUID extensions.

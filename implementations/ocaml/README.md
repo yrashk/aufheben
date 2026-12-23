@@ -40,13 +40,13 @@ is explained by how it groups primitive elements.
 ## Verification
 
 Tested on 64-bit Linux with OCaml 5.3.0, Dune 3.25.0, Zarith 1.14,
-base64 3.5.2, Camlzip 1.14 and Yojson 3.0.0. Six tests in [native.ml](native.ml)
+base64 3.5.2, Camlzip 1.14, ipaddr 5.6.2 and Yojson 3.0.0. Six tests in [native.ml](native.ml)
 come from the pinned frontend's primitive suite, with a local exception
 helper. See [MIT notice](LICENSE.hegel). The positive tail calculation
 retains the [SunPro notice](LICENSE.expm1).
 
 ```bash
-opam install dune zarith base64 camlzip yojson sexplib0
+opam install dune zarith base64 camlzip yojson sexplib0 ipaddr
 dune build
 dune runtest
 _build/default/check.exe ../../fixtures
@@ -171,8 +171,8 @@ index. This lets subsequences retain repeated values and dictionaries
 draw each Boolean before picking another key. The dictionary worker
 requires distinct string keys. General nested shrinking remains open.
 
-Both frozen verifiers matched 637 runs, 22,058 callbacks and 198 failure
-replays. They skipped 102 unsupported runs. The [native tests](native.ml)
+Both frozen verifiers matched 679 runs, 23,402 callbacks and 198 failure
+replays. They skipped 60 unsupported runs. The [native tests](native.ml)
 include the F158 mutation regression, filter exhaustion, position sampling
 and a distinct list replayed with a changed predicate.
 
@@ -265,3 +265,41 @@ in the [counted checks](../../properties/README.md#counted-draws-and-replay).
 The 64 shrink histories, 975 shrunk tape checks and 1,799 unshrunk tape
 checks also matched. The [native tests](native.ml) include direct
 reproduction and all 74 calls at seed 16.
+
+### IP addresses and UUIDs
+
+`Generators.ip_addresses ()` produces an `Ipaddr.t` of either family.
+Use the optional version argument to select one family. The local
+`ipv4_network` extension accepts an `Ipaddr.V4.Prefix.t` and includes
+both endpoints. The local `uuids` extension produces lowercase,
+hyphenated strings. It supports versions 1 through 5. Only unversioned
+draws can opt into the nil UUID with `~allow_nil:true`.
+
+```ocaml
+open Hegel
+
+let () =
+  let subnet = Ipaddr.V4.Prefix.of_string_exn "192.0.2.0/24" in
+  run_hegel_test (fun tc ->
+    let ip = draw tc (Generators.ipv4_network subnet) in
+    let uuid = draw tc (Generators.uuids ~version:4 ()) in
+    assert (match ip with Ipaddr.V4 v -> Ipaddr.V4.Prefix.mem v subnet | _ -> false);
+    assert (uuid.[14] = '4'))
+```
+
+At seed 6260705749513799520 the eleventh IPv4 draw previously gave
+`46.198.198.172` instead of `192.0.0.0`. The raw fields had been
+eligible for individual integer mutation. They now record choices
+without independent generator spans. Native tests cover that case,
+IPv6 and UUID mutation, nil draws, prefix endpoints and a combined
+IPv6 and UUID tape with a changed predicate. General address shrinking
+remains unverified.
+
+Run from `properties/` in Bash. Each worker matched 192 fresh cases.
+
+```bash
+oc=../implementations/ocaml/_build/default
+opts=(--family ipv4 --family ipv4-boundaries --family ipv6 --family uuid --cases 48 --vary-budget)
+python differential.py "${opts[@]}" --seed 1452037 --out /tmp/oc1452037.json --worker "$oc/check.exe"
+python differential.py "${opts[@]}" --seed 1452038 --out /tmp/oc1452038.json --worker "$oc/adapted/check.exe"
+```

@@ -11,7 +11,7 @@ as the independent frontend, with `Hegel_adapted` opened at compile time.
 From this directory with OCaml 5.3.0, run
 
 ```sh
-opam install dune zarith base64 camlzip yojson sexplib0
+opam install dune zarith base64 camlzip yojson sexplib0 ipaddr
 cd ..
 dune build check.exe adapted/check.exe
 dune runtest --force
@@ -19,10 +19,10 @@ _build/default/adapted/check.exe ../../fixtures
 ```
 
 The tests run six upstream primitive examples and the shared native
-regressions through both frontends. The adaptation also runs three upstream
+regressions through both frontends. The adaptation also runs six upstream
 combinator examples and checks branch printers, mapping and dependent draws.
-The frozen verifier matched 637 runs, 22,058 callbacks and 198 failure
-replays. It skipped 102 runs.
+The frozen verifier matched 679 runs, 23,402 callbacks and 198 failure
+replays. It skipped 60 runs.
 
 ## Scope
 
@@ -57,3 +57,8 @@ function on each leaf. The shared tests run through both frontends.
 The [counted sequence extension](../README.md#counted-sequences) wraps
 the shared engine in an adapted printable generator. The same tests
 exercise the original local frontend and this adaptation separately.
+
+The [address generators](../README.md#ip-addresses-and-uuids) use
+ipaddr 5.6.2. The adapted `ip_addresses` keeps the upstream version
+selector, mixed-family `one_of` and printer. `ipv4_network` and `uuids`
+are local extensions with adapted printers.

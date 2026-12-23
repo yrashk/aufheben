@@ -189,7 +189,7 @@ module Generators = struct
           else value
       in attempt 0 0)
 
-  let number ?(dependent=false) ~label ~lo ~hi =
+  let number ?(dependent=false) ?(primitive=true) ~label ~lo ~hi =
     fun tc ->
       if Z.gt lo hi then raise (Usage_error "generate_integer requires min_value <= max_value");
       let v = match next tc with
@@ -205,17 +205,37 @@ module Generators = struct
           | Some r -> Stream.integer r lo hi
       in
       if label <> "" then mark tc label;
-      mark tc "int";
+      if primitive then mark tc "int";
       tc.position <- tc.position + 1;
       tc.nodes <- Integer (lo,hi,v) :: tc.nodes; v
 
-  let wide_integers = number ~dependent:false ~label:"integer"
+  let wide_integers = number ~dependent:false ~primitive:true ~label:"integer"
   let dependent_integer tc ~lo ~hi = number ~dependent:true ~label:"integer" ~lo ~hi tc
   let index tc n = Z.to_int (number ~label:"" ~lo:Z.zero ~hi:(Z.of_int (n-1)) tc)
   let one_of generators =
     let n = List.length generators in
     if n = 0 then raise (Usage_error "one_of requires at least one generator");
     fun tc -> List.nth generators (index tc n) tc
+  let address_integer tc lo hi = number ~primitive:false ~label:"" ~lo ~hi tc
+  let ip_addresses ?version () =
+    let v4 tc = Addresses.ipv4 (address_integer tc)
+    and v6 tc = Addresses.ipv6 (address_integer tc) in
+    match version with
+    | Some `V4 -> v4
+    | Some `V6 -> v6
+    | None -> one_of [v4;v6]
+
+  let ipv4_network prefix tc = Addresses.ipv4_network (address_integer tc) prefix
+
+  let uuids ?version ?(allow_nil=false) () =
+    if Option.fold ~none:false ~some:(fun v -> v<1 || v>5) version then
+      raise (Usage_error "UUID version must be in 1..5");
+    if allow_nil && Option.is_some version then
+      raise (Usage_error "nil UUID has no version");
+    fun tc ->
+      let nil = allow_nil && flag 0.1 tc in
+      Addresses.uuid version nil (address_integer tc)
+
   let flat_map f gen tc = f (gen tc) tc
   let sample_index n tc =
     Z.to_int (number ~label:"sample" ~lo:Z.zero ~hi:(Z.of_int (n-1)) tc)

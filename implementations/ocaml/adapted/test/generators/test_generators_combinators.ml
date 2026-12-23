@@ -49,3 +49,35 @@ let () =
     assert (draw tc mapped = n+1);
     assert (draw_silent tc (flat_map (fun x -> just (x+n)) mapped) = 2*n+1));
   assert (seen.(1) && seen.(2))
+
+(* ip_addresses, adapted from the three upstream tests at d5c3c738.
+   Replace Alcotest and the Core printer with the local checks. *)
+let test_ip_addresses_e2e () =
+  run_hegel_test ~settings:(Settings.create ~seed:33 ~test_cases:20 ()) (fun tc ->
+    (match draw tc (ip_addresses ~version:`V4 ()) with
+     | Ipaddr.V4 _ -> ()
+     | Ipaddr.V6 _ -> failwith "expected an IPv4 address");
+    match draw tc (ip_addresses ~version:`V6 ()) with
+    | Ipaddr.V6 _ -> ()
+    | Ipaddr.V4 _ -> failwith "expected an IPv6 address")
+
+let test_ip_both_e2e () =
+  let saw_v4 = ref false and saw_v6 = ref false in
+  run_hegel_test ~settings:(Settings.create ~test_cases:50 ~seed:0 ()) (fun tc ->
+    match draw tc (ip_addresses ()) with
+    | Ipaddr.V4 _ -> saw_v4 := true
+    | Ipaddr.V6 _ -> saw_v6 := true);
+  assert (!saw_v4 && !saw_v6)
+
+let test_ip_addresses_printer () =
+  let check version address =
+    let value = Ipaddr.of_string_exn address in
+    assert (render (ip_addresses ~version ()) Sexp_only value = Sexplib0.Sexp.Atom address)
+  in
+  check `V4 "127.0.0.1";
+  check `V6 "::1"
+
+let () =
+  test_ip_addresses_e2e ();
+  test_ip_both_e2e ();
+  test_ip_addresses_printer ()

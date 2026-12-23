@@ -61,3 +61,17 @@ let one_of (generators : ('a, printable) generator list)
 (* A printable sample index for composing lists over opaque worker values. *)
 let sample_index n =
   sampled_from (List.init n Fun.id) |> with_printer Sexplib0.Sexp_conv.sexp_of_int
+
+(* Adapted from ip_addresses at d5c3c738. The leaves draw typed values
+   from the local OCaml engine. Keep branch selection and rendering here. *)
+let ip_addresses ?version () =
+  let sexp_of ip = Sexp.Atom (Ipaddr.to_string ip) in
+  let branch name version =
+    let gen = Hegel.Generators.ip_addresses ~version () in
+    printable (leaf_core ~name ~draw:(fun tc -> Hegel.draw tc gen)) sexp_of
+  in
+  let v4 = branch "ipv4" `V4 and v6 = branch "ipv6" `V6 in
+  match version with
+  | Some `V4 -> v4
+  | Some `V6 -> v6
+  | None -> one_of [v4;v6]

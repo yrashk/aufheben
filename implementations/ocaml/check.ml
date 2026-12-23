@@ -43,6 +43,26 @@ and generate tc p =
     let leaf = Generators.composite (fun tc -> encode (draw tc ints)) in
     draw tc (Generators.binary_tree ~max_depth:(to_int (field "depth"))
       ~max_leaves:(to_int (field "leaves")) ~leaf ~branch:(fun a b -> `List [a;b]))
+  | `String ("ipv4" | "ipv6") ->
+    let gen = match field "kind",field "base" with
+      | `String "ipv4",`Null -> Generators.ip_addresses ~version:`V4 ()
+      | `String "ipv4",base ->
+        let address = Ipaddr.V4.of_int32 (Z.to_int32_unsigned (num base)) in
+        let prefix = Ipaddr.V4.Prefix.make (to_int (field "prefix")) address in
+        if Ipaddr.V4.Prefix.network prefix <> address then invalid_arg "unaligned IPv4 network";
+        Generators.ipv4_network prefix
+      | _ when field "mixed" = `Bool true -> Generators.ip_addresses ()
+      | _ -> Generators.ip_addresses ~version:`V6 ()
+    in
+    (match draw tc gen with
+     | Ipaddr.V4 v -> `String (Ipaddr.V4.to_string v)
+     | Ipaddr.V6 v ->
+       let bytes = Ipaddr.V6.to_octets v in
+       `String (String.concat "" (List.init 16 (fun i -> Printf.sprintf "%02x" (Char.code bytes.[i])))))
+  | `String "uuid" ->
+    let version = match field "version" with `Int 0 -> None | v -> Some (to_int v) in
+    let gen = Generators.uuids ?version ~allow_nil:(field "allow_nil" = `Bool true) () in
+    `String (String.concat "" (String.split_on_char '-' (draw tc gen)))
   | `String "counted" ->
     if field "lo" <> `Int 0 then invalid_arg "expected count minimum zero";
     let gen = Generators.counted ~sized:(field "sized" = `Bool true)
@@ -199,7 +219,7 @@ let verify path =
       let p = get item "program" and trace = get item "trace" and result = get item "result" in
       let rec simple p = match get p "kind" with
         | `String ("boolean"|"weighted"|"integer"|"affine"|"dependent") -> true
-        | `String ("list"|"constant"|"sample"|"tree") -> true
+        | `String ("list"|"constant"|"sample"|"tree"|"ipv4"|"ipv6"|"uuid") -> true
         | `String ("set"|"unique"|"filter"|"flatmap"|"dict"|"permutation"|"subsequence") -> true
         | `String "sequence" -> simple (get p "element")
         | `String ("tuple"|"branch") -> List.for_all simple (to_list (get p "parts"))
