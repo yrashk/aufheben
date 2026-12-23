@@ -29,3 +29,12 @@ fn test_removed_predicate_cannot_reproduce() ! {
 		}
 	}
 }
+
+fn test_counted_sum_skips_count_and_trailing_choice() ! {
+	for i, floor in [34, 35] {
+		request := '{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":66,"sized":true,"multiple_of":17,"fail_at":' + floor.str() + '},"blob":"AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw=="}'
+		result := decode_json(execute(decode_json(request)!)!)!
+		assert result['event']!.as_map()['verdict']!.str() == ['fail', 'pass'][i]
+		assert result['blob']!.str() == 'AXicY2YAAi5GIMEEoRghlCIAAlUASQ=='
+	}
+}

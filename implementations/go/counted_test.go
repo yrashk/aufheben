@@ -48,3 +48,22 @@ func TestCountGroupOrder(t *testing.T) {
 		t.Fatalf("unexpected probe: %v", e)
 	}
 }
+
+func TestReplayCountedSum(t *testing.T) {
+	p := object{"kind": "counted-sum", "lo": int64(0), "hi": int64(66), "sized": true, "multiple_of": int64(17), "fail_at": int64(34)}
+	tape, err := choices("AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw==")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"fail", "pass", "reject"} {
+		e := newCase(nil, tape).event(p, "final")
+		if e["verdict"] != want || len(e["draws"].([]any)) != 3 {
+			t.Fatalf("wanted %s on [2, 1, 33], got %v", want, e)
+		}
+		if want == "fail" {
+			p["fail_at"] = int64(35)
+		} else {
+			p["multiple_of"] = int64(3)
+		}
+	}
+}

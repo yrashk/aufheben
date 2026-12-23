@@ -142,7 +142,7 @@ void validate(const json& p, bool child = false, bool replay = false) {
     if (!child && kind=="ipv6" && p.size()==2 && p.at("mixed").is_boolean()) return;
     if (!child && kind=="uuid" && p.size()==3 && number(p.at("version"))<=5 &&
         (!p.at("allow_nil").get<bool>() || !number(p.at("version")))) return;
-    if (!child && kind=="counted" && counted_supported(p,replay)) return;
+    if (!child && (kind=="counted" || (replay && kind=="counted-sum")) && counted_supported(p,replay)) return;
     if (!child && collection_program(kind)) return;
     if (!child && kind=="tree" && p.size()==5) {
         validate({{"kind","integer"},{"lo",p.at("lo")},{"hi",p.at("hi")}},true);
@@ -258,7 +258,7 @@ Handle compile(const json& p) {
 
 void draw_program(const hegel::TestCase& tc, const json& p, json& draws) {
     const auto& kind = p.at("kind");
-    if (kind=="counted") {
+    if (kind=="counted" || kind=="counted-sum") {
         if (counted_failure(tc,p,draws)) throw Failure{};
     } else if (address_program(kind)) {
         draws.push_back(draw_address(tc,p));
@@ -322,7 +322,7 @@ json execute(const json& request) {
                     p.at("kind")=="text" || p.at("kind")=="binary" || p.at("kind")=="characters" || p.at("kind")=="float";
                 try { property(tc); }
                 catch (const Failure&) { failed = true; }
-                bool inspect = p.at("kind") == "counted" || p.at("kind") == "list" || p.at("kind") == "integer" || p.at("kind") == "affine";
+                bool inspect = p.at("kind") == "counted" || p.at("kind") == "counted-sum" || p.at("kind") == "list" || p.at("kind") == "integer" || p.at("kind") == "affine";
                 if (!failed && (!inspect || !p.contains("fail_at"))) return;
                 throw Replay{{{"phase","final"},{"verdict",failed ? "fail" : "pass"},{"draws",draws},
                               {"choice_nodes",nodes_of(tc.state())}},

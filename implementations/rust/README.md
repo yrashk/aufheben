@@ -391,3 +391,22 @@ leaves a single value, the smallest positive binary32 subnormal.
 ```json
 {"seed":1,"budget":1,"program":{"kind":"float","width":32,"lo":-0.0,"lo_open":true,"hi":2.802596928649634e-45,"hi_open":true}}
 ```
+
+## Which readings enter the total?
+
+A packet holds `[2, 1, 33, 66]`. The first number requests two readings.
+The meter therefore reports **1 + 33 = 34**. The spare 66 stays unread.
+Run this after building the worker to move the alarm threshold by one.
+For the adaptation, use `adapted/target/debug/check-adapted`.
+
+```sh
+for floor in 34 35; do
+  printf '{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":66,"sized":true,"multiple_of":17,"fail_at":%s},"blob":"AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw=="}\n' "$floor" |
+    target/debug/check | grep -o '"verdict":"[a-z]*"'
+done
+```
+
+Expect `fail` at 34 and `pass` at 35. Both runs admit the total because
+34 is divisible by 17. Change the divisor to 3 and remove the `grep`
+pipeline to see the rejection error. The `counted-sum` program currently
+supports replay only.

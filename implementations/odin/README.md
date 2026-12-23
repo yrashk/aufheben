@@ -515,3 +515,19 @@ main :: proc() {
 
 Expect `ABCDEFGHIJK ABCDEFGHIJK`. Change 4,060 to 4,061 to see the second copy start at B.
 The final assertion checks that saving the original choice reproduces the exact recording.
+
+## Which prices belong to the receipt?
+
+A scanner records `[2, 3, 4, 8]`. The first number says to read two
+prices. The final 8 is a leftover. Does the bill reach seven?
+Run this from the package directory after building the worker.
+
+```sh
+build/check <<'EOF'
+{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":8,"sized":true,"fail_at":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+EOF
+```
+
+Look for `"draws":[2,3,4]`. The worker uses `counted_integers` to
+read the packet. Adding 3 and 4 reaches the threshold, so the verdict
+is `fail`. Raise `fail_at` to 8 to get a pass with the same saved bytes.

@@ -5,7 +5,7 @@ proc replayResponse*(p: JsonNode, encoded: string): JsonNode =
   let tc = initCase(nil,choices(encoded),true)
   let kind = p["kind"].str
   case kind
-  of "streams", "list", "integer", "affine", "counted":
+  of "streams", "list", "integer", "affine", "counted", "counted-sum":
     let e = tc.event(p,"final")
     # A changed threshold may turn a saved failure into a pass.
     # Keep the callback and validate the consumed prefix in both cases.

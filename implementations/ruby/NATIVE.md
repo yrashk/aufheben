@@ -130,3 +130,10 @@ interval above the largest finite binary32 number and below that midpoint
 to the finite endpoint with the original sign. The midpoint itself still
 overflows. [Replay tests](test/native_test.rb) preserve the raw word.
 This change covers both native Ruby paths. Upstream bindings are unchanged.
+
+### Replay by total
+
+The `counted-sum` replay path reuses the counted reader. Divisibility and
+both failure bounds apply to the consumed readings’ sum. The leading
+count and unused suffix contribute nothing. Generation and shrinking by
+total remain open.

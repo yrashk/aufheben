@@ -163,3 +163,13 @@ using a donor, while structural labels treat both kinds alike. The
 [regression tests](hegel/composition_test.v) include nested forced
 endpoints, default and biased choices, an invalid probability and
 a callback beyond the mutation boundary.
+
+### Replay a total
+
+[The sequence predicate](list_replay.v) receives the packet from
+`Counted.inspect` and sums `xs[1..]` with `math.big`. The leading
+count still determines the reading bounds. Run
+`v -cc tcc test list_replay_test.v` to check the threshold and
+the canonical prefix.
+The [`counted-sum` example](README.md#which-readings-enter-the-total)
+uses replay only. Generation and shrinking remain open.

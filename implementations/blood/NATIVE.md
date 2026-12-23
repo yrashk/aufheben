@@ -33,3 +33,10 @@
 **Scope.** See the [local guide](README.md) for build instructions, coverage and limits.
 
 **Child streams.** [BranchPlan](branches.blood) follows the [V engine](../v/hegel/branches.v) in Blood. A fork inherits the parent’s distribution weights and consumes four words from its stream. Callback positions follow execution order. Tape positions follow the per-stream record order. The [worker](branches_worker.blood) reconstructs choice nodes and spans from that mapping. The scalar reducer in [shrink.blood](shrink.blood) tracks interruptions at each level of a single nested integer. [Native tests](branches_tests.blood) cover interleaving, replay prefixes, type mismatches, changed predicates, parent mutations and compression. [Sibling reduction](branch_two.blood) visits children by creation order and caches verdicts against both coordinates. The [shared-child reducer](branch_pair.blood) follows the [V passes](../v/hegel/branch_pair.v) for duplicate draws, transfer, offset changes and partial deletions. Both use Blood’s generic coordinate simplifier with the scalar reducer. Each interval can span up to 2⁶⁰. Arbitrary mixtures of child draws and parent operations still lack general shrinking.
+
+### Replay by total
+
+The `counted-sum` replay path reuses the counted reader. Divisibility and
+both failure bounds apply to the consumed readings’ sum. The leading
+count and unused suffix contribute nothing. Generation and shrinking by
+total remain open.

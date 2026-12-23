@@ -280,3 +280,18 @@ Save as `compare.mjs` and run `node compare.mjs`. Expect `true`, `false`,
 `true`. The alternate recording came from Node 24.22.3's zlib writer.
 Both recordings contain the same 1,025-byte body. Saving either one again
 with the native codec produces the bytes from the pinned Rust writer.
+
+## Which prices belong to the receipt?
+
+A receipt starts with the number of items. The recording has a spare
+price at the end. Try this in the [counted tests](tests/counted.test.ts).
+
+```typescript
+const blob = encode([2n, 3n, 4n, 8n]);
+const program = { kind: "counted-sum", lo: 0n, hi: 8n, sized: true, fail_at: 7n } as const;
+const answer = dispatch({ op: "replay", program, blob });
+```
+
+Replay reads the 2, then adds 3 and 4. Seven reaches the threshold.
+Raise it to `8n` and replay passes. Both runs save only `[2n, 3n, 4n]`.
+Run `npx vitest run tests/counted.test.ts` after building the package.

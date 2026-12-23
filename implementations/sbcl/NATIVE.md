@@ -149,3 +149,10 @@ vectors during replay even when fresh failure reduction is unavailable
 for that length or for a negative lower bound.
 [The regression test](prefix-tests.lisp) checks the consumed records and
 both verdicts and confirms that the fresh search restriction still applies.
+
+### Replay by total
+
+The `counted-sum` replay path reuses the counted reader. Divisibility and
+both failure bounds apply to the consumed readings’ sum. The leading
+count and unused suffix contribute nothing. Generation and shrinking by
+total remain open.

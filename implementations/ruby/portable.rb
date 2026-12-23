@@ -60,7 +60,7 @@ module Portable
         end
       end
       nil
-    when "counted"
+    when "counted", "counted-sum"
       raise NotImplementedError, "unsupported count minimum" unless lo.zero?
       nil
     when "integer", "dependent" then ints
@@ -119,7 +119,8 @@ module Portable
   def run(request, blob: nil)
     p = request.fetch(:program)
     fail_always = request[:op] == "replay" && %w[tuple tree ipv4 ipv6 uuid binary text characters float].include?(p[:kind])
-    replay = fail_always || (request[:op] == "replay" && %w[list integer affine streams counted].include?(p[:kind]))
+    replay = fail_always || (request[:op] == "replay" && %w[list integer affine streams counted counted-sum].include?(p[:kind]))
+    raise NotImplementedError, "counted-sum requires replay" if !replay && p[:kind] == "counted-sum"
     if replay
       blob = request.fetch(:blob)
       raise ArgumentError, "missing blob" unless blob.is_a?(String)
@@ -144,8 +145,9 @@ module Portable
               end
             end
             tc.drawn_values.sum { |v| v == true ? 1 : v == false ? 0 : v }
-          when "counted"
-            tc.draw_counted(max_count: p[:hi], sized: p[:sized]).length
+          when "counted", "counted-sum"
+            readings = tc.draw_counted(max_count: p[:hi], sized: p[:sized])
+            p[:kind] == "counted-sum" ? readings.sum : readings.length
           else tc.draw(gen)
           end
       raise Failure if fail_always
@@ -163,7 +165,7 @@ module Portable
     rescue Hegel::ReproductionMismatch
       # The worker can inspect a changed predicate that now passes.
       # Engine#replay still requires a failure. Invalid tapes never set final.
-      raise unless replay && %w[list integer affine counted streams].include?(p[:kind]) && p[:fail_at] && engine.final&.verdict == "pass"
+      raise unless replay && %w[list integer affine counted counted-sum streams].include?(p[:kind]) && p[:fail_at] && engine.final&.verdict == "pass"
     end
     error = engine.final&.error
     raise error if error && !error.is_a?(Failure)

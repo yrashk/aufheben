@@ -6,6 +6,18 @@ require "minitest/autorun"
 class CountedApiTest < Minitest::Test
   class Found < StandardError; end
 
+  def test_only_consumed_readings_contribute
+    tape = "AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="
+    options = Hegel.respond_to?(:integers) ? {on_failure: ->(_) {}} : {output: StringIO.new}
+    error = assert_raises(Found) do
+      Hegel.test(reproduce_failure: tape, **options) do |tc|
+        prices = tc.draw_counted(max_count: 8, sized: true)
+        raise Found, prices.inspect if prices.sum == 7
+      end
+    end
+    assert_equal "[3, 4]", error.message
+  end
+
   def test_filtered_counts_and_replay
     {0 => 33, 1 => 368, 2 => 380, 3 => 390, 7 => 81, 10 => 103}.each do |minimum, expected|
       calls = 0

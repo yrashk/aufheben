@@ -72,3 +72,10 @@ Python generator and primitive labels for integer and Boolean spans.
 native Ruby implementation. It keeps bounds, rank calculations and
 candidate values in TypeScript `bigint`. The [native tests](tests/clones.test.ts)
 exercise both child creation order and the callback's draw order.
+
+### Replay by total
+
+The `counted-sum` replay path reuses the counted reader. Divisibility and
+both failure bounds apply to the consumed readings’ sum. The leading
+count and unused suffix contribute nothing. Generation and shrinking by
+total remain open.

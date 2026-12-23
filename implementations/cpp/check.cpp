@@ -462,7 +462,7 @@ json replay_program(const json& p, const std::string& blob) {
     if (p.at("kind")=="streams") return stream_program(p,0,0,blob);
     bool list = p.at("kind")=="list";
     bool scalar = p.at("kind")=="integer" || p.at("kind")=="affine";
-    bool counted = p.at("kind")=="counted";
+    bool counted = p.at("kind")=="counted" || p.at("kind")=="counted-sum";
     bool address = address_program(p.at("kind"));
     bool probe = address || p.at("kind")=="binary" || p.at("kind")=="text" ||
                  p.at("kind")=="float" || p.at("kind")=="characters" || p.at("kind")=="tuple" || p.at("kind")=="tree";

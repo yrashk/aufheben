@@ -508,3 +508,20 @@ done | ./worker.sh
 The first response passes with `[-3]`. The second fails with `[-3, 5]`.
 Find the Boolean just before `5` in the second response. Its
 `was_forced` flag tells you why the reader kept going.
+
+## Which prices belong to the receipt?
+
+A cashier reads two prices from a tape containing `[2, 3, 4, 8]`.
+The two return values from `draw-counted` keep the quantity separate
+from the vector of prices. Try this callback with the saved tape.
+
+```lisp
+(flet ((over-budget ()
+         (multiple-value-bind (n prices) (draw-counted 8 :sized t)
+           (declare (ignore n))
+           (when (>= (reduce #'+ prices :initial-value 0) 7) (fail)))))
+  (replay #'over-budget "AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="))
+```
+
+The two prices total seven. The spare 8 stays unread. An empty receipt
+has a total of zero thanks to `:initial-value`.

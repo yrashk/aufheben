@@ -42,6 +42,7 @@ pub const Program = struct {
     offset: i128 = 0,
     divisor: i128 = 2,
     multiple_of: i128 = 1,
+    sum_readings: bool = false,
     even_only: bool = false,
     suppress_filter: bool = false,
     sized: bool = false,
@@ -102,6 +103,7 @@ pub const Program = struct {
     }
     pub fn validate(self: Program) !void {
         try self.validateForReplay();
+        if (self.sum_readings) return error.Unsupported;
         if (self.kind == .counted and self.bounds.hi >= capacity) return error.Unsupported;
         if (self.kind == .list) {
             const limit: usize = if (self.minimum == self.maximum) fixed_list_capacity else capacity;
@@ -109,6 +111,7 @@ pub const Program = struct {
         }
     }
     pub fn validateForReplay(self: Program) !void {
+        if (self.sum_readings and self.kind != .counted) return error.InvalidProgram;
         if (self.positional() and self.population > capacity) return error.Unsupported;
         if (self.kind == .dict and self.maximum > capacity / 2) return error.Unsupported;
         if ((self.kind == .subsequence or self.kind == .dict) and (self.minimum > self.maximum or self.maximum > self.population)) return error.InvalidProgram;
@@ -148,7 +151,9 @@ pub const Program = struct {
     }
     fn verdict(self: Program, draws: []const i128) Verdict {
         var x: i256 = 0;
-        if (self.kind == .list) {
+        if (self.sum_readings) {
+            for (draws[1..]) |v| x += v;
+        } else if (self.kind == .list) {
             for (draws) |v| x += v;
         } else if (draws.len > 0) x = draws[0];
         if (self.even_only and @rem(x, 2) != 0 or @rem(x, self.multiple_of) != 0) return .reject;
@@ -1114,4 +1119,18 @@ test "a wide replay maximum does not force a long counted sequence" {
     try testing.expectError(error.Unsupported, replayEvent(p, opts, records.encode(&buf)));
     records.items[0] = .{ .integer = 3 };
     try testing.expectError(error.InvalidReplay, replayEvent(p, opts, records.encode(&buf)));
+}
+
+test "counted totals exclude the count and spare readings" {
+    const blob = "AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw==";
+    var p = Program{ .kind = .counted, .bounds = .{ .lo = 0, .hi = 66 }, .sized = true, .sum_readings = true, .multiple_of = 17, .fail_at = 34 };
+    const opts = Settings{ .seed = 0 };
+    const e = try replayEvent(p, opts, blob);
+    try testing.expectEqualSlices(i128, &.{ 2, 1, 33 }, e.values[0..e.count]);
+    try testing.expectEqual(Verdict.fail, e.verdict);
+    p.fail_at = 35;
+    try testing.expectEqual(Verdict.pass, (try replayEvent(p, opts, blob)).verdict);
+    p.multiple_of = 3;
+    try testing.expectEqual(Verdict.reject, (try replayEvent(p, opts, blob)).verdict);
+    try testing.expectError(error.Unsupported, p.validate());
 }

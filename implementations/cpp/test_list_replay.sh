@@ -51,3 +51,9 @@ printf '%s\n' '{"op":"replay","program":{"kind":"list","minimum":3,"maximum":5,"
 # F220. The first continue is forced, even if the recorded flag says stop.
 printf '%s\n' '{"op":"replay","program":{"kind":"list","minimum":1,"maximum":2,"lo":0,"hi":1,"fail_at":1},"blob":"AAMAAAABAAAKAQAAAAEBAA=="}' |
     "$worker" | grep -Fq '"blob":"AAMAAAABAQAKAQAAAAEBAA=="'
+
+# The prefix is [2,1,33]. The count and spare 66 do not enter the sum.
+packet='{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":66,"sized":true,"fail_at":%s,"multiple_of":%s},"blob":"AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw=="}'
+printf "$packet\n" 34 17 | "$worker" | grep -Fq '"draws":[2,1,33],"phase":"final","verdict":"fail"'
+printf "$packet\n" 35 17 | "$worker" | grep -Fq '"verdict":"pass"'
+printf "$packet\n" 34 3 | "$worker" | grep -Fq '"error":'

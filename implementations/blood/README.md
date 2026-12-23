@@ -813,3 +813,19 @@ The [test](branches_tests.blood) opens a recording saved by the pinned
 Rust writer. It checks both the decoded length and the exact saved string.
 Try replacing the last assertion with `assert payload(scalar_envelope(raw)) == Option.Some(raw)`.
 That weaker test also passes when the writer chooses different bytes.
+
+## Which prices belong to the receipt?
+
+A scanner records `[2, 3, 4, 8]`. The first number says to read two
+prices. The final 8 is a leftover. Does the bill reach seven?
+Run this from the package directory after building the worker.
+
+```sh
+./worker <<'EOF'
+{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":8,"sized":true,"fail_at":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+EOF
+```
+
+Look for `"draws":[2,3,4]`. The worker uses `Counted.inspect` to
+read the packet. Adding 3 and 4 reaches the threshold, so the verdict
+is `fail`. Raise `fail_at` to 8 to get a pass with the same saved bytes.

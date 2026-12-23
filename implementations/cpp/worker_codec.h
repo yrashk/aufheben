@@ -130,11 +130,15 @@ template<class Case> bool counted_failure(Case& tc, const json& p, json& draws) 
     auto xs = tc.draw_counted(number(p.at("hi")),p.value("sized",false));
     draws = json::array({xs.size()});
     for (auto x : xs) draws.push_back(x);
-    Wide count = xs.size();
-    if (p.contains("multiple_of")) tc.assume(count%number(p.at("multiple_of"))==0);
-    if (p.value("even_only",false)) tc.assume(count%2==0);
-    return p.contains("fail_at") && count>=bound(p.at("fail_at")) &&
-           (!p.contains("fail_through") || count<=bound(p.at("fail_through")));
+    Wide metric = xs.size();
+    if (p.at("kind")=="counted-sum") {
+        metric = 0;
+        for (auto reading : xs) metric += reading;
+    }
+    if (p.contains("multiple_of")) tc.assume(metric%number(p.at("multiple_of"))==0);
+    if (p.value("even_only",false)) tc.assume(metric%2==0);
+    return p.contains("fail_at") && metric>=bound(p.at("fail_at")) &&
+           (!p.contains("fail_through") || metric<=bound(p.at("fail_through")));
 }
 
 bool address_program(const json& kind) {

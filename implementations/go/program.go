@@ -238,6 +238,10 @@ func verdict(p object, draws []any) string {
 				x.Add(x, asBig(v))
 			}
 		}
+	} else if p["kind"] == "counted-sum" {
+		for _, v := range draws[1:] {
+			x.Add(x, asBig(v))
+		}
 	} else if p["kind"] == "list" {
 		for _, v := range draws[0].([]any) {
 			x.Add(x, asBig(v))
@@ -257,11 +261,12 @@ func verdict(p object, draws []any) string {
 	return "pass"
 }
 func (tc *testCase) event(p object, phase string) object {
+	counted := p["kind"] == "counted" || p["kind"] == "counted-sum"
 	draws := []any{}
 	err := tc.invoke(func(TestCase) {
 		if p["kind"] == "streams" {
 			tc.streamSteps(p, &draws)
-		} else if p["kind"] == "counted" {
+		} else if counted {
 			if p["lo"] != int64(0) {
 				panic("unsupported count minimum")
 			}
@@ -295,7 +300,7 @@ func (tc *testCase) event(p object, phase string) object {
 			draws = append(draws, tc.draw(p))
 		}
 	})
-	if p["kind"] == "counted" {
+	if counted {
 		draws = tc.tape()
 	}
 	status := "interrupted"

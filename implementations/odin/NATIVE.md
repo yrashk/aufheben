@@ -144,3 +144,10 @@ The generation worker compares both endpoints with `big_cmp` and
 passes the ordered values to `big_integers`. See
 [`big_dependent_interval`](tests/native_test.odin) for a 257-value
 interval starting at 2¹²⁸. This path supports generation only.
+
+### Replay by total
+
+The `counted-sum` replay path reuses the counted reader. Divisibility and
+both failure bounds apply to the consumed readings’ sum. The leading
+count and unused suffix contribute nothing. Generation and shrinking by
+total remain open.

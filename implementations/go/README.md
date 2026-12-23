@@ -291,3 +291,22 @@ data. The [native regression](mixed_test.go) checks that a failure
 before the text draw reproduces, while consuming the non-scalar
 choice prevents reproduction. It covers both surrogate endpoints,
 0x110000 and 0xffffffff.
+
+## Which readings enter the total?
+
+A packet holds `[2, 1, 33, 66]`. The first number requests two readings.
+The meter therefore reports **1 + 33 = 34**. The spare 66 stays unread.
+Run this after building the worker to move the alarm threshold by one.
+Build the worker with `go build -o /tmp/go-worker ./cmd/worker`.
+
+```sh
+for floor in 34 35; do
+  printf '{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":66,"sized":true,"multiple_of":17,"fail_at":%s},"blob":"AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw=="}\n' "$floor" |
+    /tmp/go-worker | grep -o '"verdict":"[a-z]*"'
+done
+```
+
+Expect `fail` at 34 and `pass` at 35. Both runs admit the total because
+34 is divisible by 17. Change the divisor to 3 and remove the `grep`
+pipeline to see the rejection error. The `counted-sum` program currently
+supports replay only.

@@ -71,3 +71,16 @@ test("a large count with no suffix is rejected before allocation", () => {
     /safe count bound/,
   );
 });
+
+test("the quantity and spare price do not change the total", () => {
+  const blob = encode([2n, 3n, 4n, 8n]);
+  const program = { kind: "counted-sum", lo: 0n, hi: 8n, sized: true, fail_at: 7n } as const;
+  const replayTotal = (fail_at: bigint) =>
+    dispatch({ op: "replay", program: { ...program, fail_at }, blob });
+  expect(replayTotal(7n)).toMatchObject({
+    event: { verdict: "fail", draws: [2n, 3n, 4n] },
+    blob: encode([2n, 3n, 4n]),
+  });
+  expect(replayTotal(8n)).toMatchObject({ event: { verdict: "pass" } });
+  expect(() => dispatch({ program, seed: 0n })).toThrow(/unsupported program/);
+});

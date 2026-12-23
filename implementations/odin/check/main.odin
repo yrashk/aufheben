@@ -143,9 +143,13 @@ property :: proc(tc: ^h.Test_Case,d: ^Data) {
         if fails {h.fail(tc,"counterexample")}
         return
     }
-    if p["kind"].(string)=="counted" {
+    if p["kind"].(string)=="counted" || p["kind"].(string)=="counted-sum" {
         xs := h.counted_integers(tc,int(num(p["hi"])),p["sized"].(bool) or_else false)
-        x = i128(xs[0])
+        if p["kind"].(string)=="counted-sum" {
+            for reading in xs[1:] { x += i128(reading) }
+        } else {
+            x = i128(xs[0])
+        }
         d.draws = fmt.aprintf("%v",xs,allocator=d.allocator)
     } else if p["kind"].(string)=="dependent" {
         gen := h.integers(i128,num(p["lo"]),num(p["hi"]))
@@ -255,7 +259,7 @@ wide_program :: proc(p: j.Object) -> bool {
 
 supported :: proc(p: j.Object,replay:=false) -> bool {
     kind := p["kind"].(string) or_else ""
-    if replay && "fail_at" not_in p && (kind=="list" || kind=="counted" || kind=="integer" || kind=="affine") {
+    if replay && "fail_at" not_in p && (kind=="list" || kind=="counted" || kind=="counted-sum" || kind=="integer" || kind=="affine") {
         return false
     }
     if kind=="list" || kind=="sequence" || kind=="unique" || kind=="set" || kind=="dict" || kind=="subsequence" {
@@ -326,7 +330,8 @@ supported :: proc(p: j.Object,replay:=false) -> bool {
             }
         }
         return lo<=hi
-    case "counted":
+    case "counted","counted-sum":
+        if kind=="counted-sum" && !replay {return false}
         hi,high,ok := number(p["hi"])
         return num(p["lo"])==0 && ok && !high && hi>=0 && (hi<=1024 || replay && hi<=i128(max(int)))
     case "tuple","branch":

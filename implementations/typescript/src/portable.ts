@@ -6,7 +6,7 @@ import { bits, real } from "./floats.js";
 type Program =
   | { kind: "streams"; steps: (["clone" | "boolean", number] | ["int", number, bigint?, bigint?])[];
       lo: bigint; hi: bigint; shrink?: boolean; fail_at?: bigint; fail_through?: bigint }
-  | { kind: "counted"; lo: bigint; hi: bigint; sized?: boolean; multiple_of?: bigint;
+  | { kind: "counted" | "counted-sum"; lo: bigint; hi: bigint; sized?: boolean; multiple_of?: bigint;
       fail_at?: bigint; fail_through?: bigint }
   | {
       kind: "characters";
@@ -87,6 +87,7 @@ function compile(p: Program): gs.Generator<unknown> {
   switch (p.kind) {
     case "streams":
     case "counted":
+    case "counted-sum":
       throw Error("these draws require a top-level callback");
     case "float": {
       const gen = gs.floats({
@@ -206,11 +207,12 @@ function compile(p: Program): gs.Generator<unknown> {
       };
   }
 }
-function supportedCounted(p: Extract<Program, { kind: "counted" }>, maximum: bigint) {
+function supportedCounted(p: Extract<Program, { kind: "counted" | "counted-sum" }>, maximum: bigint) {
   return p.lo === 0n && p.hi >= 0n && p.hi <= maximum && (p.multiple_of ?? 1n) > 0n;
 }
 export function supported(p: Program): boolean {
   if (p.kind === "streams") return true;
+  if (p.kind === "counted-sum") return false;
   if (p.kind === "counted")
     return supportedCounted(p, 65n);
   if (p.kind === "float") return true;
@@ -258,15 +260,16 @@ export function supported(p: Program): boolean {
 }
 const failure = Symbol("property failure");
 function property(p: Program, record: (value: unknown) => void) {
-  if (p.kind === "counted") {
+  if (p.kind === "counted" || p.kind === "counted-sum") {
     const divisor = p.multiple_of ?? 1n;
     const lower = p.fail_at ?? 0n;
     return (tc: TestCase) => {
       const suffix = tc.drawCounted(Number(p.hi), { sized: p.sized });
       const n = BigInt(suffix.length);
       record([n, ...suffix]);
-      tc.assume(n % divisor === 0n);
-      if (p.fail_at !== undefined && n >= lower && n <= (p.fail_through ?? n)) throw failure;
+      const value = p.kind === "counted-sum" ? suffix.reduce((a, b) => a + b, 0n) : n;
+      tc.assume(value % divisor === 0n);
+      if (p.fail_at !== undefined && value >= lower && value <= (p.fail_through ?? value)) throw failure;
     };
   }
   if (p.kind === "streams") return (tc: TestCase) => {
@@ -305,13 +308,13 @@ function property(p: Program, record: (value: unknown) => void) {
   };
 }
 function eventDraws(program: Program, value: unknown) {
-  const separate = program.kind === "streams" || program.kind === "dependent" || program.kind === "counted";
+  const separate = program.kind === "streams" || program.kind === "dependent" || (program.kind === "counted" || program.kind === "counted-sum");
   return separate && Array.isArray(value) ? value : [value];
 }
 export function replayEvent(program: Program, blob: string) {
   let draws: unknown[] = [];
   const observePass =
-    (program.kind === "streams" || program.kind === "counted" || program.kind === "list" || program.kind === "integer" || program.kind === "affine") && program.fail_at !== undefined;
+    (program.kind === "streams" || (program.kind === "counted" || program.kind === "counted-sum") || program.kind === "list" || program.kind === "integer" || program.kind === "affine") && program.fail_at !== undefined;
   const evaluate = observePass ? replayOutcome : replay;
   const out = evaluate(
     property(program, (x) => (draws = eventDraws(program, x))),
@@ -325,9 +328,9 @@ export function dispatch(request: Request | { op: "replay"; program: Program; bl
   if (request.op === undefined || request.op === "run") return run(request);
   if (request.op !== "replay") throw new Error("unsupported operation");
   const { program, blob } = request;
-  if (program.kind === "counted" && !supportedCounted(program, BigInt(Number.MAX_SAFE_INTEGER)))
+  if ((program.kind === "counted" || program.kind === "counted-sum") && !supportedCounted(program, BigInt(Number.MAX_SAFE_INTEGER)))
     throw Error("unsupported replay");
-  if (program.kind === "streams" || program.kind === "counted" || program.kind === "list" || program.kind === "integer" || program.kind === "affine") {
+  if (program.kind === "streams" || (program.kind === "counted" || program.kind === "counted-sum") || program.kind === "list" || program.kind === "integer" || program.kind === "affine") {
     const event = replayEvent(program, blob);
     return { event, blob: encode(choicesOf(event.choice_nodes)) };
   }
@@ -357,7 +360,7 @@ export function run({ seed, budget = 32, program }: Request) {
       trace.push({
         phase,
         draws: out.verdict === "interrupted" && program.kind !== "streams"
-          ? program.kind === "counted" ? out.tc.nodes.map(node => node.value) : []
+          ? (program.kind === "counted" || program.kind === "counted-sum") ? out.tc.nodes.map(node => node.value) : []
           : draws,
         verdict: out.verdict,
         choice_nodes: phase === "unreported" ? null : out.tc.nodes,

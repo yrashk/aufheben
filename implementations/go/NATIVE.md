@@ -114,3 +114,13 @@ do not share a signed or unsigned 64-bit representation. It compares the
 two draws with `Cmp` before drawing a third number between them. Run
 `go test -run TestTranslatedDependent` to compare the same 257 positions
 starting at 2²⁰⁰, 2⁵⁰⁰ and 2¹¹⁵³.
+
+### Replay a total
+
+[The worker](wire.go) uses the same `DrawCounted` call for both
+predicates. [The verdict function](program.go) adds the consumed
+readings in `draws[1:]` with `big.Int`. Run
+`go test -run TestReplayCountedSum` to check admission, rejection and
+a raised threshold on one recording.
+The [`counted-sum` example](README.md#which-readings-enter-the-total)
+uses replay only. Generation and shrinking remain open.

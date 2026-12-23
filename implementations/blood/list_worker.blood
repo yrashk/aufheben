@@ -47,7 +47,14 @@ fn replay_sequence(p: std.json.Cursor, counted: bool, blob: str) -> str fails { 
     let .Some(test_case) = integer_predicate(p,counted)? else { return BAD.clone() }
     let result = if counted {
         let g = Counted { low, high, sized: p.bool_or("sized",false)? }
-        g.inspect(blob) { xs => test_case.verdict(xs) }
+        let by_sum = p.field("kind")?.as_str()? == "counted-sum"
+        g.inspect(blob) { xs =>
+            if by_sum {
+                let total = std.bigint.BigInt.zero()
+                for i in 1..xs.len() { total = total.add(std.bigint.BigInt.from_i64(xs[i])) }
+                test_case.test_value(total)
+            } else { test_case.verdict(xs) }
+        }
     } else {
         let g = Series { kind: .List, low, high,
                          minimum: p.field("minimum")?.as_u64()?, maximum: p.field("maximum")?.as_u64()? }

@@ -746,3 +746,21 @@ All 42 prefix controls passed. The original encoder matched 144 of 454
 saved programs at `55cd8ff`. It missed cross-record matches and left long
 tapes uncompressed. At `a9c611a` all 454 matched, along with 72 varied
 and 32 shrinking fresh cases.
+
+## Which readings enter the total?
+
+A packet holds `[2, 1, 33, 66]`. The first number requests two readings.
+The meter therefore reports **1 + 33 = 34**. The spare 66 stays unread.
+Run this after building the worker to move the alarm threshold by one.
+
+```sh
+for floor in 34 35; do
+  printf '{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":66,"sized":true,"multiple_of":17,"fail_at":%s},"blob":"AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw=="}\n' "$floor" |
+    zig-out/bin/worker | grep -o '"verdict":"[a-z]*"'
+done
+```
+
+Expect `fail` at 34 and `pass` at 35. Both runs admit the total because
+34 is divisible by 17. Change the divisor to 3 and remove the `grep`
+pipeline to see the rejection error. The `counted-sum` program currently
+supports replay only.

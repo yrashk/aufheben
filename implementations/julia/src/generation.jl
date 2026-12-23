@@ -169,6 +169,9 @@ end
 
 function verdict(p,draws)
     x = p["kind"] == "streams" ? sum(big,draws;init=big(0)) : p["kind"] == "list" ? sum(draws[1],init=0) : first(draws)
+    if p["kind"] == "counted-sum"
+        x = sum(big, Iterators.drop(draws, 1); init=big(0))
+    end
     get(p,"even_only",false) && isodd(x) && return "reject"
     haskey(p,"multiple_of") && x % p["multiple_of"] != 0 && return "reject"
     haskey(p,"fail_at") && p["fail_at"] <= x <= get(p,"fail_through",x) && return "fail"
@@ -181,7 +184,7 @@ function event!(tc,p,phase="generate")
         if p["kind"] == "streams"
             draws = Any[]
             streamdraws!(tc,p,draws)
-        elseif p["kind"] == "counted"
+        elseif p["kind"] in ("counted", "counted-sum")
             lo,hi = p["lo"],p["hi"]
             n = integerdraw!(tc,lo,hi)
             limit = get(p,"sized",false) ? hi ÷ max(n,1) : hi
@@ -251,6 +254,7 @@ function replay(p,encoded)
 end
 
 function runprogram(p,seed,budget)
+    p["kind"] == "counted-sum" && throw(ArgumentError("counted-sum requires replay"))
     budget > 0 || throw(ArgumentError("invalid budget"))
     r = Stream(seed)
     seen,trace = Set{Any}(),Object[]

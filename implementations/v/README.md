@@ -527,3 +527,21 @@ fn main() {
 
 The remainder keeps eleven bytes. Both lines print `91020243411355680035258945`, the little-endian value of those letters. Change 4,050 to 4,051 to see the two numbers diverge.
 The final assertion checks that saving the original choice reproduces the exact recording.
+
+## Which readings enter the total?
+
+A packet holds `[2, 1, 33, 66]`. The first number requests two readings.
+The meter therefore reports **1 + 33 = 34**. The spare 66 stays unread.
+Run this after building the worker to move the alarm threshold by one.
+
+```sh
+for floor in 34 35; do
+  printf '{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":66,"sized":true,"multiple_of":17,"fail_at":%s},"blob":"AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw=="}\n' "$floor" |
+    build/worker | grep -o '"verdict":"[a-z]*"'
+done
+```
+
+Expect `fail` at 34 and `pass` at 35. Both runs admit the total because
+34 is divisible by 17. Change the divisor to 3 and remove the `grep`
+pipeline to see the rejection error. The `counted-sum` program currently
+supports replay only.

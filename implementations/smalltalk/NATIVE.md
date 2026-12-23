@@ -161,3 +161,10 @@ even when the callback reads them in reverse. All three use Pharo's
 own stream and recording code. The span identifiers follow the pinned
 Python frontend. These reducers specialize in the tested schedules
 and predicates. Arbitrary nested callback programs remain open.
+
+### Replay by total
+
+The `counted-sum` replay path reuses the counted reader. Divisibility and
+both failure bounds apply to the consumed readings’ sum. The leading
+count and unused suffix contribute nothing. Generation and shrinking by
+total remain open.

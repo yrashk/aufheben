@@ -83,7 +83,9 @@ replayCounted: p blob: blob
     values allButFirst do: [:x |
         (x between: lower and: upper) ifFalse: [self error: 'Element outside count-dependent interval'].
         stream recordInteger: x from: lower to: upper].
-    verdict := AufhebenCounted verdictFor: n program: p.
+    verdict := AufhebenCounted verdictFor: ((p at: 'kind') = 'counted-sum'
+        ifTrue: [values allButFirst inject: 0 into: [:sum :x | sum + x]]
+        ifFalse: [n]) program: p.
     verdict = #reject ifTrue: [self error: 'Count rejected by filter'].
     ^ Dictionary newFrom: {
         'event' -> (Dictionary newFrom: {'phase' -> 'final'. 'draws' -> values.
@@ -94,7 +96,7 @@ replay: request
     | p choice x lo hi sample verdict event |
     p := request at: 'program'.
     (p at: 'kind') = 'float' ifTrue: [^ AufhebenFloatGeneration new replay: (request at: 'blob') program: p].
-    (p at: 'kind') = 'counted' ifTrue: [^ self replayCounted: p blob: (request at: 'blob')].
+    (#('counted' 'counted-sum') includes: (p at: 'kind')) ifTrue: [^ self replayCounted: p blob: (request at: 'blob')].
     (p includesKey: 'fail_at') ifFalse: [self error: 'Missing replay predicate'].
     (p at: 'kind') = 'list' ifTrue: [^ self replayList: p blob: (request at: 'blob')].
     (#('integer' 'affine') includes: (p at: 'kind'))

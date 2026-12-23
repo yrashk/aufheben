@@ -12,12 +12,14 @@ fn sequence_property(p Object, counted bool) !hegel.ListProperty {
 	multiple := if 'multiple_of' in p { signed(p['multiple_of']!)! } else { i64(1) }
 	if multiple < 1 { return error('invalid divisor') }
 	// The sum and repaired threshold can exceed i64 even when all draws fit.
-	return fn [counted, even, multiple, start, bounded, last] (xs []i64) hegel.Verdict {
+	sum_readings := counted && p['kind']!.str() == 'counted-sum'
+	return fn [counted, sum_readings, even, multiple, start, bounded, last] (xs []i64) hegel.Verdict {
 		mut value := big.zero_int
-		if counted {
+		if counted && !sum_readings {
 			value = big.integer_from_i64(xs[0])
 		} else {
-			for x in xs { value = value + big.integer_from_i64(x) }
+			start_index := if sum_readings { 1 } else { 0 }
+			for x in xs[start_index..] { value = value + big.integer_from_i64(x) }
 		}
 		if (even && value % big.integer_from_int(2) != big.zero_int)
 			|| (multiple > 1 && value % big.integer_from_i64(multiple) != big.zero_int) {

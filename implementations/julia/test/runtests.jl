@@ -482,3 +482,13 @@ end
     result = A.runprogram(p,2,11)
     @test result["trace"][11]["draws"] == [[false,true]]
 end
+
+@testset "Two prices and a spare choice" begin
+    tape = A.blob([2, 3, 4, 8])
+    p = Dict{String,Any}("kind"=>"counted-sum", "lo"=>0, "hi"=>8, "sized"=>true, "fail_at"=>7)
+    event = A.replay(p, tape)
+    @test event["draws"] == [2, 3, 4]
+    @test event["verdict"] == "fail"
+    @test A.replay(merge(p, Dict("fail_at"=>8)), tape)["verdict"] == "pass"
+    @test A.replay(merge(p, Dict("multiple_of"=>2)), tape)["verdict"] == "reject"
+end

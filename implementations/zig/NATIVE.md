@@ -160,3 +160,13 @@ resulting random cursor, even when no new copy reaches the callback.
 The [composite generator](src/composite.zig) compares tuple shapes
 using that shared label. When selecting a donor it still requires
 matching probability constraints.
+
+### Replay a total
+
+Set `.kind = .counted` and `.sum_readings = true` on a
+[`Program`](src/hegel.zig) passed to `replayEvent`.
+The predicate adds `draws[1..]` in an `i256` accumulator and
+checks divisibility before the failure interval. `zig build test`
+exercises rejection and the failure boundary.
+The [`counted-sum` example](README.md#which-readings-enter-the-total)
+uses replay only. Generation and shrinking remain open.

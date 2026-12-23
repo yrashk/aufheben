@@ -39,8 +39,9 @@ fn number(v: J) !f64 {
 
 fn parseProgram(a: Allocator, v: J) anyerror!h.Program {
     const name = try str(get(v, "kind"));
-    const kind: h.Kind = if (eq(name, "sequence")) .list else std.meta.stringToEnum(h.Kind, name) orelse return error.Unsupported;
-    var p = h.Program{ .kind = kind };
+    const sum_readings = eq(name, "counted-sum");
+    const kind: h.Kind = if (eq(name, "sequence")) .list else if (sum_readings) .counted else std.meta.stringToEnum(h.Kind, name) orelse return error.Unsupported;
+    var p = h.Program{ .kind = kind, .sum_readings = sum_readings };
     if (kind == .filter) p.divisor = try int(get(v, "divisor"));
     if (kind == .weighted) p.p = try number(get(v, "p"));
     if (p.positional()) {

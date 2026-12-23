@@ -50,3 +50,13 @@ a representation that holds the entire interval before drawing either
 endpoint. If neither signed nor unsigned 64-bit integers suffice, it
 uses Nim `BigInt` values for all three draws. The tests compare offsets
 from three different starting points, including 2¹¹⁵³.
+
+### Replay a total
+
+[The event callback](src/hegel/generation.nim) adds the integer
+choices after index zero with `BigInt`. [The worker](worker.nim)
+returns the checked prefix even when a raised threshold passes.
+[The native tests](tests/check.nim) also change the divisor to
+exercise rejection.
+The [`counted-sum` example](README.md#which-readings-enter-the-total)
+uses replay only. Generation and shrinking remain open.

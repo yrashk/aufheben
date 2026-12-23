@@ -129,3 +129,12 @@ The two Rust paths share nested choice tapes and the reducer in
 new child stream. On the adapted path the borrowed root and owned
 child are represented with `Cow`. The test in `tests/child.rs` runs
 against both public APIs.
+
+### Replay a total
+
+The [shared worker](src/bin/check.rs) calls each frontend’s
+`draw_counted` and sums the returned packet after index zero in
+`IBig`. Both worker test suites include
+`counted_sum_excludes_count_and_trailing_choice`.
+The [`counted-sum` example](README.md#which-readings-enter-the-total)
+uses replay only. Generation and shrinking remain open.

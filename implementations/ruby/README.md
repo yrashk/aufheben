@@ -345,3 +345,18 @@ or an out-of-range value as opaque data. A callback can stop before
 that field, but cannot consume it as Unicode text. A missing word still
 invalidates the whole tape. At seed 1452225 the scalar replay matrix
 matched all 1,296 probes, including 484 changed predicates.
+
+## Which prices belong to the receipt?
+
+The tape below contains `[2, 3, 4, 8]`. A cashier scans two prices.
+Would an alarm set at seven ring? Try this inside your property.
+
+```ruby
+prices = tc.draw_counted(max_count: 8, sized: true)
+raise "over budget" if prices.sum >= 7
+```
+
+Use `reproduce_failure: "AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="` with
+`Hegel.test`. You get `[3, 4]`, and the alarm rings. The first number
+sets the length, and the 8 stays unread. See the
+[replay test](test/counted_api_test.rb) for the complete callback.

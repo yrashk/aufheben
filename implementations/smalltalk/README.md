@@ -422,3 +422,20 @@ Base64 recording. The first Boolean checks the number and the second
 compares the saved bytes with the pinned Rust writer. Change `32400` to
 `32392` to move the second copy one byte closer. The number should still
 round-trip but the last comparison should now be false.
+
+## Which prices belong to the receipt?
+
+The cashier scans two prices. The last choice on the tape belongs to a
+longer receipt. Run this in a Playground with the package loaded.
+
+```smalltalk
+| rule result |
+rule := Dictionary newFrom: {'kind' -> 'counted-sum'. 'lo' -> 0.
+    'hi' -> 8. 'sized' -> true. 'fail_at' -> 7}.
+result := AufhebenProtocol replayCounted: rule
+    blob: 'AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=='.
+result at: 'event'
+```
+
+The event records `#(2 3 4)` and fails at seven. Raise the threshold to
+eight and it passes. Only the two prices contribute to the bill.

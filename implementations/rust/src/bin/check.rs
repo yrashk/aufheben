@@ -347,13 +347,15 @@ fn draw_inner(tc: &TestCase, p: &J) -> J {
 struct Completed(J);
 fn run(req: &J) -> J {
     let p = &req["program"];
-    let counted = p["kind"] == "counted";
+    let total = p["kind"] == "counted-sum";
+    let counted = p["kind"] == "counted" || total;
     let streams = p["kind"] == "streams";
     let replay = match req.get("op").and_then(J::as_str).unwrap_or("run") {
         "run" => false,
         "replay" => true,
         _ => panic!("unsupported operation"),
     };
+    assert!(!total || replay, "counted-sum requires replay");
     let count_max = if counted {
         let hi = p["hi"].as_u64().and_then(|n| usize::try_from(n).ok());
         assert!(
@@ -444,6 +446,8 @@ fn run(req: &J) -> J {
                         None => big(v),
                     })
                     .sum::<IBig>()
+            } else if total {
+                value.as_array().unwrap()[1..].iter().map(big).sum::<IBig>()
             } else if counted {
                 big(&value[0])
             } else if p["kind"] == "list" {
@@ -906,4 +910,16 @@ fn exclusive_float_bounds_skip_both_signed_zeros() {
             assert_eq!(node["value"], tiny);
         }
     }
+}
+
+#[test]
+fn counted_sum_excludes_count_and_trailing_choice() {
+    let mut request = json!({"op":"replay","program":{"kind":"counted-sum","lo":0,
+        "hi":66,"sized":true,"multiple_of":17,"fail_at":34},
+        "blob":"AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw=="});
+    let event = &run(&request)["event"];
+    assert_eq!(event["draws"], json!([2, 1, 33]));
+    assert_eq!(event["verdict"], "fail");
+    request["program"]["fail_at"] = json!(35);
+    assert_eq!(run(&request)["event"]["verdict"], "pass");
 }

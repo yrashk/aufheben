@@ -186,3 +186,13 @@ creation order. Every partial trial re-enters the property, preserving
 the choices actually consumed before interruption. The shared
 [worker](worker_codec.h) uses the child cursor to distinguish a completed
 draw from an empty span. See [limits and checks](README.md#two-integer-draws).
+
+### Replay a total
+
+Both frontends obtain the readings from their own `draw_counted`
+method. [The shared predicate](worker_codec.h) totals these values
+in a wide accumulator. The leading count appears only in the output
+tape. Run [the replay tests](test_list_replay.sh) with either worker
+to check rejection and a raised threshold.
+The [`counted-sum` example](README.md#which-readings-enter-the-total)
+uses replay only. Generation and shrinking remain open.

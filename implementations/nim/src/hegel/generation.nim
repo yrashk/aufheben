@@ -214,6 +214,8 @@ proc verdict*(p, draws: JsonNode): string =
   var x = initBigInt(0)
   if p["kind"].str == "list":
     for item in draws[0]: x += item.asBig
+  elif p["kind"].str == "counted-sum":
+    for i in 1..<draws.len: x += draws[i].asBig
   elif p["kind"].str == "streams":
     for item in draws:
       x += (if item.kind == JBool: initBigInt(ord(item.bval)) else: item.asBig)
@@ -240,7 +242,9 @@ proc event*(tc: TestCase, p: JsonNode, phase = "generate"): JsonNode =
           draws.add(parent.draw(%*{"kind":"integer","lo":lo,"hi":hi}))
         of "boolean": draws.add(parent.draw(%*{"kind":"boolean"}))
         else: raise newException(ValueError,"unsupported stream operation")
-    elif p["kind"].str == "counted":
+    elif p["kind"].str in ["counted", "counted-sum"]:
+      if p["kind"].str == "counted-sum" and phase != "final":
+        raise newException(ValueError,"counted-sum requires replay")
       let lo = p["lo"].asInt
       let hi = p["hi"].asInt
       let n = tc.intDraw(lo, hi)

@@ -48,3 +48,10 @@ hosts and UUID words. Only a fresh draw invokes the sampler. The reader
 checks types and bounds before a field reaches a predicate, without
 opening a separate mutation span for each component. The [worker](worker.jl)
 routes these probes through the native failure check.
+
+### Replay by total
+
+The `counted-sum` replay path reuses the counted reader. Divisibility and
+both failure bounds apply to the consumed readings’ sum. The leading
+count and unused suffix contribute nothing. Generation and shrinking by
+total remain open.

@@ -519,3 +519,14 @@ block translatedTriples:
     for i, offsets in [[0,0,0],[132,210,184],[105,61,102]]:
       for j, offset in offsets:
         doAssert trace[i]["draws"][j].asBig == anchor + initBigInt(offset)
+
+block:
+  let packet = "AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw=="
+  let p = %*{"kind":"counted-sum","lo":0,"hi":66,"sized":true,
+             "fail_at":34,"multiple_of":17}
+  let e = replayResponse(p, packet)["event"]
+  doAssert e["draws"] == %*[2,1,33] and e["verdict"].str == "fail"
+  p["fail_at"] = %35
+  doAssert replayResponse(p, packet)["event"]["verdict"].str == "pass"
+  p["multiple_of"] = %3
+  doAssertRaises(ValueError): discard replayResponse(p, packet)

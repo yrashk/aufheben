@@ -242,3 +242,20 @@ above U+10FFFF. The decoder preserves these 32-bit words as an opaque
 field. Consuming the field as a string fails. A truncated field makes
 the whole tape invalid, even when unused. The native tests cover both
 cases and verify a lossless round trip of the unused bytes.
+
+## Which prices belong to the receipt?
+
+A scanner records how many prices to read before writing the prices.
+Can a leftover value change the bill? Run `julia --project=.` here.
+
+```julia
+using Aufheben
+tape = Aufheben.blob([2, 3, 4, 8])
+rule = Dict("kind"=>"counted-sum", "lo"=>0, "hi"=>8, "sized"=>true, "fail_at"=>7)
+event = Aufheben.replay(rule, tape)
+event["draws"]      # [2, 3, 4]
+event["verdict"]    # "fail"
+```
+
+The leading 2 selects the next two prices. They total seven. Change
+`rule["fail_at"]` to 8 and replay the same tape. The check passes.

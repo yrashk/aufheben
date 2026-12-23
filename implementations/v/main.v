@@ -123,8 +123,8 @@ fn execute(req Object) !string {
 	if kind == 'counted' && op == 'run' { return counted_run(s, p)! }
 	if op == 'replay' && kind == 'integer' { return wide_request(s,p,req,op)! }
 	if op == 'run' && kind == 'list' && 'fail_at' in p { return list_run(s, p)! }
-	if op == 'replay' && kind in ['list', 'counted'] {
-		return replay_sequence(p, kind == 'counted', req['blob']!.str())!
+	if op == 'replay' && kind in ['list', 'counted', 'counted-sum'] {
+		return replay_sequence(p, kind != 'list', req['blob']!.str())!
 	}
 	if kind in ['binary', 'text', 'characters'] { return sized_run(s, p, kind, op, req)! }
 	if kind in ['boolean', 'weighted'] && op == 'run' {
