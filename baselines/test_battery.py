@@ -176,7 +176,15 @@ class Battery(unittest.TestCase):
         self.assertEqual(result["differences"], [])
 
     def test_original_rust_clone_corpus(self):
-        result = json.loads((HERE / "reports/rust-clones.json").read_bytes())["rust"]
+        self.check_original_rust_clones("rust-clones", "streams")
+
+    def test_original_rust_stream_cross(self):
+        self.check_original_rust_clones("rust-stream-cross", "stream_cross")
+
+    def check_original_rust_clones(self, filename, suite):
+        from pairs import SUITES
+        result = json.loads((HERE / "reports" / (filename+".json")).read_bytes())["rust"]
+        self.assertEqual(result["reports"], list(SUITES[suite]))
         self.assertEqual(result["revision"], PINS["rust"])
         self.assertEqual(result["identity"]["core"], version("rust"))
         digest = hashlib.sha256()
@@ -190,7 +198,7 @@ class Battery(unittest.TestCase):
                 skipped += sum(not fits_stream(c["program"]) for c in cases)
         self.assertEqual(result["corpus_sha256"], digest.hexdigest())
         counts = result["counts"]
-        self.assertEqual(skipped, counts["outside_generator_range"])
+        self.assertEqual(skipped, counts.get("outside_generator_range", 0))
         self.assertEqual(total, counts["runs"] + skipped)
         self.assertGreater(counts["callbacks"], counts["runs"])
         self.assertGreater(counts["replays"], 0)

@@ -29,6 +29,9 @@ SUITES = {
                 "counted-bound-shift", "counted-long-before", "counted-long", "counted-long-single",
                 "counted-six-before", "counted-six", "counted-six-single",
                 "counted-upper-before", "counted-upper", "counted-upper-single"),
+    "stream_cross": ("java-streams", "typescript-clones", "rust-clone-fresh",
+                     "rust-clone-before", "swift-clones", "ocaml-clones",
+                     "clojure-clones", "rust-clones"),
     "streams": (
         "clone-before", "clone-streams", "clone-shrink", "clone-window",
         "clone-siblings", "clone-sibling-window", "clone-sibling-bounds-before",
@@ -61,7 +64,8 @@ def run(cache, suite="fixed"):
     if (oracle.h.__version__, oracle.h._native.version()) != ("0.6.1", "0.53.8"):
         raise RuntimeError("use the pinned oracle environment")
     reports = SUITES[suite]
-    rust_only = suite in ("streams", "counted")
+    streams = suite in ("streams", "stream_cross")
+    rust_only = streams or suite == "counted"
     grouped = suite != "fixed" and not rust_only
     summary = {}
     with ExitStack() as stack:
@@ -91,7 +95,7 @@ def run(cache, suite="fixed"):
                 before = summary["rust"]["counts"].copy()
             for index, case in enumerate(inputs(source)):
                 p = case["program"]
-                if suite == "streams" and not fits_stream(p):
+                if streams and not fits_stream(p):
                     summary["rust"]["counts"]["outside_generator_range"] += 1
                     continue
                 if suite == "counted" and "runs" in source:
@@ -130,10 +134,10 @@ def run(cache, suite="fixed"):
                             counts["runs"] += 1
                         if rust_only and not replay:
                             counts["callbacks"] += len(result["trace"])
-                        if suite == "streams":
+                        if streams:
                             payload["program"] = encode(p)
                         actual = request(worker, payload)
-                        if suite == "streams":
+                        if streams:
                             actual = decode(actual)
                         target = expected(result, False, replay)
                         if diff := difference(target, actual):
@@ -160,6 +164,8 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--counted", dest="suite", action="store_const", const="counted",
                        help="compare counted filters, generation, shrinking and replay in Rust")
+    group.add_argument("--stream-cross", dest="suite", action="store_const", const="stream_cross",
+                       help="check the original Rust API on newer native clone campaigns")
     group.add_argument("--streams", dest="suite", action="store_const", const="streams",
                        help="compare Rust TestCase clones with Python including replay")
     group.add_argument("--vectors", dest="suite", action="store_const", const="vectors",

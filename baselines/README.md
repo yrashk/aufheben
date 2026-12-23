@@ -396,6 +396,19 @@ for sums and thresholds. The 101 exclusions require an integer draw
 outside those generator ranges. See [F107](https://yrashk.com/aufheben/findings.html#F107)
 for the original mismatches and the width regression.
 
+The [follow-up comparison](reports/rust-stream-cross.json) covers eight
+more campaigns from Java, TypeScript, Rust, Swift, OCaml and Clojure.
+The same unmodified Rust binding matched 1,761 runs (128,144 callbacks)
+and 1,145 independent replays. We excluded 156 programs outside its
+primitive integer ranges. This comparison checks ordered draws, verdicts
+and terminal status. It cannot detect differences in empty spans such
+as the Java discrepancy in [F192](https://yrashk.com/aufheben/findings.html#F192).
+
+```sh
+python pairs.py --stream-cross --cache /tmp/battery --out /tmp/rust-stream-cross.json
+cmp /tmp/rust-stream-cross.json reports/rust-stream-cross.json
+```
+
 ### Counted callbacks in Rust and Python
 
 After building the Rust adapter above, use the pinned Python environment.

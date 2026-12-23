@@ -1,0 +1,31 @@
+{
+  "rust": {
+    "identity": {
+      "binding": "0.54.8",
+      "core": "0.53.8"
+    },
+    "core": "0.53.8",
+    "counts": {
+      "runs": 1761,
+      "callbacks": 128144,
+      "matching_runs": 1761,
+      "replays": 1145,
+      "matching_replays": 1145,
+      "outside_generator_range": 156
+    },
+    "differences": [],
+    "reports": [
+      "java-streams",
+      "typescript-clones",
+      "rust-clone-fresh",
+      "rust-clone-before",
+      "swift-clones",
+      "ocaml-clones",
+      "clojure-clones",
+      "rust-clones"
+    ],
+    "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f",
+    "oracle": "hegeltest 0.6.1",
+    "corpus_sha256": "2af6fd749c549d82ce28d4c4d90fd0b485cadc23cb7a669329c3813a645036ae"
+  }
+}
