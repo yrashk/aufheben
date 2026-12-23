@@ -69,9 +69,9 @@ w=$(cabal list-bin exe:check)
 
 The four verifier counts are complete runs, callbacks, independent
 failure replays and skipped runs. The verifier matched 739 runs,
-25,261 callbacks and 198 replays without skips. The 62 Hspec
+25,261 callbacks and 198 replays without skips. The 63 Hspec
 examples include all three unchanged BasicProperties tests, 12
-[Zizek floating-point examples](test/FloatProperties.hs) and 47 local tests. These cover nested threshold checks, typed bounds,
+[Zizek floating-point examples](test/FloatProperties.hs) and 48 local tests. These cover nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation,
 distinct integers beyond 64 bits, duplicate retries, list replay and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
@@ -455,3 +455,11 @@ GHC 9.12.2 with hegeltest 0.6.1 and libhegel 0.53.8 matched 288 varied-budget
 programs across nine families, 36 changed-bound pairs and 864 standalone
 failure probes. The mixed campaign passed 69 programs including five fixed
 probes. Nine tapes used raw bytes and 60 were compressed.
+
+## Unused text on replay
+
+V1 text consists of length-prefixed 32-bit words. The decoder requires
+every declared word even when an earlier draw fails. A non-scalar
+record stays opaque until consumed, at which point a text draw reports
+replay overrun. The [tests](test/Spec.hs) exercise surrogate endpoints,
+0x110000, 0xffffffff and a missing byte.

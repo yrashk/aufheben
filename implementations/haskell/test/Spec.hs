@@ -62,6 +62,21 @@ main = hspec $ do
         _ -> expectationFailure "changed predicate reproduced"
   describe "Opaque byte and scalar choices" $ do
     let opts = H.def{H.seed=Just (H.SeedFixed 1452059), H.testCases=Just 128}
+    it "distinguishes an unused text suffix from a consumed non-scalar word" $ do
+      let replay blob consume = do
+            H.Failures fs <- H.result <$> R.replayBlob (\_ _ _ _ -> pure ()) blob (do
+              _ <- H.forAll (G.build G.bool)
+              when consume (void (H.forAll (G.text Nothing 1 1)))
+              H.assert False "fail")
+            pure (NE.head fs).failureEvidence
+      -- A true flag followed by a surrogate endpoint or an out-of-range word.
+      forM_ ["AAIAAAABAQQBAAAAANgAAA==", "AAIAAAABAQQBAAAA/98AAA==",
+             "AAIAAAABAQQBAAAAAAARAA==", "AAIAAAABAQQBAAAA/////w=="] $ \blob -> do
+        H.Captured _ <- replay blob False
+        H.Diverged (H.ReplayDivergence H.ReplayOverran) <- replay blob True
+        pure ()
+      H.Diverged (H.ReplayDivergence (H.InvalidReplayBlob _)) <- replay "AAIAAAABAQQBAAAAANgA" False
+      pure ()
     it "counts bytes and Unicode scalars independently" $ H.check_ opts $ do
       b <- H.forAll (G.binary 255 514)
       s <- H.forAll (G.text (Just "a!0🙂🙂") 2 12)

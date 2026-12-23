@@ -5,7 +5,7 @@ import Control.Exception
 import Control.Monad
 import Data.Binary.Get
 import Data.Binary.Put
-import Data.Word (Word64)
+import Data.Word (Word32, Word64)
 import Data.Bits
 import Data.Char (chr)
 import Data.Text qualified as T
@@ -16,7 +16,7 @@ import Data.ByteString.Lazy qualified as L
 import Hegel.ShortDeflate qualified as Short
 import Hegel.Stream (width)
 
-data Value = Number !Integer | Flag !Bool | IEEE !Word64 | Bytes B.ByteString | StringValue T.Text | Clone [Value] deriving (Eq,Ord,Show)
+data Value = Number !Integer | Flag !Bool | IEEE !Word64 | Bytes B.ByteString | StringValue T.Text | RawText [Word32] | Clone [Value] deriving (Eq,Ord,Show)
 
 encode :: [Value] -> B.ByteString
 encode values = Base64.encode $ L.toStrict $
@@ -27,6 +27,7 @@ encode values = Base64.encode $ L.toStrict $
     item (IEEE bits) = putWord8 2 >> putWord64le bits
     item (Bytes s) = putWord8 3 >> putWord32le (fromIntegral (B.length s)) >> putByteString s
     item (StringValue s) = putWord8 4 >> putWord32le (fromIntegral (T.length s)) >> putByteString (TE.encodeUtf32LE s)
+    item (RawText xs) = putWord8 4 >> putWord32le (fromIntegral (length xs)) >> mapM_ putWord32le xs
     item (Clone xs) = putWord8 5 >> putWord32le (fromIntegral (length xs)) >> mapM_ item xs
     item (Flag b) = putWord8 1 >> putWord8 (if b then 1 else 0)
     item (Number x) = do
@@ -62,10 +63,13 @@ decode input = case Base64.decode input >>= maybe (Left "empty") Right . B.uncon
       4 -> do
         n <- fromIntegral <$> getWord32le
         when (n > limit `div` 4) (fail "oversized text")
-        StringValue . T.pack <$> replicateM n (do
-          x <- getWord32le
-          when (x > 0x10ffff || (x >= 0xd800 && x <= 0xdfff)) (fail "invalid scalar")
-          pure (chr (fromIntegral x)))
+        -- An unused suffix can contain non-scalar words. Read every
+        -- declared word, but only expose scalar sequences as text draws.
+        xs <- replicateM n getWord32le
+        let scalar x = x <= 0x10ffff && (x < 0xd800 || x > 0xdfff)
+        pure $ if all scalar xs
+          then StringValue (T.pack (map (chr . fromIntegral) xs))
+          else RawText xs
       5 -> Clone <$> tape (depth+1)
       1 -> Flag . (/=0) <$> getWord8
       0 -> do
