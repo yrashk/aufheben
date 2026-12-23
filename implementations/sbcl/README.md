@@ -227,8 +227,8 @@ weighted booleans, affine transformations, constants, sampling, tuples, branches
 unique integer collections, positional samples, Boolean dictionaries,
 dependent Boolean lists, bounded vectors, byte strings, Unicode text, character filters and recursive binary trees. Failure reduction covers single integer choices, fixed integer pairs and variable integer vectors with sum predicates. General
 collection shrinking, multiple failures, arbitrary exceptions, float shrinking, state machines, database and target search remain
-open. The encoder follows short single-block compression through 128 raw
-bytes. Longer payloads or exceptional code lengths fall back to system
+open. The encoder follows short single-block compression through 1,024 raw
+bytes. Longer payloads fall back to system
 zlib and may differ in compressed bytes. The binary logarithm primitive
 and system library loading are SBCL-specific.
 

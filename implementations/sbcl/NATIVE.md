@@ -135,8 +135,8 @@ children. [engine.lisp](engine.lisp) captures these draws in callback
 order and freezes the nested records in creation order. The scalar
 shrinker descends through child boundaries and replays each interrupted
 candidate. The 1,024-byte encoder follows the same bounded match search
-as the Python implementation. Larger blocks and exceptional Huffman
-tables still use system zlib and may produce different bytes.
+as the Python implementation. The header limits codes to seven bits. Larger blocks
+still use system zlib and may produce different bytes.
 
 The [child reducer](child-shrink.lisp) minimizes two integer choices
 in one child with common bounds or independent zero-based limits. It

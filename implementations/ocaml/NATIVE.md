@@ -27,8 +27,8 @@ paths are mapped and how to interpret the output.
 
 The [native writer](short_deflate.ml) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 1,024 bytes. Longer bodies and
-exceptional code tables use the existing compressor. Exact output there
+48 bytes and computes dynamic codes through 1,024 bytes. Header codes stop
+at seven bits. Longer bodies use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
 
 The matcher searches groups of three candidates and checks for a

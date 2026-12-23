@@ -44,7 +44,7 @@
                 (t (push (list (+ 257 (code-index n *lengths*)) n d) tokens) (incf i n))))
         finally (return (nreverse (cons '(256 0 0) tokens)))))))
 
-(defun widths (symbols minimum)
+(defun widths (symbols minimum &optional (limit 15))
   (let* ((n (max minimum (1+ (reduce #'max symbols :initial-value 0))))
          (sizes (make-array n :initial-element 0))
          (queue (loop for x in (remove-duplicates symbols)
@@ -58,6 +58,22 @@
              (leaves (nconc (third a) (third b))))
         (dolist (v leaves) (incf (aref sizes v)))
         (push (list (+ (first a) (first b)) serial leaves) queue)))
+    ;; Removing one deepest slot and splitting a shallower code keeps
+    ;; the leaf count fixed and restores the prefix budget.
+    (when (> (reduce #'max sizes) limit)
+      (let* ((bins (make-array (1+ limit) :initial-element 0))
+             (occupied (loop for w across sizes when (plusp w)
+                             sum (progn (incf (aref bins (min w limit)))
+                                        (ash 1 (- limit (min w limit))))))
+             (ranked (stable-sort (loop for i below n when (plusp (aref sizes i)) collect i)
+                                  #'< :key (lambda (i) (count i symbols)))))
+        (loop repeat (- occupied (ash 1 limit))
+              for k = (position-if #'plusp bins :end limit :from-end t) do
+                (decf (aref bins limit))
+                (decf (aref bins k))
+                (incf (aref bins (1+ k)) 2))
+        (loop for w downfrom limit to 1 do
+          (loop repeat (aref bins w) do (setf (aref sizes (pop ranked)) w)))))
     sizes))
 
 (defun codebook (widths)
@@ -111,11 +127,10 @@
                  (d (widths (loop for item in items when (plusp (third item))
                                   collect (code-index (third item) *distances*)) 1))
                  (runs (width-runs (concatenate 'vector l d)))
-                 (sizes (widths (mapcar #'first runs) 19))
+                 (sizes (widths (mapcar #'first runs) 19 7))
                  (book (codebook sizes))
                  (ordered (map 'vector (lambda (i) (aref sizes i)) *order*))
                  (n (max 4 (1+ (position-if #'plusp ordered :from-end t)))))
-            (when (> (reduce #'max sizes) 7) (return-from short-deflate (codec data t)))
             (put 5 3)
             (put (- (length l) 257) 5)
             (put (1- (length d)) 5)

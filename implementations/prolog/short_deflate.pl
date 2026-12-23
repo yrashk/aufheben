@@ -67,13 +67,32 @@ common([X|Xs],[X|Ys],N,M) :- N<258, !, K is N+1, common(Xs,Ys,K,M).
 common(_,_,N,N).
 
 % Leaves precede newly merged nodes of the same weight.
-widths(Symbols,Min,Widths) :-
+widths(Symbols,Min,Limit,Widths) :-
     msort(Symbols,S), clumped(S,Counts),
     findall((W-I)-leaf(I),member(I-W,Counts),Nodes),
     keysort(Nodes,Q), max_list([0|Symbols],Last), Size is max(Min,Last+1),
-    ( Q=[] -> Table=[] ; merge(Q,Size,Tree), depths(Tree,0,Table,[]) ),
+    ( Q=[] -> Table=[] ; merge(Q,Size,Tree), depths(Tree,0,Raw,[]), limit_depths(Raw,Limit,Q,Table) ),
     End is Size-1,
     findall(W,(between(0,End,I), (memberchk(I-W,Table) -> true ; W=0)),Widths).
+
+% Count slots at the deepest allowed level. Splitting the deepest
+% shorter code preserves space, then removing a full-length code frees
+% one slot. Assign the longest codes to the lightest leaves first.
+limit_depths(Raw,Limit,Q,Table) :-
+    ( member(_-W,Raw), W>Limit ->
+        findall(K,(member(_-D,Raw), K is min(D,Limit)),Clamped),
+        findall(S,(member(K,Clamped), S is 1<<(Limit-K)),Slots),
+        sum_list(Slots,Used), Extra is Used-(1<<Limit),
+        redistribute(Extra,Limit,Clamped,Lengths),
+        msort(Lengths,Sorted), reverse(Sorted,Descending),
+        maplist(assign_depth,Q,Descending,Table)
+    ; Table=Raw ).
+assign_depth(_-leaf(I),W,I-W).
+redistribute(0,_,Ws,Ws) :- !.
+redistribute(N,Limit,Ws,Out) :-
+    selectchk(Limit,Ws,Rest), exclude(=(Limit),Rest,Short),
+    max_list(Short,K), selectchk(K,Rest,Tail), D is K+1, M is N-1,
+    redistribute(M,Limit,[D,D|Tail],Out).
 
 merge([_-Tree],_,Tree).
 merge([(X-_)-A,(Y-_)-B|Q],I,Tree) :-
@@ -108,10 +127,10 @@ header(N,_,L,D) --> { N<48 }, !, little(3,3),
     { findall(W,(between(0,287,I),(I<144 -> W=8 ; I<256 -> W=9 ; I<280 -> W=7 ; W=8)),L),
       length(D,32), maplist(=(5),D) }.
 header(_,Items,L,D) -->
-    { maplist(lit,Items,Lits), widths(Lits,257,L), length(L,LN), A is LN-257,
-      findall(K,member(copy(_,_,_,K,_,_),Items),Ds), widths(Ds,1,D), length(D,DN), B is DN-1,
+    { maplist(lit,Items,Lits), widths(Lits,257,15,L), length(L,LN), A is LN-257,
+      findall(K,member(copy(_,_,_,K,_,_),Items),Ds), widths(Ds,1,15,D), length(D,DN), B is DN-1,
       append(L,D,LD), clumped(LD,Groups), phrase(runs(Groups),Runs),
-      findall(I,member(run(I,_,_),Runs),Rs), widths(Rs,19,W), max_list(W,Max), Max=<7,
+      findall(I,member(run(I,_,_),Runs),Rs), widths(Rs,19,7,W),
       codes(W,Table), Order=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15],
       findall(V,(member(I,Order),nth0(I,W,V)),Values),
       findall(N,(nth1(N,Values,X),X>0),Used), max_list([4|Used],Count),

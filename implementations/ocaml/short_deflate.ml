@@ -7,7 +7,7 @@ let slot a x =
   let rec loop i = if a.(i) <= x then i else loop (i-1) in
   loop (Array.length a - 1)
 
-let widths minimum symbols =
+let widths ?(limit=15) minimum symbols =
   let size = max minimum (1 + List.fold_left max 0 symbols) in
   let counts = Array.make size 0 and sizes = Array.make size 0 in
   List.iter (fun i -> counts.(i) <- counts.(i)+1) symbols;
@@ -23,6 +23,29 @@ let widths minimum symbols =
     | _ -> ()
   in
   merge size !queue;
+  if Array.exists (fun w -> w > limit) sizes then begin
+    (* At depth limit a split preserves occupied space. Dropping one
+       deepest code per split restores the budget without losing a leaf. *)
+    let bins = Array.make (limit+1) 0 and occupied = ref 0 in
+    Array.iter (fun w -> if w > 0 then begin
+      let k = min limit w in
+      bins.(k) <- bins.(k)+1;
+      occupied := !occupied + (1 lsl (limit-k))
+    end) sizes;
+    for _ = 1 to !occupied - (1 lsl limit) do
+      let k = ref (limit-1) in
+      while bins.(!k)=0 do decr k done;
+      bins.(limit) <- bins.(limit)-1;
+      bins.(!k) <- bins.(!k)-1;
+      bins.(!k+1) <- bins.(!k+1)+2
+    done;
+    let w = ref limit in
+    List.iter (fun (_,i,_) ->
+      while bins.(!w)=0 do decr w done;
+      sizes.(i) <- !w;
+      bins.(!w) <- bins.(!w)-1
+    ) (List.sort compare !queue)
+  end;
   sizes
 
 let codes sizes =
@@ -87,11 +110,9 @@ let tokens data =
     else (257+slot lengths n,n,d)::loop (i+n)
   in loop 0
 
-exception Long_code
-
 let pack data =
   if String.length data>1024 then None else
-  try
+  begin
     let out=Buffer.create 128 and pending=ref 0 and used=ref 0 in
     Buffer.add_string out "\x78\x9c";
     let emit x w =
@@ -114,8 +135,7 @@ let pack data =
         let l=widths 257 (symbols items) in
         let d=widths 1 (List.filter_map (fun (_,_,x) -> if x=0 then None else Some (slot distances x)) items) in
         let packed=runs (Array.append l d) in
-        let sizes=widths 19 (symbols packed) in
-        if Array.exists (fun w -> w>7) sizes then raise Long_code;
+        let sizes=widths ~limit:7 19 (symbols packed) in
         let table=codes sizes and count=ref 4 in
         Array.iteri (fun i v -> if sizes.(v)>0 then count:=max !count (i+1)) order;
         emit 5 3;
@@ -140,4 +160,4 @@ let pack data =
     Buffer.add_uint16_be out !b;
     Buffer.add_uint16_be out !a;
     Some (Buffer.contents out)
-  with Long_code -> None
+  end

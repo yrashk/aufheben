@@ -914,3 +914,15 @@ let () =
     raise (Block (failure_blob tc))) with
   | exception Block saved -> assert (saved = blob)
   | () -> failwith "lost long byte match"
+
+(* F258 reduced to 31 signed choices. *)
+let () =
+  let blob = "AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw=" in
+  let expected = [-63; -1811; 6103; 428; 28664; -128; -2603; -2218; 32766; 417; -6769; 2983; -8; 12456; 27038; -2876; -371; 6469; 2019; -407; -29; -20379; -24741; 335; -981; -32768; 20419; -571; 17403; 8989; -3263] in
+  let exception Saved of string in
+  match run_hegel_test ~failure_blobs:[blob] (fun tc ->
+    let g = integers ~min_value:(-32768) ~max_value:32767 () in
+    List.iter (fun x -> assert (draw tc g = x)) expected;
+    raise (Saved (failure_blob tc))) with
+  | exception Saved saved -> assert (saved = blob)
+  | () -> failwith "lost signed list"

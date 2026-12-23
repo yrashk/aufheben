@@ -55,7 +55,7 @@
 
 ;; The queue starts in symbol order. Stable sorting appends an internal
 ;; node after all existing leaves and older nodes of the same weight.
-(define (widths syms minimum)
+(define (widths syms minimum [limit 15])
   (define counts (make-vector (add1 (apply max (sub1 minimum) syms)) 0))
   (define result (make-vector (vector-length counts) 0))
   (for ([i syms]) (vector-set! counts i (add1 (vector-ref counts i))))
@@ -67,6 +67,24 @@
       (define merged (append (cdar sorted) (cdadr sorted)))
       (for ([i merged]) (vector-set! result i (add1 (vector-ref result i))))
       (loop (append (cddr sorted) (list (cons (+ (caar sorted) (caadr sorted)) merged))))))
+  ;; Clamp overlong leaves and recover one slot per split. Stable weight
+  ;; order gives the larger symbol the shorter code when weights tie.
+  (when (for/or ([w result]) (> w limit))
+    (define bins (make-vector (add1 limit) 0))
+    (define occupied
+      (for/sum ([w result] #:when (positive? w))
+        (define k (min w limit))
+        (vector-set! bins k (add1 (vector-ref bins k)))
+        (arithmetic-shift 1 (- limit k))))
+    (for ([_ (in-range (- occupied (arithmetic-shift 1 limit)))])
+      (define k (for/first ([i (in-range (sub1 limit) 0 -1)]
+                            #:when (positive? (vector-ref bins i))) i))
+      (vector-set! bins limit (sub1 (vector-ref bins limit)))
+      (vector-set! bins k (sub1 (vector-ref bins k)))
+      (vector-set! bins (add1 k) (+ 2 (vector-ref bins (add1 k)))))
+    (for ([leaf (sort leaves < #:key car)]
+          [w (for*/list ([i (in-range limit 0 -1)] [_ (in-range (vector-ref bins i))]) i)])
+      (vector-set! result (cadr leaf) w)))
   (vector->list result))
 
 (define (codes ws)
@@ -111,7 +129,7 @@
     (define code (vector-ref table i))
     (emit (car code) (cdr code)))
   (define ts (tokens bs))
-  (let/ec fallback
+  (let ()
     (define-values (lit dist)
       (cond [(< (bytes-length bs) 48)
              (emit 3 3)
@@ -123,8 +141,7 @@
              (define dw (widths (for/list ([t ts] #:when (> (caddr t) 0))
                                   (slot distances (caddr t))) 1))
              (define packed (pack-widths (append lw dw)))
-             (define ws (widths (map car packed) 19))
-             (when (> (apply max ws) 7) (fallback #f))
+             (define ws (widths (map car packed) 19 7))
              (define table (codes ws))
              (define ordered (map (lambda (i) (list-ref ws i)) order))
              (define n (max 4 (length (dropf-right ordered zero?))))
