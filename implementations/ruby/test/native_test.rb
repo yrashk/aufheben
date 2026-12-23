@@ -115,7 +115,25 @@ class NativeTest < Minitest::Test
     assert_equal tape, engine.replay([compressed + "x"].pack("m0"))[:draws]
     assert_raises(Hegel::Error) { Hegel::Blob.decode([compressed.chop].pack("m0")) }
     assert_raises(Hegel::ReproductionMismatch) { engine.replay(Hegel::Blob.encode(tape.reverse)) }
-    assert_raises(Hegel::Error) { Hegel::Blob.decode([[0, 1, 4, 1, 0xd800].pack("CVCVV")].pack("m0")) }
+  end
+
+  def test_unused_non_scalar_text
+    build = lambda do |consume|
+      Hegel::Engine.new(seed: 1, test_cases: 1) do |tc|
+        tc.draw(Portable.booleans)
+        tc.draw(Portable.text(min_size: 1, max_size: 1)) if consume
+        raise Portable::Failure
+      end
+    end
+    prefix = [0, 2, 1, 1, 4, 1].pack("CVCCCV")
+    [0xd800, 0x110000, 0xffffffff].each do |cp|
+      blob = [prefix + [cp].pack("V")].pack("m0")
+      tape = Hegel::Blob.decode(blob)
+      assert_equal tape, Hegel::Blob.decode(Hegel::Blob.encode(tape))
+      assert_equal [true], build.call(false).replay(blob)[:draws]
+      assert_raises(Hegel::ReproductionMismatch) { build.call(true).replay(blob) }
+    end
+    assert_raises(Hegel::Error) { Hegel::Blob.decode([prefix + "abc"].pack("m0")) }
   end
 
   def test_mixed_rust_tapes

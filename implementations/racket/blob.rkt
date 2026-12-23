@@ -5,6 +5,8 @@
 ;; libhegel 0.53.8 deterministic replay format for primitive choice tapes.
 (define (u32 x) (integer->integer-bytes x 4 #f #f))
 (struct clone-record (children) #:transparent)
+;; V1 can carry unused non-scalar u32s. Never coerce these to a string.
+(struct raw-text (data) #:transparent)
 (define (nodes->choices nodes)
   (for/list ([node nodes])
     (define x (hash-ref node 'value))
@@ -22,6 +24,9 @@
         [(and (pair? x) (equal? (car x) "bytes"))
          (define data (base64-decode (string->bytes/latin-1 (cadr x))))
          (bytes-append (bytes 3) (u32 (bytes-length data)) data)]
+        [(raw-text? x)
+         (define bs (raw-text-data x))
+         (bytes-append (bytes 4) (u32 (quotient (bytes-length bs) 4)) bs)]
         [(string? x)
          (define out (open-output-bytes))
          (write-byte 4 out)
@@ -109,8 +114,14 @@
         [(3) (list "bytes" (bytes->string/latin-1 (base64-encode (take (count)) #"")))]
         [(4)
          (define n (count))
-         (when (> n (quotient (remaining) 4)) (error 'blob "truncated text"))
-         (build-string n (lambda (_) (integer->char (count))))]
+         (define data (take (* 4 n)))
+         (let/ec invalid
+           (build-string n
+             (lambda (i)
+               (define offset (* i 4))
+               (define c (integer-bytes->integer data #f #f offset (+ offset 4)))
+               (when (or (> c #x10ffff) (<= #xd800 c #xdfff)) (invalid (raw-text data)))
+               (integer->char c))))]
         [(0)
          (define sub (read-byte in))
          (unless (and (byte? sub) (<= sub 10)) (error 'blob "integer subtag"))

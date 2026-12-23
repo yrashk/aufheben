@@ -198,3 +198,12 @@ python address_replay.py reports/{lean-addresses,ipv4-prefixes}.json \
   --worker racket 'racket ../implementations/racket/worker.rkt' \
   --out /tmp/racket-address-replay.json
 ```
+
+### Non-scalar text in replay suffixes
+
+A V1 text field contains a count followed by that many little-endian
+32-bit words. The decoder preserves a complete field with a surrogate
+or an out-of-range value as opaque data. A callback can stop before
+that field, but cannot consume it as Unicode text. A missing word still
+invalidates the whole tape. At seed 1452225 the scalar replay matrix
+matched all 1,296 probes, including 484 changed predicates.

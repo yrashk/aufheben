@@ -1,10 +1,17 @@
 """Lossless JSON tags and deterministic choice blobs."""
 import base64
+from dataclasses import dataclass
 import struct
 import zlib
 from .short_deflate import compress
 
 MAX_BODY = 64 << 20
+
+
+@dataclass(frozen=True)
+class _RawText:
+    """Complete u32 text field which cannot satisfy a Unicode draw."""
+    data: bytes
 
 
 def encode(x):
@@ -74,6 +81,9 @@ def _records_bytes(choices):
         elif type(v) is bytes:
             data.extend(struct.pack("<BI", 3, len(v)))
             data.extend(v)
+        elif type(v) is _RawText:
+            data.extend(struct.pack("<BI", 4, len(v.data)//4))
+            data.extend(v.data)
         elif type(v) is str:
             data.extend(struct.pack("<BI", 4, len(v)))
             data.extend(v.encode("utf-32-le"))
@@ -125,7 +135,13 @@ def _records(data, pos, depth):
             if end > len(data):
                 raise ValueError("truncated sequence")
             raw = data[pos:end]
-            result.append(raw if tag == b"\x03" else raw.decode("utf-32-le"))
+            if tag == b"\x04":
+                try:
+                    raw = raw.decode("utf-32-le")
+                except UnicodeDecodeError:
+                    # V1 accepts non-scalar u32s in unused fields.
+                    raw = _RawText(raw)
+            result.append(raw)
             pos = end
             continue
         pair = data[pos:pos+2]
