@@ -104,6 +104,7 @@ let rec private compile (p:JsonNode) : Generator<obj> =
             let value = if nil then Guid.Empty else guid.Generate tc
             box (value.ToString("N")))
     | "boolean" -> boxed Gen.bool
+    | "weighted" -> boxed (Gen.weightedBool (p["p"].GetValue<float>()))
     | "integer" -> integer (ints())
     | "affine" -> ints() |> Gen.map (fun x -> x*num "scale"+num "offset") |> integer
     | "sample" -> Gen.item (p["values"].AsArray()) |> boxed
@@ -171,9 +172,6 @@ let run (request:JsonNode) (budget:int) replay =
                         total <- total + source.Draw(IntegerGenerator<bigint>(id,id,lo,hi))
                     | _ -> invalidArg "steps" "Unknown operation"
                 checkFailure total
-        | "weighted" | "boolean" ->
-            let g = if kind="boolean" then Gen.bool else Gen.weightedBool (p["p"].GetValue<float>())
-            fun tc -> tc.Draw g |> ignore
         | "dependent" ->
             let g = IntegerGenerator<bigint>(id,id,num "lo",num "hi")
             fun tc ->
@@ -417,6 +415,15 @@ let tests () =
     with :? ArgumentException -> ()
     holds (Gen.weightedBool 0.) not
     holds (Gen.weightedBool 1.) id
+    // Both tuple levels share one stream. Endpoints appear on the tape
+    // without advancing it. Seed 3 distinguishes the first two words.
+    let flags = JsonNode.Parse("""{"seed":3,"program":{"kind":"tuple","parts":[
+        {"kind":"boolean"},{"kind":"tuple","parts":[
+        {"kind":"weighted","p":1.0},{"kind":"weighted","p":0.0},{"kind":"boolean"}]}]}}""")
+    let first = (run flags 1 None).["trace"].AsArray() |> Seq.exactlyOne
+    require (same first["draws"] (JsonNode.Parse("[[false,[true,false,true]]]")))
+    let forced = first["choice_nodes"].AsArray() |> Seq.map (fun n -> n["was_forced"].GetValue<bool>())
+    require (Seq.toList forced = [false;true;true;false])
     let edge = 1I <<< 129
     holds (Gen.bigint.Min(-edge).Max(edge)) (fun n -> abs n <= edge)
     holds (Gen.bigint.Max(edge+3I).Min(edge)) (fun n -> edge<=n && n<=edge+3I)
