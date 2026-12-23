@@ -47,8 +47,8 @@ echo '{"seed":7,"budget":1,"program":{"kind":"integer","lo":0,"hi":9}}' | ./work
 The native tests exercise 100 generated intervals with nested deterministic
 checks, big integer tapes, mutation, reduction, failure replay, a changed
 predicate, malformed input and rejection cutoffs. The standalone verifier
-matched 637 complete runs, 22,058 callbacks and 198 replays. It skipped
-102 unsupported runs. New tests cover 128 generated vectors of alternatives,
+matched 643 complete runs, 22,250 callbacks and 198 replays. It skipped
+96 unsupported runs. New tests cover 128 generated vectors of alternatives,
 a reduced pair-copy regression and strict continuation replay.
 
 From the properties directory, use the pinned oracle environment to repeat
@@ -171,12 +171,46 @@ cases, five reductions and 19 witnesses, including 601 independent replays
 and 601 changed thresholds. The native tests also check the limit of
 500 improvements, reached after 1,092 probes in one wide pair example.
 
+## Binary trees
+
+`(binary-trees leaf depth maximum)` draws either a value from the leaf
+generator or a two-element vector of subtrees. Depth zero forces a leaf.
+The maximum counts leaves in the returned tree. A draw can consume more
+leaf choices while retrying. A zero leaf budget exhausts all nine attempts
+and interrupts the draw.
+
+```lisp
+(let ((tree (binary-trees (integers -2 2) 3 5)))
+  (check (lambda () (draw tree)) :seed 1 :test-cases 18))
+```
+
+The [native tests](tests.lisp) check 128 generated depth and leaf limits.
+They replay all 18 draws from this example under a failing property and
+reject a third retry on a completed tree, missing choices, an invalid
+target and a branch at the depth limit. Failure shrinking for recursive
+structures is still open.
+
+From `properties/` with the pinned oracle, run the four tree families
+and compare the fresh inputs alongside the saved campaigns.
+
+```bash
+w=../implementations/sbcl/worker.sh
+python differential.py --family tree --family tree-budgets --family tree-limits --family tree-capacity \
+  --seed 844194 --cases 48 --vary-budget --out /tmp/sb194fresh.json --worker "$w"
+python recheck.py reports/{trees,tree-budgets,java-tree-capacity,java-trees}.json \
+  /tmp/sb194fresh.json --worker "$w"
+```
+
+All 604 saved programs and 192 varied-budget programs matched the complete
+callback histories, choices and results with hegeltest 0.6.1 and
+libhegel 0.53.8.
+
 ## Limits
 
 The worker handles scalar integers, dependent integer intervals, booleans,
 weighted booleans, affine transformations, constants, sampling, tuples, branches, filters,
 unique integer collections, positional samples, Boolean dictionaries,
-dependent Boolean lists and bounded vectors. Failure reduction covers single integer choices, fixed integer pairs and variable integer vectors with sum predicates. General
+dependent Boolean lists, bounded vectors and recursive binary trees. Failure reduction covers single integer choices, fixed integer pairs and variable integer vectors with sum predicates. General
 collection shrinking, multiple failures, arbitrary exceptions, text generation, floats, state machines, database and target search remain
 open. The encoder follows short single-block compression through 128 raw
 bytes. Longer payloads or exceptional code lengths fall back to system

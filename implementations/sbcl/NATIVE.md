@@ -48,3 +48,19 @@ by passes that improved values and then by idle passes. Ties retain
 their previous order. Moving a sum between positions has its own
 priority, separate from lowering two values together. Fixed pairs
 take a separate path because they have no continuation flags.
+
+## Recursive generators
+
+The [binary tree generator](tree.lisp) follows the [Python depth and leaf
+model](../python/hegel/recursion.py) for two-child branches. Each completed
+branch has exactly two children, so the estimated arity stays at two.
+Attempts that run out of leaves retain their partial choices and spans.
+A separate Boolean at the end of a complete tree can request a retry
+without consuming a random word. The generator halves the target on
+each retry and forces that Boolean to false after two completed retries.
+
+The root and recursive calls share a mutation group. Pair spans and
+primitive choices have distinct groups. Replay uses the same generator
+and validates the forced choices, including the depth limit. The worker
+exercises integer leaves. General recursive failure reduction and other
+branch arities remain untested.

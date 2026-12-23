@@ -22,7 +22,7 @@
   ;; Register at entry so the parent precedes its children in the group order.
   (lambda ()
     (let ((group (span-group label)) (start (length (trial-nodes *trial*))))
-      (prog1 (funcall generator)
+      (unwind-protect (funcall generator)
         (pushnew (cons start (length (trial-nodes *trial*))) (cdr group) :test #'equal)))))
 
 (defun draw (generator)
@@ -64,22 +64,24 @@
     (record-span :integer)
     (integer-choice lo hi dependent)))
 
+(defun boolean-choice (p &optional (forced (or (= p 1) (= p 0))) decision)
+  (record-span :bool)
+  (let ((x (next-choice
+            (lambda (y) (and (typep y 'boolean) (or (not forced) (eq y (= p 1)))))
+            (lambda (s)
+              (cond (forced (= p 1)) ((not s) nil) (decision (funcall decision))
+                    (t (< (word (source-rng s)) (truncate (* p (pow2 64)))))))
+            (lambda () (or (not forced) (= p 1))))))
+    (push (list :type "boolean" :value x :was-forced forced :constraints (list :p p))
+          (trial-nodes *trial*))
+    x))
+
 (defun booleans (&optional (p 0.5d0))
   (setf p (coerce p 'double-float))
   (assert (<= 0 p 1))
   (lambda ()
     (record-span :boolean)
-    (record-span :bool)
-    (let* ((forced (or (= p 1) (= p 0)))
-           (x (next-choice
-               (lambda (y) (and (typep y 'boolean) (or (not forced) (eq y (= p 1)))))
-               (lambda (s)
-                 (or (= p 1) (and s (not forced)
-                                  (< (word (source-rng s)) (truncate (* p (pow2 64)))))))
-               (lambda () (plusp p)))))
-      (push (list :type "boolean" :value x :was-forced forced :constraints (list :p p))
-            (trial-nodes *trial*))
-      x)))
+    (boolean-choice p)))
 
 (defun tuples (parts &key (label (gensym)))
   "Generate a vector with one value from each generator in PARTS."

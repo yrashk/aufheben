@@ -51,8 +51,10 @@
 
 (defun uniform-index (rng n &optional (bits 32))
   (flet ((product ()
-           (* n (if (= bits 32) (ash (word rng) -32)
-                    (+ (word rng) (ash (word rng) 64))))))
+           (* n (ecase bits
+                  (32 (ash (word rng) -32))
+                  (64 (word rng))
+                  (128 (+ (word rng) (ash (word rng) 64)))))))
     (let ((x (product)))
       (when (> (ldb (byte bits 0) x) (- (pow2 bits) n))
         (incf x (ash (product) (- bits))))

@@ -216,4 +216,54 @@
     (assert (equalp '(#(3 0 3) #(3 1 3) #(3 3 0) #(3 3 1) #(3 3 2) #(1 1 1))
                     (loop for e in (subseq trace 131 137) collect (aref (getf e :draws) 0))))))
 
+(let ((generator (binary-trees (integers -2 2) 3 5)) events)
+  (flet ((property () (draw generator) (fail)))
+    (assert (eq :pass (check (lambda () (draw generator)) :seed 1 :test-cases 18
+                             :observe (lambda (e) (push e events)))))
+    (let* ((trace (nreverse events))
+           (abandoned (getf (nth 9 trace) :choice-nodes))
+           (retry (getf (nth 17 trace) :choice-nodes)))
+      ;; The sixth leaf exhausts the budget after a forced stop at depth 3.
+      (assert (equal '(t 3 t t t nil 0 nil 2 nil 2 t t nil 0 nil 0 t nil nil 0 nil)
+                     (loop for n across abandoned collect (getf n :value))))
+      (assert (getf (aref abandoned 18) :was-forced))
+      (assert (= 0.2d0 (getf (getf (aref abandoned 19) :constraints) :p)))
+      ;; Callback 12 copies one subtree. Callback 18 restarts a completed tree.
+      (assert (equalp #(#(#(-1 #(0 1)) 0)) (getf (nth 11 trace) :draws)))
+      (assert (equal '(t 5 t nil -2 nil 0 t t nil 0 nil -1 nil)
+                     (loop for n across retry collect (getf n :value))))
+      (dolist (event trace)
+        (let* ((choices (loop for n across (getf event :choice-nodes) collect (getf n :value)))
+               (blob (encode-tape choices))
+               (r (replay #'property blob)))
+          (assert (equal blob (failure-blob r)))
+          (assert (equalp (getf event :draws) (coerce (failure-values r) 'vector))))))
+    ;; A third retry, a depth violation and a missing terminal marker are invalid.
+    (dolist (choices '((t 5 nil 0 t nil 1 t nil -2 t)
+                       (nil t t t t) (nil nil 0) (t 6 nil 0 nil)))
+      (assert (rejects (lambda () (replay #'property (encode-tape choices))))))))
+
+(let (events)
+  (assert (eq :health-check
+              (check (lambda () (draw (binary-trees (integers 0 0) 0 0)))
+                     :observe (lambda (e) (push e events)))))
+  (assert (= 50 (length events)))
+  (dolist (event events)
+    (assert (equal "interrupted" (getf event :verdict)))
+    (assert (= 9 (length (getf event :choice-nodes))))
+    (assert (zerop (length (getf event :draws))))))
+
+;; Generate the depth and leaf budget as part of each outer trial.
+(labels ((leaves (node d)
+           (if (integerp node)
+               (progn (assert (<= -100 node 100)) 1)
+               (progn
+                 (assert (and (plusp d) (= 2 (length node))))
+                 (+ (leaves (aref node 0) (1- d)) (leaves (aref node 1) (1- d))))))
+         (property ()
+           (let* ((depth (draw (integers 0 10))) (maximum (draw (integers 1 32)))
+                  (tree (draw (binary-trees (integers -100 100) depth maximum))))
+             (assert (<= 1 (leaves tree depth) maximum)))))
+  (assert (eq :pass (check #'property :seed 844194 :test-cases 128))))
+
 (format t "Native SBCL checks passed.~%")
