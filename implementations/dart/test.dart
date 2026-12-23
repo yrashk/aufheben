@@ -54,4 +54,25 @@ void main() {
       shifted != suffix(.5).join() ||
       plain == shifted)
     throw StateError('word consumption');
+
+  final rows = <List<Object>>[];
+  checkBooleans(
+    [
+      [.5, 0],
+      [.5, 0],
+    ],
+    (row, tc) {
+      rows.add(row);
+      if (!tc.choices[1]['was_forced'] || !tc.choices[3]['was_forced']) {
+        throw StateError('forced copy');
+      }
+      return true;
+    },
+    seed: 1465921,
+    cases: 11,
+  );
+  if (rows.length != 11 ||
+      rows.last.toString() != '[[false, false], [true, false]]') {
+    throw StateError('wrong block copy: ${rows.last}');
+  }
 }

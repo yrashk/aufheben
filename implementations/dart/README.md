@@ -63,9 +63,26 @@ check((tc) {
 }, seed: 42, cases: 8);
 ```
 
-The JSON worker also generates nested tuples of Booleans and small
-integers through case ten. Later cases can copy earlier choices, which
-this runner does not yet implement.
+## Keep pairs together
+
+Pass a nested list of probabilities to `checkBooleans`. Each inner list
+describes a pair, and each zero forces its field to false.
+
+```dart
+checkBooleans([[.5, 0], [.5, 0]], (pairs, tc) {
+  print(pairs);
+  return true;
+}, seed: 1465921, cases: 11);
+```
+
+The last line is `[[false, false], [true, false]]`. Flatten the shape to
+`[.5, 0, .5, 0]` and the first ten cases keep the same values. The next
+case can change because the engine can only copy pairs when it knows
+where each pair starts and ends. The callback can inspect the individual
+choices through `tc.choices`.
+
+The worker supports copies for Boolean products. Mixed tuples containing
+small integers still stop at ten cases.
 
 ## Verify the package
 

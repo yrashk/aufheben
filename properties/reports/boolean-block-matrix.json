@@ -1,0 +1,1207 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "497124ce3c0845afe8b580887053a047e2834751",
+  "sources": {
+    "boolean-block-flat.json": {
+      "count": 32,
+      "sha256": "7b8c7397aa87ced7374c58983f01789e7a2c641c77052d049adaf9732234187f",
+      "start": 0
+    },
+    "boolean-block-grouped.json": {
+      "count": 32,
+      "sha256": "2e9a0d503c4b592d3309bb79f6ecf0ed460dd2cd89b243c5ab4b71193e046dd6",
+      "start": 32
+    },
+    "boolean-block-nested.json": {
+      "count": 32,
+      "sha256": "f8907b02e978a1ec1714326ddef39a2b3f444e38668ba99b6061bc0385fda112",
+      "start": 64
+    }
+  },
+  "workers": {
+    "blood": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "clever": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "clojure": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "clojure-adapted": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "cpp": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "cpp-adapted": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "csharp": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "elixir": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "elixir-adapted": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "erlang": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "fsharp": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "go": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "haskell": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              [
+                true,
+                false
+              ],
+              [
+                false,
+                false
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 32,
+          "rust": false,
+          "rust_draws": [
+            [
+              [
+                false,
+                false
+              ],
+              [
+                true,
+                false
+              ]
+            ]
+          ]
+        },
+        "differences": 32,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-block-nested.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                true,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 65,
+          "rust": false,
+          "rust_draws": [
+            [
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ]
+            ]
+          ]
+        },
+        "differences": 28,
+        "errors": 0,
+        "matched": 4
+      }
+    },
+    "java": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "julia": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "lean": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "logtalk": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "nassersala": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              [
+                true,
+                false
+              ],
+              [
+                false,
+                false
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 32,
+          "rust": false,
+          "rust_draws": [
+            [
+              [
+                false,
+                false
+              ],
+              [
+                true,
+                false
+              ]
+            ]
+          ]
+        },
+        "differences": 32,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-block-nested.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                true,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 65,
+          "rust": false,
+          "rust_draws": [
+            [
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ]
+            ]
+          ]
+        },
+        "differences": 28,
+        "errors": 0,
+        "matched": 4
+      }
+    },
+    "nim": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ocaml": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              [
+                true,
+                false
+              ],
+              [
+                false,
+                false
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 32,
+          "rust": false,
+          "rust_draws": [
+            [
+              [
+                false,
+                false
+              ],
+              [
+                true,
+                false
+              ]
+            ]
+          ]
+        },
+        "differences": 32,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-block-nested.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                true,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 65,
+          "rust": false,
+          "rust_draws": [
+            [
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ]
+            ]
+          ]
+        },
+        "differences": 28,
+        "errors": 0,
+        "matched": 4
+      }
+    },
+    "ocaml-adapted": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              [
+                true,
+                false
+              ],
+              [
+                false,
+                false
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 32,
+          "rust": false,
+          "rust_draws": [
+            [
+              [
+                false,
+                false
+              ],
+              [
+                true,
+                false
+              ]
+            ]
+          ]
+        },
+        "differences": 32,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-block-nested.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                true,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 65,
+          "rust": false,
+          "rust_draws": [
+            [
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ]
+            ]
+          ]
+        },
+        "differences": 28,
+        "errors": 0,
+        "matched": 4
+      }
+    },
+    "odin": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              [
+                true,
+                false
+              ],
+              [
+                false,
+                false
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 32,
+          "rust": false,
+          "rust_draws": [
+            [
+              [
+                false,
+                false
+              ],
+              [
+                true,
+                false
+              ]
+            ]
+          ]
+        },
+        "differences": 32,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-block-nested.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                true,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 65,
+          "rust": false,
+          "rust_draws": [
+            [
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ]
+            ]
+          ]
+        },
+        "differences": 28,
+        "errors": 0,
+        "matched": 4
+      }
+    },
+    "prolog": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "python": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "python-frontend": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "racket": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ruby": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "rust": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "rust-adapted": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "sbcl": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              [
+                true,
+                false
+              ],
+              [
+                false,
+                false
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 32,
+          "rust": false,
+          "rust_draws": [
+            [
+              [
+                false,
+                false
+              ],
+              [
+                true,
+                false
+              ]
+            ]
+          ]
+        },
+        "differences": 32,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-block-nested.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                true,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 65,
+          "rust": false,
+          "rust_draws": [
+            [
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ]
+            ]
+          ]
+        },
+        "differences": 28,
+        "errors": 0,
+        "matched": 4
+      }
+    },
+    "semantical": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              [
+                true,
+                false
+              ],
+              [
+                false,
+                false
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 32,
+          "rust": false,
+          "rust_draws": [
+            [
+              [
+                false,
+                false
+              ],
+              [
+                true,
+                false
+              ]
+            ]
+          ]
+        },
+        "differences": 32,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-block-nested.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                true,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 65,
+          "rust": false,
+          "rust_draws": [
+            [
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ],
+              [
+                false,
+                [
+                  false
+                ]
+              ]
+            ]
+          ]
+        },
+        "differences": 28,
+        "errors": 0,
+        "matched": 4
+      }
+    },
+    "typescript": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "v": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "zig": {
+      "boolean-block-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    }
+  }
+}

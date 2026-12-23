@@ -168,3 +168,90 @@ TestCase? check(
   }
   return null;
 }
+
+/// A fixed tuple of Boolean probabilities. Nested lists preserve grouping.
+/// The callback sees the generated tuple and its flat choice tape.
+TestCase? checkBooleans(
+  List<Object> shape,
+  bool Function(List<Object>, TestCase) property, {
+  required int seed,
+  int cases = 100,
+}) {
+  if (cases < 1) throw RangeError.value(cases);
+  final probabilities = <double>[];
+  final spans = <(String, int, int)>[];
+  String layout(Object part) {
+    final start = probabilities.length;
+    if (part is num && part >= 0 && part <= 1) {
+      probabilities.add(part.toDouble());
+      spans.add(('boolean', start, 1));
+      spans.add(('raw', start, 1));
+      return 'b';
+    }
+    if (part is! List<Object> || part.isEmpty) {
+      throw ArgumentError('Expected a probability or a nonempty list');
+    }
+    final slot = spans.length;
+    spans.add(('', start, 0));
+    final label = '(${part.map(layout).join()})';
+    spans[slot] = (label, start, probabilities.length - start);
+    return label;
+  }
+
+  layout(shape);
+  final byLabel = <String, List<(int, int)>>{};
+  for (final (label, start, length) in spans) {
+    (byLabel[label] ??= []).add((start, length));
+  }
+  final groups = byLabel.values.where((g) => g.length > 1).toList();
+  final parent = _Stream.seeded(seed);
+  final seen = <String>{};
+  var source = <bool>[];
+  var attempts = 0;
+  for (var i = 0; i < cases; i++) {
+    List<bool>? proposal;
+    while (attempts > 0) {
+      attempts--;
+      final group = groups[parent.index(groups.length)];
+      final a = parent.index(group.length);
+      var b = parent.index(group.length - 1);
+      if (b >= a) b++;
+      final (left, width) = group[min(a, b)];
+      final (right, _) = group[max(a, b)];
+      if (probabilities[left] != probabilities[right]) continue;
+      final donor = parent.word() < 0 ? left : right;
+      final candidate = List.of(source);
+      candidate.setRange(
+        donor == left ? right : left,
+        (donor == left ? right : left) + width,
+        source,
+        donor,
+      );
+      if (!seen.contains(candidate.join())) {
+        proposal = candidate;
+        break;
+      }
+    }
+    // Even a complete proposal reserves its own child stream.
+    final tc = TestCase._(i == 0 && cases > 1 ? null : parent.spawn());
+    final values = <bool>[];
+    for (final p in probabilities) {
+      final forced = p == 0 || p == 1;
+      values.add(
+        proposal == null || forced
+            ? tc.boolean(p)
+            : tc._record('boolean', proposal[values.length], {'p': p}),
+      );
+    }
+    var cursor = 0;
+    Object project(Object x) =>
+        x is List<Object> ? x.map(project).toList() : values[cursor++];
+    if (!property(shape.map(project).toList(), tc)) return tc;
+    seen.add(values.join());
+    if (proposal == null && i >= 9 && groups.isNotEmpty) {
+      source = values;
+      attempts = 5;
+    }
+  }
+  return null;
+}

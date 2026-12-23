@@ -7,6 +7,7 @@
     (cond ((member kind '("branch" "tuple") :test #'equal)
            (cons kind (map 'list #'shape (field program "parts"))))
           ((equal kind "sequence") (list kind (shape (field program "element"))))
+          ((equal kind "weighted") "boolean")
           (t kind))))
 
 (defun supported-list-p (p)
