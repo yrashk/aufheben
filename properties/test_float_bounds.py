@@ -15,6 +15,9 @@ class BoundaryTests(unittest.TestCase):
         directory = Path(__file__).parent / "reports"
         report = json.loads((directory / "float-bounds-replay.json").read_text())
         self.assertEqual(report["examples"], list(self.examples.values()))
+        native = json.loads((directory / "rattle-float-bounds.json").read_text())
+        self.assertEqual(native["examples"], report["examples"])
+        self.assertEqual(native["workers"], {"rattle": {}})
         self.assertEqual(len(report["workers"]), 16)
         self.assertFalse(any(report["workers"].values()))
 
@@ -50,9 +53,15 @@ class RoundingTests(unittest.TestCase):
         matrix = json.loads((directory / "matrix.json").read_text())
         paths = {k for k, row in matrix["workers"].items()
                  if row["float32"]["matched"] == matrix["count"]}
-        for report in (before, after):
+        # Rattle joined after the historical Ruby correction. Keep the
+        # original revision-stamped measurements intact.
+        native = json.loads((directory / "rattle-float-rounding.json").read_text())
+        self.assertEqual(native["workers"], {"rattle": {}})
+        self.assertEqual(before["workers"].keys(), after["workers"].keys())
+        self.assertTrue(after["workers"].keys().isdisjoint(native["workers"]))
+        self.assertEqual(after["workers"].keys() | native["workers"].keys(), paths)
+        for report in (before, after, native):
             self.assertEqual(report["examples"], items)
-            self.assertEqual(report["workers"].keys(), paths)
             for key in ("hegeltest", "libhegel"):
                 self.assertEqual(report[key], matrix[key])
         failures = {k: set(row) for k, row in before["workers"].items() if row}

@@ -5709,3 +5709,33 @@ Use a different seed to generate new programs. Keep the file order shown
 above when comparing witness indices. See the [short run](reports/boolean-stream-before.json),
 [copy regression](reports/boolean-copy-before.json), [combined comparison](reports/boolean-stream-matrix.json)
 and [retested paths](reports/boolean-stream-recheck.json).
+
+### Native Rattle strings and floating point
+
+The [sized campaign](reports/rattle-sized.json) at b425cd8 matched all
+160 varied-budget inputs. The [float campaign](reports/rattle-float.json)
+at 5f6bf8a matched 216, including the raw binary64 choice and the
+width-rounded result. Reproduce from this directory with the native worker.
+
+```sh
+worker=../implementations/rattle/bazel-bin/worker/worker
+python differential.py --seed 291008746 --cases 16 --vary-budget --family binary --family text --family alphabet --family unicode --family string-boundaries --family unicode-seams --family byte-lengths --family character-filters --family byte-plateau --family alphabet-order --out /tmp/rattle-sized.json --worker "$worker"
+python differential.py --seed 661273109 --cases 24 --vary-budget --family float32 --family float64 --family float-bounds --family float-adjacent --family float-subnormal --family float-fraction --family float-extremes --family float-zero --family float-normal-seam --out /tmp/rattle-float.json --worker "$worker"
+```
+
+After e6c1e18 the native Rattle path also matched all 192 shared
+budget-24 Boolean copy programs and the 256 fresh boundary programs.
+Before the correction 48 copy inputs differed. The regression in
+`forced_and_fair_share_the_copy_group` reduces this to two forced
+false flags followed by a fair flag at seed 4 and budget 11. The last
+flag in the eleventh draw should be false.
+
+The [rounding](reports/rattle-float-rounding.json) and
+[changed bounds](reports/rattle-float-bounds.json) reports preserve
+separate revision metadata for the native run. Each probe checks the
+exact replay and requires rejection under new bounds.
+
+```sh
+python float_rounding.py --worker rattle "$worker" --out /tmp/rattle-rounding.json
+python float_bounds.py --worker rattle "$worker" --out /tmp/rattle-bounds.json
+```
