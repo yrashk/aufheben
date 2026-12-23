@@ -2,7 +2,7 @@ import Foundation
 import Hegel
 import Conformance
 
-try Harness(floating: { source,width,bounds in
+try Harness(clone: { try TestCase($0).clone().source }, floating: { source,width,bounds in
     try TestCase(source).draw(Gen<Double>.floatingPoint(width:width,in:bounds))
 },bytes: { source,size in
     try TestCase(source).draw(Gen<[UInt8]>.bytes(in:size))

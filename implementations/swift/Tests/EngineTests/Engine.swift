@@ -388,3 +388,47 @@ private enum Bug: Error { case threshold }
         try check(.init(seed:0)) { tc in _ = try tc.floatingPoint(width:16) }
     }
 }
+
+@Test func independentChildOrder() throws {
+    let bounds: ClosedRange<Int128> = 0...255
+    let tape = Tape.encode([.clone([.integer(4),.clone([.integer(7)])]),.clone([.integer(12)])])
+    var events = [Event]()
+    let failure = try check(.init(seed: 0,reproduce: tape),observe: { events.append($0) }) { root in
+        let left = try root.clone(), right = try root.clone()
+        let a = try right.integer(bounds)
+        let b = try left.integer(bounds)
+        let c = try left.clone().integer(bounds)
+        #expect([a,b,c] == [12,4,7])
+        throw Bug.threshold
+    }
+    #expect(failure?.blob == tape)
+    #expect(events.count == 1)
+    #expect(throws: EngineError.invalidTape) {
+        try check(.init(seed: 0,reproduce: tape)) { tc in _ = try tc.clone().boolean() }
+    }
+    #expect(throws: EngineError.invalidTape) {
+        try check(.init(seed: 0,reproduce: tape)) { tc in _ = try tc.integer(bounds) }
+    }
+}
+
+@Test func clonedPairsStopAtThreshold() throws {
+    let thresholds = try check(.init(seed: 1452106,budget: 16)) { outer in
+        let target = try outer.integer(1...63)
+        func property(_ tc: Draws) throws {
+            let stream = try tc.clone().clone()
+            let x = try stream.integer(0...127)
+            let y = try stream.integer(0...63)
+            if x+y >= target { throw Bug.threshold }
+        }
+        let error = try #require(try check(.init(seed: 52,budget: 64),property))
+        #expect(try Tape.decode(error.blob) == [.clone([.clone([.integer(0),.integer(target)])])])
+        let replay = Options(seed: 0,reproduce: error.blob)
+        #expect(try check(replay,property)?.blob == error.blob)
+        let fixed = try check(replay) { tc in
+            let stream = try tc.clone().clone()
+            if try stream.integer(0...127) + stream.integer(0...63) > target { throw Bug.threshold }
+        }
+        #expect(fixed == nil)
+    }
+    #expect(thresholds == nil)
+}

@@ -114,6 +114,13 @@ final class Stream {
     let weights: [Double]
     let floatWeights: [Double]
 
+    // Clones take four words but share the distribution chosen for this test.
+    init(cloning parent: Stream) {
+        root = Root(parent: &parent.root)
+        weights = parent.weights
+        floatWeights = parent.floatWeights
+    }
+
     init(_ parent: inout Root) {
         var child = Root(parent: &parent)
         let raw = [0.08,0.8,0.12,2.2].map { child.gamma($0) }

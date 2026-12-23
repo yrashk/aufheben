@@ -146,3 +146,21 @@ The sampling categories and binary32 projection follow the
 [Aufheben Rust](../rust/src/floats.rs) and [Python](../python/hegel/floats.py)
 implementations. Neither is needed at runtime. Replay checks the original
 bits against the new bounds before applying the width conversion.
+
+### Child streams
+
+The [Nassersala TestCase](nassersala/Sources/Hegel/Runner.swift) and
+[Semantical TestCase](semantical/Sources/Hegel/TestCase.swift) each add
+a native `clone()` method. Both adapters use the same [Swift stream](Sources/Aufheben/Stream.swift)
+and [child recorder](Sources/Aufheben/Engine.swift). They draw through
+their respective public generators, including `Gen<WideInteger>.wideInteger(in:)`
+for large offsets. The [observer](Sources/Conformance/Harness.swift) translates
+each child’s primitive spans to the pinned Python labels.
+
+The [cloned integer reducer](Sources/Aufheben/CloneShrink.swift) follows
+the pass order of the [Nim implementation](../nim/src/hegel/clone_shrink.nim).
+The [magnitude search](Sources/Aufheben/IntegerSearch.swift) is shared
+with Swift’s integer list reducer. A child reserves a tape position at
+creation and accumulates its own choices until the callback returns.
+Completed leaf attempts can reuse a recorded outcome. Missing fields
+still produce interrupted callbacks, including their empty spans.

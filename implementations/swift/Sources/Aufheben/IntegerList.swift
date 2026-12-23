@@ -45,21 +45,6 @@ struct IntegerList {
         return xs.flatMap { [Value.boolean(true), .integer($0)] } + [.boolean(false)]
     }
 
-    // Probe steps 1...5, double until the first miss, then bisect.
-    private func search(_ step: (N) throws -> Bool) rethrows {
-        var k: N = 1
-        while try step(k) {
-            guard k <= N.max/2 else { return }
-            k = k < 5 ? k+1 : k*2
-        }
-        if k <= 5 { return }
-        var a = k/2
-        while k-a > 1 {
-            let m = a+(k-a)/2
-            if try step(m) { a = m } else { k = m }
-        }
-    }
-
     func shrink(parent: inout Root, evaluate: ([Value],Bool) throws -> Bool) throws -> [Value] {
         var best = initial, checkpoint = initial
         var changed = Set<Int>()
@@ -107,7 +92,7 @@ struct IntegerList {
             guard active.count >= 2 else { return }
             let base = best
             let limit = active.map { base[$0] }.min()!
-            try search { k in
+            try IntegerSearch.search { k in
                 guard k <= limit else { return false }
                 var xs = base
                 for i in active { xs[i] -= k }
@@ -124,54 +109,7 @@ struct IntegerList {
                 try lowerOffset()
                 return true
             }
-            try lower(0)
-            try lower(1)
-            let first = best[i], bits = 128-first.leadingZeroBitCount
-            try search { k in
-                guard k < bits else { return false }
-                return try lower(first & ((1 << (bits-Int(k)))-1))
-            }
-            let base = best[i]
-            if base > 255 {
-                try lower(base >> (120-base.leadingZeroBitCount))
-                try lower(base & 255)
-            }
-            while best[i] > 0 {
-                let before = best[i]
-                try search { k in try lower(before >> k) }
-                for d: N in [3,5,7,10] where best[i] >= d { try lower(best[i]/d) }
-                var x = best[i], d: N = 2
-                while d <= 1000 && d*d <= x {
-                    if x%d == 0 {
-                        if d > 7 { try lower(best[i]/d) }
-                        while x%d == 0 { x /= d }
-                    }
-                    d += 1
-                }
-                if x > 7 { try lower(best[i]/x) }
-                for radix: N in [10,2] {
-                    var v = best[i]
-                    while v > 0 && v%radix == 0 { v /= radix }
-                    if v > 1 && v < best[i] { try lower(best[i]/v) }
-                }
-                for step: N in [2,1] {
-                    let current = best[i]
-                    try search { k in
-                        guard k <= current/step else { return false }
-                        return try lower(current-step*k)
-                    }
-                }
-                if before == best[i] { break }
-            }
-            let distance = best[i], width = 128-distance.leadingZeroBitCount
-            if width > 8 {
-                var k = 2, step = 1
-                while k < width {
-                    if try replace(i,distance >> (width-k)) { break }
-                    if k >= 8 && k.nonzeroBitCount == 1 { step = k/2 }
-                    k += step
-                }
-            }
+            try IntegerSearch.minimize(current: { best[i] }, lower: lower, prefix: { try replace(i,$0) })
         }
 
         func binary() throws {
@@ -189,9 +127,9 @@ struct IntegerList {
             }
             try lower(0)
             let v = best[places[0]]
-            try search { k in try lower(v >> k) }
+            try IntegerSearch.search { k in try lower(v >> k) }
             for step: N in [2,1] {
-                try search { k in
+                try IntegerSearch.search { k in
                     let x = best[places[0]]
                     guard k <= x/step else { return false }
                     return try lower(x-k*step)
@@ -366,7 +304,7 @@ struct IntegerList {
             for i in 0..<n {
                 for j in (i+1)..<min(n,i+4) {
                     let x = best[i], y = best[j]
-                    try search { k in
+                    try IntegerSearch.search { k in
                         guard k <= min(x,y) else { return false }
                         return try two(i,x-k,j,y-k)
                     }

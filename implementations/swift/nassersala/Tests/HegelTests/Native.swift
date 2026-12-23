@@ -182,3 +182,20 @@ private enum Witness: Error { case threshold }
         }
     }
 }
+
+@Test func clonedIntegerThreshold() throws {
+    let gen = Gen<Int64> { tc in
+        let child = try tc.clone()
+        return try child.draw(.int(in: 0...127))
+    }
+    do {
+        try forAll(gen, testCases: 64, seed: 52) { x in
+            if x >= 13 { throw Witness.threshold }
+        }
+        Issue.record("No cloned counterexample")
+    } catch let failure as PropertyFailure {
+        let blob = try #require(failure.failures.first?.reproduceBlob)
+        #expect(try replay(gen,blob:blob) == 13)
+        #expect(throws: HegelError.self) { try replay(Gen<Int64>.int(in: 0...127),blob:blob) }
+    }
+}

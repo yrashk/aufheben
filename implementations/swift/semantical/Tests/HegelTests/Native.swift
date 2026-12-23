@@ -239,3 +239,25 @@ func sizedValues() throws {
         #expect(values == [expected])
     }
 }
+
+@Test func clonedIntegerThreshold() throws {
+    let settings = Settings(testCases: 64,seed: .fixed(52))
+    var values = [Int]()
+    func check(_ tc: borrowing TestCase) throws {
+        let child = try tc.clone()
+        let x = try child.draw(.integers(in: 0...127))
+        values.append(x)
+        if x >= 13 { throw Witness.threshold }
+    }
+    do {
+        try property(settings:settings,check)
+        Issue.record("No cloned counterexample")
+    } catch let failure as PropertyFailure {
+        #expect(values.last == 13)
+        values.removeAll()
+        #expect(throws: PropertyFailure.self) {
+            try property(settings:settings,reproducing:[failure.blob],check)
+        }
+        #expect(values == [13])
+    }
+}

@@ -1,6 +1,13 @@
 public enum EngineError: Error { case invalidTape, invalidSettings, rejected, filterTooMuch, unsatisfiable, flaky }
 
+public struct ChildSpan: Equatable, Sendable {
+    public enum Kind: Sendable { case integer, boolean }
+    public let kind: Kind
+    public let range: Range<Int>
+}
+
 public enum Node: Equatable, Sendable {
+    case clone([Node], [ChildSpan])
     case floating(UInt64, ClosedRange<Double>, Double)
     case bytes([UInt8], ClosedRange<Int>)
     case string([UInt32], ClosedRange<Int>, [ClosedRange<UInt32>])
@@ -11,6 +18,7 @@ public enum Node: Equatable, Sendable {
 
     public var value: Value {
         switch self {
+        case .clone(let nodes,_): .clone(nodes.map(\.value))
         case .floating(let bits,_,_): .floating(bits)
         case .bytes(let data,_): .bytes(data)
         case .string(let scalars,_,_): .string(scalars)
@@ -183,7 +191,39 @@ public final class Draws {
         return [n] + (try (0..<Int(n)).map { _ in try draw(self,0...limit) })
     }
 
-    fileprivate init(_ tape: [Value]?, _ stream: Stream?) {
+    private let depth: Int
+    private var children = [(slot: Int, child: Draws)]()
+    private var childSpans = [ChildSpan]()
+
+    /// Reserve a tape slot now, so siblings can draw in any order.
+    public func clone() throws -> Draws {
+        guard depth < 100 else { throw EngineError.invalidSettings }
+        var prefix: [Value]?
+        if let tape, stream == nil || nodes.count < tape.count {
+            guard nodes.count < tape.count, case .clone(let xs) = tape[nodes.count] else {
+                throw EngineError.invalidTape
+            }
+            prefix = xs
+        }
+        let child = Draws(prefix, stream.map(Stream.init(cloning:)), depth: depth + 1)
+        children.append((nodes.count, child))
+        nodes.append(.clone([], []))
+        return child
+    }
+
+    fileprivate func collectChildren() {
+        for (slot, child) in children {
+            child.collectChildren()
+            nodes[slot] = .clone(child.nodes, child.childSpans)
+        }
+    }
+
+    private func recordChild(_ kind: ChildSpan.Kind, from start: Int) {
+        if depth > 0 { childSpans.append(.init(kind: kind, range: start..<nodes.count)) }
+    }
+
+    fileprivate init(_ tape: [Value]?, _ stream: Stream?, depth: Int = 0) {
+        self.depth = depth
         self.tape = tape
         self.stream = stream
     }
@@ -193,6 +233,8 @@ public final class Draws {
     }
 
     func integer(_ range: ClosedRange<Int128>, recordSpans: Bool) throws -> Int128 {
+        let start = nodes.count
+        defer { recordChild(.integer, from: start) }
         let x: Int128
         if let tape, stream == nil || nodes.count < tape.count {
             guard nodes.count < tape.count else { throw EngineError.invalidTape }
@@ -216,6 +258,8 @@ public final class Draws {
 
     public func wideInteger(_ range: ClosedRange<WideInteger>) throws -> WideInteger {
         let center = max(range.lowerBound,min(WideInteger(0),range.upperBound))
+        let start = nodes.count
+        defer { recordChild(.integer, from: start) }
         let value: WideInteger
         if let tape, stream == nil || nodes.count < tape.count {
             guard nodes.count < tape.count else { throw EngineError.invalidTape }
@@ -239,6 +283,8 @@ public final class Draws {
 
     func flag(_ p: Double, labeled: Bool = false, recordSpan: Bool = true) throws -> Bool {
         guard (0...1).contains(p) else { throw EngineError.invalidSettings }
+        let start = nodes.count
+        defer { recordChild(.boolean, from: start) }
         let x: Bool
         if !labeled && p == 0 { x = false }
         else if let tape, stream == nil || nodes.count < tape.count {
@@ -382,6 +428,7 @@ public func check(_ options: Options, observe: (Event) -> Void = { _ in },
         catch EngineError.invalidTape where phase == .shrink { verdict = .interrupted }
         catch let e as EngineError { throw e }
         catch { verdict = .fail; failure = error }
+        tc.collectChildren()
         let trial = Trial(spans: tc.spans,counted: tc.counted,
                           list: phase == .generate && verdict == .fail ? IntegerList(tc.listSize,tc.nodes) : nil,
                           nodes: tc.nodes,verdict: verdict,error: failure)
@@ -417,14 +464,18 @@ public func check(_ options: Options, observe: (Event) -> Void = { _ in },
         case .fail:
             origin = trial.origin
             var tape = trial.tape
-            for _ in 0..<5 {
+            for _ in 0..<(options.shrink ? 5 : 4) {
                 guard try execute(.unreported,tape: tape).origin == origin else { throw EngineError.flaky }
             }
             let integers = trial.nodes.compactMap { node -> Int? in
                 if case let .integer(x,_) = node { return Int(exactly:x) }
                 return nil
             }
-            if options.shrink, let spec = trial.counted, integers.count == trial.nodes.count,
+            if options.shrink, case .clone = trial.nodes.first {
+                tape = try CloneShrink.reduce(trial.nodes) { choices, eligible in
+                    try execute(.shrink,tape:choices,eligible:eligible).origin == origin
+                }
+            } else if options.shrink, let spec = trial.counted, integers.count == trial.nodes.count,
                integers.first == integers.count-1, integers.count <= spec.high+1 {
                 let reduced = try spec.shrink(integers,parent:&parent) { xs, eligible in
                     try execute(.shrink,tape:xs.map { .integer(Int128($0)) },eligible:eligible).origin == origin

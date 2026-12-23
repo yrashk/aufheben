@@ -28,8 +28,11 @@ public struct Printer {
 }
 
 public struct TestCase: ~Copyable {
-    let source: Draws
+    package let source: Draws
     package init(_ source: Draws) { self.source = source }
+
+    /// Split an independent stream within this test case.
+    public func clone() throws -> TestCase { TestCase(try source.clone()) }
 
     public func draw<Value>(_ generator: some Generator<Value>) throws -> Value {
         try generator.draw(in:self)

@@ -78,9 +78,9 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 24 | 739 | 25,261 | 198 | 0 |
-| Nassersala | 5 original + 11 local | 739 | 25,261 | 198 | 0 |
-| Semantical | 6 original + 12 local | 739 | 25,261 | 198 | 0 |
+| Shared engine | 26 | 739 | 25,261 | 198 | 0 |
+| Nassersala | 5 original + 12 local | 739 | 25,261 | 198 | 0 |
+| Semantical | 6 original + 13 local | 739 | 25,261 | 198 | 0 |
 
 With no arguments each checker accepts JSON lines. The frontend checkers
 exercise the public generators on the common runner. The runner supplies
@@ -189,7 +189,7 @@ python mixed_campaign.py --integer-tapes --cases 128 --seed 1451774 --worker "$w
 
 The target is the pinned 0.53.8 observable behavior. Generation includes
 copy attempts across repeated primitive and composite spans. Search reduces
-single integers, counted integer sequences and the integer arrays
+single integers, child stream integers, counted integer sequences and the integer arrays
 described above. It identifies failures by error type. General
 multi-choice shrinking, general recursive and
 stateful generation, general floating-point shrinking, general text shrinking, arbitrary dictionary generators,
@@ -463,3 +463,62 @@ The shared checker and each frontend matched 288 varied-budget programs,
 corpus covers both signed zeros, infinities, quiet and signaling NaNs,
 subnormals and adjacent bounds. These checks exercise generation and
 replay. General floating-point reduction remains open.
+
+## Child streams
+
+Use `try tc.clone()` in either package. A child takes four words from its
+parent and inherits its sampling weights. Further draws from that child
+advance its own stream. A child can itself create another child, up to
+100 levels. Use each stream within the callback that created it.
+
+With Nassersala, a failing property can save a nested counterexample.
+
+```swift
+let gen = Gen<Int64> { tc in
+    let child = try tc.clone()
+    return try child.draw(.int(in: 0...127))
+}
+try forAll(gen, testCases: 64, seed: 52) { x in
+    if x >= 13 { throw Witness.threshold }
+}
+```
+
+Here `Witness` is an error type with a `threshold` case. Semantical
+can consume the same tape, `AAEAAAAFAQAAAAAKAQAAAA0=`.
+
+```swift
+try property(settings: Settings(), reproducing: ["AAEAAAAFAQAAAAAKAQAAAA0="]) { tc in
+    let child = try tc.clone()
+    if try child.draw(.integers(in: 0...127)) >= 13 { throw Witness.threshold }
+}
+```
+
+Both examples intentionally fail with 13. Drawing the integer directly
+from the parent rejects the nested tape. The reducer covers one child
+chain ending in one or two bounded integers and two siblings with one
+integer each. Different pair bounds must both start at zero. The
+search uses exact wide offsets and limits distances to `Int128.max / 8`.
+More general stream trees can generate and replay without minimization.
+
+Run from `properties/` with hegeltest 0.6.1 and libhegel 0.53.8.
+
+```bash
+base=../implementations/swift
+paths=(--worker "$base/.build/debug/Check" --worker "$base/nassersala/.build/debug/Check" --worker "$base/semantical/.build/debug/Check")
+families=()
+for name in $(python -c 'import json; print(*[k for k in json.load(open("reports/matrix.json"))["workers"]["nassersala"] if k.startswith("clone-")])'); do
+  families+=(--family "$name")
+done
+python differential.py "${families[@]}" --cases 12 --vary-budget --seed 1452106 --out /tmp/swift210.json --worker "$base/.build/debug/Check"
+python recheck.py /tmp/swift210.json --replay --check-fixed "${paths[@]}"
+python recheck.py /tmp/swift210.json --replay-only --check-fixed "${paths[@]}"
+python clone_replay.py /tmp/swift210.json "${paths[@]}"
+python recheck.py reports/*clone*before.json --reduced-only --replay --check-fixed "${paths[@]}"
+```
+
+Each of the three checkers passed 224 strict failure replays and 224
+changed predicates. The remaining 88 inputs produced no failure tape.
+Each also passed 1,569 replay edits including 76 draw reschedulings,
+129 widened intervals and 129 bounds excluding the saved value. The
+nine historical reductions matched, including seven replayable failures
+with changed-predicate controls.
