@@ -106,55 +106,63 @@ class ProjectionReplay(unittest.TestCase):
             else:
                 self.assertEqual(result['matched'], 10)
 
-    def test_repeated_searches_and_replays(self):
-        rows, requests = set(), set()
-        before = report('projection-replay-before')
-        for seed, suffix in [(1473101, ''), (1473217, '-fresh')]:
-            data = report('projection-replay' + suffix)
-            histories = samples(seed)
-            self.assertEqual(data['seed'], seed)
-            self.assertEqual(data['examples'], histories)
-            self.assertEqual(data['inputs'], inputs(histories))
-            self.assertEqual(data['workers'].keys(), before['workers'].keys())
-            self.assertEqual({r['compressed'] for r in histories}, {False, True})
-            self.assertEqual({r['raw'] > 0 for r in histories}, {False, True})
-            self.assertTrue(any(r['accepted'] for r in histories))
-            for row in histories:
-                rows.add(row['digest'])
-                for name, req, expected, raw in probes(row):
-                    requests.add((tuple(sorted(req['program'].items())), req['blob']))
-                    if name in ('excluded', 'rejected'):
-                        self.assertIsNone(expected)
-                    else:
-                        self.assertEqual(expected['choice_nodes'][0]['value'], row['raw'])
-                        self.assertEqual(raw, tape(row['raw']))
-            groups = {name: dict(matched=10, differences=0, untested=0)
-                      for name, *_ in variants(histories[0])}
-            for key, score in data['workers'].items():
-                self.assertEqual(score, dict(matched=10, groups=groups), key)
-        self.assertEqual((len(rows), len(requests)), (19, 111))
-
     def test_published_tails(self):
         before = report('projection-tails-before')
         self.assertEqual(before['workers'].keys(), report('projection-replay')['workers'].keys())
         self.assertEqual(before['examples'], samples(1473413))
         for key, result in before['workers'].items():
             self.assertEqual(result['matched'], 0 if key in ('lua', 'c', 'kotlin') else 10)
-        rows, requests = set(), set()
-        for seed, suffix in [(1473413, ''), (1473517, '-fresh')]:
-            data = report('projection-tails' + suffix)
-            histories = samples(seed)
-            self.assertEqual(data['seed'], seed)
-            self.assertEqual(data['examples'], histories)
-            self.assertEqual(data['inputs'], inputs(histories))
-            self.assertEqual(data['workers'].keys(), before['workers'].keys())
-            for row in histories:
-                rows.add(row['digest'])
-                for _, req, _, _ in probes(row, tails):
-                    requests.add((tuple(sorted(req['program'].items())), req['blob']))
-            groups = {name: dict(matched=10, differences=0, untested=0)
-                      for name, *_ in tails(histories[0])}
-            self.assertEqual(len(groups), 6)
-            for key, score in data['workers'].items():
-                self.assertEqual(score, dict(matched=10, groups=groups), key)
-        self.assertEqual((len(rows), len(requests)), (19, 90))
+    def test_published_frames(self):
+        before = report('projection-frames-before')
+        self.assertEqual(before['examples'], samples(1473611))
+        for key, result in before['workers'].items():
+            self.assertEqual(result['matched'], 0 if key == 'c' else 10)
+        for name, group in before['workers']['c']['groups'].items():
+            trailing = name.removesuffix('_pass') in ('extra_byte', 'second_stream', 'bad_second')
+            self.assertEqual(group['differences'], 10 if trailing else 0)
+            self.assertEqual(group['untested'], 0)
+
+    def test_repeated_searches_and_replays(self):
+        schedules = [
+            ('projection-replay', variants, (1473101, 1473217), 8, 111),
+            ('projection-tails', tails, (1473413, 1473517), 6, 90),
+            ('projection-frames', frames, (1473611, 1473721), 11, 143),
+        ]
+        all_rows, all_requests = set(), {}
+        for family, generate, seeds, width, distinct in schedules:
+            with self.subTest(family=family):
+                rows, requests = set(), set()
+                workers = report(family + '-before')['workers'].keys()
+                self.assertEqual(workers, report('projection-replay-before')['workers'].keys())
+                for seed, suffix in zip(seeds, ('', '-fresh')):
+                    data = report(family + suffix)
+                    histories = samples(seed)
+                    self.assertEqual(data['seed'], seed)
+                    self.assertEqual(data['examples'], histories)
+                    self.assertEqual(data['inputs'], inputs(histories))
+                    self.assertEqual(data['workers'].keys(), workers)
+                    self.assertEqual({r['compressed'] for r in histories}, {False, True})
+                    self.assertEqual({r['raw'] > 0 for r in histories}, {False, True})
+                    self.assertTrue(any(r['accepted'] for r in histories))
+                    for row in histories:
+                        rows.add(row['digest'])
+                        for name, req, expected, raw in probes(row, generate):
+                            key = (tuple(sorted(req['program'].items())), req['blob'])
+                            requests.add(key)
+                            # Shared controls must agree across all schedules.
+                            pair = expected, raw
+                            self.assertEqual(all_requests.setdefault(key, pair), pair)
+                            if name in ('excluded', 'rejected', 'short_child', 'bad_first',
+                                        'missing_checksum', 'split_record'):
+                                self.assertIsNone(expected)
+                            else:
+                                self.assertEqual(expected['choice_nodes'][0]['value'], row['raw'])
+                                self.assertEqual(raw, tape(row['raw']))
+                    groups = {name: dict(matched=10, differences=0, untested=0)
+                              for name, *_ in generate(histories[0])}
+                    self.assertEqual(len(groups), width)
+                    for key, score in data['workers'].items():
+                        self.assertEqual(score, dict(matched=10, groups=groups), key)
+                self.assertEqual((len(rows), len(requests)), (19, distinct))
+                all_rows.update(rows)
+        self.assertEqual((len(all_rows), len(all_requests)), (55, 323))

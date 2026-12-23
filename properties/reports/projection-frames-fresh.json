@@ -1,0 +1,3012 @@
+{
+  "examples": [
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAD/",
+      "budget": 16,
+      "compressed": false,
+      "digest": "a126e481819ac02b3c9cd32515d5a7ffa578dc1ed05ec6ff7af1cb9cf07ff4c1",
+      "program": {
+        "fail_at": 5,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 0,
+        "scale": -5
+      },
+      "raw": -1,
+      "seed": 0
+    },
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAAB",
+      "budget": 32,
+      "compressed": false,
+      "digest": "50cb98dfab7b243c29793c303a671176d28353d7ca04b70e724295e062005d2d",
+      "program": {
+        "fail_at": -4,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -7,
+        "scale": 3
+      },
+      "raw": 1,
+      "seed": 2494
+    },
+    {
+      "accepted": 2,
+      "blob": "AAEAAAAACgEAAAD+",
+      "budget": 16,
+      "compressed": true,
+      "digest": "00a1b5ee295c01aa5102ac55fb9c31e04c32b270188c8765ceb8b29b082acc7e",
+      "program": {
+        "fail_at": -4,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -8,
+        "scale": -2
+      },
+      "raw": -2,
+      "seed": 2
+    },
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAAD",
+      "budget": 24,
+      "compressed": false,
+      "digest": "85e5bfb0a068ab46ecf511cfd1885d5782bbcbe74e9eaf2cec309b4e2d75243a",
+      "program": {
+        "fail_at": 17,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 8,
+        "scale": 3
+      },
+      "raw": 3,
+      "seed": 1211646
+    },
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAAB",
+      "budget": 32,
+      "compressed": false,
+      "digest": "886323abe04f68d70dc32cb7bc13f6a62857133a36bc53089f2aab33e1b34ca6",
+      "program": {
+        "fail_at": -4,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -7,
+        "scale": 3
+      },
+      "raw": 1,
+      "seed": 255
+    },
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAD+",
+      "budget": 16,
+      "compressed": false,
+      "digest": "1a90f4291edd88f09dfd29766c79dc6ec6795d92d537ecab3b7e49fb530c1240",
+      "program": {
+        "fail_at": 4,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -6,
+        "scale": -5
+      },
+      "raw": -2,
+      "seed": 1024
+    },
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAAD",
+      "budget": 24,
+      "compressed": true,
+      "digest": "cba27c9cbc12aef52a93d69ca7250b35d913b63bf8f8179961f600ed54a948eb",
+      "program": {
+        "fail_at": 14,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 5,
+        "scale": 3
+      },
+      "raw": 3,
+      "seed": 127
+    },
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAD/",
+      "budget": 24,
+      "compressed": false,
+      "digest": "45b386d110cd0adff5e8058c4741c9900c48b3ee2b0d453701fbb4b65856b6a4",
+      "program": {
+        "fail_at": 13,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 8,
+        "scale": -5
+      },
+      "raw": -1,
+      "seed": 192
+    },
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAAB",
+      "budget": 24,
+      "compressed": true,
+      "digest": "58bca807460fc1104a4793cb96464bc8864eac913e72977fa84976a84702cc6a",
+      "program": {
+        "fail_at": 1,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -2,
+        "scale": 3
+      },
+      "raw": 1,
+      "seed": 8191
+    },
+    {
+      "accepted": 0,
+      "blob": "AAEAAAAACgEAAAD/",
+      "budget": 32,
+      "compressed": false,
+      "digest": "17d138477292cabd9f00672f32cb736a62ee8614946567e55dca074146e864ce",
+      "program": {
+        "fail_at": 1,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -4,
+        "scale": -5
+      },
+      "raw": -1,
+      "seed": 2147483647
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "inputs": [
+    {
+      "budget": 16,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 5,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 0,
+        "scale": -5
+      },
+      "seed": 0
+    },
+    {
+      "budget": 32,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": -4,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -7,
+        "scale": 3
+      },
+      "seed": 2494
+    },
+    {
+      "budget": 16,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": -4,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -8,
+        "scale": -2
+      },
+      "seed": 2
+    },
+    {
+      "budget": 24,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 17,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 8,
+        "scale": 3
+      },
+      "seed": 1211646
+    },
+    {
+      "budget": 32,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": -4,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -7,
+        "scale": 3
+      },
+      "seed": 255
+    },
+    {
+      "budget": 16,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 4,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -6,
+        "scale": -5
+      },
+      "seed": 1024
+    },
+    {
+      "budget": 24,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 14,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 5,
+        "scale": 3
+      },
+      "seed": 127
+    },
+    {
+      "budget": 24,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 13,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 8,
+        "scale": -5
+      },
+      "seed": 192
+    },
+    {
+      "budget": 24,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 1,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -2,
+        "scale": 3
+      },
+      "seed": 8191
+    },
+    {
+      "budget": 32,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 1,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -4,
+        "scale": -5
+      },
+      "seed": 2147483647
+    }
+  ],
+  "libhegel": "0.53.8",
+  "revision": "696b0ba689e1ba864aab1a39370c603a2c4f88e4",
+  "seed": 1473721,
+  "workers": {
+    "ada": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "blood": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "c": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "clever": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "clojure": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "clojure-adapted": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "cobol": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "cpp": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "cpp-adapted": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "csharp": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "dart": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "elixir": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "elixir-adapted": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "erlang": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "fortran": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "fsharp": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "go": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "haskell": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "java": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "julia": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "kotlin": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "lean": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "lira": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "logtalk": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "lua": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "nassersala": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "nim": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "ocaml": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "ocaml-adapted": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "odin": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "pascal": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "prolog": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "python": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "python-frontend": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "racket": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "ruby": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "ruby-meganemura-adapted": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "rust": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "rust-adapted": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "sbcl": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "semantical": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "smalltalk": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "typescript": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "v": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "zig": {
+      "groups": {
+        "bad_first": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "bad_second_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "extra_byte_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "missing_checksum": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "second_stream_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "single_pass": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "split_record": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    }
+  }
+}

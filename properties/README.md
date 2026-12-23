@@ -7699,3 +7699,28 @@ establish validation. The runner now requires complete_child to match
 before scoring short_child. The repeat and fresh batches passed both
 controls. Compare full histories across these runs. This extends the
 projection replay law without adding another rank or baseline search.
+
+### Can another zlib stream complete a choice?
+
+```sh
+python projection_replay.py --frames --seed 1473611 --worker c ../implementations/c/build/worker --out /tmp/frames.json
+python projection_replay.py --frames --seed 1473721 --subset split_record --worker c ../implementations/c/build/worker --out /tmp/split.json
+python -m unittest test_projection_replay test_wide_replay
+```
+
+This extends the [wide integer envelope checks](wide_replay.py) to a
+mapped failure with a filter, a changed predicate and an optional unread
+clone. The schedule's Boolean selects the nested body. The envelope
+always uses zlib. The pinned [decoder](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/blob.rs#L193-L203)
+uses the first stream. Check single, extra_byte, second_stream and
+bad_second with both the original window and the shifted window
+(append _pass). In bad_first, missing_checksum and split_record, no
+callback may run on the reference. Workers must return an error after
+matching the single control. In split_record each half compresses
+correctly and joining their outputs would restore the recording.
+
+CI regenerates the six batches across all three projection modes.
+It compares search digests and verifies identical event and tape
+expectations wherever the same program and recording recur. The union
+covers 323 requests and 55 histories. This does not change ranked scores
+or measure the native search that would have produced those recordings.

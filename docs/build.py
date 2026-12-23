@@ -1559,10 +1559,44 @@ def projection_replay_law(data, family='projection-replay'):
         rows.append(f'<tr><th>{worker_link(labels[key], key, links)}</th>{"".join(cells)}</tr>')
 
     source = (ROOT / 'properties/projection_replay.py').read_text()
-    functions = ('tails', 'probes') if family == 'projection-tails' else ('history', 'variants', 'probes')
+    functions = {
+        'projection-replay': ('history', 'variants', 'probes'),
+        'projection-tails': ('tails', 'probes'),
+        'projection-frames': ('frames', 'probes'),
+    }[family]
     code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, 'projection_replay.py')
                    for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)
                    and node.name in functions)
+    if family in ('projection-tails', 'projection-frames'):
+        finding, label = ('F275', 'Why three paths differed') if family == 'projection-tails' else ('F276', 'Why C differed')
+        evidence = f'''<p><a href="findings.html#{finding}">{label}</a> ·
+        <a href="{BLOB}/properties/reports/{family}-before.json">Before</a> ·
+        <a href="{BLOB}/properties/reports/{family}.json">Repeat</a> ·
+        <a href="{BLOB}/properties/reports/{family}-fresh.json">Fresh seed</a></p>
+        <table><thead><tr><th>Path</th><th>Before</th><th>Repeat</th><th>Fresh seed</th></tr></thead>
+        <tbody>{''.join(rows)}</tbody></table>{code}'''
+    if family == 'projection-frames':
+        return f'''<details class="prose" id="projection-frames">
+        <summary>Can a second compressed stream change the result? · {complete} of {len(rows)} paths matched every replay</summary>
+        <p>Compress the recording of −1, then append a compressed recording of zero.
+        Reading the first stream gives four under 5x + 9. Reading the second gives nine,
+        which fails the filter for multiples of four. The first stream alone determines replay.</p>
+        <table><thead><tr><th>First stream</th><th>What follows</th><th>Expected</th></tr></thead>
+        <tbody><tr><td>Complete</td><td>Nothing, one byte, a recording of zero or a damaged stream</td>
+        <td>Fail at four. Pass when the failure window moves to five through six.</td></tr>
+        <tr><td>Bad checksum</td><td>A complete copy</td><td>Invalid</td></tr>
+        <tr><td>Missing checksum byte</td><td>Nothing</td><td>Invalid</td></tr>
+        <tr><td>Valid compression, missing the last choice byte</td><td>The missing byte, compressed separately</td>
+        <td>Invalid</td></tr></tbody></table>
+        <p>The reference rejects invalid inputs before the callback. Native workers must return an error.
+        A history counts only when all eleven checks agree, including the consumed choice bytes.
+        Some recordings include an unread nested group. The two batches cover 143 distinct requests
+        across 19 reference histories.</p>
+        <p>Counting shared controls once across the <a href="#projection-replay">formula</a>,
+        <a href="#projection-tails">unread choice</a> and compressed stream checks gives 323 distinct
+        native replay requests from 55 reference histories. These checks do not affect ranking.</p>
+        {evidence}</details>'''
+
     if family == 'projection-tails':
         return f'''<details class="prose" id="projection-tails">
         <summary>When does an unread choice matter? · {complete} of {len(rows)} paths matched every replay</summary>
@@ -1580,12 +1614,7 @@ def projection_replay_law(data, family='projection-replay'):
         The first run checked the filter before testing truncation. The runner now requires a
         successful replay with a complete group first. Both controls passed on the repeat and fresh runs.
         These checks cover native replay only and do not affect ranking.</p>
-        <p><a href="findings.html#F275">Why three paths differed</a> ·
-        <a href="{BLOB}/properties/reports/projection-tails-before.json">Before</a> ·
-        <a href="{BLOB}/properties/reports/projection-tails.json">Repeat</a> ·
-        <a href="{BLOB}/properties/reports/projection-tails-fresh.json">Fresh seed</a></p>
-        <table><thead><tr><th>Path</th><th>Before</th><th>Repeat</th><th>Fresh seed</th></tr></thead>
-        <tbody>{''.join(rows)}</tbody></table>{code}</details>'''
+        {evidence}</details>'''
 
     folder = ROOT / 'baselines/samples' / family
     current['upstream'] = [
@@ -2997,6 +3026,7 @@ def guide(items, branches, source, data):
     {count_totals_law(data)}
     {projection_replay_law(data)}
     {projection_replay_law(data, 'projection-tails')}
+    {projection_replay_law(data, 'projection-frames')}
     {affine_filter_law(data)}
     {filter_budget_law(data)}
     {total_schedule_law(data)}
