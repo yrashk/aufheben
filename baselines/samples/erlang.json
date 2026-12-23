@@ -547,6 +547,24 @@
         "oracle": 43078071
       }
     },
+    "fixed-pair-window": {
+      "counts": {
+        "replay": 3,
+        "replay_errors": 3,
+        "run": 6,
+        "run_matches": 2
+      },
+      "replay_error": {
+        "index": 1008,
+        "message": "{hegel_stale_reproduction,<<\"AXicY2IAAi5GBjjFCAABBgAa\">>}"
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[2].draws[0][0]",
+        "index": 1008,
+        "oracle": 1
+      }
+    },
     "fixed-vector-copies": {
       "counts": {
         "run": 6,
@@ -1347,7 +1365,7 @@
     "core": "0.43.7",
     "runtime": "28"
   },
-  "inputs_sha256": "dff0adb2e1390deffbc8b9c7ead6ec29ddb21a5bdad27b1e2819b2cedb2e7710",
+  "inputs_sha256": "27cfe25291d9793452267030403bb89cd59efbb75d8ccc70d9a6900e7789c912",
   "project": "erlang",
   "revision": "44b4c8e109313f14733b06f2025e64f3c65a0bc9"
 }

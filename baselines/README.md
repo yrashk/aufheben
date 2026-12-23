@@ -519,10 +519,25 @@ for name in cpp csharp elixir erlang fsharp go haskell java lean ocaml odin \
 done
 ```
 
-The 168-family sample produced 6,999 seeded runs and 2,940 replays.
-4,986 runs and 2,420 replays matched. Inspect the first difference or
+The 169-family sample produced 7,113 seeded runs and 2,997 replays.
+5,063 runs and 2,465 replays matched. Inspect the first difference or
 error for each family before attributing a discrepancy to a binding.
 The site checks each report against the pinned version and input digest.
+
+When new families are appended to the sample, pass
+`--extend samples/$name.json` to the command above to reuse earlier
+measurements. The input digest must match the old prefix, the reported
+identity and pinned revision must match, and the new inputs must belong
+to new families. A changed adapter or oracle requires a full run. Use
+a separate output file and compare the counts before replacing a sample.
+
+For `fixed-pair-window` all 19 originals received all six programs.
+They matched 77 of 114 generated histories and 45 of 57 replays. The
+remaining replays include six extra confirmations, three Clojure searches
+and three Erlang stale reproduction errors. The full Python sample was
+also regenerated and matched its incremental update byte for byte.
+Use JDK 21 for the Java worker. The identity check rejected a trial on
+JDK 25, which is used for Clojure.
 
 ### Two integers across the signed limit
 

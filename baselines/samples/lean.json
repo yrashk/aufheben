@@ -560,6 +560,19 @@
         "oracle": 8191
       }
     },
+    "fixed-pair-window": {
+      "counts": {
+        "replay": 3,
+        "replay_matches": 3,
+        "run": 6
+      },
+      "run_difference": {
+        "actual": "pass",
+        "field": ".status",
+        "index": 1008,
+        "oracle": "fail"
+      }
+    },
     "fixed-vector-copies": {
       "counts": {
         "run": 6,
@@ -1470,7 +1483,7 @@
     "compiler": "4.37.1",
     "core": "0.43.1"
   },
-  "inputs_sha256": "dff0adb2e1390deffbc8b9c7ead6ec29ddb21a5bdad27b1e2819b2cedb2e7710",
+  "inputs_sha256": "27cfe25291d9793452267030403bb89cd59efbb75d8ccc70d9a6900e7789c912",
   "project": "lean",
   "revision": "541e32b510be1ac99050ac752e857ca4d4d4c59b"
 }

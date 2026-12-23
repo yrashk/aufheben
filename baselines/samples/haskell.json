@@ -516,6 +516,20 @@
         "run_matches": 6
       }
     },
+    "fixed-pair-window": {
+      "counts": {
+        "replay": 3,
+        "replay_matches": 3,
+        "run": 6,
+        "run_matches": 3
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[8].draws.length",
+        "index": 1008,
+        "oracle": 1
+      }
+    },
     "fixed-vector-copies": {
       "counts": {
         "run": 6,
@@ -1280,7 +1294,7 @@
     "core": "0.48.0",
     "core_binary_sha256": "7662636b658065f08962ead44d0cd4e5d1e93dde09bc4117f7cee0320f42561e"
   },
-  "inputs_sha256": "dff0adb2e1390deffbc8b9c7ead6ec29ddb21a5bdad27b1e2819b2cedb2e7710",
+  "inputs_sha256": "27cfe25291d9793452267030403bb89cd59efbb75d8ccc70d9a6900e7789c912",
   "project": "haskell",
   "revision": "603eec1c70f4f6e1e445cdf0847c6723fd63997e"
 }

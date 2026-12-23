@@ -1047,6 +1047,10 @@ for line in sys.stdin:
                 seen.add(total)
         self.assertTrue({2, 3, 5, 6} <= seen)
         self.assertEqual(run['result']['draws'], [[0, 3]])
+        from recheck import above_window
+        control = above_window(dict(program=p, seed=15305450054214989925), run['result'])
+        self.assertEqual(control['program'], dict(p, fail_at=0, fail_through=2))
+        self.assertEqual(control['blob'], run['result']['blob'])
 
     def test_wide_pair_bounds(self):
         programs = []

@@ -28,10 +28,35 @@ def sample_skip(name, p):
     return None
 
 
-def compare(name, worker, inputs):
+def input_hash(inputs):
+    return hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+
+
+def prefix_length(previous, name, identity, inputs):
+    """Preserve witness indices only when entire new families follow the old inputs."""
+    if (previous['project'], previous['revision'], previous['identity']) != (name, PINS[name], identity):
+        raise ValueError('Different upstream project, revision or engine')
+    old = previous['families']
+    sizes = {k: sum(row['counts'].get(mode, 0) for mode in ('run', 'skipped'))
+             for k, row in old.items()}
+    size = sum(sizes.values())
+    prefix = inputs[:size]
+    counts = Counter(x['family'] for x in prefix)
+    if size >= len(inputs) or previous['inputs_sha256'] != input_hash(prefix):
+        raise ValueError('Expected a strictly longer sample with the same prefix')
+    if counts != sizes:
+        raise ValueError('Incomplete previous family counts')
+    if any(x['family'] in old for x in inputs[size:]):
+        raise ValueError('Cannot append to a previously sampled family')
+    return size
+
+
+def compare(name, worker, inputs, previous=None):
     identity = read_identity(name, worker)
-    rows = {}
-    for i, raw in enumerate(inputs):
+    start = prefix_length(previous, name, identity, inputs) if previous else 0
+    rows = {key: dict(row, counts=Counter(row['counts']))
+            for key, row in previous['families'].items()} if previous else {}
+    for i, raw in enumerate(inputs[start:], start):
         family = raw["family"]
         row = rows.setdefault(family, dict(counts=Counter()))
         counts = row["counts"]
@@ -76,7 +101,7 @@ def compare(name, worker, inputs):
                 row.setdefault(mode + "_difference", dict(index=i, field=field,
                                                           oracle=target, actual=observed))
     return dict(project=name, revision=PINS[name], identity=identity, families=rows,
-                inputs_sha256=hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest())
+                inputs_sha256=input_hash(inputs))
 
 
 def main():
@@ -84,6 +109,7 @@ def main():
     parser.add_argument("project", choices=sorted(PINS))
     parser.add_argument("--cache", type=Path, default=DEFAULT)
     parser.add_argument("--matrix", type=Path, default=ROOT/"properties/reports/matrix.json")
+    parser.add_argument("--extend", type=Path, help="Append new families to an exact prefix from a previous sample")
     parser.add_argument("--campaign", type=Path, help="Use generated inputs from a differential report")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -94,10 +120,11 @@ def main():
     if args.campaign:
         batches = json.loads(args.campaign.read_text())["batches"]
         inputs = [dict(case, family=batch["family"]) for batch in batches for case in batch["inputs"]]
+    previous = json.loads(args.extend.read_text()) if args.extend else None
     cache = args.cache.resolve()
     with subprocess.Popen(command(args.project, cache), cwd=cache, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, text=True) as worker:
-        result = compare(args.project, worker, inputs)
+        result = compare(args.project, worker, inputs, previous)
         worker.stdin.close()
         if worker.wait(timeout=30):
             raise RuntimeError(args.project)

@@ -66,6 +66,14 @@ def changed_predicate(case, result):
     return dict(op="replay", blob=result["blob"], program=ref.encode(edited))
 
 
+def above_window(case, result):
+    """Keep a positive pair sum above a closed failure interval on the same tape."""
+    total = sum(result["draws"][0])
+    edited = dict(case["program"], fail_at=0, fail_through=total-1)
+    oracle_check(edited, case["seed"], result["blob"], None)
+    return dict(op="replay", blob=result["blob"], program=ref.encode(edited))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reports", nargs="+", type=Path)
@@ -80,6 +88,8 @@ def main():
                         help="also replay every oracle failure and compare the consumed tape")
     parser.add_argument("--check-fixed", action="store_true",
                         help="replay scalar, list, counted and cloned failures with a changed predicate that passes")
+    parser.add_argument("--check-upper", action="store_true",
+                        help="also move a bounded list failure interval below the recorded sum")
     parser.add_argument("--exact-blob", action="store_true",
                         help="also require the reference envelope, including compression bytes")
     parser.add_argument("--record", type=Path, help="save a successful full strict replay comparison")
@@ -101,6 +111,8 @@ def main():
         parser.error("--exact-blob requires --replay or --replay-only")
     if args.check_fixed and not args.replay:
         parser.error("--check-fixed requires --replay or --replay-only")
+    if args.check_upper and not args.check_fixed:
+        parser.error("--check-upper requires --check-fixed")
     versions = h.__version__, h._native.version()
     if versions != ("0.6.1", "0.53.8"):
         parser.error("wrong oracle versions")
@@ -115,7 +127,7 @@ def main():
                       if not args.reduced_only or origin == "reduced")
     if not inputs:
         parser.error("no selected inputs")
-    failures = replays = controls = 0
+    failures = replays = controls = upper_controls = 0
     with ExitStack() as stack:
         workers = []
         for command in args.worker:
@@ -130,9 +142,13 @@ def main():
             replay = args.replay and expected["result"]["status"] == "fail"
             if replay:
                 replays += 1
-            fixed = None
+            repairs = []
             if replay and args.check_fixed and case["program"]["kind"] in ("integer", "affine", "counted", "streams", "list"):
-                fixed = changed_predicate(case, run["result"])
+                repairs.append(changed_predicate(case, run["result"]))
+                if (args.check_upper and case["program"]["kind"] == "list" and "fail_through" in case["program"]
+                        and case["program"]["fail_at"] > 0):
+                    repairs.append(above_window(case, run["result"]))
+                    upper_controls += 1
                 controls += 1
             for command, worker in workers:
                 diff = None if args.replay_only else compare(expected, request(worker, payload))
@@ -147,7 +163,7 @@ def main():
                         print(json.dumps(dict(worker=command, origin=origin, case=req, difference=diff)),
                               flush=True)
                         failures += 1
-                    if fixed:
+                    for fixed in repairs:
                         response = request(worker, fixed)
                         # Require the same consumed tape even when the predicate now passes.
                         passing = dict(expected, trace=[dict(expected["trace"][-1], verdict="pass")])
@@ -169,9 +185,15 @@ def main():
         if not controls:
             parser.error("no eligible failures for changed-predicate controls")
         print(f"{controls} changed predicates per worker")
+        if args.check_upper and not upper_controls:
+            parser.error("no bounded list failures for upper-bound controls")
+        if upper_controls:
+            print(f"{upper_controls} additional upper-bound controls per worker")
     if args.replay_only:
         if args.record and failures == 0:
             counts = dict(replays=replays, changed=controls, skipped=len(inputs)-replays)
+            if upper_controls:
+                counts["above_window"] = upper_controls
             report = dict(revision=revision, hegeltest=versions[0], libhegel=versions[1],
                           sources=sources, workers=dict.fromkeys(args.ids, counts))
             if args.exact_blob:
