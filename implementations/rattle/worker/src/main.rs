@@ -562,3 +562,16 @@ fn counted_size_and_prefix_replay() {
         .unwrap()
         .contains("\"verdict\":\"pass\""));
 }
+
+#[test]
+fn forced_and_fair_share_the_copy_group() {
+    let p =
+        json::parse(r#"{"kind":"tuple","parts":[{"kind":"weighted","p":0.0},{"kind":"weighted","p":0.0},{"kind":"boolean"}]}"#)
+            .unwrap();
+    let run = json::parse(&generate(&p, 4, 11).unwrap()).unwrap();
+    let copied = &run.get("trace").unwrap().array().unwrap()[10];
+    assert_eq!(
+        copied.get("draws").unwrap().encode(),
+        "[[false,false,false]]"
+    );
+}

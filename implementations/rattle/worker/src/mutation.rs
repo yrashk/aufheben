@@ -27,6 +27,8 @@ type Range = (usize, usize);
 pub fn shape(p: &Json) -> Option<String> {
     let kind = p.get("kind")?.text()?;
     match kind {
+        // Probability constrains copying after a pair of spans is selected.
+        "weighted" => Some("boolean".into()),
         "sequence" => Some(format!("sequence({})", shape(p.get("element")?)?)),
         "tuple" | "branch" => {
             let mut parts = Vec::new();
