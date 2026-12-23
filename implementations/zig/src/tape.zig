@@ -149,6 +149,25 @@ fn envelope(input: []const u8, buf: []u8, raw: []u8) ![]const u8 {
     return data;
 }
 
+// A float tape stores the original binary64 bits even for a binary32 draw.
+pub fn readFloat(input: []const u8) !f64 {
+    var buf: [max_raw + 128]u8 = undefined;
+    var raw: [max_raw]u8 = undefined;
+    var data = try envelope(input, &buf, &raw);
+    const count = try length(&data);
+    if (count == 0 or (try take(&data, 1))[0] != 2) return error.BadTape;
+    const bits = std.mem.readInt(u64, (try take(&data, 8))[0..8], .little);
+    try validateSuffix(&data, count - 1, 0);
+    return @bitCast(bits);
+}
+
+pub fn encodeFloat(x: f64, output: *[40]u8) []const u8 {
+    var data: [14]u8 = undefined;
+    data[0..6].* = .{ 0, 1, 0, 0, 0, 2 };
+    std.mem.writeInt(u64, data[6..], @bitCast(x), .little);
+    return finish(&data, data.len, output);
+}
+
 // A sized draw consumes one typed record, unless the alphabet is empty.
 pub const SizedReplay = struct { value: []const u8, blob: []const u8 };
 pub fn readSized(a: std.mem.Allocator, input: []const u8, binary: bool, empty: bool, low: usize, high: usize) !SizedReplay {

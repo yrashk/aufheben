@@ -3,6 +3,7 @@ const std = @import("std");
 const Stream = @This();
 state: [4]u64,
 weights: [4]f64 = undefined,
+float_weights: [17]f64 = undefined,
 
 pub fn root(seed: u64) Stream {
     var s: Stream = .{ .state = undefined };
@@ -63,7 +64,12 @@ pub fn child(parent: *Stream) Stream {
     }
     for (&s.weights) |*w| w.* /= total;
     // The oracle prepares floating point parameters even on integer-only paths.
-    for (0..17) |i| _ = s.gamma(if (i == 16) 4 else if (i >= 9 and i <= 13) 0.125 else 0.25);
+    total = 0;
+    for (&s.float_weights, 0..) |*w, i| {
+        w.* = s.gamma(if (i == 16) 4 else if (i >= 9 and i <= 13) 0.125 else 0.25);
+        total += w.*;
+    }
+    for (&s.float_weights) |*w| w.* /= total;
     return s;
 }
 

@@ -99,3 +99,11 @@ reports a single choice per nonempty domain. Standalone replay validates
 the tape tag, length, UTF-32LE scalars and domain before returning
 the draw. An empty alphabet consumes no record. General shrinking
 of byte strings and text remains open.
+
+The [floating-point generator](src/floats.zig) implements Hegel's
+17 weighted categories and binary32 projection in Zig under the same
+[MIT attribution](LICENSE.hegel). The native stream retains the category
+weights from initialization. The tape stores the unprojected binary64
+choice including NaN payloads and signed zero. Coverage is limited to
+standalone float generation and replay. Mixed float programs and
+general float shrinking remain open.

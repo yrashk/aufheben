@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 46 native tests passed. The verifier matched 707 runs, 24,237 callbacks and 198 independent replays, skipping 32 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 50 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
 
 ## Native properties
 
@@ -286,7 +286,7 @@ predicates.
 
 ## Limits
 
-Supported programs cover ordinary and weighted booleans, signed i1088 scalar and i128 composite integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i1088, shrinking nested lists, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
+Supported programs cover ordinary and weighted booleans, signed i1088 scalar and i128 composite integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i1088, shrinking nested lists, float shrinking, state machines, database and search are open. Matching finite traces does not establish full conformance.
 
 See the [implementation notes](NATIVE.md) for source provenance.
 
@@ -450,4 +450,37 @@ Run from `properties/` with the same worker.
 ```bash
 python address_replay.py reports/clojure-sized.json \
   --worker zig ../implementations/zig/zig-out/bin/worker --out /tmp/zig-sized-replay.json
+```
+
+## Floating-point choices
+
+`hegel.floats.Generator` yields pairs of the raw binary64 choice and the
+value seen by the property. For example, the first random choice at seed
+9 exceeds the finite binary32 range. Its projection uses the mantissa
+and the requested interval. Replay reads the raw bits and applies that
+projection again.
+
+```zig
+const domain = try hegel.floats.Domain.init(32, -std.math.inf(f64), std.math.inf(f64));
+var g = try hegel.floats.Generator.init(9, 1, domain);
+const x = g.next().?;
+var buf: [40]u8 = undefined;
+const replayed = try domain.replay(x.encode(&buf));
+try std.testing.expectEqual(x, replayed);
+```
+
+All 288 fresh programs, 36 bounds checks, 864 standalone replay cases and
+2,169 saved generation comparisons matched on x86_64 Linux. Reproduce
+from `properties/` in the oracle environment.
+
+```bash
+w=../implementations/zig/zig-out/bin/worker
+python differential.py --seed 1452083 --cases 32 --vary-budget \
+  --family float32 --family float64 --family float-adjacent --family float-bounds \
+  --family float-extremes --family float-fraction --family float-normal-seam \
+  --family float-subnormal --family float-zero --out /tmp/zig208.json --worker "$w"
+python float_bounds.py --worker zig "$w" --out /tmp/zigbounds208.json
+python address_replay.py reports/rust-floats.json --worker zig "$w" --out /tmp/zigreplay208.json
+python report_matrix.py reports/{rust-floats,rust-adapted-floats,float-rank-before,float-zero-before,float-zero-neighbor,java-floats-before}.json \
+  --worker zig "$w" --out /tmp/zigg208.json
 ```

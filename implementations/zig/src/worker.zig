@@ -381,6 +381,52 @@ fn executeComposite(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     return trace.out.items;
 }
 
+const FloatWire = struct {
+    x: f64,
+    pub fn jsonStringify(self: FloatWire, js: anytype) !void {
+        const raw: u64 = @bitCast(self.x);
+        if (std.math.isFinite(self.x) and raw != 1 << 63) return js.write(self.x);
+        try js.write(.{ "float", num(raw) });
+    }
+};
+fn floatRun(a: Allocator, req: J, default_budget: usize) ![]const u8 {
+    const p = get(req, "program");
+    const op = if (get(req, "op") == .null) "run" else try str(get(req, "op"));
+    const replay = eq(op, "replay");
+    if (!replay and !eq(op, "run")) return error.Unsupported;
+    const width = std.math.cast(usize, try int(get(p, "width"))) orelse return error.InvalidWidth;
+    const lo = if (get(p, "lo") == .null) -std.math.inf(f64) else try number(get(p, "lo"));
+    const hi = if (get(p, "hi") == .null) std.math.inf(f64) else try number(get(p, "hi"));
+    const d = try h.floats.Domain.init(width, lo, hi);
+    const seed = if (replay) 0 else std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
+    const budget = if (replay) 1 else if (get(req, "budget") == .null) default_budget else std.math.cast(usize, try int(get(req, "budget"))) orelse return error.InvalidBudget;
+    if (budget > 100000) return error.InvalidBudget;
+    var g = try h.floats.Generator.init(seed, budget, d);
+    var out = std.ArrayList(u8).init(a);
+    const w = out.writer();
+    const constraints = .{ .min_value = FloatWire{ .x = lo }, .max_value = FloatWire{ .x = hi }, .smallest_nonzero_magnitude = d.minimum, .allow_nan = d.allowNan(), .allow_infinity = d.allowInfinity() };
+    const phase: []const u8 = if (replay) "final" else "generate";
+    const verdict: []const u8 = if (replay) "fail" else "pass";
+    try w.writeAll(if (replay) "{\"event\":" else "{\"trace\":[");
+    var first = true;
+    while (true) {
+        const draw = if (replay) try d.replay(try str(get(req, "blob"))) else g.next() orelse break;
+        if (!first) try w.writeByte(',');
+        first = false;
+        var buf: [16]u8 = undefined;
+        const hex = try std.fmt.bufPrint(&buf, "{x:0>16}", .{@as(u64, @bitCast(draw.value))});
+        const node = .{ .type = "float", .value = FloatWire{ .x = draw.raw }, .was_forced = false, .constraints = constraints };
+        try std.json.stringify(.{ .phase = phase, .verdict = verdict, .draws = .{.{ "f64", hex }}, .choice_nodes = .{node} }, .{}, w);
+        if (replay) {
+            var encoded: [40]u8 = undefined;
+            try w.print(",\"blob\":\"{s}\"}}", .{draw.encode(&encoded)});
+            return out.items;
+        }
+    }
+    try w.writeAll("],\"result\":{\"status\":\"pass\"}}");
+    return out.items;
+}
+
 fn sizedRun(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const p = get(req, "program");
     const op = if (get(req, "op") == .null) "run" else try str(get(req, "op"));
@@ -439,6 +485,7 @@ fn sizedRun(a: Allocator, req: J, default_budget: usize) ![]const u8 {
 fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const raw = get(req, "program");
     const kind = try str(get(raw, "kind"));
+    if (eq(kind, "float")) return floatRun(a, req, default_budget);
     if (eq(kind, "binary") or eq(kind, "text") or eq(kind, "characters")) return sizedRun(a, req, default_budget);
     if (eq(kind, "integer")) {
         inline for (.{ "lo", "hi", "fail_at", "fail_through", "multiple_of" }) |key| {
