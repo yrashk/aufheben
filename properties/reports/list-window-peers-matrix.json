@@ -1,0 +1,67 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "cee254c8378734e57b7413534b012d96358a1c9e",
+  "sources": {
+    "blood-lists.json": {
+      "count": 288,
+      "sha256": "8d1f621e334541ca08193f82d14d8ebe0afa53765023a8438b6bb79593a5ad9e",
+      "start": 0
+    },
+    "clever-lists.json": {
+      "count": 288,
+      "sha256": "f1c1c43dd5a17036ede96c6c3b453aee37a73ffe8e9c41a15530e51f1e84f9ca",
+      "start": 288
+    }
+  },
+  "workers": {
+    "go": {
+      "blood-lists.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-lists.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      }
+    },
+    "racket": {
+      "blood-lists.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-lists.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      }
+    },
+    "sbcl": {
+      "blood-lists.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-lists.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      }
+    },
+    "v": {
+      "blood-lists.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-lists.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      }
+    }
+  }
+}

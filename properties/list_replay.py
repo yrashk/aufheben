@@ -31,7 +31,12 @@ def variants():
     yield "raised threshold", fixed, passing
     yield "unused suffix", edit(8, tape[4:] + b"\x01\x01"), passing
     yield "missing stop", edit(6, tape[4:-2]), None
-    yield "forced early stop", edit(7, b"\x01\x00" + tape[6:]), None
+    # F220. A forced continuation consumes the slot and ignores its value.
+    altered = edit(7, b"\x01\x00" + tape[6:])
+    reproduced = ref.record(item["program"], item["seed"], altered["blob"])
+    if reproduced["result"]["draws"] != run["result"]["draws"]:
+        raise ValueError("forced replay changed the counterexample")
+    yield "forced early stop", altered, passing
     yield "narrowed bounds", dict(fixed, program=dict(fixed["program"], hi=2)), None
     yield "removed predicate", dict(fixed, program={k: v for k, v in fixed["program"].items()
                                                    if k != "fail_at"}), None

@@ -3172,7 +3172,7 @@ To check all 30 paths, substitute the current Go worker in `cmds` and
 use `"${cmds[@]}"` in the first command. The 59 passing programs have
 no failure tape. The [seven checks](list_replay.py) use the F163
 reduction to test the original failure, a raised threshold, a valid
-unused suffix, a missing stop, an illegal early stop, a narrowed
+unused suffix, a missing stop, a forced continuation recorded as a stop, a narrowed
 integer range and a removed predicate. The fixed-pair run also
 matched 42 reproductions and 42 negative controls per worker.
 
@@ -5225,3 +5225,88 @@ The two new reducers matched [605 histories](reports/new-pair-order-matrix.json)
 each. These include the earlier 205 cases, 144 window cases and 256
 additional generated programs. Each passed [337 exact replays and 337 raised thresholds](reports/new-pair-order-strict.json).
 The remaining 268 histories had no failure to replay.
+
+### Closed failure intervals on variable-length lists
+
+For `sum-window`, an example fails exactly when its sum lies between
+`fail_at` and `fail_through`, inclusive. The generator varies the minimum
+length from zero to four, allows one to four more elements, and chooses
+a reachable interval with room for an overshoot. A deletion may pass
+below the lower bound. A redistribution may preserve the sum while
+changing the choice tape. Both affect subsequent shrink attempts.
+
+From this directory, use the same worker triples as for `matrix.py`.
+Here `peers` holds the 31 paths other than Blood and Clever, which run
+the same cases in the larger list comparison below.
+
+```bash
+python differential.py --family sum-window --cases 96 --vary-budget --seed 1452712 \
+  --out /tmp/sum-window.json --worker racket ../implementations/racket/worker.rkt
+python report_matrix.py reports/sum-window.json "${peers[@]}" --out /tmp/sum-window-matrix.json
+commands=()
+ids=()
+for ((i=0; i<${#peers[@]}; i+=3)); do
+  ids+=("${peers[i+1]}")
+  commands+=(--worker "${peers[i+2]}")
+done
+python recheck.py reports/sum-window.json --replay-only --exact-blob --check-fixed --check-upper \
+  "${commands[@]}" --record /tmp/sum-window-strict.json --ids "${ids[@]}"
+```
+
+The [96 histories](reports/sum-window-matrix.json) include 69 failures.
+Each [replay](reports/sum-window-strict.json) checks the original blob
+and applies the two independent predicate changes described above.
+Seed 8259400368433740188 at budget 10 visits every sum from 5 through 9
+for the interval [6, 8]. The regression test changes the verdict at 6
+and 9 and marks an interrupted attempt accepted. The oracle rejects
+all three corruptions.
+
+Blood 0.0.19 and Clever 0.4.0 use independent seeds for the same twelve
+families. Their [576 fresh histories](reports/list-window-peers-matrix.json)
+also matched V, SBCL, Go and Racket. Use the worker variables from the
+preceding examples.
+
+```bash
+families=()
+for f in sum sum-{pairs,wide-pairs,byte-boundaries,triplets,span,required-triples,required-four,nonempty,min-two,continuation,window}; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --cases 24 --vary-budget --seed 1452713 --out /tmp/blood-lists.json --worker "$bl"
+python differential.py "${families[@]}" --cases 24 --vary-budget --seed 1452714 --out /tmp/clever-lists.json --worker "$cl"
+fresh=(reports/{blood-lists,clever-lists}.json)
+python report_matrix.py "${fresh[@]}" --worker v "$v" --worker sbcl "$sb" --worker racket "$rk" --worker go "$go" --out /tmp/list-window-peers-matrix.json
+history=(reports/{v-lists-before,v-lists,list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple,list-minima-extra,list-extra-boundary,list-minima-seams,fixed-pair-wide,pair-limit,pair-cache,nim-redistribution-before}.json)
+inputs=("${history[@]}" reports/sum-window.json "${fresh[@]}")
+python report_matrix.py "${inputs[@]}" --worker blood "$bl" --worker clever "$cl" --out /tmp/new-lists-matrix.json
+python recheck.py "${inputs[@]}" --replay-only --exact-blob --check-fixed --check-upper \
+  --worker "$bl" --worker "$cl" --record /tmp/new-lists-strict.json --ids blood clever
+python list_replay.py --worker "$bl" --worker "$cl" --record /tmp/new-list-tapes.json --ids blood clever
+```
+
+Each new path matched [1,758 histories](reports/new-lists-matrix.json).
+The [strict comparison](reports/new-lists-strict.json) includes 1,126
+replays, 1,126 changed thresholds and 101 upper-bound changes per worker.
+The other 632 histories had no failure blob.
+
+### Forced list replay
+
+The [original Blood and Clever tape checks](reports/new-list-tapes.json)
+used the expectation from revision 988ea22. Reproduce that historical
+`list_replay.py` run with the script at that revision. One of its seven
+focused checks incorrectly required rejection of a stop at a forced slot.
+The corrected script checks for a passing callback under the raised
+threshold. Both workers still reject that input.
+
+For F220, hold the predicate fixed. The pinned oracle reproduces the same
+failure with either initial flag. The [33 original measurements](reports/list-forced-before.json)
+all rejected the changed flag. The [Racket follow-up](reports/list-forced-racket.json)
+now returns the canonical event and blob. Racket also passed the
+[117 corrected checks](reports/list-tapes-racket.json).
+
+```bash
+# all contains the --worker ID COMMAND triples used for matrix.py.
+python list_forced.py "${all[@]}" --out /tmp/list-forced.json
+rk='racket ../implementations/racket/worker.rkt'
+python list_forced.py --worker racket "$rk" --out /tmp/list-forced-racket.json
+python list_replay.py --worker "$rk" --record /tmp/list-tapes-racket.json --ids racket
+```

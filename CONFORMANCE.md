@@ -3873,3 +3873,21 @@ All [19 original bindings](baselines/README.md#generated-callback-comparisons)
 received the same six new ranked inputs. Their callback comparisons
 matched 77 of 114 runs and 45 of 57 replays. These totals include
 frontend and engine differences and are separate from native scores.
+
+### Variable list windows and forced replay
+
+The [170-family sample](properties/reports/matrix.json) uses six programs
+per family, 1,020 per path and 33,660 comparisons overall. Twenty-seven
+paths matched all sampled histories. Blood and Clever matched 157 families
+each, leaving nine float and four address or UUID families. Haskell, Lean,
+Odin and Zig matched 144 each, leaving 26 stream families.
+
+Blood 0.0.19 and Clever 0.4.0 each matched 671 of 739 frozen histories,
+23,085 callbacks and 198 replays. Both skipped 68 histories. See the
+[additional comparisons](properties/README.md#closed-failure-intervals-on-variable-length-lists)
+and [original binding results](baselines/README.md#generated-callback-comparisons).
+
+The ranked sample does not measure every altered reproduction tape.
+[F220](properties/README.md#forced-list-replay) found a shared disagreement
+on a forced flag in all 33 paths. Racket now matches the reference on this
+probe. The other 32 paths still need the correction.

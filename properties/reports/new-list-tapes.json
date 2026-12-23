@@ -1,0 +1,43 @@
+{
+  "errors": {},
+  "failures": 55,
+  "focused": [
+    "original",
+    "raised threshold",
+    "unused suffix",
+    "missing stop",
+    "forced early stop",
+    "narrowed bounds",
+    "removed predicate"
+  ],
+  "hegeltest": "0.6.1",
+  "inputs": [
+    "list-multiple-high-before.json",
+    "list-minima-extra.json",
+    "list-extra-boundary.json"
+  ],
+  "libhegel": "0.53.8",
+  "nonfailures": 59,
+  "passing_callbacks": [
+    "blood",
+    "clever"
+  ],
+  "request": {
+    "blob": "AXicY2dgYGBkZOBiBNLMWBgMAAQZADk=",
+    "op": "replay",
+    "program": {
+      "fail_at": 10,
+      "hi": 3,
+      "kind": "list",
+      "lo": 0,
+      "maximum": 5,
+      "minimum": 3
+    }
+  },
+  "revision": "988ea2210164fa282a45ed2599d99f6b74f5db98",
+  "sha256": {
+    "list-extra-boundary.json": "e943f5f5eb788c20d066531598b1fe6fa2bb0a0694dc1e4097d7a55da2fc4eee",
+    "list-minima-extra.json": "bdbcff91e6cf33f32c087b7450fb12ab8170b06adb7d03adb2bb73cea9d455fe",
+    "list-multiple-high-before.json": "abcdbd76d4b5db29b8923b9c5bf3d37e1d12760499f87088932e271118418a09"
+  }
+}

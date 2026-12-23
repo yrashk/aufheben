@@ -67,7 +67,7 @@ def changed_predicate(case, result):
 
 
 def above_window(case, result):
-    """Keep a positive pair sum above a closed failure interval on the same tape."""
+    """Keep a positive list sum above a closed failure interval on the same tape."""
     total = sum(result["draws"][0])
     edited = dict(case["program"], fail_at=0, fail_through=total-1)
     oracle_check(edited, case["seed"], result["blob"], None)

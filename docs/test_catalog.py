@@ -585,6 +585,39 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(strict['workers'], {
                 k: dict(replays=96, changed=96, above_window=96, skipped=48) for k in keys})
 
+    def test_variable_list_evidence(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(stem):
+            return json.loads((directory / (stem + '.json')).read_text())
+
+        added = {'blood', 'clever'}
+        others = read('matrix')['workers'].keys() - added
+        for name, keys, size in [
+            ('sum-window', others, 96),
+            ('list-window-peers', {'v', 'racket', 'sbcl', 'go'}, 576),
+            ('new-lists', added, 1758),
+        ]:
+            report = read(name + '-matrix')
+            inputs, rows = supplemental_data(report, directory)
+            self.assertEqual(len(inputs), size)
+            self.assertEqual(rows.keys(), keys)
+            for key, row in rows.items():
+                self.assertEqual(row['matched'], size, key)
+            if name == 'list-window-peers':
+                self.assertEqual(set(report['sources']), {'blood-lists.json', 'clever-lists.json'})
+                continue
+            strict = read(name + '-strict')
+            self.assertEqual(strict['sources'], {k: v['sha256'] for k, v in report['sources'].items()})
+            self.assertIs(strict['exact_blob'], True)
+            for field in ('hegeltest', 'libhegel', 'revision'):
+                self.assertEqual(strict[field], report[field])
+            count, upper = (69, 69) if name == 'sum-window' else (1126, 101)
+            self.assertEqual(strict['workers'], {
+                k: dict(replays=count, changed=count, above_window=upper, skipped=size-count)
+                for k in keys})
+
     def test_stream_port_evidence(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'

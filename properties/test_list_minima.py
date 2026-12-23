@@ -23,6 +23,27 @@ class ListMinima(unittest.TestCase):
         self.assertEqual(sum(f["occurrences"] for f in batch["findings"]), batch["failures"])
         return batch, cases
 
+    def test_forced_list_replay(self):
+        from list_forced import probes
+        directory = Path(__file__).parent / "reports"
+        def read(name):
+            return json.loads((directory / (name + ".json")).read_text())
+
+        before = read("list-forced-before")
+        after = read("list-forced-racket")
+        self.assertEqual(before["inputs"], dict(probes()))
+        self.assertEqual(before["workers"].keys(), read("matrix")["workers"].keys())
+        for field in ("inputs", "hegeltest", "libhegel"):
+            self.assertEqual(before[field], after[field])
+        canonical = before["workers"]["racket"]["continue"]
+        self.assertEqual(canonical["event"]["draws"], [[1]])
+        self.assertTrue(canonical["event"]["choice_nodes"][0]["was_forced"])
+        self.assertEqual(canonical["blob"], before["inputs"]["continue"]["blob"])
+        for key, rows in before["workers"].items():
+            self.assertEqual(rows["continue"], canonical, key)
+            self.assertTrue(rows["stop"]["error"], key)
+        self.assertEqual(after["workers"], {"racket": {"continue": canonical, "stop": canonical}})
+
     def test_passing_replay_requires_evidence(self):
         from list_replay import check, variants
         report = json.loads((Path(__file__).parent / "reports/list-replay-before.json").read_text())
@@ -30,7 +51,7 @@ class ListMinima(unittest.TestCase):
         root = Path(__file__).parent / "reports"
         current = json.loads((root / "list-replay-current.json").read_text())
         matrix = json.loads((root / "matrix.json").read_text())
-        self.assertEqual(current["passing_callbacks"], sorted(matrix["workers"]))
+        self.assertEqual(set(current["passing_callbacks"]), matrix["workers"].keys() - {"blood", "clever", "v"})
         self.assertEqual(current["errors"], {})
         for key in ("request", "inputs", "failures", "nonfailures", "hegeltest", "libhegel"):
             self.assertEqual(after[key], report[key])
@@ -56,7 +77,10 @@ class ListMinima(unittest.TestCase):
             check(expected, dict(response, blob=trailing["blob"]))
         with self.assertRaises(ValueError):
             check(expected, dict(response, event=dict(response["event"], choice_nodes=[])))
-        for _, _, invalid in cases[3:]:
+        check(cases[4][2], response)
+        with self.assertRaises(ValueError):
+            check(cases[4][2], {"error": "early stop"})
+        for _, _, invalid in cases[3:4] + cases[5:]:
             with self.assertRaises(ValueError):
                 check(invalid, response)
 

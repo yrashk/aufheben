@@ -1,0 +1,117 @@
+{
+  "hegeltest": "0.6.1",
+  "inputs": {
+    "continue": {
+      "blob": "AAMAAAABAQAKAQAAAAEBAA==",
+      "op": "replay",
+      "program": {
+        "fail_at": 1,
+        "hi": 1,
+        "kind": "list",
+        "lo": 0,
+        "maximum": 2,
+        "minimum": 1
+      }
+    },
+    "stop": {
+      "blob": "AAMAAAABAAAKAQAAAAEBAA==",
+      "op": "replay",
+      "program": {
+        "fail_at": 1,
+        "hi": 1,
+        "kind": "list",
+        "lo": 0,
+        "maximum": 2,
+        "minimum": 1
+      }
+    }
+  },
+  "libhegel": "0.53.8",
+  "revision": "c11c4aba1bd6d3a5980a4ea10e567542e864b213",
+  "workers": {
+    "racket": {
+      "continue": {
+        "blob": "AAMAAAABAQAKAQAAAAEBAA==",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.6
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.6
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            [
+              1
+            ]
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      },
+      "stop": {
+        "blob": "AAMAAAABAQAKAQAAAAEBAA==",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.6
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 1,
+                "min_value": 0,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.6
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            [
+              1
+            ]
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      }
+    }
+  }
+}

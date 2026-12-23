@@ -1,0 +1,253 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "72a22f5ffea5b146c2a262394451f40dee2cc345",
+  "sources": {
+    "blood-lists.json": {
+      "count": 288,
+      "sha256": "8d1f621e334541ca08193f82d14d8ebe0afa53765023a8438b6bb79593a5ad9e",
+      "start": 1182
+    },
+    "clever-lists.json": {
+      "count": 288,
+      "sha256": "f1c1c43dd5a17036ede96c6c3b453aee37a73ffe8e9c41a15530e51f1e84f9ca",
+      "start": 1470
+    },
+    "fixed-pair-wide.json": {
+      "count": 96,
+      "sha256": "38e33418bd452d45691e4aadfcd036ebe7f9b5e7328f7d4ea65b40769c1fc436",
+      "start": 934
+    },
+    "list-extra-boundary.json": {
+      "count": 1,
+      "sha256": "e943f5f5eb788c20d066531598b1fe6fa2bb0a0694dc1e4097d7a55da2fc4eee",
+      "start": 897
+    },
+    "list-minima-before.json": {
+      "count": 26,
+      "sha256": "283bd0df395c16af7285773ffe236dbf155b59a795d937ccdff55776fca7837a",
+      "start": 722
+    },
+    "list-minima-extra.json": {
+      "count": 64,
+      "sha256": "bdbcff91e6cf33f32c087b7450fb12ab8170b06adb7d03adb2bb73cea9d455fe",
+      "start": 833
+    },
+    "list-minima-multiple.json": {
+      "count": 36,
+      "sha256": "0ab10cd280ded26431786c9f8ba6ea4be672ac6057e9654c0e68748730e986db",
+      "start": 797
+    },
+    "list-minima-seams.json": {
+      "count": 36,
+      "sha256": "22102e222570907464acc7e23e730694c0b782dd25bcf422aeab7fdfe692f9fe",
+      "start": 898
+    },
+    "list-multiple-high-before.json": {
+      "count": 49,
+      "sha256": "abcdbd76d4b5db29b8923b9c5bf3d37e1d12760499f87088932e271118418a09",
+      "start": 673
+    },
+    "nim-redistribution-before.json": {
+      "count": 37,
+      "sha256": "8a6b7300f1f48e0c6779557c82378107e45f4303b3e9410426b81907fe3487f7",
+      "start": 1049
+    },
+    "pair-cache.json": {
+      "count": 10,
+      "sha256": "74a447f26a148ad506bcae5aec742af118b68ae696155373356c2055a042c802",
+      "start": 1039
+    },
+    "pair-limit.json": {
+      "count": 9,
+      "sha256": "9161e3dd02d4081467901a31c3cbc5d76633dd2076e3d762d345d9118bb527d6",
+      "start": 1030
+    },
+    "ruby-list-minima-before.json": {
+      "count": 49,
+      "sha256": "8dbd953b832760c13b31ba640d5b99f9370b19155421be157209aa3255b85d5a",
+      "start": 748
+    },
+    "sum-window.json": {
+      "count": 96,
+      "sha256": "f885321ea3fae2eac59dc00f4a4cc50096e57eed5bcd52cd153e5e158564ac0d",
+      "start": 1086
+    },
+    "v-lists-before.json": {
+      "count": 337,
+      "sha256": "b7d5f7010e76e56915010d926c3e5415d0d8858df0d5a651d9298050809e1cc1",
+      "start": 0
+    },
+    "v-lists.json": {
+      "count": 336,
+      "sha256": "6ce63e8cb230f2b95d27289ccaa1a797a12f1144308df7d9d606073abcded180",
+      "start": 337
+    }
+  },
+  "workers": {
+    "blood": {
+      "blood-lists.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-lists.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "fixed-pair-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "list-extra-boundary.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "list-minima-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "list-minima-multiple.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "list-minima-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "list-multiple-high-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "nim-redistribution-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 37
+      },
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "sum-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "v-lists-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 337
+      },
+      "v-lists.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      }
+    },
+    "clever": {
+      "blood-lists.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-lists.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "fixed-pair-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "list-extra-boundary.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 26
+      },
+      "list-minima-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "list-minima-multiple.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "list-minima-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "list-multiple-high-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "nim-redistribution-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 37
+      },
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "ruby-list-minima-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 49
+      },
+      "sum-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "v-lists-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 337
+      },
+      "v-lists.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      }
+    }
+  }
+}
