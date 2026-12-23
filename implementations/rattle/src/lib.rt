@@ -775,3 +775,34 @@ pub fn sample128(lo: i128, hi: i128, word: u128, extra: u128) -> Option<i128>
         }
     }
 }
+
+// The V1 reader accepts every byte. Only the writer is canonical.
+// Keep read_flag for callers that require canonical Boolean encodings.
+#[total]
+pub fn v1_flag(byte: u8) -> bool
+    ensures { byte ≡ 0 → result ≡ false }
+    ensures { 0 < byte → result ≡ true }
+{
+    byte != 0
+}
+
+#[total]
+pub fn normalize_flag(byte: u8) -> u8
+    ensures { byte ≡ 0 → result ≡ 0 }
+    ensures { 0 < byte → result ≡ 1 }
+    ensures { byte ≤ 1 → result ≡ byte }
+{
+    flag_byte(v1_flag(byte))
+}
+
+#[total]
+pub fn v1_replay_flag(byte: u8, forced: bool, required: bool) -> Option<bool>
+    ensures { forced ≡ false → byte ≡ 0 → result ≡ Some false }
+    ensures { forced ≡ false → 0 < byte → result ≡ Some true }
+    ensures { required ≡ true → 0 < byte → result ≡ Some true }
+    ensures { required ≡ false → byte ≡ 0 → result ≡ Some false }
+    ensures { forced ≡ true → required ≡ true → byte ≡ 0 → result ≡ None }
+    ensures { forced ≡ true → required ≡ false → 0 < byte → result ≡ None }
+{
+    replay_flag(forced, required, v1_flag(byte))
+}

@@ -2,9 +2,31 @@ name: Check Rattle
 on:
   push:
     branches: [master, rattle-handoff]
-    paths: ['implementations/rattle/**', 'fixtures/**', 'properties/*.py', 'properties/requirements.txt', '.github/workflows/rattle.yml']
+    paths:
+      - implementations/rattle/**
+      - fixtures/**
+      - properties/differential.py
+      - properties/matrix.py
+      - properties/oracle.py
+      - properties/reference.py
+      - properties/conformance.py
+      - properties/*decoder*.py
+      - properties/reports/*decoder.json
+      - properties/requirements.txt
+      - .github/workflows/rattle.yml
   pull_request:
-    paths: ['implementations/rattle/**', 'fixtures/**', 'properties/*.py', 'properties/requirements.txt', '.github/workflows/rattle.yml']
+    paths:
+      - implementations/rattle/**
+      - fixtures/**
+      - properties/differential.py
+      - properties/matrix.py
+      - properties/oracle.py
+      - properties/reference.py
+      - properties/conformance.py
+      - properties/*decoder*.py
+      - properties/reports/*decoder.json
+      - properties/requirements.txt
+      - .github/workflows/rattle.yml
   workflow_dispatch:
 
 permissions:
@@ -29,3 +51,9 @@ jobs:
           python -m pip install -r properties/requirements.txt
           python implementations/rattle/check_campaign.py --seed 607019554 --count 16 \
             --worker implementations/rattle/bazel-bin/worker/worker --out "$RUNNER_TEMP/rattle.json"
+
+      - name: Check V1 input compatibility and canonical output
+        run: |
+          worker=implementations/rattle/bazel-bin/worker/worker
+          python properties/decoder_campaign.py --offline properties/reports/v1-decoder.json --worker "$worker"
+          python properties/integer_decoder.py --offline properties/reports/integer-decoder.json --worker "$worker"

@@ -53,8 +53,8 @@ including final events and exact failure blobs.
 give the seeds and family counts. These finite comparisons leave other
 seeds, program shapes and larger inputs open.
 
-The [signed sampler extension](#checked-signed-sampling) brings the total
-to 63 checked declarations. At cb9d0cd AnTT accepted 57 total declarations in [lib.rt](src/lib.rt).
+The [signed sampler](#checked-signed-sampling) and [V1 decoder](#v1-boolean-replay)
+extensions bring the total to 66 checked declarations. At cb9d0cd AnTT accepted 57 total declarations in [lib.rt](src/lib.rt).
 These include interval membership and projection, multiply-high sampling,
 local shrink ordering, scalar ranks, ordered floating keys, replay policy
 and per-byte arithmetic. The native build checked the linked worker verdict.
@@ -177,7 +177,7 @@ in `properties/list_markers.py` and passed [117 list replay checks](witnesses/li
 decision for all unsigned 32-bit lengths and optional Boolean inputs.
 The parsing, slot consumption and event comparisons have test evidence only.
 It accepts canonical base64 envelopes up to 1 MiB of text, with
-Boolean bytes 0 or 1 and signed or unsigned integer records.
+Boolean bytes interpreted as zero or nonzero and signed or unsigned integer records.
 Affine replay uses signed 64-bit bounds and checked results. Lists use
 signed 64-bit elements. Dependent draws allow signed 128-bit bounds.
 Float, byte and text records can also appear inside clone tapes through
@@ -563,3 +563,27 @@ in place of the first word. The range property alone would allow it.
 AnTT rejected the third return clause of `sample128` for this mutation.
 The unmodified build checked 63 total declarations and passed 17 library
 and 24 worker tests, the shared matrix and the 16-case catalog recheck.
+
+## V1 Boolean replay
+
+The mixed replay campaign at seed 5611006 exposed a stricter decoder
+than Hegel's. The reduced tape `AAEAAAABAg==` contains one Boolean
+byte with value 2. The old reader rejected it. V1 interprets it as true
+and re-encodes the byte as 1. AnTT checks the nonzero interpretation,
+canonicalization and forced-value compatibility. The older `read_flag`
+contract applies only to the strict canonical subset.
+
+The upstream zlib decoder requires the checksum to end the input.
+After an exact decode fails, the worker tries complete prefixes through
+300 compressed bytes. This accepts short streams with trailing bytes or
+a second stream while checking the first stream's checksum. Longer first
+streams with trailing bytes remain unsupported. Prefix selection, the
+base64 codec and binding the decoded bytes to choices have test evidence.
+
+The [Boolean](../../properties/reports/v1-decoder.json) and
+[integer](../../properties/reports/integer-decoder.json) decoder campaigns
+passed 648 and 426 published inputs. Fresh runs at seed 5611006 with
+16 generated cases each passed another 584 and 234 inputs including
+fixed controls. The historical signed and unsigned formats must emit
+minimal signed records. These checks compare decoded payloads and events
+and allow different compression of the same payload.

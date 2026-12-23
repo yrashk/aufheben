@@ -155,7 +155,7 @@ fn records(src: &mut Input<'_>, depth: usize, prefix: &mut Vec<Value>) -> Option
                 prefix.push(x);
             }
             1 => {
-                let x = aufheben::read_flag(src.byte()?)?;
+                let x = aufheben::v1_flag(src.byte()?);
                 prefix.push(Value::Flag(x));
             }
             2 => {
@@ -186,6 +186,15 @@ fn records(src: &mut Input<'_>, depth: usize, prefix: &mut Vec<Value>) -> Option
     Some(())
 }
 
+// Rattle's verified decoder accepts exactly one complete zlib stream.
+// V1 ignores a suffix. Bound the additional work on malformed inputs by
+// probing only short prefixes, each of which must pass checksum validation.
+#[cfg(not(feature = "compat"))]
+fn first_stream(body: &[u8]) -> Option<Vec<u8>> {
+    format::decode(body)
+        .or_else(|| (8..body.len().min(301)).find_map(|end| format::decode(&body[..end])))
+}
+
 pub fn decode(blob: &str) -> Option<Vec<Value>> {
     let bytes = unbase64(blob)?;
     #[cfg(not(feature = "compat"))]
@@ -194,7 +203,7 @@ pub fn decode(blob: &str) -> Option<Vec<Value>> {
         (0, body) => body,
         #[cfg(not(feature = "compat"))]
         (1, body) if body.len() <= 16384 => {
-            expanded = format::decode(body)?;
+            expanded = first_stream(body)?;
             expanded.as_slice()
         }
         _ => return None,
@@ -234,7 +243,7 @@ fn signs_and_lengths() {
         "AA==",
         "AAEAAAAACgEAAAA",
         "AAEAAAAACgEAAAAD=",
-        "AAEAAAABAg==",
+        "AAEAAAAB",
     ] {
         assert!(decode(bad).is_none());
     }
@@ -252,4 +261,38 @@ fn compressed_signed_scalar() {
         encode(&[Value::Int(-(1i64 << 59))]),
         "AXicY2QAAi4OBjj4AQAB/gEM"
     );
+}
+
+#[test]
+fn v1_normalizes_nonzero_bytes() {
+    for b in 0..=255 {
+        let input = base64(&[0, 1, 0, 0, 0, 1, b]);
+        let values = decode(&input).unwrap();
+        assert!(values == vec![Value::Flag(b != 0)]);
+        assert_eq!(
+            uncompressed(&values),
+            base64(&[0, 1, 0, 0, 0, 1, aufheben::normalize_flag(b)])
+        );
+        for forced in [false, true] {
+            assert_eq!(
+                aufheben::v1_replay_flag(b, true, forced),
+                if forced == (b != 0) {
+                    Some(forced)
+                } else {
+                    None
+                }
+            );
+        }
+    }
+}
+
+#[cfg(not(feature = "compat"))]
+#[test]
+fn only_the_first_checked_zlib_stream_is_consumed() {
+    let mut bytes = unbase64("AXicY2QAAi5GIMEMAABaABA=").unwrap();
+    let next = bytes[1..].to_vec();
+    bytes.extend_from_slice(&next);
+    assert!(decode(&base64(&bytes)) == Some(vec![Value::Int(3)]));
+    bytes[next.len()] ^= 1;
+    assert!(decode(&base64(&bytes)).is_none());
 }
