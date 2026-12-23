@@ -77,7 +77,7 @@ successive probes after an accepted deletion.
 [the native Python engine](../python/hegel/randomness.py), including the
 order of endpoint and power-of-two candidates and byte rejection after
 drawing a bit width. [The scalar runner](src/wide.zig) keeps the property,
-replay and observer at i576 precision. For one-sided windows it translates
+replay and observer at i1088 precision. For one-sided windows it translates
 the bounds and candidate together so that the [existing reducer](src/shrink.zig)
 can compare distances from the simplest in-range integer. The tape writer
 stores the shortest signed little-endian representation and shares its

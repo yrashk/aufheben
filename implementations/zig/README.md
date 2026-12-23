@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 39 native tests passed. The verifier matched 643 runs, 22,250 callbacks and 198 independent replays, skipping 96 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 40 native tests passed. The verifier matched 643 runs, 22,250 callbacks and 198 independent replays, skipping 96 unsupported runs.
 
 ## Native properties
 
@@ -133,8 +133,8 @@ and bounds of consumed choices and re-encodes only that prefix. A tape
 holds up to 1,024 integer or Boolean records, including decisions from
 abandoned tree attempts. The reader accepts raw and zlib bodies. The
 writer tries fixed Huffman codes below 48 bytes and dynamic codes for
-48 through 128 bytes. It keeps the raw body if compression saves no space,
-the code lengths exceed DEFLATE limits or the body exceeds 128 bytes.
+48 through 146 bytes. It keeps the raw body if compression saves no space,
+the code lengths exceed DEFLATE limits or the body exceeds 146 bytes.
 These fallbacks can produce different bytes from Rust.
 
 Run these checks from `properties/` using the pinned oracle environment.
@@ -286,7 +286,7 @@ predicates.
 
 ## Limits
 
-Supported programs cover ordinary and weighted booleans, signed i576 scalar and i128 composite integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i576, shrinking nested lists, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
+Supported programs cover ordinary and weighted booleans, signed i1088 scalar and i128 composite integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i1088, shrinking nested lists, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
 
 See the [implementation notes](NATIVE.md) for source provenance.
 
@@ -337,18 +337,18 @@ python differential.py --family tree --family tree-limits --family tree-budgets 
 ## Scalar integers beyond i128
 
 Use `hegel.wide.check` with `hegel.wide.Settings` for signed integers up to
-576 bits. The callback receives the context and an `i576` value. The worker
+1,088 bits. The callback receives the context and an `i1088` value. The worker
 uses this path for scalar integers whose constraints or thresholds exceed
 i128. Nested recipes still use i128.
 
 ```zig
-const edge = @as(i576, 1) << 127;
+const edge = @as(i1088, 1) << 127;
 const settings = hegel.wide.Settings{ .lo = edge - 3, .hi = edge + 257, .seed = 42 };
 const result = try hegel.wide.check(allocator, settings);
 ```
 
 Encode a failing `result.final.?` with `hegel.tape.encodeWide` and a
-`[112]u8` buffer. Pass the resulting blob to `hegel.wide.replay(settings, blob)`
+`hegel.tape.WideBuffer`. Pass the resulting blob to `hegel.wide.replay(settings, blob)`
 to inspect the event under the same or a changed predicate. Shrinking
 requires that the bounds fit i128 after translating a strictly positive
 interval to start at 1 or a strictly negative interval to end at −1.
@@ -367,4 +367,21 @@ python recheck.py /tmp/zigwide199.json --worker "$w" --replay --check-fixed
 python differential.py --family integer-i128-seam --family i128-failure \
   --family wide-offset-failure --family wide-residue --seed 1451992 \
   --cases 128 --vary-budget --out /tmp/zigwide199b.json --worker "$w"
+```
+
+The 1,088-bit path covers both signs of 2^1024, including intervals that
+cross zero. The sampler caps the CDF argument at the largest finite f64.
+It retains exact endpoints and samples the magnitude with integer
+arithmetic. Native tests compare the compressed bytes at 2^1024, −2^1024−1
+and a 118-byte integer with a repeating seven-byte sequence.
+
+The following varied-budget campaign matched all 192 programs, 128
+independent replays and 128 changed predicates.
+
+```sh
+w=../implementations/zig/zig-out/bin/worker
+python differential.py --family bigint --family replay-block-width \
+  --family replay-block-pattern --cases 64 --seed 1452001 --vary-budget \
+  --out /tmp/zigwide200b.json --worker "$w"
+python recheck.py /tmp/zigwide200b.json --worker "$w" --replay --check-fixed
 ```

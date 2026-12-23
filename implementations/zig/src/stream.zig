@@ -220,7 +220,7 @@ pub fn integer(s: *Stream, lo: i128, hi: i128) i128 {
 
 // The large-integer distribution switches on either endpoint, even in a
 // two-value window. Draw a bit width, then fill the mantissa byte by byte.
-pub fn wideInteger(s: *Stream, lo: i576, hi: i576) i576 {
+pub fn wideInteger(s: *Stream, lo: i1088, hi: i1088) i1088 {
     if (lo == hi) return lo;
     if (lo >= std.math.minInt(i128) and hi <= std.math.maxInt(i128))
         return s.integer(@intCast(lo), @intCast(hi));
@@ -228,7 +228,7 @@ pub fn wideInteger(s: *Stream, lo: i576, hi: i576) i576 {
     const a, const b, const c, _ = s.weights;
     if (u < a) {
         const n: usize = if (hi == lo + 1) 2 else if (hi == lo + 2) 3 else 4;
-        return ([_]i576{ lo, hi, lo + 1, hi - 1 })[s.index(n)];
+        return ([_]i1088{ lo, hi, lo + 1, hi - 1 })[s.index(n)];
     }
     if (u < a + b) {
         var pool = Pool{};
@@ -238,11 +238,11 @@ pub fn wideInteger(s: *Stream, lo: i576, hi: i576) i576 {
         if (pool.len != 0) return pool.xs[s.index(pool.len)];
     }
     if (u < a + b + c) {
-        var powers: [256]i576 = undefined;
+        var powers: [256]i1088 = undefined;
         var n: usize = 0;
-        const width: usize = @min(128, 576 - @clz(@as(u576, @bitCast(hi)) -% @as(u576, @bitCast(lo))));
+        const width: usize = @min(128, 1088 - @clz(@as(u1088, @bitCast(hi)) -% @as(u1088, @bitCast(lo))));
         for (0..2 * width) |i| {
-            const power = @as(i576, 1) << @intCast(if (i < width) width - i else i - width + 1);
+            const power = @as(i1088, 1) << @intCast(if (i < width) width - i else i - width + 1);
             const x = if (i < width) -power else power;
             if (x >= lo and x <= hi) {
                 powers[n] = x;
@@ -251,24 +251,24 @@ pub fn wideInteger(s: *Stream, lo: i576, hi: i576) i576 {
         }
         if (n > 0) return powers[s.index(n)];
     }
-    const center = std.math.clamp(@as(i576, 0), lo, hi);
+    const center = std.math.clamp(@as(i1088, 0), lo, hi);
     const below = @abs(lo - center);
     const above = @abs(hi - center);
     const span = @max(below, above);
     const lower = cdf(-0.5);
-    const x = inverse(lower + s.unit() * (cdf(real(span) + 0.5) - lower));
-    const size: u576 = if (x >= 0x1p576) span else @intFromFloat(@floor(x + 0.5));
-    const width = 576 - @clz(@min(span, size));
-    var magnitude: u576 = 0;
+    const x = inverse(lower + s.unit() * (cdf(@min(real(span), std.math.floatMax(f64)) + 0.5) - lower));
+    const size: u1088 = if (!std.math.isFinite(x)) span else @intFromFloat(@floor(x + 0.5));
+    const width = 1088 - @clz(@min(span, size));
+    var magnitude: u1088 = 0;
     if (width > 0) {
-        const floor = @as(u576, 1) << @intCast(width - 1);
+        const floor = @as(u1088, 1) << @intCast(width - 1);
         const room = @min(floor - 1, span - floor);
-        const bits = 576 - @clz(room);
+        const bits = 1088 - @clz(room);
         while (true) {
-            var v: u576 = 0;
+            var v: u1088 = 0;
             var i: usize = 0;
-            while (i < bits) : (i += 8) v |= @as(u576, (s.word() >> 32) & 255) << @intCast(i);
-            v &= (@as(u576, 1) << @intCast(bits)) - 1;
+            while (i < bits) : (i += 8) v |= @as(u1088, (s.word() >> 32) & 255) << @intCast(i);
+            v &= (@as(u1088, 1) << @intCast(bits)) - 1;
             if (v <= room) {
                 magnitude = floor + v;
                 break;
@@ -276,6 +276,6 @@ pub fn wideInteger(s: *Stream, lo: i576, hi: i576) i576 {
         }
     }
     if (magnitude <= below and (magnitude > above or s.word() >> 63 != 0))
-        return center -% @as(i576, @bitCast(magnitude));
-    return center + @as(i576, @intCast(magnitude));
+        return center -% @as(i1088, @bitCast(magnitude));
+    return center + @as(i1088, @intCast(magnitude));
 }

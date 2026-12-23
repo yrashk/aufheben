@@ -1,26 +1,27 @@
 // Scalar integers that exceed the small-choice representation.
 const std = @import("std");
 const h = @import("hegel.zig");
+const tape = h.tape;
 const Stream = @import("stream.zig");
 
 pub const Event = struct {
     phase: h.Phase,
-    value: i576,
+    value: i1088,
     verdict: h.Verdict,
     accepted: bool,
 };
-pub const Result = struct { status: h.Status, final: ?i576 = null };
+pub const Result = struct { status: h.Status, final: ?i1088 = null };
 pub const Settings = struct {
-    lo: i576,
-    hi: i576,
+    lo: i1088,
+    hi: i1088,
     seed: u64 = 0,
     budget: usize = 32,
     suppress_filter: bool = false,
     context: ?*anyopaque = null,
-    property: ?*const fn (?*anyopaque, i576) h.Verdict = null,
+    property: ?*const fn (?*anyopaque, i1088) h.Verdict = null,
     observe: ?*const fn (?*anyopaque, Event) anyerror!void = null,
 
-    fn invoke(s: Settings, phase: h.Phase, x: i576, eligible: bool) !Event {
+    fn invoke(s: Settings, phase: h.Phase, x: i1088, eligible: bool) !Event {
         if (x < s.lo or x > s.hi) return error.InvalidReplay;
         const v = if (s.property) |f| f(s.context, x) else .pass;
         const e = Event{ .phase = phase, .value = x, .verdict = v, .accepted = eligible and v == .fail };
@@ -33,7 +34,7 @@ pub const Settings = struct {
 // the original endpoints. The narrow reducer only needs relative offsets.
 pub const Probe = struct {
     settings: Settings,
-    offset: i576,
+    offset: i1088,
     pub fn probe(p: Probe, x: i128, eligible: bool) !bool {
         return (try p.settings.invoke(.shrink, p.offset + x, eligible)).verdict == .fail;
     }
@@ -50,7 +51,7 @@ pub fn check(a: std.mem.Allocator, s: Settings) !Result {
     var valid: usize = 0;
     var invalid: usize = 0;
     while (valid < s.budget) {
-        const x = if (valid + invalid == 0 and s.budget > 1) std.math.clamp(@as(i576, 0), s.lo, s.hi) else blk: {
+        const x = if (valid + invalid == 0 and s.budget > 1) std.math.clamp(@as(i1088, 0), s.lo, s.hi) else blk: {
             var child = root.child();
             break :blk child.wideInteger(s.lo, s.hi);
         };
@@ -79,15 +80,15 @@ pub fn check(a: std.mem.Allocator, s: Settings) !Result {
 
 test "wide failure offsets and changed predicates retain every signed byte" {
     const Property = struct {
-        fn checkValue(_: ?*anyopaque, x: i576) h.Verdict {
-            return if (x <= -(@as(i576, 1) << 511) - 10) .fail else .pass;
+        fn checkValue(_: ?*anyopaque, x: i1088) h.Verdict {
+            return if (x <= -(@as(i1088, 1) << 511) - 10) .fail else .pass;
         }
     };
-    const edge = @as(i576, 1) << 511;
+    const edge = @as(i1088, 1) << 511;
     var settings = Settings{ .lo = -edge - 127, .hi = -edge, .property = Property.checkValue, .budget = 100 };
     const result = try check(std.testing.allocator, settings);
     try std.testing.expectEqual(-edge - 10, result.final.?);
-    var buf: [112]u8 = undefined;
+    var buf: tape.WideBuffer = undefined;
     const blob = h.tape.encodeWide(result.final.?, &buf);
     try std.testing.expectEqual(h.Verdict.fail, (try replay(settings, blob)).verdict);
     settings.property = null;
@@ -95,13 +96,30 @@ test "wide failure offsets and changed predicates retain every signed byte" {
 }
 
 test "wide scalar replays signed extrema and both sides of the 17-byte seam" {
-    const edge = @as(i576, 1) << 127;
-    const settings = Settings{ .lo = std.math.minInt(i576), .hi = std.math.maxInt(i576) };
-    var buf: [112]u8 = undefined;
-    for ([_]i576{ settings.lo, -edge - 1, -edge, edge - 1, edge, settings.hi }) |x| {
+    const edge = @as(i1088, 1) << 127;
+    const settings = Settings{ .lo = std.math.minInt(i1088), .hi = std.math.maxInt(i1088) };
+    var buf: tape.WideBuffer = undefined;
+    for ([_]i1088{ settings.lo, -edge - 1, -edge, edge - 1, edge, settings.hi }) |x| {
         const blob = h.tape.encodeWide(x, &buf);
         try std.testing.expectEqual(x, (try replay(settings, blob)).value);
         if (x >= 0) try std.testing.expectError(error.InvalidReplay, replay(.{ .lo = -1, .hi = 1 }, blob));
     }
     try std.testing.expectEqual(h.Status.pass, (try check(std.testing.allocator, settings)).status);
+}
+
+test "dynamic DEFLATE preserves overlapping matches and 1024-bit boundaries" {
+    const edge = @as(i1088, 1) << 1024;
+    var pattern: i1088 = 0;
+    for (0..118) |i| pattern |= @as(i1088, @intCast(1 + i % 7)) << @intCast(8 * i);
+    // Reference singleton failures at seed 42 with a two-case budget.
+    const blobs = [_][]const u8{
+        "AXicxcAxAQAAAAFBv2qtOS0cGkd/FElYAI4=",
+        "AXicxcQ3AQAADAKw9sU1xhkuyJG/ApvHFOt1gQs=",
+        "AXicvcW5DQAACMNAwisxMPOTKeLCB2N7HDyyesQ8qeICVw==",
+    };
+    for ([_]i1088{ edge, -edge - 1, pattern }, blobs) |value, expected| {
+        var buf: tape.WideBuffer = undefined;
+        try std.testing.expectEqualStrings(expected, tape.encodeWide(value, &buf));
+        try std.testing.expectEqual(value, try tape.decodeWide(expected));
+    }
 }

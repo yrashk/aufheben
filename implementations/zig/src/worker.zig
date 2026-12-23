@@ -22,8 +22,8 @@ fn parseInteger(comptime T: type, v: J) !T {
     if (v != .array or v.array.items.len != 2 or !eq(try str(v.array.items[0]), "integer")) return error.InvalidInteger;
     const text = try str(v.array.items[1]);
     const n = std.fmt.parseInt(T, text, 10) catch return error.Unsupported;
-    var buf: [176]u8 = undefined;
-    if (@abs(n) < 1 << 63 or !eq(text, try std.fmt.bufPrint(&buf, "{d}", .{n}))) return error.InvalidInteger;
+    var buf: [330]u8 = undefined;
+    if (@abs(n) < 1 << 63 or !eq(text, decimal(n, &buf))) return error.InvalidInteger;
     return n;
 }
 fn flag(v: J) bool {
@@ -100,15 +100,51 @@ fn parseProgram(a: Allocator, v: J) anyerror!h.Program {
     try p.validate();
     return p;
 }
+// Avoid one full-width division per digit on every observation. Divide
+// high-to-low 64-bit words by 10^19 and write the remainders backwards.
+fn decimal(n: i1088, buf: *[330]u8) []const u8 {
+    if (std.math.cast(i128, n)) |small| return std.fmt.bufPrint(buf, "{d}", .{small}) catch unreachable;
+    var limbs: [17]u64 = undefined;
+    var magnitude = @abs(n);
+    var left: usize = 0;
+    while (magnitude != 0) : (left += 1) {
+        limbs[left] = @truncate(magnitude);
+        magnitude >>= 64;
+    }
+    var pos: usize = buf.len;
+    while (left > 0) {
+        var rem: u64 = 0;
+        var i = left;
+        while (i > 0) {
+            i -= 1;
+            const combined = (@as(u128, rem) << 64) | limbs[i];
+            limbs[i] = @intCast(combined / 10_000_000_000_000_000_000);
+            rem = @intCast(combined % 10_000_000_000_000_000_000);
+        }
+        if (limbs[left - 1] == 0) left -= 1;
+        for (0..19) |_| {
+            pos -= 1;
+            buf[pos] = '0' + @as(u8, @intCast(rem % 10));
+            rem /= 10;
+            if (left == 0 and rem == 0) break;
+        }
+    }
+    if (n < 0) {
+        pos -= 1;
+        buf[pos] = '-';
+    }
+    return buf[pos..];
+}
+
 const Num = struct {
-    n: i576,
+    n: i1088,
     pub fn jsonStringify(self: Num, js: anytype) !void {
         if (@abs(self.n) < 1 << 63) return js.write(@as(i64, @intCast(self.n)));
-        var b: [176]u8 = undefined;
-        try js.write(.{ "integer", std.fmt.bufPrint(&b, "{d}", .{self.n}) catch unreachable });
+        var b: [330]u8 = undefined;
+        try js.write(.{ "integer", decimal(self.n, &b) });
     }
 };
-fn num(x: i576) Num {
+fn num(x: i1088) Num {
     return .{ .n = x };
 }
 const Trace = struct {
@@ -339,7 +375,7 @@ fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     if (eq(try str(get(raw, "kind")), "integer")) {
         inline for (.{ "lo", "hi", "fail_at", "fail_through", "multiple_of" }) |key| {
             const value = get(raw, key);
-            if (value == .array and std.math.cast(i128, try parseInteger(i576, value)) == null)
+            if (value == .array and std.math.cast(i128, try parseInteger(i1088, value)) == null)
                 return executeWide(a, req, default_budget);
         }
     }
@@ -477,14 +513,14 @@ const WideTrace = struct {
     out: std.ArrayList(u8),
     settings: h.wide.Settings,
     count: usize = 0,
-    multiple: i576,
+    multiple: i1088,
     even: bool,
-    threshold: ?i576,
-    upper: ?i576,
+    threshold: ?i1088,
+    upper: ?i1088,
 
-    fn property(ctx: ?*anyopaque, x: i576) h.Verdict {
+    fn property(ctx: ?*anyopaque, x: i1088) h.Verdict {
         const t: *WideTrace = @ptrCast(@alignCast(ctx.?));
-        if ((t.even and @rem(x, 2) != 0) or @rem(x, t.multiple) != 0) return .reject;
+        if ((t.even and @rem(x, 2) != 0) or (t.multiple != 1 and @rem(x, t.multiple) != 0)) return .reject;
         if (t.threshold) |lo| if (x >= lo and x <= (t.upper orelse x)) return .fail;
         return .pass;
     }
@@ -502,16 +538,16 @@ const WideTrace = struct {
         try w.writeAll("]}");
     }
 };
-fn optionalWide(v: J) !?i576 {
-    return if (v == .null) null else try parseInteger(i576, v);
+fn optionalWide(v: J) !?i1088 {
+    return if (v == .null) null else try parseInteger(i1088, v);
 }
 fn executeWide(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const v = get(req, "program");
     var trace = WideTrace{
         .out = std.ArrayList(u8).init(a),
         .settings = .{
-            .lo = try parseInteger(i576, get(v, "lo")),
-            .hi = try parseInteger(i576, get(v, "hi")),
+            .lo = try parseInteger(i1088, get(v, "lo")),
+            .hi = try parseInteger(i1088, get(v, "hi")),
             .property = WideTrace.property,
             .observe = WideTrace.observe,
             .suppress_filter = flag(get(v, "suppress_filter")),
@@ -526,7 +562,7 @@ fn executeWide(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const settings = &trace.settings;
     settings.context = &trace;
     const w = trace.out.writer();
-    var buf: [112]u8 = undefined;
+    var buf: tape.WideBuffer = undefined;
     if (get(req, "op") != .null and !eq(try str(get(req, "op")), "run")) {
         if (!eq(try str(get(req, "op")), "replay")) return error.Unsupported;
         if (trace.threshold == null) return error.DidNotReproduce;
