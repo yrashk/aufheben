@@ -41,7 +41,15 @@ private def decimal (p : Float) : Json := Id.run do
   let ten := 10^cut
   return .num ⟨Int.ofNat ((digits+ten/2)/ten),e-cut⟩
 
+private def binaryJson (xs : ByteArray) : Json := .arr #[.str "bytes", .str (base64 xs)]
+
 private def nodeJson : Node → Json
+  | .bytes x lo hi => Json.mkObj [
+      ("type",.str "bytes"),("value",binaryJson (ByteArray.mk x)),("was_forced",.bool false),
+      ("constraints",Json.mkObj [("min_size",toJson lo),("max_size",toJson hi)])]
+  | .text x lo hi xs => Json.mkObj [
+      ("type",.str "string"),("value",.str x),("was_forced",.bool false),
+      ("constraints",Json.mkObj [("min_size",toJson lo),("max_size",toJson hi),("intervals",toJson xs)])]
   | .integer x lo hi => Json.mkObj [
       ("type",.str "integer"),("value",wire x),("was_forced",.bool false),
       ("constraints",Json.mkObj [("min_value",wire lo),("max_value",wire hi),
@@ -155,6 +163,17 @@ private def dotted (n : UInt32) : Json :=
   .str <| String.intercalate "." <| [3,2,1,0].map fun i => toString (n.toNat / 256^i % 256)
 
 private def generator (p : Json) : Option (Gen Json) := do
+  if text p "kind" == "binary" then
+    let (a,b) ← sizes p
+    return binaryJson <$> Gen.binary a b
+  if text p "kind" == "text" then
+    let (a,b) ← sizes p
+    return Json.str <$> Gen.text a b (getVal p "alphabet").getStr?.toOption
+  if text p "kind" == "characters" then
+    let a ← (getVal p "min_codepoint").getNat?.toOption
+    let b ← (getVal p "max_codepoint").getNat?.toOption
+    return (fun c => Json.str (String.singleton c)) <$> Gen.character a b (text p "codec")
+      (text p "include_characters") (text p "exclude_characters")
   if text p "kind" == "ipv4" then
     if getVal p "base" == .null then return dotted <$> Gen.ipv4
     let base ← (getVal p "base").getNat?.toOption

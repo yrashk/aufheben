@@ -25,7 +25,7 @@ def word : Random UInt64 := fun ⟨a,b,c,d⟩ =>
   let y := d ^^^ b
   (rot (a+d) 23 + a, ⟨a ^^^ y, b ^^^ x, x ^^^ (b <<< 17), rot y 45⟩)
 
-private def unitFloat : Random Float := do
+def unitFloat : Random Float := do
   return ((← word) >>> 11).toFloat / 9007199254740992
 
 private partial def gamma (shape : Float) : Random Float := do

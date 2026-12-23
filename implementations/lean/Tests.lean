@@ -257,7 +257,16 @@ private def addressLaws : Property Unit := do
   assertThat (x / 256 == 0xc00002 && y < 2^128) "address bounds"
   assertThat (z / 2^76 % 16 == v && z / 2^62 % 4 == 2) "UUID version or variant"
 
+private def sizedLaws : Property Unit := do
+  let bs ← draw (Gen.binary 1 260)
+  let s ← draw (Gen.text 2 6 (some "🙂🙂"))
+  let c ← draw (Gen.character 0xd7ff 0xe000 "utf-8" "A" "")
+  assertThat (1 <= bs.size && bs.size <= 260) "binary bounds"
+  assertThat (2 <= s.length && s.length <= 6 && s.toList.all (· == '🙂')) "scalar length"
+  assertThat ([65,0xd7ff,0xe000].contains c.toNat) "scalar filter"
+
 def main : IO UInt32 := do
+  check! "byte and text fields" sizedLaws {seed := some 1452056, maxExamples := 128}
   check! "address fields" addressLaws {seed := some 1452041, maxExamples := 128}
   binaryTrees
   collectionChecks

@@ -240,3 +240,15 @@ and 256 fresh [generation comparisons](../../properties/reports/lean-addresses.j
 at seed 1452041 with 64 cases per family and varied budgets. The
 checker matched 679 frozen runs, 23,402 callbacks and 198 replays
 with 60 runs skipped. General address shrinking remains unverified.
+
+### Bytes and strings
+
+`Gen.binary 1 256` returns a ByteArray. `Gen.text 1 4 (some "a🙂")`
+draws one to four Unicode scalar values. Without an alphabet it admits
+all Unicode scalars. `Gen.character 65 90 "ascii" "" "Q"` omits Q.
+The portable worker accepts lengths up to 1,024.
+
+Lean 4.37.1 passed 128 native examples in the byte and text property,
+320 fresh varied-budget programs across ten families at seed 1452056
+and 707 frozen runs with 24,237 callbacks and 198 replays. The verifier
+skipped 32 runs. General string shrinking remains unverified.

@@ -64,3 +64,8 @@ integer and Boolean choice recording with the ordinary generators.
 They omit separate mutation spans for internal fields. The ordered
 network ranges follow Hegel special.rs under [MIT](LICENSE.hegel).
 The checker formats the results for comparison.
+
+[Hegel.Sized](Hegel/Sized.lean) implements byte vectors, ordered scalar
+intervals and the weighted subset sampler. The special strings follow
+Hegel under [MIT](LICENSE.hegel). The local tape codec stores bytes
+and little-endian Unicode scalar values as distinct choice types.

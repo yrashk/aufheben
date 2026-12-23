@@ -194,6 +194,8 @@ private def groups (e : Event) : Array (Array (Nat × Nat)) := Id.run do
 
 private def compatible (x y : Node) : Bool :=
   match x,y with
+  | .bytes _ a b, .bytes _ c d => a == c && b == d
+  | .text _ a b s, .text _ c d t => a == c && b == d && s == t
   | .integer _ a b, .integer _ c d => a == c && b == d
   | .boolean _ p, .boolean _ q | .continuation _ p _, .continuation _ q _ => p == q
   | _,_ => false
