@@ -5462,3 +5462,29 @@ python differential.py --seed 13767128339819841347 --vary-budget --cases 32 \
   --family sparse --family window --family divisible --family exhausted \
   --out /tmp/rattle-fresh.json --worker ../implementations/rattle/bazel-bin/worker/worker
 ```
+
+### Closed interval replay law
+
+[interval_replay.py](interval_replay.py) reuses seven named differential
+generators. Its score is the drawn or mapped integer, the leading count,
+the list sum or the sum of child draws. Hold the failure tape fixed and
+move a closed interval over its score. The singleton and both inclusive
+endpoints must fail. Intervals strictly below and above must pass. Every
+response must preserve the choices, draws and exact envelope. Passing
+edits are checked against the reference's DidNotReproduce outcome.
+The law supplements the separate generation, shrinking and replay checks.
+
+Use the 33-path Bash array from the scalar tape comparison. Select one
+subset with e.g. `--family clone-sibling-window` or omit it for all seven.
+
+```bash
+python interval_replay.py --seed 1462929 --cases 24 "${all[@]}" --out /tmp/interval-replay.json
+python interval_replay.py --worker rattle-compat ../implementations/rattle/compat-worker.sh --out /tmp/interval-compat.json
+python -m unittest test_interval_replay
+```
+
+At 4f3d39e, 98 of 168 inputs produced failures. Each of the
+[33 native paths](reports/interval-replay.json) matched all 490 edits.
+The [Rattle compatibility build](reports/interval-compat.json) compiled
+with rustc 1.100.1 matched 185 and returned errors on 305. This run
+omits native contract checks and is excluded from rankings.

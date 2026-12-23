@@ -385,12 +385,12 @@ def baselines(data):
     {''.join(sample_summary(p) for p in data if p.get('baseline'))}</section>''')
 
 
-def excerpt(lines, block, label):
+def excerpt(lines, block, label, filename='differential.py'):
     first, last = block.lineno, block.end_lineno
     text = textwrap.dedent(''.join(lines[first-1:last]))
     code = highlight(text, PythonLexer(), FORMATTER)
     return f'''<div class="codehead">{esc(label)} · Python
-    <a href="{BLOB}/properties/differential.py#L{first}-L{last}">differential.py · L{first}–{last} ↗</a></div>
+    <a href="{BLOB}/properties/{filename}#L{first}-L{last}">{filename} · L{first}–{last} ↗</a></div>
     <pre tabindex="0"><code>{code}</code></pre>'''
 
 
@@ -587,6 +587,69 @@ def matrix(family, labels, report, sample_kind='generated inputs'):
     <tbody>{table}</tbody></table>{upstream_results(family, report)}</details>'''
 
 
+def interval_law(ranked):
+    import ast
+    from historical_workers import workers_33
+    from interval_replay import FAMILIES, intervals
+
+    directory = ROOT / 'properties/reports'
+    data = json.loads((directory / 'interval-replay.json').read_text())
+    compat = json.loads((directory / 'interval-compat.json').read_text())
+    require(all(data[k] == compat[k] for k in ('inputs', 'seed', 'cases', 'revision', 'hegeltest', 'libhegel')),
+            'Different interval replay campaigns')
+    require(data['workers'].keys() == workers_33(ranked) and compat['workers'].keys() == {'rattle-compat'},
+            'Wrong interval replay cohort')
+    workers = data['workers'] | compat['workers']
+    families = set(FAMILIES)
+    require(data['inputs'].keys() == families and all(w.keys() == families for w in workers.values()),
+            'Missing interval replay subset')
+    variants = {label for label, *_ in intervals(0)}
+    rows = []
+    generated = exercised = 0
+    for family in FAMILIES:
+        cases = data['inputs'][family]
+        active = {i for i, case in enumerate(cases) if case['exercised']}
+        require(active and len(cases) == data['cases'], 'Unexercised replay subset')
+        generated += len(cases)
+        exercised += len(active)
+        size = len(active)*len(variants)
+        scores = {}
+        for name, group in workers.items():
+            subset = group[family]
+            require(subset.keys() == variants, 'Missing interval boundary')
+            for row in subset.values():
+                counts = [row['matched'], row['differences']]
+                require(all(type(n) is int and n >= 0 for n in counts) and sum(counts) == len(active),
+                        'Invalid interval replay counts')
+                require(('first' in row) == bool(row['differences']) and
+                        ('first' not in row or row['first']['index'] in active), 'Missing interval witness')
+            scores[name] = sum(row['matched'] for row in subset.values())
+        other = scores.pop('rattle-compat')
+        complete = sum(n == size for n in scores.values())
+        rows.append(f'<tr><th scope="row"><a href="#{family}">{family}</a></th>'
+                    f'<td>{len(active)} / {len(cases)}</td><td>{size}</td>'
+                    f'<td>{complete} / {len(scores)}</td><td>{other} / {size}</td></tr>')
+    source = (ROOT / 'properties/interval_replay.py').read_text()
+    lines = source.splitlines(keepends=True)
+    code = ''.join(excerpt(lines, node, node.name, 'interval_replay.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)
+                   and node.name in ('score', 'intervals', 'probes'))
+    return f"""<details class="prose" id="interval-replay"><summary>Shared replay law · closed intervals</summary>
+    <p>Keep the recorded choices fixed. If a pair sums to 7, replay must fail for
+    [7, 7], [7, 8] and [6, 7]. It must pass for [8, 9] and [5, 6].
+    Every replay must preserve the draws, choice nodes and exact blob.</p>
+    <p>{exercised} of {generated} generated programs produced a failure tape.
+    Each tape supplies five probes. These checks are separate from the rankings.
+    The Rattle compatibility build uses Rust and skips contract checking.
+    Native Rattle has no result for this law.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Subset</th><th>Tapes / inputs</th>
+    <th>Probes per path</th><th>Native paths passing all</th><th>Rattle compatibility matches</th>
+    </tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+    <p><a href="{BLOB}/properties/reports/interval-replay.json">Native results</a> ·
+    <a href="{BLOB}/properties/reports/interval-compat.json">Compatibility results</a></p>
+    {code}</details>"""
+
+
 def guide(items, branches, source, data):
     labels,report = matrix_data(data,{i['id'] for i in items})
     links = profile_links(data)
@@ -627,6 +690,7 @@ def guide(items, branches, source, data):
     The <a href="{BLOB}/properties/reports/matrix.json">comparison sample</a> measures these inputs only.
     An error means the worker could not provide a comparable trace. The Ruby adaptation exercises meganemura generators on the same engine as the shared Ruby worker.
     <a href="{BLOB}/properties/README.md#property-matrix">Method and limits ↗</a></p>
+    {interval_law(report)}
     {cumulative(items, labels, report)}
     {toolbar('properties', sorted({i['group'] for i in items}), len(cards))}
     <div class="cards">{''.join(cards)}</div></section>''')
