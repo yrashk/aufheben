@@ -29,3 +29,8 @@ The [short recording writer](short_deflate.inc) implements the match order
 and code lengths of the [C++ model](../cpp/include/hegel/short_deflate.h)
 in C. See the [miniz notice](LICENSE.miniz). Only zlib checksum and
 inflation routines are needed from the system library.
+
+The list marker allowance adds 65 Boolean slots to the 64 ordinary
+choices. The result buffer now holds 1376 base64 characters and a
+terminator for the largest raw recording. Rebuild C callers because
+the size of `ah_result` has changed.

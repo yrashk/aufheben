@@ -6,10 +6,11 @@ double ah_continue_probability(unsigned minimum, unsigned maximum) {
 static bool more(ah_case *tc, unsigned n, unsigned minimum, unsigned maximum) {
     if (minimum == maximum) return n < maximum;
     bool forced = n < minimum || n == maximum;
-    if (tc->used >= 64 || (!forced && tc->used >= tc->limit)) {
+    if (tc->markers >= 65 || (!forced && tc->used >= tc->limit)) {
         tc->invalid = true;
         return false;
     }
+    tc->markers++;
     choice *slot = &tc->tape[tc->used++];
     bool value;
     if (forced) value = n < minimum;
@@ -29,7 +30,7 @@ static bool more(ah_case *tc, unsigned n, unsigned minimum, unsigned maximum) {
 
 unsigned ah_int_list(ah_case *tc, unsigned minimum, unsigned maximum,
                      i64 lo, i64 hi, i64 *values) {
-    if (minimum > maximum || maximum > (minimum == maximum ? 64 : 31) ||
+    if (minimum > maximum || maximum > 64 ||
         lo > hi || (maximum && !values)) {
         tc->invalid = true;
         return 0;
@@ -83,6 +84,6 @@ static bool copy_element(ah_case *tc, stream *parent, cache *seen) {
     if (known(tc, *bucket(seen, tc))) return false;
     tc->replay = true;
     tc->limit = tc->used;
-    tc->used = 0;
+    tc->used = tc->markers = 0;
     return true;
 }

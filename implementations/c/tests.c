@@ -151,6 +151,14 @@ static bool sum_below(ah_case *tc, void *ctx) {
     return total < settings[1];
 }
 
+static bool full_list(ah_case *tc, void *ctx) {
+    (void)ctx;
+    int64_t xs[64], x = INT64_C(1) << 62;
+    unsigned n = ah_int_list(tc,0,64,x,x,xs);
+    for (unsigned i=0; i<n; i++) assert(xs[i] == x);
+    return n != 64;
+}
+
 static void list_tests(void) {
     ah_result r = ah_check(filtered_list,NULL,0,11);
     assert(r.status == AH_PASS && r.cases == 20 && r.rejected == 9);
@@ -167,6 +175,11 @@ static void list_tests(void) {
     r = ah_replay(sum_below,settings,dynamic);
     assert(r.status == AH_FAIL && !strcmp(r.blob,dynamic));
     settings[0] = 32;
+    assert(ah_check(sum_below,settings,0,1).status != AH_INVALID);
+    const char *full = "AXic7ccxEQAACAOx78ahCms4Z8NEmy0LSHTxJs9zo3Pf0xWD";
+    r = ah_replay(full_list,NULL,full);
+    assert(r.status == AH_FAIL && !strcmp(r.blob,full));
+    settings[0] = 65;
     assert(ah_check(sum_below,settings,0,1).status == AH_INVALID);
 }
 

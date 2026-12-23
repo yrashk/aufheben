@@ -67,8 +67,8 @@ seven?
 
 To draw several indices, declare `int64_t indices[4];` and use
 `unsigned n = ah_int_list(tc, 1, 4, 0, 7, indices);` inside your callback.
-Read the first `n` entries. A variable length can use up to 31 elements
-and a fixed length up to 64 within the case’s 64 choices.
+Read the first `n` entries. Lists can hold up to 64 elements. Variable lengths use a separate
+allowance of 65 continuation markers per case.
 
 ## Test a function
 

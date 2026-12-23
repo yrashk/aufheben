@@ -14,8 +14,8 @@ struct ah_case {
     stream rng;
     double weights[4];
     bool simple, replay, invalid, rejected;
-    unsigned used, limit, list_end;
-    choice tape[64];
+    unsigned used, limit, list_end, markers;
+    choice tape[129];
 };
 
 static stream start(u64 seed) {
@@ -203,7 +203,7 @@ static i64 sample_int(ah_case *tc, i64 lo, i64 hi) {
 }
 
 static i64 draw(ah_case *tc, bool flag, i64 lo, i64 hi, double p) {
-    if (tc->invalid || lo > hi || !(p >= 0 && p <= 1) || tc->used >= tc->limit) {
+    if (tc->invalid || lo > hi || !(p >= 0 && p <= 1) || tc->used - tc->markers >= 64 || tc->used >= tc->limit) {
         tc->invalid = true;
         return flag ? 0 : lo;
     }
@@ -241,7 +241,7 @@ static const char digits[] =
 #include "short_deflate.inc"
 
 static void encode(const ah_case *tc, char *out) {
-    unsigned char data[901] = {0, tc->used};
+    unsigned char data[1031] = {0, tc->used};
     unsigned n = 5;
     for (unsigned i = 0; i < tc->used; i++) {
         choice c = tc->tape[i];
@@ -293,7 +293,7 @@ static bool read_list(reader *r, ah_case *tc, unsigned depth) {
     unsigned count;
     if (depth > 100 || !length(r, &count)) return false;
     if (!depth) {
-        if (count > 64) return false;
+        if (count > 129) return false;
         tc->limit = count;
     }
     for (unsigned i = 0; i < count; i++) {
@@ -342,9 +342,9 @@ static bool read_list(reader *r, ah_case *tc, unsigned depth) {
 
 static bool decode(ah_case *tc, const char *blob) {
     if (!blob) return false;
-    unsigned char raw[1024], plain[900];
+    unsigned char raw[1032], plain[1030];
     size_t len = strlen(blob);
-    if (len < 4 || len % 4 || len > 1364) return false;
+    if (len < 4 || len % 4 || len > 1376) return false;
     unsigned n = 0, bits = 0, buf = 0;
     size_t pad = (blob[len-1] == '=') + (blob[len-2] == '=');
     for (size_t i = 0; i < len - pad; i++) {
@@ -396,7 +396,7 @@ static bool try_value(ah_case *best, unsigned i, i64 x, ah_property fn, void *ct
     ah_case trial = *best;
     trial.replay = true;
     trial.limit = best->used;
-    trial.used = 0;
+    trial.used = trial.markers = 0;
     trial.tape[i].value = x;
     if (fn(&trial, ctx) || trial.invalid || trial.rejected) return false;
     *best = trial;
@@ -443,7 +443,7 @@ static ah_result check(cache *seen, ah_property property, void *ctx, u64 seed,
     unsigned attempts = 0;
     ah_case base = {0};
     while (valid < cases) {
-        ah_case tc = {.simple=!result.cases && cases > 1, .limit=64};
+        ah_case tc = {.simple=!result.cases && cases > 1, .limit=129};
         if (attempts) {
             attempts--;
             tc = base;

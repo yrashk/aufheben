@@ -34,8 +34,8 @@ reporting zero, one row, and a one-element buffer. Replaying the one-row
 recording failed before repair and passed after repair.
 
 A case supports up to 64 signed integer and Boolean choices. Input
-recordings can be raw or zlib compressed. Single integers use zlib when it shortens the body. Other outputs use raw V1
-envelopes, so compressed reference bytes may differ. The multi-choice reducer
+recordings can be raw or zlib compressed. Both scalar and compound outputs use zlib when it shortens the body. Raw V1
+envelopes are used otherwise. The multi-choice reducer
 tries each coordinate's nearest zero then bisects. It drops unused
 suffixes and confirms the final failure. It does not reproduce the
 reference shrink schedule, regenerate suffixes or guarantee a minimal
@@ -138,7 +138,13 @@ that recording failed before repair and passed afterward.
 
 The worker accepts generation without a failure threshold and list
 replay with one. Sums use 128 bits. Bounds, thresholds and divisors must fit signed 64 bits.
-The case limit is 64 choices, including variable list markers. Copy
+The case limit is 64 ordinary choices plus 65 list markers. Copy
 attempts apply only to a single homogeneous list. Compound reduction
 uses the existing local simplifier and exact shrink traces remain open.
 See [list exhaustion](../../properties/README.md#list-exhaustion).
+
+At seed 1478251 the first list worker rejected three of 24 boundary
+requests. The reduced maximum was 32. With a separate marker allowance,
+all 24 passed. The full_list regression replays 129 records occupying
+1030 uncompressed bytes. Both guide mutations and changed-predicate
+replay retained the outcomes above. Rebuild callers for the larger result.

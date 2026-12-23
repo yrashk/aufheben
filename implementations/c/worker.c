@@ -149,7 +149,7 @@ static bool request(json *input) {
             int64_t min, max;
             if (!number(json_object_object_get(obj, "minimum"), &min) ||
                 !number(json_object_object_get(obj, "maximum"), &max) ||
-                min < 0 || min > max || max > (min == max ? 64 : 31) ||
+                min < 0 || min > max || max > 64 ||
                 (!op && json_object_object_get(obj, "fail_at"))) return false;
             p.minimum = min;
             p.maximum = max;
