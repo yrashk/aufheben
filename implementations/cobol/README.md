@@ -91,6 +91,16 @@ JSON
 ```
 
 The worker accepts nonempty Boolean tuples up to 32 levels including
-leaves, 64 flags and a budget of ten. Larger budgets require structural
-copy proposals. The worker matched the 192 plain, forced, fair and
-weighted insertion histories with seed 1465061.
+leaves, 64 flags and budgets from one through 1,000. The worker matched
+the 192 plain, forced, fair and weighted insertion histories with seed
+1465061.
+
+## Copy whole subtuples
+
+The [copy tests](tuple-check.sh) draw the same four flags in different
+shapes. With seed 1465921, draw two copies of a fair flag followed by
+a forced false. On callback 11 the two pairs produce
+`[[false,false],[true,false]]`. Wrapping each forced flag in its own
+tuple changes the groups available to the scheduler. The result becomes
+`[[true,[false]],[false,[false]]]`. Both shapes retain the original flat
+order of choice nodes.
