@@ -1108,6 +1108,48 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
+def mapped_pair_replay():
+    directory = ROOT / 'properties/reports'
+    before, after = [json.loads((directory / f'tuple-replay-{name}.json').read_text())
+                     for name in ('before', 'after')]
+    initial, total = len(before['histories']), len(after['histories'])
+    require(0 < initial < total and before['histories'] == after['histories'][:initial],
+            'Mapped replay lost an original recording')
+    labels = {'original': 'Original failure', 'reverse': 'Reverse both formulas',
+              'compressed': 'Compress the tape', 'raised': 'Raise the lower bound',
+              'below': 'Lower the upper bound', 'window': 'Include the upper endpoint',
+              'constant': 'Hide both inputs', 'short': 'Remove the last choice'}
+    rows = []
+    for key, name in [('python', 'Python engine'), ('python-frontend', 'Python frontend'), ('dart', 'Dart')]:
+        old, new = (report['workers'][key] for report in (before, after))
+        require(old.keys() == new.keys() == labels.keys(), 'Missing replay variant')
+        for variant, label in labels.items():
+            rows.append(f'<tr><th scope="row">{name}</th><td>{label}</td>'
+                        f'<td>{old[variant]["matched"]}</td><td>{new[variant]["matched"]}</td></tr>')
+    filename = 'mapped_replay.py'
+    source = (ROOT / 'properties' / filename).read_text()
+    lines = source.splitlines(keepends=True)
+    code = ''.join(excerpt(lines, node, node.name, filename)
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f"""<details class="prose" id="mapped-replay"><summary>What survives a change to the pricing rule?</summary>
+    <p>At seed 42, the reference shrinks a failing pair of prices to <b>(5, 3)</b>.
+    Each price is twice a quantity plus one. The recording stores the quantities <b>(2, 1)</b>.</p>
+    <p>Change the formula to 2 − 2x. The same recording now gives <b>(−2, 0)</b>.
+    If failure starts at (−2, 1), the first numbers tie and zero is smaller than one.
+    The property passes. Both Python paths used to report failure here.</p>
+    <p><a href="implementation-dart.html#guide-change-a-formula-on-a-saved-pair">Read the quantities in Dart</a>
+    or <a href="implementation-python.html#guide-can-a-failure-come-back-on-the-third-try">try a third-call failure in Python</a>.</p>
+    <details><summary>Compare eight replay checks across three paths</summary>
+    <p>The recheck includes the original {initial} recordings plus {total-initial} fresh ones.
+    A worker gets credit for refusing a short tape only if it reads the complete one.
+    The reference performed the shrinking. These checks measure replay and do not affect rank.</p>
+    <table><thead><tr><th>Path</th><th>Check</th><th>Before / {initial}</th><th>After / {total}</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/tuple-replay-before.json">Original results</a> ·
+    <a href="{BLOB}/properties/reports/tuple-replay-after.json">Recheck</a></p></details>
+    <details><summary>Read the executable checks</summary>{code}</details></details>"""
+
+
 def mapped_product_law(data):
     directory = ROOT / 'properties/reports'
     links = []
@@ -1435,6 +1477,7 @@ def guide(items, branches, source, data):
     {boolean_stream_law(data)}
     {mixed_block_law(data)}
     {mapped_product_law(data)}
+    {mapped_pair_replay()}
     {address_law(data)}
     {translated_law(data)}
     {wide_replay_law(data)}

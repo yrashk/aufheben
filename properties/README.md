@@ -6262,3 +6262,25 @@ substitute your own. Pass just one file to isolate a variant. For example,
 `mapped-first-constant.json` tests whether a worker still records a choice
 whose value cannot affect the callback. The regression test regenerates
 both samples and checks the worked example on callback 11.
+
+## Replay a shrunk pair under different formulas
+
+[The replay check](mapped_replay.py) generates flat and nested pairs with
+positive and negative scales. The reference shrinks each failing pair.
+We check its raw minimum independently and hash the full callback history,
+including unreported confirmations. Each worker receives the recording
+and a new program. Tuple bounds are JSON arrays compared lexicographically.
+An empty lower bound includes every tuple.
+
+```sh
+python mapped_replay.py --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py' \
+  --worker dart 'dart ../implementations/dart/worker.dart' --out /tmp/pairs.json
+python -m unittest test_mapped_replay
+```
+
+A pass requires a complete final event with the new values and the original
+raw tape. A short recording must fail to decode or exhaust before completing
+the callback. That rejection counts only after the complete recording works.
+A worker returns a single event. The public Python runner separately checks
+the four-attempt replay limit.

@@ -2198,6 +2198,20 @@
       "title": "An identity map can change which number gets copied",
       "case": "Draw four integers from −11 through 53 with seed 1468936. Wrap the first and third in a function that simply returns its input.",
       "body": "The pinned reference gives both programs the same first ten draws. On the next callback the two histories diverge.\n\n| Program | Callback 10 | Callback 11 |\n| --- | --- | --- |\n| Plain | 47, −8, 51, 5 | 47, 51, 51, 5 |\n| Identity maps | 47, −8, 51, 5 | 51, −8, 51, 5 |\n\nWrapping the draw changes how the runner groups choices for copying. Once the wrappers are in place, changing the formulas to constants leaves the raw choices intact. A worker that simplifies away the identity function can therefore agree on every fresh draw and still diverge later.\n\nIn the [initial comparison](properties/reports/mapped-before.json), seven ports handled the plain programs but rejected mapped fields. The [recheck](properties/reports/mapped-seven.json) covers both the original programs and fresh schedules. The [executable check](properties/mapped_products.py) separates this reference behavior from the former gaps in the ports."
+    },
+    {
+      "id": "F245",
+      "category": "Replay",
+      "title": "The Python workers reported failure after the pair passed",
+      "case": "Replay AAIAAAAACgEAAAACAAoBAAAAAQ== with the formula 2 − 2x on both fields. Fail at or above (−2, 1).",
+      "body": "The tape stores 2 and 1. The new formula returns (−2, 0). The first coordinates tie, so the second decides the outcome. Zero is below one. The pinned reference completes the callback and finds no failure.\n\nBoth native Python workers used the unconditional failure rule from the original tuple replay tests. They ignored the new threshold. Dart rejected mapped tuple replay before it reached the callback.\n\n| Variant | Expected |\n| --- | --- |\n| Fail at (−2, 0) | Fail |\n| Raise the lower bound to (−2, 1) | Pass |\n| Set an upper bound of (−2, −1) | Pass |\n| Delete the second choice | Incomplete |\n\n[Before the fix](properties/reports/tuple-replay-before.json), both Python paths missed both passing cases on every recording. [After the fix](properties/reports/tuple-replay-after.json), all three paths matched 29 recordings across eight variants. These results cover replay of reference failures."
+    },
+    {
+      "id": "F246",
+      "category": "Replay",
+      "title": "Native Python stopped after one replay attempt",
+      "case": "Use a callback that fails only on the third visit to the same saved pair. Set test_cases to one.",
+      "body": "The reference calls the property three times and raises the failure. The native Python frontend raised `DidNotReproduce` after its first call. A single attempt missed the bug even though the stored quantities were valid.\n\nThe pinned Rust core sets `V1_BLOB_REPLAYS` to four. A generation budget of one still allows four attempts. Each starts with a fresh reader and stops the loop on a reproduced failure.\n\nThe [standalone regression](implementations/python/test_frontend.py) tries failure on calls one, three, four and five. Only the last runs out of attempts. The [reference check](properties/test_mapped_replay.py) also counts four completed calls for a passing pair and zero completed pairs for a short tape."
     }
   ]
 }

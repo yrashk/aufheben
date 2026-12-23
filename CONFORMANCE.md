@@ -4353,3 +4353,12 @@ is reported separately. Native Rattle and original bindings were unmeasured
 in this comparison. Only the existing six ranked cases for `affine-copies`
 affect scores here. The supplemental traces cover generation on intervals
 of at most 256 values. Shrinking and replay need separate evidence.
+
+### Replaying a pair after changing the formula
+
+The [initial run](properties/reports/tuple-replay-before.json) covers 17
+mapped tuple failures. The [recheck](properties/reports/tuple-replay-after.json)
+adds 12 fresh seeds. The Python engine, Python frontend and Dart worker each
+matched 29 recordings under eight variants. These are supplemental replay
+checks. The reference performed the shrinking. No native shrinking score
+or retry guarantee for other ports follows from these results.

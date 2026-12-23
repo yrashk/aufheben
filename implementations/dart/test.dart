@@ -5,6 +5,25 @@ import 'lib/hegel.dart';
 void main() {
   final low = BigInt.from(-200);
   final high = BigInt.from(200);
+  final quantities = [BigInt.from(-129), BigInt.one << 160];
+  final recording = integerRecording(quantities);
+  final (prefix, _) = replayInteger(recording, low, high);
+  final (values, tc) = replayIntegers(recording, [
+    (low, high),
+    (high, quantities.last),
+  ]);
+  if (prefix != quantities.first ||
+      values.last != quantities.last ||
+      tc.choices.length != 2 ||
+      integerRecording(values) != recording) {
+    throw StateError('Incorrect raw quantities or consumed prefix');
+  }
+  try {
+    replayIntegers(recording, [(low, high), (low, high)]);
+    throw StateError('Second choice violated its new bounds');
+  } on ArgumentError {
+    // Replay cannot replace an invalid choice with a nearby integer.
+  }
   final (first, _) = replayInteger(
     'AXicY2QAAi4mIFH/HwACZwGMeJxjZAACLkYQCQAAVwAN',
     low,

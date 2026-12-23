@@ -203,3 +203,37 @@ or an out-of-range value as opaque data. A callback can stop before
 that field, but cannot consume it as Unicode text. A missing word still
 invalidates the whole tape. At seed 1452225 the scalar replay matrix
 matched all 1,296 probes, including 484 changed predicates.
+
+## Can a failure come back on the third try?
+
+Suppose a bug appears only on the third call. The recording below stores
+two numbers, 2 and 1. Apply the same discount formula to both and see
+which values reach the property each time.
+
+```python
+import hegel
+from hegel import generators as g
+
+seen = []
+price = g.integers(-9, 9).map(lambda x: 2 - 2*x)
+
+def check(tc):
+    pair = tc.draw(g.tuples(price, price))
+    seen.append(pair)
+    if len(seen) == 3:
+        raise ValueError(pair)
+
+try:
+    hegel.run(check, database=None, test_cases=1,
+              reproduce_blob="AAIAAAAACgEAAAACAAoBAAAAAQ==")
+except ValueError:
+    print(seen)
+```
+
+You should see `[(-2, 0), (-2, 0), (-2, 0)]`. Each attempt starts
+at the beginning of the recording. The inputs repeat, while the list
+outside the callback remembers how many times it ran.
+
+Change 3 to 5. The runner raises `hegel.DidNotReproduce` after four
+attempts. The one-case budget controls generation. A V1 recording gets
+up to four tries of its own. See the [standalone test](test_frontend.py).

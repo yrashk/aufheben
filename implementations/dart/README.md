@@ -340,3 +340,32 @@ dart test.dart
 
 For single Boolean and bounded integer generation, Dart 3.14.5 matched 160 fresh programs of each kind at
 seed 1462931 with varied budgets.
+
+## Change a formula on a saved pair
+
+A property failed on the prices 5 and 3. Each price was twice a quantity
+plus one. What happens if we replace the rule with a discount of two
+per item from a starting price of two?
+
+Run `dart pair_replay.dart` from this directory. The [example](pair_replay.dart)
+uses the original recording and gives each choice the same inclusive range.
+
+```dart
+const blob = 'AAIAAAAACgEAAAACAAoBAAAAAQ==';
+final range = (BigInt.from(-9), BigInt.from(9));
+final (raw, _) = replayIntegers(blob, [range, range]);
+final prices = [for (final x in raw) BigInt.two - BigInt.two * x];
+print(prices);
+```
+
+| | First item | Second item |
+| --- | ---: | ---: |
+| Recorded quantity | 2 | 1 |
+| Original price | 5 | 3 |
+| New price | −2 | 0 |
+
+Try `print(raw)`. The recording still holds the two quantities. You can
+change the formula again without generating a new example. Add a third
+range to the call and the reader throws a `FormatException` because there
+is no third quantity. This example reads a failure already shrunk by
+the reference runner.

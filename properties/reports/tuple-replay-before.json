@@ -1,0 +1,823 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "eddbc9af42f9c8d314f59819177dbf2fd6e46fb9",
+  "histories": [
+    {
+      "seed": 42,
+      "budget": 20,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": 2,
+            "offset": 1
+          },
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": 2,
+            "offset": 1
+          }
+        ],
+        "fail_at": [
+          5,
+          3
+        ]
+      },
+      "blob": "AAIAAAAACgEAAAACAAoBAAAAAQ==",
+      "raw": [
+        2,
+        1
+      ],
+      "attempts": 45,
+      "accepted": 3,
+      "digest": "d9cc80be473d991b9aad248073657a98281e3edb5555262b0d8266391b24d20a"
+    },
+    {
+      "seed": 0,
+      "budget": 16,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": -5,
+            "offset": 0
+          },
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": -5,
+            "offset": 0
+          }
+        ],
+        "fail_at": [
+          5,
+          5
+        ]
+      },
+      "blob": "AAIAAAAACgEAAAD/AAoBAAAA/w==",
+      "raw": [
+        -1,
+        -1
+      ],
+      "attempts": 39,
+      "accepted": 2,
+      "digest": "340e836b61f777b36bfd24b4034a25c5d1e385c76e7a8b89b93e2091f9a0bb2a"
+    },
+    {
+      "seed": 128,
+      "budget": 16,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": 3,
+            "offset": 7
+          },
+          {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": 7
+              }
+            ]
+          }
+        ],
+        "fail_at": [
+          10,
+          [
+            10
+          ]
+        ]
+      },
+      "blob": "AXicY2IAAi5GIMEIpQABDgAb",
+      "raw": [
+        1,
+        1
+      ],
+      "attempts": 29,
+      "accepted": 3,
+      "digest": "d62900c84c61cb59a183a04530c702b340a4f9e6ab4321a6244c7b2a5bcce0b9"
+    },
+    {
+      "seed": 256,
+      "budget": 32,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": -2,
+            "offset": -6
+          },
+          {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": -2,
+                "offset": -6
+              }
+            ]
+          }
+        ],
+        "fail_at": [
+          -2,
+          [
+            -4
+          ]
+        ]
+      },
+      "blob": "AAIAAAAACgEAAAD+AAoBAAAA/w==",
+      "raw": [
+        -2,
+        -1
+      ],
+      "attempts": 46,
+      "accepted": 2,
+      "digest": "82478ae4c4ead5a26b3b1a689add16b22e076306fd2e61456c872f455558a806"
+    },
+    {
+      "seed": 208,
+      "budget": 16,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": -5,
+            "offset": -1
+          },
+          {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": -5,
+                "offset": -1
+              }
+            ]
+          }
+        ],
+        "fail_at": [
+          9,
+          [
+            4
+          ]
+        ]
+      },
+      "blob": "AAIAAAAACgEAAAD+AAoBAAAA/w==",
+      "raw": [
+        -2,
+        -1
+      ],
+      "attempts": 45,
+      "accepted": 2,
+      "digest": "bc7f0c9f5edaedf6ce33e332ae88717607f734c5c67d073ab511c15969e99945"
+    },
+    {
+      "seed": 40132,
+      "budget": 16,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": -2,
+            "offset": 5
+          },
+          {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": -2,
+                "offset": 5
+              }
+            ]
+          }
+        ],
+        "fail_at": [
+          11,
+          [
+            7
+          ]
+        ]
+      },
+      "blob": "AAIAAAAACgEAAAD9AAoBAAAA/w==",
+      "raw": [
+        -3,
+        -1
+      ],
+      "attempts": 52,
+      "accepted": 2,
+      "digest": "fc4a9a786ce510188183c500df6b650a3ab231dcb61dda11ed3a7f1f43d446bc"
+    },
+    {
+      "seed": 27517,
+      "budget": 16,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": 1,
+            "offset": 6
+          },
+          {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 1,
+                "offset": 6
+              }
+            ]
+          }
+        ],
+        "fail_at": [
+          8,
+          [
+            7
+          ]
+        ]
+      },
+      "blob": "AAIAAAAACgEAAAACAAoBAAAAAQ==",
+      "raw": [
+        2,
+        1
+      ],
+      "attempts": 44,
+      "accepted": 3,
+      "digest": "5681f2b9472cf0f859210dff90354929ee553e50899f8726ebc2b73a2327ebd5"
+    },
+    {
+      "seed": 8192,
+      "budget": 24,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": 1,
+            "offset": -5
+          },
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": 1,
+            "offset": -5
+          }
+        ],
+        "fail_at": [
+          -4,
+          -4
+        ]
+      },
+      "blob": "AXicY2IAAi5GIMEIpQABDgAb",
+      "raw": [
+        1,
+        1
+      ],
+      "attempts": 28,
+      "accepted": 2,
+      "digest": "0b2285d974a3f432db8b060366997e8f8f9b1386b280a6c66d1a08118a8e0822"
+    },
+    {
+      "seed": 94073,
+      "budget": 16,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": 1,
+            "offset": -2
+          },
+          {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 1,
+                "offset": -2
+              }
+            ]
+          }
+        ],
+        "fail_at": [
+          0,
+          [
+            -1
+          ]
+        ]
+      },
+      "blob": "AAIAAAAACgEAAAACAAoBAAAAAQ==",
+      "raw": [
+        2,
+        1
+      ],
+      "attempts": 46,
+      "accepted": 4,
+      "digest": "e57b10e65aa40a254a62623585f7510cf97e170df0a10cbe6e7dc32d0f8369be"
+    },
+    {
+      "seed": 833,
+      "budget": 24,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": 3,
+            "offset": 4
+          },
+          {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": 4
+              }
+            ]
+          }
+        ],
+        "fail_at": [
+          7,
+          [
+            7
+          ]
+        ]
+      },
+      "blob": "AXicY2IAAi5GIMEIpQABDgAb",
+      "raw": [
+        1,
+        1
+      ],
+      "attempts": 30,
+      "accepted": 4,
+      "digest": "44920c2169b6b0e22f6107c352ffe73d733f31c5f3e7a9a96d0344883c419cbe"
+    },
+    {
+      "seed": 25637,
+      "budget": 16,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": 3,
+            "offset": -5
+          },
+          {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": -5
+              }
+            ]
+          }
+        ],
+        "fail_at": [
+          1,
+          [
+            -2
+          ]
+        ]
+      },
+      "blob": "AAIAAAAACgEAAAACAAoBAAAAAQ==",
+      "raw": [
+        2,
+        1
+      ],
+      "attempts": 44,
+      "accepted": 3,
+      "digest": "578c147b7ca350e499d100de92affaa182109f8c16b8641b2234bc7ba1137063"
+    },
+    {
+      "seed": 512,
+      "budget": 32,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": -5,
+            "offset": -5
+          },
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": -5,
+            "offset": -5
+          }
+        ],
+        "fail_at": [
+          5,
+          0
+        ]
+      },
+      "blob": "AAIAAAAACgEAAAD+AAoBAAAA/w==",
+      "raw": [
+        -2,
+        -1
+      ],
+      "attempts": 48,
+      "accepted": 3,
+      "digest": "c1d4a4b4ee3b3551154d874783593d8f3ab16b58e16bbcff5aa5b2352c672820"
+    },
+    {
+      "seed": 1722,
+      "budget": 32,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": -2,
+            "offset": 7
+          },
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": -2,
+            "offset": 7
+          }
+        ],
+        "fail_at": [
+          13,
+          9
+        ]
+      },
+      "blob": "AAIAAAAACgEAAAD9AAoBAAAA/w==",
+      "raw": [
+        -3,
+        -1
+      ],
+      "attempts": 53,
+      "accepted": 3,
+      "digest": "94beec47f194c9016a4059ab8e876d826411ed37f344c47caa61c05d0fb4b0fd"
+    },
+    {
+      "seed": 3,
+      "budget": 24,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": 3,
+            "offset": 8
+          },
+          {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": 8
+              }
+            ]
+          }
+        ],
+        "fail_at": [
+          11,
+          [
+            11
+          ]
+        ]
+      },
+      "blob": "AXicY2IAAi5GIMEIpQABDgAb",
+      "raw": [
+        1,
+        1
+      ],
+      "attempts": 27,
+      "accepted": 2,
+      "digest": "60a967e197ce7a5eefecfaedbfca0f038475ce9427925466c1cf4caeee5abea3"
+    },
+    {
+      "seed": 142,
+      "budget": 16,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": 3,
+            "offset": -1
+          },
+          {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": 3,
+                "offset": -1
+              }
+            ]
+          }
+        ],
+        "fail_at": [
+          2,
+          [
+            2
+          ]
+        ]
+      },
+      "blob": "AXicY2IAAi5GIMEIpQABDgAb",
+      "raw": [
+        1,
+        1
+      ],
+      "attempts": 30,
+      "accepted": 3,
+      "digest": "7c4b1b51c6f1ad076be357501a1ced803eaef2a0f56cb4abb5f9053ce63bca4e"
+    },
+    {
+      "seed": 32,
+      "budget": 24,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": 3,
+            "offset": 0
+          },
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": 3,
+            "offset": 0
+          }
+        ],
+        "fail_at": [
+          3,
+          3
+        ]
+      },
+      "blob": "AXicY2IAAi5GIMEIpQABDgAb",
+      "raw": [
+        1,
+        1
+      ],
+      "attempts": 31,
+      "accepted": 4,
+      "digest": "1d2ec8ec36a9405700a1946172845b6d32c8a98ad128a8b1b6d68c0fee4b0997"
+    },
+    {
+      "seed": 2443644,
+      "budget": 16,
+      "program": {
+        "kind": "tuple",
+        "parts": [
+          {
+            "kind": "affine",
+            "lo": -9,
+            "hi": 9,
+            "scale": -2,
+            "offset": -8
+          },
+          {
+            "kind": "tuple",
+            "parts": [
+              {
+                "kind": "affine",
+                "lo": -9,
+                "hi": 9,
+                "scale": -2,
+                "offset": -8
+              }
+            ]
+          }
+        ],
+        "fail_at": [
+          -4,
+          [
+            -6
+          ]
+        ]
+      },
+      "blob": "AAIAAAAACgEAAAD+AAoBAAAA/w==",
+      "raw": [
+        -2,
+        -1
+      ],
+      "attempts": 46,
+      "accepted": 2,
+      "digest": "dfe5f3eb12d6c8b93d8dec8e4a4aad55e12ebb0ed2855735ffa1c3f78aa500a5"
+    }
+  ],
+  "workers": {
+    "python": {
+      "original": {
+        "matched": 17
+      },
+      "reverse": {
+        "matched": 17
+      },
+      "compressed": {
+        "matched": 17
+      },
+      "raised": {
+        "matched": 0,
+        "first": {
+          "index": 0,
+          "difference": [
+            ".verdict",
+            "pass",
+            "fail"
+          ]
+        }
+      },
+      "below": {
+        "matched": 0,
+        "first": {
+          "index": 0,
+          "difference": [
+            ".verdict",
+            "pass",
+            "fail"
+          ]
+        }
+      },
+      "window": {
+        "matched": 17
+      },
+      "constant": {
+        "matched": 17
+      },
+      "short": {
+        "matched": 17
+      }
+    },
+    "python-frontend": {
+      "original": {
+        "matched": 17
+      },
+      "reverse": {
+        "matched": 17
+      },
+      "compressed": {
+        "matched": 17
+      },
+      "raised": {
+        "matched": 0,
+        "first": {
+          "index": 0,
+          "difference": [
+            ".verdict",
+            "pass",
+            "fail"
+          ]
+        }
+      },
+      "below": {
+        "matched": 0,
+        "first": {
+          "index": 0,
+          "difference": [
+            ".verdict",
+            "pass",
+            "fail"
+          ]
+        }
+      },
+      "window": {
+        "matched": 17
+      },
+      "constant": {
+        "matched": 17
+      },
+      "short": {
+        "matched": 17
+      }
+    },
+    "dart": {
+      "original": {
+        "matched": 0,
+        "first": {
+          "index": 0,
+          "difference": "Unsupported operation: generation only"
+        }
+      },
+      "reverse": {
+        "matched": 0,
+        "first": {
+          "index": 0,
+          "difference": "Unsupported operation: generation only"
+        }
+      },
+      "compressed": {
+        "matched": 0,
+        "first": {
+          "index": 0,
+          "difference": "Unsupported operation: generation only"
+        }
+      },
+      "raised": {
+        "matched": 0,
+        "first": {
+          "index": 0,
+          "difference": "Unsupported operation: generation only"
+        }
+      },
+      "below": {
+        "matched": 0,
+        "first": {
+          "index": 0,
+          "difference": "Unsupported operation: generation only"
+        }
+      },
+      "window": {
+        "matched": 0,
+        "first": {
+          "index": 0,
+          "difference": "Unsupported operation: generation only"
+        }
+      },
+      "constant": {
+        "matched": 0,
+        "first": {
+          "index": 0,
+          "difference": "Unsupported operation: generation only"
+        }
+      },
+      "short": {
+        "matched": 0,
+        "first": {
+          "index": 0,
+          "difference": "full tape unsupported"
+        }
+      }
+    }
+  }
+}
