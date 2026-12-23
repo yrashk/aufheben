@@ -611,3 +611,123 @@ defmodule Hegel.NativeTest do
     end
   end
 end
+
+defmodule Hegel.CountedTest do
+  use ExUnit.Case, async: true
+  alias Hegel.{TestCase, EngineError, Failure, Tape}
+
+  test "count and integer draws have distinct bounds and visible positions" do
+    for maximum <- [0, 1, 6, 32], sized <- [false, true] do
+      prop = fn tc ->
+        xs = TestCase.draw_counted!(tc, maximum, sized: sized)
+        send(self(), {:drawn, xs})
+      end
+
+      observe = fn event ->
+        assert_received {:drawn, xs}
+        n = length(xs)
+        assert n in 0..maximum
+        assert event.draws == [n | xs]
+        bound = if sized, do: div(maximum, max(n, 1)), else: maximum
+        assert Enum.all?(xs, &(&1 in 0..bound))
+
+        assert Enum.map(event.choice_nodes, & &1.constraints.max_value) ==
+                 [maximum | List.duplicate(bound, n)]
+      end
+
+      assert :ok == Hegel.test!(prop, seed: 7, test_cases: 32, observe: observe)
+    end
+  end
+
+  test "shortening a failed count reruns the callback and consumes only the requested prefix" do
+    prop = fn tc ->
+      xs = TestCase.draw_counted!(tc, 2)
+      if xs != [], do: raise("nonempty")
+    end
+
+    opts = [
+      seed: 511_024_801,
+      test_cases: 32,
+      print_blob: false,
+      observe: fn e -> send(self(), {:event, e}) end
+    ]
+
+    failure = assert_raise Failure, fn -> Hegel.test!(prop, opts) end
+    assert Tape.decode(failure.blob) == [1, 0]
+
+    events =
+      for _ <- 1..14 do
+        assert_received {:event, event}
+        event
+      end
+
+    refute_received {:event, _}
+    assert Enum.count(events, &(&1[:accepted] == true)) == 1
+    assert Enum.find(events, &(&1.verdict == "fail")).draws == [2, 0, 2]
+    assert List.last(events).draws == [1, 0]
+
+    for blob <- [failure.blob, Tape.encode([1, 0, 2])] do
+      replay =
+        assert_raise Failure, fn ->
+          Hegel.replay_blob!(prop, blob, print_blob: false)
+        end
+
+      assert replay.blob == failure.blob
+    end
+  end
+
+  test "shrinking a sized count retains only a genuinely failing length" do
+    for minimum <- 1..10 do
+      property = fn tc ->
+        xs = TestCase.draw_counted!(tc, 10, sized: true)
+        TestCase.assume(tc, rem(length(xs), minimum) == 0)
+        if length(xs) > 0, do: raise("multiple")
+      end
+
+      failure =
+        assert_raise Failure, fn ->
+          Hegel.test!(property, seed: 7, test_cases: 256, print_blob: false)
+        end
+
+      assert Tape.decode(failure.blob) == [minimum | List.duplicate(0, minimum)]
+
+      assert :ok ==
+               Hegel.replay_blob!(
+                 fn tc ->
+                   xs = TestCase.draw_counted!(tc, 10, sized: true)
+                   if length(xs) > minimum, do: raise("too long")
+                 end,
+                 failure.blob
+               )
+    end
+  end
+
+  test "a generated continuation runs out after sixteen new choices" do
+    prop = fn tc ->
+      xs = TestCase.draw_counted!(tc, 17, sized: true)
+      if xs == [], do: raise("empty")
+    end
+
+    observe = fn e -> if e.verdict == "interrupted", do: send(self(), {:stop, e}) end
+
+    failure =
+      assert_raise Failure, fn ->
+        Hegel.test!(prop, seed: 17, test_cases: 2, print_blob: false, observe: observe)
+      end
+
+    assert Tape.decode(failure.blob) == [0]
+    assert_received {:stop, %{draws: [17 | xs], accepted: false, choice_nodes: nodes}}
+    assert length(xs) == 16
+    assert length(nodes) == 17
+    assert Enum.all?(xs, &(&1 in 0..1))
+  end
+
+  test "replay checks length, element types and narrowed bounds" do
+    prop = fn tc -> TestCase.draw_counted!(tc, 6, sized: true) end
+    assert :ok == Hegel.replay_blob!(prop, Tape.encode([1, 6, 0]))
+
+    for tape <- [[], [false], [7], [1], [1, true], [2, 6, 0], [2, 0, -1]] do
+      assert_raise EngineError, fn -> Hegel.replay_blob!(prop, Tape.encode(tape)) end
+    end
+  end
+end

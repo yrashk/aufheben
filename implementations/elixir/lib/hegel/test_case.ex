@@ -6,6 +6,25 @@ defmodule Hegel.TestCase do
   defp state(tc), do: Process.get(tc.ref) || raise(ArgumentError, "inactive test case")
   def draw!(tc, g), do: draw_named!(tc, nil, g)
 
+  @doc """
+  Draw a count from zero through maximum and return that many integer draws.
+  With the sized option, the element maximum is divided by the count.
+  The count and elements each appear separately in observations and tapes.
+  """
+  def draw_counted!(tc, maximum, opts \\ []) do
+    sized = Keyword.validate!(opts, sized: false)[:sized]
+
+    unless is_integer(maximum) and maximum >= 0 and is_boolean(sized),
+      do: raise(ArgumentError, "expected a nonnegative integer maximum and boolean :sized")
+
+    s = state(tc)
+    if s.position == 0, do: Process.put(tc.ref, %{s | collection: {:counted, maximum, sized}})
+    count = draw!(tc, Hegel.Generators.integer(min_value: 0, max_value: maximum))
+    bound = if sized, do: div(maximum, max(count, 1)), else: maximum
+    element = Hegel.Generators.integer(min_value: 0, max_value: bound)
+    for _ <- 1..count//1, do: draw!(tc, element)
+  end
+
   def draw_named!(tc, name, g) do
     state(tc)
     value = Hegel.Generator.draw!(g, tc)
@@ -219,6 +238,8 @@ defmodule Hegel.TestCase do
 
   defp choice(tc, kind, constraints, forced, generate, valid, dependent \\ false) do
     s = state(tc)
+
+    if s.position == s.limit, do: throw({:hegel, :stop_test})
 
     {x, tape} =
       case s.tape do

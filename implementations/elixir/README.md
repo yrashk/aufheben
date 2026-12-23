@@ -48,7 +48,7 @@ mix test
 ./upstream.sh
 ```
 
-25 self-hosted tests include nested runs, wide integers, filter limits,
+30 self-hosted tests include nested runs, wide integers, filter limits,
 16 independent threshold failures, malformed blobs and closed cases.
 The verifier matched 643 complete runs, 22,250 callbacks and 198
 standalone failure replays. It skipped 96 other runs. The optional upstream
@@ -189,3 +189,58 @@ The native tests reject a missing ordinary stop decision. At the depth
 limit and after two completed retries, the engine instead records a
 forced false decision even when the tape slot is stale or absent.
 General tree shrinking remains open.
+
+## Counted integer draws
+
+`Hegel.TestCase.draw_counted!/3` draws a count from zero to the supplied
+maximum and then draws that many integers, returning the elements as a
+list. The observer sees the count and each element as separate draws.
+With `sized: true`, an element's upper bound is the maximum divided by
+the count, rounded down. Otherwise the element upper bound stays equal
+to the original maximum.
+
+```elixir
+alias Hegel.TestCase
+
+body = fn tc ->
+  xs = TestCase.draw_counted!(tc, 10, sized: true)
+  TestCase.assume(tc, rem(length(xs), 3) == 0)
+  if length(xs) > 0, do: raise("nonempty multiple of three")
+end
+
+try do
+  Hegel.test!(body, seed: 7, test_cases: 256, print_blob: false)
+rescue
+  failure in Hegel.Failure ->
+    [3, 0, 0, 0] = Hegel.Tape.decode(failure.blob)
+    Hegel.replay_blob!(body, failure.blob)
+end
+```
+
+The reducer targets standalone sequences with failures determined by the
+count. It searches positive minima for maxima through ten. Larger maxima
+are covered for generation and failures at zero. The [native tests](test/native_test.exs)
+check minima through ten, independent replay, changed predicates,
+narrowing element bounds and a continuation interrupted after sixteen
+new choices. Exact shrinking for element-dependent predicates and
+combinations with other draws remains open.
+
+From `properties/` with the pinned oracle environment active, run these
+checks in Bash after compiling both projects.
+
+```bash
+w=../implementations/elixir/worker.sh
+a=../implementations/elixir/adapted/worker.sh
+families=()
+for family in $(python -c 'import differential as d; print(*[x for x in d.FAMILIES if x.startswith(("counted-", "sized-draws"))])'); do
+  families+=(--family "$family")
+done
+python differential.py "${families[@]}" --cases 16 --vary-budget --seed 1452011 --out /tmp/el200all.json --worker "$w"
+python differential.py "${families[@]}" --cases 16 --vary-budget --seed 1452012 --out /tmp/el200adapted.json --worker "$a"
+python recheck.py /tmp/el200all.json --replay-only --check-fixed --worker "$w" --worker "$a"
+python counted_replay.py reports/counted-replay-shrunk.json --all-histories --worker "$w" --worker "$a"
+```
+
+Each frontend matched all 288 fresh programs from its own seed across
+the 18 counted families. Both passed the 64 saved generation and shrink
+histories, 64 changed thresholds and 719 other replay checks apiece.

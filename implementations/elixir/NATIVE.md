@@ -88,3 +88,16 @@ has its own span, and a retry keeps the discarded choices in the tape.
 The [native tests](test/native_test.exs) verify overflow, retries, forced
 markers, failure reproduction and rejection of altered tapes. General
 recursive combinators and tree shrinking remain open.
+
+## Counted draws
+
+Both paths use the local [TestCase helper](lib/hegel/test_case.ex) and
+[counted reducer](lib/hegel/counted.ex). The helper invokes the integer
+generator and draw path of the selected frontend for every value.
+The reducer follows the schedules in Aufheben's [Ruby](../ruby/lib/counted.rb)
+and [Go](../go/counted.go) implementations. Elixir keeps the attempt
+cache and parent stream under a unique process key scoped to one
+reduction. Each trial invokes the real callback, and the runner confirms
+the final failure from the consumed tape. The [guide](README.md#counted-integer-draws)
+documents limits on count predicates. This helper is an Aufheben
+extension to both frontends.

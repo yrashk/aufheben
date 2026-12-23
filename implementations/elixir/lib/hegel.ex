@@ -102,13 +102,14 @@ defmodule Hegel do
     end
   end
 
-  defp invoke(config, phase, rng, tape, eligible, ref \\ make_ref()) do
+  defp invoke(config, phase, rng, tape, eligible, ref \\ make_ref(), limit \\ nil) do
     tc = %TestCase{ref: ref, run_ref: config.run, is_last_run: phase == "final"}
 
     Process.put(ref, %{
       nodes: [],
       spans: [],
       position: 0,
+      limit: limit,
       collection: nil,
       draws: [],
       notes: [],
@@ -182,41 +183,50 @@ defmodule Hegel do
   defp finish(config, initial, root) do
     for _ <- 1..5, do: confirm(config, "unreported", initial.values)
 
-    best =
-      case initial.nodes do
-        [%{type: "integer", constraints: c, value: x}] ->
-          [
-            Shrink.integer(c.min_value, c.max_value, x, fn n, eligible ->
-              coarse = c.min_value == 0 and x <= 10 and n == 0
-              invoke(config, "shrink", nil, [n], eligible and not coarse).verdict == "fail"
-            end)
-          ]
-
-        [
-          %{type: "integer", constraints: %{min_value: 0, max_value: high}},
-          %{type: "integer", constraints: %{min_value: 0, max_value: high}}
-        ]
-        when elem(initial.collection, 0) == 2 and elem(initial.collection, 1) == 2 ->
-          Shrink.pair(high, initial.values, fn tape, eligible ->
-            r = invoke(config, "shrink", nil, tape, eligible)
-            r.verdict == "fail" and r.values == tape
-          end)
-
-        [
-          %{type: "boolean"},
-          %{type: "integer", constraints: %{min_value: 0, max_value: high}} | _
-        ] ->
-          Hegel.ListShrink.reduce(root, initial.collection, high, initial.nodes, fn tape,
-                                                                                    eligible ->
-            r = invoke(config, "shrink", nil, tape, eligible)
-            r.verdict == "fail" and r.values == tape
-          end)
-
-        _ ->
-          initial.values
-      end
-
+    best = reduce(config, initial, root)
     report(config, confirm(config, "final", best))
+  end
+
+  defp reduce(config, %{collection: {:counted, hi, sized}, values: [n | xs] = values}, root)
+       when length(xs) == n do
+    Hegel.Counted.reduce(root, values, hi, sized, fn ref, rng, prefix, limit, eligible ->
+      invoke(config, "shrink", rng, prefix, eligible, ref, limit)
+    end)
+  end
+
+  defp reduce(config, initial, root) do
+    case initial.nodes do
+      [%{type: "integer", constraints: c, value: x}] ->
+        [
+          Shrink.integer(c.min_value, c.max_value, x, fn n, eligible ->
+            coarse = c.min_value == 0 and x <= 10 and n == 0
+            invoke(config, "shrink", nil, [n], eligible and not coarse).verdict == "fail"
+          end)
+        ]
+
+      [
+        %{type: "integer", constraints: %{min_value: 0, max_value: high}},
+        %{type: "integer", constraints: %{min_value: 0, max_value: high}}
+      ]
+      when elem(initial.collection, 0) == 2 and elem(initial.collection, 1) == 2 ->
+        Shrink.pair(high, initial.values, fn tape, eligible ->
+          r = invoke(config, "shrink", nil, tape, eligible)
+          r.verdict == "fail" and r.values == tape
+        end)
+
+      [
+        %{type: "boolean"},
+        %{type: "integer", constraints: %{min_value: 0, max_value: high}} | _
+      ] ->
+        Hegel.ListShrink.reduce(root, initial.collection, high, initial.nodes, fn tape,
+                                                                                  eligible ->
+          r = invoke(config, "shrink", nil, tape, eligible)
+          r.verdict == "fail" and r.values == tape
+        end)
+
+      _ ->
+        initial.values
+    end
   end
 
   defp report(config, r) do

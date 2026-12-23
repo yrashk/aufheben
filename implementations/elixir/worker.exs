@@ -85,17 +85,27 @@ defmodule Portable do
         "replay" -> true
       end
 
-    if replay and p["kind"] == "list" and is_nil(p["fail_at"]),
-      do: raise(ArgumentError, "missing list threshold")
+    if replay and p["kind"] in ["list", "counted", "integer", "affine"] and is_nil(p["fail_at"]),
+      do: raise(ArgumentError, "missing failure threshold")
 
-    unless supported?(p) or (replay and p["kind"] == "list"),
-      do: raise(ArgumentError, "unsupported program")
+    unless supported?(p) or
+             (replay and (p["kind"] == "list" or (p["kind"] == "counted" and p["lo"] == 0))),
+           do: raise(ArgumentError, "unsupported program")
 
-    g = generator(p)
+    g = if p["kind"] != "counted", do: generator(p)
 
     body = fn tc ->
-      draw = TestCase.draw!(tc, g)
-      x = if p["kind"] == "list", do: Enum.sum(draw), else: draw
+      x =
+        case p["kind"] do
+          "counted" ->
+            length(TestCase.draw_counted!(tc, p["hi"], sized: Map.get(p, "sized", false)))
+
+          "list" ->
+            Enum.sum(TestCase.draw!(tc, g))
+
+          _ ->
+            TestCase.draw!(tc, g)
+        end
 
       if p["kind"] == "dependent" do
         y = TestCase.draw!(tc, g)
@@ -139,8 +149,14 @@ defmodule Portable do
         try do
           if replay do
             Hegel.replay_once!(body, req["blob"], opts)
-            [%{verdict: "pass", choice_nodes: nodes}] = Process.get(ref)
-            %{blob: Hegel.Tape.encode(Enum.map(nodes, & &1.value))}
+
+            case Process.get(ref) do
+              [%{verdict: "pass", choice_nodes: nodes}] ->
+                %{blob: Hegel.Tape.encode(Enum.map(nodes, & &1.value))}
+
+              _ ->
+                raise ArgumentError, "replay rejected by assumption"
+            end
           else
             Hegel.test!(body, Keyword.put(opts, :seed, decode(req["seed"])))
             %{status: "pass"}
@@ -183,6 +199,9 @@ defmodule Portable do
       raise inspect({context, pair, expected["result"], actual["result"]}, limit: 50)
     end
   end
+
+  defp supported?(%{"kind" => "counted", "lo" => 0, "hi" => hi} = p),
+    do: hi >= 0 and (hi <= 10 or p["fail_at"] in [nil, 0])
 
   defp supported?(%{"kind" => "list", "minimum" => 2, "maximum" => 2, "lo" => 0}), do: true
 

@@ -10,8 +10,8 @@ mix test
 ```
 
 The verifier matched 643 runs, 22,250 callbacks and 198 blob replays.
-It skipped 96 runs. The 37 tests include 12 selected upstream tests and
-25 shared native tests. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
+It skipped 96 runs. The 42 tests include 12 selected upstream tests and
+30 shared native tests. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
 covers both frontends and Racket.
 
 ```elixir
@@ -66,3 +66,11 @@ The local `Generators.tree/2` extension delegates to the same BEAM
 engine as the independent Elixir frontend. See the [generator example
 and comparisons](../README.md#binary-trees). The shared tests
 include failure replay and rejection of malformed tree tapes.
+
+### Counted integer draws
+
+The adaptation runs the shared [counted draw helper](../README.md#counted-integer-draws)
+through this project's own `Hegel.Generators.integer/1`. The count and
+each element are separate calls. The shared reducer reruns the property
+for shorter sequences, generated continuations and changes to duplicate
+elements. See the linked guide for supported predicates and test commands.
