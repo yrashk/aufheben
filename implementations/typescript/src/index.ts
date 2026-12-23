@@ -1,3 +1,4 @@
+import { shrinkCounted, type Counted } from "./counted.js";
 import { real, type distribution } from "./floats.js";
 import { Stream } from "./stream.js";
 import { randomBytes } from "node:crypto";
@@ -65,6 +66,7 @@ type Node =
       constraints: { p: number };
     };
 export class TestCase {
+  counted?: Counted;
   listMin = 0;
   listMax?: number;
   readonly spans = new Map<string, Span[]>();
@@ -101,6 +103,19 @@ export class TestCase {
         ? this.span("raw-" + kind, () => generator.doDraw(this))
         : generator.doDraw(this),
     );
+  }
+  /** One integer count and a suffix. Shrinking assumes a count-only predicate. */
+  drawCounted(hi: number, { sized = false } = {}): bigint[] {
+    if (!Number.isSafeInteger(hi) || hi < 0 || hi > 65 || this.nodes.length)
+      throw new RangeError("expected an initial count bounded by 0..65");
+    this.counted = { hi, sized };
+    const draw = (max: bigint) => this.draw({
+      schema: { type: "integer" },
+      doDraw: (tc) => tc.integer(0n, max),
+    });
+    const n = draw(BigInt(hi));
+    const bound = sized && n ? BigInt(hi) / n : BigInt(hi);
+    return Array.from({ length: Number(n) }, () => draw(bound));
   }
   assume(condition: boolean) {
     if (!condition) this.reject();
@@ -330,7 +345,7 @@ export function execute(
             ? n.type === "integer" && n.constraints.min_value === 0n
             : n.type === "boolean" && n.value === i < nodes.length - 1,
         ));
-      if (list || (nodes.length === 1 && first.type === "integer")) {
+      if (outcome.tc.counted || list || (nodes.length === 1 && first.type === "integer")) {
         for (let i = 0; i < 5; i++) {
           const confirmation = invoke(fn, null, tape);
           observe?.(confirmation, "unreported");
@@ -349,7 +364,9 @@ export function execute(
           return fails;
         };
         const element = nodes[1];
-        if (list && element.type === "integer") {
+        if (outcome.tc.counted && tape.length === Number(first.value) + 1) {
+          tape = shrinkCounted(tape.map(Number), outcome.tc.counted, stream, evaluate);
+        } else if (list && element.type === "integer") {
           const xs = nodes.flatMap((n) => (n.type === "integer" ? [n.value] : []));
           tape = shrinkList(xs, element.constraints.max_value, outcome.tc.listMin, max, stream, evaluate);
         } else if (first.type === "integer") {

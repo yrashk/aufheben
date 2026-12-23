@@ -153,3 +153,25 @@ matched, including the probe after deleting an item at seed 1451900.
 All 55 failure tapes reproduced and showed a passing callback when the
 threshold increased. The seven focused checks also exercise unused
 choices, malformed tapes, changed bounds and a missing predicate.
+
+### Counted draws
+
+The native extension returns an array of bigints. Its length is the
+first integer choice. With `sized`, each element ranges from zero to
+the maximum divided by the length, rounded down.
+
+```ts
+import { execute } from "@hegeldev/hegel";
+
+const result = execute(tc => {
+  const xs = tc.drawCounted(6, { sized: true });
+  tc.assume(xs.length % 3 === 0);
+  if (xs.length) throw Error("nonempty multiple of three");
+}, { seed: 55n, testCases: 32 });
+```
+
+This example reduces to three zeros. Use one counted draw per case
+and a predicate on the count alone. Generation supports maxima from
+zero through 65. Shrinking a positive minimum requires a maximum at
+most ten. See the [native tests](tests/counted.test.ts) for replay
+and the repeated-element regression at seed 16.

@@ -4,6 +4,8 @@ import { execute, replay, replayOutcome, type TestCase } from "./index.js";
 import * as gs from "./generators.js";
 import { bits, real } from "./floats.js";
 type Program =
+  | { kind: "counted"; lo: bigint; hi: bigint; sized?: boolean; multiple_of?: bigint;
+      fail_at?: bigint; fail_through?: bigint }
   | {
       kind: "characters";
       codec: string;
@@ -80,6 +82,8 @@ function compile(p: Program): gs.Generator<unknown> {
     maxSize: p.maximum,
   });
   switch (p.kind) {
+    case "counted":
+      throw Error("counted draws require a top-level callback");
     case "float": {
       const gen = gs.floats({
         width: p.width,
@@ -199,6 +203,8 @@ function compile(p: Program): gs.Generator<unknown> {
   }
 }
 export function supported(p: Program): boolean {
+  if (p.kind === "counted")
+    return p.lo === 0n && p.hi >= 0n && p.hi <= 65n && (p.multiple_of ?? 1n) > 0n;
   if (p.kind === "float") return true;
   if (p.kind === "characters" || p.kind === "text" || p.kind === "binary") return true;
   if (p.kind === "tree" || p.kind === "ipv4" || p.kind === "ipv6") return true;
@@ -244,6 +250,17 @@ export function supported(p: Program): boolean {
 }
 const failure = Symbol("property failure");
 function property(p: Program, record: (value: unknown) => void) {
+  if (p.kind === "counted") {
+    const divisor = p.multiple_of ?? 1n;
+    const lower = p.fail_at ?? 0n;
+    return (tc: TestCase) => {
+      const suffix = tc.drawCounted(Number(p.hi), { sized: p.sized });
+      const n = BigInt(suffix.length);
+      record([n, ...suffix]);
+      tc.assume(n % divisor === 0n);
+      if (p.fail_at !== undefined && n >= lower && n <= (p.fail_through ?? n)) throw failure;
+    };
+  }
   const gen = compile(p);
   return (tc: TestCase) => {
     const x = tc.draw(gen);
@@ -265,10 +282,10 @@ function property(p: Program, record: (value: unknown) => void) {
 export function replayEvent(program: Program, blob: string) {
   let draws: unknown[] = [];
   const observePass =
-    (program.kind === "list" || program.kind === "integer") && program.fail_at !== undefined;
+    (program.kind === "counted" || program.kind === "list" || program.kind === "integer") && program.fail_at !== undefined;
   const evaluate = observePass ? replayOutcome : replay;
   const out = evaluate(
-    property(program, (x) => (draws = program.kind === "dependent" && Array.isArray(x) ? x : [x])),
+    property(program, (x) => (draws = (program.kind === "dependent" || program.kind === "counted") && Array.isArray(x) ? x : [x])),
     blob,
   );
   if (out.verdict !== "pass" && (out.verdict !== "fail" || out.error !== failure))
@@ -279,7 +296,8 @@ export function dispatch(request: Request | { op: "replay"; program: Program; bl
   if (request.op === undefined || request.op === "run") return run(request);
   if (request.op !== "replay") throw new Error("unsupported operation");
   const { program, blob } = request;
-  if (program.kind === "list" || program.kind === "integer" || program.kind === "affine") {
+  if (program.kind === "counted" && !supported(program)) throw Error("unsupported replay");
+  if (program.kind === "counted" || program.kind === "list" || program.kind === "integer" || program.kind === "affine") {
     const event = replayEvent(program, blob);
     return { event, blob: encode(event.choice_nodes.map(n => n.value)) };
   }
@@ -302,13 +320,15 @@ export function run({ seed, budget = 32, program }: Request) {
   const trace: unknown[] = [];
   let draws: unknown[] = [];
   const result = execute(
-    property(program, (x) => (draws = program.kind === "dependent" && Array.isArray(x) ? x : [x])),
+    property(program, (x) => (draws = (program.kind === "dependent" || program.kind === "counted") && Array.isArray(x) ? x : [x])),
     { seed, testCases: budget },
     (out, phase, accepted) => {
       if (out.verdict === "fail" && out.error !== failure) throw out.error;
       trace.push({
         phase,
-        draws: out.verdict === "interrupted" ? [] : draws,
+        draws: out.verdict === "interrupted"
+          ? program.kind === "counted" ? out.tc.nodes.map(node => node.value) : []
+          : draws,
         verdict: out.verdict,
         choice_nodes: phase === "unreported" ? null : out.tc.nodes,
         accepted,

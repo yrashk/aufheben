@@ -36,3 +36,9 @@ choices, then passes that changed values, then idle passes. Ties keep
 their earlier order. The worker records completed list callbacks even
 when a raised threshold lets the property pass. Public reproduction
 still requires a failure.
+
+The native extension [drawCounted](src/index.ts) draws an integer count
+and separate integers without list continuation bits. Its [reducer](src/counted.ts)
+learns the smallest failing count by calling the property. It records
+incomplete suffixes, tries equal elements together and allocates a fresh
+child stream for each continuation. The worker uses this same API.
