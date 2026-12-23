@@ -1540,6 +1540,42 @@
       "campaigns": {
         "blood-scalar.json": "Scalar and affine programs across 21 families"
       }
+    },
+    {
+      "id": "F194",
+      "category": "Integers",
+      "title": "Two adjacent seeds can become one JSON number",
+      "case": "Seeds 9007199254740992 and 9007199254740993 lead to different Boolean streams. Converting both to binary64 before seeding makes them indistinguishable.",
+      "body": "**Try these two requests.** Each uses the same Boolean generator and a budget of 32.\n\n```json\n{\"program\":{\"kind\":\"boolean\"},\"seed\":9007199254740992,\"budget\":32}\n{\"program\":{\"kind\":\"boolean\"},\"seed\":9007199254740993,\"budget\":32}\n```\n\n**Read the first eight draws.** Writing false as 0 and true as 1 gives `00111011` for the first seed and `01101110` for the second. The first difference occurs on draw two. This is a control for a potential transport error. The pinned reference distinguishes these inputs.\n\n**Why check both kinds of number?** The portable protocol sends these seeds as bare decimal integers. It sends a seed of 2⁶³ as a tagged decimal string instead. The worker has to preserve both representations. Clever's JSON library normally converts numbers to double precision. Its worker preserves the decimal spelling before decoding the document.\n\n**Scope.** Each worker receives ten seeds. For each seed the comparison checks the Boolean history and five integer ranges around zero, ±2⁵³ and the signed 64-bit limits. The table counts complete histories including draw values, exact choice nodes and final status.",
+      "matrix": "seed-boundaries-matrix.json",
+      "campaigns": {
+        "seed-boundaries.json": "Ten seeds and six programs per seed"
+      }
+    },
+    {
+      "id": "F195",
+      "category": "Booleans",
+      "title": "A forced Boolean lost its probability type",
+      "case": "Clever and Hegel both drew false with probability zero. The first worker printed the probability as 0. The reference emitted 0.0.",
+      "body": "**One callback is enough.**\n\n```json\n{\"program\":{\"kind\":\"weighted\",\"p\":0.0},\"seed\":[\"integer\",\"16390740445786663427\"],\"budget\":1}\n```\n\n**What differed?** The only discrepancy in this reduction is the representation of `choice_nodes[0].constraints.p`. JSON defines one number type, but the portable comparator distinguishes an integer token from a floating-point token. Both draws and the forced flag already agreed. This is a worker serialization issue.\n\n**Correction.** Emit `0.0` and `1.0` explicitly for the two endpoints. The first 336 inputs yielded 11 differences and three reductions. A second run exposed a separate integer issue in F196. The table rechecks both campaigns and all four reductions alongside 672 fresh programs and the Blood and V comparison inputs.",
+      "matrix": "clever-generation-matrix.json",
+      "campaigns": {
+        "clever-probability-before.json": "Probability search and three reductions",
+        "clever-int63-before.json": "Integer search and reduction",
+        "clever-generation.json": "Fresh Clever campaign",
+        "blood-v-shared.json": "Shared integer and Boolean regressions"
+      }
+    },
+    {
+      "id": "F196",
+      "category": "Integers",
+      "title": "A rounded logarithm changed a large negative draw",
+      "case": "One sample in a narrow interval near −2⁶² exposed a difference of 63,488 in the first draw. All 32 other native paths agreed with the oracle.",
+      "body": "**Reduced input.**\n\n```json\n{\"program\":{\"kind\":\"integer\",\"lo\":-4611686018428828416,\"hi\":-4035225266125404928},\"seed\":[\"integer\",\"13156751560551314559\"],\"budget\":1}\n```\n\n**Compare the first integer.** Hegel returned `-4476545115284280320`. Clever returned `-4476545115284343808`. The seed and bounds were read exactly. The discrepancy arose when computing the probability interval used to draw an integer.\n\n**Cause and fix.** Clever 0.4.0 computes its base-two logarithm from a rounded natural logarithm. A small error at the endpoints was amplified when converting back to an integer. The sampler now extracts the binary exponent directly and takes the logarithm of the normalized fraction. The table preserves the original comparison, including both the first failing input and its reduction. See F195 for the rerun after this fix. The measurements do not establish exact rounding for every input.",
+      "matrix": "clever-original-matrix.json",
+      "campaigns": {
+        "clever-int63-before.json": "448 programs and one reduced integer discrepancy"
+      }
     }
   ]
 }

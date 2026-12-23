@@ -20,7 +20,7 @@ jobs:
       - name: Check property references and generate the site
         run: |
           python -m unittest discover -s docs
-          (cd properties && python -m unittest test_merge_matrix test_port_overlap test_float_endpoints)
+          (cd properties && python -m unittest test_merge_matrix test_port_overlap test_float_endpoints test_seed_boundaries)
           (cd baselines && python -m unittest test_battery.Battery.test_findings_cover_baseline_witnesses)
           python docs/build.py
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

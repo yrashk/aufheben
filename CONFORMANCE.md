@@ -3441,3 +3441,19 @@ Java covers nested integer leaves but still lacks pair and sibling
 reduction. TypeScript supports specific tree shapes and synchronous
 schedules. No claim about general concurrent scheduling follows from
 these tests.
+
+### Clever at 9460344
+
+[Clever 0.4.0](implementations/clever/README.md) adds an independent
+native path. Its law runner checked 248 inputs. The verifier matched
+259 of 739 frozen histories (8,632 callbacks) and skipped 480. It
+matched 84 of 1,008 ranked inputs, covering all six inputs in each
+of 14 families. It returned errors for the other 924. Failure
+generation, replay and shrinking remain open.
+
+All 33 paths matched all 60 [seed transport checks](properties/reports/seed-boundaries-matrix.json).
+Two fresh campaigns exposed a probability type mismatch and a
+logarithm rounding difference that changed a large integer draw.
+The [historical comparison](properties/reports/clever-original-matrix.json)
+retains the latter and its reduction. See [reproduction commands](properties/README.md#seed-transport-and-clever)
+for the corrected comparisons and the 672 fresh inputs.

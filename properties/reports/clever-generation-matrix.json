@@ -1,0 +1,117 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "94603445fd5bbc866aa3034937c47363305cdea7",
+  "sources": {
+    "blood-v-shared.json": {
+      "count": 258,
+      "sha256": "cd8aca02933e97451a6ed416e993d1ba87192f7bdcf054494ca3b90f854c1b93",
+      "start": 1460
+    },
+    "clever-generation.json": {
+      "count": 672,
+      "sha256": "9b6d9df1ce96de44af87857e5da07524f7c0e9de31779c65c276144d99d65c11",
+      "start": 788
+    },
+    "clever-int63-before.json": {
+      "count": 449,
+      "sha256": "75a2e4904e9e9a99158b31cef594d61d030928e57cfb7a57ef8f0635a0a0aaaf",
+      "start": 339
+    },
+    "clever-probability-before.json": {
+      "count": 339,
+      "sha256": "275cf7378a94ce5df9706b70bc8411439cd2b1448af3154f1e9a6628c87cdcdf",
+      "start": 0
+    }
+  },
+  "workers": {
+    "blood": {
+      "blood-v-shared.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      },
+      "clever-generation.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 672
+      },
+      "clever-int63-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 449
+      },
+      "clever-probability-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 339
+      }
+    },
+    "clever": {
+      "blood-v-shared.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      },
+      "clever-generation.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 672
+      },
+      "clever-int63-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 449
+      },
+      "clever-probability-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 339
+      }
+    },
+    "racket": {
+      "blood-v-shared.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      },
+      "clever-generation.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 672
+      },
+      "clever-int63-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 449
+      },
+      "clever-probability-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 339
+      }
+    },
+    "v": {
+      "blood-v-shared.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      },
+      "clever-generation.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 672
+      },
+      "clever-int63-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 449
+      },
+      "clever-probability-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 339
+      }
+    }
+  }
+}

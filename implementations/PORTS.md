@@ -54,6 +54,7 @@ before retirement. Keep the two Ruby and two Swift API targets distinct.
 | Language | Intended toolchain | Status |
 | --- | --- | --- |
 | Blood | [Blood 0.0.19](https://github.com/anomalyco/blood), Clang 21 | [Native subset](blood/README.md) and portable worker |
+| Clever | [Clever 0.4.0](https://cleverlang.org/) on Linux x86-64 | [Native subset](clever/README.md) and portable worker |
 | Common Lisp (SBCL) | SBCL 2.5.2 | [Native subset](sbcl/README.md), portable worker and verifier |
 | Julia | Project.toml, Test, Julia 1.11.9 | [Native subset](julia/README.md), portable worker, raw replay and verifier |
 | Nim | Nimble, Nim 2.2.4 | [Native subset](nim/README.md), typed generators, portable worker, raw replay and verifier |

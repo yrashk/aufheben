@@ -47,9 +47,9 @@ class BloodLexer(RegexLexer):
 
 class CleverLexer(RegexLexer):
     tokens = rules(
-        'package import as pub fun val var if else when for in while return break '
+        'package import as pub fun val var data mut this is if else when for in while return break '
         'continue match struct enum type const unsafe extern requires ensures '
-        'invariant assert assume proof verify test',
+        'invariant decreases assert assume law proof verify test until',
         'Bool Str String Unit I8 I16 I32 I64 U8 U16 U32 U64 F32 F64',
     )
 

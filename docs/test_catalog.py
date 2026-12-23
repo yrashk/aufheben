@@ -361,6 +361,50 @@ class CatalogTest(unittest.TestCase):
                     self.assertEqual(row['difference']['candidate'], -10)
                     self.assertEqual(row['difference']['rust'], -20)
 
+    def test_clever_campaigns(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        cohort = set(json.loads((directory / 'clever-original-matrix.json').read_text())['workers'])
+        self.assertEqual(len(cohort), 33)
+        self.assertIn('clever', cohort)
+        for name, size, paths in [
+                ('seed-boundaries', 60, cohort),
+                ('clever-original', 449, cohort),
+                ('clever-generation', 1718, {'clever', 'v', 'blood', 'racket'})]:
+            report = json.loads((directory / f'{name}-matrix.json').read_text())
+            inputs, workers = supplemental_data(report, directory)
+            self.assertEqual(len(inputs), size)
+            self.assertEqual(workers.keys(), paths)
+            for key, row in workers.items():
+                if name == 'clever-original' and key == 'clever':
+                    self.assertEqual(row['differences'], 2)
+                    self.assertEqual(row['difference']['index'], 192)
+                    self.assertEqual(inputs[192]['seed'], 13156751560551314559)
+                    self.assertEqual(row['difference']['rust'], -4476545115284280320)
+                    self.assertEqual(row['difference']['candidate'], -4476545115284343808)
+                else:
+                    self.assertEqual(row['matched'], size, (name, key))
+
+    def test_clever_property_is_the_checked_law(self):
+        package = DOCS.parent / 'implementations/clever'
+        code = (package / 'README.md').read_text().split('```clever\n', 1)[1].split('```', 1)[0]
+        self.assertIn('law orderedDraws', code)
+        self.assertIn(code, (package / 'worker.clvr').read_text())
+
+    def test_probability_endpoints_keep_their_numeric_type(self):
+        path = DOCS.parent / 'properties/reports/clever-probability-before.json'
+        batches = json.loads(path.read_text())['batches']
+        self.assertEqual(sum(b['failures'] for b in batches), 11)
+        findings = [f for b in batches for f in b['findings']]
+        self.assertEqual(len(findings), 3)
+        for finding in findings:
+            diff = finding['difference']
+            self.assertEqual(diff['field'], '.choice_nodes[0].constraints.p')
+            self.assertIs(type(diff['rust']), float)
+            self.assertIs(type(diff['candidate']), int)
+            self.assertEqual(diff['rust'], diff['candidate'])
+            self.assertEqual(diff['rust_draws'], diff['candidate_draws'])
+
     def test_blood_property_examples_match_runnable_source(self):
         package = DOCS.parent / 'implementations/blood'
         guide = (package / 'README.md').read_text().split('## Build the worker')[0]

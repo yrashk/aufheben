@@ -4227,3 +4227,63 @@ Both workers passed all three replays and changed predicates.
 [V and Racket](reports/v-sized-matrix.json) matched 240 new programs
 from seed 1452122 and 1,522 historical ones. The [560 replay checks](reports/v-sized-replay.json)
 include uncompressed, compressed and short tapes.
+
+### Seed transport and Clever
+
+The [seed comparison](reports/seed-boundaries-matrix.json) sends ten seeds
+through six programs apiece. They include neighbors that become identical
+if parsed as binary64. Each Boolean run uses a budget of 32, each integer
+run 13. The integer endpoints exercise both sides of zero, the binary64
+consecutive-integer limit and signed 64-bit limits. See F194 for two short
+draw sequences that distinguish adjacent seeds.
+
+From `properties/`, use hegeltest 0.6.1 and libhegel 0.53.8. Build the
+[Clever worker](../implementations/clever/README.md) and use the Bash
+`args` array of 30 workers from the list-minimum comparison above.
+
+```bash
+w=../implementations/clever/worker
+blood=../implementations/blood/worker
+v=../implementations/v/build/worker
+python seed_boundaries.py /tmp/seed-boundaries.json
+cmp /tmp/seed-boundaries.json reports/seed-boundaries.json
+python -m unittest test_seed_boundaries
+python report_matrix.py reports/seed-boundaries.json --out /tmp/seed-boundaries-matrix.json \
+  "${args[@]}" --worker blood "$blood" --worker v "$v" --worker clever "$w"
+families=()
+for f in boolean integer wide sparse exhausted integer-{edges,int63,landmarks,tails} \
+    weighted probability-{edges,neighbors,mantissa,half}; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --cases 24 --seed 1452211 --vary-budget \
+  --out /tmp/clever-probability.json --worker "$w"
+python differential.py "${families[@]}" --cases 32 --seed 1452212 --vary-budget \
+  --out /tmp/clever-int63.json --worker "$w"
+python matrix.py --worker clever "$w" --out /tmp/clever-ranked.json
+```
+
+The [endpoint campaign](reports/clever-probability-before.json) produced
+11 probability representation differences across 336 programs and
+three reductions. After preserving the floating-point type, a
+[second campaign](reports/clever-int63-before.json) yielded one large
+integer difference across 448 programs. The reduction takes one draw.
+At e1a77d0, the [33-path comparison](reports/clever-original-matrix.json)
+includes both the original and reduced cases. The other 32 paths
+matched all 449 inputs. Rebuild the comparison in that revision with
+the same workers and the saved input report.
+
+After fixing the logarithm, 672 [new programs](reports/clever-generation.json)
+matched with seed 1452213. Use the same Bash variables as above.
+
+```bash
+python differential.py "${families[@]}" --cases 48 --seed 1452213 --vary-budget \
+  --out /tmp/clever-generation.json --worker "$w"
+python report_matrix.py reports/{clever-probability-before,clever-int63-before,clever-generation,blood-v-shared}.json \
+  --out /tmp/clever-generation-matrix.json --worker clever "$w" --worker blood "$blood" \
+  --worker v "$v" --worker racket 'racket ../implementations/racket/worker.rkt'
+```
+
+The [recheck](reports/clever-generation-matrix.json) combines both
+historical searches, four reductions, the fresh sample and the earlier
+258 shared inputs. Counts include repeated inputs. No shrinking or
+failure replay is implied by these generation comparisons.
