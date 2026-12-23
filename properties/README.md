@@ -5057,3 +5057,67 @@ To check V's separate address replay implementation, run
 python address_replay.py reports/{v-address,ipv4-prefixes}.json --worker v "$v" --jobs 2 --out /tmp/v-address-replay.json
 python address_bounds.py --worker v "$v" --out /tmp/v-address-bounds.json
 ```
+
+### Nested generators and list probe order
+
+From `properties/` use Bash with hegeltest 0.6.1 and libhegel 0.53.8.
+Build the native workers using their guides. These runs used Blood
+0.0.19, Clever 0.4.0, V 0.5.3 and Go 1.26.12. Set `go` to the Go
+worker built from `implementations/go/cmd/worker`.
+
+```bash
+b=../implementations
+bl=$b/blood/worker
+cl=$b/clever/worker
+v=$b/v/build/worker
+rk="racket $b/racket/worker.rkt"
+sb=$b/sbcl/worker.sh
+py="python $b/python/worker.py"
+ports=(--worker blood "$bl" --worker clever "$cl" --worker v "$v")
+python matrix.py "${ports[@]}" --out /tmp/ranked.json
+
+shapes=()
+for f in product branch records mixed-records nested nested-limits tuple-copies affine-copies nested-alias-paths alias-branches unique set unique-precision unique-pressure; do
+  shapes+=(--family "$f")
+done
+python differential.py "${shapes[@]}" --vary-budget --cases 24 --seed 1452681 --out /tmp/blood-shapes.json --worker "$bl"
+python differential.py "${shapes[@]}" --family palette --family flags --budget 48 --cases 24 --seed 14526811 --out /tmp/blood-shapes-long.json --worker "$bl"
+python differential.py "${shapes[@]}" --vary-budget --cases 24 --seed 1452682 --out /tmp/clever-shapes.json --worker "$cl"
+python report_matrix.py reports/{blood-shapes,blood-shapes-long,clever-shapes,v-shapes,v-shapes-long}.json "${ports[@]}" \
+  --worker racket "$rk" --worker go "$go" --out /tmp/new-shapes-matrix.json
+
+lists=()
+for f in sum sum-{pairs,wide-pairs,byte-boundaries,triplets,span,required-triples,required-four,nonempty,min-two,continuation} fixed-pair-{sum,bytes,wide}; do
+  lists+=(--family "$f")
+done
+for seed in 1452683 1452684; do
+  python differential.py "${lists[@]}" --vary-budget --cases 24 --seed "$seed" --out "/tmp/v-lists-$seed.json" --worker "$v"
+done
+vl=(reports/{v-lists-before,v-lists,list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple,list-minima-extra,list-extra-boundary,list-minima-seams,fixed-pair-wide,pair-limit,pair-cache,nim-redistribution-before}.json)
+python report_matrix.py "${vl[@]}" --worker v "$v" --worker sbcl "$sb" --worker racket "$rk" \
+  --worker go "$go" --worker python "$py" --out /tmp/v-lists-matrix.json
+```
+
+The first seed produced one mismatch in 336 generated programs.
+Hegel took 4,359 attempts to reduce it. Keep the [original report](reports/v-lists-before.json)
+when rechecking. A fixed worker no longer triggers that reduction.
+The second seed contributed 336 more programs. With the smaller witness
+and 413 saved cases the comparison covers 1,086 histories. The 1,776
+structured programs include 720 saved V cases and 1,056 new cases.
+
+Each worker also checked exact failure blobs and changed predicates.
+The other 409 programs produced no failure to replay.
+
+```bash
+python recheck.py "${vl[@]}" --replay-only --check-fixed --exact-blob \
+  --worker "$v" --worker "$rk" --worker "$sb" --worker "$go" --worker "$py" \
+  --record /tmp/v-lists-strict.json --ids v racket sbcl go python
+```
+
+To repeat [the two-witness comparison](reports/pair-order-matrix.json),
+run `python report_matrix.py reports/pair-order.json --out /tmp/pair-order.json`
+with one `--worker ID COMMAND` per ranked path. The examples are the
+reduced input followed by the original. At 530b8be, 18 paths matched both,
+eight differed on the reduction, five differed on both, and Blood and
+Clever did not support list shrinking. Every divergent path first
+differed at trace index 33.

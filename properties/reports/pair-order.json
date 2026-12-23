@@ -1,0 +1,34 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "examples": [
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 9,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 7
+        },
+        "seed": 8802065995614469676,
+        "budget": 3
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 128,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 137
+        },
+        "seed": 8802065995614470129,
+        "budget": 32
+      }
+    }
+  ]
+}

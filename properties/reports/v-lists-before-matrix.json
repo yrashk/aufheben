@@ -1,0 +1,109 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "0ad860489246ed7ed33b1511d79618af8d81df9b",
+  "sources": {
+    "v-lists-before.json": {
+      "count": 337,
+      "sha256": "b7d5f7010e76e56915010d926c3e5415d0d8858df0d5a651d9298050809e1cc1",
+      "start": 0
+    }
+  },
+  "workers": {
+    "go": {
+      "v-lists-before.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 264,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 335
+      }
+    },
+    "python": {
+      "v-lists-before.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 264,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 335
+      }
+    },
+    "racket": {
+      "v-lists-before.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 264,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 335
+      }
+    },
+    "sbcl": {
+      "v-lists-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 337
+      }
+    },
+    "v": {
+      "v-lists-before.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 264,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 335
+      }
+    }
+  }
+}

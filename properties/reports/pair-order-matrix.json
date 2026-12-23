@@ -1,0 +1,448 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "530b8be9b9ad3b17b534cb4db04c014bbea11184",
+  "sources": {
+    "pair-order.json": {
+      "count": 2,
+      "sha256": "a1e0198f98bfd1f29284cf688bf4194a9f8c6631ba4bae1136f344e5f16842b1",
+      "start": 0
+    }
+  },
+  "workers": {
+    "blood": {
+      "pair-order.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported or invalid request"
+        },
+        "errors": 2,
+        "matched": 0
+      }
+    },
+    "clever": {
+      "pair-order.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported or invalid request"
+        },
+        "errors": 2,
+        "matched": 0
+      }
+    },
+    "clojure": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "clojure-adapted": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "cpp": {
+      "pair-order.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 0,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "cpp-adapted": {
+      "pair-order.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 0,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "csharp": {
+      "pair-order.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 0,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 1
+      }
+    },
+    "elixir": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "elixir-adapted": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "erlang": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "fsharp": {
+      "pair-order.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 0,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 1
+      }
+    },
+    "go": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "haskell": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "java": {
+      "pair-order.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 0,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 1
+      }
+    },
+    "julia": {
+      "pair-order.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 0,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 1
+      }
+    },
+    "lean": {
+      "pair-order.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 0,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "nassersala": {
+      "pair-order.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 0,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "nim": {
+      "pair-order.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 0,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 1
+      }
+    },
+    "ocaml": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "ocaml-adapted": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "odin": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "python": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "python-frontend": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "racket": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "ruby": {
+      "pair-order.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 0,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 1
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "pair-order.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 0,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 1
+      }
+    },
+    "rust": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "rust-adapted": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "sbcl": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "semantical": {
+      "pair-order.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 0,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "typescript": {
+      "pair-order.json": {
+        "difference": {
+          "call": 33,
+          "candidate": 7,
+          "candidate_draws": [],
+          "category": "shrink:.choice_nodes",
+          "field": ".choice_nodes[0].value",
+          "index": 0,
+          "rust": 0,
+          "rust_draws": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 1
+      }
+    },
+    "v": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "zig": {
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    }
+  }
+}

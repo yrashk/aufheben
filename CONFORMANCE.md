@@ -3795,3 +3795,29 @@ including every IPv4 prefix length, plus [44 network limits](properties/reports/
 with invalid offsets immediately above the last host.
 [Reproduction commands](properties/README.md#tree-positions-and-integer-leaves-across-native-ports)
 include fresh seeds and worker cohorts.
+
+### List shrink scheduling and structured generation
+
+The [ranked sample](properties/reports/matrix.json) now has 27 of 33
+paths matching all 168 families. Each family contains only six inputs.
+The new fixed-pair witnesses show why the supplemental checks matter.
+
+| Path | Matched families | Matched inputs | Errors | Frozen histories | Callbacks | Replays | Skipped generation |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Blood | 141 | 846 | 162 | 607 | 20,474 | 198 | 132 |
+| Clever | 141 | 846 | 162 | 607 | 20,474 | 198 | 132 |
+| V | 168 | 1,008 | 0 | 739 | 25,261 | 198 | 0 |
+
+Blood and Clever added tuples, branches, nested records, shared copies,
+unique sequences and sets. Their remaining ranked errors cover 14 list
+families, nine float families and four address or UUID families.
+The [structured checks](properties/reports/new-shapes-matrix.json)
+exercise generation and retry order. General shrinking of composed
+values remains open.
+
+V now reduces zero-based integer lists of variable length and fixed
+pairs. An improving sort used to promote later probes to the same
+priority. See [F218](docs/findings.json) and the [first comparison](properties/reports/v-lists-before-matrix.json).
+The [strict replay results](properties/reports/v-lists-strict.json)
+cover 677 failures and 677 changed predicates per path across V, Go,
+Python, Racket and SBCL. See the [commands and seeds](properties/README.md#nested-generators-and-list-probe-order).

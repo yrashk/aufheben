@@ -1,0 +1,169 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "530b8be9b9ad3b17b534cb4db04c014bbea11184",
+  "sources": {
+    "blood-shapes-long.json": {
+      "count": 384,
+      "sha256": "f44cdfece6d1115242bf3a9bbc643e9981ad43fdf93289a989fd5977fbcbb56b",
+      "start": 336
+    },
+    "blood-shapes.json": {
+      "count": 336,
+      "sha256": "7d6f738f7dbef72e56a91b32dac2db6a5a14eed86b807eda8f3e5e62be701174",
+      "start": 0
+    },
+    "clever-shapes.json": {
+      "count": 336,
+      "sha256": "1fc1c9dc376a8df34bb5c94f5639d2dee2dac5830552d9314149fe3959eed4f0",
+      "start": 720
+    },
+    "v-shapes-long.json": {
+      "count": 384,
+      "sha256": "079fec10686f76443555e4a7429b60bdf82595cc3541b78059ca7820e3bf35fc",
+      "start": 1392
+    },
+    "v-shapes.json": {
+      "count": 336,
+      "sha256": "17f9622238561d25dd079cb5297cc119a5f43774a908bb6ebaaf75de6f72f796",
+      "start": 1056
+    }
+  },
+  "workers": {
+    "blood": {
+      "blood-shapes-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "blood-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      },
+      "clever-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      },
+      "v-shapes-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "v-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      }
+    },
+    "clever": {
+      "blood-shapes-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "blood-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      },
+      "clever-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      },
+      "v-shapes-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "v-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      }
+    },
+    "go": {
+      "blood-shapes-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "blood-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      },
+      "clever-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      },
+      "v-shapes-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "v-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      }
+    },
+    "racket": {
+      "blood-shapes-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "blood-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      },
+      "clever-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      },
+      "v-shapes-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "v-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      }
+    },
+    "v": {
+      "blood-shapes-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "blood-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      },
+      "clever-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      },
+      "v-shapes-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "v-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      }
+    }
+  }
+}

@@ -515,6 +515,8 @@ class CatalogTest(unittest.TestCase):
                 ('count-mutations', 54, integer_paths),
                 ('v-counted', 1153, wide),
                 ('v-shapes', 720, wide),
+                ('new-shapes', 1776, {'blood', 'clever', 'go', 'v', 'racket'}),
+                ('v-lists', 1086, wide | {'python'}),
                 ('v-address', 256, wide),
                 ('v-floats', 1624, wide),
                 ('ruby-rounding', 1284, {'ruby', 'ruby-meganemura-adapted'}),
@@ -532,6 +534,26 @@ class CatalogTest(unittest.TestCase):
             for key, row in workers.items():
                 self.assertEqual(row['matched'], size, key)
 
+        inputs, before = supplemental_data(read('v-lists-before-matrix'), directory)
+        self.assertEqual(len(inputs), 337)
+        self.assertEqual(before.keys(), wide | {'python'})
+        self.assertEqual(before['sbcl']['matched'], 337)
+        for key in before.keys() - {'sbcl'}:
+            self.assertEqual(before[key]['differences'], 2)
+            self.assertEqual(before[key]['difference']['call'], 33)
+            self.assertEqual(before[key]['difference']['rust_draws'], [[0, 1]])
+            self.assertEqual(before[key]['difference']['candidate_draws'], [])
+
+        witnesses = read('pair-order')['examples']
+        finding = next(b['findings'][0] for b in read('v-lists-before')['batches'] if b['findings'])
+        self.assertEqual([w['case'] for w in witnesses], [finding['reduced'], finding['first']])
+        _, rows = supplemental_data(read('pair-order-matrix'), directory)
+        self.assertEqual(rows.keys(), read('matrix')['workers'].keys())
+        self.assertEqual(sum(row['matched'] == 2 for row in rows.values()), 18)
+        self.assertEqual({k for k, row in rows.items() if row['errors']}, {'blood', 'clever'})
+        self.assertEqual([row['difference']['call'] for row in rows.values()
+                          if row['differences']], [33] * 13)
+
         inputs, before = supplemental_data(read('dotnet-pairs-before-matrix'), directory)
         self.assertEqual(len(inputs), 36)
         self.assertEqual(before.keys(), dotnet)
@@ -547,6 +569,7 @@ class CatalogTest(unittest.TestCase):
                 ('paired-ports', four, 419, 121),
                 ('dotnet-streams', dotnet, 470, 104),
                 ('v-counted', {'v', 'sbcl', 'racket'}, 747, 406),
+                ('v-lists', wide | {'python'}, 677, 409),
                 ('new-streams', four, 974, 320),
                 ('v-pairs', {'v', 'racket', 'go'}, 488, 152),
                 ('sbcl-pairs', {'sbcl', 'v', 'racket'}, 237, 63)]:

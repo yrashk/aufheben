@@ -1828,6 +1828,23 @@
         "v-floats-long.json": "64 draws per program",
         "float-endpoints.json": "Small positive and negative singleton bounds"
       }
+    },
+    {
+      "id": "F218",
+      "category": "Shrinking",
+      "title": "Sorting a pair can move a deletion probe too early",
+      "case": "Two engines shrink to [0, 7]. One tries [0, 1] before two interrupted deletions. The other tries it afterwards.",
+      "body": "**Fixed in native V, Go, Racket and Python.** Generate exactly two integers from 0 through 9. Fail when their sum reaches 7. Use seed `8802065995614469676` and budget 3.\n\n| Trace index | Rust and SBCL | Earlier reducers |\n| --- | --- | --- |\n| 33 | Try [0, 1] | Interrupted after 7 |\n| 34 | Interrupted after 7 | Interrupted after 7 |\n| 35 | Interrupted after 7 | Try [0, 1] |\n| 36 | Final [0, 7] | Final [0, 7] |\n\nSorting improved [6, 5] to [5, 6]. That moved sorting earlier on the next sweep. Grouping the zero and deletion probes with sorting moved those probes earlier too. They now have a separate place in the schedule.\n\n[Hegel reduced the original witness](properties/reports/v-lists-before.json) from an upper bound of 128 and a budget of 32. The first comparison includes the in-progress V reducer before its first commit. The [expanded comparison](properties/reports/v-lists-matrix.json) includes both witnesses, a second seed and historical cases. These comparisons exercise native workers only.\n\n**Across 33 paths at 530b8be**, 18 matched both inputs. Eight diverged only on the smaller example and five diverged on both. Blood and Clever returned unsupported requests. The first difference for all 13 divergent paths was at index 33. A passing ranked sample can miss this ordering bug.",
+      "matrix": "v-lists-before-matrix.json",
+      "campaigns": {
+        "v-lists-before.json": "Initial comparison including the reduced pair and its original input"
+      },
+      "followup": {
+        "matrix": "pair-order-matrix.json",
+        "campaigns": {
+          "pair-order.json": "Reduced and original fixed-pair witnesses across all native paths"
+        }
+      }
     }
   ]
 }
