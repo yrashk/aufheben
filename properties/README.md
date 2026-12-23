@@ -4590,3 +4590,47 @@ To reproduce the four original unsupported requests, use the Clever
 binary built at 318d91f with `--seed 1452453 --cases 24` and the same
 family order as V. These checks exercise generation. They do not
 establish failure reduction or tape compatibility.
+
+## Wide integer generation
+
+All 33 paths matched [126 shifted intervals](reports/wide-intervals-matrix.json).
+For each sign and span the seed stays fixed while the upper endpoint
+of the positive interval moves from one below the pivot to one above it.
+The mirror uses `-x-1` to preserve signed width. The [tests](test_wide_intervals.py)
+also verify the offsets published in F207.
+
+The [historical run](reports/native-bigint-history-matrix.json) covers
+2,724 inputs each in Blood, Clever, V and Racket. Use hegeltest 0.6.1 and
+libhegel 0.53.8 with the same `all` array as the unsigned run.
+
+```bash
+python wide_intervals.py /tmp/wide-intervals.json
+cmp /tmp/wide-intervals.json reports/wide-intervals.json
+python -m unittest test_wide_intervals
+python report_matrix.py reports/wide-intervals.json --out /tmp/wide-intervals-matrix.json "${all[@]}"
+b=../implementations
+python report_matrix.py reports/{bigint-before,bigint,cpp-bigint,go-bigint,java-bigint,julia-bigint,lean-seam,nim-bigint,signed-cardinality-before,signed-cardinality-extra,upper-seam}.json \
+    --out /tmp/native-bigint-history-matrix.json --worker clever "$b/clever/worker" \
+    --worker blood "$b/blood/worker" --worker v "$b/v/build/worker" --worker racket "racket $b/racket/worker.rkt"
+```
+
+The following campaigns vary budgets as well as seeds. To reproduce
+`clever-bigint-before.json`, use the Clever binary from 10a4325 with
+24 cases, seed 1452470, the same five families as V and then
+`--family signed-cardinality`. That run had 106 unsupported inputs out
+of 144. The five reductions keep the unsupported cases in the comparison.
+
+```bash
+families=(--family signed-wide-tail --family integer-seam --family integer-upper-seam --family integer-i128-seam --family bigint)
+python differential.py --seed 1452462 --cases 64 --vary-budget "${families[@]}" \
+    --out /tmp/blood-bigint.json --worker "$b/blood/worker"
+python differential.py --seed 1452463 --cases 96 --vary-budget "${families[@]}" \
+    --out /tmp/v-bigint.json --worker "$b/v/build/worker"
+python differential.py --seed 1452464 --cases 128 --vary-budget --family signed-cardinality \
+    --out /tmp/v-cardinality.json --worker "$b/v/build/worker"
+python differential.py --seed 1452473 --cases 96 --vary-budget --family bigint --family integer-i128-seam \
+    --family signed-cardinality --family signed-wide-tail --family integer-seam --family integer-upper-seam \
+    --out /tmp/clever-bigint.json --worker "$b/clever/worker"
+python report_matrix.py reports/{v-bigint,v-cardinality,blood-bigint,clever-bigint,clever-bigint-before}.json \
+    --out /tmp/native-bigint-matrix.json "${all[@]}"
+```

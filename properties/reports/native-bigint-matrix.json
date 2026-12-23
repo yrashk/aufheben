@@ -1,0 +1,925 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "523d06ae46c55b873e89d923c1ade70d10d88da6",
+  "sources": {
+    "blood-bigint.json": {
+      "count": 320,
+      "sha256": "d9305ee2f2ee68a50799789915f7b9f6d5eb9a2b6e39b3c7df72c7a4e47f5abb",
+      "start": 608
+    },
+    "clever-bigint-before.json": {
+      "count": 149,
+      "sha256": "f49c2f120a6f9656347af2a185eba0f92e1a6e57297639b02ecd53a12818eaf5",
+      "start": 1504
+    },
+    "clever-bigint.json": {
+      "count": 576,
+      "sha256": "3b7b7fc20c543029d762c8428974eadd79417d5dea94d3f7c5ed9c59e7f4033a",
+      "start": 928
+    },
+    "v-bigint.json": {
+      "count": 480,
+      "sha256": "60a2f2742f3a09ddeefd9e6f19aeb587076f25c3c53de3b1be5cc95d31ec1e12",
+      "start": 0
+    },
+    "v-cardinality.json": {
+      "count": 128,
+      "sha256": "440873feee4c65ed307bfba8ef5711bf14696c550af47e18d9ea7b5e1d72f59e",
+      "start": 480
+    }
+  },
+  "workers": {
+    "blood": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "clever": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "clojure": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "clojure-adapted": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "cpp": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "cpp-adapted": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "csharp": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "elixir": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "elixir-adapted": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "erlang": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "fsharp": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "go": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "haskell": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "java": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "julia": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "lean": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "nassersala": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "nim": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "ocaml": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "ocaml-adapted": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "odin": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "python": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "python-frontend": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "racket": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "ruby": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "rust": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "rust-adapted": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "sbcl": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "semantical": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "typescript": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "v": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "zig": {
+      "blood-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clever-bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 149
+      },
+      "clever-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "v-bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    }
+  }
+}

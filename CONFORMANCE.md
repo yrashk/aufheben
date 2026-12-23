@@ -3552,3 +3552,11 @@ V and Racket also [replayed 323 historical failures](properties/reports/v-wide-r
 and checked 323 changed predicates each. They skipped 60 nonfailures.
 V does not yet shrink failures outside its signed scalar domain.
 See the [V replay instructions](implementations/v/README.md#wide-failure-tapes).
+
+The [wide integer comparison](properties/README.md#wide-integer-generation)
+matched 1,653 histories and 126 targeted interval placements per path
+across all 33 workers at 523d06a. A separate 2,724-case historical
+comparison covered Blood, Clever, Racket and V. Those inputs include
+repeated programs and should not be added to the ranking. These are
+generation checks. In particular, passing large domains does not show
+that shrinking or replay works at those widths.

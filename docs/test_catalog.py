@@ -375,6 +375,9 @@ class CatalogTest(unittest.TestCase):
                 ('series-generation', 1472, cohort),
                 ('alphabet-equivalence', 63, cohort),
                 ('unsigned-seams', 2070, cohort),
+                ('wide-intervals', 126, cohort),
+                ('native-bigint', 1653, cohort),
+                ('native-bigint-history', 2724, {'blood', 'clever', 'v', 'racket'}),
                 ('clever-sized', 480, cohort),
                 ('clever-sized-history', 2082, {'clever', 'racket'}),
                 ('clever-scalar-before', 1008, cohort),
@@ -474,6 +477,17 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(scalar['workers'], {
                 path: dict(replays=replays, changed=replays, skipped=skipped)
                 for path in ('blood', 'v', 'clever', 'racket')})
+
+    def test_clever_wide_regressions(self):
+        directory = DOCS.parent / 'properties/reports'
+        for name, failures, reductions in [('unsigned', 77, 4), ('bigint', 106, 5)]:
+            data = json.loads((directory / f'clever-{name}-before.json').read_text())
+            self.assertEqual(sum(b['failures'] for b in data['batches']), failures)
+            witnesses = [f for b in data['batches'] for f in b['findings']]
+            self.assertEqual(len(witnesses), reductions)
+            for witness in witnesses:
+                self.assertEqual(witness['difference']['category'], 'worker')
+                self.assertIn('unsupported', witness['difference']['error'])
 
     def test_v_wide_replay(self):
         from hashlib import sha256

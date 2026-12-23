@@ -1682,6 +1682,17 @@
         "nim-dependent-unsigned-before.json": "Nim history and reduction",
         "unsigned64.json": "Unsigned scalar history"
       }
+    },
+    {
+      "id": "F207",
+      "category": "Integers",
+      "title": "Moving a four-value interval by one changes the sampler",
+      "case": "Keep the seed, budget and number of choices fixed. When the upper bound first reaches 2¹²⁷, the second draw changes from offset one to offset zero.",
+      "body": "Let **P** be 2¹²⁷. Draw one integer per callback with seed 42 and budget eight. Subtract the lower bound from each draw so that all three rows use the same scale.\n\n| Inclusive interval | Offsets in callback order |\n| --- | --- |\n| [P − 4, P − 1] | 0, 1, 2, 2, 1, 2, 3, 1 |\n| [P − 3, P] | 0, 0, 2, 0, 2, 0, 2, 3 |\n| [P − 2, P + 1] | 0, 0, 2, 0, 2, 0, 2, 3 |\n\nThe first interval fits in a signed 128-bit integer. Its endpoints round to the same binary64 value, so the distribution cannot resolve the four choices through floating-point arithmetic alone. For ordinary random draws the reference falls back to integer multiplication. The next interval crosses the signed limit and uses a different algorithm that samples a magnitude and fills its low bits.\n\n[The direct check](properties/test_wide_intervals.py) also changes a recorded bound without changing the public draw. A comparison that rounded both endpoints to binary64 would miss the edit.\n\nThe table covers 126 placements at powers of two with exponents 127, 128 and 1,024. Each positive interval is paired with its signed reflection using **−x − 1**. All 33 paths matched these generation histories. Failure shrinking is a separate test.\n\nIn the [earlier Clever run](properties/reports/clever-bigint-before.json), 106 of 144 inputs reached unsupported domains. All 33 paths matched the [1,653-case rerun and expansion](properties/reports/native-bigint-matrix.json), which includes those inputs, five reductions and 1,504 new programs. A separate [historical comparison](properties/reports/native-bigint-history-matrix.json) covers Blood, Clever, Racket and V.",
+      "matrix": "wide-intervals-matrix.json",
+      "campaigns": {
+        "wide-intervals.json": "Seven spans, three endpoint positions and both signs at each power"
+      }
     }
   ]
 }
