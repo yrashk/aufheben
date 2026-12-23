@@ -14,8 +14,10 @@
   (if (and (integer? x) (>= (abs (bigint x)) 9223372036854775808N))
     ["integer" (str x)] x))
 
-(defn- generator [{:keys [kind p lo hi scale offset parts minimum maximum element value values divisor]}]
+(defn- generator [{:keys [kind p lo hi scale offset parts minimum maximum element value values divisor depth leaves]}]
   (case kind
+    "tree" (g/recursive {:max-depth depth :max-leaves leaves} (g/wide-integer lo hi)
+                        (fn [child] (g/tuple child child)))
     "permutation" (g/permutation values)
     "subsequence" (g/subsequence {:min-size minimum :max-size maximum} values)
     "dict" (g/dictionary {:min-size minimum :max-size maximum} values (g/boolean))
@@ -41,7 +43,7 @@
     ("tuple" "branch") (every? supported? parts)
     "sequence" (supported? element)
     "list" (or (nil? fail_at) (and (or (< minimum maximum) (= 2 minimum maximum)) (= 0 lo)))
-    ("permutation" "subsequence" "dict" "integer" "dependent" "affine" "weighted" "boolean" "constant" "sample" "set" "unique" "filter" "flatmap") true
+    ("tree" "permutation" "subsequence" "dict" "integer" "dependent" "affine" "weighted" "boolean" "constant" "sample" "set" "unique" "filter" "flatmap") true
     false))
 
 (defn run [request]

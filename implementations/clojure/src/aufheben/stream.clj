@@ -165,3 +165,12 @@
         (into (subvec xs 0 c) (subvec xs a))
         (let [src (if (neg? (word root)) (subvec xs a b) (subvec xs c d))]
           (vec (concat (subvec xs 0 a) src (subvec xs b c) src (subvec xs d))))))))
+
+(defn leaf-target
+  "Uniform integer in [2, maximum] using a 64-bit multiply and carry."
+  [{:keys [state]} maximum]
+  (let [size (pow2 64) n (dec maximum)
+        product #(let [x (word state)] (*' n (if (neg? x) (+ size x) x)))
+        x (product)
+        high (quot (if (> (mod x size) (- size n)) (+ x (quot (product) size)) x) size)]
+    (+ 2 (long high))))

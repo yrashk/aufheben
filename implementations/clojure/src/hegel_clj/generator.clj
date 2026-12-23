@@ -1,6 +1,7 @@
 (ns hegel-clj.generator
   (:refer-clojure :exclude [boolean long vector set filter])
-  (:require [aufheben.stream :as stream]))
+  (:require [aufheben.stream :as stream]
+            [aufheben.recursion :as recursion]))
 
 (defrecord Generator [sample])
 (defn generator? [g] (instance? Generator g))
@@ -12,9 +13,10 @@
           (fn [{:keys [nodes spans] :as tc}]
             (let [start (count @nodes) slot (count @spans)]
               (vswap! spans conj nil)
-              (let [v (sample tc)]
-                (vswap! spans assoc slot [label [start (count @nodes)]])
-                v))))
+              (try (sample tc)
+                   (finally
+                     ;; Abandoned recursive branches also participate in span copying.
+                     (vswap! spans assoc slot [label [start (count @nodes)]]))))))
          :shape label))
 
 (defn just [x] (grouped :constant (constantly x)))
@@ -165,3 +167,36 @@
 (defn dictionary "Draw keys without replacement, drawing a value after each key."
   [opts keys value-gen]
   (selection :dictionary opts keys value-gen))
+
+(defn- leaf-target [tc maximum]
+  ((:sample
+    (grouped :int
+      #(choice % "integer" {:min_value 2 :max_value maximum :shrink_towards 0 :weights nil}
+               false (fn [x] (and (integer? x) (<= 2 x maximum)))
+               (fn [rng] (if rng (stream/leaf-target rng maximum) 2)) (min 3 maximum)))) tc))
+
+(defn recursive
+  "Generate a leaf or a branch built from a generator of smaller children."
+  ([leaf branch] (recursive {} leaf branch))
+  ([{:keys [max-depth max-leaves] :or {max-depth 32 max-leaves 100}} leaf branch]
+   (when-not (and (integer? max-depth) (<= 0 max-depth Integer/MAX_VALUE)
+                  (integer? max-leaves) (<= 0 max-leaves Long/MAX_VALUE)
+                  (generator? leaf) (ifn? branch))
+     (throw (IllegalArgumentException. "invalid recursive generator")))
+   (grouped :recursive
+     (fn [tc]
+       (let [decision (fn [p forced generate]
+                        ((:sample (grouped :bool
+                                    #(choice % "boolean" {:p p} forced
+                                             (fn [x] (and (boolean? x) (or (not forced) (false? x))))
+                                             generate (not forced)))) tc))
+             choose? (fn [p]
+                       (decision p (zero? p) #(if (and % (pos? p)) (stream/coin % p) false)))
+             target (if (and (>= max-leaves 2) (choose? 0.75)) (leaf-target tc max-leaves) 1)]
+         (recursion/draw max-depth max-leaves target choose?
+                         #((:sample leaf) tc)
+                         (fn [child]
+                           (let [g (branch (grouped :recursive (fn [_] (child))))]
+                             ((:sample g) tc)))
+                         (fn [again forced]
+                           (decision 0.5 forced #(if (and % (not forced)) again false)))))))))

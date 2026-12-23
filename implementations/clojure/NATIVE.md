@@ -66,3 +66,12 @@ by passes that improved values and then by idle passes. Ties retain
 their previous order. Moving a sum between positions has its own
 priority, separate from lowering two values together. Fixed pairs
 take a separate path because they have no continuation flags.
+
+Both paths share [recursive generation](src/aufheben/recursion.clj)
+and the [generator constructor](src/hegel_clj/generator.clj).
+The target uses one unsigned 64-bit multiplication with a second draw
+on carry. Completed branches update the estimate of children per branch.
+The generator keeps choices and span boundaries from abandoned attempts,
+halves the target on each retry and interrupts after nine unsuccessful
+attempts. Replay reads the target from the tape and checks its bounds
+before converting it to a JVM long for the shift.

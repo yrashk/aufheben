@@ -32,9 +32,9 @@ checksum-pinned jars to build/deps and works offline once cached.
 ./upstream.sh
 ```
 
-On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 396 assertions,
-637 complete fixture runs (22,058 callbacks) and 198 separate failure replays.
-102 unsupported runs were skipped. The optional upstream script downloads
+On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 411 assertions,
+643 complete fixture runs (22,250 callbacks) and 198 separate failure replays.
+96 unsupported runs were skipped. The optional upstream script downloads
 the pinned generator test source into build/, verifies its hash and runs
 the original filter, just, sampled-from, boolean and integer test forms with local imports.
 The clojure.test integration suppresses intermediate reports, so the summary
@@ -46,7 +46,7 @@ Supported settings are seed, test-cases, reproduce-failure and filter
 suppression. The local :observe hook exposes callback events.
 The worker uses g/wide-integer for bounds outside signed long. It supports
 booleans, weighted booleans, integer and affine draws, filtering, tuples,
-alternatives, bounded vectors, unique vectors, sets, positional collections
+alternatives, recursive trees, bounded vectors, unique vectors, sets, positional collections
 and dependent draws. Shrinking checks cover scalar choices, fixed pairs
 and variable integer vectors with a sum threshold. Other failures
 receive confirmation and final replay without general shrinking. Unbounded collections, floating-point and text generators, state machines, statistics,
@@ -216,3 +216,19 @@ checks 198 callbacks. After accepting a deletion on callback 131,
 the engine tries `[3, 0, 3]`. It reaches `[1, 1, 1]` five probes later.
 The [saved programs](../../properties/README.md#checking-list-callbacks-across-workers)
 also cover fixed pairs and cases where optional elements are necessary.
+
+### Recursive generators
+
+Both frontends expose `g/recursive`. The branch function receives a
+generator for smaller children. These limits apply to each top-level draw.
+
+```clojure
+(def tree (g/recursive {:max-depth 5 :max-leaves 8}
+                       (g/long 0 3) (fn [child] (g/tuple child child))))
+(h/sample {:seed 0 :test-cases 1} tree)
+```
+
+The two frontends matched 604 saved binary tree programs and 96 fresh
+ones with varied budgets. The [native tests](test/aufheben/properties.clj)
+cover a discarded attempt and replay a failing tree against both the
+original and a changed property. General tree shrinking remains open.

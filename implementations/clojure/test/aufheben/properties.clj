@@ -259,3 +259,31 @@
     (is (true? (:accepted (@events 130))))
     (is (= [[3 0 3] [3 1 3] [3 3 0] [3 3 1] [3 3 2] [1 1 1]]
            (mapv (comp first :draws) (subvec @events 131 137))))))
+
+(deftest recursive-budget-and-replay
+  (let [pair #(g/tuple % %)
+        leaf (g/long 0 3)
+        one (g/recursive {:max-depth 10 :max-leaves 1} leaf pair)
+        events (atom [])
+        report (h/test! {:seed 3 :test-cases 16 :observe #(swap! events conj %)}
+                 (assert (integer? (h/draw! one))))]
+    (is (= :passed (:status report)))
+    ;; The first attempt drew 3, then exhausted the budget at the right leaf.
+    (is (= [true false 3 false false 0 false]
+           (mapv :value (:choice_nodes (@events 5)))))
+    (is (= [0] (:draws (@events 5))))
+    (let [tree (g/recursive {:max-depth 5 :max-leaves 8} leaf pair)
+          body (fn [_] (h/let [t tree] (assert (integer? t))))
+          r (h/test-fn! {:seed 0 :test-cases 1} body)
+          failure (first (:failures r))
+          tape (:reproduce-blob failure)
+          again (h/test-fn! {:reproduce-failure tape} body)
+          fixed (h/test! {:reproduce-failure tape} (assert (vector? (h/draw! tree))))]
+      (is (= {"t" [[[[0 2] 1] 3] [3 [[2 0] 1]]]} (:draws failure)))
+      (is (= :failed (:status again)))
+      (is (= (:draws failure) (get-in again [:failures 0 :draws])))
+      (is (= tape (get-in again [:failures 0 :reproduce-blob])))
+      (is (= :error (:status fixed)))
+      (is (= "Did not reproduce" (:error fixed))))
+    (is (thrown? IllegalArgumentException (g/recursive {:max-depth -1} leaf pair)))
+    (is (thrown? IllegalArgumentException (g/recursive {:max-leaves -1} leaf pair)))))
