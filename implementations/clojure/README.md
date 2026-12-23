@@ -264,8 +264,8 @@ exercise predicates on the count, including filtered failure windows with
 a maximum through ten, and zero minima with a maximum through 65.
 General reductions of arbitrary predicates on the elements remain open.
 
-The independent frontend matched 228 fresh varied-budget programs and
-the adaptation matched 380 at a separate seed. Each passed 1,457 replay
+The independent frontend matched 216 fresh varied-budget programs and
+the adaptation matched 360 at a separate seed. Each passed 1,457 replay
 checks including 128 changed predicates and 128 removed predicates.
 From `properties/` with the oracle environment active, run
 
