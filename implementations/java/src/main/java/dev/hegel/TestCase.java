@@ -134,10 +134,8 @@ public final class TestCase {
     public double generateFloat(int width, double low, double high, boolean nan, boolean infinity,
                                 boolean excludeMin, boolean excludeMax, double minimum) {
         if (width!=32 && width!=64) throw new InvalidArgument("Invalid float width");
-        if (excludeMin) low = Double.doubleToRawLongBits(low)==Long.MIN_VALUE ? 0.0 :
-            width==32 ? Math.nextUp((float)low) : Math.nextUp(low);
-        if (excludeMax) high = Double.doubleToRawLongBits(high)==0 ? -0.0 :
-            width==32 ? Math.nextDown((float)high) : Math.nextDown(high);
+        if (excludeMin) low = width==32 ? Math.nextUp((float)low) : Math.nextUp(low);
+        if (excludeMax) high = width==32 ? Math.nextDown((float)high) : Math.nextDown(high);
         if (Double.isNaN(low) || Double.isNaN(high) || Double.compare(low,high)>0)
             throw new InvalidArgument("Invalid float bounds");
         var sampler = new Floating(rng,width,low,high,nan,infinity,minimum);

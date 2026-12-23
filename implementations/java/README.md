@@ -316,3 +316,14 @@ scanner checks that length, including inside child records. A text
 draw also checks Unicode scalar validity and alphabet membership.
 The [native regression](src/test/java/dev/hegel/MixedReplayTest.java)
 covers both surrogate endpoints, U+110000, 0xffffffff and truncation.
+
+### Open floating-point endpoints
+
+In a float program, `lo_open` and `hi_open` exclude their respective
+bounds. Both default to false. The worker steps inward at the requested
+width before deriving the minimum nonzero magnitude. This example
+leaves a single value, the smallest positive binary32 subnormal.
+
+```json
+{"seed":1,"budget":1,"program":{"kind":"float","width":32,"lo":-0.0,"lo_open":true,"hi":2.802596928649634e-45,"hi_open":true}}
+```

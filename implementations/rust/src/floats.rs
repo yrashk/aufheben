@@ -16,6 +16,30 @@ struct Domain {
     mantissa: u32,
 }
 
+fn inclusive_bounds(
+    width: u32,
+    mut lo: f64,
+    mut hi: f64,
+    exclude_min: bool,
+    exclude_max: bool,
+) -> (f64, f64) {
+    if exclude_min {
+        lo = if width == 32 {
+            (lo as f32).next_up() as f64
+        } else {
+            lo.next_up()
+        };
+    }
+    if exclude_max {
+        hi = if width == 32 {
+            (hi as f32).next_down() as f64
+        } else {
+            hi.next_down()
+        };
+    }
+    (lo, hi)
+}
+
 impl Domain {
     fn new(width: u32, lo: f64, hi: f64) -> Self {
         let (exponent, mantissa, normal, tiny, largest) = match width {
@@ -310,6 +334,20 @@ impl TestCase {
         self.draw_float(Domain::new(width, lo, hi))
     }
 
+    /// Adjust the endpoints at the requested width before deriving the
+    /// default minimum magnitude from the resulting closed interval.
+    pub fn float_interval(
+        &self,
+        width: u32,
+        lo: f64,
+        hi: f64,
+        exclude_min: bool,
+        exclude_max: bool,
+    ) -> f64 {
+        let (lo, hi) = inclusive_bounds(width, lo, hi, exclude_min, exclude_max);
+        self.float(width, lo, hi)
+    }
+
     /// Adapter entry after frontend validation of optional bounds.
     #[doc(hidden)]
     #[allow(clippy::too_many_arguments)]
@@ -324,20 +362,7 @@ impl TestCase {
         exclude_max: bool,
         snm: f64,
     ) -> f64 {
-        if exclude_min {
-            lo = if width == 32 {
-                (lo as f32).next_up() as f64
-            } else {
-                lo.next_up()
-            };
-        }
-        if exclude_max {
-            hi = if width == 32 {
-                (hi as f32).next_down() as f64
-            } else {
-                hi.next_down()
-            };
-        }
+        (lo, hi) = inclusive_bounds(width, lo, hi, exclude_min, exclude_max);
         if !allow_infinity {
             assert!(lo != f64::INFINITY && hi != f64::NEG_INFINITY);
             if width == 32 {

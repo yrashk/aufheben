@@ -141,10 +141,12 @@ fn draw_inner(tc: &TestCase, p: &J) -> J {
     match p["kind"].as_str().unwrap() {
         "float" => {
             let bound = |k: &str, d| p.get(k).map_or(d, |x| x.as_f64().unwrap());
-            let x = tc.float(
+            let x = tc.float_interval(
                 u32::try_from(int(&p["width"])).unwrap(),
                 bound("lo", f64::NEG_INFINITY),
                 bound("hi", f64::INFINITY),
+                p["lo_open"] == true,
+                p["hi_open"] == true,
             );
             json!(["f64", format!("{:016x}", x.to_bits())])
         }
@@ -845,4 +847,24 @@ fn boolean_copy_preserves_forced_endpoint() {
         "kind":"tuple", "parts":[{"kind":"weighted","p":0.0},{"kind":"boolean"}]
     }}));
     assert_eq!(result["trace"][10]["draws"], json!([[false, true]]));
+}
+
+#[test]
+fn exclusive_float_bounds_skip_both_signed_zeros() {
+    for width in [32, 64] {
+        let tiny = if width == 32 {
+            f32::from_bits(1) as f64
+        } else {
+            f64::from_bits(1)
+        };
+        let result = run(&json!({"seed":1, "budget":2, "program":{
+            "kind":"float","width":width,"lo":-0.0,"lo_open":true,"hi":2.0*tiny,"hi_open":true
+        }}));
+        for event in result["trace"].as_array().unwrap() {
+            let node = &event["choice_nodes"][0];
+            assert_eq!(node["constraints"]["min_value"], tiny);
+            assert_eq!(node["constraints"]["max_value"], tiny);
+            assert_eq!(node["value"], tiny);
+        }
+    }
 }

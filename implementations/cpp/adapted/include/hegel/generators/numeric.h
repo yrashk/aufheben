@@ -250,19 +250,13 @@ namespace hegel::generators {
       private:
         bool subnormal_default(bool has_min, bool has_max,
                                double smallest_normal) const {
-            if (has_min && has_max) {
-                if (min_ == max_) {
-                    return -smallest_normal < min_ && min_ < smallest_normal;
-                }
-                return min_ < smallest_normal && max_ > -smallest_normal;
-            }
-            if (has_min) {
-                return min_ < smallest_normal;
-            }
-            if (has_max) {
-                return max_ > -smallest_normal;
-            }
-            return true;
+            // Resolve the default at the actual precision. An excluded
+            // last subnormal can leave only normal values in the domain.
+            const auto inf = std::numeric_limits<Drawn>::infinity();
+            const auto low = exclude_min_ ? std::nextafter(Drawn(min_), inf) : min_;
+            const auto high = exclude_max_ ? std::nextafter(Drawn(max_), -inf) : max_;
+            return (!has_min || low < smallest_normal) &&
+                   (!has_max || high > -smallest_normal);
         }
 
         double min_;

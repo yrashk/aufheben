@@ -95,7 +95,9 @@ public final class Check {
                        "fail_through","suppress_filter").containsAll(p.keySet());
             case "boolean" -> p.size()==1;
             case "float" -> p.has("width") && (p.get("width").getAsInt()==32 || p.get("width").getAsInt()==64)
-                && p.size()==2+(p.has("lo") ? 1 : 0)+(p.has("hi") ? 1 : 0);
+                && (!p.has("lo_open") || p.has("lo") && p.getAsJsonPrimitive("lo_open").isBoolean())
+                && (!p.has("hi_open") || p.has("hi") && p.getAsJsonPrimitive("hi_open").isBoolean())
+                && Set.of("kind","width","lo","hi","lo_open","hi_open").containsAll(p.keySet());
             case "weighted" -> p.size()==2 && p.has("p");
             default -> false;
         };
@@ -208,15 +210,21 @@ public final class Check {
         return switch (p.get("kind").getAsString()) {
             case "boolean" -> Generators.booleans();
             case "float" -> {
+                boolean openMin = p.has("lo_open") && p.get("lo_open").getAsBoolean();
+                boolean openMax = p.has("hi_open") && p.get("hi_open").getAsBoolean();
                 if (p.get("width").getAsInt()==32) {
                     var g = Generators.floats();
-                    if (p.has("lo")) g = g.min(p.get("lo").getAsFloat());
-                    if (p.has("hi")) g = g.max(p.get("hi").getAsFloat());
+                    if (openMin) g = g.minValueExclusive(p.get("lo").getAsFloat());
+                    else if (p.has("lo")) g = g.min(p.get("lo").getAsFloat());
+                    if (openMax) g = g.maxValueExclusive(p.get("hi").getAsFloat());
+                    else if (p.has("hi")) g = g.max(p.get("hi").getAsFloat());
                     yield g;
                 }
                 var g = Generators.doubles();
-                if (p.has("lo")) g = g.min(p.get("lo").getAsDouble());
-                if (p.has("hi")) g = g.max(p.get("hi").getAsDouble());
+                if (openMin) g = g.minValueExclusive(p.get("lo").getAsDouble());
+                else if (p.has("lo")) g = g.min(p.get("lo").getAsDouble());
+                if (openMax) g = g.maxValueExclusive(p.get("hi").getAsDouble());
+                else if (p.has("hi")) g = g.max(p.get("hi").getAsDouble());
                 yield g;
             }
             case "weighted" -> Generators.weightedBooleans(p.get("p").getAsDouble());

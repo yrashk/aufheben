@@ -46,7 +46,9 @@ bool supported(const json& p) {
         number(p.at("divisor")) > 0 && bound(p.at("hi")) <= INT64_MAX;
     if (k == "flatmap") return p.size()==3 && bound(p.at("lo")) >= 0 && bound(p.at("hi")) <= INT64_MAX;
     if (k == "float") return (p.at("width")==32 || p.at("width")==64) &&
-        p.size() == 2u+p.contains("lo")+p.contains("hi");
+        (!p.contains("lo_open") || (p.contains("lo") && p.at("lo_open").is_boolean())) &&
+        (!p.contains("hi_open") || (p.contains("hi") && p.at("hi_open").is_boolean())) &&
+        p.size() == 2u+p.contains("lo")+p.contains("hi")+p.contains("lo_open")+p.contains("hi_open");
     if (k == "characters")
         return p.size() == 6 && p.contains("codec") && p.contains("include_characters") &&
                p.contains("exclude_characters") && number(p.at("min_codepoint")) <= 0x10ffff &&
@@ -103,8 +105,10 @@ Wide draw_integer(hegel::TestCase& tc, const json& p) {
 
 template<class T> hegel::Labeled<json> float_generator(const json& p) {
     gs::FloatsParams<T> params;
-    if (p.contains("lo")) params.min_value = p.at("lo").get<T>();
-    if (p.contains("hi")) params.max_value = p.at("hi").get<T>();
+    if (p.value("lo_open", false)) params.min_value_exclusive = p.at("lo").get<T>();
+    else if (p.contains("lo")) params.min_value = p.at("lo").get<T>();
+    if (p.value("hi_open", false)) params.max_value_exclusive = p.at("hi").get<T>();
+    else if (p.contains("hi")) params.max_value = p.at("hi").get<T>();
     return {"float",[gen=gs::floats<T>(params)](hegel::TestCase& tc) {
         double value = tc.draw(gen);
         auto& x = std::get<hegel::FloatChoice>(tc.choices().back());

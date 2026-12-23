@@ -15,8 +15,10 @@ struct Failure {};
 
 template<class T> auto float_generator(const json& p) {
     gs::FloatsParams<T> options{};
-    if (p.contains("lo")) options.min_value = p.at("lo").get<T>();
-    if (p.contains("hi")) options.max_value = p.at("hi").get<T>();
+    if (p.value("lo_open", false)) options.min_value_exclusive = p.at("lo").get<T>();
+    else if (p.contains("lo")) options.min_value = p.at("lo").get<T>();
+    if (p.value("hi_open", false)) options.max_value_exclusive = p.at("hi").get<T>();
+    else if (p.contains("hi")) options.max_value = p.at("hi").get<T>();
     return gs::floats<T>(options);
 }
 

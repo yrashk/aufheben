@@ -135,3 +135,14 @@ value and retains binary64 NaN payloads. The typed builder returns an
 actual `f32` or `f64`. A typed `f32` cannot retain every binary64 NaN
 payload. The original choice stays on the tape. General float shrinking
 and upstream printing support remain open.
+
+### Open floating-point endpoints
+
+In a float program, `lo_open` and `hi_open` exclude their respective
+bounds. Both default to false. The worker steps inward at the requested
+width before deriving the minimum nonzero magnitude. This example
+leaves a single value, the smallest positive binary32 subnormal.
+
+```json
+{"seed":1,"budget":1,"program":{"kind":"float","width":32,"lo":-0.0,"lo_open":true,"hi":2.802596928649634e-45,"hi_open":true}}
+```

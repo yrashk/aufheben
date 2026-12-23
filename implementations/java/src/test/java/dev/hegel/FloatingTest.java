@@ -70,6 +70,13 @@ class FloatingTest {
         },SETTINGS);
     }
 
+    @Test void exclusiveZeroSkipsBothSigns() {
+        Hegel.test(tc -> {
+            assertEquals(Float.MIN_VALUE, tc.draw(floats().minValueExclusive(-0f).max(Float.MIN_VALUE)));
+            assertEquals(-Double.MIN_VALUE, tc.draw(doubles().min(-Double.MIN_VALUE).maxValueExclusive(0.0)));
+        },SETTINGS);
+    }
+
     @Test void invalidBoundsAndExclusiveEndpoints() {
         assertThrows(IllegalArgumentException.class, () -> doubles().min(0.).max(-0.));
         assertThrows(IllegalArgumentException.class, () -> floats().max(Float.NaN));

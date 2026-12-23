@@ -156,3 +156,14 @@ native child. It shares the [C++ engine and tests](../NATIVE.md#child-streams).
 Use `auto&& child = tc.branch();` with either frontend. See the
 [guide](../README.md#child-streams) for the supported shrink shapes and
 how to repeat the comparisons.
+
+### Open floating-point endpoints
+
+In a float program, `lo_open` and `hi_open` exclude their respective
+bounds. Both default to false. The worker steps inward at the requested
+width before deriving the minimum nonzero magnitude. This example
+leaves a single value, the smallest positive binary32 subnormal.
+
+```json
+{"seed":1,"budget":1,"program":{"kind":"float","width":32,"lo":-0.0,"lo_open":true,"hi":2.802596928649634e-45,"hi_open":true}}
+```

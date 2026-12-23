@@ -325,3 +325,14 @@ Booleans on the parent, then draw another integer on the child. The worker
 had registered only the primitive span of each parent integer. Restoring
 the generator span as well makes the copy pass select the same group as
 the reference. Both workers now draw `[0, 0, true, false, 0]` on that call.
+
+### Open floating-point endpoints
+
+In a float program, `lo_open` and `hi_open` exclude their respective
+bounds. Both default to false. The worker steps inward at the requested
+width before deriving the minimum nonzero magnitude. This example
+leaves a single value, the smallest positive binary32 subnormal.
+
+```json
+{"seed":1,"budget":1,"program":{"kind":"float","width":32,"lo":-0.0,"lo_open":true,"hi":2.802596928649634e-45,"hi_open":true}}
+```

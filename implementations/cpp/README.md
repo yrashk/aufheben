@@ -546,3 +546,14 @@ python recheck.py /tmp/cpp257.json --replay --check-fixed --exact-blob "${worker
 python recheck.py reports/clone-{pair,limits,sibling-bounds}-before.json --reduced-only --replay --check-fixed --exact-blob "${workers[@]}"
 python clone_replay.py /tmp/cpp257.json "${workers[@]}"
 ```
+
+### Open floating-point endpoints
+
+In a float program, `lo_open` and `hi_open` exclude their respective
+bounds. Both default to false. The worker steps inward at the requested
+width before deriving the minimum nonzero magnitude. This example
+leaves a single value, the smallest positive binary32 subnormal.
+
+```json
+{"seed":1,"budget":1,"program":{"kind":"float","width":32,"lo":-0.0,"lo_open":true,"hi":2.802596928649634e-45,"hi_open":true}}
+```

@@ -71,7 +71,11 @@ final class Floats {
         }
 
         double smallestNormal = width == 32 ? Float.MIN_NORMAL : Double.MIN_NORMAL;
-        boolean subnormal = allowSubnormal != null ? allowSubnormal : subnormalDefault(min, max, smallestNormal);
+        // Derive the default from the values left after endpoint exclusion.
+        Double first = min, last = max;
+        if (excludeMin) first = width == 32 ? Math.nextUp(min.floatValue()) : Math.nextUp(min);
+        if (excludeMax) last = width == 32 ? Math.nextDown(max.floatValue()) : Math.nextDown(max);
+        boolean subnormal = allowSubnormal != null ? allowSubnormal : subnormalDefault(first, last, smallestNormal);
         if (subnormal) {
             if (hasMin && min >= smallestNormal) {
                 throw new IllegalArgumentException(what

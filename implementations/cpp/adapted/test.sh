@@ -33,6 +33,7 @@ grep -q mismatch "$negative/error"
 sh test_list_replay.sh build/adapted-worker
 sh test_tree_replay.sh build/adapted-worker
 sh test_address_replay.sh build/adapted-worker
+sh test_float_open.sh build/adapted-worker
 
 # F167. Both paths yield 0, but only the correct last callback has a retry.
 tree='{"program":{"kind":"tree","depth":2,"leaves":1,"lo":0,"hi":0},"seed":["integer","15998078693349660343"],"budget":12}'
