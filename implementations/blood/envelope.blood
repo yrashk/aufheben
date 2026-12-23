@@ -16,6 +16,8 @@ fn envelope(raw: [u8]) -> str {
     std.enc.base64_str(data,.Standard)
 }
 
+const MAX_TAPE_BYTES: u64 = 65536
+
 fn payload(blob: str) -> Option<Vec<u8>> {
     if blob.len() > 87384 || blob.len()%4 != 0 { return .None }
     let bytes = std.enc.base64_decode_vec(blob,.Standard) ?? []
@@ -25,8 +27,8 @@ fn payload(blob: str) -> Option<Vec<u8>> {
     if bytes[0] == 0 {
         for b in raw { plain.push(b) }
     } else if bytes[0] == 1 {
-        plain = std.compress.deflate.inflate_zlib(raw,std.compress.deflate.Options { max_out: 65536 }) ?? []
+        plain = std.compress.deflate.inflate_zlib(raw,std.compress.deflate.Options { max_out: MAX_TAPE_BYTES }) ?? []
     } else { return .None }
-    if plain.len() < 4 || plain.len() > 65536 { return .None }
+    if plain.len() < 4 || plain.len() > MAX_TAPE_BYTES { return .None }
     .Some(plain)
 }

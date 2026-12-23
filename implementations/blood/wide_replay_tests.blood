@@ -76,3 +76,52 @@ test "a legacy unsigned 128-bit value permits only a complete declared suffix" {
         return }
     assert read_count(prefix,0) == 1 && prefix[5] == 10 && read_count(prefix,6) == 17
 }
+
+test "long sign extensions canonicalize without truncating significant words" {
+    let edge = whole(1).shl(4095)
+    for value in [edge.clone(),edge.neg(),edge.neg().sub(whole(1))] {
+        let g = WideIntegers { low: value.clone(), high: value.clone() }
+        let .Some(blob) = g.blob(value) else { assert false
+            return }
+        let .Some(raw) = payload(blob) else { assert false
+            return }
+        let size: u64 = if value == edge.neg() { 512 } else { 513 }
+        assert read_count(raw,6) == size && raw.len() == 10+size
+        let extra: u8 = if value.is_neg() { 255 } else { 0 }
+        raw[6] = raw[6]+2
+        raw.push(extra)
+        assert wide_from_blob(envelope(raw)).is_none()
+        raw.push(extra)
+        let plain: Vec<u8> = [0]
+        for b in raw { plain.push(b) }
+        for extended in [std.enc.base64_str(plain,.Standard),envelope(raw)] {
+            let replayed = g.replay(extended) { x => Verdict.Fail }
+            let .Some(e) = replayed else { assert false
+                return }
+            assert e.draw == value && g.blob(e.draw) == Option.Some(blob.clone())
+            let invalid = WideIntegers { low: value.add(whole(1)), high: value.clone() }
+            let rejected = invalid.inspect(extended) { x => Verdict.Fail }
+            assert rejected.is_none()
+        }
+    }
+}
+
+test "wide replay evaluates both inclusive edges and returns a changed verdict" {
+    let value = whole(1).shl(1153).add(whole(7))
+    let low = value.sub(whole(1))
+    let high = value.add(whole(1))
+    let g = WideIntegers { low: low.clone(), high: high.clone() }
+    let .Some(blob) = g.blob(value) else { assert false
+        return }
+    let x = wide_wire(value)
+    let a = wide_wire(low)
+    let b = wide_wire(high)
+    for bound in [a.clone(),x.clone(),b.clone()] {
+        let program = "{\"kind\":\"integer\",\"lo\":$a,\"hi\":$b,\"fail_at\":$bound,\"fail_through\":$bound}"
+        let response = handle("{\"op\":\"replay\",\"program\":$program,\"blob\":\"$blob\"}")?
+        let replay = std.json.Cursor.new(response)
+        let expected = if bound == x { "fail" } else { "pass" }
+        assert replay.field("event")?.field("verdict")?.as_str()? == expected
+        assert replay.field("blob")?.as_str()? == blob
+    }
+}

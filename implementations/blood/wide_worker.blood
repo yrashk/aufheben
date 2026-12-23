@@ -1,9 +1,13 @@
 namespace hegel
 
 fn read_wide(c: std.json.Cursor) -> Option<std.bigint.BigInt> fails { std.json.Bad } {
-    if c.kind()? == .Number { return .Some(std.bigint.BigInt.from_i64(c.as_i64()?)) }
-    if c.index(0)?.as_str()? != "integer" { return .None }
-    let .Ok(x) = try std.bigint.BigInt.parse(c.index(1)?.as_str()?) else { return .None }
+    let text = if c.kind()? == .Number {
+        std.text.from_utf8_slice(c.raw()?) ?? ""
+    } else {
+        if c.index(0)?.as_str()? != "integer" { return .None }
+        c.index(1)?.as_str()?
+    }
+    let .Ok(x) = try std.bigint.BigInt.parse_radix(text,10) else { return .None }
     .Some(x)
 }
 

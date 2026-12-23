@@ -15,28 +15,36 @@ pub struct WideReport {
 }
 
 fn WideIntegers.valid_scalar(g: WideIntegers) -> bool {
-    !g.dependent && !g.high.sub(g.low).is_neg() && g.low.bit_len() <= 1088 && g.high.bit_len() <= 1088
+    !g.dependent && !g.high.sub(g.low).is_neg()
 }
 
 /// The high bit of the final byte is the sign. Complement the magnitude of
 /// -x-1 for negatives, including an extra all-ones byte when it is needed.
 pub fn WideIntegers.blob(g: WideIntegers, x: std.bigint.BigInt) -> Option<str> {
     if !g.valid_scalar() || !inside(x,g.low,g.high) { return .None }
+    if signed_bytes(x)+10 > MAX_TAPE_BYTES { return .None }
     let raw: Vec<u8> = [1,0,0,0]
     append_wide(mut raw,x)
     .Some(scalar_envelope(raw))
 }
 
+fn signed_bytes(x: std.bigint.BigInt) -> u64 {
+    let bits = if x.is_neg() { x.bit_not().bit_len() } else { x.bit_len() }
+    bits/8+1
+}
+
 fn append_wide(mut raw: Vec<u8>, x: std.bigint.BigInt) {
-    let negative = x.is_neg()
-    let magnitude = if negative { x.neg().sub(whole(1)) } else { x.clone() }
-    let size = magnitude.bit_len()/8 + 1
+    let size = signed_bytes(x)
     raw.push(0)
     raw.push(10)
     raw.push_u32_le(size.to_u32())
-    for i in 0..size {
-        let b = (magnitude.shr(8*i).to_u64_wrapping() & 255).to_u8()
-        raw.push(if negative { 255-b } else { b })
+    // Arithmetic right shifts supply the sign byte in the final word.
+    let offset: u64 = 0
+    while offset < size {
+        let word = x.shr(offset*8).to_u64_wrapping()
+        let n = std.num.min(8u64,size-offset)
+        for j in 0..n { raw.push(((word >> (j*8)) & 255).to_u8()) }
+        offset = offset+n
     }
 }
 
@@ -51,20 +59,19 @@ fn wide_at(raw: [u8], start: u64, end: u64) -> Option<std.bigint.BigInt> {
     let code = raw[start+1]
     let from = start+(if code == 10 { 6 } else { 2 })
     let negative = (code < 5 || code == 10) && end > from && raw[end-1] >= 128
-    let size = end-from
-    if size > 137 {
-        for i in from+137..end {
-            if raw[i] != (if negative { 255 } else { 0 }) { return .None }
-        }
-        size = 137
+    // Retain the sign before skipping redundant sign-extension bytes.
+    // The legacy unsigned formats always start with a zero extension.
+    let pad: u8 = if negative { 255 } else { 0 }
+    let pos = end
+    while pos > from && raw[pos-1] == pad { pos = pos-1 }
+    let x = whole(if negative { -1 } else { 0 })
+    while pos > from {
+        let n = std.num.min(8u64,pos-from)
+        let word: u64 = 0
+        for j in 0..n { word = (word << 8) | raw[pos-1-j].to_u64() }
+        x = x.shl(n*8).add(std.bigint.BigInt.from_u64(word))
+        pos = pos-n
     }
-    let x = whole(0)
-    for j in 0..size {
-        let b = raw[from+size-1-j]
-        x = x.shl(8).add(whole(b.to_i64()))
-    }
-    if negative { x = x.sub(whole(1).shl(8*size)) }
-    if x.bit_len() > 1088 { return .None }
     .Some(x)
 }
 

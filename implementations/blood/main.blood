@@ -43,6 +43,10 @@ fn handle(line: str) -> str fails { std.json.Bad } {
     if kind == "ipv4" || kind == "ipv6" || kind == "uuid" { return address_request(req,p,kind,op)? }
     if kind == "streams" { return branch_request(req,p,op)? }
     if kind == "tree" { return tree_request(req,p,op)? }
+    // A changed predicate can exceed i64 even when both bounds fit.
+    if kind == "integer" && op == "replay" && p.get_field("scale")?.is_none() && p.get_field("offset")?.is_none() {
+        return wide_property(req,p,op)?
+    }
     if (kind == "integer" || kind == "dependent") && !fits(p)? {
         if kind == "integer" && (op == "replay" || (op == "run" && p.get_field("fail_at")?.is_some())) {
             return wide_property(req,p,op)?

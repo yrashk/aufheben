@@ -151,7 +151,7 @@ This returns a final failing draw of three. Raising the threshold to four invali
 `WideIntegers.generate` accepts arbitrary-precision Blood `BigInt` endpoints.
 The [native tests](wide_tests.blood) include the full unsigned 64-bit
 domain and a two-unit window around 2¹⁰²⁴. They also compare offsets
-when the same interval moves from 2¹²⁹ to 2⁴⁰⁹⁶, beyond the tape limit. With
+when the same interval moves from 2¹²⁹ to 2⁴⁰⁹⁶. With
 `dependent: true` each callback returns two endpoints and a third integer
 between them. The derived interval can use a different sampling method
 from its parents.
@@ -163,7 +163,6 @@ For example, the upper unsigned 64-bit endpoint is
 `["integer", "18446744073709551615"]`.
 
 For a single wide integer, use `WideIntegers.check(settings, predicate)`.
-The failure reducer and replay codec support magnitudes up to 1,088 bits.
 The predicate receives the original `BigInt` on every call, including
 confirmation and shrinking. The reducer works with distances relative to
 the bound nearest zero. An interval near 2⁵¹¹ can therefore shrink exactly
@@ -172,9 +171,24 @@ than 2⁶³ − 6 returns `.None`. Dependent triples support generation only.
 
 `WideIntegers.inspect` returns a final event even when a changed predicate
 passes. `WideIntegers.replay` requires the failure to reproduce. Both check
-the structure of any unused suffix, and `WideIntegers.blob` re-encodes
-only the consumed integer. See the [native tests](wide_replay_tests.blood)
-for a filtered 511-bit threshold and signed byte boundaries.
+the domain and the structure of any unused suffix. The worker compares the
+recorded value with the inclusive `fail_at` and `fail_through` bounds.
+Raising the floor or lowering the ceiling past that value changes the
+verdict to `pass`. Excluding it from the generator interval rejects the
+recording.
+
+The v1 reader accepts raw or zlib-compressed tapes and redundant sign
+bytes. `WideIntegers.blob` writes only the consumed integer, in the
+shortest signed little-endian representation. Replay uses the shared
+64 KiB limit on the decoded tape, including ten bytes of record headers
+for a single variable-width integer. The [native tests](wide_replay_tests.blood)
+check both signs around 2⁴⁰⁹⁵, including a truncated record.
+
+From `properties/`, run all ten replay variants per recorded interval.
+
+```sh
+python wide_replay.py --worker blood ../implementations/blood/worker --out /tmp/blood-wide-replay.json
+```
 
 ## Generate dependent values and sequences
 
