@@ -3890,4 +3890,4 @@ and [original binding results](baselines/README.md#generated-callback-comparison
 The ranked sample does not measure every altered reproduction tape.
 [F220](properties/README.md#forced-list-replay) found a shared disagreement
 on a forced flag in all 33 paths. Racket now matches the reference on this
-probe. The other 32 paths still need the correction.
+probe. The [expanded replay checks](properties/README.md#forced-list-replay) track subsequent repairs.

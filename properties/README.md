@@ -5310,3 +5310,22 @@ rk='racket ../implementations/racket/worker.rkt'
 python list_forced.py --worker racket "$rk" --out /tmp/list-forced-racket.json
 python list_replay.py --worker "$rk" --record /tmp/list-tapes-racket.json --ids racket
 ```
+
+The [expanded comparison](reports/list-markers-first.json) uses 21
+tapes. The initial forced flag takes three values. At the length cap the
+last flag takes the same three values or is omitted. Five negative cases
+require rejection of invalid ordinary flags or elements. The pinned
+oracle reports `DidNotReproduce` on these five cases. The worker checks
+also compare every choice and the decoded canonical blob.
+
+At ef4a6a5, twelve paths passed all 21 probes, plus
+[117 replay checks each](reports/list-markers-first-replay.json). The
+other 21 paths rejected 14 valid altered tapes each. Shrink candidates
+retain their original interruption rules. Filling a forced stop during
+a deletion trial can silently remove expected interrupted callbacks.
+
+```bash
+python list_markers.py "${all[@]}" --out /tmp/list-markers.json
+# Supply --worker COMMAND pairs and corresponding IDs for the repaired paths.
+python list_replay.py "${commands[@]}" --record /tmp/list-marker-replay.json --ids "${ids[@]}"
+```

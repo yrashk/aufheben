@@ -23,6 +23,30 @@ class ListMinima(unittest.TestCase):
         self.assertEqual(sum(f["occurrences"] for f in batch["findings"]), batch["failures"])
         return batch, cases
 
+    def test_list_marker_reports(self):
+        import hashlib
+        from list_markers import PROGRAM, probes
+        root = Path(__file__).parent / "reports"
+        first = json.loads((root / "list-markers-first.json").read_text())
+        replay = json.loads((root / "list-markers-first-replay.json").read_text())
+        self.assertEqual(first["program"], PROGRAM)
+        cases = {k: dict(blob=c["blob"], expected=e) for k, c, e in probes()}
+        self.assertEqual(first["cases"], cases)
+        self.assertEqual(len(cases), 21)
+        self.assertEqual(first["workers"].keys(), json.loads((root / "matrix.json").read_text())["workers"].keys())
+        repaired = set(replay["passing_callbacks"])
+        self.assertEqual(len(repaired), 12)
+        for k in ("revision", "hegeltest", "libhegel"):
+            self.assertEqual(replay[k], first[k])
+        self.assertEqual((replay["failures"], replay["nonfailures"]), (55, 59))
+        self.assertEqual(replay["sha256"], {
+            name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in replay["inputs"]})
+        rejected = {k: "rejected" for k, c in cases.items() if c["expected"] is not None
+                    and k not in ("ordinary-stop-yes", "full-yes-no")}
+        for key, row in first["workers"].items():
+            errors = {} if key in repaired else rejected
+            self.assertEqual(row, dict(matched=21-len(errors), errors=errors), key)
+
     def test_forced_list_replay(self):
         from list_forced import probes
         directory = Path(__file__).parent / "reports"
