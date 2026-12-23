@@ -265,3 +265,33 @@ fn signed_sampler_endpoint_and_carry_cases() {
     assert_eq!(crate::sample128(-1, 1, third, 0), Some(-1));
     assert_eq!(crate::sample128(-1, 1, third, u128::MAX), Some(0));
 }
+
+#[test]
+fn negative_draws() {
+    let failure = stream::check_integer(0, 32, -100, -1, |x| x <= -1).unwrap();
+    assert_eq!(failure, None);
+}
+
+#[test]
+fn legal_positions() {
+    let failure = stream::check_integer(0, 32, 0, 9, |x| {
+        cap_offset(x as u32, 9) == x as u32
+    }).unwrap();
+    assert_eq!(failure, None);
+}
+
+#[test]
+fn callback_reduces_both_sides_and_checks_the_witness() {
+    assert_eq!(stream::check_integer(0, 1, -100, -1, |x| x > -7), Ok(Some((-22, -7))));
+    let (first, best) = stream::check_integer(123, 60, -100, 100, |x| x < 17)
+        .unwrap().unwrap();
+    assert_eq!((first, best), (100, 17));
+    assert_eq!(crate::replay_integer(-100, 100, best), Some(17));
+    assert!(stream::check_integer(0, 0, -1, 1, |_| true).is_err());
+    assert!(stream::check_integer(0, 1, 1, -1, |_| true).is_err());
+    let mut count = 0;
+    assert!(stream::check_integer(0, 2, 0, 0, |_| {
+        count += 1;
+        count > 1
+    }).is_err());
+}

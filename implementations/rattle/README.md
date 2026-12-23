@@ -16,21 +16,19 @@ cd implementations/rattle
 
 ## Write a property
 
-Append this test to `src/tests.rs`, which already imports `Runner`.
+Open [src/tests.rs](src/tests.rs) and find `negative_draws`.
 
 ```rust
 #[test]
 fn negative_draws() {
-    let mut runner = Runner::new(0, 32);
-    for _ in 0..32 {
-        let x = runner.next_case().integer(-100, -1).unwrap();
-        assert!(-100 <= x && x <= -1);
-    }
+    let failure = stream::check_integer(0, 32, -100, -1, |x| x <= -1).unwrap();
+    assert_eq!(failure, None);
 }
 ```
 
-Each call to `next_case` starts a new draw. The explicit loop supplies the trial
-count because this interface has no high-level callback runner.
+The callback returns true if the draw satisfies the bound. The runner checks
+up to 32 cases. A passing run returns `Ok(None)`. On failure you get a pair
+containing the original input and the simpler witness.
 
 ## Run it
 
@@ -52,17 +50,16 @@ immediately.
 
 ## Test a function
 
-Append a second test in the same file. The function `cap_offset` should leave every
+Find `legal_positions` in the same file. The function `cap_offset` should leave every
 legal position unchanged.
 
 ```rust
 #[test]
 fn legal_positions() {
-    let mut runner = Runner::new(0, 32);
-    for _ in 0..32 {
-        let x = runner.next_case().integer(0, 9).unwrap() as u32;
-        assert_eq!(cap_offset(x, 9), x);
-    }
+    let failure = stream::check_integer(0, 32, 0, 9, |x| {
+        cap_offset(x as u32, 9) == x as u32
+    }).unwrap();
+    assert_eq!(failure, None);
 }
 ```
 
@@ -79,8 +76,11 @@ An identity function preserves every legal position. Generate offsets above nine
 
 ## Repeat a failure
 
-Keep seed zero and the 32-case budget. Rerun the same target after the edit. This
-loop stops at the assertion and does not automatically shrink the failure. Restore
-the comparison with `x`.
+Keep seed zero and 32 trials to repeat the search. For a more interesting
+failure, try `stream::check_integer(0, 1, -100, -1, |x| x > -7)`. The
+single random draw is −22. Bisection toward −1 finds −7. Save that value
+as a regression. The runner checks the final witness again and reports
+an error if the failure disappears.
 
-**API gap** This test needs an explicit loop. A callback runner with automatic shrinking is missing.
+A passing midpoint can hide another failing interval. For a predicate with
+disconnected failures, the returned witness need not be the closest to zero.

@@ -574,3 +574,47 @@ impl Case {
         ((draw.to_bits() >> 52) as usize).saturating_sub(1022)
     }
 }
+
+/// Test a deterministic predicate. On failure return (first, reduced).
+/// Probe the closest value to zero, then bisect the failing side. This
+/// preserves a witness even when failures are not monotone.
+pub fn check_integer(
+    seed: u64,
+    budget: usize,
+    lo: i32,
+    hi: i32,
+    mut holds: impl FnMut(i32) -> bool,
+) -> Result<Option<(i32, i32)>, &'static str> {
+    if budget == 0 || lo > hi {
+        return Err("invalid budget or bounds");
+    }
+    let mut runner = Runner::new(seed, budget);
+    for _ in 0..budget {
+        let first = runner.next_case().integer(lo, hi).ok_or("unsupported interval")?;
+        if holds(first) {
+            continue;
+        }
+        let mut best = first;
+        let mut good = crate::simplest(lo, hi);
+        if best != good {
+            if !holds(good) {
+                best = good;
+            } else {
+                // Widen before subtraction so the extreme endpoints work.
+                while (best as i64 - good as i64).abs() > 1 {
+                    let mid = ((best as i64 + good as i64) / 2) as i32;
+                    if holds(mid) {
+                        good = mid;
+                    } else {
+                        best = mid;
+                    }
+                }
+            }
+        }
+        if holds(best) {
+            return Err("failure did not reproduce");
+        }
+        return Ok(Some((first, best)));
+    }
+    Ok(None)
+}

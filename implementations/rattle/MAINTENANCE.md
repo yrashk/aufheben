@@ -620,3 +620,11 @@ After an exact decode fails, the worker tries complete prefixes through
 a second stream while checking the first stream's checksum. Longer first
 streams with trailing bytes remain unsupported. Prefix selection, the
 base64 codec and binding the decoded bytes to choices have test evidence.
+
+## Public integer callbacks
+
+`stream::check_integer` uses the generator and the checked `simplest`
+projection. Bisection is a local reduction strategy with no claim to
+the oracle probe order. Run `./test.sh` for the compatibility check
+(20 tests and 174 frozen runs at introduction). The native Rattle
+workflow runs `./ci.sh` and checks both manual examples in `src/tests.rs`.
