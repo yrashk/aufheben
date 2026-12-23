@@ -1,6 +1,6 @@
 # Rattle
 
-This experimental library uses two parts of [Rattle](https://github.com/anthropics/rattle). Plain Rattle declares contracts for interval operations. Its [Rust dialect](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/dialect/README.md) implements the sampler. Both compile as one Rattle crate in the proposed build. There is no dependency on the Hegel core.
+This experimental library uses two parts of [Rattle](https://github.com/anthropics/rattle). Plain Rattle declares contracts for interval operations. Its [Rust dialect](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/dialect/README.md) implements the sampler. The proposed build places both in one Rattle crate. There is no dependency on the Hegel core.
 
 ## Draw two examples
 
@@ -22,7 +22,7 @@ The budget determines whether to start at the simplest example. With budget one,
 
 Rounding a generated value can take its offset just outside a legal range. The [contract](src/lib.rt) for `cap_offset` requires the returned offset to stay within the span, preserve every legal offset and map an overshoot to the last legal value. During replay, clipping an invalid offset would conceal a mismatch. The separate `contains_offset` contract specifies the exact accept and reject cases. Both functions are marked `#[total]`, asking the checker to establish termination and freedom from panics. The [proof module](proofs/Lib.antt) selects Rattle's default automation.
 
-**The native build and proofs are unverified.** The official compiler bootstrap needs 32 GiB of memory. The test environment had 17 GiB. No claim about a Rattle executable or discharged proof obligations follows from the compatibility checks below.
+**The native build and proofs are unverified.** The official compiler bootstrap needs 32 GiB of memory. The test environment had a 16 GiB memory limit. No claim about a Rattle executable or discharged proof obligations follows from the compatibility checks below.
 
 ## Native build to reproduce
 
