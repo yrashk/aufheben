@@ -4,29 +4,58 @@ import Std
    0.8.9 lazy parsing and equal-weight ordering. See LICENSE.miniz. -/
 namespace Hegel.Internal.ShortDeflate
 
-private def lengths := #[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163]
-private def distances := #[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129]
+private def lengths := #[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258]
+private def distances := #[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257]
 private def order := #[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]
 
-private def longest (src : ByteArray) (i : Nat) : Nat × Nat := Id.run do
-  let mut best := (2,0)
-  for d in [1:i] do
-    let mut n := 0
-    for k in [i:src.size] do
-      if src[k]! != src[k-d]! then break
-      n := n+1
-    if n > best.1 then best := (n,d)
+private def chains (src : ByteArray) : Array Nat := Id.run do
+  let mut prior := Array.replicate src.size 0
+  let mut heads : Std.HashMap Nat Nat := {}
+  for i in [1:src.size-2] do
+    let key := ((src[i]!.toNat <<< 10) ^^^ (src[i+1]!.toNat <<< 5) ^^^ src[i+2]!.toNat) % 32768
+    prior := prior.set! i (heads.getD key 0)
+    heads := heads.insert key i
+  return prior
+
+-- miniz probes up to three links per group. Lazy searches start with the
+-- current length and spend fewer probes when it is already at least 32.
+private def longest (src : ByteArray) (prior : Array Nat) (i start : Nat) : Nat × Nat := Id.run do
+  let limit := min 258 (src.size-i)
+  let mut best := (start,0)
+  let mut j := i
+  for _ in [:(if start >= 32 then 11 else 43)] do
+    let len := best.1
+    if len >= limit then break
+    for _ in [:3] do
+      j := prior[j]!
+      if j == 0 then return best
+      if src[i+len-1]! != src[j+len-1]! || src[i+len]! != src[j+len]! then continue
+      let mut n := 0
+      for k in [:limit] do
+        if src[i+k]! != src[j+k]! then break
+        n := n+1
+      if n > len then best := (n,i-j)
+      break
   return best
 
 private def indexOfBase (xs : Array Nat) (v : Nat) := (xs.filter (· <= v)).size - 1
 
 private def tokens (data : ByteArray) : Array (Nat × Nat × Nat) := Id.run do
   let mut out := #[]
+  let prior := chains data
   let mut i := 0
   for _ in [:data.size] do
     if i >= data.size then break
-    let (n,d) := longest data i
-    if d == 0 || (longest data (i+1)).1 > n then
+    let mut (n,d) := longest data prior i 2
+    for _ in [:data.size-i] do
+      if d == 0 || n >= 128 then break
+      let (more,offset) := longest data prior (i+1) n
+      if offset == 0 then break
+      out := out.push (data[i]!.toNat,0,0)
+      i := i+1
+      n := more
+      d := offset
+    if d == 0 then
       out := out.push (data[i]!.toNat,0,0)
       i := i+1
     else
@@ -93,7 +122,7 @@ private def Bits.emit (b : Bits) (x n : Nat) : Bits :=
   ⟨b.value + (x <<< b.size), b.size+n⟩
 
 def compress (data : ByteArray) : Option ByteArray := do
-  guard (48 <= data.size && data.size <= 147)
+  guard (48 <= data.size && data.size <= 300)
   let items := tokens data
   let lit := widths (items.map Prod.fst) 257
   let dist := widths (items.filterMap fun (_,_,d) =>
@@ -115,7 +144,7 @@ def compress (data : ByteArray) : Option ByteArray := do
     if d != 0 then
       let k := v-257
       let j := indexOfBase distances d
-      b := b.emit (n-lengths[k]!) (k/4-1)
+      b := b.emit (n-lengths[k]!) (if k == 28 then 0 else k/4-1)
       b := b.emit offsets[j]! dist[j]!
       b := b.emit (d-distances[j]!) (j/2-1)
   let mut out := ByteArray.mk #[0x78,0x9c]

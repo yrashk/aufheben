@@ -48,6 +48,12 @@ private def wide : Property Unit := do
 
 private def probes : IO Unit := do
   ensure (Internal.encode #[.integer ((2 : Int)^1087)] == "AXiczcAxAQAADMKw7p1qXlyDDHLUmxkiUycBFQ==") "147-byte dynamic encoding"
+  let x := (2 : Int)^480
+  let nested := Internal.encodeRecords #[.integer x, .integer (x+1)]
+  ensure (Internal.encode #[.clone nested.data] == "AXicpcwxDQBACMDA9pNf8IR/W5DgAG7oWIH/OkRy4yxkzwI8IgCa") "adjacent child integers"
+  let y := (2 : Int)^1024
+  let repeated := Internal.encodeRecords #[.integer y, .integer y]
+  ensure (Internal.encode #[.clone repeated.data] == "AXiczc6xDQAACMOwFImFr/kcvmgzZLaArh+z+FMI4wDkCQEh") "long repeated child integers"
   -- A true flag followed by one surrogate endpoint or an oversized word.
   for blob in ["AAIAAAABAQQBAAAAANgAAA==", "AAIAAAABAQQBAAAA/98AAA==",
                "AAIAAAABAQQBAAAAAAARAA==", "AAIAAAABAQQBAAAA/////w=="] do
