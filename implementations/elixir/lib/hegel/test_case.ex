@@ -125,6 +125,48 @@ defmodule Hegel.TestCase do
   def generate_raw!(tc, %{type: :boolean}), do: generate_raw!(tc, %{type: :boolean, p: 0.5})
 
   @doc false
+  def tree_target(tc, maximum) do
+    mark(tc, [:int])
+
+    choice(
+      tc,
+      "integer",
+      %{min_value: 2, max_value: maximum, shrink_towards: 0, weights: nil},
+      false,
+      &Stream.uniform_target(&1, maximum),
+      &(is_integer(&1) and &1 >= 2 and &1 <= maximum)
+    )
+  end
+
+  @doc false
+  def tree_branch?(tc, p) do
+    mark(tc, [:bool])
+
+    choice(
+      tc,
+      "boolean",
+      %{p: p},
+      p == 0,
+      fn rng -> p > 0 and rng != nil and Stream.coin(rng, p) end,
+      fn v -> is_boolean(v) and (p > 0 or not v) end
+    )
+  end
+
+  @doc false
+  def tree_retry?(tc, retry, forced) do
+    mark(tc, [:bool])
+    # A completed attempt records a decision without advancing the stream.
+    choice(
+      tc,
+      "boolean",
+      %{p: 0.5},
+      forced,
+      fn rng -> rng != nil and retry and not forced end,
+      fn v -> is_boolean(v) and (not forced or not v) end
+    )
+  end
+
+  @doc false
   def draw_list(tc, g, min_size, max_size, grouped) do
     start = state(tc).position
     gap = min(max(min_size, 5), (max_size - min_size) / 2)

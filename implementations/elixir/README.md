@@ -1,4 +1,4 @@
-# Native Elixir scalar subset
+# Native Elixir engine
 
 **From scratch.** This frontend independently implements part of an existing API.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
@@ -32,7 +32,7 @@ end
 The public replay API confirms the failing example twice, following
 [F11](https://yrashk.com/aufheben/findings.html#F11).
 A passing replay returns `:ok`. The JSON-lines adapter checks a single
-engine replay and treats a passing body as a failed reproduction.
+engine replay and returns the completed event and consumed choices.
 A local `:observe` callback sees phase, values, verdict, choice nodes
 and shrink acceptance. Weighted `boolean(p)` extends the original API.
 
@@ -48,10 +48,10 @@ mix test
 ./upstream.sh
 ```
 
-Twenty self-hosted tests include nested runs, wide integers, filter limits,
+24 self-hosted tests include nested runs, wide integers, filter limits,
 16 independent threshold failures, malformed blobs and closed cases.
-The verifier matched 637 complete runs, 22,058 callbacks and 198
-standalone failure replays. It skipped 102 other runs. The optional upstream
+The verifier matched 643 complete runs, 22,250 callbacks and 198
+standalone failure replays. It skipped 96 other runs. The optional upstream
 script downloads three checksum-pinned test files to _build and runs 26
 selected test bodies unchanged. It covers basic and mapped generators,
 exceptions, notes, seeds and replay. The full upstream suite remains open.
@@ -152,3 +152,39 @@ checks 198 callbacks. After accepting a deletion on callback 131,
 the engine tries `[3, 0, 3]`. It reaches `[1, 1, 1]` five probes later.
 The [saved programs](../../properties/README.md#checking-list-callbacks-across-workers)
 also cover fixed pairs and cases where optional elements are necessary.
+
+## Binary trees
+
+`Generators.tree/2` returns a leaf or a pair of trees. The root has
+depth zero. The default limits are 32 levels of pairs and 100 leaves.
+A leaf budget counts terminal draws across both sides of each pair.
+
+```elixir
+alias Hegel.{Generators, TestCase}
+leaf = Generators.integer(min_value: -2, max_value: 2)
+tree = Generators.tree(leaf, max_depth: 3, max_leaves: 5)
+Hegel.test!(fn tc ->
+  {{{2, -2}, 1}, {0, -2}} = TestCase.draw!(tc, tree)
+end, seed: 0, test_cases: 1)
+```
+
+Both Elixir frontends matched 604 historical tree programs and 128
+fresh programs with varied budgets. Run these comparisons in
+`properties/` with the pinned oracle and both workers built.
+
+```bash
+w=../implementations/elixir/worker.sh
+a=../implementations/elixir/adapted/worker.sh
+python recheck.py reports/{java-tree-capacity,java-trees,trees,tree-budgets}.json --worker "$w" --worker "$a"
+python differential.py --family tree --family tree-budgets --family tree-limits --family tree-capacity --cases 32 --vary-budget --seed 1451945 --out /tmp/elfresh194.json --worker "$w"
+python recheck.py /tmp/elfresh194.json --worker "$a"
+# Deliberately corrupt the forced flag on a discarded branch. Expect a nonzero exit.
+python differential.py --family tree --cases 8 --vary-budget --seed 1451946 --control --out /tmp/elcontrol194.json --worker "$w"
+```
+
+The negative control exposed three differences and shrank to a tree
+of depth one with a single leaf and bounds 0 through 0. Both traces
+drew zero, but the fourth callback had a different forced flag.
+The native tests also replay a failure and reject a missing stop
+decision and a branch forced beyond the depth limit. General tree
+shrinking remains open.

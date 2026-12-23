@@ -477,4 +477,111 @@ defmodule Hegel.NativeTest do
       assert :ok = Hegel.replay_blob!(fixed, f.blob)
     end
   end
+
+  defp tree_size({left, right}, depth) do
+    assert depth > 0
+    tree_size(left, depth - 1) + tree_size(right, depth - 1)
+  end
+
+  defp tree_size(x, _) do
+    assert x in -2..2
+    1
+  end
+
+  test "binary trees respect the depth and leaf limits on generated and copied spans" do
+    leaf = Generators.integer(min_value: -2, max_value: 2)
+    assert_raise ArgumentError, fn -> Generators.tree(leaf, max_depth: -1) end
+    assert_raise ArgumentError, fn -> Generators.tree(leaf, max_leaves: 0) end
+
+    for {depth, leaves} <- [{0, 65}, {3, 7}, {6, 9}, {12, 2}] do
+      g = Generators.tree(leaf, max_depth: depth, max_leaves: leaves)
+
+      body = fn tc ->
+        n = tree_size(TestCase.draw!(tc, g), depth)
+        assert n >= 1 and n <= leaves
+      end
+
+      assert :ok = Hegel.test!(body, seed: 73, test_cases: 64, print_blob: false)
+    end
+  end
+
+  test "binary tree overflow and repricing retain their consumed choices" do
+    leaf = Generators.integer(min_value: 1, max_value: 1)
+    observe = fn event -> send(self(), {:tree, event}) end
+
+    for {seed, leaves} <- [{4, 1}, {120, 9}] do
+      g = Generators.tree(leaf, max_depth: 6, max_leaves: leaves)
+      body = fn tc -> assert TestCase.draw!(tc, g) == 1 end
+      Hegel.test!(body, seed: seed, test_cases: 1, observe: observe)
+      assert_received {:tree, %{choice_nodes: nodes}}
+
+      if leaves == 1 do
+        assert Enum.map(nodes, & &1.value) == [true, false, 1, false, false, 1, false]
+        assert Enum.at(nodes, 4).constraints.p == 0.2
+      else
+        assert Enum.map(nodes, & &1.value) == [
+                 true,
+                 8,
+                 false,
+                 1,
+                 true,
+                 false,
+                 1,
+                 true,
+                 false,
+                 1,
+                 false
+               ]
+
+        assert List.last(nodes).was_forced
+        assert List.last(nodes).constraints.p == 0.5
+      end
+    end
+  end
+
+  test "tree failure blobs replay exact choices and reject changed forced branches" do
+    leaf = Generators.integer(min_value: -2, max_value: 2)
+    g = Generators.tree(leaf, max_depth: 3, max_leaves: 5)
+
+    body = fn tc ->
+      if TestCase.draw!(tc, g) == {{{2, -2}, 1}, {0, -2}}, do: raise("tree")
+    end
+
+    failure =
+      assert_raise Failure, fn ->
+        Hegel.test!(body, seed: 0, test_cases: 1, print_blob: false)
+      end
+
+    values = Tape.decode(failure.blob)
+
+    assert values == [
+             true,
+             5,
+             true,
+             true,
+             true,
+             false,
+             2,
+             false,
+             -2,
+             false,
+             1,
+             true,
+             false,
+             0,
+             false,
+             -2,
+             false
+           ]
+
+    replay =
+      assert_raise Failure, fn -> Hegel.replay_blob!(body, failure.blob, print_blob: false) end
+
+    assert replay.blob == failure.blob
+    assert :ok = Hegel.replay_blob!(fn tc -> TestCase.draw!(tc, g) end, failure.blob)
+
+    for bad <- [Enum.drop(values, -1), List.replace_at(values, 5, true)] do
+      assert_raise EngineError, fn -> Hegel.replay_blob!(body, Tape.encode(bad)) end
+    end
+  end
 end

@@ -9,9 +9,9 @@ mix test
 ./worker.sh ../../../fixtures
 ```
 
-The verifier matched 637 runs, 22,058 callbacks and 198 blob replays.
-It skipped 102 runs. The 32 tests include 12 selected upstream tests and
-twenty shared native tests. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
+The verifier matched 643 runs, 22,250 callbacks and 198 blob replays.
+It skipped 96 runs. The 36 tests include 12 selected upstream tests and
+24 shared native tests. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
 covers both frontends and Racket.
 
 ```elixir
@@ -54,8 +54,15 @@ elements. The [variable-length campaign](../../../properties/README.md#variable-
 covers list minima of zero, one and two, including thresholds that need
 four nonzero elements. It compares interrupted callbacks as well as
 accepted candidates, final choices, failure blobs and independent replays.
-Larger required minima, nested collections and other predicates remain
-unverified.
+The [saved list checks](../README.md#shrink-order-after-a-deletion) also exercise
+larger required minima. Nested reductions and general predicates remain open.
 
 See the [shared collection examples](../README.md#nested-choices) and
 [branch selector checks](../../../properties/README.md#nested-choices-and-branch-selectors).
+
+## Binary trees
+
+The local `Generators.tree/2` extension delegates to the same BEAM
+engine as the independent Elixir frontend. See the [generator example
+and comparisons](../README.md#binary-trees). The shared tests
+include failure replay and rejection of malformed tree tapes.

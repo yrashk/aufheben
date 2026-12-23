@@ -76,3 +76,15 @@ by passes that improved values and then by idle passes. Ties retain
 their previous order. Moving a sum between positions has its own
 priority, separate from lowering two values together. Fixed pairs
 take a separate path because they have no continuation flags.
+
+## Binary trees
+
+Both frontends expose a local `Generators.tree/2` extension backed by
+[Hegel.Tree](lib/hegel/tree.ex). It uses the probability profile and
+retry rules in the [Python engine](../python/hegel/recursion.py) and
+[Go engine](../go/recursive.go). For binary branches the estimated arity
+stays exactly two. Each target uses a uniform integer draw, each subtree
+has its own span, and a retry keeps the discarded choices in the tape.
+The [native tests](test/native_test.exs) verify overflow, retries, forced
+markers, failure reproduction and rejection of altered tapes. General
+recursive combinators and tree shrinking remain open.

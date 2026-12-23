@@ -25,6 +25,13 @@ defmodule Portable do
   defp generator(%{"kind" => "sample", "values" => values}), do: Generators.sampled_from(values)
   defp generator(%{"kind" => "constant", "value" => value}), do: Generators.constant(value)
 
+  defp generator(%{"kind" => "tree"} = p),
+    do:
+      Generators.tree(generator(%{p | "kind" => "integer"}),
+        max_depth: p["depth"],
+        max_leaves: p["leaves"]
+      )
+
   defp generator(%{"kind" => "list"} = p),
     do:
       generator(%{p | "kind" => "integer"})
@@ -194,6 +201,7 @@ defmodule Portable do
     do:
       p["kind"] in [
         "integer",
+        "tree",
         "dependent",
         "affine",
         "boolean",

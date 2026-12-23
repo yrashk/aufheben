@@ -73,6 +73,21 @@ defmodule Hegel.Stream do
     end
   end
 
+  # A recursive generator draws its target uniformly, even for a singleton.
+  def uniform_target(nil, _), do: 2
+
+  def uniform_target({r, _}, maximum) do
+    size = maximum - 1
+    product = word(r) * size
+
+    product =
+      if (product &&& @mask) > (1 <<< 64) - size,
+        do: product + ((word(r) * size) >>> 64),
+        else: product
+
+    2 + (product >>> 64)
+  end
+
   def continue_list({r, _}, p) do
     cutoff = max(1, min(255, trunc(256 * (1 - p))))
     (word(r) &&& 255) >= cutoff

@@ -67,6 +67,12 @@ defmodule Hegel.Generator do
 end
 
 defmodule Hegel.Generators do
+  @doc """
+  Draw a leaf or a pair of trees. The depth counts nested pairs.
+  Options are `:max_depth` (default 32) and `:max_leaves` (default 100).
+  """
+  def tree(%Hegel.Generator{} = leaf, opts \\ []), do: Hegel.Tree.generator(leaf, opts)
+
   alias Hegel.Generator
   import Bitwise
 
