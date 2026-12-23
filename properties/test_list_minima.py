@@ -14,7 +14,8 @@ class ListMinima(unittest.TestCase):
         seed = report["seed"]
         cases = []
         multiple = batch["family"] == "sum-minima-multiple"
-        h.run(lambda tc: cases.append(draw_case(tc, seed, multiple=multiple)), seed=seed,
+        extra = batch["family"] == "sum-minima-extra"
+        h.run(lambda tc: cases.append(draw_case(tc, seed, multiple=multiple, extra=extra)), seed=seed,
               test_cases=report["cases"], database=None, phases=[h.Phase.generate],
               print_blob=False, suppress_health_check=[h.HealthCheck.too_slow])
         self.assertEqual(cases, batch["inputs"])
@@ -143,6 +144,52 @@ class ListMinima(unittest.TestCase):
                                      len(run["trace"])-1)
         self.assertEqual(sizes, {2, 3, 4, 5})
         self.assertEqual(failed, 34)
+
+    def test_failure_requires_optional_elements(self):
+        batch, cases = self.regenerate("list-minima-extra.json")
+        self.assertEqual(batch["failures"], 0)
+        # The first 64 draws lack a failure requiring three optional slots.
+        boundary = json.loads((Path(__file__).parent / "reports/list-extra-boundary.json").read_text())
+        example, = boundary["examples"]
+        generated = []
+        seed = boundary["seed"]
+        h.run(lambda tc: generated.append(draw_case(tc, seed, extra=True)),
+              seed=seed, test_cases=example["index"]+1, database=None,
+              phases=[h.Phase.generate], print_blob=False, suppress_health_check=[h.HealthCheck.too_slow])
+        self.assertEqual(generated[-1], example["case"])
+        cases.append(example["case"])
+        extras = set()
+        stops = set()
+        for case in cases:
+            p = case["program"]
+            hi, threshold = p["hi"], p["fail_at"]
+            self.assertLess(p["minimum"] * hi, threshold)
+            self.assertLessEqual(threshold, p["maximum"] * hi)
+            run = oracle.record(p, case["seed"], case["budget"])
+            if run["result"]["status"] != "fail":
+                continue
+            # Pack as many maximal elements on the right as possible.
+            # Anything shorter cannot reach the threshold.
+            full, first = divmod(threshold - 1, hi)
+            expected = [first + 1] + [hi] * full
+            self.assertEqual(run["result"]["draws"], [expected])
+            extras.add(len(expected) - p["minimum"])
+            last = run["trace"][-1]
+            nodes = last["choice_nodes"]
+            self.assertEqual([n["value"] for n in nodes[::2]], [True]*len(expected) + [False])
+            self.assertEqual([n["was_forced"] for n in nodes[::2]],
+                             [i < p["minimum"] or i == p["maximum"] for i in range(len(expected)+1)])
+            stops.add(nodes[-1]["was_forced"])
+            # Change only the first optional marker's forced flag.
+            edited = nodes.copy()
+            idx = 2 * p["minimum"]
+            edited[idx] = dict(nodes[idx], was_forced=True)
+            actual = dict(run, trace=run["trace"][:-1] + [dict(last, choice_nodes=edited)])
+            diff = compare(ref.encode(run), ref.encode(actual))
+            self.assertEqual(diff["call"], len(run["trace"])-1)
+            self.assertIn("was_forced", diff["field"])
+        self.assertEqual(extras, {1, 2, 3})
+        self.assertEqual(stops, {False, True})
 
     def test_minimum_when_one_element_can_fail(self):
         def property_(tc):

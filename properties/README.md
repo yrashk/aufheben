@@ -3103,3 +3103,32 @@ changes on each path. The next 40 fresh cases matched as well,
 including 36 replays and 36 predicate changes per worker.
 To repeat the 30-path run above, replace `/tmp/go187` in the worker
 array with the current binary before constructing `args`.
+
+### Failures requiring optional elements
+
+With `--extra`, Hegel draws a minimum length from three through five,
+an extra capacity from one through three, and an element maximum from
+one through five. It then draws a threshold strictly greater than the
+largest possible sum at the minimum length. The final failing list
+must use at least one optional slot. For threshold *t* and upper bound
+*u*, the shortest possible length is *ceil(t/u)*. The smallest ordered
+failure puts the remaining sum in the first slot and *u* everywhere
+else.
+
+From `properties/` with hegeltest 0.6.1, libhegel 0.53.8 and the Go
+worker built [above](#list-order-checks-after-the-scheduler-change):
+
+```bash
+python list_minima.py --extra --seed 1451910 --cases 64 --worker /tmp/go190 --out /tmp/extra191.json
+python -m unittest test_list_minima
+python recheck.py reports/{list-minima-extra,list-extra-boundary}.json --replay --check-fixed --worker /tmp/go190
+```
+
+The [first 64 programs](reports/list-minima-extra.json) produced 11
+failures. None required all three optional slots. The [additional
+witness](reports/list-extra-boundary.json) is input 215 from the same
+stream, using a threshold of six for zeroes and ones. It requires
+three mandatory and three optional elements. The tests regenerate the
+inputs and check both forced and unforced stops, the ordered minimum,
+and a negative control that marks the first optional continuation as
+forced without changing the final draws or failure blob.
