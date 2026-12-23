@@ -1,0 +1,1033 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "examples": [
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 5,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 3
+        },
+        "seed": 1472149,
+        "budget": 3
+      },
+      "initial": [
+        2,
+        1
+      ],
+      "sorted_at": 10,
+      "final": [
+        0,
+        3
+      ],
+      "interrupted": [],
+      "callbacks": 23
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 5,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 5
+        },
+        "seed": 1473177,
+        "budget": 3
+      },
+      "initial": [
+        4,
+        1
+      ],
+      "sorted_at": 11,
+      "final": [
+        0,
+        5
+      ],
+      "interrupted": [],
+      "callbacks": 26
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 5,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 6
+        },
+        "seed": 1473684,
+        "budget": 1
+      },
+      "initial": [
+        5,
+        2
+      ],
+      "sorted_at": 9,
+      "final": [
+        1,
+        5
+      ],
+      "interrupted": [],
+      "callbacks": 25
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 5,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 8
+        },
+        "seed": 1474709,
+        "budget": 3
+      },
+      "initial": [
+        5,
+        3
+      ],
+      "sorted_at": 11,
+      "final": [
+        3,
+        5
+      ],
+      "interrupted": [],
+      "callbacks": 31
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 9,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 7
+        },
+        "seed": 1488543,
+        "budget": 16
+      },
+      "initial": [
+        4,
+        3
+      ],
+      "sorted_at": 12,
+      "final": [
+        0,
+        7
+      ],
+      "interrupted": [
+        33,
+        34
+      ],
+      "callbacks": 37
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 9,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 9
+        },
+        "seed": 1489558,
+        "budget": 8
+      },
+      "initial": [
+        7,
+        4
+      ],
+      "sorted_at": 11,
+      "final": [
+        0,
+        9
+      ],
+      "interrupted": [],
+      "callbacks": 36
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 9,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 10
+        },
+        "seed": 1490068,
+        "budget": 1
+      },
+      "initial": [
+        8,
+        5
+      ],
+      "sorted_at": 9,
+      "final": [
+        1,
+        9
+      ],
+      "interrupted": [],
+      "callbacks": 41
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 9,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 12
+        },
+        "seed": 1491095,
+        "budget": 16
+      },
+      "initial": [
+        8,
+        7
+      ],
+      "sorted_at": 14,
+      "final": [
+        3,
+        9
+      ],
+      "interrupted": [],
+      "callbacks": 56
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 10,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 8
+        },
+        "seed": 1492637,
+        "budget": 3
+      },
+      "initial": [
+        7,
+        3
+      ],
+      "sorted_at": 10,
+      "final": [
+        0,
+        8
+      ],
+      "interrupted": [
+        34,
+        35
+      ],
+      "callbacks": 37
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 10,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 10
+        },
+        "seed": 1493669,
+        "budget": 3
+      },
+      "initial": [
+        7,
+        5
+      ],
+      "sorted_at": 10,
+      "final": [
+        0,
+        10
+      ],
+      "interrupted": [],
+      "callbacks": 37
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 10,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 11
+        },
+        "seed": 1494166,
+        "budget": 8
+      },
+      "initial": [
+        10,
+        5
+      ],
+      "sorted_at": 11,
+      "final": [
+        1,
+        10
+      ],
+      "interrupted": [],
+      "callbacks": 37
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 10,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 13
+        },
+        "seed": 1495191,
+        "budget": 16
+      },
+      "initial": [
+        10,
+        9
+      ],
+      "sorted_at": 16,
+      "final": [
+        3,
+        10
+      ],
+      "interrupted": [],
+      "callbacks": 52
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 11,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 9
+        },
+        "seed": 1496738,
+        "budget": 8
+      },
+      "initial": [
+        8,
+        6
+      ],
+      "sorted_at": 12,
+      "final": [
+        0,
+        9
+      ],
+      "interrupted": [
+        36,
+        37
+      ],
+      "callbacks": 39
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 11,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 11
+        },
+        "seed": 1497753,
+        "budget": 3
+      },
+      "initial": [
+        10,
+        4
+      ],
+      "sorted_at": 11,
+      "final": [
+        0,
+        11
+      ],
+      "interrupted": [],
+      "callbacks": 39
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 11,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 12
+        },
+        "seed": 1498264,
+        "budget": 1
+      },
+      "initial": [
+        11,
+        9
+      ],
+      "sorted_at": 9,
+      "final": [
+        1,
+        11
+      ],
+      "interrupted": [],
+      "callbacks": 37
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 11,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 14
+        },
+        "seed": 1499286,
+        "budget": 8
+      },
+      "initial": [
+        10,
+        4
+      ],
+      "sorted_at": 13,
+      "final": [
+        3,
+        11
+      ],
+      "interrupted": [],
+      "callbacks": 58
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 16,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 14
+        },
+        "seed": 1517222,
+        "budget": 8
+      },
+      "initial": [
+        13,
+        5
+      ],
+      "sorted_at": 11,
+      "final": [
+        0,
+        14
+      ],
+      "interrupted": [
+        42,
+        43
+      ],
+      "callbacks": 45
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 16,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 16
+        },
+        "seed": 1518232,
+        "budget": 1
+      },
+      "initial": [
+        15,
+        9
+      ],
+      "sorted_at": 9,
+      "final": [
+        0,
+        16
+      ],
+      "interrupted": [],
+      "callbacks": 39
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 16,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 17
+        },
+        "seed": 1518741,
+        "budget": 3
+      },
+      "initial": [
+        16,
+        3
+      ],
+      "sorted_at": 11,
+      "final": [
+        1,
+        16
+      ],
+      "interrupted": [],
+      "callbacks": 38
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 16,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 19
+        },
+        "seed": 1519765,
+        "budget": 3
+      },
+      "initial": [
+        16,
+        4
+      ],
+      "sorted_at": 11,
+      "final": [
+        3,
+        16
+      ],
+      "interrupted": [],
+      "callbacks": 48
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 31,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 29
+        },
+        "seed": 1578646,
+        "budget": 8
+      },
+      "initial": [
+        22,
+        15
+      ],
+      "sorted_at": 11,
+      "final": [
+        0,
+        29
+      ],
+      "interrupted": [
+        54,
+        55
+      ],
+      "callbacks": 58
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 31,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 31
+        },
+        "seed": 1579669,
+        "budget": 3
+      },
+      "initial": [
+        24,
+        23
+      ],
+      "sorted_at": 10,
+      "final": [
+        0,
+        31
+      ],
+      "interrupted": [],
+      "callbacks": 50
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 31,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 32
+        },
+        "seed": 1580182,
+        "budget": 8
+      },
+      "initial": [
+        30,
+        7
+      ],
+      "sorted_at": 11,
+      "final": [
+        1,
+        31
+      ],
+      "interrupted": [],
+      "callbacks": 58
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 31,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 34
+        },
+        "seed": 1581207,
+        "budget": 16
+      },
+      "initial": [
+        28,
+        11
+      ],
+      "sorted_at": 10,
+      "final": [
+        3,
+        31
+      ],
+      "interrupted": [],
+      "callbacks": 78
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 127,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 125
+        },
+        "seed": 1971861,
+        "budget": 3
+      },
+      "initial": [
+        85,
+        44
+      ],
+      "sorted_at": 10,
+      "final": [
+        0,
+        125
+      ],
+      "interrupted": [
+        72,
+        73
+      ],
+      "callbacks": 78
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 127,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 127
+        },
+        "seed": 1972884,
+        "budget": 1
+      },
+      "initial": [
+        112,
+        89
+      ],
+      "sorted_at": 9,
+      "final": [
+        0,
+        127
+      ],
+      "interrupted": [],
+      "callbacks": 68
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 127,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 128
+        },
+        "seed": 1973396,
+        "budget": 1
+      },
+      "initial": [
+        127,
+        14
+      ],
+      "sorted_at": 9,
+      "final": [
+        1,
+        127
+      ],
+      "interrupted": [],
+      "callbacks": 48
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 127,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 130
+        },
+        "seed": 1974420,
+        "budget": 1
+      },
+      "initial": [
+        88,
+        76
+      ],
+      "sorted_at": 9,
+      "final": [
+        3,
+        127
+      ],
+      "interrupted": [],
+      "callbacks": 114
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 128,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 126
+        },
+        "seed": 1975960,
+        "budget": 1
+      },
+      "initial": [
+        119,
+        89
+      ],
+      "sorted_at": 9,
+      "final": [
+        0,
+        126
+      ],
+      "interrupted": [
+        70,
+        71
+      ],
+      "callbacks": 75
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 128,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 128
+        },
+        "seed": 1976982,
+        "budget": 8
+      },
+      "initial": [
+        105,
+        63
+      ],
+      "sorted_at": 10,
+      "final": [
+        0,
+        128
+      ],
+      "interrupted": [],
+      "callbacks": 69
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 128,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 129
+        },
+        "seed": 1977497,
+        "budget": 3
+      },
+      "initial": [
+        114,
+        15
+      ],
+      "sorted_at": 10,
+      "final": [
+        1,
+        128
+      ],
+      "interrupted": [],
+      "callbacks": 75
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 128,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 131
+        },
+        "seed": 1978526,
+        "budget": 8
+      },
+      "initial": [
+        128,
+        69
+      ],
+      "sorted_at": 12,
+      "final": [
+        3,
+        128
+      ],
+      "interrupted": [],
+      "callbacks": 82
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 255,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 253
+        },
+        "seed": 2496152,
+        "budget": 1
+      },
+      "initial": [
+        205,
+        82
+      ],
+      "sorted_at": 9,
+      "final": [
+        0,
+        253
+      ],
+      "interrupted": [
+        81,
+        82
+      ],
+      "callbacks": 87
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 255,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 255
+        },
+        "seed": 2497172,
+        "budget": 1
+      },
+      "initial": [
+        234,
+        225
+      ],
+      "sorted_at": 9,
+      "final": [
+        0,
+        255
+      ],
+      "interrupted": [],
+      "callbacks": 81
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 255,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 256
+        },
+        "seed": 2497686,
+        "budget": 8
+      },
+      "initial": [
+        183,
+        112
+      ],
+      "sorted_at": 11,
+      "final": [
+        1,
+        255
+      ],
+      "interrupted": [],
+      "callbacks": 110
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 255,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 258
+        },
+        "seed": 2498710,
+        "budget": 8
+      },
+      "initial": [
+        173,
+        100
+      ],
+      "sorted_at": 10,
+      "final": [
+        3,
+        255
+      ],
+      "interrupted": [],
+      "callbacks": 122
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 256,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 254
+        },
+        "seed": 2500249,
+        "budget": 3
+      },
+      "initial": [
+        159,
+        152
+      ],
+      "sorted_at": 10,
+      "final": [
+        0,
+        254
+      ],
+      "interrupted": [
+        87,
+        88
+      ],
+      "callbacks": 94
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 256,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 256
+        },
+        "seed": 2501274,
+        "budget": 8
+      },
+      "initial": [
+        243,
+        24
+      ],
+      "sorted_at": 10,
+      "final": [
+        0,
+        256
+      ],
+      "interrupted": [],
+      "callbacks": 79
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 256,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 257
+        },
+        "seed": 2501782,
+        "budget": 8
+      },
+      "initial": [
+        220,
+        45
+      ],
+      "sorted_at": 12,
+      "final": [
+        1,
+        256
+      ],
+      "interrupted": [],
+      "callbacks": 106
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 256,
+          "minimum": 2,
+          "maximum": 2,
+          "fail_at": 259
+        },
+        "seed": 2502805,
+        "budget": 3
+      },
+      "initial": [
+        256,
+        191
+      ],
+      "sorted_at": 10,
+      "final": [
+        3,
+        256
+      ],
+      "interrupted": [],
+      "callbacks": 119
+    }
+  ]
+}

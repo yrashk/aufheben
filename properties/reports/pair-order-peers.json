@@ -1,0 +1,520 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "b5da877cff3cc66990abcb0ed8289cf4ad52ddf7",
+  "sources": {
+    "pair-cache.json": {
+      "count": 10,
+      "sha256": "74a447f26a148ad506bcae5aec742af118b68ae696155373356c2055a042c802",
+      "start": 186
+    },
+    "pair-limit.json": {
+      "count": 9,
+      "sha256": "9161e3dd02d4081467901a31c3cbc5d76633dd2076e3d762d345d9118bb527d6",
+      "start": 196
+    },
+    "pair-order-fresh.json": {
+      "count": 144,
+      "sha256": "2116120473f672bc21cce447be31b5427d92ebccfd46530ff381163ab8bf7284",
+      "start": 42
+    },
+    "pair-order-seams.json": {
+      "count": 40,
+      "sha256": "f700e9e90948f0ca5bad7520f025fc8da7e325b4319b5029fab388a0b2db3cf8",
+      "start": 2
+    },
+    "pair-order.json": {
+      "count": 2,
+      "sha256": "a1e0198f98bfd1f29284cf688bf4194a9f8c6631ba4bae1136f344e5f16842b1",
+      "start": 0
+    }
+  },
+  "workers": {
+    "clojure": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "clojure-adapted": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "elixir": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "elixir-adapted": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "erlang": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "go": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "haskell": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "ocaml": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "ocaml-adapted": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "odin": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "python": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "python-frontend": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "racket": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "rust": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "rust-adapted": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "sbcl": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "v": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    },
+    "zig": {
+      "pair-cache.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 10
+      },
+      "pair-limit.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "pair-order-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "pair-order-seams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "pair-order.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 2
+      }
+    }
+  }
+}

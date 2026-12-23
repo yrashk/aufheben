@@ -496,6 +496,49 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(strict['workers'], {
             name: dict(replays=322, changed=322, skipped=0) for name in ('v', 'racket', 'go')})
 
+    def test_fixed_pair_order(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(stem):
+            return json.loads((directory / (stem + '.json')).read_text())
+
+        saved = read('pair-order-seams')['examples']
+        self.assertEqual(len(saved), 40)
+        expected = {(hi, hi + offset) for hi in (5, 9, 10, 11, 16, 31, 127, 128, 255, 256)
+                    for offset in (-2, 0, 1, 3)}
+        self.assertEqual({example['case']['budget'] for example in saved}, {1, 3, 8, 16})
+        self.assertEqual(sum(bool(e['interrupted']) for e in saved), 9)
+        for example in saved:
+            first, second = example['initial']
+            self.assertGreater(first, second)
+            self.assertGreater(second, 0)
+            program = example['case']['program']
+            hi, threshold = program['hi'], program['fail_at']
+            expected.remove((hi, threshold))
+            self.assertEqual(example['final'], [max(0, threshold - hi), min(hi, threshold)])
+        self.assertFalse(expected)
+
+        _, original = supplemental_data(read('pair-order-matrix'), directory)
+        peers = {k for k, row in original.items() if row['matched'] == 2}
+        fixed = {k for k, row in original.items() if row['differences']}
+        for suffix, workers in [('peers', peers), ('fixed', fixed)]:
+            name = 'pair-order-' + suffix
+            report = read(name)
+            inputs, rows = supplemental_data(report, directory)
+            self.assertEqual(len(inputs), 205)
+            self.assertEqual(rows.keys(), workers)
+            for key, row in rows.items():
+                self.assertEqual(row['matched'], len(inputs), key)
+            strict = read(name + '-strict')
+            self.assertTrue(strict['exact_blob'])
+            self.assertEqual(strict['sources'], {k: v['sha256'] for k, v in report['sources'].items()})
+            for key in ('hegeltest', 'libhegel', 'revision'):
+                self.assertEqual(strict[key], report[key])
+            self.assertEqual(strict['workers'].keys(), rows.keys())
+            for counts in strict['workers'].values():
+                self.assertEqual(counts, dict(changed=120, replays=120, skipped=85))
+
     def test_stream_port_evidence(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'

@@ -1834,15 +1834,19 @@
       "category": "Shrinking",
       "title": "Sorting a pair can move a deletion probe too early",
       "case": "Two engines shrink to [0, 7]. One tries [0, 1] before two interrupted deletions. The other tries it afterwards.",
-      "body": "**Fixed in native V, Go, Racket and Python.** Generate exactly two integers from 0 through 9. Fail when their sum reaches 7. Use seed `8802065995614469676` and budget 3.\n\n| Trace index | Rust and SBCL | Earlier reducers |\n| --- | --- | --- |\n| 33 | Try [0, 1] | Interrupted after 7 |\n| 34 | Interrupted after 7 | Interrupted after 7 |\n| 35 | Interrupted after 7 | Try [0, 1] |\n| 36 | Final [0, 7] | Final [0, 7] |\n\nSorting improved [6, 5] to [5, 6]. That moved sorting earlier on the next sweep. Grouping the zero and deletion probes with sorting moved those probes earlier too. They now have a separate place in the schedule.\n\n[Hegel reduced the original witness](properties/reports/v-lists-before.json) from an upper bound of 128 and a budget of 32. The first comparison includes the in-progress V reducer before its first commit. The [expanded comparison](properties/reports/v-lists-matrix.json) includes both witnesses, a second seed and historical cases. These comparisons exercise native workers only.\n\n**Across 33 paths at 530b8be**, 18 matched both inputs. Eight diverged only on the smaller example and five diverged on both. Blood and Clever returned unsupported requests. The first difference for all 13 divergent paths was at index 33. A passing ranked sample can miss this ordering bug.",
-      "matrix": "v-lists-before-matrix.json",
+      "body": "**Fixed on all 31 native paths supporting fixed-pair shrinking.** Generate exactly two integers from 0 through 9. Fail when their sum reaches 7. Use seed `8802065995614469676` and budget 3.\n\n| Trace index | Rust and SBCL | Earlier reducers |\n| --- | --- | --- |\n| 33 | Try [0, 1] | Interrupted after 7 |\n| 34 | Interrupted after 7 | Interrupted after 7 |\n| 35 | Interrupted after 7 | Try [0, 1] |\n| 36 | Final [0, 7] | Final [0, 7] |\n\nSorting improved [6, 5] to [5, 6]. That moved sorting earlier on the next sweep. Grouping the zero and deletion probes with sorting moved those probes earlier too. They now have a separate place in the schedule.\n\n[Hegel reduced the original witness](properties/reports/v-lists-before.json) from an upper bound of 128 and a budget of 32. The [initial comparison](properties/reports/v-lists-before-matrix.json) includes the in-progress V reducer before its first commit. V, Go, Racket and Python were fixed first. The [expanded comparison](properties/reports/v-lists-matrix.json) includes both witnesses, a second seed and historical cases. These comparisons exercise native workers only.\n\n**Across 33 paths at 530b8be**, 18 matched both inputs. Eight diverged only on the smaller example and five diverged on both. Blood and Clever returned unsupported requests. The first difference for all 13 divergent paths was at index 33. A passing ranked sample can miss this ordering bug.\n\n**After the remaining 13 fixes**, each repaired path matched all 205 histories in the follow-up table. The [other 18 paths](properties/reports/pair-order-peers.json) matched the same inputs. These include [40 cases selected for an improving sort](properties/pair_order.py). For example, with an upper bound of 256 and a threshold of 259, the smallest possible first value is 3. No second value can make up the shortfall if the first value is 2.\n\nEvery path reproduced 120 failures byte for byte and preserved the callback when the predicate changed to pass. See [repaired paths](properties/reports/pair-order-fixed-strict.json) and [comparison paths](properties/reports/pair-order-peers-strict.json). The other 85 runs produced no failure blob. Blood and Clever still lack this reducer.",
+      "matrix": "pair-order-matrix.json",
       "campaigns": {
-        "v-lists-before.json": "Initial comparison including the reduced pair and its original input"
+        "pair-order.json": "Reduced and original fixed-pair witnesses across all native paths"
       },
       "followup": {
-        "matrix": "pair-order-matrix.json",
+        "matrix": "pair-order-fixed.json",
         "campaigns": {
-          "pair-order.json": "Reduced and original fixed-pair witnesses across all native paths"
+          "pair-order.json": "Both witnesses after the scheduling fix",
+          "pair-order-seams.json": "Improving sorts near the carry into the first position",
+          "pair-order-fresh.json": "Fresh pairs with varied budgets and integer widths",
+          "pair-cache.json": "Previously seen candidates",
+          "pair-limit.json": "The 500-improvement limit"
         }
       }
     }

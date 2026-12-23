@@ -3821,3 +3821,22 @@ priority. See [F218](docs/findings.json) and the [first comparison](properties/r
 The [strict replay results](properties/reports/v-lists-strict.json)
 cover 677 failures and 677 changed predicates per path across V, Go,
 Python, Racket and SBCL. See the [commands and seeds](properties/README.md#nested-generators-and-list-probe-order).
+
+### Fixed-pair probe order after sorting (F218)
+
+All 13 paths with differences in the [original check](properties/reports/pair-order-matrix.json)
+now schedule the probes independently of sorting. This covers both C++
+frontends, C#, F#, Java, Julia, Lean, Nim, both ranked Ruby frontends,
+both Swift frontends and TypeScript. Each native regression checks the
+order of the last proposals before the final pair.
+
+| Cohort | Paths | Histories per path | Exact failure blobs per path | Changed predicates per path |
+| --- | ---: | ---: | ---: | ---: |
+| [Repaired](properties/reports/pair-order-fixed.json) at 8bcf8ef | 13 | 205 | [120](properties/reports/pair-order-fixed-strict.json) | 120 |
+| [Already matched both witnesses](properties/reports/pair-order-peers.json) at b5da877 | 18 | 205 | [120](properties/reports/pair-order-peers-strict.json) | 120 |
+
+All checks matched. The other 85 histories per path had no failure to
+replay. Blood and Clever remain unsupported for these checks. The
+[commands and sampling rules](properties/README.md#fixed-pair-order-after-sorting)
+cover fixed pairs with nonnegative integer elements and sum thresholds.
+General list predicates and arbitrary element types remain open.
