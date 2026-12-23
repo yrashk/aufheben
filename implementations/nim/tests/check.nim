@@ -175,6 +175,23 @@ block passOrderAfterDeletion:
     doAssert trace[131+i]["draws"] == %*[values]
   doAssert replay(p,run["result"]["blob"].str) == trace[^1]
 
+block treeRetryReplay:
+  let p = %*{"kind":"tree","depth":2,"leaves":11,"lo": -3,"hi":3}
+  # The first leaf, -2, is discarded by the finish marker at index 4.
+  let encoded = "AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo="
+  let tape = choices(encoded)
+  let expected = generate(p,seeded(15998078693349660331'u64),1)["trace"][0]
+  expected["phase"] = %"final"
+  expected["verdict"] = %"fail"
+  doAssert expected["draws"] == %*[[3,0]]
+  let response = replayResponse(p,blob(tape & @[%true]))
+  doAssert response["event"] == expected
+  doAssert choices(response["blob"].str) == tape
+  var rejected = false
+  try: discard replayResponse(p,blob(tape[0..^2]))
+  except ValueError: rejected = true
+  doAssert rejected
+
 block listThresholdReplay:
   let p = %*{"kind":"list","lo":0,"hi":3,"minimum":3,"maximum":5,"fail_at":9}
   let run = generate(p,seeded(1451900),3)

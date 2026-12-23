@@ -206,3 +206,20 @@ cover chains with one or two integer leaves and two siblings with one
 integer each. Search distances are limited to one eighth of the maximum
 machine integer to leave room for rank and sum arithmetic. Absolute
 choices can be larger. The public `check` API still reports the first failure.
+
+### Binary tree replay
+
+The worker matched all 96 [varied tree programs](../../properties/reports/tree-varied.json)
+in the independent replay check. It compares one generated draw, replays
+a failure in both raw and compressed envelopes, and rejects a missing
+finish marker. The reference also replays the blob that Nim returns.
+From `properties/`, run
+
+```sh
+python tree_replay.py reports/tree-varied.json --worker ../implementations/nim/build/worker
+```
+
+The [native regression](tests/check.nim) uses seed 15998078693349660331,
+depth 2 and a limit of 11 leaves. A retry discards the first leaf, −2,
+before producing `[3, 0]`. These probes use an always-failing property
+with shrinking disabled. General tree shrinking remains open.

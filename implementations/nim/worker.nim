@@ -13,7 +13,7 @@ proc replayResponse*(p: JsonNode, encoded: string): JsonNode =
     if e["verdict"].str != "fail" and not passingList:
       raise newException(ValueError,"did not reproduce")
     result = %*{"event":e,"blob":tc.checkedTape}
-  of "tuple":
+  of "tuple", "tree":
     let value = tc.draw(p)
     result = %*{"event":{"phase":"final","verdict":"fail","draws":[value],"choice_nodes":tc.nodes},
                 "blob":tc.checkedTape}

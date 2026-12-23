@@ -65,8 +65,10 @@ proc tree(tc:TestCase,p:JsonNode):JsonNode =
       let effective = max(1,target shr attempt)
       let forced = reprices >= 2
       var retry = leaves*2 < effective and effective.float <= 2*profile(effective,depth,0).reachable
-      if forced or tc.rng == nil: retry = false
+      # The retry decision survives on replay even when there is no RNG.
+      if forced: retry = false
       elif tc.nodes.len < tc.prefix.len: retry = tc.prefix[tc.nodes.len] != %false
+      elif tc.rng == nil: retry = false
       tc.span("bool"): tc.nodes.add(boolNode(0.5,retry,forced))
       if not retry: return
       inc reprices

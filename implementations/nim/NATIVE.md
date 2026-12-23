@@ -31,3 +31,8 @@ Within each group, the previous order is preserved. Nim records length
 and the number of accepted improvements before each pass. Transferring
 an amount between two elements and lowering both together have separate
 priorities. General stochastic scheduling remains outside this subset.
+
+The [tree sampler](src/hegel/tree.nim) reads a recorded retry decision
+even when replay has no random stream. Forced stops take priority.
+The [worker](worker.nim) checks the consumed choices before returning
+a failure blob, including abandoned attempts and excluding unused suffixes.
