@@ -534,6 +534,12 @@
     "reviewed": "f340dc416a32099d03afa0db42ad965b4318a075a4c8b23bfdde40a3c9ff2348"
   },
   {
+    "id": "sum-window",
+    "group": "List shrinking",
+    "description": "Fail only when a variable-length list sums to a value inside a closed interval. Check whether deleting elements drops below the interval or extending the list crosses its upper bound. Compare every continuation choice, interrupted attempt and accepted reduction.",
+    "reviewed": "bcc0563c4c82152fffeb9e99a4f94e9235a279eaae143255b9ac13cac28464a1"
+  },
+  {
     "id": "sum-span",
     "group": "List shrinking",
     "description": "Generate repeated small values and check where deletion resumes after a successful removal.",

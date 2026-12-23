@@ -23,14 +23,14 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
 
 
 # Opt-in numeric bounds and non-monotone failure predicates.
-EXPERIMENTAL = ("bigint", "integer-seam", "fixed-pair-window")
+EXPERIMENTAL = ("bigint", "integer-seam", "fixed-pair-window", "sum-window")
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
 MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures", "clone-shrink", "clone-window", "clone-siblings", "clone-sibling-window", "clone-pair", "clone-pair-nested", "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits", "clone-sibling-bounds", "clone-pair-primitive", "counted-filter", "counted-zero", "counted-one", "counted-two", "counted-filter-window", "counted-three", "counted-three-wide", "counted-four", "counted-five", "counted-six", "counted-seven", "counted-eight", "counted-nine", "counted-ten", "tuple-copies", "clone-cancellation", "wide-offset-failure", "replay-block-width", "replay-block-pattern", "wide-residue", "clone-interleaved", "clone-offset-window", "clone-sibling-offsets", "clone-pair-limit-window", "counted-continuation", "counted-exact-length", "clone-idle-chain", "clone-unsigned-seam", "clone-sibling-seams", "clone-pair-transfer", "unique-precision", "nested-alias-paths", "signed-endpoints", "dependent-compact", "dependent-pool")
-SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE + ("signed-cardinality", "fixed-pair-window")
+SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE + ("signed-cardinality", "fixed-pair-window", "sum-window")
 FAMILIES += ADDITIONAL + MORE + ("signed-cardinality",)
 
 
@@ -1066,6 +1066,16 @@ def program(tc, family):
         hi = num(2, 32)
         return dict(kind="list", lo=0, hi=hi, minimum=0, maximum=3,
                     fail_at=num((hi + 1) // 2, hi))
+    if family == "sum-window":
+        # A deletion can undershoot the interval. Extending a failing prefix
+        # can overshoot it, even when all elements are nonnegative.
+        minimum = num(0, 4)
+        maximum = minimum + num(1, 4)
+        hi = tc.draw(g.sampled_from([2, 3, 5, 7, 8, 9, 16]))
+        start = num(1, min(hi * (minimum + 1), hi * maximum - 1))
+        end = num(start, min(start + hi, hi * maximum - 1))
+        return dict(kind="list", lo=0, hi=hi, minimum=minimum, maximum=maximum,
+                    fail_at=start, fail_through=end)
     if family == "sum-span":
         # Repeated small integers expose the deletion cursor after a win.
         hi = num(1, 3)
