@@ -53,3 +53,17 @@ an unconditional failure after one IP address or UUID draw. The worker
 returns the consumed choices, including bits overwritten by UUID
 versioning. It rejects a missing final field. This check does not
 exercise address shrinking.
+
+## Boolean copy proposals
+
+The worker's program compiler previously gave fair and weighted Booleans
+different span labels. The public Python frontend already maps both
+constructors to the same `Booleans` class. Grouping first and checking
+probability constraints after selecting a pair restores the same proposal
+order in the program engine.
+
+With seed 0 and budget 11, draw a tuple of a fair Boolean, a probability-zero
+Boolean and another fair Boolean. Callback 11 originally produced
+`[true, false, false]`. The pinned oracle and the corrected engine produce
+`[false, false, false]`. The middle choice remains forced in both cases.
+[Native tests](test_engine.py) also cover probabilities 0.125 and 0.5.
