@@ -531,7 +531,7 @@ integer, two integers in a shared child, and one integer in each of two
 siblings. More general interleavings support generation and replay.
 For two draws the maximum interval width per axis is 2⁶⁰. A shared child
 requires matching bounds or two nonnegative ranges starting at zero.
-The short-block encoder covers tapes through 1,024 bytes. Exact compression
+The short-block encoder covers tapes through 4,096 bytes. Exact compression
 outside that range is unverified.
 
 Blood 0.0.19 matched 432 fresh programs across nine stream families.
@@ -795,3 +795,21 @@ blood test -k 'limited header'
 
 The test checks every byte, including the header. A successful round trip
 alone could miss two encoders choosing different representations.
+
+## How far back can a recording copy?
+
+Imagine writing the eleven letters `ABCDEFGHIJK` twice, with the second
+copy starting 4,050 bytes after the first. The entire recording, including
+the integer header, takes 4,096 bytes before compression. The writer can
+replace the second occurrence with a pointer back to the first.
+
+Run this check from the package directory.
+
+```sh
+blood test -k distant
+```
+
+The [test](branches_tests.blood) opens a recording saved by the pinned
+Rust writer. It checks both the decoded length and the exact saved string.
+Try replacing the last assertion with `assert payload(scalar_envelope(raw)) == Option.Some(raw)`.
+That weaker test also passes when the writer chooses different bytes.

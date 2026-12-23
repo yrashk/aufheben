@@ -206,3 +206,29 @@ examples. Replay covers scalar integers, their affine maps and integer lists.
 General shrinking,
 failure recording, arbitrary block mutation and other compound generation
 traces remain open.
+
+## How far back can a recording copy?
+
+Imagine writing the eleven letters `ABCDEFGHIJK` twice, with the second
+copy starting 4,050 bytes after the first. The entire recording, including
+the integer header, takes 4,096 bytes before compression. The writer can
+replace the second occurrence with a pointer back to the first.
+
+Load `Aufheben.st` and evaluate this expression in a Playground.
+
+```smalltalk
+91020243411355680035258945 in: [:marker | | x saved |
+    x := marker + (marker << 32400) + (1 << 32680).
+    saved := AufhebenIntegerTape encode: x.
+    Stdio stdout nextPutAll: {
+        saved size.
+        (AufhebenIntegerTape decode: saved) = x.
+        saved = 'AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW'
+    } printString; lf].
+```
+
+Expect `#(72 true true)` on standard output. The 72 characters are the
+Base64 recording. The first Boolean checks the number and the second
+compares the saved bytes with the pinned Rust writer. Change `32400` to
+`32392` to move the second copy one byte closer. The number should still
+round-trip but the last comparison should now be false.

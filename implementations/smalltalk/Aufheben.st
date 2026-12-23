@@ -527,7 +527,7 @@ tokens
 length: n distance: d
     | lengths distances a b |
     lengths := #(3 4 5 6 7 8 9 10 11 13 15 17 19 23 27 31 35 43 51 59 67 83 99 115 131 163 195 227 258).
-    distances := #(1 2 3 4 5 7 9 13 17 25 33 49 65 97 129 193 257 385 513 769).
+    distances := #(1 2 3 4 5 7 9 13 17 25 33 49 65 97 129 193 257 385 513 769 1025 1537 2049 3073).
     a := lengths findLast: [:base | base <= n].
     b := distances findLast: [:base | base <= d].
     ^ {256 + a. n - (lengths at: a). a = 29 ifTrue: [0] ifFalse: [a - 1 // 4 - 1 max: 0].
@@ -660,7 +660,7 @@ finish
 compress: body
     "Return a zlib stream or nil when the body is outside this encoder."
     | items lit dist |
-    (body size between: 9 and: 1024) ifFalse: [^ nil].
+    (body size between: 9 and: 4096) ifFalse: [^ nil].
     data := body.
     bits := pending := 0.
     output := ByteArray new writeStream.
@@ -767,7 +767,7 @@ encodeAll: values withMarkers: variable
             buffer at: pos put: (value negative ifTrue: [255 - byte] ifFalse: [byte]).
             pos := pos + 1]].
     variable ifTrue: [buffer at: pos put: 1]. "False marker ends even a full list."
-    buffer size <= 1025 ifTrue: [
+    buffer size - 1 <= 4096 ifTrue: [
         packed := AufhebenShortDeflate new compress: buffer allButFirst.
         (packed notNil and: [packed size < (buffer size - 1)]) ifTrue: [
             ^ (#[1] , packed) base64Encoded]].

@@ -198,3 +198,13 @@ test "integer pair reduction preserves call order and partial attempts" {
     ] }
     check_pair(nested,167,108,4,8,9)
 }
+
+test "distant copy in a 4096-byte block" {
+    let blob = "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW"
+    let .Some(raw) = payload(blob) else {
+        assert false
+        return
+    }
+    assert raw.len() == 4096
+    assert scalar_envelope(raw) == blob
+}

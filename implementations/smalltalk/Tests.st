@@ -101,6 +101,11 @@ Aufheben seed: 0 cases: 12 draw: (AufhebenDependent from: base to: base + 127)
   (296 'AXicjcAxAQAAAAFBvwqif0QiODSOThQISwAz')) do: [:pair |
     (AufhebenIntegerTape encode: 1 << pair first) = pair second
         ifFalse: [self error: 'Unexpected recording for bit ', pair first printString]].
+91020243411355680035258945 in: [:marker | | x blob |
+    x := marker + (marker << 32400) + (1 << 32680).
+    blob := 'AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW'.
+    (AufhebenIntegerTape encode: x) = blob ifFalse: [self error: '4,050-byte distance'].
+    (AufhebenIntegerTape decode: blob) = x ifFalse: [self error: '4,096-byte body']].
 (1 << 111) + 1 in: [:marker | | positive |
     positive := (marker << (999 * 8)) + marker.
     {positive. -1 - positive}
