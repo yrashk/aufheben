@@ -452,6 +452,7 @@ class TestCase {
     std::optional<detail::Stream> stream;
     const detail::Tape* tape;
     bool partial;
+    bool replaying;
     unsigned depth = 0;
     bool reduce_branches = true;
     bool has_branches = false;
@@ -487,8 +488,9 @@ class TestCase {
     }
 public:
     explicit TestCase(std::optional<detail::Stream> rng, const detail::Tape* replay = nullptr,
-                      const std::vector<Choice>* proposal_source = nullptr, bool incomplete = false)
-        : stream(rng), tape(replay), partial(incomplete), source(proposal_source) {}
+                      const std::vector<Choice>* proposal_source = nullptr, bool incomplete = false,
+                      bool explicit_replay = false)
+        : stream(rng), tape(replay), partial(incomplete), replaying(explicit_replay), source(proposal_source) {}
     const auto& span_groups() const { return spans; }
     template<class F> auto span(const std::string& label,F generate) {
         const size_t index = group(label), start = nodes.size();
@@ -539,7 +541,7 @@ public:
         }
         std::optional<detail::Stream> rng;
         if (stream) rng = stream->branch();
-        auto child = std::make_shared<TestCase>(rng,replay.get(),nullptr,partial);
+        auto child = std::make_shared<TestCase>(rng,replay.get(),nullptr,partial,replaying);
         child->child_tape = std::move(replay);
         child->depth = depth+1;
         has_branches = true;
@@ -760,7 +762,8 @@ public:
 private:
     bool boolean(double p, std::optional<bool> forced, bool collection) {
         bool value = forced.value_or(false);
-        if (tape && (!source || nodes.size() < tape->size())) {
+        // Only explicit replay can fill an absent forced continuation.
+        if (!(replaying && collection && forced) && tape && (!source || nodes.size() < tape->size())) {
             check_remaining();
             auto next = std::get_if<bool>(&(*tape)[nodes.size()]);
             if (next && (!forced || *next == value)) value = *next;
@@ -1173,7 +1176,7 @@ void test(Body body, Settings settings = {}, const std::vector<std::string>& blo
     if (!blobs.empty()) {
         if (blobs.size() != 1) throw std::invalid_argument("expected one failure");
         auto tape = detail::decode(blobs.front());
-        TestCase tc(std::nullopt, &tape);
+        TestCase tc(std::nullopt, &tape, nullptr, false, true);
         // A failure can consume a strict prefix of a decoded tape.
         body(tc);
         throw std::runtime_error("failure did not reproduce");
