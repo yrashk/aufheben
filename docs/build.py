@@ -656,6 +656,52 @@ def original_campaign(data, filename, group):
         <tbody>{''.join(rows)}</tbody></table></div>"""
 
 
+def legacy_sign_law(data):
+    directory = ROOT / 'properties/reports'
+    links = profile_links(data)
+    labels = worker_labels(data)
+    reports = {}
+    evidence = []
+    for stage in ('before', 'fortran', 'expanded'):
+        name = f'legacy-sign-{stage}.json'
+        report = json.loads((directory / name).read_text())
+        reports[stage] = report['workers']
+        evidence.append(f'<a href="{BLOB}/properties/reports/{name}">{stage} · {report["revision"][:7]}</a>')
+    first, repeat, current = (reports[k] for k in ('before', 'fortran', 'expanded'))
+    require(first.keys() == current.keys() and repeat.keys() == {'fortran'}, 'Legacy replay paths changed')
+    rows = []
+    for key in sorted(first, key=lambda k: (first[k]['matched'], labels[k])):
+        label = worker_link(labels[key], key, links)
+        after = repeat[key]['matched'] if key in repeat else '—'
+        rows.append(f'<tr><th scope="row">{label}</th><td>{first[key]["matched"]}</td>'
+                    f'<td>{after}</td><td>{current[key]["matched"]}</td></tr>')
+    filename = 'legacy_sign.py'
+    source = (ROOT / 'properties' / filename).read_text()
+    code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, filename)
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f"""<details class="prose" id="legacy-sign"><summary>Integer replay · does ff mean −1 or 255?</summary>
+    <p>Both answers are possible. An older recording stores a tag just before the
+    integer bytes. Change only the tag and the very same bytes describe a different number.
+    <a href="implementation-fortran.html#guide-read-the-same-byte-two-ways">Try both in Fortran</a>.</p>
+    <table><thead><tr><th>Stored bytes</th><th>Signed</th><th>Unsigned</th></tr></thead>
+    <tbody><tr><td><code>ff</code></td><td>−1</td><td>255</td></tr>
+    <tr><td><code>00 80</code></td><td>−32,768</td><td>32,768</td></tr></tbody></table>
+    <h3>Which value actually reached the property?</h3>
+    <p>For each width from 8 through 128 bits, we set the high bit and pair
+    the signed and unsigned tags. The first check replays a current recording.
+    The older format must produce the same value and return the shortest signed
+    encoding. We then make only the opposite value fail. The callback should pass.
+    Restrict the legal range to that opposite value or remove a byte and replay
+    must reject the recording before the callback.</p>
+    <p>The first run and Fortran recheck each used 140 schedules. Some inputs
+    became identical at narrow widths. The expanded run keeps all 118 distinct
+    inputs and adds 156 more. Each score counts complete cases. These columns
+    overlap and leave the rankings unchanged.</p>
+    <table><thead><tr><th>Native path</th><th>First / 140</th><th>Recheck / 140</th>
+    <th>Distinct / 274</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>Reports · {' · '.join(evidence)}</p>{code}</details>"""
+
+
 def wide_replay_law(data):
     directory = ROOT / 'properties/reports'
     links = profile_links(data)
@@ -675,6 +721,11 @@ def wide_replay_law(data):
     tails = read('many', 'tail') | read('pascal', 'tail') | read('seven', 'suffix')
     initial = read('before', 'streams')
     repaired = read('seven', 'streams')
+    first.update(read('fortran-old', 'original'))
+    repeat.update(read('fortran', 'original'))
+    tails.update(read('fortran', 'suffix'))
+    initial.update(read('fortran-old', 'streams'))
+    repaired.update(read('fortran', 'streams'))
     require(initial.keys() == first.keys() and repaired.keys() ==
             {k for k, v in initial.items() if v['matched'] < 80}, 'Incomplete stream comparison')
     stream_rows = []
@@ -1240,6 +1291,7 @@ def guide(items, branches, source, data):
     {address_law(data)}
     {translated_law(data)}
     {wide_replay_law(data)}
+    {legacy_sign_law(data)}
     {dependent_law(data)}
     {float_interval_law(data)}
     {interval_law(report)}

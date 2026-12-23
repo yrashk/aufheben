@@ -6173,3 +6173,27 @@ the reference raises `InvalidArgument`. A worker must return an error
 without an event. These two rejection checks stay untested if the compressed
 control fails. The other two subsets use the default mode and `--suffix`.
 Keep the three scores separate because the controls overlap.
+
+### Flip the legacy integer tag
+
+Build the [Fortran worker](../implementations/fortran/README.md#read-the-same-byte-two-ways)
+with `make -C implementations/fortran test` from the repository root. Then
+run from `properties/`
+
+```sh
+python legacy_sign.py --worker fortran ../implementations/fortran/build/worker --out /tmp/fortran-sign.json
+python -m unittest test_legacy_sign
+```
+
+Hegel generates 32 words and compression flags at seed 1473001. For each of
+8, 16, 32, 64 and 128 bits, set the high bit and keep the remaining low
+bits. Include the minimum signed and maximum unsigned patterns explicitly.
+Deduplicate by width, bytes and compression before trying both tags.
+Each signed and unsigned pair must differ by exactly two to the power of
+the width. Both members must return the minimal signed V1 encoding.
+
+Each report stores the decimal word, tag, width and compression flag.
+Pass one example to `legacy_sign.probes` to regenerate its five requests.
+The two invalid requests stay untested if the legacy control fails.
+The first comparison on b5da38d used the original 12-word schedule
+before deduplication. The expanded run retains all its distinct cases.

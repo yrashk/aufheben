@@ -4242,7 +4242,7 @@ even the unchanged control. Its malformed cases remain untested.
 
 These results compare final events, tagged integers, constraints and signed
 choice bytes after decompression. They leave compressed byte identity, general
-shrinking and the COBOL, Fortran, Lira and Rattle paths open.
+shrinking and the COBOL, Lira and Rattle paths open.
 This campaign supplements the ranked catalog. See the
 [reproduction commands](properties/README.md#replay-a-wide-integer-after-editing-a-property).
 
@@ -4262,3 +4262,26 @@ All seven changed paths matched the [ten original checks](properties/reports/wid
 See the [separate stream command](properties/README.md#check-the-end-of-a-compressed-recording).
 These probes cover deterministic V1 integer tapes. Nondeterministic replay
 and compression byte identity remain outside this comparison.
+
+### Legacy integer sign and Fortran replay
+
+The [initial comparison](properties/reports/legacy-sign-before.json) covered
+140 schedules per path. Free Pascal and 38 other paths matched. Fortran
+initially lacked replay, then [matched all 140](properties/reports/legacy-sign-fortran.json)
+on 18076e7. After removing duplicate inputs and adding more generated words,
+[40 paths](properties/reports/legacy-sign-expanded.json) each matched all
+274 distinct schedules on f9bcca8 with hegeltest 0.6.1 and libhegel 0.53.8.
+These are 137 paired patterns and 1,370 probes per path, including the
+control. The campaigns overlap and do not add to the ranked catalog.
+
+Fortran also moved from zero to 80 complete histories in each existing subset.
+
+| Subset | Before | Recheck |
+| --- | --- | --- |
+| Original integer replay | [0](properties/reports/wide-original-fortran-old.json) | [80](properties/reports/wide-original-fortran.json) |
+| Nested choices | [0](properties/reports/wide-suffix-fortran-old.json) | [80](properties/reports/wide-suffix-fortran.json) |
+| Compressed streams | [0](properties/reports/wide-streams-fortran-old.json) | [80](properties/reports/wide-streams-fortran.json) |
+
+The [1,296 scalar controls](properties/reports/scalar-tapes-fortran.json)
+also matched. These results cover single-choice replay and leave general
+shrinking, generation outside the native range and multiple draws open.
