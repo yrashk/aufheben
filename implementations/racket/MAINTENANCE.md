@@ -207,3 +207,16 @@ The raw choice is binary64. A width-32 draw
 can return a different value after narrowing, including remapping finite
 overflow into the binary32 range. The engine records both representations.
 Use `compare.rkt` on `../../fixtures/oracle/floats.json` for exact replay.
+
+## Dependent intervals
+
+Racket CS 8.16, edition 2. Reran both README examples (64 trips and
+64 clock checks). The suggested mistakes failed at (12 -2 0) and (-1).
+Replaying AAEAAAAACgEAAAD/ failed with remainder and passed with modulo.
+From the repository root, sh implementations/racket/test.sh passed.
+The 15 exact comparisons include 763 runs, 26,554 calls and 220 failure
+replays across overlapping suites. From this directory, racket worker-test.rkt
+also checks the dependent value 2 between reversed endpoints 3 and 1,
+a changed threshold on the same blob and an invalidated third choice.
+The worker accepts passing dependent replays with an explicit threshold.
+These checks cover the interval predicate, not arbitrary callback dependencies.

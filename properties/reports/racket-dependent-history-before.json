@@ -1,0 +1,196 @@
+{
+  "seed": 1479001,
+  "examples": [
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": 0,
+        "hi": 4
+      },
+      "seed": 0,
+      "budget": 11,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -12,
+        "hi": 5
+      },
+      "seed": 473291403,
+      "budget": 14,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -9007199254741018,
+        "hi": -9007199254740891
+      },
+      "seed": 31,
+      "budget": 18,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -9007199254741150,
+        "hi": -9007199254740894
+      },
+      "seed": 11373,
+      "budget": 12,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -157,
+        "hi": -30
+      },
+      "seed": 31,
+      "budget": 18,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -81,
+        "hi": 175
+      },
+      "seed": 1379,
+      "budget": 22,
+      "divisor": 2
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -825,
+        "hi": 199
+      },
+      "seed": 8191,
+      "budget": 19,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -464,
+        "hi": 560
+      },
+      "seed": 152,
+      "budget": 22,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": 9007199254740817,
+        "hi": 9007199254741072
+      },
+      "seed": 362880,
+      "budget": 14,
+      "divisor": 3
+    },
+    {
+      "program": {
+        "kind": "dependent",
+        "lo": -8,
+        "hi": 248
+      },
+      "seed": 31,
+      "budget": 20,
+      "divisor": 2
+    }
+  ],
+  "sha256": "33063bb8629c20c8f5d819c9a62f939d502a0d5ae512f12b6919fb0e14bfdb0b",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "racket": {
+      "before_copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "copy": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "generate:.verdict": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.verdict",
+            "call": 3,
+            "field": ".verdict",
+            "rust": "pass",
+            "candidate": "reject",
+            "rust_draws": [
+              3,
+              1,
+              2
+            ],
+            "candidate_draws": [
+              3,
+              1,
+              2
+            ]
+          }
+        }
+      },
+      "original": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: unsupported replay program"
+          }
+        }
+      },
+      "reverse": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: unsupported replay program"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: unsupported replay program"
+          }
+        }
+      },
+      "collapsed": {
+        "counts": {
+          "replay:error": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: unsupported replay program"
+          }
+        }
+      }
+    }
+  },
+  "revision": "57bc346d31708473096d5c363051bda3ce5d9042"
+}

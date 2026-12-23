@@ -1,0 +1,143 @@
+{
+  "seed": 1480301,
+  "examples": [
+    {
+      "bits": 88,
+      "span": 255,
+      "budget": 1,
+      "seed": 0
+    },
+    {
+      "bits": 88,
+      "span": 257,
+      "budget": 11,
+      "seed": 35090
+    },
+    {
+      "bits": 96,
+      "span": 255,
+      "budget": 10,
+      "seed": 692607
+    },
+    {
+      "bits": 88,
+      "span": 1099511627776,
+      "budget": 2,
+      "seed": 1668108
+    },
+    {
+      "bits": 96,
+      "span": 257,
+      "budget": 17,
+      "seed": 20090
+    },
+    {
+      "bits": 127,
+      "span": 255,
+      "budget": 17,
+      "seed": 10520586
+    },
+    {
+      "bits": 112,
+      "span": 257,
+      "budget": 10,
+      "seed": 4226
+    },
+    {
+      "bits": 112,
+      "span": 255,
+      "budget": 1,
+      "seed": 10409
+    },
+    {
+      "bits": 127,
+      "span": 257,
+      "budget": 2,
+      "seed": 67108863
+    },
+    {
+      "bits": 127,
+      "span": 604462909807314587353088,
+      "budget": 11,
+      "seed": 2441
+    },
+    {
+      "bits": 127,
+      "span": 18446744073709551616,
+      "budget": 11,
+      "seed": 2441
+    },
+    {
+      "bits": 112,
+      "span": 18446744073709551616,
+      "budget": 1,
+      "seed": 5695
+    }
+  ],
+  "sha256": "93f3ad994b422a810e3bd96fbdd5c2b9873b165a885b742744ef20a9cc9f9d48",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "racket": {
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: unsupported replay program"
+          }
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: unsupported replay program"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: unsupported replay program"
+          }
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay: unsupported replay program"
+          }
+        }
+      }
+    }
+  },
+  "revision": "57bc346d31708473096d5c363051bda3ce5d9042"
+}

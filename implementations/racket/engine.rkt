@@ -35,6 +35,7 @@
                   (int-node p (car items)) (loop (cdr items) (add1 i))))))]))
 (define (verdict p xs)
   (define x (cond [(equal? (hash-ref p 'kind) "counted-sum") (apply + (cdr xs))]
+                  [(equal? (hash-ref p 'kind) "dependent") (caddr xs)]
                   [(list? (car xs)) (apply + (car xs))]
                   [else (car xs)]))
   (cond [(hash-has-key? p 'judge) ((hash-ref p 'judge) x)]
