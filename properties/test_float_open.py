@@ -54,3 +54,41 @@ class OpenFloats(unittest.TestCase):
                     oracle.validate_float(p, runs['both'][0])
                 if region == 'zero':
                     self.assertEqual(runs['closed'][0]['draws'], [['f64', '0000000000000000']])
+
+    def test_open_bound_replay(self):
+        from float_open_replay import probes
+        from float_bounds import verify
+        from unittest.mock import patch
+        directory = Path(__file__).parent / 'reports'
+        items = list(probes())
+        by_name = {x['name']: x for x in items}
+        self.assertEqual(len(by_name), 72)
+        paths = set()
+        for name in ('float-open-six', 'float-open-recheck'):
+            paths.update(json.loads((directory / f'{name}.json').read_text())['workers'])
+        self.assertEqual(len(paths), 36)
+        for suffix, expected in [('', paths), ('-compat', {'rattle-compat'})]:
+            report = json.loads((directory / f'float-open-change{suffix}.json').read_text())
+            self.assertEqual(report['examples'], items)
+            self.assertEqual(report['workers'], dict.fromkeys(expected, {}))
+            self.assertEqual((report['hegeltest'], report['libhegel']), ('0.6.1', '0.53.8'))
+        pairs = 0
+        for name, short in by_name.items():
+            if name.endswith('/closed'):
+                other = by_name[name.replace('/closed', '/both')]
+                self.assertEqual(short['event'], other['event'])
+                self.assertEqual(short['blob'], other['blob'])
+            if not name.endswith('/short'):
+                continue
+            pairs += 1
+            first = by_name[name.replace('/short', '/first')]
+            self.assertEqual(short['excluded'], first['program'])
+            self.assertEqual(short['event']['draws'], first['event']['draws'])
+            self.assertNotEqual(short['blob'], first['blob'])
+            # A worker checking only the projected value admits the short tape.
+            accepted = dict(event=short['event'], blob=short['blob'])
+            with patch('float_bounds.request', return_value=accepted):
+                self.assertEqual(verify(None, short)['stage'], 'changed bounds')
+            with patch('float_bounds.request', return_value={'error': 'always reject'}):
+                self.assertEqual(verify(None, first)['stage'], 'replay')
+        self.assertEqual(pairs, 12)

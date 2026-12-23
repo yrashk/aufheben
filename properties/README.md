@@ -6006,3 +6006,25 @@ Why check NaNs separately? Two NaNs can look identical when printed.
 2048 and tests each at both widths. Seed 84 exposed a lost payload in
 Clever. Compare the [original values](reports/float-nan-before.json)
 with the [corrected run](reports/float-nan-recheck.json).
+
+### Can a recorded number round into an interval it falls outside?
+
+Yes. At width 32, the next value above 1 is `1.0000001192092896`.
+The binary64 choice immediately below it rounds up to that same number.
+Set `lo_open` on a lower bound of 1 and try replaying each choice.
+The first allowed number still works. The number immediately below it
+must fail before rounding.
+
+```bash
+python float_open_replay.py --worker dart 'dart ../implementations/dart/worker.dart' \
+  --out /tmp/changed-float-domain.json
+python -m unittest test_float_open.OpenFloats.test_open_bound_replay
+```
+
+[The 72 probes](reports/float-open-change.json) exercise both bounds,
+signs and widths around the smallest subnormal, the smallest normal
+and 1. Each first requires a successful replay and then a rejection.
+Twelve pairs distinguish checking the raw value from checking its
+projection. The tests also simulate a worker that rejects everything.
+[Rattle's compatibility run](reports/float-open-change-compat.json)
+uses `../implementations/rattle/compat-worker.sh` and skips contracts.

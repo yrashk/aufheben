@@ -684,7 +684,7 @@ def float_interval_law(data):
                                          count=size, workers=rows), 'float histories')
 
     code = ''
-    for filename in ('float_open.py','float_nan.py'):
+    for filename in ('float_open.py','float_nan.py','float_open_replay.py'):
         source = (ROOT / 'properties' / filename).read_text()
         lines = source.splitlines(keepends=True)
         code += ''.join(excerpt(lines, node, node.name, filename)
@@ -719,6 +719,19 @@ def float_interval_law(data):
     <a href="{BLOB}/properties/reports/float-rounding-five.json">66 rounding checks</a>.
     Changing the bounds to exclude the choice must prevent reproduction.
     These probes do not exercise shrinking or add to the ranked totals.</p>
+    <h3>Two choices, one rounded value</h3>
+    <p>At width 32, change the lower bound from “at least 1” to “greater
+    than 1”. Both recordings below originally displayed the same number.
+    Only one still fits after the change.</p>
+    <table><thead><tr><th>Recorded value</th><th>Original callback</th><th>Replay after change</th></tr></thead>
+    <tbody><tr><td>1.0000001192092893</td><td>1.0000001192092896</td><td>Reject</td></tr>
+    <tr><td>1.0000001192092896</td><td>1.0000001192092896</td><td>Accept</td></tr></tbody></table>
+    <p>The first recording falls one binary64 step below the smallest
+    allowed binary32 number. Checking only the displayed value would let it through.
+    All <a href="{BLOB}/properties/reports/float-open-change.json">36 native paths</a>
+    passed 72 probes. A separate
+    <a href="{BLOB}/properties/reports/float-open-change-compat.json">Rattle compatibility build</a>
+    passed the same probes under rustc. That build does not verify Rattle contracts.</p>
     {code}</details>"""
 
 

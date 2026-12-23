@@ -701,6 +701,7 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(replay['sources'], sources)
         self.assertEqual(replay['workers'], dict.fromkeys(four.keys() | clever.keys(), {'matched':start}))
         folder = DOCS.parent/'implementations/dart'
+        self.assertIn((folder/'between.dart').read_text(), (folder/'README.md').read_text())
         self.assertIn((folder/'replay.dart').read_text(), (folder/'README.md').read_text())
         self.assertIn((folder/'interval.dart').read_text(), (folder/'README.md').read_text())
 

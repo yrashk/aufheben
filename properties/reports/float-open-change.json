@@ -1,0 +1,3057 @@
+{
+  "examples": [
+    {
+      "blob": "AAEAAAACAAAAAAAAoDY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 4.203895392974451e-45,
+              "min_value": 1.401298464324817e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 1.401298464324817e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "36a0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 4.203895392974451e-45,
+        "kind": "float",
+        "lo": 1.401298464324817e-45,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/tiny/+/lo/closed",
+      "program": {
+        "hi": 4.203895392974451e-45,
+        "kind": "float",
+        "lo": 1.401298464324817e-45,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAoDY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 4.203895392974451e-45,
+              "min_value": 1.401298464324817e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 1.401298464324817e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "36a0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 4.203895392974451e-45,
+        "kind": "float",
+        "lo": 1.401298464324817e-45,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/tiny/+/lo/both",
+      "program": {
+        "hi": 5.605193857299268e-45,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 0.0,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAAC////////rzY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 4.203895392974451e-45,
+              "min_value": 1.401298464324817e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 2.8025969286496338e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "36b0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 4.203895392974451e-45,
+        "kind": "float",
+        "lo": 1.401298464324817e-45,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/tiny/+/lo/short",
+      "program": {
+        "hi": 4.203895392974451e-45,
+        "kind": "float",
+        "lo": 1.401298464324817e-45,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAsDY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 4.203895392974451e-45,
+              "min_value": 2.802596928649634e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 2.802596928649634e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "36b0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 4.203895392974451e-45,
+        "kind": "float",
+        "lo": 2.802596928649634e-45,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/tiny/+/lo/first",
+      "program": {
+        "hi": 4.203895392974451e-45,
+        "kind": "float",
+        "lo": 1.401298464324817e-45,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAuDY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 4.203895392974451e-45,
+              "min_value": 1.401298464324817e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 4.203895392974451e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "36b8000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 4.203895392974451e-45,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.401298464324817e-45,
+        "width": 32
+      },
+      "name": "32/tiny/+/hi/closed",
+      "program": {
+        "hi": 4.203895392974451e-45,
+        "kind": "float",
+        "lo": 1.401298464324817e-45,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAuDY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 4.203895392974451e-45,
+              "min_value": 1.401298464324817e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 4.203895392974451e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "36b8000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 4.203895392974451e-45,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.401298464324817e-45,
+        "width": 32
+      },
+      "name": "32/tiny/+/hi/both",
+      "program": {
+        "hi": 5.605193857299268e-45,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 0.0,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAAAAAsDY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 4.203895392974451e-45,
+              "min_value": 1.401298464324817e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 2.802596928649635e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "36b0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 4.203895392974451e-45,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.401298464324817e-45,
+        "width": 32
+      },
+      "name": "32/tiny/+/hi/short",
+      "program": {
+        "hi": 4.203895392974451e-45,
+        "kind": "float",
+        "lo": 1.401298464324817e-45,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAsDY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 2.802596928649634e-45,
+              "min_value": 1.401298464324817e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 2.802596928649634e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "36b0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 2.802596928649634e-45,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.401298464324817e-45,
+        "width": 32
+      },
+      "name": "32/tiny/+/hi/first",
+      "program": {
+        "hi": 4.203895392974451e-45,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.401298464324817e-45,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAuLY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.401298464324817e-45,
+              "min_value": -4.203895392974451e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": -4.203895392974451e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b6b8000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.401298464324817e-45,
+        "kind": "float",
+        "lo": -4.203895392974451e-45,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/tiny/-/lo/closed",
+      "program": {
+        "hi": -1.401298464324817e-45,
+        "kind": "float",
+        "lo": -4.203895392974451e-45,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAuLY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.401298464324817e-45,
+              "min_value": -4.203895392974451e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": -4.203895392974451e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b6b8000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.401298464324817e-45,
+        "kind": "float",
+        "lo": -4.203895392974451e-45,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/tiny/-/lo/both",
+      "program": {
+        "hi": -0.0,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -5.605193857299268e-45,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAAAAAsLY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.401298464324817e-45,
+              "min_value": -4.203895392974451e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": -2.802596928649635e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b6b0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.401298464324817e-45,
+        "kind": "float",
+        "lo": -4.203895392974451e-45,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/tiny/-/lo/short",
+      "program": {
+        "hi": -1.401298464324817e-45,
+        "kind": "float",
+        "lo": -4.203895392974451e-45,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAsLY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.401298464324817e-45,
+              "min_value": -2.802596928649634e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": -2.802596928649634e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b6b0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.401298464324817e-45,
+        "kind": "float",
+        "lo": -2.802596928649634e-45,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/tiny/-/lo/first",
+      "program": {
+        "hi": -1.401298464324817e-45,
+        "kind": "float",
+        "lo": -4.203895392974451e-45,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAoLY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.401298464324817e-45,
+              "min_value": -4.203895392974451e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": -1.401298464324817e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b6a0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.401298464324817e-45,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -4.203895392974451e-45,
+        "width": 32
+      },
+      "name": "32/tiny/-/hi/closed",
+      "program": {
+        "hi": -1.401298464324817e-45,
+        "kind": "float",
+        "lo": -4.203895392974451e-45,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAoLY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.401298464324817e-45,
+              "min_value": -4.203895392974451e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": -1.401298464324817e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b6a0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.401298464324817e-45,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -4.203895392974451e-45,
+        "width": 32
+      },
+      "name": "32/tiny/-/hi/both",
+      "program": {
+        "hi": -0.0,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -5.605193857299268e-45,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAAC////////r7Y=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.401298464324817e-45,
+              "min_value": -4.203895392974451e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": -2.8025969286496338e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b6b0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.401298464324817e-45,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -4.203895392974451e-45,
+        "width": 32
+      },
+      "name": "32/tiny/-/hi/short",
+      "program": {
+        "hi": -1.401298464324817e-45,
+        "kind": "float",
+        "lo": -4.203895392974451e-45,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAsLY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -2.802596928649634e-45,
+              "min_value": -4.203895392974451e-45,
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": -2.802596928649634e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b6b0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -2.802596928649634e-45,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -4.203895392974451e-45,
+        "width": 32
+      },
+      "name": "32/tiny/-/hi/first",
+      "program": {
+        "hi": -1.401298464324817e-45,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -4.203895392974451e-45,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAEDg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.1754946310819804e-38,
+              "min_value": 1.1754943508222875e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.1754943508222875e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3810000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.1754946310819804e-38,
+        "kind": "float",
+        "lo": 1.1754943508222875e-38,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/normal/+/lo/closed",
+      "program": {
+        "hi": 1.1754946310819804e-38,
+        "kind": "float",
+        "lo": 1.1754943508222875e-38,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAEDg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.1754946310819804e-38,
+              "min_value": 1.1754943508222875e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.1754943508222875e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3810000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.1754946310819804e-38,
+        "kind": "float",
+        "lo": 1.1754943508222875e-38,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/normal/+/lo/both",
+      "program": {
+        "hi": 1.1754947712118268e-38,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.1754942106924411e-38,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAAC////HwAAEDg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.1754946310819804e-38,
+              "min_value": 1.1754943508222875e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.1754944909521337e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3810000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.1754946310819804e-38,
+        "kind": "float",
+        "lo": 1.1754943508222875e-38,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/normal/+/lo/short",
+      "program": {
+        "hi": 1.1754946310819804e-38,
+        "kind": "float",
+        "lo": 1.1754943508222875e-38,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAIAAAEDg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.1754946310819804e-38,
+              "min_value": 1.175494490952134e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.175494490952134e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3810000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.1754946310819804e-38,
+        "kind": "float",
+        "lo": 1.175494490952134e-38,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/normal/+/lo/first",
+      "program": {
+        "hi": 1.1754946310819804e-38,
+        "kind": "float",
+        "lo": 1.1754943508222875e-38,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAQAAAEDg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.1754946310819804e-38,
+              "min_value": 1.1754943508222875e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.1754946310819804e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3810000040000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.1754946310819804e-38,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.1754943508222875e-38,
+        "width": 32
+      },
+      "name": "32/normal/+/hi/closed",
+      "program": {
+        "hi": 1.1754946310819804e-38,
+        "kind": "float",
+        "lo": 1.1754943508222875e-38,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAQAAAEDg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.1754946310819804e-38,
+              "min_value": 1.1754943508222875e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.1754946310819804e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3810000040000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.1754946310819804e-38,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.1754943508222875e-38,
+        "width": 32
+      },
+      "name": "32/normal/+/hi/both",
+      "program": {
+        "hi": 1.1754947712118268e-38,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.1754942106924411e-38,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAIAAAEDg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.1754946310819804e-38,
+              "min_value": 1.1754943508222875e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.1754944909521342e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3810000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.1754946310819804e-38,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.1754943508222875e-38,
+        "width": 32
+      },
+      "name": "32/normal/+/hi/short",
+      "program": {
+        "hi": 1.1754946310819804e-38,
+        "kind": "float",
+        "lo": 1.1754943508222875e-38,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAIAAAEDg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.175494490952134e-38,
+              "min_value": 1.1754943508222875e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.175494490952134e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3810000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.175494490952134e-38,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.1754943508222875e-38,
+        "width": 32
+      },
+      "name": "32/normal/+/hi/first",
+      "program": {
+        "hi": 1.1754946310819804e-38,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.1754943508222875e-38,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAQAAAELg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.1754943508222875e-38,
+              "min_value": -1.1754946310819804e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.1754946310819804e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b810000040000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.1754943508222875e-38,
+        "kind": "float",
+        "lo": -1.1754946310819804e-38,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/normal/-/lo/closed",
+      "program": {
+        "hi": -1.1754943508222875e-38,
+        "kind": "float",
+        "lo": -1.1754946310819804e-38,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAQAAAELg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.1754943508222875e-38,
+              "min_value": -1.1754946310819804e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.1754946310819804e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b810000040000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.1754943508222875e-38,
+        "kind": "float",
+        "lo": -1.1754946310819804e-38,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/normal/-/lo/both",
+      "program": {
+        "hi": -1.1754942106924411e-38,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.1754947712118268e-38,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAIAAAELg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.1754943508222875e-38,
+              "min_value": -1.1754946310819804e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.1754944909521342e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b810000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.1754943508222875e-38,
+        "kind": "float",
+        "lo": -1.1754946310819804e-38,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/normal/-/lo/short",
+      "program": {
+        "hi": -1.1754943508222875e-38,
+        "kind": "float",
+        "lo": -1.1754946310819804e-38,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAIAAAELg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.1754943508222875e-38,
+              "min_value": -1.175494490952134e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.175494490952134e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b810000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.1754943508222875e-38,
+        "kind": "float",
+        "lo": -1.175494490952134e-38,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/normal/-/lo/first",
+      "program": {
+        "hi": -1.1754943508222875e-38,
+        "kind": "float",
+        "lo": -1.1754946310819804e-38,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAELg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.1754943508222875e-38,
+              "min_value": -1.1754946310819804e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.1754943508222875e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b810000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.1754943508222875e-38,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.1754946310819804e-38,
+        "width": 32
+      },
+      "name": "32/normal/-/hi/closed",
+      "program": {
+        "hi": -1.1754943508222875e-38,
+        "kind": "float",
+        "lo": -1.1754946310819804e-38,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAELg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.1754943508222875e-38,
+              "min_value": -1.1754946310819804e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.1754943508222875e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b810000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.1754943508222875e-38,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.1754946310819804e-38,
+        "width": 32
+      },
+      "name": "32/normal/-/hi/both",
+      "program": {
+        "hi": -1.1754942106924411e-38,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.1754947712118268e-38,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAAC////HwAAELg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.1754943508222875e-38,
+              "min_value": -1.1754946310819804e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.1754944909521337e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b810000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.1754943508222875e-38,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.1754946310819804e-38,
+        "width": 32
+      },
+      "name": "32/normal/-/hi/short",
+      "program": {
+        "hi": -1.1754943508222875e-38,
+        "kind": "float",
+        "lo": -1.1754946310819804e-38,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAIAAAELg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.175494490952134e-38,
+              "min_value": -1.1754946310819804e-38,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.175494490952134e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b810000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.175494490952134e-38,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.1754946310819804e-38,
+        "width": 32
+      },
+      "name": "32/normal/-/hi/first",
+      "program": {
+        "hi": -1.1754943508222875e-38,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.1754946310819804e-38,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAA8D8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.000000238418579,
+              "min_value": 1.0,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3ff0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.000000238418579,
+        "kind": "float",
+        "lo": 1.0,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/unit/+/lo/closed",
+      "program": {
+        "hi": 1.000000238418579,
+        "kind": "float",
+        "lo": 1.0,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAA8D8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.000000238418579,
+              "min_value": 1.0,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3ff0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.000000238418579,
+        "kind": "float",
+        "lo": 1.0,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/unit/+/lo/both",
+      "program": {
+        "hi": 1.0000003576278687,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 0.9999999403953552,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAAC////HwAA8D8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.000000238418579,
+              "min_value": 1.0,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.0000001192092893,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3ff0000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.000000238418579,
+        "kind": "float",
+        "lo": 1.0,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/unit/+/lo/short",
+      "program": {
+        "hi": 1.000000238418579,
+        "kind": "float",
+        "lo": 1.0,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAIAAA8D8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.000000238418579,
+              "min_value": 1.0000001192092896,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.0000001192092896,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3ff0000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.000000238418579,
+        "kind": "float",
+        "lo": 1.0000001192092896,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/unit/+/lo/first",
+      "program": {
+        "hi": 1.000000238418579,
+        "kind": "float",
+        "lo": 1.0,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAQAAA8D8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.000000238418579,
+              "min_value": 1.0,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.000000238418579,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3ff0000040000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.000000238418579,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.0,
+        "width": 32
+      },
+      "name": "32/unit/+/hi/closed",
+      "program": {
+        "hi": 1.000000238418579,
+        "kind": "float",
+        "lo": 1.0,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAQAAA8D8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.000000238418579,
+              "min_value": 1.0,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.000000238418579,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3ff0000040000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.000000238418579,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.0,
+        "width": 32
+      },
+      "name": "32/unit/+/hi/both",
+      "program": {
+        "hi": 1.0000003576278687,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 0.9999999403953552,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAIAAA8D8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.000000238418579,
+              "min_value": 1.0,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.0000001192092898,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3ff0000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.000000238418579,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.0,
+        "width": 32
+      },
+      "name": "32/unit/+/hi/short",
+      "program": {
+        "hi": 1.000000238418579,
+        "kind": "float",
+        "lo": 1.0,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAIAAA8D8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.0000001192092896,
+              "min_value": 1.0,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": 1.0000001192092896,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3ff0000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.0000001192092896,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.0,
+        "width": 32
+      },
+      "name": "32/unit/+/hi/first",
+      "program": {
+        "hi": 1.000000238418579,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.0,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAQAAA8L8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -1.000000238418579,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.000000238418579,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "bff0000040000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.0,
+        "kind": "float",
+        "lo": -1.000000238418579,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/unit/-/lo/closed",
+      "program": {
+        "hi": -1.0,
+        "kind": "float",
+        "lo": -1.000000238418579,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAQAAA8L8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -1.000000238418579,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.000000238418579,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "bff0000040000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.0,
+        "kind": "float",
+        "lo": -1.000000238418579,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/unit/-/lo/both",
+      "program": {
+        "hi": -0.9999999403953552,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.0000003576278687,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAIAAA8L8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -1.000000238418579,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.0000001192092898,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "bff0000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.0,
+        "kind": "float",
+        "lo": -1.000000238418579,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/unit/-/lo/short",
+      "program": {
+        "hi": -1.0,
+        "kind": "float",
+        "lo": -1.000000238418579,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAIAAA8L8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -1.0000001192092896,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.0000001192092896,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "bff0000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.0,
+        "kind": "float",
+        "lo": -1.0000001192092896,
+        "lo_open": true,
+        "width": 32
+      },
+      "name": "32/unit/-/lo/first",
+      "program": {
+        "hi": -1.0,
+        "kind": "float",
+        "lo": -1.000000238418579,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAA8L8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -1.000000238418579,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "bff0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.0,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.000000238418579,
+        "width": 32
+      },
+      "name": "32/unit/-/hi/closed",
+      "program": {
+        "hi": -1.0,
+        "kind": "float",
+        "lo": -1.000000238418579,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAA8L8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -1.000000238418579,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "bff0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.0,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.000000238418579,
+        "width": 32
+      },
+      "name": "32/unit/-/hi/both",
+      "program": {
+        "hi": -0.9999999403953552,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.0000003576278687,
+        "lo_open": true,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAAC////HwAA8L8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -1.000000238418579,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.0000001192092893,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "bff0000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.0,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.000000238418579,
+        "width": 32
+      },
+      "name": "32/unit/-/hi/short",
+      "program": {
+        "hi": -1.0,
+        "kind": "float",
+        "lo": -1.000000238418579,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAIAAA8L8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0000001192092896,
+              "min_value": -1.000000238418579,
+              "smallest_nonzero_magnitude": 1.1754943508222875e-38
+            },
+            "type": "float",
+            "value": -1.0000001192092896,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "bff0000020000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.0000001192092896,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.000000238418579,
+        "width": 32
+      },
+      "name": "32/unit/-/hi/first",
+      "program": {
+        "hi": -1.0,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.000000238418579,
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAAAAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.5e-323,
+              "min_value": 5e-324,
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": 5e-324,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "0000000000000001"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.5e-323,
+        "kind": "float",
+        "lo": 5e-324,
+        "lo_open": true,
+        "width": 64
+      },
+      "name": "64/tiny/+/lo/closed",
+      "program": {
+        "hi": 1.5e-323,
+        "kind": "float",
+        "lo": 5e-324,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAAAAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.5e-323,
+              "min_value": 5e-324,
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": 5e-324,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "0000000000000001"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.5e-323,
+        "kind": "float",
+        "lo": 5e-324,
+        "lo_open": true,
+        "width": 64
+      },
+      "name": "64/tiny/+/lo/both",
+      "program": {
+        "hi": 2e-323,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 0.0,
+        "lo_open": true,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAwAAAAAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.5e-323,
+              "min_value": 5e-324,
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": 1.5e-323,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "0000000000000003"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.5e-323,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 5e-324,
+        "width": 64
+      },
+      "name": "64/tiny/+/hi/closed",
+      "program": {
+        "hi": 1.5e-323,
+        "kind": "float",
+        "lo": 5e-324,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAwAAAAAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.5e-323,
+              "min_value": 5e-324,
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": 1.5e-323,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "0000000000000003"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.5e-323,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 5e-324,
+        "width": 64
+      },
+      "name": "64/tiny/+/hi/both",
+      "program": {
+        "hi": 2e-323,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 0.0,
+        "lo_open": true,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAwAAAAAAAIA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -5e-324,
+              "min_value": -1.5e-323,
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": -1.5e-323,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "8000000000000003"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -5e-324,
+        "kind": "float",
+        "lo": -1.5e-323,
+        "lo_open": true,
+        "width": 64
+      },
+      "name": "64/tiny/-/lo/closed",
+      "program": {
+        "hi": -5e-324,
+        "kind": "float",
+        "lo": -1.5e-323,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAwAAAAAAAIA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -5e-324,
+              "min_value": -1.5e-323,
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": -1.5e-323,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "8000000000000003"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -5e-324,
+        "kind": "float",
+        "lo": -1.5e-323,
+        "lo_open": true,
+        "width": 64
+      },
+      "name": "64/tiny/-/lo/both",
+      "program": {
+        "hi": -0.0,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -2e-323,
+        "lo_open": true,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAAAAAAIA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -5e-324,
+              "min_value": -1.5e-323,
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": -5e-324,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "8000000000000001"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -5e-324,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.5e-323,
+        "width": 64
+      },
+      "name": "64/tiny/-/hi/closed",
+      "program": {
+        "hi": -5e-324,
+        "kind": "float",
+        "lo": -1.5e-323,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAAAAAAIA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -5e-324,
+              "min_value": -1.5e-323,
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": -5e-324,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "8000000000000001"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -5e-324,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.5e-323,
+        "width": 64
+      },
+      "name": "64/tiny/-/hi/both",
+      "program": {
+        "hi": -0.0,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -2e-323,
+        "lo_open": true,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAEAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 2.2250738585072024e-308,
+              "min_value": 2.2250738585072014e-308,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": 2.2250738585072014e-308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "0010000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 2.2250738585072024e-308,
+        "kind": "float",
+        "lo": 2.2250738585072014e-308,
+        "lo_open": true,
+        "width": 64
+      },
+      "name": "64/normal/+/lo/closed",
+      "program": {
+        "hi": 2.2250738585072024e-308,
+        "kind": "float",
+        "lo": 2.2250738585072014e-308,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAEAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 2.2250738585072024e-308,
+              "min_value": 2.2250738585072014e-308,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": 2.2250738585072014e-308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "0010000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 2.2250738585072024e-308,
+        "kind": "float",
+        "lo": 2.2250738585072014e-308,
+        "lo_open": true,
+        "width": 64
+      },
+      "name": "64/normal/+/lo/both",
+      "program": {
+        "hi": 2.225073858507203e-308,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 2.225073858507201e-308,
+        "lo_open": true,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAgAAAAAAEAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 2.2250738585072024e-308,
+              "min_value": 2.2250738585072014e-308,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": 2.2250738585072024e-308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "0010000000000002"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 2.2250738585072024e-308,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 2.2250738585072014e-308,
+        "width": 64
+      },
+      "name": "64/normal/+/hi/closed",
+      "program": {
+        "hi": 2.2250738585072024e-308,
+        "kind": "float",
+        "lo": 2.2250738585072014e-308,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAgAAAAAAEAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 2.2250738585072024e-308,
+              "min_value": 2.2250738585072014e-308,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": 2.2250738585072024e-308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "0010000000000002"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 2.2250738585072024e-308,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 2.2250738585072014e-308,
+        "width": 64
+      },
+      "name": "64/normal/+/hi/both",
+      "program": {
+        "hi": 2.225073858507203e-308,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 2.225073858507201e-308,
+        "lo_open": true,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAgAAAAAAEIA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -2.2250738585072014e-308,
+              "min_value": -2.2250738585072024e-308,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": -2.2250738585072024e-308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "8010000000000002"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -2.2250738585072014e-308,
+        "kind": "float",
+        "lo": -2.2250738585072024e-308,
+        "lo_open": true,
+        "width": 64
+      },
+      "name": "64/normal/-/lo/closed",
+      "program": {
+        "hi": -2.2250738585072014e-308,
+        "kind": "float",
+        "lo": -2.2250738585072024e-308,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAgAAAAAAEIA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -2.2250738585072014e-308,
+              "min_value": -2.2250738585072024e-308,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": -2.2250738585072024e-308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "8010000000000002"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -2.2250738585072014e-308,
+        "kind": "float",
+        "lo": -2.2250738585072024e-308,
+        "lo_open": true,
+        "width": 64
+      },
+      "name": "64/normal/-/lo/both",
+      "program": {
+        "hi": -2.225073858507201e-308,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -2.225073858507203e-308,
+        "lo_open": true,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAEIA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -2.2250738585072014e-308,
+              "min_value": -2.2250738585072024e-308,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": -2.2250738585072014e-308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "8010000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -2.2250738585072014e-308,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -2.2250738585072024e-308,
+        "width": 64
+      },
+      "name": "64/normal/-/hi/closed",
+      "program": {
+        "hi": -2.2250738585072014e-308,
+        "kind": "float",
+        "lo": -2.2250738585072024e-308,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAEIA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -2.2250738585072014e-308,
+              "min_value": -2.2250738585072024e-308,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": -2.2250738585072014e-308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "8010000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -2.2250738585072014e-308,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -2.2250738585072024e-308,
+        "width": 64
+      },
+      "name": "64/normal/-/hi/both",
+      "program": {
+        "hi": -2.225073858507201e-308,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -2.225073858507203e-308,
+        "lo_open": true,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAA8D8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.0000000000000004,
+              "min_value": 1.0,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": 1.0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3ff0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.0000000000000004,
+        "kind": "float",
+        "lo": 1.0,
+        "lo_open": true,
+        "width": 64
+      },
+      "name": "64/unit/+/lo/closed",
+      "program": {
+        "hi": 1.0000000000000004,
+        "kind": "float",
+        "lo": 1.0,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAA8D8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.0000000000000004,
+              "min_value": 1.0,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": 1.0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3ff0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.0000000000000004,
+        "kind": "float",
+        "lo": 1.0,
+        "lo_open": true,
+        "width": 64
+      },
+      "name": "64/unit/+/lo/both",
+      "program": {
+        "hi": 1.0000000000000007,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 0.9999999999999999,
+        "lo_open": true,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAgAAAAAA8D8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.0000000000000004,
+              "min_value": 1.0,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": 1.0000000000000004,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3ff0000000000002"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.0000000000000004,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.0,
+        "width": 64
+      },
+      "name": "64/unit/+/hi/closed",
+      "program": {
+        "hi": 1.0000000000000004,
+        "kind": "float",
+        "lo": 1.0,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAgAAAAAA8D8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": 1.0000000000000004,
+              "min_value": 1.0,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": 1.0000000000000004,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3ff0000000000002"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": 1.0000000000000004,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 1.0,
+        "width": 64
+      },
+      "name": "64/unit/+/hi/both",
+      "program": {
+        "hi": 1.0000000000000007,
+        "hi_open": true,
+        "kind": "float",
+        "lo": 0.9999999999999999,
+        "lo_open": true,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAgAAAAAA8L8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -1.0000000000000004,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": -1.0000000000000004,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "bff0000000000002"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.0,
+        "kind": "float",
+        "lo": -1.0000000000000004,
+        "lo_open": true,
+        "width": 64
+      },
+      "name": "64/unit/-/lo/closed",
+      "program": {
+        "hi": -1.0,
+        "kind": "float",
+        "lo": -1.0000000000000004,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAgAAAAAA8L8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -1.0000000000000004,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": -1.0000000000000004,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "bff0000000000002"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.0,
+        "kind": "float",
+        "lo": -1.0000000000000004,
+        "lo_open": true,
+        "width": 64
+      },
+      "name": "64/unit/-/lo/both",
+      "program": {
+        "hi": -0.9999999999999999,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.0000000000000007,
+        "lo_open": true,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAA8L8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -1.0000000000000004,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": -1.0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "bff0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.0,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.0000000000000004,
+        "width": 64
+      },
+      "name": "64/unit/-/hi/closed",
+      "program": {
+        "hi": -1.0,
+        "kind": "float",
+        "lo": -1.0000000000000004,
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAA8L8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": false,
+              "allow_nan": false,
+              "max_value": -1.0,
+              "min_value": -1.0000000000000004,
+              "smallest_nonzero_magnitude": 2.2250738585072014e-308
+            },
+            "type": "float",
+            "value": -1.0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "bff0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -1.0,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.0000000000000004,
+        "width": 64
+      },
+      "name": "64/unit/-/hi/both",
+      "program": {
+        "hi": -0.9999999999999999,
+        "hi_open": true,
+        "kind": "float",
+        "lo": -1.0000000000000007,
+        "lo_open": true,
+        "width": 64
+      }
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "e6c64335bab228123fcee68d9444455e2e1e6f7e",
+  "workers": {
+    "blood": {},
+    "clever": {},
+    "clojure": {},
+    "clojure-adapted": {},
+    "cpp": {},
+    "cpp-adapted": {},
+    "csharp": {},
+    "dart": {},
+    "elixir": {},
+    "elixir-adapted": {},
+    "erlang": {},
+    "fsharp": {},
+    "go": {},
+    "haskell": {},
+    "java": {},
+    "julia": {},
+    "lean": {},
+    "logtalk": {},
+    "nassersala": {},
+    "nim": {},
+    "ocaml": {},
+    "ocaml-adapted": {},
+    "odin": {},
+    "prolog": {},
+    "python": {},
+    "python-frontend": {},
+    "racket": {},
+    "ruby": {},
+    "ruby-meganemura-adapted": {},
+    "rust": {},
+    "rust-adapted": {},
+    "sbcl": {},
+    "semantical": {},
+    "typescript": {},
+    "v": {},
+    "zig": {}
+  }
+}
