@@ -1,5 +1,62 @@
 # More examples
 
+## Did eleven cases really pass?
+
+<!-- example:partial-budget:2 -->
+
+### Motivation
+
+The packing rule applies only to full crates of a thousand items. If a generator spends most attempts on partial crates, a successful run can conceal how little valid input it exercised.
+
+### The property
+
+Draw one to a thousand items. For full crates only, converting to crates and back should preserve the count. The input range deliberately has a single qualifying value.
+
+### Implementation
+
+Open [quota.dart](quota.dart) after completing setup in the manual.
+
+```dart
+import 'lib/hegel.dart';
+
+void main() {
+  final result = checkFiltered(
+    (tc) {
+      final items = tc.integer(1, 1000);
+      // A partial crate is outside the domain. Returning false would fail the test.
+      if (items % 1000 != 0) return null;
+      return (items ~/ 1000) * 1000 == items;
+    },
+    seed: 7,
+    cases: 11,
+    suppressFilter: true,
+  );
+  print(
+    '${result.status} after ${result.passed} valid and ${result.rejected} rejected',
+  );
+}
+```
+
+### Run it
+
+```sh
+dart quota.dart
+```
+
+Expect `pass after 2 valid and 659 rejected`. The eleven requested cases are a goal. Only two complete crates reached the check.
+
+### Break it
+
+Replace `return null` with `return false` and rerun. Expect `fail after 0 valid and 0 rejected`. Restore `null`.
+
+### Understand the result
+
+A false verdict supplies a counterexample. A null verdict asks for another input. Turning off the early health check leaves a second limit of 458 rejections plus 100 per valid input. The next rejection after 658 ends this search.
+
+### Explore further
+
+Turn `suppressFilter` off. Why does the run stop at 50 rejected inputs before seeing a full crate? Try generating the crate count directly to remove rejections.
+
 ## Using the runner
 
 `check` calls the property once per case and stops on the first false

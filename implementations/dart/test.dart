@@ -2,7 +2,25 @@ import 'offsets.dart' show offsets;
 import 'worker.dart' show run;
 import 'lib/hegel.dart';
 
+void checkRejectionBudget() {
+  for (final (seed, divisor, expected, passes, rejects) in [
+    (12, 6, 'filter_too_much', 9, 50),
+    (28, 21, 'pass', 11, 58),
+  ]) {
+    final result = checkFiltered((tc) {
+      return tc.integer(-100, 100) % divisor == 0 ? true : null;
+    }, seed: seed, cases: 11);
+    assert(result.status == expected && result.passed == passes &&
+        result.rejected == rejects);
+  }
+  final empty = checkFiltered((tc) => null, seed: 7, suppressFilter: true);
+  assert(empty.status == 'unsatisfiable' && empty.rejected == 459);
+  final failed = checkFiltered((tc) => false, seed: 1);
+  assert(failed.status == 'fail' && failed.failure != null);
+}
+
 void main() {
+  checkRejectionBudget();
   checkPairSample();
   checkRepeatedReadings();
   checkSingleSample();

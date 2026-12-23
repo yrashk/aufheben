@@ -415,19 +415,48 @@ class TestCase {
   }
 }
 
+String? _rejectionLimit(int valid, int rejected, bool suppressFilter) {
+  if (!suppressFilter && valid < 10 && rejected >= 50) return 'filter_too_much';
+  if (rejected > 458 + 100 * valid) return valid == 0 ? 'unsatisfiable' : 'pass';
+  return null;
+}
+
+/// Return null from the callback to reject a trial, false for a failure.
+/// A pass can be partial when rejections exhaust the search allowance.
+({String status, int passed, int rejected, TestCase? failure}) checkFiltered(
+  bool? Function(TestCase) property, {
+  required int seed,
+  int cases = 100,
+  bool suppressFilter = false,
+}) {
+  if (cases < 1) throw RangeError.value(cases);
+  final parent = _Stream.seeded(seed);
+  var passed = 0, rejected = 0;
+  while (passed < cases) {
+    final first = passed + rejected == 0;
+    final tc = TestCase._(first && cases > 1 ? null : parent.spawn());
+    final verdict = property(tc);
+    if (verdict == null) {
+      final status = _rejectionLimit(passed, ++rejected, suppressFilter);
+      if (status != null) {
+        return (status: status, passed: passed, rejected: rejected, failure: null);
+      }
+    } else if (!verdict) {
+      return (status: 'fail', passed: passed, rejected: rejected, failure: tc);
+    } else {
+      passed++;
+    }
+  }
+  return (status: 'pass', passed: passed, rejected: rejected, failure: null);
+}
+
 /// Return the first counterexample, or null if every callback succeeds.
 TestCase? check(
   bool Function(TestCase) property, {
   required int seed,
   int cases = 100,
 }) {
-  if (cases < 1) throw RangeError.value(cases);
-  final parent = _Stream.seeded(seed);
-  for (int i = 0; i < cases; i++) {
-    final tc = TestCase._(i == 0 && cases > 1 ? null : parent.spawn());
-    if (!property(tc)) return tc;
-  }
-  return null;
+  return checkFiltered(property, seed: seed, cases: cases).failure;
 }
 
 /// A fixed tuple of Boolean probabilities. Nested lists preserve grouping.
@@ -750,10 +779,8 @@ String _generateCounted(
         attempts = 5;
       }
     } else {
-      rejected++;
-      if (valid < 10 && rejected >= 50) return 'filter_too_much';
-      if (rejected > 458 + 100 * valid)
-        return valid == 0 ? 'unsatisfiable' : 'pass';
+      final stop = _rejectionLimit(valid, ++rejected, false);
+      if (stop != null) return stop;
     }
   }
   return 'pass';

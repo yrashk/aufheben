@@ -36,8 +36,8 @@ the right interval is −68…−65. The tenth draw is
 block onto the right. Since 35 lies outside the right interval, Lira
 replaces it with −66 and emits `[[false,[35,true]],[false,[-66,true]]]`.
 
-Integer intervals must fit within −272…272 and contain at most 256
-values. At seed 1439 the following request yields 260, exercising the
+Integer intervals must fit within −1024…1024. Intervals of at most 256
+values use the narrow sampler. At seed 1439 the following request yields 260, exercising the
 change in density above 256.
 
 ```sh
@@ -128,3 +128,12 @@ Use `s3` exclusively for the saved bit across the callback. For the
 zero exclusive bound, both inputs fail. The unforced input shrinks to
 false and the forced true stays true. The callback schedule is local.
 The general replay device separately exercises compressed inputs.
+
+## Rejection budget
+
+From properties, run `python filter_budget.py --worker lira ../implementations/lira/build/worker --out /tmp/lira.json`.
+The initial range limit excluded 16 of 80 requests. The extended sampler
+matched 104 additional scalar traces over 13 intervals, including 256 and
+257 values, both tails and the full supported range, at budget 40.
+The test and lamp examples passed and both documented edits tripped
+their assertions. Decimal cutoffs still depend on host math rounding.

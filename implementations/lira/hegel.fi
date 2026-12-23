@@ -61,7 +61,14 @@ child_word:
 
 ; Consume the Dirichlet draws even for a Boolean-only program. The native
 ; device evaluates floating-point functions. It cannot access the state.
+spawn_weighted:
+    push s2
+    set s2, 1
+    jmp seed_child
 spawn:
+    push s2
+    set s2, 0
+seed_child:
     set s3, 32
 copy_loop:
     mov r0, s0
@@ -87,12 +94,19 @@ proposal:
     pop r0
     dev 1
     jeq r0, 0, proposal
-    jeq s3, 3, accepted
+    jeq s3, 3, weight_ready
     jeq s3, 20, accepted
     call child_word
+    jgt s3, 3, accepted
+weight_ready:
+    jeq s2, 0, accepted
+    mov r1, r0
+    mov r0, s3
+    dev 4
 accepted:
     add s3, 1
     jlt s3, 21, proposal
+    pop s2
     return
 
 ; Draw at probability s2, a nonnegative binary64 bit pattern. The

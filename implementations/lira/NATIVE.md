@@ -19,8 +19,8 @@ previous tapes before restoring forced values and normalizing out-of-range
 integers. Each tape uses one word per leaf. The JSON device enforces
 the 64-field limit and allocates one extra tape for proposals.
 
-[integer.fi](integer.fi) samples intervals with up to 256 values within
-−272…272. It builds the sorted landmark pool, consumes the child random
+[integer.fi](integer.fi) samples integer intervals within
+−1024…1024. It builds the sorted landmark pool, consumes the child random
 words and inverts the truncated CDF by bisecting half-integer boundaries.
 The center is linear. The outer boundary constants follow the formula
 beside `boundary`. The fixed-point representation uses 44 fractional
@@ -150,3 +150,10 @@ reading exceeds one, the reducer tries it twice as a count without
 drawing a suffix, unless it equals the initial count. It then accepts
 `[1,1]` and sweeps twice, skipping cached singletons. A leading one
 needs only one sweep. Other positive minima remain unsupported.
+
+For intervals with at least 257 values the Lira worker chooses between
+the four edge positions, the landmark pool and the continuous sampler.
+The host evaluates gamma weights, cumulative floating-point cutoffs and
+tail masses beyond the precomputed boundaries. The standalone Boolean
+runner keeps its original device interface. Scalar divisibility, rejection
+counts, early health checks and the exhaustion decision run in Lira.

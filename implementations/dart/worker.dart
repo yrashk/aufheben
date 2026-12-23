@@ -386,6 +386,32 @@ Map run(Map r) {
           : {'status': status},
     };
   }
+  if (p['kind'] == 'integer' &&
+      p.keys.any({'multiple_of', 'even_only', 'suppress_filter'}.contains)) {
+    final base = Map.of(p);
+    final divisor = big(base.remove('multiple_of') ?? 1);
+    if (divisor <= BigInt.zero) throw ArgumentError('Expected positive divisor');
+    final bool even = base.remove('even_only') ?? false;
+    final bool suppress = base.remove('suppress_filter') ?? false;
+    final sample = compile(base);
+    final result = checkFiltered((tc) {
+      final x = sample(tc) as BigInt;
+      final reject = (even && x.isOdd) || x % divisor != BigInt.zero;
+      trace.add({
+        'draws': [x],
+        'verdict': reject ? 'reject' : 'pass',
+        'phase': 'generate',
+        'choice_nodes': tc.choices,
+      });
+      return reject ? null : true;
+    }, seed: signedSeed, cases: r['budget'], suppressFilter: suppress);
+    return {
+      'trace': trace,
+      'result': result.status == 'filter_too_much'
+          ? {'status': 'health_check', 'check': result.status}
+          : {'status': result.status},
+    };
+  }
   final draw = compile(dependent ? {...p, 'kind': 'integer'} : p);
   bool record(Object value, TestCase tc) {
     if (value is double) value = floatValue(value);

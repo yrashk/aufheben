@@ -8,11 +8,14 @@ obj.func "check"
     call seed_stream
     ld r0, [s0 + 2200]
     jne r0, 0, counted
+    ; In scalar mode the maximum and shared fields hold divisor and suppression.
+    ld r0, [s0 + 2208]
+    jne r0, 0, scalar_filter
     call group_spans
     set s4, 0
     jne s1, 1, draw_case
 fresh:
-    call spawn
+    call spawn_weighted
     set s4, 1
 draw_case:
     ; Mode s4: simplest, fresh or copied. One word per choice.
@@ -153,9 +156,58 @@ different:
     sub r0, r4
     add r0, r2
     jlt r0, r1, search_seen
-    call spawn
+    call spawn_weighted
     set s4, 2
     jmp draw_case
+; A scalar never schedules duplicate-span mutations. Reuse its single slot.
+scalar_filter:
+    set s4, 0
+    jne s1, 1, filter_draw
+filter_next:
+    call spawn_weighted
+    set s4, 1
+filter_draw:
+    set s3, 0
+    ld s2, [s0 + 64]
+    call draw_integer
+    mov r2, r0
+    mov r3, r0
+    jge r3, 0, filter_test
+    set r3, 0
+    sub r3, r0
+filter_test:
+    ld r4, [s0 + 2208]
+    rem r3, r4
+    jne r3, 0, filter_reject
+    set r1, 0
+    dev 2
+    ld r0, [s0 + 624]
+    add r0, 1
+    st [s0 + 624], r0
+    sub s1, 1
+    jne s1, 0, filter_next
+    jmp done
+filter_reject:
+    set r1, 1
+    dev 2
+    ld r0, [s0 + 2224]
+    add r0, 1
+    st [s0 + 2224], r0
+    ld r1, [s0 + 624]
+    jge r1, 10, filter_budget
+    ld r2, [s0 + 2216]
+    jne r2, 0, filter_budget
+    jlt r0, 50, filter_next
+    set r0, 2
+    c.leave
+filter_budget:
+    mov r2, r1
+    mul r2, 100
+    add r2, 458
+    jle r0, r2, filter_next
+    jne r1, 0, done
+    set r0, 3
+    c.leave
 done:
     set r0, 1
     c.leave

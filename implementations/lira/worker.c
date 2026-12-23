@@ -41,14 +41,37 @@ static U compare_density(U unused, U b) {
     double u = unit(b);
     return u < 1-0.0331*x*x*x*x || log(u) < 0.5*x*x+d*(1-v+log(v));
 }
+// Float-only devices. Lira supplies every word and selects each interval.
+static double gamma_weights[4];
+static U weight(U i, U word) {
+    static const double alpha[] = {.08, .8, .12, 2.2};
+    gamma_weights[i] = d * v * (i == 3 ? 1 : pow(unit(word), 1 / alpha[i]));
+    return 0;
+}
+static U cutoff(U last) {
+    double sum = 0, fraction = 0;
+    for (int i=0; i<4; ++i) sum += gamma_weights[i];
+    for (U i=0; i<=last; ++i) fraction += gamma_weights[i] / sum;
+    return (U)ceil(fraction * 0x1p53);
+}
+static double outer(double x) {
+    double z = log2(1+x) / 13;
+    return .5 + .5*z / sqrt(2+z*z);
+}
+static U tail_mass(U k) {
+    double z = log2(257) / 13;
+    double density = .35355339059327423 * pow(1 + z*z/2, -1.5) / (13*257*log(2));
+    return (U)llround(0x1p44 * (256 + (outer(k + .5) - outer(256)) / density));
+}
 struct plan;
-struct devices { U (*transform)(U,U,U); U (*density)(U,U); U (*event)(U,U,U); U (*counted)(U*,U,U,struct plan*); };
+struct devices { U (*transform)(U,U,U); U (*density)(U,U); U (*event)(U,U,U); U (*counted)(U*,U,U,struct plan*);
+                 U (*weight)(U,U); U (*cutoff)(U); U (*tail_mass)(U); };
 extern U check(struct devices *, U *, U, U);
 
 #ifdef LAMP_TEST
 #include <assert.h>
 int main(void) {
-    struct devices table = {transform, compare_density, NULL, NULL};
+    struct devices table = {transform, compare_density, NULL, NULL, NULL, NULL, NULL};
     U state[10] = {[8] = bits(.5), [9] = 255};
     assert(check(&table, state, 42, 9) == 0);
     U saved = state[0];
@@ -74,7 +97,7 @@ int main(void) {
 #elif defined(SELF_TEST)
 #include <assert.h>
 int main(void) {
-    struct devices table = {transform, compare_density, NULL, NULL};
+    struct devices table = {transform, compare_density, NULL, NULL, NULL, NULL, NULL};
     U state[9] = {[8]=bits(.5)}, child[4];
     assert(check(&table,state,42,2) == 1 && state[0] == 2);
     assert(check(&table,state,42,9) == 0 && state[0] == 3);
@@ -289,7 +312,7 @@ struct plan {
     struct node *nodes, *end;
     U *history;
     U group_count, emitted, *source, attempts, *candidate, *proposal;
-    U pool[64]; // endpoints plus landmarks within [-272,272]
+    U pool[64]; // endpoints plus landmarks within [-1024,1024]
     U scale[MAX_LEAVES], offset[MAX_LEAVES];
     U divisor, maximum, shared, rejected, mode;
     int64_t fail_through;
@@ -343,9 +366,11 @@ static int compile(Json *p, int depth) {
     if (!strcmp(kind,"integer") || !strcmp(kind,"affine")) {
         Json *a = get(p,"lo"), *b = get(p,"hi");
         if (!a || !b || json_object_get_type(a)!=3 || json_object_get_type(b)!=3 ||
-            get(p,"multiple_of") || get(p,"even_only") || cursor==nodes+MAX_NODES) return 0;
+            (get(p,"multiple_of") && (depth || strcmp(kind,"integer") ||
+             json_object_get_type(get(p,"multiple_of"))!=3 || json_object_get_int64(get(p,"multiple_of"))<=0)) ||
+            get(p,"even_only") || cursor==nodes+MAX_NODES) return 0;
         int64_t lo = json_object_get_int64(a), hi = json_object_get_int64(b);
-        if (lo < -272 || hi > 272 || lo > hi || hi-lo >= 256) return 0;
+        if (lo < -1024 || hi > 1024 || lo > hi) return 0;
         lower[count] = lo;
         upper[count] = hi;
         // Negative tags cannot collide with tuple arities or Boolean labels.
@@ -396,7 +421,10 @@ static U emit_event(U n, U forced, U mapped) {
     position = 0;
     print_draw(program);
     position = 0;
-    fputs("],\"phase\":\"generate\",\"verdict\":\"pass\",\"choice_nodes\":[",stdout);
+    // Integer slots normally pass zero for forced. Filtered scalars use
+    // that output word for their rejection verdict instead.
+    printf("],\"phase\":\"generate\",\"verdict\":\"%s\",\"choice_nodes\":[",
+           forced && (constraints[0] >> 63) && count == 1 ? "reject" : "pass");
     for (size_t i=0; i<count; i++) {
         if (constraints[i] >> 63) {
             printf("%s{\"type\":\"integer\",\"constraints\":{\"min_value\":%d,\"max_value\":%d,"
@@ -481,7 +509,7 @@ static int counted_request(struct devices *table, Json *p, Json *seed, U budget,
 }
 
 int main(void) {
-    struct devices table = {transform, compare_density, emit_event, emit_count};
+    struct devices table = {transform, compare_density, emit_event, emit_count, weight, cutoff, tail_mass};
     char *line = NULL;
     size_t size = 0;
     while (getline(&line, &size, stdin) > 0) {
@@ -514,9 +542,15 @@ int main(void) {
             }
             first = 1;
             fputs("{\"trace\":[",stdout);
-            check(&table,state.streams,json_object_get_uint64(seed),budget);
+            if (!strcmp(kind,"integer") && get(p,"multiple_of")) {
+                state.maximum = json_object_get_uint64(get(p,"multiple_of"));
+                state.shared = json_object_get_int64(get(p,"suppress_filter"));
+            }
+            U status = check(&table,state.streams,json_object_get_uint64(seed),budget);
             free(history);
-            puts("],\"result\":{\"status\":\"pass\"}}");
+            if (status == 2) puts("],\"result\":{\"status\":\"health_check\",\"check\":\"filter_too_much\"}}");
+            else if (status == 3) puts("],\"result\":{\"status\":\"unsatisfiable\"}}");
+            else puts("],\"result\":{\"status\":\"pass\"}}");
         }
         json_object_put(r);
         fflush(stdout);

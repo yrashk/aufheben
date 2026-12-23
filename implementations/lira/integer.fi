@@ -42,6 +42,43 @@ bounds:
     return
 
 sample_integer:
+    mov r0, r5
+    sub r0, r4
+    jlt r0, 256, build_pool
+    ; A wide interval separates edge neighbors from the landmark pool.
+    ; No diffuse landmarks occur within +/-1024, so the remaining mass
+    ; falls through to the CDF.
+    call child_word
+    shr r0, 11
+    push r0
+    set r0, 0
+    dev 5
+    pop r1
+    jlt r1, r0, sample_edge
+    push r1
+    set r0, 1
+    dev 5
+    pop r1
+    jge r1, r0, sample_cdf
+    call bounds
+    jmp build_pool
+sample_edge:
+    push s2
+    set s2, 4
+    add s0, 32
+    call index
+    sub s0, 32
+    pop s2
+    call bounds
+    jeq r0, 0, lowest
+    jeq r0, 1, highest
+    add r4, 1
+    jeq r0, 2, lowest
+    sub r5, 1
+highest:
+    mov r0, r5
+    jmp integer_done
+build_pool:
     ; Build a sorted, unique pool of endpoints and special values.
     ; In this domain these are -8..8 and signed 2^n or (2^n - 1).
     mov r0, r4
@@ -49,8 +86,12 @@ sample_integer:
     mov r2, s0
     add r2, 664
 pool_loop:
+    mov r3, r5
+    sub r3, r4
+    jge r3, 256, special_only
     jeq r0, r4, pool_add
     jeq r0, r5, pool_add
+special_only:
     mov r3, r0
     jge r3, 0, magnitude
     set r3, 0
@@ -72,6 +113,9 @@ pool_add:
 pool_next:
     add r0, 1
     jle r0, r5, pool_loop
+    jeq r1, 0, sample_cdf
+    sub r5, r4
+    jge r5, 256, sample_pool
     ; Probability = pool size / 100 (always below the 0.5 cap).
     push r1
     call child_word
@@ -81,6 +125,7 @@ pool_next:
     mov r2, r1
     shl r2, 53
     jge r0, r2, sample_cdf
+sample_pool:
     mov s2, r1
     add s0, 32
     call index
@@ -160,6 +205,22 @@ negative_mass:
     sub r0, r2
     return
 tail:
+    jle r1, 272, near_tail
+    push r0
+    push r3
+    push r4
+    push r5
+    push r6
+    mov r0, r1
+    dev 6
+    mov r2, r0
+    pop r6
+    pop r5
+    pop r4
+    pop r3
+    pop r0
+    jmp signed_mass
+near_tail:
     set r2, 4512386439044010
     jeq r1, 256, signed_mass
     set r2, 4529904598229131
