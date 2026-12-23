@@ -19952,28 +19952,28 @@
  "libhegel": "0.53.8",
  "revision": "b029e119107ee0edaa009e91614a1e4c0ce2b7e2",
  "revisions": {
-  "clojure": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
-  "clojure-adapted": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
+  "clojure": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "clojure-adapted": "68b535c04e4885abdbef24228d13b6f345be39c6",
   "cpp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
   "cpp-adapted": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
   "csharp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
-  "elixir": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
-  "elixir-adapted": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
-  "erlang": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
+  "elixir": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "elixir-adapted": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "erlang": "68b535c04e4885abdbef24228d13b6f345be39c6",
   "fsharp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
-  "haskell": "c05e636b041df6bcde0c809a77fcfdf9dfe722fd",
+  "haskell": "68b535c04e4885abdbef24228d13b6f345be39c6",
   "java": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
-  "lean": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
-  "nassersala": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
-  "ocaml": "c05e636b041df6bcde0c809a77fcfdf9dfe722fd",
-  "ocaml-adapted": "c05e636b041df6bcde0c809a77fcfdf9dfe722fd",
-  "odin": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
-  "rust": "c05e636b041df6bcde0c809a77fcfdf9dfe722fd",
-  "rust-adapted": "c05e636b041df6bcde0c809a77fcfdf9dfe722fd",
-  "sbcl": "c05e636b041df6bcde0c809a77fcfdf9dfe722fd",
-  "semantical": "664e1413cd56ba68f7bb3517f7c267141a10a2d1",
+  "lean": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "nassersala": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "ocaml": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "ocaml-adapted": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "odin": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "rust": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "rust-adapted": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "sbcl": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "semantical": "68b535c04e4885abdbef24228d13b6f345be39c6",
   "typescript": "afd7135670cb810057cb73e408cec610f891df43",
-  "zig": "664e1413cd56ba68f7bb3517f7c267141a10a2d1"
+  "zig": "68b535c04e4885abdbef24228d13b6f345be39c6"
  },
  "seed": 8019339572,
  "workers": {
@@ -19990,21 +19990,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -20013,12 +20005,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"binary\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -20037,30 +20025,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"binary\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"binary\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"characters\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -20819,12 +20795,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -20888,12 +20860,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -20927,21 +20895,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -21012,21 +20972,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -21035,12 +20987,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"binary\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -21059,30 +21007,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"binary\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"binary\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"characters\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -21841,12 +21777,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -21910,12 +21842,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -21949,21 +21877,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"text\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -24872,21 +24792,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -24895,12 +24807,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -24919,30 +24827,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -25701,12 +25597,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -25770,12 +25662,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -25809,21 +25697,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -25894,21 +25774,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -25917,12 +25789,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -25941,30 +25809,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -26723,12 +26579,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -26792,12 +26644,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -26831,21 +26679,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -26916,21 +26756,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -26939,12 +26771,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -26963,30 +26791,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -27745,12 +27561,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -27814,12 +27626,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -27853,21 +27661,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -29726,21 +29526,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -29749,12 +29541,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -29773,30 +29561,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -30555,12 +30331,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -30624,12 +30396,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -30663,21 +30431,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -32536,21 +32296,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -32559,12 +32311,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -32583,30 +32331,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -33365,12 +33101,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -33434,12 +33166,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -33473,21 +33201,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -33558,21 +33278,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -33581,12 +33293,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -33605,30 +33313,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -34387,12 +34083,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -34456,12 +34148,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -34495,21 +34183,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -35422,21 +35102,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -35445,12 +35117,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -35469,30 +35137,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -36251,12 +35907,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -36320,12 +35972,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -36359,21 +36007,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -36444,21 +36084,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -36467,12 +36099,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -36491,30 +36119,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -37273,12 +36889,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -37342,12 +36954,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -37381,21 +36989,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -37466,21 +37066,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -37489,12 +37081,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -37513,30 +37101,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -38295,12 +37871,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -38364,12 +37936,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -38403,21 +37971,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -42698,21 +42258,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -42721,12 +42273,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -42745,30 +42293,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -43527,12 +43063,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -43596,12 +43128,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -43635,21 +43163,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -43720,21 +43240,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -43743,12 +43255,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -43767,30 +43275,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -44549,12 +44045,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -44618,12 +44110,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -44657,21 +44145,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "unsupported generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -44742,21 +44222,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "Unsupported generator text"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "Unsupported generator text"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -44765,12 +44237,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "Unsupported generator binary"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -44789,30 +44257,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "Unsupported generator binary"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "Unsupported generator binary"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "Unsupported generator characters"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -45571,12 +45027,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "Unsupported generator text"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -45640,12 +45092,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "Unsupported generator text"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -45679,21 +45127,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "Unsupported generator text"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "Unsupported generator text"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -45764,21 +45204,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -45787,12 +45219,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -45811,30 +45239,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -46593,12 +46009,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -46662,12 +46074,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -46701,21 +46109,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,
@@ -47732,21 +47132,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -47755,12 +47147,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -47779,30 +47167,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -48561,12 +47937,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -48630,12 +48002,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -48669,21 +48037,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,

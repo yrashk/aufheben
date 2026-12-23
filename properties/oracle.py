@@ -626,6 +626,67 @@ def validate_address(p, event):
         raise ValueError(f"expected one complete address draw of {draw}")
 
 
+def scalar_ranges(p):
+    """Resolve an alphabet by sweeping boundaries of constant membership."""
+    if p["kind"] == "characters":
+        limit = {None: 0x10ffff, "utf-8": 0x10ffff, "ascii": 127,
+                 "latin-1": 255, "iso-8859-1": 255}[p.get("codec")]
+        lo, hi = p["min_codepoint"], min(p["max_codepoint"], limit)
+        extra = set(map(ord, p["include_characters"]))
+        omit = set(map(ord, p["exclude_characters"]))
+    elif p.get("alphabet") is not None:
+        lo, hi, extra, omit = 1, 0, set(map(ord, p["alphabet"])), set()
+    else:
+        return [[0, 0xd7ff], [0xe000, 0x10ffff]]
+
+    bounds = {lo, hi+1, 0xd800, 0xe000}
+    for n in extra | omit:
+        bounds.update((n, n+1))
+    cuts = sorted(bounds)
+    spans = []
+    for a, b in zip(cuts, cuts[1:]):
+        if 0xd800 <= a < 0xe000 or a in omit or not (lo <= a <= hi or a in extra):
+            continue
+        if spans and spans[-1][1] + 1 == a:
+            spans[-1][1] = b-1
+        else:
+            spans.append([a, b-1])
+    return spans
+
+
+def validate_sized(p, event):
+    """Require a single typed choice and its exact public projection."""
+    if event["verdict"] != "pass" or event["phase"] != "generate" or len(event["draws"]) != 1:
+        raise ValueError("incomplete byte or text draw")
+    value, = event["draws"]
+    lo, hi = (1, 1) if p["kind"] == "characters" else (p["minimum"], p["maximum"])
+    constraints = dict(min_size=lo, max_size=hi)
+    if p["kind"] == "binary":
+        kind = "bytes"
+        if not (isinstance(value, list) and len(value) == 2 and value[0] == "bytes"
+                and isinstance(value[1], str)):
+            raise ValueError("expected tagged bytes")
+        data = base64.b64decode(value[1], validate=True)
+        if value != portable(data):
+            raise ValueError("noncanonical base64")
+        size = len(data)
+    else:
+        kind = "string"
+        ranges = constraints["intervals"] = scalar_ranges(p)
+        if not isinstance(value, str) or any(
+                not any(a <= ord(c) <= b for a, b in ranges) for c in value):
+            raise ValueError("outside scalar domain")
+        size = len(value)
+    if not lo <= size <= hi:
+        raise ValueError("invalid scalar or byte count")
+    nodes = [dict(type=kind, value=value, constraints=constraints, was_forced=False)]
+    if kind == "string" and not ranges:
+        nodes = []
+    mismatch = difference(nodes, event["choice_nodes"])
+    if mismatch:
+        raise ValueError(("invalid sized choice", mismatch))
+
+
 def record(p, seed, budget=ref.OPTIONS["test_cases"]):
     if p["kind"] == "streams" and not p.get("shrink"):
         return ref.record(p, seed, budget=budget, phases=(h.Phase.generate,))
@@ -657,7 +718,13 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
             validate_tree(p, event, fresh=index < 10)
         if p["kind"] in ("ipv4", "ipv6", "uuid"):
             validate_address(p, event)
+        if p["kind"] in ("text", "binary", "characters"):
+            validate_sized(p, event)
         normalize_floats(event)
+    if p["kind"] in ("text", "binary", "characters"):
+        count = budget if run["trace"][0]["choice_nodes"] else 1
+        if len(run["trace"]) != count or run["result"] != {"status": "pass"}:
+            raise ValueError("unexpected sized generation count")
     if p["kind"] in ("permutation", "subsequence", "dict"):
         validate_selection_history(p, run, budget)
     return run

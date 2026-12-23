@@ -1,4 +1,4 @@
-"""Exercise unshrunk address failures, both envelopes and missing fields."""
+"""Exercise unshrunk address or sized failures, both envelopes and missing fields."""
 import argparse
 import base64
 from contextlib import redirect_stderr
@@ -11,21 +11,24 @@ import subprocess
 
 from conformance import difference, request
 from mixed_campaign import check, check_envelopes, payload, prefix_payload, reference
-from oracle import validate_address
+from oracle import validate_address, validate_sized
 from recheck import cases, h, ref
 
 
 def probe(case):
     p = case["program"]
-    if p["kind"] not in ("ipv4", "ipv6", "uuid"):
-        raise ValueError("expected an address or UUID program")
+    if p["kind"] not in ("ipv4", "ipv6", "uuid", "binary", "text", "characters"):
+        raise ValueError("expected an address, UUID, byte or text program")
     original = dict(program=p, seed=case["seed"])
     event, blob = reference(original)
-    validate_address(p, dict(event, phase="generate", verdict="pass"))
+    validate = validate_sized if p["kind"] in ("binary", "text", "characters") else validate_address
+    validate(p, dict(event, phase="generate", verdict="pass"))
     replayed, _ = reference(original, blob)
     if difference(event["draws"], replayed["draws"]):
         raise ValueError(("reference replay", original))
     n = len(event["choice_nodes"])
+    if not n:
+        return ref.encode(dict(original, event=event, blob=blob, short=None))
     raw = prefix_payload(payload(blob), n - 1)
     short = base64.b64encode(bytes([0]) + raw).decode()
     with redirect_stderr(io.StringIO()):
@@ -44,6 +47,8 @@ def verify(worker, item):
     # The oracle already consumed these exact bytes in probe().
     check(worker, case, item["event"], item["blob"])
     check_envelopes(worker, item)
+    if item["short"] is None:
+        return
     reply = request(worker, dict(op="replay", program=item["program"], blob=item["short"]))
     if not reply.get("error") or "event" in reply:
         raise ValueError(("missing final choice", case, reply))

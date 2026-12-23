@@ -149,7 +149,8 @@ func ExecuteProgram(line []byte) (out []byte) {
 		}
 		// Unconditional probes fail immediately after a complete draw.
 		alwaysFail := p["kind"] == "tuple" || p["kind"] == "tree" ||
-			p["kind"] == "ipv4" || p["kind"] == "ipv6" || p["kind"] == "uuid"
+			p["kind"] == "ipv4" || p["kind"] == "ipv6" || p["kind"] == "uuid" ||
+			p["kind"] == "binary" || p["kind"] == "text" || p["kind"] == "characters"
 		if !alwaysFail && p["kind"] != "list" && p["kind"] != "integer" && p["kind"] != "affine" {
 			panic("unsupported replay")
 		}

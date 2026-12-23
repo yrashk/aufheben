@@ -102,7 +102,7 @@ def reference(case, blob=None):
     from reference import h
     # Retain nontrivial payloads by failing immediately without shrinking.
     p = case["program"]
-    gen = oracle.generator(p) if p["kind"] in ("tree", "ipv4", "ipv6", "uuid") else generator(p)
+    gen = oracle.generator(p) if p["kind"] in ("tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters") else generator(p)
     run = ref.record(p, case["seed"], blob, generator=gen, budget=1,
                      phases=(h.Phase.generate,), fail_always=True)
     if run["result"]["status"]!="fail" or (blob is not None and len(run["trace"])!=1):

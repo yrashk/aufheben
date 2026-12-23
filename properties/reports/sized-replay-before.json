@@ -1,0 +1,200 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "sources": {
+    "clojure-sized.json": {
+      "count": 320,
+      "sha256": "2aac4574da7093a105ee3f9dd742483ebeaaf8d14a1922d98caded90238fc67a",
+      "start": 0
+    }
+  },
+  "workers": {
+    "clojure": {
+      "matched": 320
+    },
+    "clojure-adapted": {
+      "matched": 320
+    },
+    "cpp": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'unsupported replay', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "cpp-adapted": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'failure did not reproduce', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "csharp": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'Unsupported operation', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "elixir": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'invalid failure blob', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 9
+    },
+    "elixir-adapted": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'invalid failure blob', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 9
+    },
+    "erlang": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'function_clause', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 9
+    },
+    "fsharp": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, \"Unsupported operation (Parameter 'op')\", ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "go": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'unsupported replay', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "haskell": {
+      "matched": 320
+    },
+    "java": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'java.lang.IllegalArgumentException: Unsupported replay', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "julia": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'ArgumentError: unsupported operation', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "lean": {
+      "matched": 320
+    },
+    "nassersala": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'invalidTape', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "nim": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'unsupported replay', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "ocaml": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'Hegel.Did_not_reproduce', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 9
+    },
+    "ocaml-adapted": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'Hegel.Did_not_reproduce', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 9
+    },
+    "odin": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'unsupported program', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "python": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'unsupported replay program', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "python-frontend": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'unsupported replay program', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "racket": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'replay: unsupported replay program', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "ruby": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'unsupported operation', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "ruby-meganemura-adapted": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'unsupported operation', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "rust": {
+      "matched": 320
+    },
+    "rust-adapted": {
+      "matched": 320
+    },
+    "sbcl": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, '3 fell through ECASE expression. Wanted one of (5 1 0).', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 9
+    },
+    "semantical": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'invalidTape', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "typescript": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'Error: unsupported operation', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "zig": {
+      "first": {
+        "error": "({'program': {'kind': 'binary', 'minimum': 0, 'maximum': 0}, 'seed': ['integer', '9344711191400310136']}, 'unsupported', ('', {'draws': [['bytes', '']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'max_size': 0, 'min_size': 0}, 'type': 'bytes', 'value': ['bytes', ''], 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    }
+  }
+}
