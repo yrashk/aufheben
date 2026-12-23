@@ -3540,17 +3540,16 @@ alphabet checks. Clever and Racket matched 2,082 historical inputs.
 
 ### Wide scalar generation and replay
 
-The ranked sample at e902034 for Blood 0.0.19 and V 0.5.3, and at
-523d06a for Clever 0.4.0, covers 74 of 168 complete families on each
-path. Each matched 444 of 1,008 histories and returned worker errors
-for the other 564. Each native verifier matched 577 of 739 frozen
+At a7e9ebd, Blood 0.0.19, V 0.5.3 and Clever 0.4.0 each cover
+79 of 168 ranked families, up from 74. Each matched 474 of 1,008
+histories and returned worker errors for the other 534. Each native verifier matched 577 of 739 frozen
 histories (19,509 callbacks), skipped 162 histories for generation
 and reproduced 198 failure tapes independently.
 
 All 33 paths matched [2,070 unsigned and dependent histories](properties/README.md#unsigned-wire-boundaries).
 V and Racket also [replayed 323 historical failures](properties/reports/v-wide-replay.json)
 and checked 323 changed predicates each. They skipped 60 nonfailures.
-V does not yet shrink failures outside its signed scalar domain.
+That earlier replay comparison allowed different compression bytes.
 See the [V replay instructions](implementations/v/README.md#wide-failure-tapes).
 
 The [wide integer comparison](properties/README.md#wide-integer-generation)
@@ -3560,3 +3559,20 @@ comparison covered Blood, Clever, Racket and V. Those inputs include
 repeated programs and should not be added to the ranking. These are
 generation checks. In particular, passing large domains does not show
 that shrinking or replay works at those widths.
+
+### Wide failure shrinking and replay bytes
+
+At 338c687, Blood, Clever, V and Racket each matched
+[1,436 generation and shrink histories](properties/reports/native-wide-shrink-matrix.json).
+The first three workers accept magnitudes through 1,088 bits and shrink
+narrow intervals with spans up to 2⁶³ − 6. The new families cover signed
+128-bit failures, wide offsets, residue filters and two block patterns.
+Each worker also matched [1,553 exact replay envelopes and 1,553 changed
+predicates](properties/reports/native-wide-strict.json) across those
+histories and the long tapes below. There were 108 nonfailures to skip.
+
+All 33 paths matched [225 long-tape cases](properties/reports/long-tapes-matrix.json)
+including the 129-byte regression. Zig widened its public scalar from
+`i1088` to `i1096` for signed storage. These comparisons stop at 147
+payload bytes and do not establish arbitrary DEFLATE equivalence.
+[Commands and limits](properties/README.md#wide-failures-and-long-integer-tapes)

@@ -371,6 +371,8 @@ class CatalogTest(unittest.TestCase):
         for name, size, paths in [
                 ('seed-boundaries', 60, cohort),
                 ('short-tapes', 154, cohort),
+                ('long-tapes', 225, cohort),
+                ('native-wide-shrink', 1436, {'blood', 'clever', 'v', 'racket'}),
                 ('series-boundaries', 86, cohort),
                 ('series-generation', 1472, cohort),
                 ('alphabet-equivalence', 63, cohort),
@@ -488,6 +490,38 @@ class CatalogTest(unittest.TestCase):
             for witness in witnesses:
                 self.assertEqual(witness['difference']['category'], 'worker')
                 self.assertIn('unsupported', witness['difference']['error'])
+
+    def test_long_tape_regression_and_strict_replay(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(name):
+            return json.loads((directory / (name + '.json')).read_text())
+
+        before = read('long-tapes-before-matrix')
+        inputs, workers = supplemental_data(before, directory)
+        self.assertEqual(len(inputs), 97)
+        self.assertEqual(len(workers), 30)
+        for key, row in workers.items():
+            if key in ('rust', 'rust-adapted'):
+                self.assertEqual(row['matched'], 97)
+            elif key == 'zig':
+                self.assertEqual(row['errors'], 9)
+            else:
+                self.assertEqual(row['differences'], 61)
+                self.assertEqual(row['difference']['category'], 'result.blob')
+        report = read('native-wide-strict')
+        self.assertIs(report['exact_blob'], True)
+        sources = {}
+        for matrix in ('native-wide-shrink-matrix', 'long-tapes-matrix'):
+            evidence = read(matrix)
+            for field in ('revision', 'hegeltest', 'libhegel'):
+                self.assertEqual(report[field], evidence[field])
+            sources.update({k: v['sha256'] for k, v in evidence['sources'].items()})
+        self.assertEqual(report['sources'], sources)
+        self.assertEqual(report['workers'], {
+            name: dict(replays=1553, changed=1553, skipped=108)
+            for name in ('blood', 'clever', 'v', 'racket')})
 
     def test_v_wide_replay(self):
         from hashlib import sha256

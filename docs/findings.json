@@ -1693,6 +1693,37 @@
       "campaigns": {
         "wide-intervals.json": "Seven spans, three endpoint positions and both signs at each power"
       }
+    },
+    {
+      "id": "F208",
+      "category": "Replay",
+      "title": "One extra byte changes the failure envelope",
+      "case": "Fail on the only possible draw, 2⁹⁴⁴. The integer and its serialized choices agree, but 27 workers used different compressed bytes.",
+      "body": "Use seed zero, budget one and the singleton interval **[2⁹⁴⁴, 2⁹⁴⁴]**. The signed integer occupies 119 bytes. The count, tags and width occupy ten more. This is the first payload size past the old 128-byte cutoff.\n\n| Writer | Envelope in base64 |\n| --- | --- |\n| Rust reference | `AXicxcAxAQAAAAFBvyqsPi0cGkcvFD8IAIQ=` |\n| Earlier Racket worker | `AXicY2QAAq5yhoECjAA/CACE` |\n\nBoth expand to the same 129 bytes. The alternative is even shorter, but a user saving the failure would receive a different string. [The regression test](properties/test_long_tapes.py) checks both equality after decoding and inequality before it.\n\nIn the [30-path comparison before the fix](properties/reports/long-tapes-before-matrix.json), 27 paths matched 36 of 97 cases. Both Rust paths matched all 97. Zig matched 88 and rejected nine values outside its signed range. Zig now uses a wider signed type. The other affected writers extend their single-block encoders with the length code starting at 131 and the distance code starting at 129.\n\nThe rerun covers payloads up to 147 bytes. Longer tapes and unusual Huffman tables can still select another writer.",
+      "matrix": "long-tapes-matrix.json",
+      "campaigns": {
+        "long-tapes-before.json": "Original 96 cases and the reduced example",
+        "long-tapes.json": "128 new programs with both signs and varied byte patterns"
+      }
+    },
+    {
+      "id": "F209",
+      "category": "Replay",
+      "title": "A wide failure can replay correctly and still fail byte comparison",
+      "case": "Fail on 2²⁹⁶. The initial V and Blood checks recovered the right value but their compressed envelopes differed from Rust.",
+      "body": "A 38-byte signed integer with mostly zero bytes compresses well. Several valid DEFLATE streams can describe the same choices. In an intermediate V build with wide shrinking and the previous system compressor, 55 of 160 histories differed in the final blob. An early Blood run found six discrepancies in eight width probes.\n\nThe revised workers check shrink candidates as offsets and call the property on the original integers. Separate native encoders reproduce the reference block decisions. Fresh runs use independent seeds for V, Clever and Blood. The table counts saved inputs including reductions, so repeated programs can occur.\n\n[Strict replay](properties/reports/native-wide-strict.json) also checks the returned envelope, the final event and the outcome after changing the threshold. Wide endpoints do not imply arbitrary shrink distances. These three workers limit the interval span to **2⁶³ − 6**.",
+      "matrix": "native-wide-shrink-matrix.json",
+      "campaigns": {
+        "signed-wide.json": "Signed 128-bit boundaries",
+        "wide-offset-before.json": "Historical offsets",
+        "wide-residue-local.json": "Historical residue filters",
+        "ocaml-block-before.json": "Historical block patterns",
+        "blood-shrink-before.json": "Initial Blood width checks and reduction",
+        "v-shrink-before.json": "Initial V histories and four reductions",
+        "blood-shrink.json": "Fresh Blood programs",
+        "clever-shrink.json": "Fresh Clever programs",
+        "v-shrink.json": "Fresh V programs"
+      }
     }
   ]
 }

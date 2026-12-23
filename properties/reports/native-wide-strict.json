@@ -1,0 +1,41 @@
+{
+  "exact_blob": true,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "338c687dbb7805a5df9a7139cb98d6f0193f365b",
+  "sources": {
+    "blood-shrink-before.json": "d87bb0d2c0a7ac794ea50685c180f80af05f0c27ebfe0c94f03dca7b5a9b170b",
+    "blood-shrink.json": "f9be6e1043ba1fb220bd36586cbb5835f1648ed6ac5cf30b13de96d0e2589c50",
+    "clever-shrink.json": "914bff5ad67761514da0218159255a72273133c74f4dc5450d5e137cd056b696",
+    "long-tapes-before.json": "471fd2c7ef3bf972fb52d7644ce2234cf2f6a9eea555bbd4b3103f4da6d04591",
+    "long-tapes.json": "f90539888adcfbbf9b89ee5c2358365f8c52389975f0516ffa203f68235c2d80",
+    "ocaml-block-before.json": "598fc2220caa6f1222e3658b65afbbe0d3428b77a4dc9e9ac5c08602a5ea8663",
+    "signed-wide.json": "6353f6725d4febfb852222560f96aa72e8fa7ed65d93934cef8c9bb33c94df19",
+    "v-shrink-before.json": "13f724a051f3425ed964549d95d4aca5c13437f340f92ef47cd0ccbf23941195",
+    "v-shrink.json": "5d1e3d0743b53ff0fd1a457c18ef3dc9373b8d3d6302e1855480c4af2ed9a91c",
+    "wide-offset-before.json": "fe855815586108672c8d39f073d69b66ff72cf5b5648ac14cf74c306f234877b",
+    "wide-residue-local.json": "59b7c6cf9f431419788973423acfd1ca3f9ed7bf53f2cb9137e8f54903ac81e6"
+  },
+  "workers": {
+    "blood": {
+      "changed": 1553,
+      "replays": 1553,
+      "skipped": 108
+    },
+    "clever": {
+      "changed": 1553,
+      "replays": 1553,
+      "skipped": 108
+    },
+    "racket": {
+      "changed": 1553,
+      "replays": 1553,
+      "skipped": 108
+    },
+    "v": {
+      "changed": 1553,
+      "replays": 1553,
+      "skipped": 108
+    }
+  }
+}

@@ -4634,3 +4634,53 @@ python differential.py --seed 1452473 --cases 96 --vary-budget --family bigint -
 python report_matrix.py reports/{v-bigint,v-cardinality,blood-bigint,clever-bigint,clever-bigint-before}.json \
     --out /tmp/native-bigint-matrix.json "${all[@]}"
 ```
+
+### Wide failures and long integer tapes
+
+Run from `properties/` with hegeltest 0.6.1 and libhegel 0.53.8.
+`long_tapes.py` uses Hegel to vary sign, period, starting byte, seed
+and serialized length around the previous 128-byte cutoff. A failing
+singleton with budget one isolates serialization from shrink decisions.
+The 147-byte case needs a sign byte above its 1,088-bit magnitude.
+The original seed produced 60 discrepancies in 96 inputs with Racket
+before the encoder change. The saved report includes one reduction.
+Regenerating it with the fixed worker should produce zero differences.
+
+```bash
+r='racket ../implementations/racket/worker.rkt'
+python long_tapes.py --seed 1452520 --worker "$r" --out /tmp/old-widths.json
+python long_tapes.py --seed 1452521 --cases 128 --worker "$r" --out /tmp/new-widths.json
+python -m unittest test_long_tapes
+```
+
+Use the 33 ID and command pairs from the generation matrix with
+`report_matrix.py reports/long-tapes{-before,}.json` (expand the two
+filenames as below). For the four-worker comparison, build each worker
+following its implementation guide. The two before reports for Blood
+and V preserve intermediate compressors, including V's original zlib
+writer paired with its new reducer. They are regression inputs.
+
+```bash
+ids=(blood clever v racket)
+commands=(../implementations/blood/worker ../implementations/clever/worker ../implementations/v/build/worker "$r")
+compare=()
+replay=()
+for i in "${!ids[@]}"; do
+  compare+=(--worker "${ids[i]}" "${commands[i]}")
+  replay+=(--worker "${commands[i]}")
+done
+families=(--family i128-failure --family wide-residue --family wide-offset-failure --family replay-block-width --family replay-block-pattern)
+python differential.py --vary-budget --seed 1452502 --cases 48 "${families[@]}" --worker "${commands[0]}" --out /tmp/blood-shrink.json
+python differential.py --vary-budget --seed 1452503 --cases 64 "${families[@]}" --worker "${commands[1]}" --out /tmp/clever-shrink.json
+python differential.py --vary-budget --seed 1452511 --cases 64 --family i128-failure --family wide-offset-failure --family wide-residue --family replay-block-width --family replay-block-pattern --worker "${commands[2]}" --out /tmp/v-shrink.json
+wide=(reports/{signed-wide,wide-offset-before,wide-residue-local,ocaml-block-before,blood-shrink-before,v-shrink-before,blood-shrink,clever-shrink,v-shrink}.json)
+long=(reports/long-tapes-before.json reports/long-tapes.json)
+python report_matrix.py "${wide[@]}" "${compare[@]}" --out /tmp/native-wide-shrink-matrix.json
+python recheck.py "${wide[@]}" "${long[@]}" --replay-only --check-fixed --exact-blob \
+  "${replay[@]}" --record /tmp/native-wide-strict.json --ids "${ids[@]}"
+```
+
+Default replay checks the event and decoded choices. `--exact-blob`
+also compares the complete encoded string, including compression, on
+both original and changed predicates. A repaired predicate must pass
+on the same draw. A decoder error fails the check.
