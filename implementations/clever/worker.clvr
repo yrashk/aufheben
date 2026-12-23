@@ -4546,7 +4546,7 @@ fun TreeBuilder.closeSpan(&mut this, slot: U64) {
 fun TreeBuilder.flag(&mut this, q: F64, forced: Bool, finish: Bool, retry: Bool): Bool {
     val slot = this.openSpan(BOOL_DRAW)
     val i = this.nodes.len
-    var value = false
+    var value = forced && q == 1.0
     if (!forced) {
         if (i < this.prefix.len) { value = this.prefix[i].tag != TreeTag.Flag || this.prefix[i].value != 0 }
         else if (finish) { value = !this.rng.minimal && retry }
@@ -4769,7 +4769,7 @@ fun TreeDraw.writeNodes(&this, out: &mut Buf<U8>) {
         val x = this.nodes[i]
         if (x.tag == TreeTag.Number) { out.append(intNode(x.value,x.lo,x.hi).utf8) }
         else {
-            val prob = if (x.probability == 0.0) { "0.0" } else { x.probability.toStr() }
+            val prob = if (x.probability == 0.0) { "0.0" } else if (x.probability == 1.0) { "1.0" } else { x.probability.toStr() }
             val choice = "{\"type\":\"boolean\",\"value\":${x.value != 0},\"was_forced\":${x.forced},\"constraints\":{\"p\":$prob}}"
             out.append(choice.utf8)
         }
@@ -4974,7 +4974,7 @@ law recursiveMarkers(): treeControls()
 // Shapes use a postorder table. Child indices keep the recursive plan
 // independent of the JSON document and reusable across callbacks.
 data Part(val kind: String, val label: U64, val children: Buf<U64>, val atoms: Buf<String>,
-          val scalar: Integers, val min: U64, val max: U64, val spec: TreeSpec)
+          val scalar: Integers, val min: U64, val max: U64, val spec: TreeSpec, val probability: F64)
 data Composition(val parts: Buf<Part>, val labels: Buf<String>)
 
 fun structured(kind: &String): Bool =
@@ -5028,13 +5028,13 @@ fun Composition.add(&mut this, doc: &JsonValue, original: &JsonValue, depth: U64
             atoms.push(literal(values.at(i) ?: return null,raw.at(i) ?: return null) ?: return null)
         }
     } else if (kind == "tree") { spec = treeSpec(doc) ?: return null }
-    else if (kind != "integer" && kind != "boolean" && kind != "affine" && kind != "unique" && kind != "set") {
+    else if (kind != "integer" && kind != "boolean" && kind != "weighted" && kind != "affine" && kind != "unique" && kind != "set") {
         return null
     }
 
     // Bounds and affine coefficients are immaterial to label identity.
     // Copy eligibility is checked against the donor's first primitive.
-    var key = kind.share()
+    var key = if (kind == "weighted") { "boolean" } else { kind.share() }
     for (i in 0u64 until children.len) { key = "$key,${this.parts[children[i]].label}" }
     var label = this.labels.len
     for (i in 0u64 until this.labels.len) {
@@ -5043,7 +5043,9 @@ fun Composition.add(&mut this, doc: &JsonValue, original: &JsonValue, depth: U64
     if (label == this.labels.len) { this.labels.push(key) }
     val id = if (kind == "integer") { LEAF } else if (kind == "tree") { TREE } else { label+5 }
     val index = this.parts.len
-    this.parts.push(Part(kind,id,children,atoms,scalar,minimum,maximum,spec))
+    val q = if (kind == "weighted") { prob(token(doc,"p") ?: return null) ?: return null } else { 0.5 }
+    if (!(q >= 0.0 && q <= 1.0)) { return null }
+    this.parts.push(Part(kind,id,children,atoms,scalar,minimum,maximum,spec,q))
     index
 }
 
@@ -5101,8 +5103,9 @@ fun TreeBuilder.part(&mut this, plan: &Composition, index: U64, depth: U64): Str
     val slot = this.openSpan(plan.parts[index].label)
     var result = ""
     if (kind == "integer") { result = wire(this.number(scalar.lo,scalar.hi,false)) }
-    else if (kind == "boolean") {
-        val flag = this.flag(0.5,false,false,false)
+    else if (kind == "boolean" || kind == "weighted") {
+        val q = plan.parts[index].probability
+        val flag = this.flag(q,q == 0.0 || q == 1.0,false,false)
         result = "$flag"
     } else if (kind == "constant") { result = plan.parts[index].atoms[0].share() }
     else if (kind == "sample") {

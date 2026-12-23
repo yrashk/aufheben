@@ -217,7 +217,7 @@ hegel::Labeled<json> compile(const json& p) {
         return {k,[g](auto& tc){ return tc.draw(g); }};
     }
     if (k=="boolean") return {k,[](auto& tc){ return json(tc.draw(gs::booleans())); }};
-    if (k=="weighted") return {k,[g=gs::weighted_booleans(p.at("p").get<double>())](auto& tc){ return json(tc.draw(g)); }};
+    if (k=="weighted") return {"boolean",[g=gs::weighted_booleans(p.at("p").get<double>())](auto& tc){ return json(tc.draw(g)); }};
     if (needs_big(p)) {
         auto gen = gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi")));
         return {k,[gen](auto& tc){return encode_big(tc.draw(gen));}};

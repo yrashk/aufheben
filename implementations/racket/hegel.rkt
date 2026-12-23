@@ -1,6 +1,6 @@
 #lang racket/base
 (require "streams.rkt" racket/list "composite.rkt" "engine.rkt" "shrink.rkt" "blob.rkt")
-(provide ipv4 ipv6 uuids cloned-draws characters tuple branch constant sampled sequence-of affine integers booleans lists dependent run replay check-property)
+(provide ipv4 ipv6 uuids cloned-draws characters tuple branch constant sampled sequence-of affine integers booleans weighted-booleans lists dependent run replay check-property)
 (define (integers lo hi)
   (unless (and (exact-integer? lo) (exact-integer? hi) (<= lo hi))
     (error 'integers "invalid bounds"))
@@ -29,6 +29,10 @@
                (or (not allow-nil?) (zero? version)))
     (error 'uuids "expected version 0 through 5 with nil allowed only at version 0"))
   (hash 'kind "uuid" 'version version 'allow_nil allow-nil?))
+(define (weighted-booleans p)
+  (unless (and (real? p) (<= 0 p 1))
+    (raise-argument-error 'weighted-booleans "real in [0, 1]" p))
+  (hash 'kind "weighted" 'p (exact->inexact p)))
 (define (booleans) (hash 'kind "boolean"))
 (define (dependent lo hi) (hash-set (integers lo hi) 'kind "dependent"))
 (define (lists ints minimum maximum)

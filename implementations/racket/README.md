@@ -32,6 +32,26 @@ case budget. It uses Racket's standard libraries. It has no FFI bindings to
 Hegel, subprocesses, seed lookup tables or fixture inputs. Python is needed
 only for recording new reference observations.
 
+## Which draws change the next value?
+
+Use `weighted-booleans` to choose the probability of true. Run this
+example beside `hegel.rkt` and try changing the weight from zero to one.
+
+```racket
+#lang racket/base
+(require "hegel.rkt")
+(define pair (tuple (weighted-booleans 0) (booleans)))
+(define-values (calls result) (run pair 2 11))
+(for ([call calls]) (displayln (car (hash-ref call 'draws))))
+```
+
+The first column is always false at weight zero. The second is a fair
+draw. In the first ten cases, the forced first field takes no random
+word. From case eleven the engine can copy earlier choices. Both fields
+belong to the same Boolean generator family, so their positions matter
+even when the first value is forced. At weight zero the last row here
+is `(#f #t)`.
+
 ## Run independently
 
 Tested with Racket CS 8.16 on 64-bit Linux. From this directory run

@@ -10,6 +10,7 @@
 ;; labels never enter the random stream, only ordered groups of equal labels.
 (define (label p)
   (case (hash-ref p 'kind)
+    [("weighted") "boolean"]
     [("branch" "tuple") (cons (hash-ref p 'kind) (map label (hash-ref p 'parts)))]
     [("sequence") (list 'sequence (label (hash-ref p 'element)))]
     [else (hash-ref p 'kind)]))
@@ -147,14 +148,19 @@
                    (if (zero? (hash-ref spec 'minimum)) ""
                        (error 'text "empty alphabet requires a zero minimum"))
                    (draw-sized spec r choose))]
-              [("weighted")
-               (define q (hash-ref spec (quote p)))
-               (choose (lambda () (or (= q 1) (and r (> q 0) (< (r) (* (inexact->exact q) (expt 2 64))))))
-                       (lambda (v) (bool-node v q (or (= q 0) (= q 1)))))]
-              [("boolean")
-               (wrap 'bool (lambda ()
-                             (choose (lambda () (and r (< (unit r) 0.5)))
-                                     (lambda (v) (bool-node v 0.5 #f)) (lambda (v) (not (eq? v #f))))))]
+              [("weighted" "boolean")
+               ;; Both constructors create the same pair of spans. Only
+               ;; the choice carries the probability during a copy.
+               (define q (hash-ref spec 'p 0.5))
+               (define forced? (or (= q 0) (= q 1)))
+               (wrap 'bool
+                     (lambda ()
+                       (choose (lambda ()
+                                 (or (= q 1)
+                                     (and r (not forced?)
+                                          (< (r) (floor (* (inexact->exact q) (expt 2 64)))))))
+                               (lambda (v) (bool-node v q forced?))
+                               (lambda (v) (if forced? (= q 1) (not (eq? v #f)))))))]
               [("integer") (integer spec)]
               [("affine")
                (+ (hash-ref spec 'offset)
