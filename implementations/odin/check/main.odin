@@ -110,6 +110,17 @@ property :: proc(tc: ^h.Test_Case,d: ^Data) {
     p := d.p
     d.draws = "[]"
     x: i128
+    if p["kind"].(string)=="dependent" && wide_program(p) {
+        gen := h.big_integers(h.big_number(integer_text(p["lo"])), h.big_number(integer_text(p["hi"])))
+        a := h.draw(tc,gen)
+        b := h.draw(tc,gen)
+        lo,hi := a,b
+        if h.big_cmp(a,b)>0 {lo,hi = b,a}
+        c := h.draw(tc,h.big_integers(lo,hi))
+        d.draws = fmt.aprintf("[%s,%s,%s]",wire_decimal(h.big_text(a)),wire_decimal(h.big_text(b)),
+                              wire_decimal(h.big_text(c)),allocator=d.allocator)
+        return
+    }
     if p["kind"].(string)=="integer" && wide_program(p) {
         lo,hi := h.big_number(integer_text(p["lo"])),h.big_number(integer_text(p["hi"]))
         value := h.draw(tc,h.big_integers(lo,hi))
@@ -294,7 +305,8 @@ supported :: proc(p: j.Object,replay:=false) -> bool {
         if kind=="flatmap" && (num(p["lo"])<0 || num(p["hi"])>1024) {return false}
         lo,lh,a := number(p["lo"])
         hi,hh,b := number(p["hi"])
-        if kind=="integer" && wide_program(p) {
+        if (kind=="integer" || kind=="dependent") && wide_program(p) {
+            if kind=="dependent" && (replay || len(p)!=3) {return false}
             for k in ([]string{"lo","hi","fail_at","fail_through"}) {
                 if k in p && integer_text(p[k])=="" {return false}
             }

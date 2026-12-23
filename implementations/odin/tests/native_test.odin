@@ -563,3 +563,16 @@ unused_text_after_integer :: proc(t: ^testing.T) {
     _,short := h.decode("AAIAAAAACgEAAAAABAEAAAAA2AA=")
     testing.expect(t,!short)
 }
+
+@(test)
+big_dependent_interval :: proc(t: ^testing.T) {
+    h.test(t,proc(tc: ^h.Test_Case) {
+        gen := h.big_integers(h.big_number("340282366920938463463374607431768211456"),
+                              h.big_number("340282366920938463463374607431768211712"))
+        a := h.draw(tc,gen)
+        b := h.draw(tc,gen)
+        if h.big_cmp(a,b)>0 {a,b = b,a}
+        x := h.draw(tc,h.big_integers(a,b))
+        h.expect(tc,h.big_cmp(a,x)<=0 && h.big_cmp(x,b)<=0)
+    },{seed=688,test_cases=31})
+}

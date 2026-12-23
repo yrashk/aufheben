@@ -130,3 +130,10 @@ the suffix test. A longer match at the next byte can delay a match
 shorter than 128 bytes. The writer uses fixed Huffman codes below
 48 bytes and dynamic codes through 300 bytes. The 258-byte match has
 its own length code with no extra bits.
+
+## Large dependent intervals
+
+The generation worker compares both endpoints with `big_cmp` and
+passes the ordered values to `big_integers`. See
+[`big_dependent_interval`](tests/native_test.odin) for a 257-value
+interval starting at 2¹²⁸. This path supports generation only.
