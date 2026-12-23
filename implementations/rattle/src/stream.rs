@@ -51,11 +51,13 @@ impl Words {
     }
 
     fn index(&mut self, count: u64) -> usize {
-        let mut product = (self.next() >> 32) * count;
-        if product & 0xffffffff > 0x100000000 - count {
-            product += ((self.next() >> 32) * count) >> 32;
-        }
-        (product >> 32) as usize
+        let first = (self.next() >> 32) as u32;
+        let second = if crate::needs_word(first, count as u32) {
+            (self.next() >> 32) as u32
+        } else {
+            0
+        };
+        crate::bounded_index(first, second, count as u32) as usize
     }
 }
 

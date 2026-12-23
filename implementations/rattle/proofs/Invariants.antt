@@ -1,0 +1,14 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from RattleGenerated.Prelude use max, ◌≤◌, ◌-◌
+from Rattle.aufheben.crate.given use threshold_minimum-given
+
+-- The first failing value remains inside the shrinking search bracket.
+abbrev pub threshold_minimum {𝓁} : threshold_minimum-given {𝓁, _}
+threshold_minimum = record {
+  loop-left = λ now.
+    (now.lo ≤ now.left) × (now.left ≤ max now.lo now.threshold) ×
+    (max now.lo now.threshold ≤ now.right) × (now.right ≤ now.hi);
+  loop-left-measure = λ now. now.right - now.left;
+}

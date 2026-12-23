@@ -68,7 +68,7 @@ These targets request the normal proof checks. The upstream research preview is 
 ./test.sh --fresh
 ```
 
-The shared `compat-lib.sh` strips totality marks, requires and ensures clauses, ghost fields, the model implementation and the Rattle Drop derive into a temporary file. It compiles the executable statements with rustc 1.99.1, including the unchanged stream module. Eight library tests cover shrink rank, Boolean encoding, forced bits, signed replay boundaries, budget handling, invalid inputs, non-consuming draws and the distinction between projection and rejection. The Rust-only test transport receives parameters and prints generated values. Python compares the results separately.
+The shared `compat-lib.sh` strips totality marks, requires and ensures clauses, ghost fields, the model implementation and the Rattle Drop derive into a temporary file. It compiles the executable statements with rustc 1.99.1, including the unchanged stream module. Library tests cover shrink rank, Boolean encoding, forced bits, signed replay boundaries, budget handling, invalid inputs, non-consuming draws and the distinction between projection and rejection. The Rust-only test transport receives parameters and prints generated values. Python compares the results separately.
 
 The compatibility harness matched **5,568 draws in 174 frozen runs** and **5,006 draws in 256 additional runs**. Hegel generated the latter programs, 64-bit seeds and budgets from master seed 1452057 with hegeltest 0.6.1 and libhegel 0.53.8. These comparisons cover fair booleans and small integers. Rattle's own floating-point library could differ in the gamma accept/reject decisions.
 
@@ -198,3 +198,36 @@ and exact replays. The script passed on a clean source checkout in the
 build pod. A checksum establishes artifact identity, with the release
 builder and compiler remaining trusted. To reproduce the source build,
 follow the upstream bootstrap above and compare the executable digest.
+
+## Additional checked kernels
+
+The later build checks 27 total functions and methods, including these
+extensions. The linked worker verdict passed with 11 library and seven
+worker tests.
+
+* `bounded_index` implements multiply-high selection using two 64-bit
+  products. AnTT proves equality to scaling a concatenated 64-bit
+  input once in unbounded natural arithmetic and a strict output bound
+  for positive counts. `lazy_index` proves the same formula when
+  `needs_word` lets us replace the second word by zero. The stream uses
+  that decision to avoid advancing the generator. Neither the random
+  source nor the uniformity of its output is proved.
+* `signed_width` specifies the least sufficient sign-preserving width
+  for a signed 32-bit choice. The signed single-byte encoder, decoder
+  and byte round trip are checked, as are the Boolean round trip and
+  rejection of non-Boolean and contradictory forced codes. Framing,
+  base64 and multibyte payload handling remain outside these contracts.
+* `threshold_minimum` independently computes the least legal value at
+  or above a threshold, or rejects an empty feasible interval. Its
+  [loop invariant](proofs/Invariants.antt) keeps the mathematical minimum
+  between the endpoints. The endpoint difference decreases on every
+  iteration. AnTT checks termination, arithmetic safety, feasibility and
+  minimality for all unsigned 32-bit inputs. The self-hosted property
+  compares this search against the production reducer on 128 generated
+  thresholds. That last comparison is finite evidence only.
+
+The [native negative control](../../properties/reports/rattle-control.json)
+deliberately changed `was_forced` on the first integer node when the upper
+bound was at least five. All 11 altered runs among 16 were detected.
+The reduction hit Hegel's slow-shrink limit after 1,850 attempts and
+returned bounds 0 through 5. Global minimality is unknown.

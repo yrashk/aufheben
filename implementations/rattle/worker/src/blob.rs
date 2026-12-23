@@ -53,14 +53,13 @@ pub fn encode(values: &[Value]) -> String {
             Value::Flag(x) => bytes.extend_from_slice(&[1, aufheben::flag_byte(x)]),
             Value::Int(x) => {
                 bytes.extend_from_slice(&[0, 10]);
-                let mut n = 1;
-                let mut high = x;
-                while high < -128 || high > 127 {
-                    high >>= 8;
-                    n += 1;
+                let width = aufheben::signed_width(x);
+                bytes.extend_from_slice(&width.to_le_bytes());
+                if let Some(byte) = aufheben::encode_i8(x) {
+                    bytes.push(byte);
+                } else {
+                    bytes.extend_from_slice(&x.to_le_bytes()[..width as usize]);
                 }
-                bytes.extend_from_slice(&(n as u32).to_le_bytes());
-                bytes.extend_from_slice(&x.to_le_bytes()[..n]);
             }
         }
     }
@@ -89,6 +88,9 @@ impl Input<'_> {
         };
         let signed = tag < 5 || tag == 10;
         let bytes = self.take(size)?;
+        if signed && size == 1 {
+            return Some(aufheben::decode_i8(bytes[0]));
+        }
         let mut n = if signed && *bytes.last()? >= 128 {
             -1i32
         } else {

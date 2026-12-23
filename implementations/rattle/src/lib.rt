@@ -200,3 +200,128 @@ pub fn sample_interval(base: u32, end: u32, offset: u32) -> Option<u32>
 {
     if end < base { None } else { Some(project(base, end, offset)) }
 }
+
+// The sampler requests a second 32-bit word only when a carry might
+// change the high word. This decision also determines stream alignment.
+#[total]
+pub fn needs_word(first: u32, count: u32) -> bool
+    ensures { (first * count) % 4294967296 + count ≤ 4294967296 → result ≡ false }
+    ensures { 4294967296 < (first * count) % 4294967296 + count → result ≡ true }
+{
+    let product = (first as u64) * (count as u64);
+    product % 4294967296 > 4294967296 - count as u64
+}
+
+// Independent specification: concatenate the words and scale once in ℕ.
+// The implementation uses only 64-bit intermediate products.
+#[total]
+pub fn bounded_index(first: u32, second: u32, count: u32) -> u32
+    ensures { 0 < count → result < count }
+    ensures { result ≡ ((first * 4294967296 + second) * count) / 18446744073709551616 }
+{
+    let high = (first as u64) * (count as u64);
+    let low = (second as u64) * (count as u64);
+    ((high + low / 4294967296) / 4294967296) as u32
+}
+
+// Omitting the second word when no carry is possible must not change
+// the mathematical choice, for *any* value that word could have had.
+#[total]
+pub fn lazy_index(first: u32, second: u32, count: u32) -> u32
+    ensures { 0 < count → result < count }
+    ensures { result ≡ ((first * 4294967296 + second) * count) / 18446744073709551616 }
+{
+    let next = if needs_word(first, count) { second } else { 0 };
+    bounded_index(first, next, count)
+}
+
+#[total]
+pub fn flag_round_trip(value: bool) -> Option<bool>
+    ensures { result ≡ Some value }
+{
+    read_flag(flag_byte(value))
+}
+
+// Validate both the code and the constraint with a single typed result.
+#[total]
+pub fn replay_bit(byte: u8, forced: bool, required: bool) -> Option<bool>
+    ensures { 1 < byte → result ≡ None }
+    ensures { byte ≡ 0 → forced ≡ false → result ≡ Some false }
+    ensures { byte ≡ 1 → forced ≡ false → result ≡ Some true }
+    ensures { byte ≡ 0 → required ≡ false → result ≡ Some false }
+    ensures { byte ≡ 1 → required ≡ true → result ≡ Some true }
+    ensures { byte ≡ 0 → forced ≡ true → required ≡ true → result ≡ None }
+    ensures { byte ≡ 1 → forced ≡ true → required ≡ false → result ≡ None }
+{
+    match read_flag(byte) {
+        None => None,
+        Some(value) => replay_flag(forced, required, value),
+    }
+}
+
+// Number of signed little-endian bytes for Hegel integer subtype 10.
+// State both sufficiency and minimality as interval implications.
+#[total]
+pub fn signed_width(value: i32) -> u32
+    ensures { (1 ≤ result) × (result ≤ 4) }
+    ensures { result ≤ 1 → ((pos 0 -ℤ pos 128) ≤ℤ value) × (value <ℤ pos 128) }
+    ensures { result ≤ 2 → ((pos 0 -ℤ pos 32768) ≤ℤ value) × (value <ℤ pos 32768) }
+    ensures { result ≤ 3 → ((pos 0 -ℤ pos 8388608) ≤ℤ value) × (value <ℤ pos 8388608) }
+    ensures { (pos 0 -ℤ pos 128) ≤ℤ value → value <ℤ pos 128 → result ≤ 1 }
+    ensures { (pos 0 -ℤ pos 32768) ≤ℤ value → value <ℤ pos 32768 → result ≤ 2 }
+    ensures { (pos 0 -ℤ pos 8388608) ≤ℤ value → value <ℤ pos 8388608 → result ≤ 3 }
+{
+    if -128 <= value && value <= 127 { 1 }
+    else if -32768 <= value && value <= 32767 { 2 }
+    else if -8388608 <= value && value <= 8388607 { 3 }
+    else { 4 }
+}
+
+// A narrow record is the unique unsigned residue in [0, 256).
+#[total]
+pub fn encode_i8(value: i32) -> Option<u8>
+    ensures { value <ℤ (pos 0 -ℤ pos 128) → result ≡ None }
+    ensures { pos 128 ≤ℤ value → result ≡ None }
+    ensures { pos 0 ≤ℤ value → value <ℤ pos 128 → (b : ℕ) × (result ≡ Some b) × (pos b ≡ value) }
+    ensures { (pos 0 -ℤ pos 128) ≤ℤ value → value <ℤ pos 0 → (b : ℕ) × (result ≡ Some b) × (pos b ≡ value +ℤ pos 256) }
+{
+    if signed_width(value) != 1 { return None; }
+    if value < 0 { Some((value + 256) as u8) } else { Some(value as u8) }
+}
+
+#[total]
+pub fn decode_i8(byte: u8) -> i32
+    ensures { byte < 128 → result ≡ pos byte }
+    ensures { 128 ≤ byte → result +ℤ pos 256 ≡ pos byte }
+    ensures { ((pos 0 -ℤ pos 128) ≤ℤ result) × (result <ℤ pos 128) }
+{
+    if byte < 128 { byte as i32 } else { (byte as i32) - 256 }
+}
+
+#[total]
+pub fn byte_round_trip(byte: u8) -> Option<u8>
+    ensures { result ≡ Some byte }
+{
+    encode_i8(decode_i8(byte))
+}
+
+// Independent oracle for an unfiltered monotone threshold. Search the
+// legal interval, retaining the inclusive failing upper endpoint.
+#[total]
+pub fn threshold_minimum(lo: u32, hi: u32, threshold: u32) -> Option<u32>
+    ensures { hi < lo → result ≡ None }
+    ensures { hi < threshold → result ≡ None }
+    ensures { lo ≤ hi → threshold ≤ hi → result ≡ Some (max lo threshold) }
+    ensures { (x : ℕ) → result ≡ Some x → (lo ≤ x) × (x ≤ hi) × (threshold ≤ x) }
+    ensures { (x y : ℕ) → result ≡ Some x → lo ≤ y → threshold ≤ y → x ≤ y }
+{
+    if hi < lo || hi < threshold { return None; }
+    let mut left = lo;
+    let mut right = hi;
+    while left < right {
+        let mid = left + (right - left) / 2;
+        if mid < threshold { left = mid + 1; }
+        else { right = mid; }
+    }
+    Some(left)
+}

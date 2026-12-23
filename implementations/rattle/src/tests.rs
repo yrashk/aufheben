@@ -109,9 +109,59 @@ fn translated_interval_against_widened_arithmetic() {
                     if a <= x && x <= b { Some(x) } else { None }
                 );
                 if a <= b {
-                    assert_eq!(crate::sample_interval(a, b, x).unwrap(), sum.min(u64::from(b)) as u32);
+                    assert_eq!(
+                        crate::sample_interval(a, b, x).unwrap(),
+                        sum.min(u64::from(b)) as u32
+                    );
                 }
             }
         }
     }
+}
+
+#[test]
+fn multiply_high_matches_wide_product() {
+    let words = [0, 1, 2, 255, 65535, 1 << 31, u32::MAX - 1, u32::MAX];
+    for count in words {
+        for first in words {
+            for second in words {
+                let input = ((first as u128) << 32) + second as u128;
+                let expected = ((input * count as u128) >> 64) as u32;
+                assert_eq!(crate::lazy_index(first, second, count), expected);
+                assert_eq!(crate::bounded_index(first, second, count), expected);
+                if !crate::needs_word(first, count) {
+                    assert_eq!(crate::bounded_index(first, 0, count), expected);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn every_signed_byte_round_trips() {
+    for byte in 0..=255u8 {
+        assert_eq!(crate::byte_round_trip(byte), Some(byte));
+        assert_eq!(crate::decode_i8(byte), (byte as i8) as i32);
+        assert_eq!(crate::flag_round_trip(byte != 0), Some(byte != 0));
+        assert_eq!(
+            crate::replay_bit(byte, true, true),
+            if byte == 1 { Some(true) } else { None }
+        );
+    }
+}
+
+#[test]
+fn binary_minimum_agrees_with_enumeration() {
+    for lo in 0..10 {
+        for hi in 0..10 {
+            for threshold in 0..12 {
+                let expected = (lo..=hi).find(|&x| x >= threshold);
+                assert_eq!(crate::threshold_minimum(lo, hi, threshold), expected);
+            }
+        }
+    }
+    assert_eq!(
+        crate::threshold_minimum(0, u32::MAX, u32::MAX),
+        Some(u32::MAX)
+    );
 }

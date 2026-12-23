@@ -3592,3 +3592,11 @@ On the shared sample it matched 223 inputs, returned unsupported errors
 for 785 and differed on none of the returned traces. It matched all six
 inputs for 29 of 168 families. Collection shrinking, compressed tapes,
 wide domains and floating-point choices remain open.
+
+The [extended contracts](implementations/rattle/README.md#additional-checked-kernels)
+add multiply-high sampling equivalence, minimum signed byte widths,
+one-byte and Boolean round trips, and an independent total binary search
+for the least failing nonnegative threshold choice. Both native targets
+passed again (18 tests). The earlier matrix row retains its measured
+revision. The [negative control](properties/reports/rattle-control.json)
+detected every deliberately altered forced flag.

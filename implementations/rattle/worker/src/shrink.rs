@@ -329,6 +329,8 @@ fn generated_thresholds_shrink_and_replay() {
         let bytes = result.get("blob").unwrap().text().unwrap();
         let tape = blob::decode(bytes).unwrap();
         assert!(tape == vec![Value::Int(threshold)]);
+        let oracle = aufheben::threshold_minimum(0, hi as u32, threshold as u32).unwrap();
+        assert!(tape == vec![Value::Int(oracle as i32)]);
         let replayed = json::parse(&replay(&p, tape).unwrap()).unwrap();
         assert!(crate::verify::same(
             replayed.get("event").unwrap(),
