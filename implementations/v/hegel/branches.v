@@ -228,7 +228,13 @@ pub fn (p BranchPlan) check(s Settings, property BranchProperty) !BranchReport {
 				if property(draws) != .fail { return error('unstable failure') }
 				trace << BranchTrial{ draws: draws, phase: .unreported, verdict: .fail }
 			}
-			if p.shrink { draws = p.reduce_leaf(draws, property, mut trace)! }
+			if p.shrink {
+				draws = if draws.len == 2 {
+					p.reduce_two(draws, property, mut trace)!
+				} else {
+					p.reduce_leaf(draws, property, mut trace)!
+				}
+			}
 			final := p.replay(l.blob(draws)!, property)!
 			if final.status != .fail { return error('unstable final failure') }
 			trace << final.trace

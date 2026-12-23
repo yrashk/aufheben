@@ -70,7 +70,9 @@ enum Step {
 	single
 }
 
-fn (mut s Reducer) test_step(mode Step, x i64, k i64) bool {
+fn (s Reducer) active_value() i64 { return s.best }
+
+fn test_step[T](mut s T, mode Step, x i64, k i64) bool {
 	width := bits.len_64(u64(x))
 	return match mode {
 		.mask { k < width && s.magnitude(x & ((i64(1) << (width - k)) - 1)) }
@@ -80,10 +82,10 @@ fn (mut s Reducer) test_step(mode Step, x i64, k i64) bool {
 	}
 }
 
-fn (mut s Reducer) search(mode Step) {
-	x := math.abs(s.best)
+fn search[T](mut s T, mode Step) {
+	x := math.abs(s.active_value())
 	mut k := i64(1)
-	for s.test_step(mode, x, k) {
+	for test_step(mut s, mode, x, k) {
 		if k > max_i64 / 2 { return }
 		k = if k < 5 { k + 1 } else { 2 * k }
 	}
@@ -91,7 +93,7 @@ fn (mut s Reducer) search(mode Step) {
 	mut a := k / 2
 	for k - a > 1 {
 		m := a + (k - a) / 2
-		if s.test_step(mode, x, m) { a = m } else { k = m }
+		if test_step(mut s, mode, x, m) { a = m } else { k = m }
 	}
 }
 
@@ -101,44 +103,44 @@ fn strip(n i64, d i64) i64 {
 	return x
 }
 
-fn (mut s Reducer) simplify() {
+fn simplify[T](mut s T) {
 	s.magnitude(0)
 	s.magnitude(1)
-	s.search(.mask)
-	x := math.abs(s.best)
+	search(mut s, .mask)
+	x := math.abs(s.active_value())
 	width := bits.len_64(u64(x))
 	if width > 8 {
 		s.magnitude(x >> (width - 8))
 		s.magnitude(x & 255)
 	}
-	for s.best != 0 {
-		before := math.abs(s.best)
-		s.search(.shift)
+	for s.active_value() != 0 {
+		before := math.abs(s.active_value())
+		search(mut s, .shift)
 		for d in [3, 5, 7, 10] {
-			if math.abs(s.best) >= d { s.magnitude(math.abs(s.best) / d) }
+			if math.abs(s.active_value()) >= d { s.magnitude(math.abs(s.active_value()) / d) }
 		}
-		mut n := math.abs(s.best)
+		mut n := math.abs(s.active_value())
 		for d := i64(2); d <= 1000 && d * d <= n; d++ {
 			q := strip(n, d)
-			if q < n && d > 7 { s.magnitude(math.abs(s.best) / d) }
+			if q < n && d > 7 { s.magnitude(math.abs(s.active_value()) / d) }
 			n = q
 		}
-		if n > 7 { s.magnitude(math.abs(s.best) / n) }
+		if n > 7 { s.magnitude(math.abs(s.active_value()) / n) }
 		for base in [10, 2] {
-			m := math.abs(s.best)
+			m := math.abs(s.active_value())
 			if m == 0 { break }
 			power := m / strip(m, base)
 			if power > 1 && power < m { s.magnitude(power) }
 		}
-		s.search(.pair)
-		s.search(.single)
-		if before == math.abs(s.best) { break }
+		search(mut s, .pair)
+		search(mut s, .single)
+		if before == math.abs(s.active_value()) { break }
 	}
-	size := bits.len_64(u64(math.abs(s.best)))
+	size := bits.len_64(u64(math.abs(s.active_value())))
 	if size > 8 {
 		mut step := 1
 		for k := 2; k < size; k += step {
-			if s.try_value(s.best / (i64(1) << (size - k)), false) { break }
+			if s.try_value(s.active_value() / (i64(1) << (size - k)), false) { break }
 			if k >= 8 && (k & (k - 1)) == 0 { step = k / 2 }
 		}
 	}
@@ -162,7 +164,7 @@ fn (mut s Reducer) run_pass(pass Pass, depth int) {
 		.positive {
 			if s.best < 0 { s.try_value(-s.best, false) }
 		}
-		.simplify { s.simplify() }
+		.simplify { simplify(mut s) }
 		.binary { s.binary() }
 		.adjacent {
 			x := s.best

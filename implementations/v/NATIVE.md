@@ -66,3 +66,13 @@ creation order while preserving the callback order separately.
 level and retains interrupted trials. The [worker](branches.v) projects
 the pinned frontend's generator and primitive spans, including zero-width
 spans when a deletion interrupts the leaf draw.
+
+[Sibling reduction](hegel/branch_two.v) visits children in creation
+order. The callback receives values in draw order. A previous verdict
+is reusable only when both coordinates agree. [Paired reduction](hegel/branch_pair.v)
+compares two integers in one child lexicographically, schedules improving
+passes first, and can transfer part of a sum between coordinates. The
+two reducers share the scalar search. They use arbitrary-precision
+origins and bounded signed distances. [Native tests](hegel/branches_test.v)
+check final values, interrupted deletions, accepted attempts and replay
+after changing the failure predicate.

@@ -7,8 +7,11 @@ fn branch_int(source int, lo int, hi int) BranchStep {
 }
 
 fn test_nested_scalar_property() ! {
-	plan := BranchPlan{ shrink: true, steps: [BranchStep{ op: .branch },
-		BranchStep{ op: .branch, source: 1 }, branch_int(2, 0, 100)] }
+	plan := BranchPlan{
+		shrink: true
+		steps:  [BranchStep{ op: .branch }, BranchStep{ op: .branch, source: 1 },
+			branch_int(2, 0, 100)]
+	}
 	threshold := fn (xs []BranchValue) Verdict {
 		if (xs[0] as big.Integer) >= big.integer_from_int(17) { return .fail }
 		return .pass
@@ -54,8 +57,40 @@ fn test_independent_branch_cursors() ! {
 
 fn test_mixed_parent_copy_spans() ! {
 	b := BranchStep{ op: .boolean }
-	p := BranchPlan{ steps: [BranchStep{ op: .branch }, b, branch_int(0, 0, 100), b,
-		branch_int(1, 0, 100)] }
+	p := BranchPlan{
+		steps: [BranchStep{ op: .branch }, b, branch_int(0, 0, 100), b, branch_int(1, 0, 100)]
+	}
 	run := p.check(Settings{ seed: 1, budget: 11 }, fn (_ []BranchValue) Verdict { return .pass })!
 	assert branch_key(run.trace.last().draws) == 'true,51,true,15'
+}
+
+fn test_pair_and_sibling_shrink_order() ! {
+	fork := BranchStep{ op: .branch }
+	nested := BranchStep{ op: .branch, source: 1 }
+	x := branch_int(1, 0, 100)
+	y := branch_int(2, 0, 100)
+	schedules := [[fork, x, x], [fork, fork, y, x], [fork, nested, y, branch_int(2, 0, 9)]]
+	threshold := fn (xs []BranchValue) Verdict {
+		if (xs[0] as big.Integer) + (xs[1] as big.Integer) >= big.integer_from_int(17) {
+			return .fail
+		}
+		return .pass
+	}
+	for i, steps in schedules {
+		p := BranchPlan{ steps: steps, shrink: true }
+		r := p.check(Settings{ seed: 42, budget: 32 }, threshold)!
+		assert r.trace.len == [82, 129, 167][i]
+		assert r.trace.filter(it.verdict == .interrupted).len == [46, 82, 108][i]
+		assert r.trace.filter(it.accepted).len == [4, 9, 4][i]
+		assert branch_key(r.trace.last().draws) == ['0,17', '17,0', '8,9'][i]
+		assert p.replay(r.blob, threshold)!.status == .fail
+		changed := p.replay(r.blob, fn (xs []BranchValue) Verdict {
+			if (xs[0] as big.Integer) + (xs[1] as big.Integer) > big.integer_from_int(17) {
+				return .fail
+			}
+			return .pass
+		})!
+		assert changed.status == .pass
+		assert changed.blob == r.blob
+	}
 }

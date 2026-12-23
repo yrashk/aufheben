@@ -33,15 +33,6 @@ fn child_node(nodes []string, spans []string) string {
 
 fn branch_nodes(p hegel.BranchPlan, e hegel.BranchTrial) string {
 	if e.phase == .unreported { return 'null' }
-	if e.verdict == .interrupted {
-		mut child := child_node([], if e.depth == p.steps.len - 1 {
-			[branch_spans(false, 0, 0)]
-		} else {
-			[]string{}
-		})
-		for _ in 1 .. e.depth { child = child_node([child], []) }
-		return '[' + child + ']'
-	}
 	mut values := [][]string{len: 1}
 	mut spans := [][]string{len: 1}
 	mut owners := []int{}
@@ -51,12 +42,17 @@ fn branch_nodes(p hegel.BranchPlan, e hegel.BranchTrial) string {
 		i := step.source
 		start := values[i].len
 		if step.op == .branch {
+			if e.verdict == .interrupted && owners.len == e.depth { break }
 			owners << i
 			positions << start
 			values[i] << ''
 			values << []string{}
 			spans << []string{}
 		} else {
+			if cursor == e.draws.len {
+				spans[i] << branch_spans(step.op == .boolean, start, start)
+				break
+			}
 			if i > 0 { spans[i] << branch_spans(step.op == .boolean, start, start + 1) }
 			values[i] << branch_node(step, branch_value(e.draws[cursor]))
 			cursor++

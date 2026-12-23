@@ -302,5 +302,9 @@ fn main() {
 
 Generation and replay support fixed schedules with nested children and
 interleaved draws. Each stream may consume a prefix of its saved choices.
-Setting `shrink` requires one integer at the end of a chain with span
-at most 2⁶³ − 6. Pair and sibling reduction remain open.
+With `shrink: true`, a chain can end with a single integer spanning
+at most 2⁶³ − 6, or two integers with the same bounds. Two nonnegative
+ranges starting at zero may have different upper bounds. Two siblings
+can also draw one integer each in either order, with independent bounds.
+Each range in a two-draw reduction can span up to 2⁶⁰. Mixed Boolean
+and integer reductions and arbitrary branching remain open.
