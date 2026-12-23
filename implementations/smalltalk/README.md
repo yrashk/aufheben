@@ -5,7 +5,8 @@ one case stream. The property block answers a Boolean. The result is
 the first failing value, or `nil` when every example passes.
 
 ```smalltalk
-Aufheben
+| result |
+result := Aufheben
     seed: 42 cases: 100
     draw: [:sample | sample integerFrom: -100 to: 100]
     check: [:x | x * x >= 0]
