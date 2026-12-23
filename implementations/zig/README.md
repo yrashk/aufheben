@@ -133,8 +133,8 @@ and bounds of consumed choices and re-encodes only that prefix. A tape
 holds up to 1,024 integer or Boolean records, including decisions from
 abandoned tree attempts. The reader accepts raw and zlib bodies. The
 writer tries fixed Huffman codes below 48 bytes and dynamic codes for
-48 through 146 bytes. It keeps the raw body if compression saves no space,
-the code lengths exceed DEFLATE limits or the body exceeds 146 bytes.
+48 through 147 bytes. It keeps the raw body if compression saves no space,
+the code lengths exceed DEFLATE limits or the body exceeds 147 bytes.
 These fallbacks can produce different bytes from Rust.
 
 Run these checks from `properties/` using the pinned oracle environment.
@@ -286,7 +286,7 @@ predicates.
 
 ## Limits
 
-Supported programs cover ordinary and weighted booleans, signed i1088 scalar and i128 composite integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i1088, shrinking nested lists, float shrinking, state machines, database and search are open. Matching finite traces does not establish full conformance.
+Supported programs cover ordinary and weighted booleans, signed i1096 scalar and i128 composite integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i1096, shrinking nested lists, float shrinking, state machines, database and search are open. Matching finite traces does not establish full conformance.
 
 See the [implementation notes](NATIVE.md) for source provenance.
 
@@ -337,12 +337,12 @@ python differential.py --family tree --family tree-limits --family tree-budgets 
 ## Scalar integers beyond i128
 
 Use `hegel.wide.check` with `hegel.wide.Settings` for signed integers up to
-1,088 bits. The callback receives the context and an `i1088` value. The worker
+1,096 bits. The callback receives the context and an `i1096` value. The worker
 uses this path for scalar integers whose constraints or thresholds exceed
 i128. Nested recipes still use i128.
 
 ```zig
-const edge = @as(i1088, 1) << 127;
+const edge = @as(i1096, 1) << 127;
 const settings = hegel.wide.Settings{ .lo = edge - 3, .hi = edge + 257, .seed = 42 };
 const result = try hegel.wide.check(allocator, settings);
 ```
@@ -369,10 +369,10 @@ python differential.py --family integer-i128-seam --family i128-failure \
   --cases 128 --vary-budget --out /tmp/zigwide199b.json --worker "$w"
 ```
 
-The 1,088-bit path covers both signs of 2^1024, including intervals that
+The 1,096-bit path covers both signs of 2^1024, including intervals that
 cross zero. The sampler caps the CDF argument at the largest finite f64.
 It retains exact endpoints and samples the magnitude with integer
-arithmetic. Native tests compare the compressed bytes at 2^1024, −2^1024−1
+arithmetic. Native tests compare the compressed bytes at 2^1024, −2^1024−1, 2^1087
 and a 118-byte integer with a repeating seven-byte sequence.
 
 The following varied-budget campaign matched all 192 programs, 128

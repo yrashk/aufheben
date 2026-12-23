@@ -64,9 +64,9 @@ intervals extending above the signed maximum. The [codec](hegel/tape.odin)
 records minimal signed little-endian bytes for each wide choice.
 The [reducer](hegel/shrink.odin) searches distances from the nearest
 endpoint and reconstructs each trial using the full-precision origin.
-[Regression tests](tests/native_test.odin) pin six failure blobs on
-both sides of the signed boundary and verify changed predicates. Two of
-these exercise repeated sequences at the 48- and 128-byte limits of
+[Regression tests](tests/native_test.odin) pin seven failure blobs on
+both sides of the signed boundary and verify changed predicates. Three of
+these exercise repeated sequences at 48, 128 and 147 bytes in
 [short_deflate.odin](hegel/short_deflate.odin).
 
 ## IP addresses and UUIDs

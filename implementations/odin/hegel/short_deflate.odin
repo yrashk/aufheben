@@ -78,9 +78,9 @@ longest_match :: proc(data: []byte,i: int) -> (length,distance: int) {
 }
 
 dynamic_block :: proc(data: []byte) -> []byte {
-    if len(data)<48 || len(data)>128 {return nil}
-    lengths := [?]int{3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115}
-    distances := [?]int{1,2,3,4,5,7,9,13,17,25,33,49,65,97}
+    if len(data)<48 || len(data)>147 {return nil}
+    lengths := [?]int{3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163}
+    distances := [?]int{1,2,3,4,5,7,9,13,17,25,33,49,65,97,129}
     order := [?]int{16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15}
     lit,dist,tree: Alphabet
     Token :: struct {symbol,length,index,distance: int}

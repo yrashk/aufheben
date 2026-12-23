@@ -44,7 +44,7 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 62 tests passed, including selected upstream tests and native
+All 63 tests passed, including selected upstream tests and native
 regressions. The verifier compared 739 runs with 25,261 callbacks and
 replayed 198 blobs. It skipped no runs. Without path
 arguments the checker speaks the JSON-lines protocol.
@@ -237,7 +237,7 @@ supports mixed primitive tuples for generation and explicit replay.
 See the [copy mutation checks](../../properties/README.md#mapped-tuple-mutation).
 The `counted_integers` helper returns the count followed by its values.
 Count-based reduction covers empty minima through upper bound 32 and
-positive minima through ten. Dynamic DEFLATE blocks for 48–128 byte
+positive minima through ten. Dynamic DEFLATE blocks for 48–147 byte
 tapes follow [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
 General multi-choice shrinking, other fixed-length sums, float shrinking,
 mixed text tapes and arbitrary-width reduction remain open. Single integer shrinking groups failures by source location.

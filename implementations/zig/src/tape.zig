@@ -4,7 +4,7 @@ const codec = std.base64.standard;
 pub const Choice = union(enum) { integer: i128, boolean: bool };
 pub const capacity = 1024; // Includes abandoned recursive attempts and retry markers
 const max_raw = 4 + capacity * 22;
-const wideBytes = @bitSizeOf(i1088) / 8;
+const wideBytes = @bitSizeOf(i1096) / 8;
 const max_block = wideBytes + 10;
 pub const WideBuffer = [codec.Encoder.calcSize(1 + max_block)]u8;
 pub const Buffer = [codec.Encoder.calcSize(max_raw + 1)]u8;
@@ -62,13 +62,13 @@ fn finish(data: []u8, end: usize, output: []u8) []const u8 {
     return codec.Encoder.encode(output, data[0..pos]);
 }
 
-pub fn encodeWide(x: i1088, output: *WideBuffer) []const u8 {
+pub fn encodeWide(x: i1096, output: *WideBuffer) []const u8 {
     var data: [max_block + 1]u8 = undefined;
     data[0..7].* = .{ 0, 1, 0, 0, 0, 0, 10 };
-    const bits: u1088 = @bitCast(if (x < 0) ~x else x);
-    const n = (1088 - @clz(bits)) / 8 + 1;
+    const bits: u1096 = @bitCast(if (x < 0) ~x else x);
+    const n = (1096 - @clz(bits)) / 8 + 1;
     std.mem.writeInt(u32, data[7..11], n, .little);
-    std.mem.writeInt(i1088, data[11..], x, .little);
+    std.mem.writeInt(i1096, data[11..], x, .little);
     return finish(&data, 11 + n, output);
 }
 
@@ -84,8 +84,8 @@ pub fn decode(input: []const u8) !i128 {
     return records.items[0].integer;
 }
 
-pub fn decodeWide(input: []const u8) !i1088 {
-    var value: i1088 = undefined;
+pub fn decodeWide(input: []const u8) !i1096 {
+    var value: i1096 = undefined;
     _ = try readImpl(input, &value);
     return value;
 }
@@ -206,7 +206,7 @@ pub fn readSized(a: std.mem.Allocator, input: []const u8, binary: bool, empty: b
     return .{ .value = value, .blob = codec.Encoder.encode(output, consumed) };
 }
 
-fn readImpl(input: []const u8, wide: ?*i1088) !Records {
+fn readImpl(input: []const u8, wide: ?*i1096) !Records {
     var buf: [max_raw + 128]u8 = undefined;
     var raw: [max_raw]u8 = undefined;
     var data = try envelope(input, &buf, &raw);
@@ -232,7 +232,7 @@ fn readImpl(input: []const u8, wide: ?*i1088) !Records {
             if (n > wideBytes) return error.Unsupported;
             var bytes: [wideBytes]u8 = @splat(if (!unsigned and n != 0 and data[n - 1] >= 128) 255 else 0);
             @memcpy(bytes[0..n], data[0..n]);
-            value.* = std.mem.readInt(i1088, &bytes, .little);
+            value.* = std.mem.readInt(i1096, &bytes, .little);
             data = data[n..];
             try validateSuffix(&data, count - 1, 0);
             return records;

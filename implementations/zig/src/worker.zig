@@ -22,7 +22,7 @@ fn parseInteger(comptime T: type, v: J) !T {
     if (v != .array or v.array.items.len != 2 or !eq(try str(v.array.items[0]), "integer")) return error.InvalidInteger;
     const text = try str(v.array.items[1]);
     const n = std.fmt.parseInt(T, text, 10) catch return error.Unsupported;
-    var buf: [330]u8 = undefined;
+    var buf: [331]u8 = undefined;
     if (@abs(n) < 1 << 63 or !eq(text, decimal(n, &buf))) return error.InvalidInteger;
     return n;
 }
@@ -102,9 +102,9 @@ fn parseProgram(a: Allocator, v: J) anyerror!h.Program {
 }
 // Avoid one full-width division per digit on every observation. Divide
 // high-to-low 64-bit words by 10^19 and write the remainders backwards.
-fn decimal(n: i1088, buf: *[330]u8) []const u8 {
+fn decimal(n: i1096, buf: *[331]u8) []const u8 {
     if (std.math.cast(i128, n)) |small| return std.fmt.bufPrint(buf, "{d}", .{small}) catch unreachable;
-    var limbs: [17]u64 = undefined;
+    var limbs: [(@bitSizeOf(@TypeOf(n)) + 63) / 64]u64 = undefined;
     var magnitude = @abs(n);
     var left: usize = 0;
     while (magnitude != 0) : (left += 1) {
@@ -137,14 +137,14 @@ fn decimal(n: i1088, buf: *[330]u8) []const u8 {
 }
 
 const Num = struct {
-    n: i1088,
+    n: i1096,
     pub fn jsonStringify(self: Num, js: anytype) !void {
         if (@abs(self.n) < 1 << 63) return js.write(@as(i64, @intCast(self.n)));
-        var b: [330]u8 = undefined;
+        var b: [331]u8 = undefined;
         try js.write(.{ "integer", decimal(self.n, &b) });
     }
 };
-fn num(x: i1088) Num {
+fn num(x: i1096) Num {
     return .{ .n = x };
 }
 const Trace = struct {
@@ -491,7 +491,7 @@ fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     if (eq(kind, "integer")) {
         inline for (.{ "lo", "hi", "fail_at", "fail_through", "multiple_of" }) |key| {
             const value = get(raw, key);
-            if (value == .array and std.math.cast(i128, try parseInteger(i1088, value)) == null)
+            if (value == .array and std.math.cast(i128, try parseInteger(i1096, value)) == null)
                 return executeWide(a, req, default_budget);
         }
     }
@@ -630,12 +630,12 @@ const WideTrace = struct {
     out: std.ArrayList(u8),
     settings: h.wide.Settings,
     count: usize = 0,
-    multiple: i1088,
+    multiple: i1096,
     even: bool,
-    threshold: ?i1088,
-    upper: ?i1088,
+    threshold: ?i1096,
+    upper: ?i1096,
 
-    fn property(ctx: ?*anyopaque, x: i1088) h.Verdict {
+    fn property(ctx: ?*anyopaque, x: i1096) h.Verdict {
         const t: *WideTrace = @ptrCast(@alignCast(ctx.?));
         if ((t.even and @rem(x, 2) != 0) or (t.multiple != 1 and @rem(x, t.multiple) != 0)) return .reject;
         if (t.threshold) |lo| if (x >= lo and x <= (t.upper orelse x)) return .fail;
@@ -655,16 +655,16 @@ const WideTrace = struct {
         try w.writeAll("]}");
     }
 };
-fn optionalWide(v: J) !?i1088 {
-    return if (v == .null) null else try parseInteger(i1088, v);
+fn optionalWide(v: J) !?i1096 {
+    return if (v == .null) null else try parseInteger(i1096, v);
 }
 fn executeWide(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const v = get(req, "program");
     var trace = WideTrace{
         .out = std.ArrayList(u8).init(a),
         .settings = .{
-            .lo = try parseInteger(i1088, get(v, "lo")),
-            .hi = try parseInteger(i1088, get(v, "hi")),
+            .lo = try parseInteger(i1096, get(v, "lo")),
+            .hi = try parseInteger(i1096, get(v, "hi")),
             .property = WideTrace.property,
             .observe = WideTrace.observe,
             .suppress_filter = flag(get(v, "suppress_filter")),
@@ -741,10 +741,10 @@ fn tupleRun(a: Allocator, req: J, parts: []const J, default_budget: usize) ![]co
             const record = if (fields) |f| f.items[j] else null;
             const tag = try str(get(p, "kind"));
             if (eq(tag, "integer")) {
-                const low = try parseInteger(i1088, get(p, "lo"));
-                const high = try parseInteger(i1088, get(p, "hi"));
+                const low = try parseInteger(i1096, get(p, "lo"));
+                const high = try parseInteger(i1096, get(p, "hi"));
                 if (low > high) return error.InvalidBounds;
-                const x = if (record) |b| try tape.decodeWide(b) else if (rng) |r| r.wideInteger(low, high) else std.math.clamp(@as(i1088, 0), low, high);
+                const x = if (record) |b| try tape.decodeWide(b) else if (rng) |r| r.wideInteger(low, high) else std.math.clamp(@as(i1096, 0), low, high);
                 if (x < low or x > high) return error.InvalidReplay;
                 try std.json.stringify(num(x), .{}, w);
                 try std.json.stringify(.{ .type = "integer", .value = num(x), .was_forced = false, .constraints = .{ .min_value = num(low), .max_value = num(high), .weights = null, .shrink_towards = 0 } }, .{}, nw);

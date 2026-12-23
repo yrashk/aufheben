@@ -46,6 +46,7 @@ private def wide : Property Unit := do
   assertThat (Internal.decode (Internal.encode values) == some values) "tape round trip"
 
 private def probes : IO Unit := do
+  ensure (Internal.encode #[.integer ((2 : Int)^1087)] == "AXiczcAxAQAADMKw7p1qXlyDDHLUmxkiUycBFQ==") "147-byte dynamic encoding"
   -- A true flag followed by one surrogate endpoint or an oversized word.
   for blob in ["AAIAAAABAQQBAAAAANgAAA==", "AAIAAAABAQQBAAAA/98AAA==",
                "AAIAAAABAQQBAAAAAAARAA==", "AAIAAAABAQQBAAAA/////w=="] do
