@@ -1,4 +1,4 @@
-*> Span entries are in preorder. Use the brackets and X placeholders
+*> Span entries are in preorder. Use the brackets and typed placeholders
 *> as the shape key, so changing a leaf probability keeps the group.
 compile-groups.
     move 0 to active-count label-count proposals-left
@@ -24,7 +24,7 @@ compile-groups.
         if label-size(label-id) >= 2
             add 1 to active-count
             move label-id to active-label(active-count)
-            *> A Boolean leaf has both a generator and a primitive span.
+            *> A scalar leaf has both a generator and a primitive span.
             *> The two groups contain the same positions.
             if span-size(exemplar(label-id)) = 1
                 add 1 to active-count
@@ -47,12 +47,29 @@ tuple-next.
     end-if
     perform ah-next-case
     perform varying item-at from 1 by 1 until item-at > item-count
-        if has-prefix = 0 or flag-forced(item-at) = 'true'
+        evaluate true
+          when leaf-kind(item-at) = 'I'
+            move leaf-low(item-at) to ah-min
+            move leaf-high(item-at) to ah-max
+            evaluate true
+              when has-prefix = 0
+                perform ah-draw-integer
+                move ah-value to current-value(item-at)
+              when current-value(item-at) < ah-min or current-value(item-at) > ah-max
+                *> An incompatible copied interior choice uses the first
+                *> neighbor of the simplest value in the destination range.
+                compute ah-value = function max(ah-min, function min(0, ah-max))
+                evaluate true
+                  when ah-value < ah-max add 1 to ah-value
+                  when ah-value > ah-min subtract 1 from ah-value
+                end-evaluate
+                move ah-value to current-value(item-at)
+            end-evaluate
+          when has-prefix = 0 or flag-forced(item-at) = 'true'
             move flag-probability(item-at) to ah-probability
             perform ah-draw-boolean
-            if ah-boolean = 1 move '1' to current-tape(item-at:1)
-            else move '0' to current-tape(item-at:1) end-if
-        end-if
+            move ah-boolean to current-value(item-at)
+        end-evaluate
     end-perform
     move current-tape to seen-tape(valid-count)
     if has-prefix = 0 and valid-count >= 10 and active-count > 0
@@ -89,16 +106,25 @@ propose-copy.
             end-if
         end-if
     end-perform
-    if flag-probability(left-at) not = flag-probability(right-at)
-        exit paragraph
+    if leaf-kind(left-at) = 'I'
+        if leaf-low(left-at) not = leaf-low(right-at)
+           or leaf-high(left-at) not = leaf-high(right-at)
+            exit paragraph
+        end-if
+    else
+        if flag-probability(left-at) not = flag-probability(right-at)
+            exit paragraph
+        end-if
     end-if
     perform ah-step
     move donor-tape to current-tape
-    if ah-mixed >= ah-high
-        move donor-tape(left-at:copy-width) to current-tape(right-at:copy-width)
-    else
-        move donor-tape(right-at:copy-width) to current-tape(left-at:copy-width)
-    end-if
+    perform varying copy-offset from 0 by 1 until copy-offset >= copy-width
+        if ah-mixed >= ah-high
+            move donor-value(left-at + copy-offset) to current-value(right-at + copy-offset)
+        else
+            move donor-value(right-at + copy-offset) to current-value(left-at + copy-offset)
+        end-if
+    end-perform
     perform varying prior-case from 1 by 1 until prior-case >= valid-count
         if current-tape = seen-tape(prior-case) exit paragraph end-if
     end-perform

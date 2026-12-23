@@ -90,8 +90,9 @@ build/worker <<'JSON'
 JSON
 ```
 
-The worker accepts nonempty Boolean tuples up to 32 levels including
-leaves, 64 flags and budgets from one through 1,000. The worker matched
+The worker accepts nonempty tuples up to 32 levels including
+leaves, 64 Boolean or bounded integer draws and budgets from one
+through 1,000. The worker matched
 the 192 plain, forced, fair and weighted insertion histories with seed
 1465061.
 
@@ -104,3 +105,17 @@ a forced false. On callback 11 the two pairs produce
 tuple changes the groups available to the scheduler. The result becomes
 `[[true,[false]],[false,[false]]]`. Both shapes retain the original flat
 order of choice nodes.
+
+## Copy a flag and a bounded integer together
+
+With seed 1467011 and budget 11, draw two pairs. Each starts with a
+fair flag. The first integer ranges from 33 to 36, the second from
+65 to 68. Callback 10 gives `[[false,35],[true,67]]`. The scheduler
+copies the first pair into the second because both start with the
+same probability. The copied 35 falls outside the second interval.
+The worker restores it to 66, one step from the simplest value 65.
+Callback 11 gives `[[false,35],[false,66]]`.
+
+Reversing the fields puts the two different integer bounds first,
+preventing that whole-pair copy. The [tests](tuple-check.sh) also
+exercise a nested negative interval where the replacement is −66.

@@ -12,20 +12,27 @@ decode: x
     (x isArray or: [x isDictionary]) ifTrue: [^ x collect: [:v | self decode: v]].
     ^ x
 !
-booleanShape: p
+productShape: p
     | kind parts |
     kind := p at: 'kind'.
     kind = 'boolean' ifTrue: [^ 0.5].
     kind = 'weighted' ifTrue: [^ p at: 'p'].
+    kind = 'integer' ifTrue: [
+        | lo hi |
+        lo := p at: 'lo'. hi := p at: 'hi'.
+        (lo isInteger and: [hi isInteger and: [
+            lo >= -32768 and: [hi <= 32767 and: [lo <= hi and: [hi - lo < 256]]]]])
+            ifFalse: [self error: 'Unsupported integer interval'].
+        ^ lo to: hi].
     kind = 'tuple' ifFalse: [self error: 'Unsupported tuple leaf'].
     parts := p at: 'parts'.
     (parts isArray and: [parts notEmpty]) ifFalse: [self error: 'Expected tuple fields'].
-    ^ parts collect: [:part | self booleanShape: part]
+    ^ parts collect: [:part | self productShape: part]
 !
 generator: p
     | kind |
     kind := p at: 'kind'.
-    kind = 'tuple' ifTrue: [^ AufhebenBooleanProduct probabilities: (self booleanShape: p)].
+    kind = 'tuple' ifTrue: [^ AufhebenProduct fields: (self productShape: p)].
     kind = 'integer' ifTrue: [
         ^ [:case | case integerFrom: (p at: 'lo') to: (p at: 'hi')]].
     kind = 'affine' ifTrue: [

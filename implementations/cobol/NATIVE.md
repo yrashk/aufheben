@@ -49,17 +49,17 @@ the threshold near 2⁻⁶⁴. With GnuCOBOL 3.2.0, all 32 decision probes,
 ## Tuple projection
 
 The worker checks the compact program before writing any response.
-It keeps the nesting delimiters in a draw plan and the leaf probabilities
-in a separate table. The ordinary Boolean paragraph runs once per leaf,
+It keeps the nesting delimiters in a draw plan and each leaf’s probability or
+integer bounds in a separate table. Fresh draws use the scalar sampler,
 keeping the same child stream across tuple boundaries. A nested regression
 with seed 3 checks that forced flags do not advance the suffix.
 
-## Boolean span copies
+## Span copies
 
 [tuple-copy.cpy](tuple-copy.cpy) records spans in traversal order, using
-the bracketed plan as the shape key. Boolean leaves each participate in
-a generator group and a primitive group. Probabilities are checked on
-the leading choices of candidate spans. Beginning after ten valid
+the bracketed plan as the shape key. Scalar leaves each participate in
+a generator group and a primitive group. Candidate spans must begin
+with matching probabilities or integer bounds. Beginning after ten valid
 callbacks, the parent stream attempts up to five copies per fresh case.
 The worker skips previously seen tapes and restores forced endpoints
 when consuming a proposal. The [native test driver](tuple-check.sh)
@@ -67,8 +67,14 @@ compares callbacks 11 and 32 for three shapes in one worker process.
 
 The scheduler uses the same multiply-high index sampler as the integer
 generator. It follows the local [Prolog product implementation](../prolog/products.pl)
-and runs entirely in COBOL. It currently applies only to Boolean tuples.
+and runs entirely in COBOL.
+Boolean and integer leaves use distinct shape labels. A copy can move
+an interior integer into a different interval. The worker checks for
+duplicate proposals before restoring incompatible values. It starts
+at zero clamped to the destination interval and takes the first allowed
+step, preferring +1 over −1. A singleton interval keeps its only value.
 
 With hegeltest 0.6.1 and libhegel 0.53.8, the worker matched all 192
 copy histories at budget 24 and 96 flat, grouped and nested block
-histories at budgets 11 through 32.
+histories at budgets 11 through 32. It also matched all 128 mixed
+block histories with positive, negative, reversed and nested fields.

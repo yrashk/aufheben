@@ -8,12 +8,18 @@ with Wire; use Wire;
 
 procedure Worker is
    Unsupported : exception;
+   function Node (A, B, V : Number) return String is
+     ("{""type"":""integer"",""constraints"":{""min_value"":" & Image (A)
+      & ",""max_value"":" & Image (B) & ",""shrink_towards"":0,""weights"":null},"
+      & """was_forced"":false,""value"":" & Image (V) & "}");
    --  Compile the layout once per program. Save the exact decimal tokens
    --  for the wire format alongside the probabilities used for generation.
-   procedure Flag_History
+   procedure Product_History
      (R : in out Runner; Program : String; Budget : Positive; Trace : in out Unbounded_String)
    is
       package Tokens is new Ada.Containers.Vectors (Positive, Unbounded_String);
+      package Specs is new Ada.Containers.Vectors (Positive, Site);
+      Fields : Specs.Vector;
       Layout : Unbounded_String;
       Texts : Tokens.Vector;
 
@@ -36,6 +42,12 @@ procedure Worker is
             Append (Layout, "?");
             Texts.Append (To_Unbounded_String
               (if Kind = "weighted" then Wire.Field (Item, "p") else "0.5"));
+            Fields.Append (Site'(True, Long_Float'Value (To_String (Texts.Last_Element))));
+         elsif Kind = "integer" then
+            Append (Layout, "#");
+            Texts.Append (Null_Unbounded_String);
+            Fields.Append (Site'(False, Parse (Wire.Field (Item, "lo")),
+                                 Parse (Wire.Field (Item, "hi"))));
          else
             raise Unsupported;
          end if;
@@ -44,36 +56,42 @@ procedure Worker is
       Compile (Program, 0);
       declare
          Shape : constant String := To_String (Layout);
-         P : Probabilities (1 .. Texts.Last_Index);
-         procedure Emit (Values : Flags) is
+         Spec : Sites (1 .. Fields.Last_Index);
+         procedure Emit (Values : Choices) is
             I : Natural := 0;
          begin
             if Length (Trace) > 0 then Append (Trace, ","); end if;
             Append (Trace, "{""draws"":[");
             for C of Shape loop
-               if C = '?' then
+               if C in '?' | '#' then
                   I := I+1;
-                  Append (Trace, Image (Values (I)));
+                  Append (Trace, (if C = '?' then Image (Values (I) = 1)
+                                  else Image (Values (I))));
                else
                   Append (Trace, C);
                end if;
             end loop;
             Append (Trace, "],""choice_nodes"":[");
-            for K in P'Range loop
+            for K in Spec'Range loop
                if K > 1 then Append (Trace, ","); end if;
-               Append (Trace, "{""type"":""boolean"",""constraints"":{""p"":" &
-                 To_String (Texts (K)) & "},""was_forced"":" &
-                 Image (P (K) = 0.0 or P (K) = 1.0) & ",""value"":" & Image (Values (K)) & "}");
+               if Spec (K).Is_Flag then
+                  Append (Trace, "{""type"":""boolean"",""constraints"":{""p"":" &
+                    To_String (Texts (K)) & "},""was_forced"":" &
+                    Image (Spec (K).P = 0.0 or Spec (K).P = 1.0) &
+                    ",""value"":" & Image (Values (K) = 1) & "}");
+               else
+                  Append (Trace, Node (Spec (K).Lo, Spec (K).Hi, Values (K)));
+               end if;
             end loop;
             Append (Trace, "],""phase"":""generate"",""verdict"":""pass""}");
          end Emit;
       begin
-         for K in P'Range loop
-            P (K) := Long_Float'Value (To_String (Texts (K)));
+         for K in Spec'Range loop
+            Spec (K) := Fields (K);
          end loop;
-         Generate (R, Shape, P, Budget, Emit'Access);
+         Generate_Product (R, Shape, Spec, Budget, Emit'Access);
       end;
-   end Flag_History;
+   end Product_History;
 
    function Run (Line : String) return String is
       P : constant String := Wire.Field (Line, "program");
@@ -91,10 +109,6 @@ procedure Worker is
       Trace : Unbounded_String;
       function Finish (Result : String) return String is
         ("{""trace"":[" & To_String (Trace) & "],""result"":" & Result & "}");
-      function Node (A, B, V : Number) return String is
-        ("{""type"":""integer"",""constraints"":{""min_value"":" & Image (A)
-         & ",""max_value"":" & Image (B) & ",""shrink_towards"":0,""weights"":null},"
-         & """was_forced"":false,""value"":" & Image (V) & "}");
       procedure Dependent (T : Triple) is
          X : constant Number := T (1);
          Y : constant Number := T (2);
@@ -113,7 +127,7 @@ procedure Worker is
          raise Unsupported;
       end if;
       if Kind = "boolean" or Kind = "weighted" or Kind = "tuple" then
-         Flag_History (R, P, Budget, Trace);
+         Product_History (R, P, Budget, Trace);
          return Finish ("{""status"":""pass""}");
       elsif Kind = "dependent" then
          Generate (R, Lo, Hi, Budget, Dependent'Access);

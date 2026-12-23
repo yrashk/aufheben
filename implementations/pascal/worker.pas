@@ -117,12 +117,12 @@ var
     EmitTriple(T, True);
   end;
 
-  procedure FlagHistory;
+  procedure ProductHistory;
   var
     Layout: String;
-    Probabilities: array of Double;
+    Sites: array of TSite;
     Constraints: array of String;
-    procedure CompileFlags(Part: TJSONObject; Depth: Integer);
+    procedure CompilePart(Part: TJSONObject; Depth: Integer);
     var
       Name, Forced, PText: String;
       Children: TJSONArray;
@@ -136,9 +136,21 @@ var
         Layout := Layout + '[';
         for I := 0 to Children.Count-1 do begin
           if I > 0 then Layout := Layout + ',';
-          CompileFlags(Children.Objects[I],Depth+1);
+          CompilePart(Children.Objects[I],Depth+1);
         end;
         Layout := Layout + ']';
+        Exit;
+      end;
+      I := Length(Sites);
+      SetLength(Sites,I+1);
+      SetLength(Constraints,I+1);
+      if Name = 'integer' then begin
+        Layout := Layout + '#';
+        Sites[I].Lo := StrToInt64(Digits(Part.Elements['lo']));
+        Sites[I].Hi := StrToInt64(Digits(Part.Elements['hi']));
+        Constraints[I] := '{"type":"integer","constraints":{"min_value":' +
+          IntToStr(Sites[I].Lo) + ',"max_value":' + IntToStr(Sites[I].Hi) +
+          ',"shrink_towards":0,"weights":null},"was_forced":false,"value":';
       end else if (Name = 'boolean') or (Name = 'weighted') then begin
         Probability := 0.5;
         if Name = 'weighted' then Probability := Part.Elements['p'].AsFloat;
@@ -148,29 +160,28 @@ var
           PText := PText + '.0';
         end else Forced := 'false';
         Layout := Layout + '?';
-        I := Length(Probabilities);
-        SetLength(Probabilities,I+1);
-        SetLength(Constraints,I+1);
-        Probabilities[I] := Probability;
+        Sites[I].IsFlag := True;
+        Sites[I].Probability := Probability;
         Constraints[I] := '{"type":"boolean","constraints":{"p":'+PText+
                           '},"was_forced":'+Forced+',"value":';
       end else raise EUnsupported.Create('tuple leaf');
     end;
 
-    procedure Project(const Values: TFlags);
+    procedure Project(const Values: TChoices);
     var
-      Draws, Nodes, Flag: String;
+      Draws, Nodes, ValueText: String;
       I, Slot: Integer;
     begin
       Draws := '';
       Nodes := '';
       Slot := 0;
       for I := 1 to Length(Layout) do begin
-        if Layout[I] = '?' then begin
-          if Values[Slot] then Flag := 'true' else Flag := 'false';
-          Draws := Draws + Flag;
+        if Layout[I] in ['?', '#'] then begin
+          if Layout[I] = '#' then ValueText := IntToStr(Values[Slot])
+          else if Values[Slot] = 1 then ValueText := 'true' else ValueText := 'false';
+          Draws := Draws + ValueText;
           if Slot > 0 then Nodes := Nodes + ',';
-          Nodes := Nodes + Constraints[Slot] + Flag + '}';
+          Nodes := Nodes + Constraints[Slot] + ValueText + '}';
           Inc(Slot);
         end else Draws := Draws + Layout[I];
       end;
@@ -178,8 +189,8 @@ var
     end;
   begin
     Layout := '';
-    CompileFlags(P,0);
-    Generate(R,Layout,Probabilities,Budget,@Project);
+    CompilePart(P,0);
+    GenerateProduct(R,Layout,Sites,Budget,@Project);
   end;
 
 var
@@ -212,7 +223,7 @@ begin
   Status := '{"status":"pass"}';
   if Kind = 'dependent' then SetLength(History,Budget);
   if (Kind = 'boolean') or (Kind = 'weighted') or (Kind = 'tuple') then
-    FlagHistory
+    ProductHistory
   else while Valid < Budget do begin
     TC := R.NextCase;
     if Kind = 'dependent' then begin

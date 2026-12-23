@@ -12,7 +12,7 @@
       03 exemplar usage binary-long.
       03 label-size usage binary-long.
 01 candidates-table.
-   02 active-label usage binary-long occurs 2049.
+   02 active-label usage binary-long occurs 2050.
 01 span-count usage binary-long.
 01 label-count usage binary-long.
 01 active-count usage binary-long.
@@ -28,7 +28,10 @@
 01 copy-width usage binary-long.
 01 nth-occurrence usage binary-long.
 01 prior-case usage binary-long.
-01 donor-tape pic x(64).
-01 current-tape pic x(64).
+01 copy-offset usage binary-long.
+01 donor-tape.
+   02 donor-value usage binary-short occurs 64.
+01 current-tape.
+   02 current-value usage binary-short occurs 64.
 01 seen-table.
-   02 seen-tape pic x(64) occurs 1000.
+   02 seen-tape pic x(128) occurs 1000.

@@ -25,6 +25,37 @@ begin
   Assert(Calls = 16);
 end;
 
+procedure CheckMixed;
+const
+  Expected: array[10..11,0..5] of Int64 = ((0,35,1,1,-67,0),(0,35,1,0,-66,1));
+var
+  Runner: TRunner;
+  Fields: array[0..5] of TSite;
+  I,Calls: Integer;
+  procedure RecordMixed(const T: TChoices);
+  var
+    K: Integer;
+  begin
+    Inc(Calls);
+    Assert((T[1] >= 33) and (T[1] <= 36) and (T[4] >= -68) and (T[4] <= -65));
+    if Calls >= 10 then
+      for K := 0 to High(T) do Assert(T[K] = Expected[Calls,K]);
+  end;
+begin
+  Calls := 0;
+  for I := 0 to High(Fields) do begin
+    Fields[I].IsFlag := I mod 3 <> 1;
+    Fields[I].Probability := 0.5;
+  end;
+  Fields[1].Lo := 33;
+  Fields[1].Hi := 36;
+  Fields[4].Lo := -68;
+  Fields[4].Hi := -65;
+  Runner.Init(1467011,11);
+  GenerateProduct(Runner,'[[?,[#,?]],[?,[#,?]]]',Fields,11,@RecordMixed);
+  Assert(Calls = 11);
+end;
+
 function OnlyFalse(var TC: TCase): Boolean;
 begin
   Result := not TC.DrawBoolean;
@@ -53,6 +84,7 @@ var
   I: Integer;
 begin
   CheckCopies;
+  CheckMixed;
   R.Init(0,12);
   for I := 1 to 12 do begin
     TC := R.NextCase;

@@ -63,7 +63,7 @@ The protocol adapter handles generated scalar requests up to 8,192
 characters and budgets through 1,000. Failure shrinking, replay tapes,
 other compound generators and standalone corpus verification remain open.
 
-## Nested Boolean draws
+## Nested draws
 
 Send one line to `build/worker` to draw a forced true followed by a
 nested pair of a fair flag and a flag with probability one quarter.
@@ -74,12 +74,18 @@ nested pair of a fair flag and a flag with probability one quarter.
 
 The first flag gets its own forced choice node. It consumes no random
 word, so the pair matches the same two draws without the prefix.
-The worker supports nonempty tuples of up to 64 Boolean leaves, at
+The worker supports nonempty tuples of up to 64 Boolean or integer leaves, at
 most 32 levels deep, with budgets 1 through 1,000. After the tenth
 passing case the scheduler can copy repeated spans of the same shape.
 
-From `properties/`, repeat the 480 matched histories with Bash.
+Inside tuples an integer interval must have both endpoints in
+[−32768, 32767] and at most 256 values. Use `type(scalar_product)` for
+mixed layouts. A repeated pair of a flag and an integer can be copied
+even when its second field uses a different interval. The
+[scheduler](NATIVE.md) restores that field to a valid value.
+
+From `properties/`, repeat the 608 matched histories with Bash.
 
 ```bash
-python report_matrix.py reports/boolean-{stream,copy}-{plain,forced,fair,weighted}.json reports/boolean-block-{flat,grouped,nested}.json --worker fortran ../implementations/fortran/build/worker --out /tmp/fortran-stream.json
+python report_matrix.py reports/boolean-{stream,copy}-{plain,forced,fair,weighted}.json reports/boolean-block-{flat,grouped,nested}.json reports/mixed-block-{positive,negative,reversed,nested}.json --worker fortran ../implementations/fortran/build/worker --out /tmp/fortran-stream.json
 ```

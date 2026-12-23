@@ -86,6 +86,24 @@ begin
       Generate (R, "[[?,?],[?,?]]", [0.5, 0.0, 0.5, 1.0], 16, Record_Flags'Access);
       pragma Assert (Calls = 16);
    end;
+   declare
+      Calls : Natural := 0;
+      procedure Mixed (T : Choices) is
+      begin
+         Calls := Calls+1;
+         pragma Assert (T (2) in 33 .. 36 and T (5) in -68 .. -65);
+         if Calls = 10 then pragma Assert (T = [0, 35, 1, 1, -67, 0]); end if;
+         if Calls = 11 then pragma Assert (T = [0, 35, 1, 0, -66, 1]); end if;
+      end Mixed;
+   begin
+      R := Start (1467011, 11);
+      Generate_Product
+        (R, "[[?,[#,?]],[?,[#,?]]]",
+         [(True, 0.5), (False, 33, 36), (True, 0.5),
+          (True, 0.5), (False, -68, -65), (True, 0.5)],
+         11, Mixed'Access);
+      pragma Assert (Calls = 11);
+   end;
    --  The system expm1 can shift this inverse-CDF draw by one.
    R := Start (16633418754874828798, 64);
    for I in 1 .. 39 loop

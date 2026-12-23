@@ -37,15 +37,20 @@ copy "aufheben-data.cpy".
     02 frame occurs 32 times.
         03 frame-kind pic x(12).
         03 frame-p pic x(48).
+        03 frame-low pic x(64).
+        03 frame-high pic x(64).
         03 has-parts usage binary-char.
         03 child-count usage binary-long.
         03 frame-span usage binary-long.
-01 flags-in-draw.
-    02 flag-item occurs 64 times.
+01 tuple-slots.
+    02 leaf-item occurs 64 times.
+        03 leaf-kind pic x.
+        03 leaf-low usage binary-long.
+        03 leaf-high usage binary-long.
         03 flag-probability pic 9v9(37) packed-decimal.
         03 flag-p-text pic x(48).
         03 flag-forced pic x(5).
-        03 flag-value pic x(5).
+        03 leaf-value pic x(5).
 copy "tuple-data.cpy".
 procedure division.
     perform forever
@@ -58,7 +63,7 @@ procedure division.
     end-perform
     goback.
 
-*> The protocol uses canonical scalar or Boolean tuple records. A tagged seed may
+*> The protocol uses canonical scalar or nested tuple records. A tagged seed may
 *> exceed the signed 64-bit limit, so retain all its decimal digits.
 request-case.
     move spaces to compact-line
@@ -173,8 +178,8 @@ parse-probability.
     move 'false' to forced-text
     if ah-probability = 0 or 1 move 'true' to forced-text end-if.
 
-*> Compile the Boolean shape before emitting any JSON. Brackets and
-*> commas preserve nesting while each X addresses one flat tape entry.
+*> Compile the tuple shape before emitting any JSON. Brackets and
+*> commas preserve nesting while X and I address Boolean and integer slots.
 parse-tuple.
     move 0 to parse-error depth-now plan-size item-count span-count
     move 1 to pos-in-program
@@ -212,6 +217,18 @@ parse-tuple.
             add 7 to pos-in-program
             unstring compact-line delimited by ',' or '}'
                 into frame-kind(depth-now) with pointer pos-in-program
+            end-unstring
+            subtract 1 from pos-in-program
+          when compact-line(pos-in-program:5) = '"lo":'
+            add 5 to pos-in-program
+            unstring compact-line delimited by ',' or '}'
+                into frame-low(depth-now) with pointer pos-in-program
+            end-unstring
+            subtract 1 from pos-in-program
+          when compact-line(pos-in-program:5) = '"hi":'
+            add 5 to pos-in-program
+            unstring compact-line delimited by ',' or '}'
+                into frame-high(depth-now) with pointer pos-in-program
             end-unstring
             subtract 1 from pos-in-program
           when compact-line(pos-in-program:4) = '"p":'
@@ -257,18 +274,37 @@ finish-part.
     if has-parts(depth-now) not = 0 or item-count >= 64
         move 1 to parse-error exit paragraph
     end-if
+    add 1 to item-count plan-size
     evaluate frame-kind(depth-now)
+      when '"integer"'
+        perform compile-integer
+        exit paragraph
       when '"boolean"' move '0.5' to field-token
       when '"weighted"' move frame-p(depth-now) to field-token
       when other move 1 to parse-error exit paragraph
     end-evaluate
     perform parse-probability
     if parse-error = 1 exit paragraph end-if
-    add 1 to item-count
+    move 'X' to leaf-kind(item-count) draw-plan(plan-size:1)
     move ah-probability to flag-probability(item-count)
     move p-text to flag-p-text(item-count)
-    move forced-text to flag-forced(item-count)
-    add 1 to plan-size move 'X' to draw-plan(plan-size:1).
+    move forced-text to flag-forced(item-count).
+
+compile-integer.
+    if function test-numval(frame-low(depth-now)) not = 0
+       or function test-numval(frame-high(depth-now)) not = 0
+       or function length(function trim(frame-low(depth-now))) > 4
+       or function length(function trim(frame-high(depth-now))) > 4
+        move 1 to parse-error exit paragraph
+    end-if
+    compute ah-min = function numval(frame-low(depth-now))
+    compute ah-max = function numval(frame-high(depth-now))
+    if ah-min < -255 or ah-max > 255 or ah-min > ah-max or ah-max - ah-min > 255
+        move 1 to parse-error exit paragraph
+    end-if
+    move ah-min to leaf-low(item-count)
+    move ah-max to leaf-high(item-count)
+    move 'I' to leaf-kind(item-count) draw-plan(plan-size:1).
 
 copy "tuple-copy.cpy".
 
@@ -282,24 +318,36 @@ run-tuple.
         display '{"phase":"generate","verdict":"pass","draws":[' with no advancing
         move 0 to item-at
         perform varying step-at from 1 by 1 until step-at > plan-size
-            if draw-plan(step-at:1) = 'X'
+            evaluate draw-plan(step-at:1)
+              when 'X'
                 add 1 to item-at
-                if current-tape(item-at:1) = '1' move 1 to ah-boolean
-                else move 0 to ah-boolean end-if
-                if ah-boolean = 1 move 'true' to flag-value(item-at)
-                else move 'false' to flag-value(item-at) end-if
-                display function trim(flag-value(item-at)) with no advancing
-            else
+                if current-value(item-at) = 1 move 'true' to leaf-value(item-at)
+                else move 'false' to leaf-value(item-at) end-if
+                display function trim(leaf-value(item-at)) with no advancing
+              when 'I'
+                add 1 to item-at
+                move current-value(item-at) to output-number
+                move function trim(output-number) to leaf-value(item-at)
+                display function trim(leaf-value(item-at)) with no advancing
+              when other
                 display draw-plan(step-at:1) with no advancing
-            end-if
+            end-evaluate
         end-perform
         display '],"choice_nodes":[' with no advancing
         perform varying item-at from 1 by 1 until item-at > item-count
             if item-at > 1 display ',' with no advancing end-if
-            display '{"value":' function trim(flag-value(item-at))
-                    ',"type":"boolean","was_forced":' function trim(flag-forced(item-at))
+            display '{"value":' function trim(leaf-value(item-at)) with no advancing
+            if leaf-kind(item-at) = 'I'
+                move leaf-low(item-at) to lo-text
+                move leaf-high(item-at) to hi-text
+                display ',"type":"integer","was_forced":false,"constraints":{"min_value":'
+                    function trim(lo-text) ',"max_value":' function trim(hi-text)
+                    ',"weights":null,"shrink_towards":0}}' with no advancing
+            else
+                display ',"type":"boolean","was_forced":' function trim(flag-forced(item-at))
                     ',"constraints":{"p":' function trim(flag-p-text(item-at)) '}}'
                     with no advancing
+            end-if
         end-perform
         display ']}' with no advancing
     end-perform

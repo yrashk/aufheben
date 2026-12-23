@@ -53,9 +53,10 @@ Map run(Map r) {
       'tuple' => (spec['parts'] as List).cast<Map>().map(shape).toList(),
       'boolean' => .5,
       'weighted' => spec['p'] as num,
-      _ => throw UnsupportedError('only Boolean tuples support copies'),
+      'integer' => (spec['lo'] as int, spec['hi'] as int),
+      _ => throw UnsupportedError('unknown field'),
     };
-    checkBooleans(
+    checkProduct(
       shape(p) as List<Object>,
       record,
       seed: signedSeed,
