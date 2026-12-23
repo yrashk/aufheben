@@ -100,10 +100,11 @@ def reference(case, blob=None):
     import oracle
     import reference as ref
     from reference import h
-    # Every tuple satisfies this predicate. Disable shrinking to retain random
-    # values, including nontrivial payloads that minimization would erase.
-    run = ref.record(dict(kind="tuple", fail_at=()), case["seed"], blob,
-                     generator=generator(case["program"]), budget=1, phases=(h.Phase.generate,))
+    # Retain nontrivial payloads by failing immediately without shrinking.
+    p = case["program"]
+    gen = oracle.generator(p) if p["kind"] == "tree" else generator(p)
+    run = ref.record(p, case["seed"], blob, generator=gen, budget=1,
+                     phases=(h.Phase.generate,), fail_always=True)
     if run["result"]["status"]!="fail" or (blob is not None and len(run["trace"])!=1):
         raise ValueError("expected a single replayed failure")
     event = run["trace"][-1]

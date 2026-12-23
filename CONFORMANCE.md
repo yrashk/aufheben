@@ -2983,3 +2983,27 @@ found zero differences across 1,080 histories, 960 independent replays
 and 960 changed predicates. Four programs per path exhausted their
 valid budgets without a failure. The reference produced 10,045
 callbacks, including 217 accepted changes.
+
+## Recursive generation and failure replay
+
+At 100add7 both Clojure paths, both Elixir paths, Erlang and SBCL
+matched all 604 saved tree histories per path. Each passed 643 frozen
+runs with 22,250 callbacks and 198 failure replays. Each still lacked
+96 frozen runs. All six gained four complete tree families, bringing
+each to 100 of 167 in the [ranked sample](properties/reports/matrix.json).
+Across 30 paths that sample now has 22,148 matches, 7,912 errors or
+unsupported runs and zero completed differences. All paths match
+89 families.
+
+With hegeltest 0.6.1 and libhegel 0.53.8, the [generation comparison](properties/reports/tree-generation-matrix.json)
+matched 109 histories on each of 21 paths (2,289 comparisons). The
+oracle now checks branch probabilities again after a leaf overflow.
+The deliberate forced-flag change was detectable even when both draws
+were identical. See [inputs, reduction and commands](properties/README.md#recursive-failure-replay).
+
+With workers at eafedc6, the separate replay check passed 96 programs
+per path, including raw and compressed tapes and rejection of missing
+final decisions. Those 2,016 comparisons force a failure with budget
+one and shrinking disabled. General recursive shrinking remains open.
+The C++ adaptation, both OCaml and Swift paths, Haskell, Lean, Odin
+and Zig still lack this tree coverage.

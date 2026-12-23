@@ -204,12 +204,15 @@ class CatalogTest(unittest.TestCase):
 
     def test_tied_leaders_are_followed_by_rank_two(self):
         from build import completion
-        data = [dict(directory=k, project=None) for k in ('ruby', 'go', 'nim')]
+        leaders = ('ruby', 'go', 'nim', 'racket', 'java', 'julia', 'rust')
+        data = [dict(directory=k, project=None) for k in (*leaders, 'zig')]
         ok = dict(matched=6, differences=0, errors=0)
-        report = dict(workers={'ruby': {'x': ok, 'y': ok}, 'go': {'x': ok, 'y': ok},
-                               'nim': {'x': ok}})
-        self.assertEqual(completion(data, report),
-                         {'ruby': (1, 2), 'go': (1, 2), 'nim': (2, 1)})
+        workers = {k: {'x': ok, 'y': ok} for k in leaders}
+        workers['zig'] = {'x': ok}
+        scores = completion(data, {'workers': workers})
+        for key in leaders:
+            self.assertEqual(scores[key], (1, 2))
+        self.assertEqual(scores['zig'], (2, 1))
 
     def test_implementation_pages_and_internal_links(self):
         import re
@@ -243,7 +246,9 @@ class CatalogTest(unittest.TestCase):
             self.assertIn(f'/commit/{sample["revision"]}', pages['findings.html'])
             self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])
         self.assertIn('id="result-go--F163"', pages['findings.html'])
-        for filename in ('list-minima-matrix.json', 'list-multiple-high-matrix.json'):
+        self.assertIn('id="result-go--F166"', pages['findings.html'])
+        self.assertIn('109 saved examples', pages['findings.html'])
+        for filename in ('tree-generation-matrix.json', 'list-minima-matrix.json', 'list-multiple-high-matrix.json'):
             report = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
             self.assertIn(f'/commit/{report["revision"]}', pages['findings.html'])
             self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])

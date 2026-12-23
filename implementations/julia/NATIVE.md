@@ -30,3 +30,10 @@ lowered values. Within each group the previous order is preserved.
 A transfer between two list elements runs independently from attempts
 to lower them together. The portable sum checks cover deterministic
 passes and leave general callback scheduling open.
+
+### Recursive replay
+
+A recorded retry can discard a completed tree. Replay consumes the retry
+flag even without a random source and retains the discarded choices in
+the trace. The regression tape first yields `-2`, then returns `[3, 0]`
+after all 11 choices. See the [replay checks](../../properties/README.md#recursive-failure-replay).

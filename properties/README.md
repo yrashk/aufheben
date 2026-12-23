@@ -2605,9 +2605,13 @@ target bounds, forced leaves at the depth limit, integer constraints,
 retry markers and the nine-attempt limit. An attempt that exceeds the
 leaf budget stops immediately after the leaf decision, before drawing an
 integer. A complete attempt ends with a retry marker. The validator
-checks branching probabilities for valid ranges and compares forced
-markers exactly. The worker comparison checks each probability against
-the reference.
+independently calculates each branching probability, including on
+abandoned attempts. For a binary tree every completed branch has two
+children. At attempt index `i`, the tail probability is `1 / (3 + 2i)`.
+For a target above one, the validator computes the expected leaf count
+at that probability, then adds levels with branching probability 0.95
+and interpolates the transition level. A forced leaf at the depth
+limit has probability zero.
 
 The [Rust campaign](../implementations/rust/README.md#structural-collections-and-binary-trees)
 generated 384 fresh programs. Use its Bash variables and reports. Build the Go
@@ -3300,4 +3304,49 @@ for i in "${!ids[@]}"; do
 done
 python recheck.py /tmp/{f193,e193}.json --replay --check-fixed "${selected[@]}" --worker "racket $b/racket/worker.rkt" --worker /tmp/go191
 python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary,pair-cache,pair-limit,fixed-pair-wide}.json --replay --check-fixed "${selected[@]}"
+```
+
+### Recursive failure replay
+
+The [varied campaign](reports/tree-varied.json) contains 24 Hegel-generated
+programs in each of four families. The [control](reports/tree-discard-control.json)
+flips a forced flag on a discarded attempt when one exists. Six of 12
+programs exposed that change. After 130 attempts Hegel reduced the
+discrepancy to a depth-one program with leaf values fixed at 1. Callback
+40 still returns `[1, 1]`. The third choice now has a different forced
+flag. The [comparison report](reports/tree-generation-matrix.json)
+rechecks all 96 programs plus the 12 controls and one reduction without
+injecting the change.
+
+The [replay check](tree_replay.py) runs each of the 96 programs again
+with budget one and an unconditional failure. It disables shrinking to
+preserve the generated tree. It checks a normal draw, then compares the
+final callback from replay with the original reference failure. The
+reference decodes the worker's tape and the harness compares decompressed
+choice bytes. Both raw and compressed envelopes must work. Removing the
+last decision must produce an error even if all leaf values are present.
+
+From `properties/`, load the [30-worker arrays](#checking-the-saved-list-regressions)
+and build the updated Go worker. The following Bash commands select
+the paths with all four ranked tree families at the time of this run.
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go build -o /tmp/go194 ./cmd/worker)
+cmds[9]=/tmp/go194
+treecmds=()
+treeargs=()
+for i in "${!ids[@]}"; do
+  case ${ids[i]} in
+    odin|zig|cpp-adapted|ocaml|ocaml-adapted|haskell|lean|nassersala|semantical) continue ;;
+  esac
+  treecmds+=(--worker "${cmds[2*i+1]}")
+  treeargs+=(--worker "${ids[i]}" "${cmds[2*i+1]}")
+done
+python differential.py --family tree --family tree-budgets --family tree-capacity --family tree-limits --cases 24 --vary-budget --seed 1451940 --out /tmp/f194.json --worker /tmp/go194
+# Intentional control, exits with status 1.
+python differential.py --family tree-limits --cases 12 --seed 1451941 --vary-budget --control --out /tmp/control194.json --worker ../implementations/clojure/worker.sh
+python report_matrix.py reports/{tree-varied,tree-discard-control}.json --out /tmp/tree194matrix.json "${treeargs[@]}"
+python tree_replay.py reports/tree-varied.json "${treecmds[@]}"
+python recheck.py reports/{trees,tree-budgets,java-trees,java-tree-capacity}.json --worker ../implementations/clojure/worker.sh --worker ../implementations/clojure/adapted/worker.sh
+python -m unittest test_tree_replay test_oracle test_differential
 ```

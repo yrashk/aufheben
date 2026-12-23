@@ -1,0 +1,271 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "100add79d8c4916185a84fc4112873ebdaf84037",
+  "sources": {
+    "tree-discard-control.json": {
+      "count": 13,
+      "sha256": "29ff94729ae05709b02f03be005f2767a18207a318e6103e39b8808285288b98",
+      "start": 96
+    },
+    "tree-varied.json": {
+      "count": 96,
+      "sha256": "917014c840d9a4447d6c979294fc6e6e83ae0a7cafd6c6019051363552ce2fb4",
+      "start": 0
+    }
+  },
+  "workers": {
+    "clojure": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "clojure-adapted": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "cpp": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "csharp": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "elixir": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "elixir-adapted": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "erlang": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "fsharp": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "go": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "java": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "julia": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "nim": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "python": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "python-frontend": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "racket": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "ruby": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "rust": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "rust-adapted": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "sbcl": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "typescript": {
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    }
+  }
+}

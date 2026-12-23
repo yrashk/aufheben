@@ -97,7 +97,8 @@ def draw(tc, p, draws):
     raise ValueError(p)
 
 
-def record(p, seed, blob=None, *, generator=None, budget=OPTIONS["test_cases"], phases=PHASES):
+def record(p, seed, blob=None, *, generator=None, budget=OPTIONS["test_cases"], phases=PHASES,
+           fail_always=False):
     trace = []
     errors = []
     final_blob = None
@@ -116,7 +117,7 @@ def record(p, seed, blob=None, *, generator=None, budget=OPTIONS["test_cases"], 
         ):
             event["verdict"] = "reject"
             tc.assume(False)
-        if "fail_at" in p and p["fail_at"] <= value <= p.get("fail_through", value):
+        if fail_always or ("fail_at" in p and p["fail_at"] <= value <= p.get("fail_through", value)):
             event["verdict"] = "fail"
             raise Counterexample(event["draws"])
         event["verdict"] = "pass"

@@ -19859,14 +19859,14 @@
  "libhegel": "0.53.8",
  "revision": "26c43dced3fb9a5480c271b4f58eec2d7388b69d",
  "revisions": {
-  "clojure": "48b4cbbc87c95cefdd623325166d0793ee7f3705",
-  "clojure-adapted": "48b4cbbc87c95cefdd623325166d0793ee7f3705",
+  "clojure": "100add79d8c4916185a84fc4112873ebdaf84037",
+  "clojure-adapted": "100add79d8c4916185a84fc4112873ebdaf84037",
   "cpp": "784fccb83b5725c8630d8ae1e4dae6de2cfc0c71",
   "cpp-adapted": "784fccb83b5725c8630d8ae1e4dae6de2cfc0c71",
   "csharp": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
-  "elixir": "48b4cbbc87c95cefdd623325166d0793ee7f3705",
-  "elixir-adapted": "48b4cbbc87c95cefdd623325166d0793ee7f3705",
-  "erlang": "b047692b8975669351d44b789a4091a8f5b637ca",
+  "elixir": "100add79d8c4916185a84fc4112873ebdaf84037",
+  "elixir-adapted": "100add79d8c4916185a84fc4112873ebdaf84037",
+  "erlang": "100add79d8c4916185a84fc4112873ebdaf84037",
   "fsharp": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
   "go": "1af9d127e1d323f179597361162923f3afd8dbac",
   "haskell": "48b4cbbc87c95cefdd623325166d0793ee7f3705",
@@ -19885,7 +19885,7 @@
   "ruby-meganemura-adapted": "58920ff8dd34aaae5160ecbded1d4816c346aa0b",
   "rust": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
   "rust-adapted": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
-  "sbcl": "48b4cbbc87c95cefdd623325166d0793ee7f3705",
+  "sbcl": "100add79d8c4916185a84fc4112873ebdaf84037",
   "semantical": "48b4cbbc87c95cefdd623325166d0793ee7f3705",
   "typescript": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
   "zig": "b047692b8975669351d44b789a4091a8f5b637ca"
@@ -20896,39 +20896,23 @@
    },
    "tree": {
     "differences": 0,
-    "error": {
-     "index": 222,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-budgets": {
     "differences": 0,
-    "error": {
-     "index": 306,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-capacity": {
     "differences": 0,
-    "error": {
-     "index": 516,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-limits": {
     "differences": 0,
-    "error": {
-     "index": 462,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tuple-copies": {
     "differences": 0,
@@ -22017,39 +22001,23 @@
    },
    "tree": {
     "differences": 0,
-    "error": {
-     "index": 222,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-budgets": {
     "differences": 0,
-    "error": {
-     "index": 306,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-capacity": {
     "differences": 0,
-    "error": {
-     "index": 516,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-limits": {
     "differences": 0,
-    "error": {
-     "index": 462,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"tree\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tuple-copies": {
     "differences": 0,
@@ -26249,39 +26217,23 @@
    },
    "tree": {
     "differences": 0,
-    "error": {
-     "index": 222,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-budgets": {
     "differences": 0,
-    "error": {
-     "index": 306,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-capacity": {
     "differences": 0,
-    "error": {
-     "index": 516,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-limits": {
     "differences": 0,
-    "error": {
-     "index": 462,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tuple-copies": {
     "differences": 0,
@@ -27370,39 +27322,23 @@
    },
    "tree": {
     "differences": 0,
-    "error": {
-     "index": 222,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-budgets": {
     "differences": 0,
-    "error": {
-     "index": 306,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-capacity": {
     "differences": 0,
-    "error": {
-     "index": 516,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-limits": {
     "differences": 0,
-    "error": {
-     "index": 462,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tuple-copies": {
     "differences": 0,
@@ -28491,39 +28427,23 @@
    },
    "tree": {
     "differences": 0,
-    "error": {
-     "index": 222,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-budgets": {
     "differences": 0,
-    "error": {
-     "index": 306,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-capacity": {
     "differences": 0,
-    "error": {
-     "index": 516,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-limits": {
     "differences": 0,
-    "error": {
-     "index": 462,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tuple-copies": {
     "differences": 0,
@@ -47106,39 +47026,23 @@
    },
    "tree": {
     "differences": 0,
-    "error": {
-     "index": 222,
-     "message": "Unsupported generator tree"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-budgets": {
     "differences": 0,
-    "error": {
-     "index": 306,
-     "message": "Unsupported generator tree"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-capacity": {
     "differences": 0,
-    "error": {
-     "index": 516,
-     "message": "Unsupported generator tree"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree-limits": {
     "differences": 0,
-    "error": {
-     "index": 462,
-     "message": "Unsupported generator tree"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tuple-copies": {
     "differences": 0,

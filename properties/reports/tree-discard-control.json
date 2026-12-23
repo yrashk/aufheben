@@ -1,0 +1,195 @@
+{
+  "seed": 1451941,
+  "cases": 12,
+  "control": true,
+  "batches": [
+    {
+      "family": "tree-limits",
+      "cases": 12,
+      "failures": 6,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "tree",
+              "depth": 12,
+              "leaves": 8,
+              "lo": -22,
+              "hi": -21
+            },
+            "seed": 3812040369153898744,
+            "budget": 32
+          },
+          "reduced": {
+            "program": {
+              "kind": "tree",
+              "depth": 1,
+              "leaves": 127,
+              "lo": 1,
+              "hi": 1
+            },
+            "seed": 3812040369152456203,
+            "budget": 64
+          },
+          "attempts": 130,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 39,
+            "field": ".choice_nodes[2].was_forced",
+            "rust": false,
+            "candidate": true,
+            "rust_draws": [
+              [
+                1,
+                1
+              ]
+            ],
+            "candidate_draws": [
+              [
+                1,
+                1
+              ]
+            ]
+          },
+          "occurrences": 6
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "tree",
+            "depth": 0,
+            "leaves": 65,
+            "lo": 1,
+            "hi": 1
+          },
+          "seed": 3812040369152456203,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "tree",
+            "depth": 12,
+            "leaves": 8,
+            "lo": -22,
+            "hi": -21
+          },
+          "seed": 3812040369153898744,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "tree",
+            "depth": 0,
+            "leaves": 65,
+            "lo": -8,
+            "hi": -6
+          },
+          "seed": 3812040369152456201,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "tree",
+            "depth": 10,
+            "leaves": 1,
+            "lo": 14,
+            "hi": 17
+          },
+          "seed": 3812040369152458251,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "tree",
+            "depth": 10,
+            "leaves": 1,
+            "lo": 84,
+            "hi": 86
+          },
+          "seed": 3812040369152456235,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "tree",
+            "depth": 16,
+            "leaves": 4,
+            "lo": -6,
+            "hi": -4
+          },
+          "seed": 3812040374045531245,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "tree",
+            "depth": 10,
+            "leaves": 1,
+            "lo": 38,
+            "hi": 39
+          },
+          "seed": 3812040369169241950,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "tree",
+            "depth": 3,
+            "leaves": 31,
+            "lo": -35,
+            "hi": -32
+          },
+          "seed": 3812040369152211962,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "tree",
+            "depth": 10,
+            "leaves": 1,
+            "lo": 29,
+            "hi": 31
+          },
+          "seed": 3812040369152456308,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "tree",
+            "depth": 3,
+            "leaves": 31,
+            "lo": -6,
+            "hi": -6
+          },
+          "seed": 3812040369152455001,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "tree",
+            "depth": 1,
+            "leaves": 127,
+            "lo": -55,
+            "hi": -53
+          },
+          "seed": 3812040369150517282,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "tree",
+            "depth": 3,
+            "leaves": 31,
+            "lo": -101,
+            "hi": -100
+          },
+          "seed": 3812040369152455795,
+          "budget": 9
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

@@ -1168,6 +1168,18 @@
       "title": "A missing list predicate could create a failure",
       "case": "Replay [3, 3, 3] after deleting fail_at from the program.",
       "body": "**Twelve workers reported a failure without evaluating a threshold.** Both Clojure, Elixir and Swift paths, plus Erlang, Haskell, Lean, Odin, SBCL and Zig, used a fallback that always failed on replay. The other 18 paths rejected the request.\n\n| Program | Expected response |\n| --- | --- |\n| Sum at least 9 | Fail with sum 9 |\n| Sum at least 10 | Pass with sum 9 |\n| No threshold | Reject the replay request |\n\nThis is a worker protocol check. A tape stores the choices, and a list replay also needs the predicate to evaluate. The [test](properties/list_replay.py) uses the same tape in all three cases. All 30 workers now reject the incomplete request. The [recorded checks](properties/reports/list-replay-current.json) also test valid suffixes and invalid choices."
+    },
+    {
+      "id": "F166",
+      "category": "Replay",
+      "title": "A completed tree can still be discarded",
+      "case": "Draw a tree with depth 2, at most 11 leaves and integers from −3 to 3. Use seed 15998078693349660331 and fail on the first example.",
+      "body": "**The Rust tape contains two complete trees.** The first one is a single leaf. A recorded retry tells the replay engine which tree the property received.\n\n| Choices | Meaning |\n| --- | --- |\n| 1–4 | The first attempt produces `-2`. |\n| 5 | The retry flag is true. Discard that leaf. |\n| 6–11 | The next attempt produces `[3, 0]` and the retry flag is false. |\n\nThe earlier native Python replay raised `ValueError` because it assumed that a missing random source meant the retry flag had to be false. Python and Julia now read recorded decisions first. The [Python regression test](implementations/python/test_engine.py) includes the original tape.\n\nThe table covers generation histories. The [separate replay check](properties/tree_replay.py) forces a failure on the first example and checks that removing the final decision invalidates the tape. See the [reproduction commands](properties/README.md#recursive-failure-replay).",
+      "matrix": "tree-generation-matrix.json",
+      "campaigns": {
+        "tree-varied.json": "Four tree families with varied budgets",
+        "tree-discard-control.json": "Clean reruns of control inputs and reduction"
+      }
     }
   ]
 }

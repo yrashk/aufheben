@@ -40,3 +40,10 @@ Ties preserve the preceding sweep's order. Integer transfers and joint
 lowering are separate passes. Both Python paths run this scheduler
 locally. The tests cover bounded list sums and the order of proposals
 after an accepted deletion. They do not cover arbitrary pass combinations.
+
+### Recursive replay
+
+A recorded retry can discard a completed tree. Replay consumes the retry
+flag even without a random source and retains the discarded choices in
+the trace. The regression tape first yields `-2`, then returns `[3, 0]`
+after all 11 choices. See the [replay checks](../../properties/README.md#recursive-failure-replay).

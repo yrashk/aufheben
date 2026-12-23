@@ -216,6 +216,30 @@ def scalar_fields(parts, nodes):
     return fields
 
 
+def tree_probabilities(limit, target, attempt):
+    """Expected branch probabilities for a binary tree, indexed by depth."""
+    # Every completed pair has two children, so the smoothed arity is
+    # exactly two. Each retry adds one to the cost of branching.
+    tail = 1.0 / (3 + 2 * attempt)
+    if target == 1:
+        return [tail] * limit + [0.0]
+    grow = 0.95
+    # With constant probability p, expected leaves L satisfy
+    # L = (1-p) + 2*p*L. Add high-growth levels until the target fits.
+    leaves = (1.0 - tail) / (1.0 - 2 * tail)
+    probabilities = [tail] * limit
+    for level in range(min(limit, 4096)):
+        larger = (1.0 - grow) + 2 * grow * leaves
+        if larger > target:
+            if leaves < target:
+                fraction = (target - leaves) / (larger - leaves)
+                probabilities[level] = tail + (grow - tail) * fraction
+            break
+        probabilities[level] = grow
+        leaves = larger
+    return probabilities + [0.0]
+
+
 def validate_tree(p, event):
     """Read every depth-first attempt, including prefixes abandoned at the leaf cap."""
     nodes = iter(event["choice_nodes"])
@@ -226,28 +250,25 @@ def validate_tree(p, event):
             raise ValueError("incomplete tree attempt")
         return node
 
-    def flag(probability=None, forced=False):
+    def flag(probability, forced=False):
         node = take()
         value = node["value"]
-        if probability is None:
-            probability = node["constraints"].get("p")
-            if type(probability) is not float or not 0 < probability <= 0.95:
-                raise ValueError("invalid branching probability")
         expected = dict(type="boolean", value=value, was_forced=forced,
                         constraints=dict(p=probability))
         if type(value) is not bool or (forced and value) or difference(expected, node):
             raise ValueError("invalid tree decision")
         return value
 
+    target = 1
     if p["leaves"] >= 2 and flag(0.75):
-        scalar_fields([dict(kind="integer", lo=2, hi=p["leaves"])], [take()])
+        target, = scalar_fields([dict(kind="integer", lo=2, hi=p["leaves"])], [take()])
 
     class LeafLimit(Exception):
         pass
 
     def subtree(depth):
         nonlocal leaves
-        split = flag(0.0, True) if depth == p["depth"] else flag()
+        split = flag(probabilities[depth], depth == p["depth"])
         if split:
             return [subtree(depth+1), subtree(depth+1)]
         if leaves == p["leaves"]:
@@ -256,7 +277,8 @@ def validate_tree(p, event):
         return scalar_fields([p], [take()])[0]
 
     retries = 0
-    for _ in range(9):
+    for attempt in range(9):
+        probabilities = tree_probabilities(p["depth"], max(1, target >> attempt), attempt)
         leaves = 0
         try:
             tree = subtree(0)
