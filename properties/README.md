@@ -6197,3 +6197,22 @@ Pass one example to `legacy_sign.probes` to regenerate its five requests.
 The two invalid requests stay untested if the legacy control fails.
 The first comparison on b5da38d used the original 12-word schedule
 before deduplication. The expanded run retains all its distinct cases.
+
+### Validate an unused legacy integer
+
+After `make -C implementations/cobol test`, run from `properties/`
+
+```sh
+python legacy_sign.py --suffix --worker cobol ../implementations/cobol/build/worker --out /tmp/cobol-tail.json
+python legacy_sign.py --worker cobol ../implementations/cobol/build/worker --out /tmp/cobol-sign.json
+python -m unittest test_legacy_sign
+```
+
+For each of the same 274 schedules, replay a legacy integer and append
+a second record with the opposite sign tag. The callback reads only the
+first choice. A valid second record leaves the output unchanged. Remove
+its final byte or give it width tag 11 and the decoder must reject the
+recording. Changing just the count to one puts that invalid tag beyond
+the declared list, so the first value should replay again. These tests
+share the single-record control with the signedness subset. Their scores
+stay separate.

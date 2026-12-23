@@ -63,21 +63,65 @@ class LegacySigns(unittest.TestCase):
                     self.assertEqual(group['differences'], n if missing and not skipped else 0)
                     self.assertEqual(group['matched'], row['matched'])
 
-    def test_fortran_replay(self):
+    def test_replay_regressions(self):
+        for path in ('fortran', 'cobol'):
+            with self.subTest(path=path):
+                self.check_replay(path)
+
+    def check_replay(self, path):
         for subset in ['original', 'suffix', 'streams']:
             prior = report('wide-' + subset + '-seven')
             for suffix in ('-old', ''):
-                data = report('wide-' + subset + '-fortran' + suffix)
+                data = report('wide-' + subset + '-' + path + suffix)
                 for field in ('sources', 'hegeltest', 'libhegel'):
                     self.assertEqual(data[field], prior[field])
-                row = data['workers']['fortran']
+                row = data['workers'][path]
                 if suffix:
                     self.assertEqual(row['matched'], 0)
                     self.assertEqual(row['groups']['original']['differences'], 80)
                 else:
                     self.assertEqual(row, prior['workers']['ada'])
-        scalar = report('scalar-tapes-fortran')
+        scalar = report('scalar-tapes-' + path)
         self.assertEqual(scalar['sha256'], report('scalar-tapes-seven')['sha256'])
-        self.assertEqual(scalar['workers']['fortran'], dict(matched=scalar['counts'], differences={}))
-        folder = DIRECTORY.parents[1] / 'implementations/fortran'
-        self.assertIn((folder/'replay.f90').read_text(), (folder/'README.md').read_text())
+        self.assertEqual(scalar['workers'][path], dict(matched=scalar['counts'], differences={}))
+        folder = DIRECTORY.parents[1] / 'implementations' / path
+        example = 'replay.f90' if path == 'fortran' else 'replay.cob'
+        self.assertIn((folder/example).read_text(), (folder/'README.md').read_text())
+
+    def test_unconsumed_width(self):
+        cases = report('legacy-sign-expanded')['examples']
+        for case in cases:
+            group = list(probes(case, suffix=True))
+            self.assertEqual([v[0] for v in group], ['legacy','opposite','ignored','bad_width','short'])
+            first, opposite, ignored, unknown, short = [payload(v[1]['blob']) for v in group]
+            self.assertEqual(opposite[:1], b'\2')
+            self.assertEqual(opposite[1:len(first)], first[1:])
+            self.assertEqual(opposite[len(first):], bytes([0, (case['tag']+5)%10]) + first[6:])
+            self.assertEqual(short, opposite[:-1])
+            self.assertEqual(unknown, opposite[:len(first)+1] + b'\x0b' + first[6:])
+            self.assertEqual(ignored, b'\1' + unknown[1:])
+            self.assertEqual([v[2] for v in group], [group[0][2]]*3 + [None]*2)
+            self.assertEqual(len({v[3] for v in group}), 1)
+            wrong = dict(event=group[0][2], blob=group[1][1]['blob'])
+            self.assertTrue(mismatch(wrong, group[1][2], group[1][3]))
+            self.assertTrue(mismatch(wrong, None, group[1][3]))
+
+    def test_legacy_extensions(self):
+        original = report('legacy-sign-expanded')
+        paths = original['workers'].keys() | {'cobol'}
+        for name in ['legacy-sign-cobol-old', 'legacy-sign-cobol', 'legacy-tail-before', 'legacy-tail-cobol']:
+            data = report(name)
+            for field in ('seed','count','examples','libhegel','hegeltest'):
+                self.assertEqual(data[field], original[field])
+            self.assertEqual(data['workers'].keys(), paths if name.endswith('before') else {'cobol'})
+            groups = ({'legacy','opposite','ignored','bad_width','short'} if 'tail' in name
+                      else original['workers']['ada']['groups'].keys())
+            for key, row in data['workers'].items():
+                unsupported = key == 'cobol' and name.endswith(('old','before'))
+                self.assertEqual(row['matched'], 0 if unsupported else 274)
+                self.assertEqual(row['groups'].keys(), groups)
+                for label, group in row['groups'].items():
+                    skipped = unsupported and label in ('bad_width','short','other_domain')
+                    self.assertEqual(group['untested'], 274 if skipped else 0)
+                    self.assertEqual(group['differences'], 274 if unsupported and not skipped else 0)
+                    self.assertEqual(group['matched'], row['matched'])

@@ -4242,7 +4242,7 @@ even the unchanged control. Its malformed cases remain untested.
 
 These results compare final events, tagged integers, constraints and signed
 choice bytes after decompression. They leave compressed byte identity, general
-shrinking and the COBOL, Lira and Rattle paths open.
+shrinking and the Lira and Rattle paths open.
 This campaign supplements the ranked catalog. See the
 [reproduction commands](properties/README.md#replay-a-wide-integer-after-editing-a-property).
 
@@ -4285,3 +4285,26 @@ Fortran also moved from zero to 80 complete histories in each existing subset.
 The [1,296 scalar controls](properties/reports/scalar-tapes-fortran.json)
 also matched. These results cover single-choice replay and leave general
 shrinking, generation outside the native range and multiple draws open.
+
+### Unused legacy choices and COBOL
+
+The [first run](properties/reports/legacy-tail-before.json) on 39cafee
+checked 41 paths with hegeltest 0.6.1 and libhegel 0.53.8. Forty passed
+all 274 schedules. COBOL initially rejected the control so the two invalid
+probes stayed untested. The [COBOL recheck](properties/reports/legacy-tail-cobol.json)
+on 23267f4 matched every case. This comparison reuses the original signedness
+schedules. It adds a second record and varies whether it belongs to the list.
+
+| COBOL subset | Before | Recheck |
+| --- | --- | --- |
+| Signed and unsigned legacy tags | [0](properties/reports/legacy-sign-cobol-old.json) | [274](properties/reports/legacy-sign-cobol.json) |
+| Original integer replay | [0](properties/reports/wide-original-cobol-old.json) | [80](properties/reports/wide-original-cobol.json) |
+| Nested choices | [0](properties/reports/wide-suffix-cobol-old.json) | [80](properties/reports/wide-suffix-cobol.json) |
+| Compressed streams | [0](properties/reports/wide-streams-cobol-old.json) | [80](properties/reports/wide-streams-cobol.json) |
+
+The [scalar comparison](properties/reports/scalar-tapes-cobol.json) matched
+all 1,296 probes. Rechecking all 1,020 ranked programs changed no results.
+The [COBOL notes](implementations/cobol/NATIVE.md) give the separate limits for
+generation, replay and affine maps. The GnuCOBOL runtime warned that it
+loaded an older libxml version than the one used at build time. This
+worker uses no XML and completed all requests.

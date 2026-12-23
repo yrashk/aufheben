@@ -675,6 +675,20 @@ def legacy_sign_law(data):
         after = repeat[key]['matched'] if key in repeat else '—'
         rows.append(f'<tr><th scope="row">{label}</th><td>{first[key]["matched"]}</td>'
                     f'<td>{after}</td><td>{current[key]["matched"]}</td></tr>')
+    extensions = {}
+    for name in ('legacy-sign-cobol-old', 'legacy-sign-cobol', 'legacy-tail-before', 'legacy-tail-cobol'):
+        report = json.loads((directory / f'{name}.json').read_text())
+        extensions[name] = report['workers']
+        evidence.append(f'<a href="{BLOB}/properties/reports/{name}.json">{name}</a>')
+    initial = extensions['legacy-tail-before']
+    require(initial.keys() == current.keys() | {'cobol'}, 'Incomplete legacy suffix comparison')
+    latest = initial | extensions['legacy-tail-cobol']
+    sign = current | extensions['legacy-sign-cobol']
+    suffix_rows = []
+    for key in sorted(initial, key=lambda k: (initial[k]['matched'], labels[k])):
+        label = worker_link(labels[key], key, links)
+        suffix_rows.append(f'<tr><th scope="row">{label}</th><td>{sign[key]["matched"]}</td>'
+                           f'<td>{initial[key]["matched"]}</td><td>{latest[key]["matched"]}</td></tr>')
     filename = 'legacy_sign.py'
     source = (ROOT / 'properties' / filename).read_text()
     code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, filename)
@@ -699,6 +713,17 @@ def legacy_sign_law(data):
     overlap and leave the rankings unchanged.</p>
     <table><thead><tr><th>Native path</th><th>First / 140</th><th>Recheck / 140</th>
     <th>Distinct / 274</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <h3>Can the property ignore a damaged second choice?</h3>
+    <p>Append the same bytes again with the opposite sign tag. The property
+    reads only the first value. Its result and returned recording stay the same.
+    But the decoder must still reject an unknown width or a missing byte in
+    the second record. Change the count back to one and the unknown width
+    becomes harmless trailing data.</p>
+    <p>Each column counts complete cases out of 274. COBOL originally lacked
+    replay and scored zero in both subsets. Only COBOL needed a second run.
+    <a href="implementation-cobol.html#guide-replay-a-negative-balance">Replay a negative balance in COBOL</a>.</p>
+    <table><thead><tr><th>Native path</th><th>Sign · latest</th><th>Unused · first run</th>
+    <th>Unused · latest</th></tr></thead><tbody>{''.join(suffix_rows)}</tbody></table>
     <p>Reports · {' · '.join(evidence)}</p>{code}</details>"""
 
 
@@ -721,11 +746,12 @@ def wide_replay_law(data):
     tails = read('many', 'tail') | read('pascal', 'tail') | read('seven', 'suffix')
     initial = read('before', 'streams')
     repaired = read('seven', 'streams')
-    first.update(read('fortran-old', 'original'))
-    repeat.update(read('fortran', 'original'))
-    tails.update(read('fortran', 'suffix'))
-    initial.update(read('fortran-old', 'streams'))
-    repaired.update(read('fortran', 'streams'))
+    for key in ('fortran', 'cobol'):
+        first.update(read(key + '-old', 'original'))
+        repeat.update(read(key, 'original'))
+        tails.update(read(key, 'suffix'))
+        initial.update(read(key + '-old', 'streams'))
+        repaired.update(read(key, 'streams'))
     require(initial.keys() == first.keys() and repaired.keys() ==
             {k for k, v in initial.items() if v['matched'] < 80}, 'Incomplete stream comparison')
     stream_rows = []
