@@ -85,6 +85,12 @@ proc writeTape(data:var string,tape:seq[JsonNode]) =
       data.add(char(3))
       data.appendCount(raw.len)
       data.add(raw)
+    elif v.kind == JObject and v.hasKey("rawText"):
+      let raw = decode(v["rawText"].str)
+      if raw.len mod 4 != 0: raise newException(ValueError,"short text")
+      data.add(char(4))
+      data.appendCount(raw.len div 4)
+      data.add(raw)
     elif v.kind == JString:
       if validateUtf8(v.str) != -1: raise newException(ValueError,"invalid text")
       data.add(char(4))
@@ -147,13 +153,20 @@ proc choices*(encoded: string): seq[JsonNode] =
       of 4:
         let n = int(read(4))
         if n > (data.len-pos) div 4: raise newException(ValueError,"short text")
+        let start = pos
         var text = ""
+        var valid = true
         for j in 0..<n:
           let cp = int(read(4))
           if cp > 0x10ffff or cp in 0xd800..0xdfff:
-            raise newException(ValueError,"invalid scalar")
+            # Length is already checked. Keep the field opaque for an
+            # unused suffix, never as a string which could satisfy a draw.
+            pos = start + n*4
+            valid = false
+            break
           text.add(Rune(cp).toUTF8)
-        result.add(%text)
+        if valid: result.add(%text)
+        else: result.add(%*{"rawText": encode(data[start..<pos])})
       of 0:
         let sub = int(read(1))
         if sub > 10: raise newException(ValueError,"invalid integer tag")

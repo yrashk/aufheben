@@ -129,10 +129,23 @@ block wideReplay:
 
 block malformedReplay:
   doAssert choices(encode(parseHexStr("00010000000102"))) == @[%true]
-  for item in ["0200", "030200000001", "040100000000d80000", "000b00", "01"]:
+  for item in ["0200", "030200000001", "040100000000d800", "000b00", "01"]:
     let encoded = encode(parseHexStr("0001000000" & item))
     var rejected = false
     try: discard choices(encoded)
+    except ValueError: rejected = true
+    doAssert rejected
+
+block unusedText:
+  let first = %*{"kind":"boolean"}
+  let both = %*{"kind":"tuple","parts":[first,{"kind":"text","minimum":1,"maximum":1,"alphabet":"a"}]}
+  for cp in ["00d80000", "00001100", "ffffffff"]:
+    let encoded = encode(parseHexStr("000200000001010401000000" & cp))
+    let tape = choices(encoded)
+    doAssert choices(blob(tape)) == tape
+    doAssert replay(first,encoded)["draws"] == %*[true]
+    var rejected = false
+    try: discard replay(both,encoded)
     except ValueError: rejected = true
     doAssert rejected
 

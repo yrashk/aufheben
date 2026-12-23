@@ -41,7 +41,7 @@ The [historical audit](../../properties/reports/nim-audit.json) passed 3,224 inp
 ## Public replay
 
 `check` records the first failing draw in `PropertyFailure.blob`.
-`reproduce` checks that the current generator consumes the entire tape
+`reproduce` checks that each consumed choice matches the tape
 and the predicate still returns false. It raises `PropertyFailure` on
 success and `ValueError` for mismatches. Generator and predicate exceptions
 can also propagate.
@@ -242,3 +242,11 @@ python address_replay.py reports/{lean-addresses,ipv4-prefixes}.json \
 
 All 289 cases matched for generation and replay with the original,
 raw and compressed tapes. Removing the final field prevented replay.
+
+### Text after the last draw
+
+A V1 tape can end with unused text containing a surrogate or a value
+above U+10FFFF. The decoder preserves these 32-bit words as an opaque
+field. Consuming the field as a string fails. A truncated field makes
+the whole tape invalid, even when unused. The native tests cover both
+cases and verify a lossless round trip of the unused bytes.
