@@ -37,6 +37,17 @@ def cases(report, families):
             yield "generated", case
 
 
+def restore_seed(case):
+    """Matrix inputs may already use the wire encoding for unsigned seeds."""
+    seed = case["seed"]
+    if isinstance(seed, list) and len(seed) == 2 and seed[0] == "integer":
+        number = int(seed[1])
+        if ref.encode(number) != seed:
+            raise ValueError("invalid encoded seed")
+        return dict(case, seed=number)
+    return case
+
+
 def replay_difference(expected, response, *, exact_blob=False):
     """An independent callback must consume the same choice tape."""
     if "error" in response:
@@ -140,7 +151,7 @@ def main():
         report = json.loads(raw)
         if (report["hegeltest"], report["libhegel"]) != versions:
             parser.error(f"{path} uses a different oracle")
-        inputs.extend((origin, case) for origin, case in cases(report, args.family)
+        inputs.extend((origin, restore_seed(case)) for origin, case in cases(report, args.family)
                       if not args.reduced_only or origin == "reduced")
     if not inputs:
         parser.error("no selected inputs")
