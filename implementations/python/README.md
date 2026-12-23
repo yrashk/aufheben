@@ -237,3 +237,46 @@ outside the callback remembers how many times it ran.
 Change 3 to 5. The runner raises `hegel.DidNotReproduce` after four
 attempts. The one-case budget controls generation. A V1 recording gets
 up to four tries of its own. See the [standalone test](test_frontend.py).
+
+## Shrink two prices to the first failing pair
+
+Suppose a checkout rejects any price pair at or above `(5, 3)`. Python
+compares the first prices, then breaks ties with the second. Each price
+is twice a quantity plus one. Negative quantities represent returns.
+
+```python
+import hegel
+from hegel import generators as g
+
+price = g.integers(-9, 9).map(lambda n: 2*n + 1)
+
+def checkout(tc):
+    prices = tc.draw(g.tuples(price, price))
+    if prices >= (5, 3):
+        raise ValueError(prices)
+
+try:
+    hegel.run(checkout, database=None, seed=42, test_cases=20)
+except ValueError as failure:
+    print(failure.args[0])
+```
+
+The first failure is `(13, -1)`. The runner tries 45 changes and keeps
+three. Here is the path to the printed result.
+
+| Step | Quantities | Prices | Why checkout still fails |
+| --- | --- | --- | --- |
+| First failure | 6, −1 | 13, −1 | 13 exceeds 5 |
+| Clear the return | 6, 0 | 13, 1 | The first price stays at 13 |
+| Halve the first quantity | 3, 0 | 7, 1 | 7 still exceeds 5 |
+| Move one item across | 2, 1 | 5, 3 | Both prices meet the boundary |
+
+Why stop there? Lower the second quantity to zero and checkout sees
+`(5, 1)`, which passes. Try changing the cutoff to `(5, 4)`. This time you get
+`(7, 1)`. With the first price fixed at 5, the runner tries second prices
+1, 3 and −1. All pass. A pair of `(5, 5)` would fail, but the runner never
+tries it. A shrunk example can still have a smaller failing neighbor.
+
+The [standalone test](test_frontend.py) checks the attempts and recording.
+[Replay the pair with a different price rule](README.md#can-a-failure-come-back-on-the-third-try)
+to see which values the recording keeps.

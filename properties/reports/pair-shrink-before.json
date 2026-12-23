@@ -1,0 +1,55 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "baseline": null,
+  "workers": {
+    "python": {
+      "historical": {
+        "matched": 0,
+        "first": {
+          "index": 0,
+          "difference": "'lo'"
+        }
+      },
+      "extended": {
+        "matched": 3,
+        "first": {
+          "index": 29,
+          "difference": "'lo'"
+        }
+      },
+      "fresh": {
+        "matched": 4,
+        "first": {
+          "index": 76,
+          "difference": "'lo'"
+        }
+      }
+    },
+    "python-frontend": {
+      "historical": {
+        "matched": 0,
+        "first": {
+          "index": 0,
+          "difference": "'<=' not supported between instances of 'list' and 'tuple'"
+        }
+      },
+      "extended": {
+        "matched": 0,
+        "first": {
+          "index": 29,
+          "difference": "'<=' not supported between instances of 'list' and 'tuple'"
+        }
+      },
+      "fresh": {
+        "matched": 0,
+        "first": {
+          "index": 76,
+          "difference": "'<=' not supported between instances of 'list' and 'tuple'"
+        }
+      }
+    }
+  },
+  "revision": "d9018eef15cac9ace47a719a1b2968d1f5900ccf",
+  "inputs_sha256": "0780a5c9a06cf807f4e2c19b7ede4e22473d0661172e97c8d2d12f6dcef2f345"
+}

@@ -67,3 +67,14 @@ Boolean and another fair Boolean. Callback 11 originally produced
 `[true, false, false]`. The pinned oracle and the corrected engine produce
 `[false, false, false]`. The middle choice remains forced in both cases.
 [Native tests](test_engine.py) also cover probabilities 0.125 and 0.5.
+
+## Which pairs use the integer shrinker?
+
+The frontend records the labels of the two fields inside a single draw.
+For two integers with identical constraints, the reducer can swap matching
+fields early and try a later numeric swap even when the labels differ.
+It tests raw values and lets the callback project them again on each
+attempt. The [worker comparison](../../properties/pair_shrink.py) checks
+the direct engine and the public frontend separately. They share the
+[reducer](hegel/shrink.py). Wider tuples and arbitrary generators still
+need separate coverage.

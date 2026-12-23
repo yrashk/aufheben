@@ -6284,3 +6284,23 @@ raw tape. A short recording must fail to decode or exhaust before completing
 the callback. That rejection counts only after the complete recording works.
 A worker returns a single event. The public Python runner separately checks
 the four-attempt replay limit.
+
+## Shrink a pair before replaying it
+
+Run `python pair_shrink.py --out /tmp/pair-shrink.json` to compare both
+native Python paths and the isolated original wheel with the pinned
+reference. Run `python -m unittest test_pair_shrink` to verify saved
+histories, negative controls and the off-grid threshold.
+
+The [generator](pair_shrink.py) varies the two formulas independently,
+leaves one field plain or nests it, and chooses bounds, seed and budget
+together. Reachable thresholds use the first nonzero step of the second
+field. This deliberately tests failures the shrinker can reach. The
+separate seed 42 test moves the threshold between two odd prices and
+checks exactly which candidates the shrinker misses.
+
+The harness compares all callbacks and final results before hashing the
+reference trace. Every native failure has to replay its own blob twice,
+first under the original predicate and then with the first threshold
+raised above the saved price. The original wheel is a same-input baseline
+for generation and shrinking. It uses the same engine as the oracle.

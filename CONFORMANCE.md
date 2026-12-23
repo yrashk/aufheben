@@ -4362,3 +4362,15 @@ adds 12 fresh seeds. The Python engine, Python frontend and Dart worker each
 matched 29 recordings under eight variants. These are supplemental replay
 checks. The reference performed the shrinking. No native shrinking score
 or retry guarantee for other ports follows from these results.
+
+### Shrinking price pairs before replay
+
+[Pair shrinking](properties/reports/pair-shrink.json) retains 29 historical
+traces and adds 47 and 154 distinct inputs from two Hegel runs. Both native
+Python paths and the unmodified wheel matched all 230 histories. Seven
+programs passed within their budgets. Of 223 failures, 215 accepted at least
+one shrink and 20 had an interrupted draw. These subsets overlap. The two
+native paths also replayed every failure under both predicates. The
+[earlier workers](properties/reports/pair-shrink-before.json) could not
+shrink these pairs. This supplemental result covers equal symmetric bounds
+and two raw integer fields. It does not change the ranked scores.

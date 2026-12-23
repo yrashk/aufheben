@@ -1,0 +1,8545 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "baseline": {
+    "binding": "0.6.1",
+    "core": "0.53.8",
+    "runtime": "3.12.14"
+  },
+  "cases": [
+    {
+      "group": "historical",
+      "case": {
+        "budget": 20,
+        "program": {
+          "fail_at": [
+            5,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 1,
+              "scale": 2
+            },
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 1,
+              "scale": 2
+            }
+          ]
+        },
+        "seed": 42
+      },
+      "status": "fail",
+      "attempts": 45,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "d9cc80be473d991b9aad248073657a98281e3edb5555262b0d8266391b24d20a"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 16,
+        "program": {
+          "fail_at": [
+            5,
+            5
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 0,
+              "scale": -5
+            },
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 0,
+              "scale": -5
+            }
+          ]
+        },
+        "seed": 0
+      },
+      "status": "fail",
+      "attempts": 39,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "340e836b61f777b36bfd24b4034a25c5d1e385c76e7a8b89b93e2091f9a0bb2a"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 16,
+        "program": {
+          "fail_at": [
+            10,
+            [
+              10
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 7,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": 7,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 128
+      },
+      "status": "fail",
+      "attempts": 29,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "d62900c84c61cb59a183a04530c702b340a4f9e6ab4321a6244c7b2a5bcce0b9"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            -2,
+            [
+              -4
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -6,
+              "scale": -2
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": -6,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 256
+      },
+      "status": "fail",
+      "attempts": 46,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "82478ae4c4ead5a26b3b1a689add16b22e076306fd2e61456c872f455558a806"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 16,
+        "program": {
+          "fail_at": [
+            9,
+            [
+              4
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -1,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": -1,
+                  "scale": -5
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 208
+      },
+      "status": "fail",
+      "attempts": 45,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "bc7f0c9f5edaedf6ce33e332ae88717607f734c5c67d073ab511c15969e99945"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 16,
+        "program": {
+          "fail_at": [
+            11,
+            [
+              7
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 5,
+              "scale": -2
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": 5,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 40132
+      },
+      "status": "fail",
+      "attempts": 52,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "fc4a9a786ce510188183c500df6b650a3ab231dcb61dda11ed3a7f1f43d446bc"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 16,
+        "program": {
+          "fail_at": [
+            8,
+            [
+              7
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 6,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": 6,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 27517
+      },
+      "status": "fail",
+      "attempts": 44,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "5681f2b9472cf0f859210dff90354929ee553e50899f8726ebc2b73a2327ebd5"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            -4,
+            -4
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -5,
+              "scale": 1
+            },
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -5,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 8192
+      },
+      "status": "fail",
+      "attempts": 28,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "0b2285d974a3f432db8b060366997e8f8f9b1386b280a6c66d1a08118a8e0822"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 16,
+        "program": {
+          "fail_at": [
+            0,
+            [
+              -1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -2,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": -2,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 94073
+      },
+      "status": "fail",
+      "attempts": 46,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "e57b10e65aa40a254a62623585f7510cf97e170df0a10cbe6e7dc32d0f8369be"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            7,
+            [
+              7
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 4,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": 4,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 833
+      },
+      "status": "fail",
+      "attempts": 30,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "44920c2169b6b0e22f6107c352ffe73d733f31c5f3e7a9a96d0344883c419cbe"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 16,
+        "program": {
+          "fail_at": [
+            1,
+            [
+              -2
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -5,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": -5,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 25637
+      },
+      "status": "fail",
+      "attempts": 44,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "578c147b7ca350e499d100de92affaa182109f8c16b8641b2234bc7ba1137063"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            5,
+            0
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -5,
+              "scale": -5
+            },
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -5,
+              "scale": -5
+            }
+          ]
+        },
+        "seed": 512
+      },
+      "status": "fail",
+      "attempts": 48,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "c1d4a4b4ee3b3551154d874783593d8f3ab16b58e16bbcff5aa5b2352c672820"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            13,
+            9
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 7,
+              "scale": -2
+            },
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 7,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1722
+      },
+      "status": "fail",
+      "attempts": 53,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "94beec47f194c9016a4059ab8e876d826411ed37f344c47caa61c05d0fb4b0fd"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            11,
+            [
+              11
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 8,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": 8,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 3
+      },
+      "status": "fail",
+      "attempts": 27,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "60a967e197ce7a5eefecfaedbfca0f038475ce9427925466c1cf4caeee5abea3"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 16,
+        "program": {
+          "fail_at": [
+            2,
+            [
+              2
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -1,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": -1,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 142
+      },
+      "status": "fail",
+      "attempts": 30,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "7c4b1b51c6f1ad076be357501a1ced803eaef2a0f56cb4abb5f9053ce63bca4e"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            3,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 0,
+              "scale": 3
+            },
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 0,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 32
+      },
+      "status": "fail",
+      "attempts": 31,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "1d2ec8ec36a9405700a1946172845b6d32c8a98ad128a8b1b6d68c0fee4b0997"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 16,
+        "program": {
+          "fail_at": [
+            -4,
+            [
+              -6
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -8,
+              "scale": -2
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": -8,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 2443644
+      },
+      "status": "fail",
+      "attempts": 46,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "dfe5f3eb12d6c8b93d8dec8e4a4aad55e12ebb0ed2855735ffa1c3f78aa500a5"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 16,
+        "program": {
+          "fail_at": [
+            5,
+            5
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 0,
+              "scale": -5
+            },
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 0,
+              "scale": -5
+            }
+          ]
+        },
+        "seed": 1473217
+      },
+      "status": "fail",
+      "attempts": 42,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "072d540c02d047a8eb4c4e3874ea728b7a317c0ac9bd3fba181bec217988da1c"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            1,
+            [
+              -3
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -5,
+              "scale": -2
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": -5,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1310849
+      },
+      "status": "fail",
+      "attempts": 54,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "501651e954ddd93f77ab543e9ea29fc8ddeb5351f68f4a715fda50b533c04e5f"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            19,
+            [
+              9
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 4,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": 4,
+                  "scale": -5
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1126431
+      },
+      "status": "fail",
+      "attempts": 54,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "1b3be62626df72eb8026023b39e42da3a43c60882f3fb8b766f6aca2a35fb87b"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            9,
+            [
+              9
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 4,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": 4,
+                  "scale": -5
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473854
+      },
+      "status": "fail",
+      "attempts": 41,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "e384293cc9a9372a9374f92efd9a5beaf0dd6fc45e62fa105387ff91ba49891e"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 16,
+        "program": {
+          "fail_at": [
+            1,
+            [
+              1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 0,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": 0,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 2102987
+      },
+      "status": "fail",
+      "attempts": 30,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "cb35d81cc56d66059c844260f53bdef6bad157c75a2f1a063be464a078c1f344"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            2,
+            [
+              2
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 1,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": 1,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473222
+      },
+      "status": "fail",
+      "attempts": 29,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "430136a04c55753a6505b402af6f45176540b3449c53b5d87c361fc0f44f5558"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 16,
+        "program": {
+          "fail_at": [
+            9,
+            4
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -1,
+              "scale": -5
+            },
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -1,
+              "scale": -5
+            }
+          ]
+        },
+        "seed": 1473086
+      },
+      "status": "fail",
+      "attempts": 49,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "d3a33febb2aad1f386ae49e4ff321e6b79cfe66fd166273b64ba78c2fe1f3c55"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            8,
+            2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -1,
+              "scale": 3
+            },
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -1,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1472893
+      },
+      "status": "fail",
+      "attempts": 52,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "e7cb9db23d4ed08a0911a84dd30c1f02c3fdc6f06fe24883b4c41038128e9405"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 16,
+        "program": {
+          "fail_at": [
+            0,
+            [
+              0
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -5,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": -5,
+                  "scale": -5
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 2171966
+      },
+      "status": "fail",
+      "attempts": 36,
+      "accepted": 0,
+      "interrupted": 0,
+      "digest": "d14460a1d65c2d258ecd6941a023dad9519a3f4635965eb646d915d05c949910"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            6,
+            [
+              6
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 4,
+              "scale": -2
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 9,
+                  "kind": "affine",
+                  "lo": -9,
+                  "offset": 4,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1342145
+      },
+      "status": "fail",
+      "attempts": 42,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "6e709dedcee3d2b14c5004b4b14849855fd62bb06b9d2ad8e1cdfc1c3f0de532"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            4,
+            2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 0,
+              "scale": -2
+            },
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": 0,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1443582
+      },
+      "status": "fail",
+      "attempts": 48,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "dee447bc35a818d49dd7864e7aa5785badc659ea9d602c200c2dc8ff16010d81"
+    },
+    {
+      "group": "historical",
+      "case": {
+        "budget": 16,
+        "program": {
+          "fail_at": [
+            -1,
+            -5
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -7,
+              "scale": -2
+            },
+            {
+              "hi": 9,
+              "kind": "affine",
+              "lo": -9,
+              "offset": -7,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1471806
+      },
+      "status": "fail",
+      "attempts": 57,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "ba562418c4dcf4111ac316617245592437dc33629d5c1682322cee9294f3a69a"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            5,
+            2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 0,
+              "scale": -5
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 0,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473301
+      },
+      "status": "fail",
+      "attempts": 25,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "e493fd93308f2dc402dbcf93f8958e030d6738db928dd4c8cda7a2a9d467b2d3"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            16,
+            [
+              0
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": 1,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 5,
+                  "kind": "affine",
+                  "lo": -5,
+                  "offset": -1,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1505440
+      },
+      "status": "pass",
+      "attempts": 0,
+      "accepted": 0,
+      "interrupted": 0,
+      "digest": "4f9e5bc9d09a9420cf5a4d22d259201c31cb968bcff7d8eefa4966e58fa04aad"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            10,
+            [
+              2
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 5,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 3,
+                  "kind": "affine",
+                  "lo": -3,
+                  "offset": 0,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1348483
+      },
+      "status": "fail",
+      "attempts": 23,
+      "accepted": 1,
+      "interrupted": 0,
+      "digest": "ffec63ea341d87d4019acb8774ddb652b024e9961a43219ebbcf3d927a5765da"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            0,
+            0
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -3,
+              "scale": 1
+            },
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -1,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1537347
+      },
+      "status": "fail",
+      "attempts": 52,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "cd200ff580cc21ca1dd307b7ff3fbc2882260487b4cc5f0f02eb63e506708684"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            -1,
+            [
+              -1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -4,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 3,
+                  "kind": "affine",
+                  "lo": -3,
+                  "offset": -2,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473300
+      },
+      "status": "fail",
+      "attempts": 19,
+      "accepted": 1,
+      "interrupted": 0,
+      "digest": "26d598269714165b7b9c2d3ec248a2270aedca9b930726485e38a575023d66ce"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            -2,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -5,
+              "scale": 3
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 1469205
+      },
+      "status": "fail",
+      "attempts": 34,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "de679d794cffb4825db8d9e2e136d34b9f3d38e3efa5dc73dd64ee0480453257"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            16,
+            [
+              5
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 4,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 127,
+                  "kind": "affine",
+                  "lo": -127,
+                  "offset": 3,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473508
+      },
+      "status": "fail",
+      "attempts": 74,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "8fbf6faf9db98c1de405a64ba9610d8499a2de3453b04946ca561718a27f511f"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            4,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -1,
+              "scale": -5
+            },
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 2,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1488683
+      },
+      "status": "fail",
+      "attempts": 44,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "9371be9242ad5a1a14f1c3e419068bab4307a71a1dcdb8d5837e1ba43bb6abdb"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            3,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 0,
+              "scale": -1
+            },
+            {
+              "hi": 32,
+              "kind": "integer",
+              "lo": -32
+            }
+          ]
+        },
+        "seed": 1473474
+      },
+      "status": "fail",
+      "attempts": 65,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "34518edc8dd07311be12654b24fcadb8688cbfd91594052c9e8920dac746fd5c"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            1,
+            [
+              3
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -2,
+              "scale": -1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": 0,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 11624991
+      },
+      "status": "fail",
+      "attempts": 64,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "fca8dddf108a4fe519ef5f002c335b3468adae4b18f47532d7c330a7468ad2c8"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            -2,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -3,
+              "scale": -1
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 1,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473504
+      },
+      "status": "fail",
+      "attempts": 23,
+      "accepted": 1,
+      "interrupted": 0,
+      "digest": "a84f73f955a067889d6bb65db964623b547650326496b043d5a4d4afe00adc41"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            -2,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -3,
+              "scale": -1
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 1,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473504
+      },
+      "status": "fail",
+      "attempts": 23,
+      "accepted": 1,
+      "interrupted": 0,
+      "digest": "a84f73f955a067889d6bb65db964623b547650326496b043d5a4d4afe00adc41"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            11,
+            5
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 5,
+              "scale": 3
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 2,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1473289
+      },
+      "status": "fail",
+      "attempts": 63,
+      "accepted": 7,
+      "interrupted": 0,
+      "digest": "afd214eb21d8e380f97a78b3e20f92e848c9a76fbcc17ee0a7643ee651c4d64a"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            3,
+            -1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": 2,
+              "scale": -1
+            },
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": -3,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1471253
+      },
+      "status": "fail",
+      "attempts": 34,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "c887f83e03dcfe5e02fa4a0c7a98628433236253ac1eb81dfd256804709c4111"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            6,
+            2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 5,
+              "scale": -1
+            },
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -1,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1719020
+      },
+      "status": "fail",
+      "attempts": 51,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "6c556d8c61409b13ed427f255720e90bc96a5076edfb47de8c38655378c0e23e"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            6,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 5,
+              "scale": -1
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 1719020
+      },
+      "status": "fail",
+      "attempts": 50,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "e45b0852933ebabba519a4b6dc852c3edb91477acf0065442ddb39f99e33c0c3"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            12,
+            0
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 3,
+              "scale": 3
+            },
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": -1,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1471722
+      },
+      "status": "fail",
+      "attempts": 60,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "bbf2a275d4a4e6401d69f769fbf8a2236da589b53f9f6a535fca2ea6a8e681eb"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            12,
+            0
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 3,
+              "scale": 3
+            },
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": -1,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1471722
+      },
+      "status": "fail",
+      "attempts": 60,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "bbf2a275d4a4e6401d69f769fbf8a2236da589b53f9f6a535fca2ea6a8e681eb"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            13,
+            [
+              1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 4,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 3,
+                  "kind": "affine",
+                  "lo": -3,
+                  "offset": -2,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1464074
+      },
+      "status": "fail",
+      "attempts": 30,
+      "accepted": 1,
+      "interrupted": 0,
+      "digest": "94e8bd48899cb6a8144304f88ea73d619ee4bc2fddf9883fd49a303010c65ee6"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            2,
+            4
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": -3,
+              "scale": -5
+            },
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": 1,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 132744426
+      },
+      "status": "fail",
+      "attempts": 36,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "ac915ab7fdefa731c6129b0f96c1a2d03aa09834eb962339f16537003ca68f00"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            10,
+            -2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -2,
+              "scale": 3
+            },
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -3,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1460935
+      },
+      "status": "fail",
+      "attempts": 56,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "83e28dd14a900e2e2a79e5b2662cc0114db0393d5437e55eaa68ec44956723ae"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            10,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -2,
+              "scale": 3
+            },
+            {
+              "hi": 10,
+              "kind": "integer",
+              "lo": -10
+            }
+          ]
+        },
+        "seed": 1460935
+      },
+      "status": "fail",
+      "attempts": 56,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "f325650cea83b4faa7e953e4031096ec77a392e6ee440309f740dfaf5d39db85"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            3,
+            [
+              6
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": -1,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 127,
+                  "kind": "affine",
+                  "lo": -127,
+                  "offset": 3,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1127151
+      },
+      "status": "fail",
+      "attempts": 72,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "7035650c83757682ea0d38aec3691a33af8975567bd57e9ab9704b63533baf5e"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            4,
+            [
+              0
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 3,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": -3,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1474325
+      },
+      "status": "fail",
+      "attempts": 35,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "592c99a8521f6c65ee7aaadb682b8f4f034e9ac4f656249276b81f1f2eb54402"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            2,
+            [
+              1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 0,
+              "scale": -1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 3,
+                  "kind": "affine",
+                  "lo": -3,
+                  "offset": -2,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473298
+      },
+      "status": "fail",
+      "attempts": 33,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "db71377e0bacbafc2ee58dcd9c3501bea914aad552ab4d6b1b72284b617eaa46"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            20,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 5,
+              "scale": -5
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 1473514
+      },
+      "status": "fail",
+      "attempts": 62,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "04544b86034f5b83666172d5fdfce39449dc5af1bb4a2744a5957895795a355a"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            15,
+            6
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 5,
+              "scale": -5
+            },
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 3,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1473521
+      },
+      "status": "fail",
+      "attempts": 60,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "40eadba5a9ad5ffe8ec04fe7045897650281f370c2d9d95e13008d902d9569ef"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            19,
+            [
+              2
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 4,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 32,
+                  "kind": "affine",
+                  "lo": -32,
+                  "offset": 0,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 568608542
+      },
+      "status": "fail",
+      "attempts": 66,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "04c0a97aee10204e6547b398ad9511543bfd8f0609e1c55be5e153908069847c"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            6,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": -5
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 1473298
+      },
+      "status": "fail",
+      "attempts": 58,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "9618752f076bacd9542b49a2cbf3975cd9da583d81dbb291c4c73ec6ec691642"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            5,
+            -2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -1,
+              "scale": 3
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -3,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1466921
+      },
+      "status": "fail",
+      "attempts": 30,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "c38f6bcbff9991441560c81a230d92f9ee8ec2eaa95c46cff1b4b3725c0cdc76"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            7,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 1,
+              "scale": 3
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 1472782
+      },
+      "status": "fail",
+      "attempts": 51,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "9035135b449dc91d32035d500e8b8cf881c608a2cfc43e8bcf4fe6d70ce9b60c"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            0,
+            2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -2,
+              "scale": 1
+            },
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -1,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1473306
+      },
+      "status": "fail",
+      "attempts": 53,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "7f89e3de7808eb0de550571fc898a12c6ccc8fe50169e4e893b3d629aec3cd50"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            11,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 5,
+              "scale": 3
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 1468690
+      },
+      "status": "fail",
+      "attempts": 50,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "507e54ba0abf326e23100d6ddb8c0ba999f6c7f3454b45fc5611981853a6e912"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            3,
+            [
+              4
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 2,
+              "scale": -1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": 1,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473041
+      },
+      "status": "fail",
+      "attempts": 46,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "6363f4e92eefbb1f2d9cea056e8e795d2715a8b34b632871abfb8157f62fead6"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            6,
+            [
+              -1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 2,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": -3,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1469205
+      },
+      "status": "fail",
+      "attempts": 66,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "24e517259b0ae194c7ebc30d5b4272700fcf5b9f84cde097bf260ef7906546e8"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            8,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 3,
+              "scale": -5
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 1456642
+      },
+      "status": "fail",
+      "attempts": 59,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "5abb516b557691964334b1875f97eca7072b2b78e862ebd4c622670ec08cac38"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            1,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": -1,
+              "scale": -1
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 1492741
+      },
+      "status": "fail",
+      "attempts": 71,
+      "accepted": 6,
+      "interrupted": 0,
+      "digest": "0d13931143362b0d6dab407e7117df0b0828bc11e376caaa2c85f00300594cc4"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            6,
+            [
+              1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 4,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": -1,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1580628
+      },
+      "status": "fail",
+      "attempts": 53,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "ccf9f13be4a19f811eb0ec4f23af62939567a0dc2635a6039f9f90b7f8d7de8a"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            5,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 3,
+              "scale": -1
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 489254432
+      },
+      "status": "fail",
+      "attempts": 61,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "28a45ffba1d6d26719b8b27ac9a19b6521f6837a77a23a278ddd48445c92d4a6"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            0,
+            [
+              1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": -2,
+              "scale": -1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 127,
+                  "kind": "affine",
+                  "lo": -127,
+                  "offset": 0,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1470644
+      },
+      "status": "fail",
+      "attempts": 71,
+      "accepted": 6,
+      "interrupted": 0,
+      "digest": "c76e89f3092ca8107073e38d88de5fe7e467aef3e52cae7ab24fc666c893e619"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            17,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 2,
+              "scale": -5
+            },
+            {
+              "hi": 3,
+              "kind": "integer",
+              "lo": -3
+            }
+          ]
+        },
+        "seed": 1453165
+      },
+      "status": "pass",
+      "attempts": 0,
+      "accepted": 0,
+      "interrupted": 0,
+      "digest": "c01ca3856b896dc106237a890ee52cc3acf2d1f1025fdd294783428374b050aa"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            17,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 2,
+              "scale": -5
+            },
+            {
+              "hi": 3,
+              "kind": "integer",
+              "lo": -3
+            }
+          ]
+        },
+        "seed": 1453165
+      },
+      "status": "pass",
+      "attempts": 0,
+      "accepted": 0,
+      "interrupted": 0,
+      "digest": "cada265b26834ec5f5a72ec1a838631464ee612756d26e3b4a7e1dfe687c689b"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            -3,
+            2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -4,
+              "scale": 1
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 1,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1482915
+      },
+      "status": "fail",
+      "attempts": 22,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "d455530411fca20d27d8211a0cc38df94b9e22fedab0925d5216e714a4015b76"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            5,
+            [
+              1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 4,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 127,
+                  "kind": "affine",
+                  "lo": -127,
+                  "offset": 0,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1538836
+      },
+      "status": "fail",
+      "attempts": 37,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "eaa8e0060fdfb4cbbcdd6435711dd34afe36752efacd97fc31ced9440a2a3e8f"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            5,
+            [
+              3
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 4,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 127,
+                  "kind": "affine",
+                  "lo": -127,
+                  "offset": 0,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1538836
+      },
+      "status": "fail",
+      "attempts": 37,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "58c7a4ac3de0d12c751afea551475e04783798449101c101fa8315dd036cc0ad"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            15,
+            [
+              6
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": 5,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 5,
+                  "kind": "affine",
+                  "lo": -5,
+                  "offset": 3,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 11759981
+      },
+      "status": "fail",
+      "attempts": 44,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "e9a80c5b5643506d820973a288a432ccbfe9b1bb060526630b2d2a69511727b1"
+    },
+    {
+      "group": "extended",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            -3,
+            [
+              0
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": -5,
+              "scale": -1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 127,
+                  "kind": "affine",
+                  "lo": -127,
+                  "offset": -2,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473306
+      },
+      "status": "fail",
+      "attempts": 62,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "72ebd5695262ce9991b63081752b8af7ef5b2d4fa9fe87e16aeb73fb5324c191"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            5,
+            2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 0,
+              "scale": -5
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 0,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473517
+      },
+      "status": "fail",
+      "attempts": 24,
+      "accepted": 1,
+      "interrupted": 0,
+      "digest": "83ef13314ce521d0593d87401f66701ab0e94f8fd14fb6c24fd71f3161f10a52"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            11,
+            [
+              1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": -4,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 5,
+                  "kind": "affine",
+                  "lo": -5,
+                  "offset": 0,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 26072092
+      },
+      "status": "fail",
+      "attempts": 47,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "d446a361514b53cb012fca672b0a9267ef84ccaa49899bc938b88e387be3cd90"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            6,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 5,
+              "scale": 1
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 0,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 19568816
+      },
+      "status": "fail",
+      "attempts": 38,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "a249663f8946daaee48c4c3e879eef394755068ec1d5905894e71c0d571e6ecb"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            -3,
+            2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": -5,
+              "scale": 1
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 0,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 13096292
+      },
+      "status": "fail",
+      "attempts": 65,
+      "accepted": 6,
+      "interrupted": 0,
+      "digest": "0e90cff599462ded14a052a5252304d7269526bfdf727c4de1713c33d4138e45"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            4,
+            2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 1,
+              "scale": -1
+            },
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -1,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1473389
+      },
+      "status": "fail",
+      "attempts": 54,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "af10c76c3183ff8586fd57094a739944b67d9ee54a0f208a1d580874879d0d1b"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            6,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 4,
+              "scale": 1
+            },
+            {
+              "hi": 3,
+              "kind": "integer",
+              "lo": -3
+            }
+          ]
+        },
+        "seed": 1473516
+      },
+      "status": "fail",
+      "attempts": 29,
+      "accepted": 0,
+      "interrupted": 2,
+      "digest": "a1f0d7983c57603eb31e37660e71a2ba80f5f02c5aabc32b180b69b37d60c884"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            7,
+            6
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 4,
+              "scale": 1
+            },
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 3,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1473312
+      },
+      "status": "fail",
+      "attempts": 59,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "6aa5772f86a3f0b4e86824096f71e845a949ca83acbd82519cdc091a43fe3651"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            10,
+            [
+              6
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 5,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 127,
+                  "kind": "affine",
+                  "lo": -127,
+                  "offset": 3,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1442627
+      },
+      "status": "fail",
+      "attempts": 60,
+      "accepted": 6,
+      "interrupted": 0,
+      "digest": "3221d61e2a7d9800d53c4f0c3bbbd46f67cefb29a9212dcac3f5b9a6dfc8e0fb"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            0,
+            5
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -4,
+              "scale": 1
+            },
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 3,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1321387
+      },
+      "status": "fail",
+      "attempts": 66,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "5c02c97c8f50d83eddc7b103b17b18c8ce8c0d137694a0a33f33bedd9c56a478"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            8,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": -2,
+              "scale": -5
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 1468944
+      },
+      "status": "fail",
+      "attempts": 71,
+      "accepted": 6,
+      "interrupted": 0,
+      "digest": "6025cbb8e631871f44e35cf573bbbea4a4ebbce35ef80886d44cf53c1110a6ac"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            0,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -3,
+              "scale": 1
+            },
+            {
+              "hi": 3,
+              "kind": "integer",
+              "lo": -3
+            }
+          ]
+        },
+        "seed": 1473327
+      },
+      "status": "fail",
+      "attempts": 31,
+      "accepted": 0,
+      "interrupted": 2,
+      "digest": "b0ca0fafff66e588f35674d87536e9d01976c28f3e3c6e3b001f25e52eca7fac"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            6,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 4,
+              "scale": -1
+            },
+            {
+              "hi": 3,
+              "kind": "integer",
+              "lo": -3
+            }
+          ]
+        },
+        "seed": 182491
+      },
+      "status": "fail",
+      "attempts": 31,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "ae95fdc3c2be86d5d5425c04a56b9e33fab444c64d8eac3fed46a779e64c48f3"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            2,
+            5
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": -1
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 3,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473515
+      },
+      "status": "fail",
+      "attempts": 55,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "de9e45e61acae8a6fdafd230298fcb66b85e75381d18a1b15c512e40474898e6"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            2,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": -1
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 1473515
+      },
+      "status": "fail",
+      "attempts": 54,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "68f53d62ea502607c3527863cb322a9fddaf42a383257448d4e0f74f312ea2bb"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            17,
+            [
+              1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 5,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 32,
+                  "kind": "affine",
+                  "lo": -32,
+                  "offset": -2,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1452139
+      },
+      "status": "fail",
+      "attempts": 64,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "3db723eaccbdc246f11f5cbe6bebcf8a86ab2a9080a1ba5bf26cb594f9a55f83"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            17,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 5,
+              "scale": 3
+            },
+            {
+              "hi": 32,
+              "kind": "integer",
+              "lo": -32
+            }
+          ]
+        },
+        "seed": 1473485
+      },
+      "status": "fail",
+      "attempts": 66,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "e79aea511510a01b9157ca9b84c1de4111d8dd37dc71bdd6500ae85e27d80f26"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            21,
+            -2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 1,
+              "scale": -5
+            },
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -3,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1473268
+      },
+      "status": "fail",
+      "attempts": 64,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "8f55b0a48cca06853b479c1a4909d5782aecc877c44d32b6463fd17a362087f4"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            21,
+            -1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 1,
+              "scale": -5
+            },
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -3,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473268
+      },
+      "status": "fail",
+      "attempts": 61,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "e57236b91d45bb724ee53cb18603771ddd886915e96f4ee67f75b7cdddab3a9f"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            -3,
+            [
+              5
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -4,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": 3,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1453221
+      },
+      "status": "fail",
+      "attempts": 32,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "4f6d491543327be570623652e5b708732b62b905d1766a47f0f2a15d474834ab"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            11,
+            4
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -4,
+              "scale": -5
+            },
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 3,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1473261
+      },
+      "status": "fail",
+      "attempts": 62,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "7f59ebb7e05f09ea8fffaa86734c9b6ce8ee3fa6669bd5946f282563cf3df82a"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            11,
+            5
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -4,
+              "scale": -5
+            },
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 3,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473261
+      },
+      "status": "fail",
+      "attempts": 61,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "144f248b344e64d77cdb7027a58ce5217d8ddf8d8ad6d8fa197e34d9128395d0"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            11,
+            [
+              4
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -4,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": 3,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473261
+      },
+      "status": "fail",
+      "attempts": 61,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "32bcab915ac4c607d2f975532008f5791c69b45696745c7a61282a2342fa5a6a"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            7,
+            -2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 3,
+              "scale": -1
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": -3,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1472947
+      },
+      "status": "fail",
+      "attempts": 79,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "c90aeab62c4958e450ca885526e91d1e1c4922fbbb0dc11a10d65f80274d0344"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            4,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -1,
+              "scale": -5
+            },
+            {
+              "hi": 3,
+              "kind": "integer",
+              "lo": -3
+            }
+          ]
+        },
+        "seed": 21111021
+      },
+      "status": "fail",
+      "attempts": 29,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "f82cb5053a2ce76673dd021443762c4adf2454ac99bccbb44aa182e96eb76629"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            2,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 1,
+              "scale": -1
+            },
+            {
+              "hi": 10,
+              "kind": "integer",
+              "lo": -10
+            }
+          ]
+        },
+        "seed": 2014602
+      },
+      "status": "fail",
+      "attempts": 38,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "61489416329dd129a2d43aa8f90794b51043e5ee2a34f39fd6a9f4a1e177ce8d"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            2,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 1,
+              "scale": -1
+            },
+            {
+              "hi": 10,
+              "kind": "integer",
+              "lo": -10
+            }
+          ]
+        },
+        "seed": 2014602
+      },
+      "status": "fail",
+      "attempts": 38,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "61489416329dd129a2d43aa8f90794b51043e5ee2a34f39fd6a9f4a1e177ce8d"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            3,
+            [
+              6
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": -1,
+              "scale": -1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 127,
+                  "kind": "affine",
+                  "lo": -127,
+                  "offset": 3,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473512
+      },
+      "status": "fail",
+      "attempts": 79,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "59e55523c1dce84b0a44060e77a1cbc1eb51190784e3224181e6bda195055fa3"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            7,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 3,
+              "scale": -1
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 1471506
+      },
+      "status": "fail",
+      "attempts": 69,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "ca3c1d888cfca40320d8330806e25b777f4d0b790e2ac11fe200bf86072c0dab"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            7,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 3,
+              "scale": -1
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 1471506
+      },
+      "status": "fail",
+      "attempts": 69,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "ca3c1d888cfca40320d8330806e25b777f4d0b790e2ac11fe200bf86072c0dab"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            6,
+            [
+              3
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 1,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 32,
+                  "kind": "affine",
+                  "lo": -32,
+                  "offset": 2,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1442834
+      },
+      "status": "fail",
+      "attempts": 50,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "3177459dc3815e7e555f98f91ec4bb22b2d7245cccd532b11503d042d39c92d2"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            8,
+            [
+              -2
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 4,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": -3,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1209311
+      },
+      "status": "fail",
+      "attempts": 63,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "0732522496b4962bbba193054bead37cdd989716e648fa5ded0b3c2d0b1a3237"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            8,
+            2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -1,
+              "scale": 3
+            },
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 0,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473515
+      },
+      "status": "fail",
+      "attempts": 53,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "e2c9c690d8aad78154126c15d38eedc0b389a7f39d964d426465e701fa397bc7"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            5,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 2,
+              "scale": 3
+            },
+            {
+              "hi": 3,
+              "kind": "integer",
+              "lo": -3
+            }
+          ]
+        },
+        "seed": 1441808
+      },
+      "status": "fail",
+      "attempts": 20,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "5a20f4a040445a05c82b8c10d4eac0132d955d0721563d53afe89f846c866286"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            9,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 4,
+              "scale": -5
+            },
+            {
+              "hi": 10,
+              "kind": "integer",
+              "lo": -10
+            }
+          ]
+        },
+        "seed": 1473080
+      },
+      "status": "fail",
+      "attempts": 43,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "5561e2239430ba95d2cab21018e4803177ad3e8cfdfb121bc4b36a6ec20e1914"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            9,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 4,
+              "scale": -5
+            },
+            {
+              "hi": 10,
+              "kind": "integer",
+              "lo": -10
+            }
+          ]
+        },
+        "seed": 1473080
+      },
+      "status": "fail",
+      "attempts": 43,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "5561e2239430ba95d2cab21018e4803177ad3e8cfdfb121bc4b36a6ec20e1914"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            5,
+            [
+              0
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": -5,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 32,
+                  "kind": "affine",
+                  "lo": -32,
+                  "offset": -2,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1531572
+      },
+      "status": "fail",
+      "attempts": 60,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "f16e8fd779b59fd16ac78ee111389528c2afd026f41e90c7e4b9d14f2b5f4146"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            5,
+            [
+              0
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": -5,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 32,
+                  "kind": "affine",
+                  "lo": -32,
+                  "offset": -2,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1531572
+      },
+      "status": "fail",
+      "attempts": 60,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "f16e8fd779b59fd16ac78ee111389528c2afd026f41e90c7e4b9d14f2b5f4146"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            4,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 0,
+              "scale": 1
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 1494142
+      },
+      "status": "fail",
+      "attempts": 74,
+      "accepted": 6,
+      "interrupted": 0,
+      "digest": "1be4d57e748bd2a7de248d8a9cfd6e256a51c9075778ed34e3406224e8be6520"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            4,
+            -1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 0,
+              "scale": 1
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": -3,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1494142
+      },
+      "status": "fail",
+      "attempts": 78,
+      "accepted": 6,
+      "interrupted": 0,
+      "digest": "d0189dbeb5fa11c0a292010fe19699189e1002857f25ffdd9d437ffdbcecffcc"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            4,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 0,
+              "scale": 1
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 1494142
+      },
+      "status": "fail",
+      "attempts": 74,
+      "accepted": 6,
+      "interrupted": 0,
+      "digest": "1be4d57e748bd2a7de248d8a9cfd6e256a51c9075778ed34e3406224e8be6520"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            8,
+            4
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 2,
+              "scale": 3
+            },
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 1,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1473518
+      },
+      "status": "fail",
+      "attempts": 55,
+      "accepted": 6,
+      "interrupted": 0,
+      "digest": "452796f26db0898f2d222335324fa65180a8b69f1b60a7e29fad671d2e4a6c18"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            7,
+            [
+              5
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -5,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 10,
+                  "kind": "affine",
+                  "lo": -10,
+                  "offset": 2,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473237
+      },
+      "status": "fail",
+      "attempts": 58,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "732cf211c4cf1033c49ac63e63abc0c3db814fb9832cb524dccee2d49516ead3"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            0,
+            [
+              4
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": -2,
+              "scale": -1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 5,
+                  "kind": "affine",
+                  "lo": -5,
+                  "offset": 1,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1286144
+      },
+      "status": "fail",
+      "attempts": 45,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "02f364ac738f525a5c421db361635ba98ba83842d1db4677885a2ada3088486f"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            10,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 5,
+              "scale": -5
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 227641073
+      },
+      "status": "fail",
+      "attempts": 61,
+      "accepted": 6,
+      "interrupted": 0,
+      "digest": "5f8aa3ab28fca8d11c8e3786dd2fde94329185a1bc83dbd6a9ce16c565a17df1"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            1,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -2,
+              "scale": -1
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 2,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1539053
+      },
+      "status": "fail",
+      "attempts": 31,
+      "accepted": 0,
+      "interrupted": 0,
+      "digest": "4937e7cdee8259e689f123fe1f188af0a45d61cf24f8afcc7c6800fd17a2e524"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            5,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -4,
+              "scale": 3
+            },
+            {
+              "hi": 3,
+              "kind": "integer",
+              "lo": -3
+            }
+          ]
+        },
+        "seed": 68282929
+      },
+      "status": "fail",
+      "attempts": 30,
+      "accepted": 1,
+      "interrupted": 0,
+      "digest": "fcbf17d5813781e021d7095994453c2ed0aae59ce481db67ec4e46e02e189643"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            9,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 4,
+              "scale": -5
+            },
+            {
+              "hi": 32,
+              "kind": "integer",
+              "lo": -32
+            }
+          ]
+        },
+        "seed": 1473516
+      },
+      "status": "fail",
+      "attempts": 52,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "3de99842e997d72f444212ccfc58c5c3429a906a584923d8b6851f04c6d7080b"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            0,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": -4,
+              "scale": 1
+            },
+            {
+              "hi": 32,
+              "kind": "integer",
+              "lo": -32
+            }
+          ]
+        },
+        "seed": 1513829
+      },
+      "status": "fail",
+      "attempts": 64,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "7a5f33dfc47b300e3d75162aafc333e6c928e878401e102fde1da09127266fa8"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            3,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 0,
+              "scale": 1
+            },
+            {
+              "hi": 3,
+              "kind": "integer",
+              "lo": -3
+            }
+          ]
+        },
+        "seed": 4293493778
+      },
+      "status": "pass",
+      "attempts": 0,
+      "accepted": 0,
+      "interrupted": 0,
+      "digest": "32a1be91b5840f98f6b71429667a3f2e6c3c3317ef808180dbd488a0a5e18895"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            3,
+            2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 0,
+              "scale": 1
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 0,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 4293493778
+      },
+      "status": "pass",
+      "attempts": 0,
+      "accepted": 0,
+      "interrupted": 0,
+      "digest": "62981dc04965a0130d1e0d54163ae34919f50253b8a7969cd298eb2281647282"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            6,
+            [
+              1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": -3,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 5,
+                  "kind": "affine",
+                  "lo": -5,
+                  "offset": -1,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473554
+      },
+      "status": "fail",
+      "attempts": 45,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "acda706fa74fe0eebb9832d2af5225c4543128d0f4b67e51edf1e4760d73ae0c"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            8,
+            -1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 2,
+              "scale": 3
+            },
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -3,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473261
+      },
+      "status": "fail",
+      "attempts": 51,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "c70104fb7f666ae96d9c22fb01b30c76143d14f21216c699c9f1cdb5b39af92d"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            8,
+            [
+              4
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 2,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 3,
+                  "kind": "affine",
+                  "lo": -3,
+                  "offset": 3,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1449566
+      },
+      "status": "fail",
+      "attempts": 28,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "894629a7377e0617f27fefc9b51578e8f5ec74b26270fe3623b57eee5ccf5b2e"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            0,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -1,
+              "scale": 1
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 4103697
+      },
+      "status": "fail",
+      "attempts": 31,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "3250d398ea9b3c996509585bcd3f74b7e4bb6a456b9cd6cc33f323abaf0f8e26"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            7,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 1,
+              "scale": 3
+            },
+            {
+              "hi": 10,
+              "kind": "integer",
+              "lo": -10
+            }
+          ]
+        },
+        "seed": 1473490
+      },
+      "status": "fail",
+      "attempts": 46,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "40fd8df0c53cc4b004a6df488943b5680e936891e386f664e0982a0fb2772ef9"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            11,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -4,
+              "scale": -5
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 2,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1453812
+      },
+      "status": "fail",
+      "attempts": 33,
+      "accepted": 1,
+      "interrupted": 0,
+      "digest": "afe159436ffc7347658fdc91fe3e9159a15a0ac864c670be9b1075813ea2eba8"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            11,
+            4
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -4,
+              "scale": -5
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 2,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1453812
+      },
+      "status": "fail",
+      "attempts": 27,
+      "accepted": 0,
+      "interrupted": 0,
+      "digest": "b2ba39b1dd45ed2e754e885334c8d45a96d9cdbf63a0b99b6e118ecb20647a71"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            -2,
+            5
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": -3,
+              "scale": -1
+            },
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 2,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 4293493778
+      },
+      "status": "fail",
+      "attempts": 55,
+      "accepted": 6,
+      "interrupted": 0,
+      "digest": "421eb65f12921ad2317675a65bf2cceca77f5372c888460c8ac754f56abdd33d"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            3,
+            [
+              0
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -1,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": -3,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473518
+      },
+      "status": "fail",
+      "attempts": 65,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "90d2ce3a670846755472bd16884d58545e2e9144fd2dcfb3f6b88baebb8e7e56"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            17,
+            0
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -3,
+              "scale": -5
+            },
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -3,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1473485
+      },
+      "status": "fail",
+      "attempts": 71,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "95a9f1872d8ba954f510dde87d684c1de4d16f6517f42dd5304475b502124da3"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            9,
+            [
+              -2
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -1,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": -3,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473042
+      },
+      "status": "fail",
+      "attempts": 58,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "9fa7ad0e7c4838a2baa38f3a19fa509e0cf3397c84fedf37cb491bfe4d5a04b7"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            9,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -1,
+              "scale": -5
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 1473042
+      },
+      "status": "fail",
+      "attempts": 58,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "aae7aa806e8e712187bf916265d8ecce89c9a5fcae5961b884f9e16495c2adc8"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            3,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": -1,
+              "scale": -1
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473317
+      },
+      "status": "fail",
+      "attempts": 78,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "6d37ebab5f6fc3ba468366ad6b2550ee5c26ea73cf13ce5e8c011b3f4b134a44"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            11,
+            [
+              2
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 2,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 32,
+                  "kind": "affine",
+                  "lo": -32,
+                  "offset": -1,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 3467941560
+      },
+      "status": "fail",
+      "attempts": 59,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "8ed1abf88e8a5a8f53c310e7eab6dbdab206f7effd2503d48eb5f5e3d409a98d"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            15,
+            2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -5,
+              "scale": -5
+            },
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 1,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 5667821
+      },
+      "status": "fail",
+      "attempts": 70,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "e620ea8cb2134609e9afde5d027de619e905dbdd6905ce5314c2c7cabcf86595"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            15,
+            2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -5,
+              "scale": -5
+            },
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 1,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 5667821
+      },
+      "status": "fail",
+      "attempts": 70,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "e620ea8cb2134609e9afde5d027de619e905dbdd6905ce5314c2c7cabcf86595"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            -4,
+            [
+              1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": -5,
+              "scale": -1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 32,
+                  "kind": "affine",
+                  "lo": -32,
+                  "offset": -1,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473261
+      },
+      "status": "fail",
+      "attempts": 50,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "7d1cd179567743980f2af7689b48285f33040413bc40e8f2bbbb497ede7039ea"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            6,
+            0
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 2,
+              "scale": -1
+            },
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -3,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1509125
+      },
+      "status": "fail",
+      "attempts": 66,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "1264a2e5720d038434716380fad4b12256ed67631e9cfd7c044f159ca3717458"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            16,
+            [
+              1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 1,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 10,
+                  "kind": "affine",
+                  "lo": -10,
+                  "offset": -1,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1081205579
+      },
+      "status": "fail",
+      "attempts": 55,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "e119ee6d3e4d7c952a9a00e88fcab34f52e91b24525b5746f6ac34fc69c7d254"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            16,
+            [
+              0
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 1,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 10,
+                  "kind": "affine",
+                  "lo": -10,
+                  "offset": -1,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1081205579
+      },
+      "status": "fail",
+      "attempts": 57,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "a99da0719e6db075b524741239d31d39e06afe2918601cefa827ea5a39fb59ac"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            1,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -2,
+              "scale": -1
+            },
+            {
+              "hi": 10,
+              "kind": "integer",
+              "lo": -10
+            }
+          ]
+        },
+        "seed": 1472941
+      },
+      "status": "fail",
+      "attempts": 56,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "1d365c83c5d36d1f6eec77ea7d95afd764a053a73c401e4fb136e543895c00e8"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            5,
+            [
+              -1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 2,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 3,
+                  "kind": "affine",
+                  "lo": -3,
+                  "offset": -3,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 834321043
+      },
+      "status": "fail",
+      "attempts": 31,
+      "accepted": 0,
+      "interrupted": 2,
+      "digest": "520d536de5f1cd15c59913a050e69fd115162b853b007a358a3b2cf809a6c320"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            5,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -4,
+              "scale": 3
+            },
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -1,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473240
+      },
+      "status": "fail",
+      "attempts": 61,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "ec534cdef1983c7d805e5c768e21f4393f87eaabe510dc2b892531a652587af7"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            14,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -1,
+              "scale": -5
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 1,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1474049
+      },
+      "status": "fail",
+      "attempts": 29,
+      "accepted": 1,
+      "interrupted": 0,
+      "digest": "7ad30334d9547727979d99ebd3d946b2fb7f661ec3992b0bb60acf05650a07fb"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            -3,
+            5
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": -4,
+              "scale": 1
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 3,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1471506
+      },
+      "status": "fail",
+      "attempts": 40,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "934b14459a369ac5f4dfc3e424379c7dec9648dd9e0c2207465515087500cfe8"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            5,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 1,
+              "scale": -1
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 1473516
+      },
+      "status": "fail",
+      "attempts": 70,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "2156c8ef4fe19ce48a4a66f501ec86b1fcaf72fb5639871ef7bdb4fdffb4383c"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            2,
+            [
+              -1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 1,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 3,
+                  "kind": "affine",
+                  "lo": -3,
+                  "offset": -2,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 3176569
+      },
+      "status": "fail",
+      "attempts": 18,
+      "accepted": 0,
+      "interrupted": 0,
+      "digest": "44116e48a7c30fe2c695ea582ec1f0ac9f5501ee29c7c521abfcf02b43404ce4"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            15,
+            4
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 0,
+              "scale": -5
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1473133
+      },
+      "status": "fail",
+      "attempts": 73,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "e758ffa64c1da57f87f6c8529bb331f45e9cd9a5a93f45ad393d2da079f779b2"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            15,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 0,
+              "scale": -5
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473133
+      },
+      "status": "fail",
+      "attempts": 71,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "b145325dc6c65e5f5ee317d8ba4d70631efb16091de62c66684768e3908df89e"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            5,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 2,
+              "scale": -1
+            },
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": -1,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473453
+      },
+      "status": "fail",
+      "attempts": 66,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "e8ca977dc98314cf78c2fa0c41a457e2dc1a141dfde4443c1460d360680c6d4c"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            2,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -2,
+              "scale": 1
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 1464888
+      },
+      "status": "fail",
+      "attempts": 64,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "8a44aa908a81780bd3c0f3f69666404047354963240dec66f23991b0a8d555b9"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            6,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 2,
+              "scale": -1
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 1504726
+      },
+      "status": "fail",
+      "attempts": 70,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "c027687f9005ff58e9cb2398aded82d3d245b7bf209754cf94eb27a350979113"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            6,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 3,
+              "scale": 3
+            },
+            {
+              "hi": 3,
+              "kind": "integer",
+              "lo": -3
+            }
+          ]
+        },
+        "seed": 45990973
+      },
+      "status": "fail",
+      "attempts": 22,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "f18abbdb161f4c56bfbd7ce5cee0d4acbf22e6ca249e5f14886953b52fa91e6e"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            6,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 4,
+              "scale": 1
+            },
+            {
+              "hi": 3,
+              "kind": "integer",
+              "lo": -3
+            }
+          ]
+        },
+        "seed": 1473153
+      },
+      "status": "fail",
+      "attempts": 30,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "ff41e2ac7142d013be040d83a0cd2d83bf9bacfd27222b2dd73b1a769701d580"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            6,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": -5
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 56280878
+      },
+      "status": "fail",
+      "attempts": 55,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "ab4181d8f0f3d091d0bd5f9f1ee7879aec0916273ab12515f1acdbb61bb39ecc"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            11,
+            [
+              1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 5,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 3,
+                  "kind": "affine",
+                  "lo": -3,
+                  "offset": 0,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1836166
+      },
+      "status": "fail",
+      "attempts": 27,
+      "accepted": 1,
+      "interrupted": 0,
+      "digest": "f8eb0adf6f5921af032290d75fe20d6258c03f73c839cd816ad5b325c36f40ce"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            16,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 1,
+              "scale": -5
+            },
+            {
+              "hi": 10,
+              "kind": "integer",
+              "lo": -10
+            }
+          ]
+        },
+        "seed": 1460497
+      },
+      "status": "fail",
+      "attempts": 57,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "963797ea64ba65cf8b67b2d1f63c46bd93e9b8e5abe422359217a95965c9a998"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            7,
+            [
+              4
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 3,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": 3,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 640818
+      },
+      "status": "fail",
+      "attempts": 64,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "77293e445aece1111ddd1054cc858a7385d04abeca8ca2e2d64e750ad325f110"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            7,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 3,
+              "scale": 1
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 640818
+      },
+      "status": "fail",
+      "attempts": 64,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "f367ea1a72109607a04163ab50b7f40b66decba3531310431fce8ee9b2da7693"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            5,
+            [
+              2
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -4,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": -1,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473168
+      },
+      "status": "fail",
+      "attempts": 57,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "f3133404d546c385f9b3790c9d8947a8817ba77316278191ac06f25d3370c0a0"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            4,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 1,
+              "scale": 3
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 1,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473086
+      },
+      "status": "fail",
+      "attempts": 21,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "a8156c78568b9ea5a33cd73a0fd6d05432a87f22c0b396b8df60a73c57abccfd"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            3,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 0,
+              "scale": 3
+            },
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 2,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 10953304
+      },
+      "status": "fail",
+      "attempts": 30,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "79a11f097a249aa9ac5c8287a6ad95b3af94182fac759d71f26400b19112f01a"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            14,
+            4
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": 2,
+              "scale": 3
+            },
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": 1,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1473242
+      },
+      "status": "pass",
+      "attempts": 0,
+      "accepted": 0,
+      "interrupted": 0,
+      "digest": "94cd0418c5c18265299e0c098a6f618646e0d1b746e235e0229f8be2c3a7785b"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            0,
+            [
+              0
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -3,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": -3,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473476
+      },
+      "status": "fail",
+      "attempts": 33,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "51e7d1058d3eea0d705981b7a2a39762bc9faab987c08b68d6cdea8a1bcba787"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            0,
+            [
+              -2
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -3,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": -3,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473476
+      },
+      "status": "fail",
+      "attempts": 33,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "1a4a0176bb864e5d1d42bf02df9d4ef8b359e7dea13aa5a8ab86d6c4e0e1e3af"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            5,
+            [
+              0
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 1,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": -2,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1470639
+      },
+      "status": "fail",
+      "attempts": 66,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "70a5c8be773b9fffbc3f987a859facd54cc23bd572c53e720bfe7fcb23a02ced"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            5,
+            [
+              -1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 1,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": -2,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1470639
+      },
+      "status": "fail",
+      "attempts": 63,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "341696bb229fbb6d5c1c6cb3d5bda205478f60e6552d845285851445f2c3e086"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            11,
+            4
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 1,
+              "scale": -5
+            },
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 3,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1473516
+      },
+      "status": "fail",
+      "attempts": 63,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "b804f92d1b369ce6d8ce3adcff910cb5d47684295c83ada3dcbf2ed8189a5252"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            1,
+            [
+              3
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 0,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": 2,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1465325
+      },
+      "status": "fail",
+      "attempts": 34,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "7601d55c22da515c1d25dbfa7fb9b5f32e9560c1ecb06e9b5a3d06d96646bced"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            18,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -2,
+              "scale": -5
+            },
+            {
+              "hi": 10,
+              "kind": "integer",
+              "lo": -10
+            }
+          ]
+        },
+        "seed": 132744210
+      },
+      "status": "fail",
+      "attempts": 62,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "81b691ec35af5bdc54a1df4d5bfc3f89df5194d3d945a7779e50c34c92faa7d2"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            11,
+            6
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": -5
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 3,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1473426
+      },
+      "status": "fail",
+      "attempts": 67,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "52df7c703fd23b82760258ed0b19ca80013da34ac71bf708b9fa040261d280fe"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            11,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": -5
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 1473426
+      },
+      "status": "fail",
+      "attempts": 66,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "dfd5b2c7b263deb896003aa7762397e5ee3769e374df002e56773439a9d94d44"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            7,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": -2,
+              "scale": 3
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 1473517
+      },
+      "status": "fail",
+      "attempts": 68,
+      "accepted": 6,
+      "interrupted": 0,
+      "digest": "7a51e71cd7a2c900fdeed50d6cde4531e30e9165a4421fb9a52b7e5dc9a5c675"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            0,
+            [
+              4
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": -3,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 32,
+                  "kind": "affine",
+                  "lo": -32,
+                  "offset": 3,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 32937103
+      },
+      "status": "fail",
+      "attempts": 59,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "5e6825292e2c0fda2e9618c9102eb3768d1115d89d67a59e536fecc2c19a2e8d"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            -2,
+            [
+              0
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": -5,
+              "scale": -1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 5,
+                  "kind": "affine",
+                  "lo": -5,
+                  "offset": -2,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1539053
+      },
+      "status": "fail",
+      "attempts": 45,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "66c7c3538cc682f8f003e5cb9e34930e61e4868fb1ddb410913e656f56e1c3e2"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            13,
+            0
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 3,
+              "scale": -5
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": -1,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 340058
+      },
+      "status": "fail",
+      "attempts": 70,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "8f5b1c5bde392ad94e2dfdffb64769a10a5dbdf960f409b6a14c83f9497a71cd"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            13,
+            [
+              4
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 4,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 3,
+                  "kind": "affine",
+                  "lo": -3,
+                  "offset": 3,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473418
+      },
+      "status": "pass",
+      "attempts": 0,
+      "accepted": 0,
+      "interrupted": 0,
+      "digest": "07b39b9a3d53c40626d96d8b9b7f525b568bfc579a2c4fd1aa856f5704b9fa45"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            13,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": 3
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 162896
+      },
+      "status": "fail",
+      "attempts": 71,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "82798b1367500ebe2b547386e71080d501abf0e73ee8b394ebc30cc8c481710e"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            -3,
+            [
+              5
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": -5,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 5,
+                  "kind": "affine",
+                  "lo": -5,
+                  "offset": 2,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1474541
+      },
+      "status": "fail",
+      "attempts": 39,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "65e8d90795c51bb7ce5f0803d3bb0dbbf03e8309cfaae3011bdb7ba78826d6ab"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            -3,
+            [
+              3
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": -5,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 5,
+                  "kind": "affine",
+                  "lo": -5,
+                  "offset": 2,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1474541
+      },
+      "status": "fail",
+      "attempts": 39,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "bd462934e30a97bf67c190b7b407b8b845de670149ff2472a5e090d998419153"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            7,
+            2
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 4,
+              "scale": 3
+            },
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 1,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 778582821
+      },
+      "status": "fail",
+      "attempts": 30,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "2c3c96c3b7bde3c49c0290f2199a0d23c1dc7a9d322c9e4e59ef389f02e595bd"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            10,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": 3
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 1473313
+      },
+      "status": "fail",
+      "attempts": 69,
+      "accepted": 7,
+      "interrupted": 0,
+      "digest": "eeb3259b198922e06b661a9acd9792d5d569106474c79c632c3de8ad7e5e7cca"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            11,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 5,
+              "scale": 3
+            },
+            {
+              "hi": 3,
+              "kind": "integer",
+              "lo": -3
+            }
+          ]
+        },
+        "seed": 1473479
+      },
+      "status": "fail",
+      "attempts": 28,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "5ccc6b7f7a7f5ef5bf471710b2f83c5b3fa478b15c812c050af306edcee07cb8"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            11,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 5,
+              "scale": 3
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 2,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1473479
+      },
+      "status": "fail",
+      "attempts": 28,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "6f2584afffe6aea29f81f8be1cb55024ec34ef6331e8ca297f0050a973750477"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            3,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": -1
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 1473224
+      },
+      "status": "fail",
+      "attempts": 73,
+      "accepted": 7,
+      "interrupted": 0,
+      "digest": "8a1c8114f99f00c2b0677b469e24d250e61e3797ddec6570c4e43192615fbe97"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            0,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": -1,
+              "scale": -1
+            },
+            {
+              "hi": 32,
+              "kind": "integer",
+              "lo": -32
+            }
+          ]
+        },
+        "seed": 1458558
+      },
+      "status": "fail",
+      "attempts": 52,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "30543edc6b454ce3b62d89f5888aac9db707d90259987a78a1e291d5e3d81fbc"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            2,
+            [
+              0
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -3,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 10,
+                  "kind": "affine",
+                  "lo": -10,
+                  "offset": -3,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1472970
+      },
+      "status": "fail",
+      "attempts": 39,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "e33efdbb710b908d91d4411361d835e275e4cbd37516c393ec356ef245dd0196"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            9,
+            -1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -1,
+              "scale": -5
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -3,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473514
+      },
+      "status": "fail",
+      "attempts": 26,
+      "accepted": 1,
+      "interrupted": 0,
+      "digest": "7619260b2ebe892b33b378f3990b5f769ddcc6328f7fb365bdaee89a5cd12c99"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            9,
+            -1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -1,
+              "scale": -5
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -3,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1473514
+      },
+      "status": "fail",
+      "attempts": 26,
+      "accepted": 1,
+      "interrupted": 0,
+      "digest": "7619260b2ebe892b33b378f3990b5f769ddcc6328f7fb365bdaee89a5cd12c99"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            1,
+            [
+              6
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -1,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 10,
+                  "kind": "affine",
+                  "lo": -10,
+                  "offset": 3,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473517
+      },
+      "status": "fail",
+      "attempts": 45,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "136cf84abf2e0209d4ce6b9df4fb041d5d4e4d9ed82b7a7c07d17f322479d412"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            1,
+            [
+              5
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": -1,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 10,
+                  "kind": "affine",
+                  "lo": -10,
+                  "offset": 3,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473517
+      },
+      "status": "fail",
+      "attempts": 47,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "e09db73275c65a31683107c4e5c16d466241c7c213b70c37329cdb9c39dead9e"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            17,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": 2,
+              "scale": -5
+            },
+            {
+              "hi": 5,
+              "kind": "integer",
+              "lo": -5
+            }
+          ]
+        },
+        "seed": 1473547
+      },
+      "status": "fail",
+      "attempts": 49,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "9ea2c397e718908d840ba1b594459e80d07318737c2210e36fc2a54379cfd673"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            17,
+            [
+              -1
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": 2,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 5,
+                  "kind": "affine",
+                  "lo": -5,
+                  "offset": -3,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473547
+      },
+      "status": "fail",
+      "attempts": 47,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "08ae38fac599c91fe6b81160bafabf91b3da76bb261cd906e97be7fc72033987"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            17,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": 2,
+              "scale": -5
+            },
+            {
+              "hi": 5,
+              "kind": "integer",
+              "lo": -5
+            }
+          ]
+        },
+        "seed": 1473547
+      },
+      "status": "fail",
+      "attempts": 49,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "9ea2c397e718908d840ba1b594459e80d07318737c2210e36fc2a54379cfd673"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            17,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": 2,
+              "scale": -5
+            },
+            {
+              "hi": 5,
+              "kind": "integer",
+              "lo": -5
+            }
+          ]
+        },
+        "seed": 1473547
+      },
+      "status": "fail",
+      "attempts": 49,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "9ea2c397e718908d840ba1b594459e80d07318737c2210e36fc2a54379cfd673"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            6,
+            4
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 2,
+              "scale": -1
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1473965
+      },
+      "status": "fail",
+      "attempts": 82,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "aae1821ecdd8b8055794388ed10b13eb2639ebd03db24a822d848be684c3b29c"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            0,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": -2,
+              "scale": 1
+            },
+            {
+              "hi": 5,
+              "kind": "integer",
+              "lo": -5
+            }
+          ]
+        },
+        "seed": 1473134
+      },
+      "status": "fail",
+      "attempts": 41,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "5ca3f88e785c1f3e2461c368421be0ae59ed63a3e301c3de04abd68d388a1033"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            2,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -4,
+              "scale": 3
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 1473513
+      },
+      "status": "fail",
+      "attempts": 51,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "87ee253eb5a1fa9202220e2784e6ef52d67d250f237321955bab549d0493a35c"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            8,
+            [
+              3
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 2,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 10,
+                  "kind": "affine",
+                  "lo": -10,
+                  "offset": 1,
+                  "scale": -2
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1469421
+      },
+      "status": "fail",
+      "attempts": 46,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "c946f8c40ec82c5b860d16af27722dc0f1b346467afb155e66f53a5be23526ec"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            6,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": 1,
+              "scale": -5
+            },
+            {
+              "hi": 5,
+              "kind": "integer",
+              "lo": -5
+            }
+          ]
+        },
+        "seed": 1473453
+      },
+      "status": "fail",
+      "attempts": 37,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "399ee96a6e0523fd4ac52bd5e3f3e64ff0f86352c4699adda454b28b9f7dba6d"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            5,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 2,
+              "scale": 1
+            },
+            {
+              "hi": 17,
+              "kind": "integer",
+              "lo": -17
+            }
+          ]
+        },
+        "seed": 1450814
+      },
+      "status": "fail",
+      "attempts": 57,
+      "accepted": 4,
+      "interrupted": 0,
+      "digest": "562b241d2f43bdc6b5bdddb46399b81798b452e4f9223822414eeb697f1202bf"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            8,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": -4,
+              "scale": 3
+            },
+            {
+              "hi": 127,
+              "kind": "integer",
+              "lo": -127
+            }
+          ]
+        },
+        "seed": 1501163
+      },
+      "status": "fail",
+      "attempts": 70,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "d19f1c40d77475fa1ed7cfe1681514d8cd280c43f206967be2df34e4d8ddb978"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            5,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": -1,
+              "scale": 3
+            },
+            {
+              "hi": 5,
+              "kind": "integer",
+              "lo": -5
+            }
+          ]
+        },
+        "seed": 1470944
+      },
+      "status": "fail",
+      "attempts": 40,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "8090db567950773f935e747d3da299e8dcbb9bd1d7ca4ae8e6541b178d5417ae"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            5,
+            [
+              4
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": -1,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 5,
+                  "kind": "affine",
+                  "lo": -5,
+                  "offset": 3,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1470944
+      },
+      "status": "fail",
+      "attempts": 40,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "23d2a80886c59fd0cdd95839c5b039f273fecca870612b0d0e39eaac36080264"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            6,
+            [
+              6
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": 3,
+              "scale": -1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 5,
+                  "kind": "affine",
+                  "lo": -5,
+                  "offset": 3,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 14146443
+      },
+      "status": "fail",
+      "attempts": 46,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "c89e152ff1e7311f1ced1ad9d86c36e0f9c7ab5132887055456f60cfec63635a"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            8,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -1,
+              "scale": 3
+            },
+            {
+              "hi": 3,
+              "kind": "integer",
+              "lo": -3
+            }
+          ]
+        },
+        "seed": 1474296
+      },
+      "status": "fail",
+      "attempts": 31,
+      "accepted": 0,
+      "interrupted": 2,
+      "digest": "3b2394cd684ed6f15306ee3864ecc54a68563de8c4e878fe41f709f81d82d5d1"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            5,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 1,
+              "scale": -1
+            },
+            {
+              "hi": 32,
+              "kind": "integer",
+              "lo": -32
+            }
+          ]
+        },
+        "seed": 1473426
+      },
+      "status": "fail",
+      "attempts": 68,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "e1241a7444ae6fa54015e4eb98cee4197abd19b8bab8383203f238ef5aa72b73"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            5,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 1,
+              "scale": -1
+            },
+            {
+              "hi": 32,
+              "kind": "integer",
+              "lo": -32
+            }
+          ]
+        },
+        "seed": 1473426
+      },
+      "status": "fail",
+      "attempts": 68,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "e1241a7444ae6fa54015e4eb98cee4197abd19b8bab8383203f238ef5aa72b73"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            1,
+            5
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": -1,
+              "scale": -1
+            },
+            {
+              "hi": 3,
+              "kind": "affine",
+              "lo": -3,
+              "offset": 3,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 1465325
+      },
+      "status": "fail",
+      "attempts": 30,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "efa9109534a0eb1376f7ae0bbb2f380e7cd043c9fd4fcbce725e227820277f6d"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            8,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": 2,
+              "scale": 3
+            },
+            {
+              "hi": 5,
+              "kind": "integer",
+              "lo": -5
+            }
+          ]
+        },
+        "seed": 999076333
+      },
+      "status": "fail",
+      "attempts": 40,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "d1c9367e66a8f6c16d8eecc6ff4e64aebeeaab2a9f30e270753d2867b9a71bd9"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            24,
+            4
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 4,
+              "scale": -5
+            },
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 3,
+              "scale": 1
+            }
+          ]
+        },
+        "seed": 1473088
+      },
+      "status": "fail",
+      "attempts": 70,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "af247dd552fd5e2d604957e34c2c7ae7712125c263aaa7a6c926db89d8aa07b4"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            13,
+            [
+              3
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": 1,
+              "scale": 3
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": 0,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 5418715
+      },
+      "status": "fail",
+      "attempts": 63,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "91ce4ce0032959a6bb306921fb0eb0b7a34789e89f9139791140b063159e773d"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            8,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 3,
+              "scale": -5
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 0,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1473522
+      },
+      "status": "fail",
+      "attempts": 65,
+      "accepted": 8,
+      "interrupted": 0,
+      "digest": "b22ff32d579e460e4961bd99445663dda9cdcd294a9bd6fc1641226bfaec6485"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            8,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 3,
+              "scale": -5
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 0,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1473522
+      },
+      "status": "fail",
+      "attempts": 65,
+      "accepted": 8,
+      "interrupted": 0,
+      "digest": "b22ff32d579e460e4961bd99445663dda9cdcd294a9bd6fc1641226bfaec6485"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            1,
+            [
+              4
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": -1,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 5,
+                  "kind": "affine",
+                  "lo": -5,
+                  "offset": 1,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 60148299
+      },
+      "status": "fail",
+      "attempts": 39,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "b8d559d64f4689d55e09d1702d2e0390384ce5a9c06738eb596edd2cca6ac0fe"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            7,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 4,
+              "scale": -1
+            },
+            {
+              "hi": 10,
+              "kind": "integer",
+              "lo": -10
+            }
+          ]
+        },
+        "seed": 109387952
+      },
+      "status": "fail",
+      "attempts": 55,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "57946d2e47249c6d76167a34d522349655a05fd3edbe832bc24d68d6f3ac4507"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            7,
+            [
+              3
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 10,
+              "kind": "affine",
+              "lo": -10,
+              "offset": 4,
+              "scale": -1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 10,
+                  "kind": "affine",
+                  "lo": -10,
+                  "offset": 2,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 109387952
+      },
+      "status": "fail",
+      "attempts": 55,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "1cefb91447dea3312188280c44361ce248057cd644d2e207fe6611aa6a5419e2"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            4,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 1,
+              "scale": -1
+            },
+            {
+              "hi": 32,
+              "kind": "integer",
+              "lo": -32
+            }
+          ]
+        },
+        "seed": 1474136
+      },
+      "status": "fail",
+      "attempts": 68,
+      "accepted": 6,
+      "interrupted": 0,
+      "digest": "3eb95cf3a478789d861ae88250d7947eb1a3429c41b523d81ce00495b0cba7d6"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            2,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": 1
+            },
+            {
+              "hi": 127,
+              "kind": "affine",
+              "lo": -127,
+              "offset": 1,
+              "scale": -2
+            }
+          ]
+        },
+        "seed": 237834094
+      },
+      "status": "fail",
+      "attempts": 36,
+      "accepted": 2,
+      "interrupted": 0,
+      "digest": "4576c8bee54147912a5c8cd9afd1e318624b8de11b09a5b5a316bf285f8173c2"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            1,
+            [
+              4
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -4,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": 1,
+                  "scale": 3
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473515
+      },
+      "status": "fail",
+      "attempts": 47,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "92174b183621298250851c66656fdf2825631f79c75753efeecf7c1f87dcc20f"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 24,
+        "program": {
+          "fail_at": [
+            1,
+            [
+              2
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 17,
+              "kind": "affine",
+              "lo": -17,
+              "offset": -4,
+              "scale": -5
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 17,
+                  "kind": "affine",
+                  "lo": -17,
+                  "offset": 1,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473515
+      },
+      "status": "fail",
+      "attempts": 47,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "32c69ba81109f715d5de78fcd88769007a5d35821443f83a12f77b0978afaaed"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            13,
+            3
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 3,
+              "scale": -5
+            },
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": 0,
+              "scale": 3
+            }
+          ]
+        },
+        "seed": 1473533
+      },
+      "status": "fail",
+      "attempts": 59,
+      "accepted": 3,
+      "interrupted": 0,
+      "digest": "4f9e647f012d7ad56fe34b6adbf8ee55d418c8535bbabfa831ab135761ffe020"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 32,
+        "program": {
+          "fail_at": [
+            -2,
+            [
+              4
+            ]
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 32,
+              "kind": "affine",
+              "lo": -32,
+              "offset": -3,
+              "scale": 1
+            },
+            {
+              "kind": "tuple",
+              "parts": [
+                {
+                  "hi": 32,
+                  "kind": "affine",
+                  "lo": -32,
+                  "offset": 3,
+                  "scale": 1
+                }
+              ]
+            }
+          ]
+        },
+        "seed": 1473517
+      },
+      "status": "fail",
+      "attempts": 35,
+      "accepted": 5,
+      "interrupted": 0,
+      "digest": "4ea0d49ddd189a4aab5159bc30e6249e3535d46322b3c35a10808c0213cdfa67"
+    },
+    {
+      "group": "fresh",
+      "case": {
+        "budget": 12,
+        "program": {
+          "fail_at": [
+            3,
+            1
+          ],
+          "kind": "tuple",
+          "parts": [
+            {
+              "hi": 5,
+              "kind": "affine",
+              "lo": -5,
+              "offset": -1,
+              "scale": 1
+            },
+            {
+              "hi": 5,
+              "kind": "integer",
+              "lo": -5
+            }
+          ]
+        },
+        "seed": 1159618
+      },
+      "status": "fail",
+      "attempts": 48,
+      "accepted": 1,
+      "interrupted": 2,
+      "digest": "a0d1f38be0f4ee763671ca3dcdd466f0702382cdbe93ee0053eead99d4d1c648"
+    }
+  ],
+  "workers": {
+    "python": {
+      "historical": {
+        "matched": 29
+      },
+      "extended": {
+        "matched": 47
+      },
+      "fresh": {
+        "matched": 154
+      }
+    },
+    "python-frontend": {
+      "historical": {
+        "matched": 29
+      },
+      "extended": {
+        "matched": 47
+      },
+      "fresh": {
+        "matched": 154
+      }
+    },
+    "original": {
+      "historical": {
+        "matched": 29
+      },
+      "extended": {
+        "matched": 47
+      },
+      "fresh": {
+        "matched": 154
+      }
+    }
+  },
+  "revision": "e75646aace3d62d41ec13e5630d6f2d338b36972"
+}

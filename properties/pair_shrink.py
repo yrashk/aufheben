@@ -79,7 +79,7 @@ def check(worker, case, run, native):
     if native and run['result']['status'] == 'fail':
         final = run['trace'][-1]
         first, second = final['draws'][0]
-        for verdict, threshold in [('fail', [first, second]), ('pass', [first+1, second])]:
+        for verdict, threshold in [('fail', case['program']['fail_at']), ('pass', [first+1, second])]:
             p = dict(case['program'], fail_at=threshold)
             blob = got['result']['blob']
             replay = request(worker, dict(op='replay', program=p, blob=blob))

@@ -2212,6 +2212,20 @@
       "title": "Native Python stopped after one replay attempt",
       "case": "Use a callback that fails only on the third visit to the same saved pair. Set test_cases to one.",
       "body": "The reference calls the property three times and raises the failure. The native Python frontend raised `DidNotReproduce` after its first call. A single attempt missed the bug even though the stored quantities were valid.\n\nThe pinned Rust core sets `V1_BLOB_REPLAYS` to four. A generation budget of one still allows four attempts. Each starts with a fresh reader and stops the loop on a reproduced failure.\n\nThe [standalone regression](implementations/python/test_frontend.py) tries failure on calls one, three, four and five. Only the last runs out of attempts. The [reference check](properties/test_mapped_replay.py) also counts four completed calls for a passing pair and zero completed pairs for a short tape."
+    },
+    {
+      "id": "F247",
+      "category": "Integers",
+      "title": "Matching the last pair can hide missing shrink attempts",
+      "case": "At seed 42 with 20 cases, map each quantity from −9 through 9 to twice its value plus one. Fail on pairs at or above (5, 3).",
+      "body": "The reference first fails on (13, −1). It tries 45 changes, accepts three and reports (5, 3). The old native engine looked for bounds on the tuple itself. The Python frontend worker tried to compare a JSON array with a Python tuple.\n\nWhile fixing those errors, the reducer reached the same final pair after only 43 attempts. It skipped two unsuccessful ways to preserve the product of the raw quantities.\n\n| Raw quantities | Prices | Verdict |\n| --- | --- | --- |\n| 2, 1 | 5, 3 | Fail |\n| 0, 9 | 1, 19 | Pass |\n| 1, 9 | 3, 19 | Pass |\n\nWith the second quantity at 9, preserving the product would require the first to be 2/9. The pinned Rust shrinker tries both adjacent integers. The native reducer now includes both probes.\n\n[Before](properties/reports/pair-shrink-before.json) · [After](properties/reports/pair-shrink.json) · [Regression that removes a probe](properties/test_pair_shrink.py)"
+    },
+    {
+      "id": "F248",
+      "category": "Integers",
+      "title": "A threshold between odd prices changes where shrinking stops",
+      "case": "Repeat F247 with the lower bound (5, 4). Both fields still produce only odd prices.",
+      "body": "The reference and both native Python paths stop at (7, 1). There is a smaller failure. Quantities (2, 2) give prices (5, 5).\n\nAt first price 5, the shrinker tries second prices 1, 3 and −1. None reaches the threshold. The runner never visits (5, 5). This is a limit of the search in this example. The comparison requires the actual attempts in order.\n\nThe [off-grid regression](properties/test_pair_shrink.py) checks the attempted prices and replays the native result. [Run the example](implementations/python/README.md#shrink-two-prices-to-the-first-failing-pair) with both thresholds."
     }
   ]
 }

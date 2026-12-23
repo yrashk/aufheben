@@ -1108,6 +1108,49 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
+def pair_shrink_law():
+    directory = ROOT / 'properties/reports'
+    before, after = [json.loads((directory / f'pair-shrink{suffix}.json').read_text())
+                     for suffix in ('-before', '')]
+    cases = after['cases']
+    inputs = json.dumps([r['case'] for r in cases], sort_keys=True).encode()
+    require(hashlib.sha256(inputs).hexdigest() == before['inputs_sha256'], 'Pair shrink inputs differ')
+    groups = Counter(r['group'] for r in cases)
+    rows = []
+    for key, name in [('python', 'Python engine'), ('python-frontend', 'Python frontend'),
+                      ('original', 'Original Python wheel')]:
+        old = before['workers'].get(key)
+        previous = sum(row['matched'] for row in old.values()) if old else '—'
+        scores = after['workers'][key]
+        cells = ''.join(f'<td>{scores[k]["matched"]} / {n}</td>' for k,n in groups.items())
+        rows.append(f'<tr><th>{name}</th><td>{previous}</td>{cells}</tr>')
+    filename = 'pair_shrink.py'
+    source = (ROOT / 'properties' / filename).read_text()
+    lines = source.splitlines(keepends=True)
+    code = ''.join(excerpt(lines, node, node.name, filename)
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f"""<details class="prose" id="pair-shrink"><summary>How do two prices shrink from (13, −1) to (5, 3)?</summary>
+    <p>Reject price pairs at or above (5, 3), breaking ties with the second price.
+    Seed 42 finds a failure on the third draw. Of 45 attempts to simplify it, three succeed.</p>
+    <table><thead><tr><th>Step</th><th>Raw quantities</th><th>Prices · 2x + 1</th></tr></thead>
+    <tbody><tr><th>First failure</th><td>6, −1</td><td>13, −1</td></tr>
+    <tr><th>Clear the return</th><td>6, 0</td><td>13, 1</td></tr>
+    <tr><th>Halve the quantity</th><td>3, 0</td><td>7, 1</td></tr>
+    <tr><th>Move one item across</th><td>2, 1</td><td>5, 3</td></tr></tbody></table>
+    <p>Change the cutoff to (5, 4). The runner stops at (7, 1), even though (5, 5) would
+    also fail. <a href="implementation-python.html#guide-shrink-two-prices-to-the-first-failing-pair">Try both in Python →</a></p>
+    <details><summary>Compare {len(cases)} distinct histories · {sum(r['attempts'] for r in cases):,} shrink attempts</summary>
+    <p>Seven programs passed within budget. Both native paths replayed every failure,
+    then checked that raising the threshold made it pass. The original wheel checks
+    generation and shrinking only. It shares the reference engine and had no earlier
+    comparison in this campaign. These supplemental checks leave rankings unchanged.</p>
+    <table><thead><tr><th>Path</th><th>Before / {len(cases)}</th><th>Historical</th><th>Extended</th>
+    <th>Fresh</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/pair-shrink-before.json">Before</a> ·
+    <a href="{BLOB}/properties/reports/pair-shrink.json">Recheck</a></p></details>
+    <details><summary>Read the executable checks</summary>{code}</details></details>"""
+
+
 def mapped_pair_replay():
     directory = ROOT / 'properties/reports'
     before, after = [json.loads((directory / f'tuple-replay-{name}.json').read_text())
@@ -1477,6 +1520,7 @@ def guide(items, branches, source, data):
     {boolean_stream_law(data)}
     {mixed_block_law(data)}
     {mapped_product_law(data)}
+    {pair_shrink_law()}
     {mapped_pair_replay()}
     {address_law(data)}
     {translated_law(data)}
