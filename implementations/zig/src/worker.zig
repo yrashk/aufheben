@@ -298,6 +298,7 @@ fn recipe(a: Allocator, v: J, depth: usize) anyerror!comp.Recipe {
             };
             p.values = items;
         },
+        .weighted => p.probability = try number(get(v, "p")),
         .integer, .affine, .boolean, .constant => {
             const leaf = try parseProgram(a, v);
             p.bounds = leaf.bounds;

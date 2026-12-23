@@ -18,10 +18,11 @@ pub const Value = union(enum) {
     set: []const Value,
 };
 
-pub const Kind = enum { integer, boolean, sample, constant, affine, tuple, branch, sequence, unique, set, tree, ipv4, ipv6, uuid };
+pub const Kind = enum { integer, boolean, weighted, sample, constant, affine, tuple, branch, sequence, unique, set, tree, ipv4, ipv6, uuid };
 
 pub const Recipe = struct {
     kind: Kind,
+    probability: f64 = 0.5,
     parts: []const Recipe = &.{},
     values: []const Value = &.{},
     bounds: h.Range = .{ .lo = 0, .hi = 1 },
@@ -48,6 +49,7 @@ pub const Recipe = struct {
                 if (p.parts.len != 1 or p.max_leaves == 0) return error.InvalidProgram;
                 if (p.max_depth > 64) return error.Unsupported;
             },
+            .weighted => if (!(p.probability >= 0 and p.probability <= 1)) return error.InvalidProgram,
             .sample => if (p.values.len == 0) return error.InvalidProgram,
             .branch => if (p.parts.len == 0) return error.InvalidProgram,
             .sequence => if (p.parts.len != 1) return error.InvalidProgram,
@@ -305,6 +307,11 @@ const Case = struct {
             .tree => try c.tree(p),
             .integer => .{ .integer = try c.integer(p.bounds) },
             .boolean => .{ .boolean = try c.boolean(0.5, null, false) },
+            .weighted => blk: {
+                const q = p.probability;
+                const forced: ?bool = if (q == 0 or q == 1) q == 1 else null;
+                break :blk .{ .boolean = try c.boolean(q, forced, false) };
+            },
             .sample => p.values[try c.index(p.values.len)],
             .constant => .{ .integer = p.offset },
             .affine => blk: {
@@ -745,4 +752,38 @@ test "network bounds and UUID masks survive failure replay" {
     var buf: tape.Buffer = undefined;
     try std.testing.expectEqualStrings(w.blob, try event.encode(&buf));
     try std.testing.expectError(error.InvalidProgram, check(std.testing.allocator, .{ .kind = .uuid, .version = 1, .allow_nil = true }, .{}));
+}
+
+test "nested weighted flags record forced choices without consuming random words" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const pair = Recipe{ .kind = .tuple, .parts = &.{
+        .{ .kind = .boolean },
+        .{ .kind = .weighted, .probability = 0.25 },
+    } };
+    const recipe = Recipe{ .kind = .tuple, .parts = &.{
+        .{ .kind = .weighted, .probability = 0 },
+        .{ .kind = .weighted, .probability = 1 },
+        pair,
+    } };
+    try recipe.validate(0);
+    for (0..32) |seed| {
+        var random = Stream.root(seed);
+        var reference = random;
+        var c = Case.init(arena.allocator(), &random, &.{}, false);
+        const fields = (try c.draw(&recipe)).array;
+        try std.testing.expect(!fields[0].boolean and fields[1].boolean);
+        try std.testing.expectEqual(reference.boolean(0.5), fields[2].array[0].boolean);
+        try std.testing.expectEqual(reference.boolean(0.25), fields[2].array[1].boolean);
+        try std.testing.expectEqual(reference.word(), random.word());
+        try std.testing.expectEqual(4, c.nodes.items.len);
+        for (c.nodes.items, [_]f64{ 0, 1, 0.5, 0.25 }, 0..) |node, q, i| {
+            try std.testing.expectEqual(q, node.probability);
+            try std.testing.expectEqual(i < 2, node.forced);
+        }
+    }
+    var strict = Case.init(arena.allocator(), null, &.{.{ .boolean = true }}, true);
+    try std.testing.expectError(error.InvalidReplay, strict.draw(&recipe));
+    const invalid = Recipe{ .kind = .weighted, .probability = std.math.nan(f64) };
+    try std.testing.expectError(error.InvalidProgram, invalid.validate(0));
 }

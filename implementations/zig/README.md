@@ -40,7 +40,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 55 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 56 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
 
 ## Native properties
 
@@ -89,6 +89,19 @@ The [mixed tuple campaign](../../properties/README.md#zig-mixed-tuples-and-empty
 checks repeated integers, affine copies, booleans and mixed samples.
 The fixed-size `Values` array now has 66 slots. Use `event.count` for the
 active length and `h.scalar(x)` to prepare a single replay value.
+
+## Nested weighted flags
+
+A `composite.Recipe` can carry a weighted flag inside a tuple.
+Use `.{ .kind = .weighted, .probability = 0.25 }` for a one-in-four
+draw. The sampler records probabilities zero and one as forced nodes
+without advancing the random stream. The [native test](src/composite.zig)
+compares the same pair of flags with and without this forced prefix,
+then checks that the next random words still agree.
+
+The worker matched all 192 histories across plain, forced, fair and
+weighted Boolean tuples with budgets through ten. This comparison does
+not exercise mutation after the tenth valid callback.
 
 ## Bounded lists
 
