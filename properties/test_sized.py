@@ -73,3 +73,15 @@ class SizedTests(unittest.TestCase):
             validate_sized(p, other[0])
         with self.assertRaisesRegex(ValueError, 'outside scalar domain'):
             validate_sized(decomposed, trace[0])
+
+    def test_sized_replay_omissions(self):
+        import json
+        from pathlib import Path
+        from oracle import scalar_ranges
+        path = Path(__file__).parent / 'reports/clever-sized.json'
+        programs = [case['program'] for batch in json.loads(path.read_text())['batches']
+                    for case in batch['inputs']]
+        self.assertEqual(len(programs), 480)
+        empty = [p for p in programs if p['kind'] != 'binary' and not scalar_ranges(p)]
+        self.assertEqual(len(empty), 10)
+        self.assertTrue(all(p['kind'] == 'text' and p['minimum'] == 0 for p in empty))

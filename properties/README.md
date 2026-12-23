@@ -4546,3 +4546,13 @@ python report_matrix.py reports/{blood-sized,v-sized,nim-strings,clojure-sized,r
     --out /tmp/clever-sized-history-matrix.json --worker clever "$c" --worker racket "racket ../implementations/racket/worker.rkt"
 python matrix.py --worker clever "$c" --out /tmp/clever-ranked.json
 ```
+
+For each input, force an immediate failure with shrinking disabled.
+[All 33 paths](reports/clever-sized-replay.json) reproduced the final
+event and decoded choices for the original, raw and compressed tapes.
+Each rejected 470 shortened tapes. The other ten inputs used empty
+alphabets, so there was no choice to remove.
+
+```bash
+python address_replay.py reports/clever-sized.json --out /tmp/clever-sized-replay.json "${all[@]}"
+```

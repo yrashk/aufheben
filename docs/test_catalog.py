@@ -432,6 +432,14 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(len(snippets), 3)
         self.assertEqual('\n\n'.join(snippets) + '\n', (package / 'example.blood').read_text())
 
+    def test_sized_replay_matches_generation(self):
+        directory = DOCS.parent / 'properties/reports'
+        generation = json.loads((directory / 'clever-sized-matrix.json').read_text())
+        replay = json.loads((directory / 'clever-sized-replay.json').read_text())
+        for key in ('revision', 'hegeltest', 'libhegel', 'sources'):
+            self.assertEqual(generation[key], replay[key])
+        self.assertEqual(replay['workers'], dict.fromkeys(generation['workers'], {'matched': 480}))
+
     def test_new_port_replays(self):
         from hashlib import sha256
         directory = DOCS.parent / 'properties/reports'
