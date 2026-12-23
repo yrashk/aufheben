@@ -47,3 +47,9 @@ A recorded retry can discard a completed tree. Replay consumes the retry
 flag even without a random source and retains the discarded choices in
 the trace. The regression tape first yields `-2`, then returns `[3, 0]`
 after all 11 choices. See the [replay checks](../../properties/README.md#recursive-failure-replay).
+
+The [address replay check](../../properties/address_replay.py) uses
+an unconditional failure after one IP address or UUID draw. The worker
+returns the consumed choices, including bits overwritten by UUID
+versioning. It rejects a missing final field. This check does not
+exercise address shrinking.

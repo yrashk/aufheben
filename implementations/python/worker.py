@@ -10,9 +10,9 @@ for line in sys.stdin:
         op = case.pop("op", "run")
         if op == "replay":
             p = case["program"]
-            if p["kind"] not in ("tree", "tuple", "integer", "affine", "list", "streams", "counted"):
+            if p["kind"] not in ("tree", "tuple", "ipv4", "ipv6", "uuid", "integer", "affine", "list", "streams", "counted"):
                 raise ValueError("unsupported replay program")
-            event = replay(p, case["blob"], fail_always=p["kind"] in ("tuple", "tree"))
+            event = replay(p, case["blob"], fail_always=p["kind"] in ("tuple", "tree", "ipv4", "ipv6", "uuid"))
             passing_replay = p["kind"] in ("list", "integer", "affine", "counted") and "fail_at" in p and event["verdict"] == "pass"
             if event["verdict"] != "fail" and not passing_replay:
                 raise ValueError("failure did not reproduce")

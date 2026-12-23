@@ -8,6 +8,20 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_address_failure_fields(self):
+        for program, values, draw in [
+            (dict(kind="uuid", version=1, allow_nil=False), [3, 16], "00000000000010038000000000000010"),
+            (dict(kind="uuid", version=0, allow_nil=True), [True], "0"*32),
+            (dict(kind="ipv6", mixed=True), [0, 0, 255, 1, 2, 3], "255.1.2.3"),
+            (dict(kind="ipv6", mixed=False), [1, 18, 2**121-1], "fd" + "ff"*15),
+            (dict(kind="ipv4", base=1, prefix=32), [1], "0.0.0.1"),
+        ]:
+            event = replay(program, blob(values), fail_always=True)
+            self.assertEqual(event["draws"], [draw])
+            self.assertEqual([n["value"] for n in event["choice_nodes"]], values)
+            with self.assertRaises(ValueError):
+                replay(program, blob(values[:-1]), fail_always=True)
+
     def test_only_forced_tree_stops_can_be_omitted(self):
         p = dict(kind="tree", depth=0, leaves=1, lo=1, hi=3)
         attempts = [False, 1, True, False, 2, True, False, 3]

@@ -42,3 +42,9 @@ uses the same [callback evaluation](src/main/java/dev/hegel/ShrinkTrials.java)
 as the list reducer. It probes smaller counts, continues truncated prefixes
 on independent child streams and reduces repeated elements together. The
 worker uses the public draw method during generation and replay.
+
+The [address replay check](../../properties/address_replay.py) uses
+an unconditional failure after one IP address or UUID draw. The worker
+returns the consumed choices, including bits overwritten by UUID
+versioning. It rejects a missing final field. This check does not
+exercise address shrinking.

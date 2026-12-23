@@ -36,3 +36,9 @@ integer draws as the public generator. For a failure the engine probes
 smaller counts through the callback, draws continuation suffixes on child
 streams and reduces repeated values together. The comparison worker
 preserves partial draws when a probe runs out of choices.
+
+The [address replay check](../../properties/address_replay.py) uses
+an unconditional failure after one IP address or UUID draw. The worker
+returns the consumed choices, including bits overwritten by UUID
+versioning. It rejects a missing final field. This check does not
+exercise address shrinking.

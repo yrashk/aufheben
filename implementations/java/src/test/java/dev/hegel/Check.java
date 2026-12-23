@@ -305,7 +305,7 @@ public final class Check {
         boolean counted = p.get("kind").getAsString().equals("counted");
         if (counted && (!supported(p) || !p.has("fail_at")))
             throw new IllegalArgumentException("Missing counted predicate or invalid bounds");
-        if (!counted && !list && !scalar && !Set.of("tuple", "tree").contains(p.get("kind").getAsString()))
+        if (!counted && !list && !scalar && !Set.of("tuple", "tree", "ipv4", "ipv6", "uuid").contains(p.get("kind").getAsString()))
             throw new IllegalArgumentException("Unsupported replay");
         var generator = counted ? null : compile(p);
         var output = new JsonObject();
@@ -314,7 +314,9 @@ public final class Check {
             var report = Hegel.run(tc -> {
                 var draw = counted ? drawCounted(tc,p) : tc.draw(generator);
                 var draws = counted ? tc.draws.values().stream().map(Check::encoded).toList()
-                    : List.of(list || scalar ? encoded(draw) : portableDraw(draw,tc));
+                    : List.of(list || scalar ? encoded(draw) :
+                        Set.of("ipv6", "uuid").contains(p.get("kind").getAsString())
+                            ? specialValue(draw) : portableDraw(draw,tc));
                 output.add("event",JSON.toJsonTree(Map.of("draws",draws,
                     "choice_nodes",choiceNodes(tc),"verdict","fail","phase","final")));
                 output.addProperty("blob",Tape.encode(tc.choices));

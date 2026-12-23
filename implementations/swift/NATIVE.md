@@ -115,3 +115,9 @@ The special network order follows the pinned core's `special.rs`
 ([MIT license](LICENSE.hegel)). Component choices enter the tape without
 registering individually copyable spans. The checker invokes the public
 factories and converts the typed results to portable strings.
+
+The [address replay check](../../properties/address_replay.py) uses
+an unconditional failure after one IP address or UUID draw. The worker
+returns the consumed choices, including bits overwritten by UUID
+versioning. It rejects a missing final field. This check does not
+exercise address shrinking.
