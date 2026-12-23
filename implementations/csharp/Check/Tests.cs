@@ -70,6 +70,15 @@ internal static class Tests
             Throws<DidNotReproduceException>(() => Property.Run(tc => Threshold(tc, 18), replay));
             Throws<DidNotReproduceException>(() => Property.Run(tc => tc.Clone().Draw(Generators.Booleans()), replay));
         }
+        // F258. The reduced list forces eight-bit codes in a seven-bit header.
+        int[] signed = [
+            -63, -1811, 6103, 428, 28664, -128, -2603, -2218,
+            32766, 417, -6769, 2983, -8, 12456, 27038, -2876,
+            -371, 6469, 2019, -407, -29, -20379, -24741, 335,
+            -981, -32768, 20419, -571, 17403, 8989, -3263
+        ];
+        Require(Blob.Encode(signed.Select(v => (object)new BigInteger(v)).ToArray()) ==
+            "AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw=");
         var x = BigInteger.One << 480;
         Require(Blob.Encode([new Blob.CloneRecord([x,x+1])]) ==
             "AXicpcwxDQBACMDA9pNf8IR/W5DgAG7oWIH/OkRy4yxkzwI8IgCa");

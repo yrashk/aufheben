@@ -78,7 +78,7 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 31 | 739 | 25,261 | 198 | 0 |
+| Shared engine | 32 | 739 | 25,261 | 198 | 0 |
 | Nassersala | 5 original + 13 local | 739 | 25,261 | 198 | 0 |
 | Semantical | 6 original + 14 local | 739 | 25,261 | 198 | 0 |
 
@@ -243,6 +243,14 @@ ten and empty minima tested through upper bound 32. It does not infer
 counted structure from an arbitrary loop. The short-tape encoder follows
 [miniz_oxide 0.8.9](LICENSE.miniz) for bodies up to 1,024 bytes. Longer
 bodies use zlib and can differ in compressed bytes.
+
+The [31-reading regression](../../properties/README.md#replay-signed-lists-across-a-compression-boundary)
+illustrates why two checks matter. Decoding must give back the readings,
+and encoding must reproduce the recording byte for byte. A code in the
+DEFLATE header would take eight bits. The shared Swift writer redistributes
+lengths to fit seven bits, breaking frequency ties by symbol. Run
+`swift test --filter limitedHeaderWidths` from this directory to check both
+directions.
 
 The matcher searches groups of three candidates and checks for a
 longer match at the next byte through length 127. The native regression

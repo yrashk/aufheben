@@ -16,7 +16,7 @@ internal sealed class ShortDeflate {
         }
     }
 
-    private static int[] widths(int[] counts, int minimum) {
+    private static int[] widths(int[] counts, int minimum, int limit = 15) {
         // Equal weights use symbol order and then creation order.
         var queue = new PriorityQueue<Tree,(int Weight,int Serial)>();
         int serial = counts.Length;
@@ -31,6 +31,30 @@ internal sealed class ShortDeflate {
         }
         int[] sizes = new int[minimum];
         if (queue.Count>0) depths(queue.Dequeue(),sizes,0);
+        if (sizes.Max() > limit) {
+            // Each split preserves space. Dropping a deepest code frees
+            // one slot while keeping the total number of leaves constant.
+            int[] bins = new int[limit+1];
+            int occupied = 0;
+            foreach (int width in sizes) if (width > 0) {
+                int k = Math.Min(width,limit);
+                bins[k]++;
+                occupied += 1 << (limit-k);
+            }
+            for (; occupied > (1 << limit); occupied--) {
+                bins[limit]--;
+                int k = limit-1;
+                while (bins[k]==0) k--;
+                bins[k]--;
+                bins[k+1]+=2;
+            }
+            int w = limit;
+            foreach (int i in Enumerable.Range(0,minimum).Where(i=>counts[i]>0).OrderBy(i=>counts[i])) {
+                while (bins[w]==0) w--;
+                sizes[i]=w;
+                bins[w]--;
+            }
+        }
         return sizes;
     }
 
@@ -84,15 +108,14 @@ internal sealed class ShortDeflate {
         }
     }
 
-    private bool header(int[] lit,int[] dist) {
+    private void header(int[] lit,int[] dist) {
         int[] both = new int[lit.Length+dist.Length];
         Array.Copy(lit,0,both,0,lit.Length);
         Array.Copy(dist,0,both,lit.Length,dist.Length);
         var packed=runs(both);
         int[] counts=new int[19];
         foreach (var t in packed) counts[t.symbol]++;
-        int[] sizes=widths(counts,19);
-        foreach (int v in sizes) if (v>7) return false;
+        int[] sizes=widths(counts,19,7);
         int[] table=codes(sizes);
         int n=4;
         for (int j=4; j<19; j++) if (sizes[order[j]]>0) n=j+1;
@@ -105,7 +128,6 @@ internal sealed class ShortDeflate {
             emit(table[t.symbol],sizes[t.symbol]);
             emit(t.value,t.extra);
         }
-        return true;
     }
 
     // raw[0] is the envelope tag. Offset zero of the body is the empty chain.
@@ -169,7 +191,7 @@ internal sealed class ShortDeflate {
             }
             lit=widths(lit,257);
             dist=widths(dist,1);
-            if (!header(lit,dist)) return null;
+            header(lit,dist);
         }
         int[] literals=codes(lit), offsets=codes(dist);
         foreach (var t in items) {

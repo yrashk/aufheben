@@ -60,9 +60,10 @@ enum ShortDeflate {
         return result
     }
 
-    private static func widths(_ symbols: [Int], minimum: Int) -> [Int] {
+    private static func widths(_ symbols: [Int], minimum: Int, limit: Int = 15) -> [Int] {
         var result = Array(repeating:0,count:max(minimum,(symbols.max() ?? -1)+1))
-        var heap = Dictionary(grouping:symbols,by: { $0 }).map { ($0.value.count,$0.key,[$0.key]) }
+        let counts = Dictionary(grouping: symbols, by: { $0 }).mapValues { $0.count }
+        var heap = counts.map { ($0.value,$0.key,[$0.key]) }
         if heap.count == 1 { result[heap[0].1] = 1 }
         var next = result.count
         while heap.count > 1 {
@@ -72,6 +73,32 @@ enum ShortDeflate {
             for i in leaves { result[i] += 1 }
             heap.append((a.0+b.0,next,leaves))
             next += 1
+        }
+        if result.contains(where: { $0 > limit }) {
+            // Clamping can overfill the tree. Each shorter code split
+            // preserves space, and dropping a deepest leaf frees one slot.
+            var bins = Array(repeating: 0, count: limit+1)
+            var occupied = 0
+            for width in result where width > 0 {
+                let k = min(width,limit)
+                bins[k] += 1
+                occupied += 1 << (limit-k)
+            }
+            while occupied > (1 << limit) {
+                bins[limit] -= 1
+                var k = limit-1
+                while bins[k] == 0 { k -= 1 }
+                bins[k] -= 1
+                bins[k+1] += 2
+                occupied -= 1
+            }
+            let ranked = counts.sorted { ($0.value,$0.key) < ($1.value,$1.key) }
+            var width = limit
+            for (symbol,_) in ranked {
+                while bins[width] == 0 { width -= 1 }
+                result[symbol] = width
+                bins[width] -= 1
+            }
         }
         return result
     }
@@ -132,8 +159,7 @@ enum ShortDeflate {
             lit = widths(items.map { $0.symbol },minimum:257)
             dist = widths(items.filter { $0.distance > 0 }.map { index($0.distance) },minimum:1)
             let packed = runs(lit+dist)
-            let widths = widths(packed.map { $0.0 },minimum:19)
-            guard widths.allSatisfy({ $0 <= 7 }) else { return nil }
+            let widths = widths(packed.map { $0.0 },minimum:19,limit:7)
             let table = codes(widths)
             let count = max(4,order.lastIndex { widths[$0] != 0 }! + 1)
             emit(5,3)

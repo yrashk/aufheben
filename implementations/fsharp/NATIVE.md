@@ -27,9 +27,26 @@ paths are mapped and how to interpret the output.
 
 The [native writer](Hegel/ShortDeflate.fs) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 1,024 bytes. Longer bodies and
-exceptional code tables use the existing compressor. Exact output there
-is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+48 bytes and computes dynamic codes through 1,024 bytes. Longer bodies
+use the existing compressor. Exact output there is still unverified.
+See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+
+**Why compare compressed bytes?** The 31 readings in the
+[signed-list regression](../../properties/README.md#replay-signed-lists-across-a-compression-boundary)
+come back unchanged even if a different compressor writes the recording.
+An exact replay also preserves the recording itself. Here a code in the
+DEFLATE header would need eight bits. The native writer redistributes code
+lengths to fit seven bits and uses symbol order to break frequency ties.
+
+After `./test.sh`, run this from `properties/` with the oracle environment
+active. The `raised` case checks that increasing the failure threshold by
+one makes the property pass while the recording stays identical.
+
+```sh
+python signed_lists.py --group reduced --change raised \
+  --worker fsharp 'dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll' \
+  --out /tmp/fsharp-signed.json
+```
 
 ## Counted sequences
 

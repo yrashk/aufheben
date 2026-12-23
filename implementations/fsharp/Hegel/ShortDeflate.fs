@@ -10,7 +10,7 @@ module internal ShortDeflate =
     let private order = [|16;17;18;0;8;7;9;6;10;5;11;4;12;3;13;2;14;1;15|]
     let private slot table x = Array.findIndexBack (fun v -> v <= x) table
 
-    let private widths minimum symbols =
+    let private widths minimum limit symbols =
         let counts = Seq.countBy id symbols |> Seq.toList
         let size = List.fold (fun n (i,_) -> max n (i+1)) minimum counts
         let sizes = Array.zeroCreate size
@@ -24,6 +24,26 @@ module internal ShortDeflate =
                 for i in group do sizes[i] <- sizes[i]+1
                 merge (serial+1) ((a+b,serial,group)::tail)
         counts |> List.map (fun (i,n) -> n,i,[i]) |> merge size
+        if Array.max sizes > limit then
+            // Clamp depths, then free one excess slot per split and removal.
+            let bins = Array.zeroCreate (limit+1)
+            let mutable occupied = 0
+            for width in sizes do
+                if width > 0 then
+                    let k = min width limit
+                    bins[k] <- bins[k]+1
+                    occupied <- occupied + (1 <<< (limit-k))
+            for _ in 1 .. occupied - (1 <<< limit) do
+                bins[limit] <- bins[limit]-1
+                let mutable k = limit-1
+                while bins[k]=0 do k <- k-1
+                bins[k] <- bins[k]-1
+                bins[k+1] <- bins[k+1]+2
+            let mutable w = limit
+            for i,_ in List.sortBy (fun (i,n) -> n,i) counts do
+                while bins[w]=0 do w <- w-1
+                sizes[i] <- w
+                bins[w] <- bins[w]-1
         sizes
 
     let private codes (sizes:int[]) =
@@ -112,44 +132,39 @@ module internal ShortDeflate =
         output.WriteByte(120uy)
         output.WriteByte(156uy)
         let items = tokens data
-        let tables =
+        let lit,dist =
             if data.Length-1<48 then
                 emit 3 3
                 let lit = Array.init 288 (fun i -> if i<144 then 8 elif i<256 then 9 elif i<280 then 7 else 8)
-                Some(lit,Array.create 32 5)
+                lit,Array.create 32 5
             else
-                let lit = widths 257 (items |> Seq.map (fun (v,_,_) -> v))
-                let dist = widths 1 (seq { for _,_,d in items do if d>0 then yield slot distances d })
+                let lit = widths 257 15 (items |> Seq.map (fun (v,_,_) -> v))
+                let dist = widths 1 15 (seq { for _,_,d in items do if d>0 then yield slot distances d })
                 let packed = runs (Array.append lit dist)
-                let sizes = widths 19 (packed |> Seq.map (fun (v,_,_) -> v))
-                if Array.max sizes>7 then None
-                else
-                    let table = codes sizes
-                    let count = max 4 (1+Array.findIndexBack (fun i -> sizes[i]>0) order)
-                    emit 5 3
-                    emit (lit.Length-257) 5
-                    emit (dist.Length-1) 5
-                    emit (count-4) 4
-                    for i in 0..count-1 do emit sizes[order[i]] 3
-                    for v,x,w in packed do
-                        emit table[v] sizes[v]
-                        emit x w
-                    Some(lit,dist)
-        match tables with
-        | None -> None
-        | Some(lit,dist) ->
-            let literals,offsets = codes lit,codes dist
-            for v,n,d in items do
-                emit literals[v] lit[v]
-                if d>0 then
-                    let i,j = v-257,slot distances d
-                    emit (n-lengths[i]) (if i=28 then 0 else max 0 (i/4-1))
-                    emit offsets[j] dist[j]
-                    emit (d-distances[j]) (max 0 (j/2-1))
-            if used>0 then output.WriteByte(byte bits)
-            let mutable a,b = 1,0
-            for i in 1..data.Length-1 do
-                a <- (a+int data[i])%65521
-                b <- (b+a)%65521
-            for v in [b >>> 8;b;a >>> 8;a] do output.WriteByte(byte v)
-            Some(if output.Length<int64 data.Length then output.ToArray() else data)
+                let sizes = widths 19 7 (packed |> Seq.map (fun (v,_,_) -> v))
+                let table = codes sizes
+                let count = max 4 (1+Array.findIndexBack (fun i -> sizes[i]>0) order)
+                emit 5 3
+                emit (lit.Length-257) 5
+                emit (dist.Length-1) 5
+                emit (count-4) 4
+                for i in 0..count-1 do emit sizes[order[i]] 3
+                for v,x,w in packed do
+                    emit table[v] sizes[v]
+                    emit x w
+                lit,dist
+        let literals,offsets = codes lit,codes dist
+        for v,n,d in items do
+            emit literals[v] lit[v]
+            if d>0 then
+                let i,j = v-257,slot distances d
+                emit (n-lengths[i]) (if i=28 then 0 else max 0 (i/4-1))
+                emit offsets[j] dist[j]
+                emit (d-distances[j]) (max 0 (j/2-1))
+        if used>0 then output.WriteByte(byte bits)
+        let mutable a,b = 1,0
+        for i in 1..data.Length-1 do
+            a <- (a+int data[i])%65521
+            b <- (b+a)%65521
+        for v in [b >>> 8;b;a >>> 8;a] do output.WriteByte(byte v)
+        Some(if output.Length<int64 data.Length then output.ToArray() else data)
