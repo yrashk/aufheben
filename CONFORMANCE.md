@@ -3332,3 +3332,13 @@ passed, for 13,824 matches. All 576 injected boundary choices reproduced
 and the corresponding 576 changed-domain controls were rejected. These
 checks cover unconditional failure replay. General float shrinking and
 broader frontend API compatibility remain open.
+
+The [Rust adaptation](implementations/rust/adapted/README.md#public-float-generators)
+also passed the pinned float test macro for both widths, 24 tests in
+total. After adding builder flags, each Rust path again matched 739
+frozen runs, 25,261 callbacks, 198 failure replays, 2,169 float histories,
+864 replay probes and 36 boundary pairs. With the same two workers,
+repeating the [mixed campaign](properties/README.md#floating-point-generation-and-standalone-replay)
+with `--seed 1452071 --cases 128` yielded 133 matches per path including
+five fixed probes, with 17 raw and 116 compressed tapes. These worker
+counts measure the shared engine. The builder has its own native tests.

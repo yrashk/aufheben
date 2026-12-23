@@ -97,3 +97,15 @@ Both paths use the local [float sampler](src/floats.rs). It implements
 the same category schedule as the independent Python engine, retaining
 the original binary64 bits in the [tape codec](src/blob.rs). The adapted
 case exposes this method through its existing borrow of the native case.
+
+### Adapted float API
+
+The [numeric module](adapted/src/generators/numeric.rs) retains the float
+trait, builder, signed-zero ordering, parameter cache and validation from
+the [pinned frontend](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust/src/generators/numeric.rs).
+Argument errors use Rust panics. The local sampler adjusts exclusive
+bounds at the chosen width and records the effective constraints. The
+[optional generator](adapted/src/generators/combinators.rs) draws the
+presence flag and inner value locally without the upstream printer.
+The first 165 lines of [the upstream float tests](adapted/tests/numbers/test_floats.rs)
+exercise both widths with the local [test helpers](adapted/tests/upstream.rs).

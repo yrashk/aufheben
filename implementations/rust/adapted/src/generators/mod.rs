@@ -5,10 +5,10 @@ mod generators;
 mod misc;
 mod numeric;
 pub use collections::{VecGenerator, vecs};
-pub use combinators::{SampledFromGenerator, sampled_from};
+pub use combinators::{OptionalGenerator, SampledFromGenerator, optional, sampled_from};
 pub use generators::{FlatMapped, Generator, Mapped};
 pub use misc::{BoolGenerator, JustGenerator, booleans, just, unit, weighted_booleans};
-pub use numeric::{Integer, IntegerGenerator, integers};
+pub use numeric::{Float, FloatGenerator, Integer, IntegerGenerator, floats, integers};
 
 // Upstream labels are FNV-1a over UTF-8 names or concatenated little-endian words.
 // Compute them locally without a runtime label service.

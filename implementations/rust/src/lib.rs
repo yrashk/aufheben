@@ -27,6 +27,8 @@ pub enum Choice {
         lo: f64,
         hi: f64,
         snm: f64,
+        allow_nan: bool,
+        allow_infinity: bool,
         value: f64,
     },
     Bytes {
