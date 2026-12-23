@@ -327,11 +327,21 @@ public final class TestCase {
         return value;
     }
 
+    void forcedTreeStop(double probability) {
+        if (tape!=null) tape.forcedTreeSlot();
+        spans.add(new Span(BOOL_SLOT,choices.size(),choices.size()+1,false));
+        choices.add(new Choice(probability,false,true));
+    }
+
     // The end-of-attempt decision is observable but consumes no random word.
     boolean retryDecision(boolean retry, boolean forced) {
         Object proposal = proposed();
-        boolean again = tape!=null ? tape.next(forced ? 0 : .5) :
-            !forced && (proposal!=null ? !Boolean.FALSE.equals(proposal) : rng!=null && retry);
+        if (forced) {
+            forcedTreeStop(.5);
+            return false;
+        }
+        boolean again = tape!=null ? tape.next(.5) :
+            proposal!=null ? !Boolean.FALSE.equals(proposal) : rng!=null && retry;
         spans.add(new Span(BOOL_SLOT,choices.size(),choices.size()+1,false));
         choices.add(new Choice(.5,again,forced));
         return again;

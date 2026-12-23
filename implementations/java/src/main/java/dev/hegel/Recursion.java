@@ -73,6 +73,10 @@ final class Recursion {
                 q = depth<p.boundary() ? GROW : depth==p.boundary() ? p.middle() : tail;
             }
         }
+        if (q==0) {
+            tc.forcedTreeStop(q);
+            return false;
+        }
         if (!tc.generateBoolean(q)) return false;
         path.push(new Branch(depth));
         return true;

@@ -55,7 +55,7 @@ export function recursiveValue<T>(
           q = depth < boundary ? 0.95 : depth === boundary ? middle : tail;
         }
       }
-      if (tc.span("raw-boolean", () => tc.boolean(q))) {
+      if (tc.span("raw-boolean", () => (q === 0 ? tc.forcedTreeStop(q) : tc.boolean(q)))) {
         let count = 0;
         const result = branch(() => {
           count++;

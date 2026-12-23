@@ -43,7 +43,7 @@ module Hegel
       ensure
         tc.close
       end
-      expected = phase == "final" && tape ? tape.first(tc.values.size) : tape
+      expected = phase == "final" && tape ? tc.normalize_tree_slots(tape.first(tc.values.size)) : tape
       # An empty child can stop a partial replay before the other child
       # consumes its record. Complete replays still validate every child.
       incomplete = partial && verdict == "interrupted"

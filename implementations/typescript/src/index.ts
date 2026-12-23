@@ -137,13 +137,18 @@ export class TestCase {
       return Number(value);
     });
   }
+  // Forced tree stops take one slot even if the tape ends there.
+  forcedTreeStop(p: number) {
+    this.nodes.push({ type: "boolean", value: false, was_forced: true, constraints: { p } });
+    return false;
+  }
   reprice(suggested: boolean, forced: boolean) {
     return this.span("raw-boolean", () => {
+      if (forced) return this.forcedTreeStop(0.5);
       const prefix = this.tape?.[this.nodes.length];
-      if (this.tape && !this.rng && (typeof prefix !== "boolean" || (forced && prefix)))
+      if (this.tape && !this.rng && typeof prefix !== "boolean")
         throw new InvalidReplay("invalid recursion retry");
-      const value =
-        !forced && (prefix !== undefined ? prefix !== false : this.rng !== null && suggested);
+      const value = prefix !== undefined ? prefix !== false : this.rng !== null && suggested;
       this.nodes.push({
         type: "boolean",
         value,

@@ -117,25 +117,36 @@ final class Tape {
         // Decoding is lazy. Validate the unused suffix without imposing
         // generator constraints on choices the callback never requested.
         while (count>0 && data.hasRemaining()) {
-            switch (data.get(data.position())) {
-                case 0 -> integer(null, null);
-                case 1 -> next(0.5);
-                case 2 -> floating();
-                case 3 -> bytes(0, Integer.MAX_VALUE);
-                case 4 -> text(0, Integer.MAX_VALUE, null);
-                case 5 -> {
-                    if (depth >= 100 || data.remaining() < 5)
-                        throw new DidNotReproduceException("Invalid clone");
-                    data.get();
-                    int remaining = count - 1;
-                    count = data.getInt();
-                    finish(depth + 1);
-                    count = remaining;
-                }
-                default -> throw new DidNotReproduceException("Unknown choice type");
-            }
+            skipChoice(depth);
         }
         if (count!=0) throw new DidNotReproduceException("Invalid choice count");
+    }
+
+    // A forced tree decision consumes a slot if present. Validate its
+    // encoding without imposing the Boolean constraint on the old value.
+    void forcedTreeSlot() {
+        if (count > 0) skipChoice(0);
+    }
+
+    private void skipChoice(int depth) {
+        if (!data.hasRemaining()) throw new DidNotReproduceException("Truncated choice");
+        switch (data.get(data.position())) {
+            case 0 -> integer(null, null);
+            case 1 -> next(0.5);
+            case 2 -> floating();
+            case 3 -> bytes(0, Integer.MAX_VALUE);
+            case 4 -> text(0, Integer.MAX_VALUE, null);
+            case 5 -> {
+                if (depth >= 100 || data.remaining() < 5)
+                    throw new DidNotReproduceException("Invalid clone");
+                data.get();
+                int remaining = count - 1;
+                count = data.getInt();
+                finish(depth + 1);
+                count = remaining;
+            }
+            default -> throw new DidNotReproduceException("Unknown choice type");
+        }
     }
 
     private static void writeInt(ByteArrayOutputStream out, int n) {

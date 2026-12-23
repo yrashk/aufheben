@@ -157,6 +157,23 @@ class NativeTest < Minitest::Test
     end
   end
 
+  def test_worker_tree_replay_canonicalizes_only_forced_slots
+    program = {kind: "tree", depth: 0, leaves: 1, lo: 1, hi: 3}
+    req = {op: "replay", program: program}
+    # At depth zero all branch choices are forced. After two completed
+    # retries the last stop is forced, even if no tape entry remains.
+    records = [2, 1, true, true, 2, true, false, 3]
+    [records, records + [true], records + [1]].each do |xs|
+      result = Portable.run(req.merge(blob: Hegel::Blob.encode(xs)))
+      assert_equal [3], result[:event][:draws]
+      assert result[:event][:choice_nodes].last[:was_forced]
+      assert_equal [false, 1, true, false, 2, true, false, 3, false], Hegel::Blob.decode(result[:blob])
+    end
+    assert_raises(Hegel::ReproductionMismatch) do
+      Portable.run(req.merge(blob: Hegel::Blob.encode(records.first(5))))
+    end
+  end
+
   def test_worker_tree_replay_keeps_abandoned_attempts
     program = {kind: "tree", depth: 10, leaves: 1, lo: 0, hi: 3}
     # The first attempt draws 3 and exhausts the budget at the right child.
@@ -167,7 +184,7 @@ class NativeTest < Minitest::Test
     assert_equal [0], event[:draws]
     assert_equal event.merge(phase: "final", verdict: "fail"), replay[:event]
     assert_equal tape, Hegel::Blob.decode(replay[:blob])
-    # A complete value without its final retry marker is an incomplete draw.
+    # An ordinary retry marker is required even after a complete value.
     assert_raises(Hegel::ReproductionMismatch) do
       Portable.run(request.merge(blob: Hegel::Blob.encode(tape[0...-1])))
     end

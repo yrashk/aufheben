@@ -92,8 +92,11 @@ The shared worker accepts `op: "replay"` for a tree and fails immediately
 after a complete draw, as it does for a tuple. Both Ruby paths matched
 [96 tree programs](../../properties/reports/tree-varied.json) at a
 one-example budget, including reverse replay by the reference core.
-Both accepted the raw and compressed forms and rejected tapes without
-the final retry marker. Run from `properties/` in the oracle environment.
+Both accepted the raw and compressed forms and rejected missing ordinary
+retry markers. At the depth limit and after two completed retries the
+engine records a forced false decision. It consumes a supplied slot
+regardless of its value, or supplies the decision at the end of the tape.
+Run from `properties/` in the oracle environment.
 
 ```bash
 python tree_replay.py reports/tree-varied.json \

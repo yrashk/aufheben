@@ -43,11 +43,19 @@ public sealed partial class TestCase
         return (int)n;
     });
 
+    // Forced decisions occupy one slot but take their value from the tree.
+    internal bool ForcedTreeStop(double p)
+    {
+        Nodes.Add(new("boolean", false, true, new { p }));
+        return false;
+    }
+
     internal bool Retry(bool suggested, bool forced) => Span("bool", () =>
     {
-        if (strict && (Nodes.Count >= prefix.Length || prefix[Nodes.Count] is not bool v || (forced && v)))
+        if (forced) return ForcedTreeStop(0.5);
+        if (strict && (Nodes.Count >= prefix.Length || prefix[Nodes.Count] is not bool))
             throw new DidNotReproduceException("Invalid recursion retry");
-        bool value = !forced && (Nodes.Count < prefix.Length ? prefix[Nodes.Count] is not false : rng != null && suggested);
+        bool value = Nodes.Count < prefix.Length ? prefix[Nodes.Count] is not false : rng != null && suggested;
         Nodes.Add(new("boolean", value, forced, new { p = 0.5 }));
         return value;
     });
@@ -92,7 +100,7 @@ internal sealed class Recursion<T>(TestCase tc, Generator<T> leaf, Func<Generato
         return level < profile.Level ? Grow : level == profile.Level ? profile.Middle : tail;
     }
 
-    bool Coin(double p) => tc.Span("bool", () => tc.Boolean(p, p == 0 ? false : null));
+    bool Coin(double p) => tc.Span("bool", () => p == 0 ? tc.ForcedTreeStop(p) : tc.Boolean(p));
 
     T Subtree(int level)
     {

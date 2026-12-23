@@ -17,10 +17,25 @@ module Hegel
       end
     end
 
+    # Record the forced value even if the slot is missing or holds a
+    # different choice. Validate all ordinary positions as usual.
+    def forced_tree_stop(p)
+      raise Interrupted if @choice_limit && @nodes.size >= @choice_limit
+      (@forced_tree_slots ||= []) << @nodes.size if @tape && !@rng
+      @nodes << {type: "boolean", value: false, was_forced: true, constraints: {p: p}}
+      false
+    end
+
+    def normalize_tree_slots(tape)
+      return tape unless @forced_tree_slots
+      tape.dup.tap { |xs| @forced_tree_slots.each { |i| xs[i] = false } }
+    end
+
     def recursion_retry(suggested, forced)
       span(:bool) do
+        next forced_tree_stop(0.5) if forced
         v = prefix
-        value = !forced && (v.nil? ? !!@rng && suggested : v != false)
+        value = v.nil? ? !!@rng && suggested : v != false
         @nodes << {type: "boolean", value:, was_forced: forced, constraints: {p: 0.5}}
         value
       end
@@ -69,7 +84,7 @@ module Hegel
     end
 
     def coin(p)
-      @tc.span(:bool) { @tc.boolean(p, p.zero? ? false : nil) }
+      @tc.span(:bool) { p.zero? ? @tc.forced_tree_stop(p) : @tc.boolean(p) }
     end
 
     def subtree(depth)
