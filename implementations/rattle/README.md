@@ -313,8 +313,8 @@ After both fixes the native verifier matched 545 of 739 generation
 histories and all 198 failure replays. It skipped 194 histories. All
 1,042 valid scalar probes matched exactly and 640 invalid probes were
 rejected. AnTT checked 33 total declarations including signed projection.
-The floating-point operations, multiword product, random word consumption,
-compression decisions and full search schedule remain empirically tested.
+At that revision the floating-point operations, multiword product, random word consumption,
+compression decisions and full search schedule had test evidence only.
 
 At 888666c the [matrix](../../properties/reports/matrix.json) matched
 335 requests including all six in 54 of 170 families. The other 685
@@ -404,3 +404,23 @@ complete families. The 364 other requests were unsupported. All
 [368 fresh stream programs](../../properties/README.md#rattle-stream-reductions)
 matched as did all 128 Boolean boundary requests introduced in 4387d66.
 The verifier still skips 130 frozen generation histories.
+
+## Uniform fallback proof
+
+The current sampler uses Rattle's 128-bit carrying multiplication in
+place of the earlier hand-split word product. Let B = 2^128, w be
+the first word, e a possible second word and n the population.
+AnTT checked that `uniform_index(w, e, n)` equals
+⌊((wB + e)n) / B²⌋ in unbounded natural arithmetic and lies below n
+for positive n. This includes the branch which ignores e. The proof
+of `need_correction` gives the exact cut on the low residue.
+`cardinality64` and `translate64` cover the full signed interval and
+reject every excess offset. Uniformity of input words and equivalence
+of the floating-point path remain assumptions outside these theorems.
+
+In a separate copy replacing `return high + 1` by `return high` failed
+the second return clause of `uniform_index`. The test uses n = 3,
+w = (B−1)/3 and e = B−1, for which the correction raises zero to one.
+The unchanged build checked 46 total declarations and passed 31 native
+tests. All 656 previously matched matrix requests and all 198 frozen
+replays still matched.

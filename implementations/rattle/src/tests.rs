@@ -225,3 +225,20 @@ fn signed_record_boundaries_and_closed_windows() {
         assert!(crate::fails_window(i64::MIN, i64::MAX, x));
     }
 }
+
+#[test]
+fn full_span_translation_rejects_the_first_excess_offset() {
+    for lo in [i64::MIN, -1, 0, 1, i64::MAX] {
+        for hi in [i64::MIN, -1, 0, 1, i64::MAX] {
+            let size = crate::cardinality64(lo, hi);
+            assert_eq!(crate::translate64(lo, hi, size), None);
+            assert_eq!(crate::translate64(lo, hi, u128::MAX), None);
+            if lo <= hi {
+                assert_eq!(crate::translate64(lo, hi, 0), Some(lo));
+                assert_eq!(crate::translate64(lo, hi, size - 1), Some(hi));
+            } else {
+                assert_eq!(size, 0);
+            }
+        }
+    }
+}

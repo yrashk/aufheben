@@ -13,36 +13,21 @@ fn mix(seed: u64) -> u64 {
     second ^ (second >> 31)
 }
 
-// Each partial product fits in one word. Split the cross terms before
-// summation so that even the all-ones product retains every carry.
-fn multiply(a: u64, b: u64) -> (u64, u64) {
-    let mask = 0xffffffff;
-    let low = (a & mask) * (b & mask);
-    let left = (a >> 32) * (b & mask);
-    let right = (a & mask) * (b >> 32);
-    let middle = (left & mask) + (right & mask) + (low >> 32);
-    let high = (a >> 32) * (b >> 32) + (left >> 32) + (right >> 32) + (middle >> 32);
-    (high, (middle << 32) | (low & mask))
-}
-
 impl Words {
-    // Low word first. Keep both residual words for the rare correction.
-    fn product(&mut self, count: u64) -> (u64, u64, u64) {
-        let (carry, low) = multiply(self.next(), count);
-        let (top, high) = multiply(self.next(), count);
-        let sum = high.wrapping_add(carry);
-        (top + (sum < high) as u64, sum, low)
+    fn pair(&mut self) -> u128 {
+        let low = self.next() as u128;
+        low | ((self.next() as u128) << 64)
     }
 
-    fn uniform(&mut self, count: u64) -> u64 {
-        let (index, high, low) = self.product(count);
-        if high == u64::MAX && low > count.wrapping_neg() {
-            let extra = self.product(count).0;
-            if low.wrapping_add(extra) < low {
-                return index + 1;
-            }
-        }
-        index
+    fn uniform(&mut self, count: u128) -> u128 {
+        let word = self.pair();
+        let low = crate::scale_word(word, count).0;
+        let extra = if crate::need_correction(low, count) {
+            self.pair()
+        } else {
+            0
+        };
+        crate::uniform_index(word, extra, count)
     }
 
     fn next(&mut self) -> u64 {
@@ -331,7 +316,7 @@ impl Case {
             return crate::project_i64(lo, hi, 0);
         }
         let u = self.words.fraction();
-        let span = (hi as u64).wrapping_sub(lo as u64);
+        let span = crate::cardinality64(lo, hi) - 1;
         if span < 256 {
             let mut pool = landmarks(lo, hi, false);
             pool.extend(landmarks(lo, hi, true));
@@ -360,8 +345,8 @@ impl Case {
         let left = cumulative(lo as f64 - 0.5);
         let mass = cumulative(hi as f64 + 0.5) - left;
         if mass < 1e-13 {
-            let offset = self.words.uniform(span.checked_add(1)?);
-            return crate::replay_i64(lo, hi, lo.wrapping_add(offset as i64));
+            let offset = self.words.uniform(span + 1);
+            return crate::translate64(lo, hi, offset);
         }
         let rounded = inverse(left + mass * self.words.fraction()).round() as i64;
         crate::project_i64(lo, hi, rounded)
@@ -418,11 +403,19 @@ impl Runner {
 
 #[test]
 fn uniform_product_carries() {
-    assert_eq!(multiply(u64::MAX, u64::MAX), (u64::MAX - 1, 1));
-    assert_eq!(multiply(1 << 63, 2), (1, 0));
-    assert_eq!(multiply(0xffffffff, 0xffffffff), (0, 0xfffffffe00000001));
+    assert_eq!(crate::scale_word(u128::MAX, u128::MAX), (1, u128::MAX - 1));
+    assert_eq!(crate::scale_word(1 << 127, 2), (0, 1));
+    assert_eq!(
+        crate::scale_word(0xffffffff, 0xffffffff),
+        (0xfffffffe00000001, 0)
+    );
+    // 3 * ((2^128-1)/3) leaves an all-ones residue.
+    let word = u128::MAX / 3;
+    assert!(crate::need_correction(u128::MAX, 3));
+    assert_eq!(crate::uniform_index(word, 0, 3), 0);
+    assert_eq!(crate::uniform_index(word, u128::MAX, 3), 1);
     let mut words = Words { s: [1, 2, 3, 4] };
-    for count in [1, 2, 255, 256, 65537, 1 << 63, u64::MAX] {
+    for count in [1, 2, 255, 256, 65537, 1 << 63, u64::MAX as u128, u128::MAX] {
         for _ in 0..512 {
             assert!(words.uniform(count) < count);
         }
