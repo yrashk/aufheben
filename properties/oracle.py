@@ -76,7 +76,13 @@ def generator(p):
     if kind == "text":
         return g.text(p.get("alphabet"), **sizes)
     if kind == "float":
-        return g.floats(p.get("lo"), p.get("hi"), width=p["width"])
+        bounds = {}
+        for key, name in (("lo", "min_value"), ("hi", "max_value")):
+            if p.get(key + "_open"):
+                name += "_exclusive"
+            if key in p:
+                bounds[name] = p[key]
+        return g.floats(width=p["width"], **bounds)
     if kind == "permutation":
         return g.permutations(p["values"])
     if kind == "subsequence":
@@ -673,6 +679,18 @@ def validate_float(p, event, tape=None):
     node, = event["choice_nodes"]
     lo, hi = float(p.get("lo", -math.inf)), float(p.get("hi", math.inf))
     normal, tiny = {32: (2.**-126, 2.**-149), 64: (2.**-1022, 2.**-1074)}[p["width"]]
+    def next_up(x):
+        if p["width"] == 64:
+            return math.nextafter(x, math.inf)
+        if x == 0:
+            return tiny
+        pattern, = struct.unpack(">I", struct.pack(">f", x))
+        return struct.unpack(">f", struct.pack(">I", pattern + (1 if x > 0 else -1)))[0]
+
+    if p.get("lo_open"):
+        lo = next_up(lo)
+    if p.get("hi_open"):
+        hi = -next_up(-hi)
     minimum = tiny if lo < normal and hi > -normal else normal
 
     def bits(x):

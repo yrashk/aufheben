@@ -1,0 +1,2583 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "6a8ce4ca9691e1d0f06e813f66e011f25aea894f",
+  "sources": {
+    "float-open-both.json": {
+      "count": 64,
+      "sha256": "ab9fd919fe74a596421ad0390642831229f18e94c5f0a01a79a54023a1fb1ee3",
+      "start": 192
+    },
+    "float-open-closed.json": {
+      "count": 64,
+      "sha256": "9a5f445f4ec35dfda4c33e088aabaf9592621bc4f68b55135be55670a9933260",
+      "start": 0
+    },
+    "float-open-lower.json": {
+      "count": 64,
+      "sha256": "b1170ce0be347b59e9cd8d3846c871fd4335aacd9d151befb0fe763126ecd682",
+      "start": 64
+    },
+    "float-open-upper.json": {
+      "count": 64,
+      "sha256": "8724428101fa843a1c1fcb893a4da79de16921087218e277ba3472fd44f9427e",
+      "start": 128
+    }
+  },
+  "workers": {
+    "clojure": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "clojure-adapted": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "cpp": {
+      "float-open-both.json": {
+        "differences": 0,
+        "error": {
+          "index": 192,
+          "message": "unsupported program"
+        },
+        "errors": 64,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "differences": 0,
+        "error": {
+          "index": 64,
+          "message": "unsupported program"
+        },
+        "errors": 64,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "differences": 0,
+        "error": {
+          "index": 128,
+          "message": "unsupported program"
+        },
+        "errors": 64,
+        "matched": 0
+      }
+    },
+    "cpp-adapted": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "csharp": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "elixir": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "elixir-adapted": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "erlang": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "fsharp": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "go": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "haskell": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "java": {
+      "float-open-both.json": {
+        "differences": 0,
+        "error": {
+          "index": 192,
+          "message": "java.lang.IllegalArgumentException: Unsupported program"
+        },
+        "errors": 64,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "differences": 0,
+        "error": {
+          "index": 64,
+          "message": "java.lang.IllegalArgumentException: Unsupported program"
+        },
+        "errors": 64,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "differences": 0,
+        "error": {
+          "index": 128,
+          "message": "java.lang.IllegalArgumentException: Unsupported program"
+        },
+        "errors": 64,
+        "matched": 0
+      }
+    },
+    "julia": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "lean": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "nassersala": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "nim": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "ocaml": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "ocaml-adapted": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "odin": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "python": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "python-frontend": {
+      "float-open-both.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-upper.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      }
+    },
+    "racket": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "ruby": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "rust": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "rust-adapted": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "sbcl": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "semantical": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "typescript": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "v": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "zig": {
+      "float-open-both.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 192,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "difference": {
+          "call": 0,
+          "candidate": -1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "b6a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.min_value",
+          "index": 64,
+          "rust": [
+            "float",
+            [
+              "integer",
+              "9223372036854775808"
+            ]
+          ],
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      },
+      "float-open-upper.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 1.401298464324817e-45,
+          "candidate_draws": [
+            [
+              "f64",
+              "36a0000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].constraints.max_value",
+          "index": 128,
+          "rust": 0.0,
+          "rust_draws": [
+            [
+              "f64",
+              "0000000000000000"
+            ]
+          ]
+        },
+        "differences": 64,
+        "errors": 0,
+        "matched": 0
+      }
+    }
+  }
+}
