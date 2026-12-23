@@ -18,6 +18,10 @@ pub fn encode(nodes []Choice) !string {
 			for i in 0 .. size { raw << u8(x >> (8 * i)) }
 		}
 	}
+	return encode_envelope(raw)
+}
+
+fn encode_envelope(raw []u8) !string {
 	mut envelope := [u8(0)]
 	if raw.len > 11 {
 		packed := zlib.compress(raw)!
@@ -31,7 +35,7 @@ pub fn encode(nodes []Choice) !string {
 	return base64.encode(envelope)
 }
 
-pub fn decode(blob string) ![]Choice {
+fn payload(blob string) ![]u8 {
 	if blob.len > 65536 || blob.len % 4 != 0 { return error('invalid base64') }
 	envelope := base64.decode(blob)
 	if envelope.len < 2 || envelope[0] > 1 || base64.encode(envelope) != blob {
@@ -39,6 +43,11 @@ pub fn decode(blob string) ![]Choice {
 	}
 	data := if envelope[0] == 1 { zlib.decompress(envelope[1..])! } else { envelope[1..].clone() }
 	if data.len < 4 || data.len > 65536 { return error('invalid payload') }
+	return data
+}
+
+pub fn decode(blob string) ![]Choice {
+	data := payload(blob)!
 	count := binary.little_endian_u32(data)
 	if count > 1024 { return error('too many choices') }
 	mut nodes := []Choice{}

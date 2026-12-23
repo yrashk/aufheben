@@ -17,8 +17,8 @@ build/worker ../../fixtures
 ```
 
 Without an argument the worker reads one JSON request per line. With
-the directory argument it matched 544 frozen runs, 18,627 callbacks
-and 134 independent failure replays. It skipped 195 unsupported runs.
+the directory argument it matched 572 frozen runs, 19,462 callbacks
+and 134 independent failure replays. It skipped 167 unsupported runs.
 
 The native property below rejects odd draws, then looks for an even
 counterexample to the claim that every value is below 17. The
@@ -47,6 +47,26 @@ predicate passes. `Integers.replay` requires a failure. The worker uses
 `inspect` to let independent controls distinguish a changed verdict
 from a broken decoder.
 
+## Binary and Unicode values
+
+`Sized.prepare` builds a reusable generator. Text values use UTF-8 and
+lengths count Unicode scalars. Set `bytes_only: true` for arbitrary bytes.
+Use `low` and `high` for the base code point range. A reversed range
+starts with no characters, so `include` supplies the entire alphabet.
+For example, the following check accepts only strings of one or two
+characters and replays each value from its serialized choice.
+
+```v
+g := hegel.Sized{minimum: 1, maximum: 2, low: 1, high: 0, include: 'β🚀'}.prepare()!
+for value in g.generate(hegel.Settings{seed: 42, budget: 32})! {
+    assert value.bytestr().runes().len in [1, 2]
+    assert g.replay(g.blob(value)!)! == value
+}
+```
+
+An empty alphabet draws the empty string once with no choice. A fixed
+zero length with a nonempty alphabet still consumes one typed choice.
+
 ## Differential checks
 
 From `properties` with hegeltest 0.6.1 and libhegel 0.53.8, the
@@ -65,6 +85,22 @@ python differential.py --family dependent --family list --family filter \
   --out /tmp/v211series.json --worker "$w"
 ```
 
+The sized campaign matched all 240 varied-budget programs. A separate
+comparison matched 1,522 historical programs. The replay check matched
+240 fresh and 320 historical failures, testing both tape envelopes and rejecting
+missing choices wherever a choice was required.
+
+```bash
+python differential.py --family binary --family byte-lengths --family byte-plateau \
+  --family text --family alphabet --family alphabet-order --family unicode \
+  --family unicode-seams --family string-boundaries --family character-filters \
+  --cases 24 --seed 1452122 --vary-budget --out /tmp/v212.json --worker "$w"
+python report_matrix.py reports/{nim-strings,clojure-sized,rust-sized,haskell-sized-before}.json \
+  --out /tmp/v212hist.json --worker v "$w"
+python address_replay.py /tmp/v212.json --out /tmp/v212freshreplay.json --worker v "$w"
+python address_replay.py reports/clojure-sized.json --out /tmp/v212replay.json --worker v "$w"
+```
+
 The initial scalar campaign had two discrepancies in wide ranges.
 The reduced program used seed `4354685564938297413`, budget 31 and
 bounds −2⁵⁹ through 2⁵⁹−1. On draw 21, the initial implementation
@@ -78,6 +114,8 @@ The scalar API uses signed 64-bit bounds and unsigned 64-bit seeds.
 Affine results must fit the signed range. Shrinking requires a span
 of at most `max_i64 - 5`. Scalar tape replay accepts raw and zlib
 envelopes. Exact compression for all short payloads is unverified.
+Sized generation and single-value replay support up to 1,024 bytes or
+Unicode scalars. Sized shrinking and trailing choices remain unsupported.
 Series support covers generation and copy attempts. Collection
 shrinking, general nested composition, floating draws, arbitrary-width
 integers, clone schedules and database behavior remain open.

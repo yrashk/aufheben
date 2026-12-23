@@ -104,6 +104,7 @@ fn execute(req Object) !string {
 	budget := if 'budget' in req { req['budget']!.int() } else { 32 }
 	if budget < 1 || budget > 100000 { return error('invalid budget') }
 	s := hegel.Settings{ seed: seed.u64(), budget: budget, suppress_filter: (p['suppress_filter'] or { json2.Any(false) }).bool() }
+	if kind in ['binary', 'text', 'characters'] { return sized_run(s, p, kind, op, req)! }
 	if kind in ['boolean', 'weighted'] && op == 'run' {
 		prob := if kind == 'boolean' { 0.5 } else { p['p']!.f64() }
 		return response(hegel.booleans(s, prob)!)
