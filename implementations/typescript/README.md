@@ -54,7 +54,7 @@ python differential.py --family bigint --cases 600 --vary-budget --out /tmp/fres
 python differential.py --family integer --cases 12 --vary-budget --seed 4628297716282153373 --control --out /tmp/control.json --worker node "$worker"
 ```
 
-All 141 tests pass, including the pinned upstream tests for text, binary
+All 157 tests pass, including the pinned upstream tests for text, binary
 and floats. The native verifier requires every frozen program to be
 supported. Including the 24 child-stream examples from `properties/fixtures`,
 it matched 763 runs, 26,554 calls and 220 failure replays.
@@ -234,3 +234,27 @@ An unused V1 string may contain any 32-bit words. The decoder checks
 the declared length and keeps a record with non-scalar words as raw
 data. Drawing that record as text still fails. The [native regression](tests/sized-native.test.ts)
 checks both surrogate endpoints, U+110000, 0xffffffff and truncation.
+
+## Can two recordings hold the same number?
+
+Yes. A replay can recover the number even if it would save the number
+differently. Try this in the package directory after `npm run build`.
+The example uses the internal recording codec so you can inspect the bytes.
+
+```js
+import { encode, decode } from "./dist/blob.js";
+
+const pattern = 0x01000100010001000100n;
+const x = pattern + (pattern << 8032n) + (1n << 8112n);
+const saved = encode([x]);
+const alternate = "AXicY2RgYGDg+s7MwMDACIejYBSMguEM4HmdEQAnCgER";
+
+console.log(decode(alternate)[0] === x);
+console.log(saved === alternate);
+console.log(encode(decode(alternate)) === saved);
+```
+
+Save as `compare.mjs` and run `node compare.mjs`. Expect `true`, `false`,
+`true`. The alternate recording came from Node 24.22.3's zlib writer.
+Both recordings contain the same 1,025-byte body. Saving either one again
+with the native codec produces the bytes from the pinned Rust writer.

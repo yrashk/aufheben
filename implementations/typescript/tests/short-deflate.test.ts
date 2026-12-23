@@ -65,3 +65,13 @@ test("limit header codes to seven bits", () => {
     "AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw=",
   );
 });
+
+test("a different encoding of the same 1,025-byte body is normalized", () => {
+  const pattern = 0x01000100010001000100n;
+  const x = pattern + (pattern << 8032n) + (1n << 8112n);
+  const alternate = "AXicY2RgYGDg+s7MwMDACIejYBSMguEM4HmdEQAnCgER";
+  expect(decode(alternate)).toEqual([x]);
+  expect(encode(decode(alternate))).toBe(
+    "AXic7dOxDQAACAJBiZ3772orFUOYPxI2eJXNtl8ZgM/Sug4nCgER",
+  );
+});
