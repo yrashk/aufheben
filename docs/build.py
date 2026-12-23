@@ -1071,6 +1071,10 @@ def float_interval_law(data):
     <a href="{BLOB}/properties/reports/float-rounding-five.json">66 rounding checks</a>.
     Changing the bounds to exclude the choice must prevent reproduction.
     These probes do not exercise shrinking or add to the ranked totals.</p>
+    <p>Pharo matched <a href="{BLOB}/properties/reports/pharo-float-bounds.json">36 boundary probes</a>,
+    <a href="{BLOB}/properties/reports/pharo-float-rounding.json">66 rounding probes</a>
+    and <a href="{BLOB}/properties/reports/pharo-float-open.json">72 endpoint probes</a>.
+    <a href="implementation-smalltalk.html#guide-why-does-a-replay-of-one-fail-a-limit-of-one">Replay a value that rounds to one</a>.</p>
     <h3>Two choices, one rounded value</h3>
     <p>At width 32, change the lower bound from “at least 1” to “greater
     than 1”. Both recordings below originally displayed the same number.

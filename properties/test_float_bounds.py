@@ -40,6 +40,22 @@ class BoundaryTests(unittest.TestCase):
                     self.assertIn("error", failure["response"])
             self.assertFalse(any(after["workers"].values()))
 
+    def test_pharo_float_replays(self):
+        from float_open_replay import probes as open_probes
+        from float_rounding import probes as rounding_probes
+        directory = Path(__file__).parent / "reports"
+        for name, generate in [('bounds', probes), ('rounding', rounding_probes), ('open', open_probes)]:
+            data = json.loads((directory / f'pharo-float-{name}.json').read_text())
+            self.assertEqual(data['examples'], list(generate()))
+            self.assertEqual(data['workers'], {'smalltalk': {}})
+            if name != 'open':
+                original = json.loads((directory / f'pharo-float-{name}-before.json').read_text())
+                self.assertEqual(original['examples'], data['examples'])
+                errors = original['workers']['smalltalk']
+                self.assertEqual(set(errors), {item['name'] for item in data['examples']})
+                self.assertTrue(all(e['stage'] == 'replay' and 'error' in e['response']
+                                    for e in errors.values()))
+
     def test_distinct_signs_and_payloads(self):
         self.assertEqual(len(self.examples), 36)
         for width in (32, 64):
@@ -80,8 +96,10 @@ class RoundingTests(unittest.TestCase):
         self.assertTrue(after["workers"].keys().isdisjoint(native["workers"]))
         historical = after["workers"].keys() | native["workers"].keys()
         self.assertTrue(historical.isdisjoint(NEW_PATHS))
-        self.assertEqual(historical | NEW_PATHS, paths)
-        for report in (before, after, native):
+        pharo = json.loads((directory / "pharo-float-rounding.json").read_text())
+        self.assertEqual(pharo["workers"], {"smalltalk": {}})
+        self.assertEqual(historical | NEW_PATHS | pharo["workers"].keys(), paths)
+        for report in (before, after, native, pharo):
             self.assertEqual(report["examples"], items)
             for key in ("hegeltest", "libhegel"):
                 self.assertEqual(report[key], matrix[key])

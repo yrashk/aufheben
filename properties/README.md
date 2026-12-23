@@ -6909,3 +6909,20 @@ python recheck.py reports/pharo-{streams,streams-more,siblings,clone-pairs}.json
 | [Clones](reports/pharo-streams.json), [second run](reports/pharo-streams-more.json), [replay](reports/pharo-streams-strict.json) | 256 histories and 164 recordings with both predicates |
 | [Sibling branches](reports/pharo-siblings.json), [pairs](reports/pharo-clone-pairs.json), [replay](reports/pharo-children-strict.json) | 352 histories and 250 recordings with both predicates |
 | [Changed schedules](reports/pharo-clone-prefix.json), [historical inputs](reports/pharo-stream-matrix.json) | 42 prefix checks, 28 reduced cases and 36 mutations |
+
+### Which floating-point value is replayed?
+
+The worker checks the raw choice against the current domain before
+rounding it for the callback. [Try a halfway value in Pharo](../implementations/smalltalk/README.md#why-does-a-replay-of-one-fail-a-limit-of-one).
+The earlier worker rejected [36 boundary probes](reports/pharo-float-bounds-before.json)
+and [66 rounding probes](reports/pharo-float-rounding-before.json).
+The [boundary](reports/pharo-float-bounds.json), [rounding](reports/pharo-float-rounding.json)
+and [72 endpoint](reports/pharo-float-open.json) checks now match.
+Each also changes the domain to exclude the original choice.
+
+```sh
+w=../implementations/smalltalk/worker.sh
+for probe in float_bounds float_rounding float_open_replay; do
+  python "$probe.py" --worker smalltalk "$w" --out "/tmp/$probe.json"
+done
+```
