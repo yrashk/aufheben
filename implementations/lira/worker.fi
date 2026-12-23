@@ -13,15 +13,14 @@ fresh:
     call spawn
     set s4, 1
 draw_case:
-    ; Mode s4: simplest, fresh or copied. Pack each callback in one word.
+    ; Mode s4: simplest, fresh or copied. One word per choice.
     set s3, 0
-    set r0, 0
-    st [s0 + 648], r0
 field:
     mov r0, s3
     shl r0, 3
     add r0, s0
     ld s2, [r0 + 64]
+    jlt s2, 0, integer_field
     jeq s4, 0, initial
     jeq s4, 2, copied
     call draw_boolean
@@ -33,15 +32,16 @@ copied:
     ; Normalize a forced destination after checking the raw proposal.
     call simplest
     jne r1, 0, emit
-    ld r0, [s0 + 656]
-    shrv r0, s3
-    and r0, 1
+    call supplied
+    jmp emit
+integer_field:
+    call draw_integer
 emit:
-    mov r2, r0
-    shlv r2, s3
+    mov r2, s3
+    shl r2, 3
     ld r3, [s0 + 648]
-    or r3, r2
-    st [s0 + 648], r3
+    add r3, r2
+    st [r3 + 0], r0
     dev 2
     add s3, 1
     ld r0, [s0 + 576]
@@ -49,12 +49,11 @@ emit:
     sub s1, 1
     jeq s1, 0, done
     ld r0, [s0 + 624]
-    ld r1, [s0 + 608]
-    mov r2, r0
-    shl r2, 3
-    add r1, r2
+    ld r1, [s0 + 576]
+    shl r1, 3
     ld r2, [s0 + 648]
-    st [r1 + 0], r2
+    add r1, r2
+    st [s0 + 648], r1
     add r0, 1
     st [s0 + 624], r0
     jlt r0, 10, fresh
@@ -111,34 +110,62 @@ ordered:
     mov s3, s4
     mov s4, r0
 duplicate:
-    ; Copy s2 bits from s3 into s4. Equal-shaped siblings never overlap.
+    ; Start with the original tape and overwrite the chosen span.
     ld r0, [s0 + 632]
-    mov r1, r0
-    shrv r1, s3
-    mov r2, r0
-    shrv r2, s4
-    xor r1, r2
-    set r2, 1
-    shlv r2, s2
-    sub r2, 1
-    and r1, r2
-    shlv r1, s4
-    xor r0, r1
-    ld r1, [s0 + 608]
-    ld r2, [s0 + 624]
+    ld r1, [s0 + 656]
+    ld r2, [s0 + 576]
+    call copy_words
+    ld r0, [s0 + 632]
+    ld r1, [s0 + 656]
+    shl s3, 3
+    shl s4, 3
+    add r0, s3
+    add r1, s4
+    mov r2, s2
+    call copy_words
+    ld r0, [s0 + 608]
+    ld r1, [s0 + 648]
+    ld r2, [s0 + 576]
+    shl r2, 3
 search_seen:
-    ld r3, [r1 + 0]
-    jeq r3, r0, attempt
-    add r1, 8
-    sub r2, 1
-    jne r2, 0, search_seen
-    st [s0 + 656], r0
+    ld r3, [s0 + 656]
+    set r4, 0
+compare_word_at:
+    ld r5, [r0 + 0]
+    ld r6, [r3 + 0]
+    jne r5, r6, different
+    add r0, 8
+    add r3, 8
+    add r4, 8
+    jlt r4, r2, compare_word_at
+    jmp attempt
+different:
+    sub r0, r4
+    add r0, r2
+    jlt r0, r1, search_seen
     call spawn
     set s4, 2
     jmp draw_case
 done:
     set r0, 1
     c.leave
+
+copy_words:
+    ld r3, [r0 + 0]
+    st [r1 + 0], r3
+    add r0, 8
+    add r1, 8
+    sub r2, 1
+    jne r2, 0, copy_words
+    return
+
+supplied:
+    ld r0, [s0 + 656]
+    mov r2, s3
+    shl r2, 3
+    add r0, r2
+    ld r0, [r0 + 0]
+    return
 
 ; Sample [0,s2) from a high half-word including the rare carry correction.
 index:
@@ -223,5 +250,6 @@ groups_done:
 evaluate_property:
     dev 2
     return
+include "integer.fi"
 include "hegel.fi"
 obj.end

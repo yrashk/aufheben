@@ -13,7 +13,17 @@ linked. Other Fiat targets have not been tested.
 
 For tuple runs, the JSON device supplies the tree in preorder and storage
 for previous tapes. [worker.fi](worker.fi) groups identical subtrees by
-arity, selects donors, tests the first probability, and copies a range of
-bits. It compares proposals with previous tapes before restoring forced
-values. The scheduler uses a 64-bit word per tape, hence the 64-field
-limit. The scalar example still runs without JSON support.
+arity and leaf type, selects donors, compares the first constraints and
+copies a range of choices. The scheduler compares raw proposals with
+previous tapes before restoring forced values and normalizing out-of-range
+integers. Each tape uses one word per leaf. The JSON device enforces
+the 64-field limit and allocates one extra tape for proposals.
+
+[integer.fi](integer.fi) samples intervals with up to 256 values within
+−272…272. It builds the sorted landmark pool, consumes the child random
+words and inverts the truncated CDF by bisecting half-integer boundaries.
+The center is linear. The outer boundary constants follow the formula
+beside `boundary`. The fixed-point representation uses 44 fractional
+bits. It can round differently from the Rust floating-point calculation
+for draws extremely close to a boundary. The scalar Boolean property
+example still runs without JSON support.

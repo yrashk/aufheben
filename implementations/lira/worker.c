@@ -13,6 +13,7 @@ extern Json *json_object_array_get_idx(const Json *, size_t);
 extern size_t json_object_array_length(const Json *);
 extern int json_object_get_type(const Json *);
 extern double json_object_get_double(const Json *);
+extern int64_t json_object_get_int64(const Json *);
 extern uint64_t json_object_get_uint64(const Json *);
 extern const char *json_object_get_string(Json *);
 extern int json_object_put(Json *);
@@ -73,24 +74,27 @@ int main(void) {
 // The JSON device keeps the tuple shape and serializes the flat tape
 // produced by Lira. Only Lira advances the stream or decides a draw.
 enum { MAX_LEAVES = 64, MAX_NODES = 34 * MAX_LEAVES };
-// Preorder tree. A Boolean contains one primitive. Tuple tags encode arity.
+// Preorder tree. Each scalar contains one primitive. Tuple tags encode arity.
 struct node { U tag, start, width; struct node *end; U used; };
 static struct node nodes[MAX_NODES], *cursor;
 struct group { U count; struct node *members[MAX_LEAVES]; };
 static struct group groups[MAX_NODES];
-static U history[100000];
+
 struct plan {
     U streams[8], weights[MAX_LEAVES], length;
     struct group *groups;
     struct node *nodes, *end;
     U *history;
-    U group_count, emitted, source, attempts, candidate, proposal;
+    U group_count, emitted, *source, attempts, *candidate, *proposal;
+    U pool[64]; // endpoints plus landmarks within [-272,272]
 };
-_Static_assert(sizeof(struct plan)==664 && sizeof(struct node)==40 &&
+_Static_assert(sizeof(struct plan)==1176 && sizeof(struct node)==40 &&
                sizeof(struct group)==520, "worker.fi layout");
 static Json *program;
 static size_t count, position;
+static U constraints[MAX_LEAVES];
 static double weights[MAX_LEAVES];
+static int lower[MAX_LEAVES], upper[MAX_LEAVES];
 static U values[MAX_LEAVES], flags[MAX_LEAVES];
 static int first;
 
@@ -111,6 +115,21 @@ static int compile(Json *p, int depth) {
         return 1;
     }
     if (count == MAX_LEAVES) return 0;
+    if (!strcmp(kind,"integer")) {
+        Json *a = get(p,"lo"), *b = get(p,"hi");
+        if (!a || !b || json_object_get_type(a)!=3 || json_object_get_type(b)!=3 ||
+            get(p,"multiple_of") || get(p,"even_only") || cursor==nodes+MAX_NODES) return 0;
+        int64_t lo = json_object_get_int64(a), hi = json_object_get_int64(b);
+        if (lo < -272 || hi > 272 || lo > hi || hi-lo >= 256) return 0;
+        lower[count] = lo;
+        upper[count] = hi;
+        // Negative tags cannot collide with tuple arities or Boolean labels.
+        *slot = (struct node){UINT64_MAX,count,1,cursor+1,0};
+        *cursor = (struct node){UINT64_MAX-1,count,1,cursor+1,0};
+        cursor++;
+        constraints[count++] = (UINT64_C(1)<<63) | ((U)(uint16_t)hi<<16) | (uint16_t)lo;
+        return 1;
+    }
     double probability = .5;
     if (!strcmp(kind,"weighted")) {
         Json *q = get(p,"p");
@@ -122,13 +141,16 @@ static int compile(Json *p, int depth) {
     *slot = (struct node){1,count,1,cursor+1,0};
     *cursor = (struct node){0,count,1,cursor+1,0};
     cursor++;
+    constraints[count] = bits(probability);
     weights[count++] = probability;
     return 1;
 }
 
 static void print_draw(Json *p) {
     if (strcmp(json_object_get_string(get(p,"kind")),"tuple")) {
-        fputs(values[position++] ? "true" : "false",stdout);
+        if (constraints[position] >> 63) printf("%d",(int)values[position]);
+        else fputs(values[position] ? "true" : "false",stdout);
+        position++;
         return;
     }
     Json *parts = get(p,"parts");
@@ -149,10 +171,17 @@ static U emit_event(U n, U forced) {
     print_draw(program);
     position = 0;
     fputs("],\"phase\":\"generate\",\"verdict\":\"pass\",\"choice_nodes\":[",stdout);
-    for (size_t i=0; i<count; i++)
+    for (size_t i=0; i<count; i++) {
+        if (constraints[i] >> 63) {
+            printf("%s{\"type\":\"integer\",\"constraints\":{\"min_value\":%d,\"max_value\":%d,"
+                   "\"shrink_towards\":0,\"weights\":null},\"value\":%d,\"was_forced\":false}",
+                   i ? "," : "", lower[i],upper[i],(int)values[i]);
+            continue;
+        }
         printf("%s{\"type\":\"boolean\",\"constraints\":{\"p\":%.17e},"
                "\"value\":%s,\"was_forced\":%s}", i ? "," : "", weights[i],
                values[i] ? "true" : "false", flags[i] ? "true" : "false");
+    }
     fputs("]}",stdout);
     first = 0;
     return 1;
@@ -170,16 +199,19 @@ int main(void) {
         program = p;
         count = position = 0;
         cursor = nodes;
+        U *history;
         if (!kind || get(r,"op") || !seed || !budget || budget>100000 ||
-            !compile(p,0)) {
+            !compile(p,0) || !(history = calloc((budget+1)*count,sizeof(U)))) {
             puts("{\"error\":\"unsupported program\"}");
         } else {
             struct plan state = {.length=count, .nodes=nodes, .end=cursor,
-                                 .groups=groups, .history=history};
-            for (size_t i=0; i<count; i++) state.weights[i] = bits(weights[i]);
+                                 .groups=groups, .history=history,
+                                 .candidate=history, .proposal=history+budget*count};
+            for (size_t i=0; i<count; i++) state.weights[i] = constraints[i];
             first = 1;
             fputs("{\"trace\":[",stdout);
             check(&table,state.streams,json_object_get_uint64(seed),budget);
+            free(history);
             puts("],\"result\":{\"status\":\"pass\"}}");
         }
         json_object_put(r);

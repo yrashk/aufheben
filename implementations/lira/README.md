@@ -56,7 +56,7 @@ Two native math devices evaluate the floating-point proposal and its
 acceptance test. A third device writes the worker's trace. The property
 example uses only the two math devices.
 
-This version handles fair and weighted Booleans. It stops on failure without shrinking
+The worker handles fair and weighted Booleans and bounded integers. It stops on failure without shrinking
 or encoding replay blobs. It matched 160 fresh Boolean histories at
 seed 1462930. A budget of one skips the initial simplest example.
 
@@ -70,7 +70,7 @@ The first field is always true. Remove it and the second field keeps
 the same values. Change its weight to 0.5 and it consumes a random word,
 which can change the next field.
 
-Lira walks the weights in order on one child stream per callback.
+Lira walks the fields in order on one child stream per callback.
 The JSON device flattens the request and restores nesting in the reply.
 It accepts nonempty products up to 64 leaves, 32 levels and 100,000
 callbacks.
@@ -83,3 +83,20 @@ cases. On case eleven the flat tuple contains four false values.
 Grouping the same fields in pairs gives `[[true, false], [false, false]]`.
 The additional pair boundaries give the scheduler a new way to copy
 earlier choices.
+
+## Copy an integer into a different interval
+
+At seed 1467011, [the product test](products.sh) pairs two copies of the
+shape `[Boolean, [integer, Boolean]]`. The left interval is 33…36 and
+the right interval is −68…−65. The tenth draw is
+`[[false,[35,true]],[true,[-67,false]]]`. The eleventh copies the left
+block onto the right. Since 35 lies outside the right interval, Lira
+replaces it with −66 and emits `[[false,[35,true]],[false,[-66,true]]]`.
+
+Integer intervals must fit within −272…272 and contain at most 256
+values. At seed 1439 the following request yields 260, exercising the
+change in density above 256.
+
+```sh
+echo '{"program":{"kind":"integer","lo":6,"hi":261},"seed":1439,"budget":1}' | build/worker
+```
