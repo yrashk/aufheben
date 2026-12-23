@@ -90,3 +90,10 @@ special.rs, with [license retained](LICENSE.hegel). The native
 [composite runner](src/composite.zig) records choices for components
 without giving each one a separate mutation span. Its F178 regression
 checks the eleventh address after the first ten successes.
+
+The local sized iterator uses the native child stream, counts Unicode
+scalars and stores disjoint intervals for character filters. The ordered
+edge string pool follows Hegel GLOBAL_CONSTANTS_STRINGS under
+[MIT](LICENSE.hegel). The worker encodes each byte draw in base64 and
+reports a single choice per nonempty domain. Replay and shrinking of
+these draws remain open.

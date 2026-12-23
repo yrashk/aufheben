@@ -77,3 +77,10 @@ The ordered networks follow Hegel's MIT-licensed special.rs, with
 records each internal field while leaving mutation spans to the enclosing
 generator. The [F178 regression](tests/native_test.odin) checks the eleventh
 address when a copyable octet would change the result.
+
+The local sized iterator uses the native child stream, counts Unicode
+scalars and stores disjoint intervals for character filters. The ordered
+edge string pool follows Hegel GLOBAL_CONSTANTS_STRINGS under
+[MIT](LICENSE.hegel). The worker encodes each byte draw in base64 and
+reports a single choice per nonempty domain. Replay and shrinking of
+these draws remain open.

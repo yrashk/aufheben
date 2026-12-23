@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 43 native tests passed. The verifier matched 679 runs, 23,402 callbacks and 198 independent replays, skipping 60 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 46 native tests passed. The verifier matched 707 runs, 24,237 callbacks and 198 independent replays, skipping 32 unsupported runs.
 
 ## Native properties
 
@@ -418,5 +418,26 @@ failure with a changed predicate. General address shrinking remains open.
 ```bash
 python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 --family uuid \
   --seed 1452045 --cases 64 --vary-budget --out /tmp/zig-addresses.json \
+  --worker ../implementations/zig/zig-out/bin/worker
+```
+
+### Sized byte strings and Unicode
+
+Use `h.sized.Generator.init(arena, seed, budget, .binary, 0, 32)`
+and iterate with `while (try g.next()) |bytes| { ... }`. For text use
+`.{ .text = null }` for Unicode, `.{ .text = "abc🙂" }` for a custom
+alphabet, or `.{ .characters = .{ .low = 65, .high = 90 } }` with
+both lengths set to one. Lengths count bytes or Unicode scalars,
+respectively. The arena owns the returned slices. The generator checks
+bounds up to 1,024 and supports standalone generation only.
+
+On Zig 0.14.1, 480 varied-budget cases matched at seed 1452054.
+From `properties/` after building the worker, run
+
+```bash
+python differential.py --cases 48 --vary-budget --seed 1452054 \
+  --family binary --family byte-lengths --family byte-plateau --family text \
+  --family alphabet --family alphabet-order --family unicode --family unicode-seams \
+  --family character-filters --family string-boundaries --out /tmp/zig205.json \
   --worker ../implementations/zig/zig-out/bin/worker
 ```

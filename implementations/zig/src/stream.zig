@@ -31,7 +31,7 @@ pub fn index(s: *Stream, n: usize) usize {
 fn real(n: anytype) f64 {
     return @floatFromInt(n);
 }
-fn unit(s: *Stream) f64 {
+pub fn unit(s: *Stream) f64 {
     return real(s.word() >> 11) * 0x1p-53;
 }
 

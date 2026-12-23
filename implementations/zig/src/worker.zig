@@ -381,9 +381,56 @@ fn executeComposite(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     return trace.out.items;
 }
 
+fn sizedRun(a: Allocator, req: J, default_budget: usize) ![]const u8 {
+    const p = get(req, "program");
+    if (get(req, "op") != .null and !eq(try str(get(req, "op")), "run")) return error.Unsupported;
+    const kind = try str(get(p, "kind"));
+    const gen_kind: h.sized.Kind = if (eq(kind, "binary")) .binary else if (eq(kind, "text"))
+        .{ .text = if (get(p, "alphabet") == .null) null else try str(get(p, "alphabet")) }
+    else blk: {
+        const codec = try str(get(p, "codec"));
+        break :blk .{ .characters = .{
+            .limit = if (eq(codec, "ascii")) 127 else if (eq(codec, "latin-1") or eq(codec, "iso-8859-1")) 255 else if (eq(codec, "utf-8")) 0x10ffff else return error.Unsupported,
+            .low = std.math.cast(u32, try int(get(p, "min_codepoint"))) orelse return error.InvalidBounds,
+            .high = std.math.cast(u32, try int(get(p, "max_codepoint"))) orelse return error.InvalidBounds,
+            .include = try str(get(p, "include_characters")),
+            .exclude = try str(get(p, "exclude_characters")),
+        } };
+    };
+    const low = if (gen_kind == .characters) 1 else std.math.cast(usize, try int(get(p, "minimum"))) orelse return error.InvalidBounds;
+    const high = if (gen_kind == .characters) 1 else std.math.cast(usize, try int(get(p, "maximum"))) orelse return error.InvalidBounds;
+    const seed = std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
+    const budget = if (get(req, "budget") == .null) default_budget else std.math.cast(usize, try int(get(req, "budget"))) orelse return error.InvalidBudget;
+    if (budget > 100000) return error.InvalidBudget;
+    var g = try h.sized.Generator.init(a, seed, budget, gen_kind, low, high);
+    var out = std.ArrayList(u8).init(a);
+    const w = out.writer();
+    try w.writeAll("{\"trace\":[");
+    var first = true;
+    while (try g.next()) |value| {
+        if (!first) try w.writeByte(',');
+        first = false;
+        if (g.binary) {
+            const enc = std.base64.standard.Encoder;
+            const b = enc.encode(try a.alloc(u8, enc.calcSize(value.len)), value);
+            const draw = .{ "bytes", b };
+            const node = .{ .type = "bytes", .value = draw, .was_forced = false, .constraints = .{ .min_size = low, .max_size = high } };
+            try std.json.stringify(.{ .phase = "generate", .verdict = "pass", .draws = .{draw}, .choice_nodes = .{node} }, .{}, w);
+        } else {
+            const node = .{ .type = "string", .value = value, .was_forced = false, .constraints = .{ .min_size = low, .max_size = high, .intervals = g.ranges() } };
+            const nodes = [_]@TypeOf(node){node};
+            try std.json.stringify(.{ .phase = "generate", .verdict = "pass", .draws = .{value}, .choice_nodes = nodes[0..@intFromBool(g.ranges().len != 0)] }, .{}, w);
+        }
+    }
+    try w.writeAll("],\"result\":{\"status\":\"pass\"}}");
+    return out.items;
+}
+
 fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const raw = get(req, "program");
-    if (eq(try str(get(raw, "kind")), "integer")) {
+    const kind = try str(get(raw, "kind"));
+    if (eq(kind, "binary") or eq(kind, "text") or eq(kind, "characters")) return sizedRun(a, req, default_budget);
+    if (eq(kind, "integer")) {
         inline for (.{ "lo", "hi", "fail_at", "fail_through", "multiple_of" }) |key| {
             const value = get(raw, key);
             if (value == .array and std.math.cast(i128, try parseInteger(i1088, value)) == null)

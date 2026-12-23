@@ -44,9 +44,9 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 55 tests passed, including selected upstream tests and native
-regressions. The verifier compared 679 runs with 23,402 callbacks and
-replayed 198 blobs. It skipped 60 unsupported runs. Without path
+All 58 tests passed, including selected upstream tests and native
+regressions. The verifier compared 707 runs with 24,237 callbacks and
+replayed 198 blobs. It skipped 32 unsupported runs. Without path
 arguments the checker speaks the JSON-lines protocol.
 
 With the oracle environment active, use Bash
@@ -292,5 +292,27 @@ failure with a changed predicate. General address shrinking remains open.
 ```bash
 python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 --family uuid \
   --seed 1452046 --cases 64 --vary-budget --out /tmp/odin-addresses.json \
+  --worker ../implementations/odin/build/check
+```
+
+### Sized bytes and Unicode
+
+`g, ok := hegel.sized_generator(seed, 32, {kind=.Binary, maximum=64})`
+creates a standalone iterator. After checking `ok`, call
+`value, more := hegel.next_sized(&g)` until `more` is false. The byte
+mode returns raw bytes in an Odin string. Use `.Text` for Unicode,
+`.Alphabet` with an explicit alphabet, or `.Characters` with scalar
+bounds, a codec limit and both lengths set to one. Lengths count
+bytes or Unicode scalars, respectively. Supply a caller-owned arena.
+The iterator supports lengths up to 1,024 and generation only.
+
+Odin dev-2026-08-nightly 902106f matched 480 varied-budget cases at
+seed 1452055. From `properties/` after building the worker, run
+
+```bash
+python differential.py --cases 48 --vary-budget --seed 1452055 \
+  --family binary --family byte-lengths --family byte-plateau --family text \
+  --family alphabet --family alphabet-order --family unicode --family unicode-seams \
+  --family character-filters --family string-boundaries --out /tmp/odin205.json \
   --worker ../implementations/odin/build/check
 ```
