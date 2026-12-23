@@ -39,6 +39,11 @@ answer: request
             total := values inject: 0 into: [:sum :value | sum + value].
             total < first or: [last notNil and: [total > last]]]
 !
+seed: seed cases: budget pairUpTo: upper check: property
+    ^ self new runSeed: seed cases: budget program: (Dictionary newFrom: {
+        'kind' -> 'list'. 'lo' -> 0. 'hi' -> upper. 'minimum' -> 2. 'maximum' -> 2})
+        check: property
+!
 seed: seed cases: budget upTo: upper maximum: count check: property
     ^ self new runSeed: seed cases: budget program: (Dictionary newFrom: {
         'kind' -> 'list'. 'lo' -> 0. 'hi' -> upper. 'minimum' -> 0. 'maximum' -> count})
@@ -49,8 +54,8 @@ seed: seed cases: budget upTo: upper maximum: count check: property
 runSeed: seed cases: budget program: p check: property
     | result |
     minimum := p at: 'minimum'. maximum := p at: 'maximum'. high := p at: 'hi'.
-    ((p at: 'lo') = 0 and: [minimum >= 0 and: [maximum > minimum and: [high > 0]]])
-        ifFalse: [self error: 'Expected nonnegative variable-length integer list'].
+    ((p at: 'lo') = 0 and: [minimum >= 0 and: [(maximum > minimum or: [self fixedPair]) and: [high > 0]]])
+        ifFalse: [self error: 'Expected a variable list or pair of nonnegative integers'].
     probability := 1.0 - (1.0 / (2 + ((minimum max: 5) min: (maximum - minimum) / 2.0))).
     judge := [:xs | (property value: xs) ifTrue: [#pass] ifFalse: [#fail]].
     trace := OrderedCollection new.
@@ -66,9 +71,15 @@ event: values nodes: nodes verdict: verdict phase: phase
     ^ Dictionary newFrom: {'phase' -> phase. 'draws' -> {values}.
         'choice_nodes' -> nodes. 'verdict' -> verdict asString}
 !
+fixedPair
+    ^ minimum = 2 and: [maximum = 2]
+!
 nodes: values
     | stream |
     stream := AufhebenStream new.
+    self fixedPair ifTrue: [
+        values do: [:x | stream recordInteger: x from: 0 to: high].
+        ^ stream nodes].
     values withIndexDo: [:x :i |
         stream recordBoolean: true probability: probability forced: i <= minimum.
         stream recordInteger: x from: 0 to: high].
@@ -88,10 +99,11 @@ reduce: values
     partials := Set new. improvements := 0.
     5 timesRepeat: [trace add: (self event: values nodes: nil verdict: (judge value: values) phase: 'unreported')].
     best withIndexDo: [:x :i | x <= 10 ifTrue: [self replace: i with: 0 mode: #inspect]].
+    self fixedPair ifTrue: [self attempt: #(0 0)].
     self schedule.
     trace add: (self event: best nodes: (self nodes: best) verdict: (judge value: best) phase: 'final').
     ^ Dictionary newFrom: {'status' -> 'fail'. 'draws' -> {best}.
-        'blob' -> (AufhebenIntegerTape encodeAll: best withMarkers: true)}
+        'blob' -> (AufhebenIntegerTape encodeAll: best withMarkers: self fixedPair not)}
 ! !
 
 !AufhebenListShrink methodsFor: 'candidates'!
@@ -169,7 +181,9 @@ raw: slots
 !AufhebenListShrink methodsFor: 'passes'!
 schedule
     | passes shorter improved idle old |
-    passes := #(deleteSpans duplicates simplify reorder chunks binary bisect lowerOffset transfer lowerTogether neighbors).
+    passes := self fixedPair
+        ifTrue: [#(duplicates zeroElements reorder fixedProbes binary bisect lowerOffset transfer lowerTogether neighbors)]
+        ifFalse: [#(deleteSpans duplicates simplify reorder chunks binary bisect lowerOffset transfer lowerTogether neighbors)].
     [
         shorter := OrderedCollection new. improved := OrderedCollection new. idle := OrderedCollection new.
         passes do: [:pass |
@@ -224,8 +238,22 @@ duplicates
 simplify
     | old |
     minimum > 0 ifTrue: [self attempt: (Array new: minimum withAll: 0)].
-    [old ~= best] whileTrue: [
-        old := best. 1 to: best size do: [:i | self replace: i with: 0]]
+    [old ~= best] whileTrue: [old := best. self zeroElements]
+!
+zeroElements
+    1 to: best size do: [:i | self replace: i with: 0]
+!
+fixedProbes
+    "No continuation bits separate the two choices. Deleting the first
+    leaves one choice. A completed path predicts that prefix, but two
+    attempts at the same exhausted tape both reach the callback."
+    self zeroElements.
+    (improvements >= 500 or: [outcomes keys anySatisfy: [:xs | xs first = best last]])
+        ifTrue: [^ self].
+    2 timesRepeat: [
+        trace add: (Dictionary newFrom: {'phase' -> 'shrink'. 'draws' -> #().
+            'choice_nodes' -> (self nodes: {best last}).
+            'verdict' -> 'interrupted'. 'accepted' -> false})]
 !
 reorder
     best size > 1 ifTrue: [self attempt: best sorted]
@@ -332,6 +360,7 @@ openEnd: values
 lowerTogether
     best isEmpty ifTrue: [^ self].
     (best size > 1 and: [best sum > high]) ifTrue: [^ self coordinated].
+    self fixedPair ifTrue: [^ self].
     (best size > 1 and: [best size < maximum]) ifTrue: [self attempt: best allButLast].
     1 to: best size - 1 do: [:k |
         k <= best size ifTrue: [self attempt: (best first: k)]].
@@ -347,6 +376,12 @@ coordinated
         i + 1 to: (n min: i + 3) do: [:j | | a b |
             a := best at: i. b := best at: j.
             self search: [:k | k <= (a min: b) and: [self replace: i with: a - k and: j with: b - k]]]].
+    self fixedPair ifTrue: [| a b |
+        a := best first. b := best last.
+        (self targets: a) do: [:v | v < a ifTrue: [
+            self replace: 1 with: v.
+            self bumpAfter: 1 replacing: v from: b]].
+        ^ self].
     (n < maximum and: [self attempt: best allButLast]) ifTrue: [^ self].
     1 to: n do: [:i | | a |
         (self attempt: (best first: i - 1)) ifTrue: [^ self].

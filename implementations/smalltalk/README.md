@@ -77,6 +77,51 @@ changes. At `#(2 5)` deleting either digit makes the property pass.
 Moving two units to the right gives `#(0 7)`. Now the zero can go.
 The single digit **7** tells you exactly where the claim breaks.
 
+## Can two different failures shrink to the same pair?
+
+Roll two digits. The first rule flags a total of ten or more. The second
+flags only ten or eleven. With the same seed, how many rolls do you
+need to see each failure?
+
+Use the same files as in the list example. Inspect the two results.
+
+```smalltalk
+| roll |
+roll := [:limit |
+    AufhebenListShrink seed: 0 cases: 6 pairUpTo: 9
+        check: [:digits | (digits sum between: 10 and: limit) not]].
+{roll value: 18. roll value: 11}
+```
+
+The first four totals are 0, 9, 8 and 8. Then the searches part ways.
+
+| Rule | First failure | Accepted pairs |
+| --- | --- | --- |
+| 10 to 18 | Roll 5 gives `#(6 7)` | `#(3 7)` → `#(1 9)` |
+| 10 to 11 | Roll 6 gives `#(8 3)` | `#(3 8)` → `#(2 8)` → `#(1 9)` |
+
+Both finish at **one and nine**. A zero in the first position would
+require ten in the second, which is outside the generator. Try changing
+`cases: 6` to `cases: 5`. Only the wider rule will find a failure.
+
+## Pick a character from a custom alphabet
+
+For a printed label, allow decimal digits plus a slash and a capital A.
+Leave out 3. Load [ByteGeneration.st](ByteGeneration.st) and
+[Characters.st](Characters.st) after [Aufheben.st](Aufheben.st).
+
+```smalltalk
+| draw |
+draw := AufhebenCharacters program: (Dictionary newFrom: {
+    'codec' -> 'ascii'. 'min_codepoint' -> 48. 'max_codepoint' -> 57.
+    'include_characters' -> 'AA/0'. 'exclude_characters' -> '3'}).
+Aufheben seed: 42 cases: 64 draw: draw
+    check: [:s | '/012456789A' includes: s first]
+```
+
+Expect `nil`. The repeated A and the extra zero each count once.
+Remove the slash from the check to see a one-character counterexample.
+
 ## Draw several values
 
 Use `sample boolean: 0.25` for a biased Boolean. Calling a stream several
@@ -262,7 +307,7 @@ to finish. See [run.sh](run.sh) for the module load order.
 
 The basic block runner returns the first failure. Use the shrinkers
 above for integer intervals, linear maps and variable-length lists of
-digits starting at zero. Fixed-length and signed list shrinking and
+digits starting at zero. Pairs of digits also support fixed length. Other fixed lengths, signed list shrinking and
 arbitrary changes to a generator during shrinking are still open.
 
 ## How far back can a recording copy?

@@ -22,6 +22,7 @@ decode: x
 generator: p
     | kind |
     kind := p at: 'kind'.
+    kind = 'characters' ifTrue: [^ AufhebenCharacters program: p].
     kind = 'tree' ifTrue: [^ AufhebenTree program: p].
     kind = 'dependent' ifTrue: [
         ^ AufhebenDependent from: (p at: 'lo') to: (p at: 'hi')].

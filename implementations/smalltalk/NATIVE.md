@@ -129,3 +129,17 @@ domain. [ListShrink.st](ListShrink.st) specializes in sum thresholds
 with a zero lower bound, a positive upper bound and variable length.
 [ListShrinkTests.st](ListShrinkTests.st) checks both partial deletions
 at the required minimum and exhaustion of the continuation budget.
+
+## Two digits and filtered alphabets
+
+The fixed-pair mode of [ListShrink.st](ListShrink.st) stores only the
+two integers. It tries zeroing both, swapping digits and transferring
+value between them. A candidate that runs out of digits during replay
+can still produce an interrupted callback. [The tests](ListShrinkTests.st)
+check two consecutive interruptions with the same prefix.
+
+[Characters.st](Characters.st) splits the requested alphabet at each
+addition, exclusion, codec bound and surrogate boundary, then merges
+adjacent intervals. The generator uses the same stream as single-character
+text. [The tests](CharacterTests.st) also compare the next random word.
+The supported codecs are ASCII, Latin-1 and UTF-8.
