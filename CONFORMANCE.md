@@ -3047,3 +3047,39 @@ The two OCaml frontends share an engine. These checks cover binary
 trees and replay of unconditional failures. General recursive shrinking
 remains open. Haskell, Lean, Odin, both Swift frontends and Zig still
 lack the four tree families.
+
+## Haskell, Swift and forced replay decisions
+
+With GHC 9.12.2 and Swift 6.4.2, the Haskell frontend and both Swift
+adaptations each matched 643 frozen runs, 22,250 callbacks and 198
+failure replays, with 96 unsupported runs. Native tests passed in Haskell
+(34), the shared Swift engine (17), Nassersala (11) and Semantical (13).
+Each frontend also passed 117 separate list checks, including changed
+thresholds, and matched [989 historical tree inputs](properties/reports/tree-native-history.json).
+Swift's paths share one engine.
+
+The [ranked matrix](properties/reports/matrix.json) gained four complete
+families for each path. Haskell now matches 100 of 167 families and
+each Swift frontend matches 111. Across all paths there are 22,376
+matches, 7,684 unsupported or errored cases and no completed differences.
+Lean, Odin and Zig still lack the four recursive tree families.
+
+With hegeltest 0.6.1 and libhegel 0.53.8, two independent seeds gave
+[256 varied-budget inputs](properties/reports/tree-native-matrix.json).
+The [focused controls](properties/README.md#forced-decisions-in-tree-replay)
+correct the earlier assumption that a truncated terminal marker always
+invalidates a replay. When two retries have already completed, the third
+stop is forced. The reference returns the final leaf even if the marker
+is missing or has the wrong type. The observer exposes the replayed
+value or rejection. We independently check the returned worker trace
+and reconstructed tape, including forced status. This result applies
+to the tested binary trees. Other generators and general recursive
+shrinking require separate evidence.
+
+At 0ed29a2 all 27 tree-capable paths passed the same eleven controls.
+The [initial run](properties/reports/tree-markers-before.json) matched
+162 of 297 probes. The [corrected run](properties/reports/tree-markers-current.json)
+matched all 297. The same paths passed 3,456 separate replay checks
+using the 128 Haskell campaign inputs with shrinking disabled.
+Rechecking all 6,912 varied-budget generation histories after the
+fixes produced the same results as before, with all histories matched.

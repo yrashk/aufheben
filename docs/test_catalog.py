@@ -125,6 +125,25 @@ class CatalogTest(unittest.TestCase):
                 with self.subTest(worker=worker):
                     self.assertEqual(row['matched'], count)
 
+    def test_tree_marker_comparisons(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        for report, count, paths in [('matrix', 256, 27), ('history', 989, 3)]:
+            data = json.loads((directory / f'tree-native-{report}.json').read_text())
+            cases, workers = supplemental_data(data, directory)
+            self.assertEqual(len(cases), count)
+            self.assertEqual(len(workers), paths)
+            self.assertTrue({'haskell', 'nassersala', 'semantical'} <= workers.keys())
+            for worker, row in workers.items():
+                with self.subTest(worker=worker):
+                    self.assertEqual(row['matched'], count)
+        for stage in ('before', 'current'):
+            data = json.loads((directory / f'tree-markers-{stage}.json').read_text())
+            self.assertEqual(len(data['cases']), 11)
+            failed = {'branch-int', 'branch-true', 'forced-int', 'forced-true', 'omit-3'}
+            for errors in data['workers'].values():
+                self.assertEqual(set(errors), failed if stage == 'before' else set())
+
     def test_saved_list_order_regression(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'
@@ -278,7 +297,12 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('50 saved examples', pages['findings.html'])
         self.assertIn('id="result-ocaml-adapted--F168"', pages['findings.html'])
         self.assertIn('226 saved examples', pages['findings.html'])
-        for filename in ('ocaml-tree-matrix.json', 'cpp-tree-map-matrix.json', 'tree-generation-matrix.json', 'list-minima-matrix.json', 'list-multiple-high-matrix.json'):
+        self.assertIn('id="result-haskell--F169"', pages['findings.html'])
+        self.assertIn('Matching tree replays', pages['findings.html'])
+        self.assertIn('162 / 297', pages['findings.html'])
+        self.assertIn('297 / 297', pages['findings.html'])
+        for filename in ('tree-markers-before.json', 'tree-markers-current.json',
+                         'tree-native-matrix.json', 'ocaml-tree-matrix.json', 'cpp-tree-map-matrix.json', 'tree-generation-matrix.json', 'list-minima-matrix.json', 'list-multiple-high-matrix.json'):
             report = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
             self.assertIn(f'/commit/{report["revision"]}', pages['findings.html'])
             self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])

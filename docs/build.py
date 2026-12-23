@@ -702,6 +702,31 @@ def supplemental_table(key, filename, data, campaigns=None):
     return evidence + matrix(key, labels, sample, sample_kind='saved examples including reductions')
 
 
+def tree_marker_table(directory):
+    generation = json.loads((directory / 'tree-native-matrix.json').read_text())
+    rows, sample = [], None
+    for stage in ('before', 'current'):
+        filename = f'tree-markers-{stage}.json'
+        data = json.loads((directory / filename).read_text())
+        revision = data['revision']
+        require(re.fullmatch('[0-9a-f]{40}', revision), 'Invalid tree replay revision')
+        require(all(data[k] == generation[k] for k in ('hegeltest', 'libhegel')), 'Tree oracle mismatch')
+        cases, workers = data['cases'], data['workers']
+        if sample is None:
+            sample = data['program'], cases
+        require(sample == (data['program'], cases) and cases, 'Different tree replay inputs')
+        require(workers.keys() == generation['workers'].keys(), 'Missing tree replay worker')
+        require(all(row.keys() <= cases.keys() for row in workers.values()), 'Unknown tree replay case')
+        total = len(cases) * len(workers)
+        failed = sum(map(len, workers.values()))
+        rows.append(f'<tr><th scope="row"><a href="{REPO}/commit/{revision}">{revision[:7]}</a></th>'
+                    f'<td>{len(cases)}</td><td>{total-failed} / {total}</td>'
+                    f'<td><a href="{BLOB}/properties/reports/{filename}">Replay report</a></td></tr>')
+    return ('<div class="prose"><table><thead><tr><th>Revision</th><th>Tapes per worker</th>'
+            '<th>Matching tree replays</th><th>Evidence</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
+
+
 def list_replay_table(directory):
     generation = json.loads((directory / 'list-multiple-high-matrix.json').read_text())
     sources = generation['sources']
@@ -770,6 +795,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e.get('tree_replay'):
+            extra = tree_marker_table(ROOT / 'properties/reports') + extra
         if e.get('list_replay'):
             extra += list_replay_table(ROOT / 'properties/reports')
         key = e['id']

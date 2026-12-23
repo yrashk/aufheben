@@ -1174,7 +1174,7 @@
       "category": "Replay",
       "title": "A completed tree can still be discarded",
       "case": "Draw a tree with depth 2, at most 11 leaves and integers from −3 to 3. Use seed 15998078693349660331 and fail on the first example.",
-      "body": "**The Rust tape contains two complete trees.** The first one is a single leaf. A recorded retry tells the replay engine which tree the property received.\n\n| Choices | Meaning |\n| --- | --- |\n| 1–4 | The first attempt produces `-2`. |\n| 5 | The retry flag is true. Discard that leaf. |\n| 6–11 | The next attempt produces `[3, 0]` and the retry flag is false. |\n\nThe earlier native Python replay raised `ValueError` because it assumed that a missing random source meant the retry flag had to be false. Python and Julia now read recorded decisions first. The [Python regression test](implementations/python/test_engine.py) includes the original tape.\n\nThe table covers generation histories. The [separate replay check](properties/tree_replay.py) forces a failure on the first example and checks that removing the final decision invalidates the tape. See the [reproduction commands](properties/README.md#recursive-failure-replay).",
+      "body": "**The Rust tape contains two complete trees.** The first one is a single leaf. A recorded retry tells the replay engine which tree the property received.\n\n| Choices | Meaning |\n| --- | --- |\n| 1–4 | The first attempt produces `-2`. |\n| 5 | The retry flag is true. Discard that leaf. |\n| 6–11 | The next attempt produces `[3, 0]` and the retry flag is false. |\n\nThe earlier native Python replay raised `ValueError` because it assumed that a missing random source meant the retry flag had to be false. Python and Julia now read recorded decisions first. The [Python regression test](implementations/python/test_engine.py) includes the original tape.\n\nThe table covers generation histories. The [separate replay check](properties/tree_replay.py) forces a failure on the first example and checks that removing an ordinary stop invalidates the tape. [Forced stops](#F169) follow a different rule. See the [reproduction commands](properties/README.md#recursive-failure-replay).",
       "matrix": "tree-generation-matrix.json",
       "campaigns": {
         "tree-varied.json": "Four tree families with varied budgets",
@@ -1202,6 +1202,19 @@
       "campaigns": {
         "ocaml-trees.json": "Four tree families with fresh seeds and varied budgets",
         "ocaml-root-before.json": "Original span-control inputs and two reduced witnesses"
+      }
+    },
+    {
+      "id": "F169",
+      "category": "Replay",
+      "title": "The third tree stop can be missing from a failure tape",
+      "case": "Set the depth to zero and allow one leaf. Replay three attempts with values 1, 2 and 3. Request a retry after the first two leaves and end the tape just after 3.",
+      "body": "**Rust returns 3.** A completed attempt usually ends with a Boolean that tells the engine whether to try again. After two retries, the generator forces the answer to false. At that point it already knows the result.\n\n| Tape change | Rust behavior |\n| --- | --- |\n| Omit the first or second stop | Reject the replay |\n| Omit the third stop | Return 3 |\n| Supply true or an integer for the forced third stop | Return 3 |\n| Supply true or an integer for a forced leaf decision | Consume that position and draw the leaf |\n\nThe [earlier replay check](#F166) assumed every missing stop was invalid. All 27 tree workers initially rejected the same five valid variants. The [new probes](properties/tree_markers.py) check Rust’s returned value or rejection directly. Explicit reference replay does not expose the choice nodes, so the probes independently construct the expected trace and tape. Each forced decision must be recorded as false, including when the source tape ends early.\n\nThe generation table below covers separate [Haskell and Swift campaigns](properties/README.md#forced-decisions-in-tree-replay).",
+      "matrix": "tree-native-matrix.json",
+      "tree_replay": true,
+      "campaigns": {
+        "haskell-trees.json": "Haskell campaign with varied budgets",
+        "swift-trees.json": "Swift campaign with independent seeds"
       }
     }
   ]

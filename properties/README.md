@@ -3323,8 +3323,9 @@ with budget one and an unconditional failure. It disables shrinking to
 preserve the generated tree. It checks a normal draw, then compares the
 final callback from replay with the original reference failure. The
 reference decodes the worker's tape and the harness compares decompressed
-choice bytes. Both raw and compressed envelopes must work. Removing the
-last decision must produce an error even if all leaf values are present.
+choice bytes. Both raw and compressed envelopes must work. Removing an
+ordinary stop must produce an error even if all leaf values are present.
+A [forced stop](#forced-decisions-in-tree-replay) can be reconstructed.
 
 From `properties/`, load the [30-worker arrays](#checking-the-saved-list-regressions)
 and build the updated Go worker. The following Bash commands select
@@ -3427,5 +3428,58 @@ ocargs=(--worker ocaml "$o/check.exe" --worker ocaml-adapted "$o/adapted/check.e
 python report_matrix.py reports/{tree-varied,tree-discard-control,cpp-tree-map-before,trees,tree-budgets,java-trees,java-tree-capacity,ocaml-trees,ocaml-root-before}.json --out /tmp/all196.json "${ocargs[@]}"
 python matrix.py --out /tmp/m196.json "${ocargs[@]}"
 python list_replay.py --worker "$o/check.exe" --worker "$o/adapted/check.exe" --ids ocaml ocaml-adapted --record /tmp/list196.json
+python -m unittest test_tree_replay
+```
+
+### Forced decisions in tree replay
+
+[Eleven probes](tree_markers.py) isolate the difference between a
+recorded Boolean and a forced decision. Depth zero forces every branch
+decision to false. Each attempt draws a single integer in 1 through 3.
+The first two attempts can request another attempt. After both do so,
+the third stop is forced false.
+
+The [input tapes](reports/tree-markers-before.json) include three ordinary
+replay examples, three truncated examples, a suffix and four substitutions.
+Each substitution places true or an integer at a forced position. A forced
+position consumes an available slot, even one with the wrong type. The
+last forced stop may also be missing. The reference accepts all nine valid
+tapes and raises `DidNotReproduce` when either ordinary stop is missing.
+These two expected rejections can print diagnostics on stderr.
+
+The pinned Python observer exposes the final value on explicit replay
+but does not supply the choice nodes or a replacement blob. We verify
+the value or exception directly against the reference. We separately
+construct the expected trace and canonical choices, validate the
+tree semantics, and compare decompressed worker tape bytes.
+The [current results](reports/tree-markers-current.json) cover the
+same workers as the [generation campaign](reports/tree-native-matrix.json).
+The [historical rerun](reports/tree-native-history.json) covers the new
+Haskell and Swift tree generators.
+
+From `properties/`, build the [worker arrays](#checking-the-saved-list-regressions)
+and select the 27 paths with tree support for this run.
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go build -o /tmp/go197 ./cmd/worker)
+cmds[9]=/tmp/go197
+treecmds=()
+treeargs=()
+for i in "${!ids[@]}"; do
+  case ${ids[i]} in odin|zig|lean) continue ;; esac
+  treecmds+=(--worker "${cmds[2*i+1]}")
+  treeargs+=(--worker "${ids[i]}" "${cmds[2*i+1]}")
+done
+na=../implementations/swift/nassersala/.build/debug/Check
+se=../implementations/swift/semantical/.build/debug/Check
+newargs=(--worker haskell "$hs" --worker nassersala "$na" --worker semantical "$se")
+python differential.py --family tree --family tree-limits --family tree-capacity --family tree-budgets --seed 1451970 --vary-budget --cases 32 --out /tmp/trees197.json --worker "$hs"
+python differential.py --family tree --family tree-limits --family tree-budgets --family tree-capacity --seed 1451971 --vary-budget --cases 32 --out /tmp/swift197.json --worker ../implementations/swift/.build/debug/Check
+python report_matrix.py reports/{haskell,swift}-trees.json --out /tmp/g197.json "${treeargs[@]}"
+python report_matrix.py reports/{tree-varied,tree-discard-control,cpp-tree-map-before,trees,tree-budgets,java-trees,java-tree-capacity,ocaml-trees,ocaml-root-before}.json --out /tmp/hist197.json "${newargs[@]}"
+python tree_replay.py reports/haskell-trees.json "${treecmds[@]}"
+python tree_markers.py --out /tmp/current197.json "${treeargs[@]}"
+python list_replay.py --worker "$hs" --worker "$na" --worker "$se" --ids haskell nassersala semantical --record /tmp/list197.json
+python matrix.py --out /tmp/m197.json "${newargs[@]}"
 python -m unittest test_tree_replay
 ```

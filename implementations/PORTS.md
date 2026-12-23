@@ -37,13 +37,13 @@ for APIs where source reuse would impose incompatible terms.
 | [Clojure][aphyr] | Kyle Kingsbury, EPL-2.0 or GPL-2.0-or-later with Classpath exception | hegel-clj.core/test!, let, generator | dev.hegel/hegel 0.11.1 on JVM | [From scratch](clojure/README.md) and [native adaptation](clojure/adapted/README.md), three selected generator tests. Upstream Leiningen, test/ |
 | [Elixir][mvkvc] | Marko Vukovic, MIT | Hegel.test!, TestCase.draw!, Generators | Rustler NIF | [From scratch](elixir/README.md) and [adapted generators](elixir/adapted/README.md), Mix, 26 selected upstream ExUnit tests |
 | [Erlang][ghuntley] | Hegel contributors, MIT | hegel:check, hegel.hrl macros, BEAM facades | native/hegel_nif | [Native scalar subset](erlang/README.md), OTP 28, six upstream EUnit tests |
-| [Haskell][MercuryTechnologies] | jkachmar, MPL-2.0 | Hegel.Gen, monadic draws, rules | C FFI via pkg-config hegel | [Native scalar subset](haskell/README.md), GHC 9.12, Cabal, upstream BasicProperties |
+| [Haskell][MercuryTechnologies] | jkachmar, MPL-2.0 | Hegel.Gen, monadic draws, rules | C FFI via pkg-config hegel | [Native scalars, collections and binary trees](haskell/README.md), GHC 9.12, Cabal, upstream BasicProperties |
 | [Lean][alok] | Alok Singh, MIT | @[hegel_test], Property, generators | C bridge, engine-lock 0.43.1 | [Native scalar subset](lean/README.md), Lean 4.37.1, Lake Tests/ |
 | [Odin][deepankarsharma] | deepankarsharma/hegel-odin, Apache-2.0 | hegel.test, Test_Case | static libhegel 0.43.7 | [Native generators and shrinking](odin/README.md), dev-2026-08, upstream tests/ and integration_test/ |
 | [Ruby, meganemura][meganemura] | meganemura, MIT and NOTICE-libhegel.txt | Hegel.test, tc.draw, RSpec, Minitest, stateful | packaged native engine | [From scratch](ruby/README.md) and [adapted generators](ruby/meganemura-adapted/README.md), Ruby 3.4+, Bundler, Rake test/, sig/ |
 | [Ruby, hiasinho][hiasinho] | Hegel Ruby contributors, MIT | Hegel.test, arrays, assumptions, Minitest | ffi, libhegel 0.44.0 | [Native subset](ruby/README.md), CRuby, Bundler, Rake test/ |
-| [Swift, nassersala][nassersala] | Nasser Ali Alzahrani, MIT | forAll, tc.draw, .propertyTesting | CHegel.xcframework 0.43.1 | [Native Gen subset](swift/README.md), SwiftPM 6.0, Tests/ and Conformance/ |
-| [Swift, Semantical][Semantical] | Semantical, MIT | @Test(.hegel), draw, state-machine macros | CHegel 0.53.3 artifact bundle | [Native Generator subset](swift/README.md), SwiftPM 6.4, Tests/ |
+| [Swift, nassersala][nassersala] | Nasser Ali Alzahrani, MIT | forAll, tc.draw, .propertyTesting | CHegel.xcframework 0.43.1 | [Native Gen with collections and binary trees](swift/README.md), SwiftPM 6.0, Tests/ and Conformance/ |
+| [Swift, Semantical][Semantical] | Semantical, MIT | @Test(.hegel), draw, state-machine macros | CHegel 0.53.3 artifact bundle | [Native Generator with collections and binary trees](swift/README.md), SwiftPM 6.4, Tests/ |
 
 The [retirement notice](https://github.com/hiasinho/hegel-ruby/tree/bce8097b26631d4f063ab22f6c45d5f8d3c1577d)
 replaces the hiasinho sources at HEAD. The table links the last implementation
