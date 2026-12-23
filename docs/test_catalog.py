@@ -80,6 +80,23 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Wrong witness'):
             supplemental_data(bad, directory)
 
+    def test_supplemental_campaign_labels_follow_saved_inputs(self):
+        from build import supplemental_table
+        data = ports(json.loads((DOCS/'ports.json').read_text()))
+        entries = json.loads((DOCS/'findings.json').read_text())['findings']
+        entry = next(e for e in entries if e['id'] == 'F160')
+        args = (entry['id'], entry['matrix'], data)
+        campaigns = entry['campaigns']
+        table = supplemental_table(*args, campaigns)
+        self.assertIn('Workers matching every input', table)
+        for name, label in campaigns.items():
+            self.assertIn(f'/properties/reports/{name}">{label}</a>', table)
+        self.assertEqual(table.count('<td>30 / 30</td>'), len(campaigns))
+        with self.assertRaisesRegex(ValueError, 'Stale campaign descriptions'):
+            supplemental_table(*args, {})
+        with self.assertRaisesRegex(ValueError, 'Missing description'):
+            supplemental_table(*args, dict.fromkeys(campaigns, ' '))
+
     def test_matrix_for_every_property(self):
         from build import matrix, matrix_data, profile_url
         ids = {item['id'] for item in self.items}
@@ -187,7 +204,7 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('All categories', pages['findings.html'])
         self.assertIn('id="result-ruby--F160"', pages['findings.html'])
         self.assertIn('111 saved examples', pages['findings.html'])
-        self.assertIn('49 saved examples', pages['findings.html'])
+        self.assertIn('114 saved examples', pages['findings.html'])
         self.assertIn('id="result-go--F163"', pages['findings.html'])
         for filename in ('list-minima-matrix.json', 'list-multiple-high-matrix.json'):
             report = json.loads((DOCS.parent/'properties/reports'/filename).read_text())

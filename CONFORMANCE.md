@@ -2827,7 +2827,7 @@ and 465 changed thresholds. Both Swift frontends use one Swift engine.
 Zig gained 18 counted families including sized draws. See
 [the reproduction commands](properties/README.md#counted-mutations-and-list-pass-order).
 
-A new [49-input campaign](properties/reports/list-multiple-high-matrix.json)
+A new [49-input campaign](https://github.com/yrashk/aufheben/blob/3865469/properties/reports/list-multiple-high-matrix.json)
 exposed the same three differences on every worker at this revision.
 Two came from 48 fresh programs and one is a reduction. All 30 workers
 matched the other 46 histories. The ranked sample misses this scheduling
@@ -2836,7 +2836,7 @@ problem. None of these finite samples establish general conformance.
 ## Post-deletion pass order at 1af9d12
 
 The [original run](https://github.com/yrashk/aufheben/blob/3865469/properties/reports/list-multiple-high-matrix.json)
-preserves the pre-fix results. The [new run](properties/reports/list-multiple-high-matrix.json)
+preserves the pre-fix results. The [new run](https://github.com/yrashk/aufheben/blob/5b28125/properties/reports/list-multiple-high-matrix.json)
 uses the same inputs. Go 1.26.12 and Racket 8.16 each match all 49.
 Each matched 840 cases in a wider recheck and another 40 fresh programs.
 Together those checks include 612 replays and 612 changed predicates per
@@ -2850,3 +2850,34 @@ See [commands and versions](properties/README.md#list-order-checks-after-the-sch
 
 The remaining 28 paths each matched 46 of 49 histories. They still
 diverge on the same two generated cases and one reduced witness.
+
+## List passes and strict replay
+
+At 58920ff, seven updated paths joined Go and Racket in matching
+all 49 F163 histories. Both Python paths, both Ruby paths, Julia and
+Nim each still matched 1,002 ranked inputs. Zig matched 649, including
+107 complete families. The published ranking stayed the same. The
+[expanded 114-input report](properties/reports/list-multiple-high-matrix.json)
+records all 30 paths on the same programs. Each matched 65 additional
+histories requiring optional elements. In total 3,357 of 3,420
+histories matched. The 63 differences are the same three F163
+examples on 21 paths. No worker returned an error on this generation run.
+
+| Engine | Toolchain | Native tests or assertions | Shared corpus runs | Shared corpus skips |
+| --- | --- | ---: | ---: | ---: |
+| Python | CPython 3.12.14 | 43 | 739 | 0 |
+| Ruby | CRuby 3.4.6 | 136 | 739 | 0 |
+| Julia | 1.11.9 | 2,101 | 739 | 0 |
+| Nim | 2.2.4 | [Standalone checks](implementations/nim/tests/check.nim) | 739 | 0 |
+| Zig | 0.14.1 | 33 | 637 | 102 |
+
+The [strict replay check](properties/README.md#strict-list-replay-after-a-threshold-change)
+uses the 55 failures from those 114 inputs. All paths reproduced all 55
+failures. The [initial run](properties/reports/list-replay-before.json)
+returned full passing events on 12 paths after raising the threshold.
+The [recheck](properties/reports/list-replay-after.json) at 11adfda
+raised that to 20 paths. All eight updated workers passed the seven
+focused tape checks. Both C++, OCaml and Rust paths, C#, F#, Java and
+TypeScript still report non-reproduction without exposing the passing
+event. These 550 missing callbacks are separate from the 63 generation
+differences. General scheduling and stochastic pass retries remain open.

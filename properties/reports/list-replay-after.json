@@ -1,0 +1,88 @@
+{
+  "errors": {
+    "cpp": {
+      "count": 55,
+      "example": "failure did not reproduce"
+    },
+    "cpp-adapted": {
+      "count": 55,
+      "example": "failure did not reproduce"
+    },
+    "csharp": {
+      "count": 55,
+      "example": "Failure did not reproduce"
+    },
+    "fsharp": {
+      "count": 55,
+      "example": "DidNotReproduceException \"Failure disappeared\""
+    },
+    "java": {
+      "count": 55,
+      "example": "dev.hegel.DidNotReproduceException: Stored failures no longer reproduce"
+    },
+    "ocaml": {
+      "count": 55,
+      "example": "Hegel.Did_not_reproduce"
+    },
+    "ocaml-adapted": {
+      "count": 55,
+      "example": "Hegel.Did_not_reproduce"
+    },
+    "rust": {
+      "count": 55,
+      "example": "failure did not reproduce"
+    },
+    "rust-adapted": {
+      "count": 55,
+      "example": "failure did not reproduce"
+    },
+    "typescript": {
+      "count": 55,
+      "example": "Error: reproduceFailure: the supplied failure blob did not reproduce a failure"
+    }
+  },
+  "failures": 55,
+  "hegeltest": "0.6.1",
+  "inputs": [
+    "list-multiple-high-before.json",
+    "list-minima-extra.json",
+    "list-extra-boundary.json"
+  ],
+  "libhegel": "0.53.8",
+  "nonfailures": 59,
+  "passing_callbacks": [
+    "clojure",
+    "clojure-adapted",
+    "elixir",
+    "elixir-adapted",
+    "erlang",
+    "go",
+    "haskell",
+    "julia",
+    "lean",
+    "nassersala",
+    "nim",
+    "odin",
+    "python",
+    "python-frontend",
+    "racket",
+    "ruby",
+    "ruby-meganemura-adapted",
+    "sbcl",
+    "semantical",
+    "zig"
+  ],
+  "request": {
+    "blob": "AXicY2dgYGBkZOBiBNLMWBgMAAQZADk=",
+    "op": "replay",
+    "program": {
+      "fail_at": 10,
+      "hi": 3,
+      "kind": "list",
+      "lo": 0,
+      "maximum": 5,
+      "minimum": 3
+    }
+  },
+  "revision": "11adfda0fb13c477f5d0f31a85eecfd0c6365482"
+}

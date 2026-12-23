@@ -3169,3 +3169,29 @@ reduction to test the original failure, a raised threshold, a valid
 unused suffix, a missing stop, an illegal early stop, a narrowed
 integer range and a removed predicate. The fixed-pair run also
 matched 42 reproductions and 42 negative controls per worker.
+
+### Comparing full histories by campaign
+
+The [combined report](reports/list-multiple-high-matrix.json) compares
+49 histories from F163, 64 generated optional-element inputs and one
+additional boundary case. Each source has a SHA-256 digest, input count
+and starting index. The findings page verifies each source and reports
+how many worker paths matched all inputs in that campaign. Its overall
+worker table uses all 114 histories. These checks remain separate from
+the six inputs per ranked family.
+
+With Bash in `properties/`, build the workers at 58920ff and use the
+[30-worker arrays](#checking-the-saved-list-regressions) with the Go
+binary from 1af9d12 or later.
+
+```bash
+python report_matrix.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary}.json --out /tmp/list114.json "${args[@]}"
+selected=()
+for i in "${!ids[@]}"; do
+  case ${ids[i]} in
+    python|python-frontend|zig|ruby|ruby-meganemura-adapted|nim|julia)
+      selected+=(--worker "${ids[i]}" "${cmds[2*i+1]}") ;;
+  esac
+done
+python matrix.py --out /tmp/ranked191.json "${selected[@]}"
+```

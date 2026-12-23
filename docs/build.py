@@ -674,7 +674,7 @@ def supplemental_data(report, directory):
     return inputs, workers
 
 
-def supplemental_table(key, filename, data):
+def supplemental_table(key, filename, data, campaigns=None):
     directory = ROOT / 'properties/reports'
     require(re.fullmatch(r'[a-z0-9-]+\.json', filename), 'Invalid matrix name')
     report = json.loads((directory / filename).read_text())
@@ -686,6 +686,19 @@ def supplemental_table(key, filename, data):
     revision = report['revision']
     evidence = (f'<p>Tested at <a href="{REPO}/commit/{revision}"><code>{revision[:7]}</code></a>'
                 f' · <a href="{BLOB}/properties/reports/{filename}">View JSON report</a></p>')
+    if campaigns is not None:
+        require(campaigns.keys() == report['sources'].keys(), f'Stale campaign descriptions for {key}')
+        rows = []
+        for name, source in sorted(report['sources'].items(), key=lambda item: item[1]['start']):
+            require(campaigns[name].strip(), f'Missing description for {name}')
+            count = source['count']
+            matches = sum(row[name]['matched'] == count for row in report['workers'].values())
+            url = f'{BLOB}/properties/reports/{name}'
+            rows.append(f'<tr><th scope="row"><a href="{url}">{esc(campaigns[name])}</a></th>'
+                        f'<td>{count}</td><td>{matches} / {len(workers)}</td></tr>')
+        evidence += ('<div class="prose"><table><thead><tr><th>Campaign</th><th>Inputs</th>'
+                     '<th>Workers matching every input</th></tr></thead>'
+                     f'<tbody>{"".join(rows)}</tbody></table></div>')
     return evidence + matrix(key, labels, sample, sample_kind='saved examples including reductions')
 
 
@@ -725,7 +738,7 @@ def findings():
     implementations = ports(json.loads((DOCS/'ports.json').read_text()))
     cards = []
     for e in reversed(entries):
-        extra = supplemental_table(e['id'], e['matrix'], implementations) if 'matrix' in e else ''
+        extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
         key = e['id']
         require(all(e[k].strip() for k in ['category','title','case','body']), f'Incomplete {key}')
         cards.append(f'''<details id="{key}" data-group="{esc(e['category'])}">

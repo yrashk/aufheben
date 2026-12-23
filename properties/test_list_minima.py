@@ -25,10 +25,17 @@ class ListMinima(unittest.TestCase):
     def test_passing_replay_requires_evidence(self):
         from list_replay import check, variants
         report = json.loads((Path(__file__).parent / "reports/list-replay-before.json").read_text())
+        after = json.loads((Path(__file__).parent / "reports/list-replay-after.json").read_text())
+        for key in ("request", "inputs", "failures", "nonfailures", "hegeltest", "libhegel"):
+            self.assertEqual(after[key], report[key])
+        for sample in (report, after):
+            self.assertFalse(set(sample["passing_callbacks"]) & sample["errors"].keys())
+            self.assertEqual(len(set(sample["passing_callbacks"]) | sample["errors"].keys()), 30)
+            self.assertTrue(all(r["count"] == sample["failures"] for r in sample["errors"].values()))
+        self.assertLess(set(report["passing_callbacks"]), set(after["passing_callbacks"]))
         cases = list(variants())
         _, case, expected = cases[1]
         self.assertEqual(report["request"], case)
-        self.assertEqual(len(report["passing_callbacks"]) + len(report["errors"]), 30)
         for entry in report["errors"].values():
             with self.assertRaises(ValueError):
                 check(expected, {"error": entry["example"]})
