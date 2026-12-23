@@ -244,3 +244,14 @@ python counted_replay.py reports/counted-replay-shrunk.json --all-histories --wo
 Each frontend matched all 288 fresh programs from its own seed across
 the 18 counted families. Both passed the 64 saved generation and shrink
 histories, 64 changed thresholds and 719 other replay checks apiece.
+
+On the first seed each frontend replayed 174 failures and verified 174
+changed predicates. Rechecking the five earlier campaigns below matched
+1,216 programs per frontend, including 882 independent failing replays
+and 882 changed predicates. From `properties/` run
+
+```bash
+python recheck.py reports/{counted-three-wide,counted-zero-fresh,counted-one,counted-two-fresh,counted-upper}.json \
+  --replay --check-fixed --worker ../implementations/elixir/worker.sh \
+  --worker ../implementations/elixir/adapted/worker.sh
+```
