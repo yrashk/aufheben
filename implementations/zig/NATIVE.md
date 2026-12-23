@@ -124,6 +124,20 @@ and miniz_oxide (see [license](LICENSE.miniz)). The 1,024-byte cutoff
 covers the tested pairs of wide integers. Longer bodies use the raw
 envelope and can differ from the reference's compressed bytes.
 
+## Signed list replay
+
+The signed list campaign exposed two independent limits. Seed 713414 yielded the first example. The original list of 64
+signed readings fits the old 66-slot buffer. Its compressed header,
+however, needs an eight-bit code before limiting. A reduced example
+with 31 readings checks the exact seven-bit redistribution in
+[the tape tests](src/tape.zig).
+
+Longer generated lists exposed a separate size check. The
+[runner tests](src/hegel.zig) replay every fixed length from zero to 96
+with alternating 32-bit endpoints and a final out-of-range reading
+that must stay unread. Each length is replayed against a failing and a
+passing threshold. The other generators keep their previous limits.
+
 ## Copy candidates in weighted tuples
 
 A tuple with a forced false followed by a nested pair of fair flags

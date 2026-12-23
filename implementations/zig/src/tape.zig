@@ -353,7 +353,42 @@ const Book = struct {
     codes: [288]u16 = @splat(0),
     n: usize,
 
-    fn build(frequencies: []const u16, minimum: usize) Book {
+    fn less(freq: []const u16, a: usize, b: usize) bool {
+        return if (freq[a] == freq[b]) a < b else freq[a] < freq[b];
+    }
+
+    fn limitWidths(book: *Book, freq: []const u16, limit: u8) void {
+        // Clamp the depths, then split shorter codes to free excess slots
+        // at the deepest level, preserving the number of symbols.
+        var histogram: [16]usize = @splat(0);
+        var symbols: [288]usize = undefined;
+        var count: usize = 0;
+        var slots: usize = 0;
+        for (book.widths[0..book.n], 0..) |w, i| {
+            if (w == 0) continue;
+            const depth = @min(w, limit);
+            histogram[depth] += 1;
+            slots += @as(usize, 1) << @intCast(limit - depth);
+            symbols[count] = i;
+            count += 1;
+        }
+        while (slots > @as(usize, 1) << @intCast(limit)) : (slots -= 1) {
+            var w = limit - 1;
+            while (histogram[w] == 0) w -= 1;
+            histogram[limit] -= 1;
+            histogram[w] -= 1;
+            histogram[w + 1] += 2;
+        }
+        std.mem.sort(usize, symbols[0..count], freq, less);
+        for (histogram, 0..) |amount, w| {
+            for (0..amount) |_| {
+                count -= 1;
+                book.widths[symbols[count]] = @intCast(w);
+            }
+        }
+    }
+
+    fn build(frequencies: []const u16, minimum: usize, limit: u8) Book {
         var book = Book{ .n = minimum };
         var weights: [576]u16 = @splat(0);
         @memcpy(weights[0..frequencies.len], frequencies);
@@ -386,6 +421,7 @@ const Book = struct {
                 book.widths[n] = @max(1, depth[n]);
             }
         }
+        if (std.mem.max(u8, book.widths[0..book.n]) > limit) book.limitWidths(frequencies, limit);
         var code: u16 = 0;
         for (1..16) |width| {
             code <<= 1;
@@ -403,7 +439,7 @@ const Book = struct {
     }
 };
 
-fn dynamicHeader(bits: *Bits, lit: *const Book, dist: *const Book) bool {
+fn dynamicHeader(bits: *Bits, lit: *const Book, dist: *const Book) void {
     const order = [_]usize{ 16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15 };
     var sizes: [320]u8 = undefined;
     @memcpy(sizes[0..lit.n], lit.widths[0..lit.n]);
@@ -415,7 +451,7 @@ fn dynamicHeader(bits: *Bits, lit: *const Book, dist: *const Book) bool {
     var i: usize = 0;
     while (i < lit.n + dist.n) {
         const w = sizes[i];
-        if (w > 15) return false;
+        std.debug.assert(w <= 15);
         var end = i + 1;
         while (end < lit.n + dist.n and sizes[end] == w) : (end += 1) {}
         if (w != 0) {
@@ -443,8 +479,7 @@ fn dynamicHeader(bits: *Bits, lit: *const Book, dist: *const Book) bool {
         }
     }
     for (runs[0..count]) |run| frequencies[run.sym] += 1;
-    const book = Book.build(&frequencies, 19);
-    if (std.mem.max(u8, book.widths[0..19]) > 7) return false;
+    const book = Book.build(&frequencies, 19, 7);
     var n: usize = order.len;
     while (n > 4 and book.widths[order[n - 1]] == 0) n -= 1;
     bits.push(5, 3, false);
@@ -456,7 +491,6 @@ fn dynamicHeader(bits: *Bits, lit: *const Book, dist: *const Book) bool {
         book.emit(bits, run.sym);
         bits.push(run.extra, run.width, false);
     }
-    return true;
 }
 
 fn pack(data: []const u8, out: *[compressed_capacity]u8) []const u8 {
@@ -504,9 +538,9 @@ fn pack(data: []const u8, out: *[compressed_capacity]u8) []const u8 {
     var lit: Book = undefined;
     var dist: Book = undefined;
     if (dynamic) {
-        lit = Book.build(&literals, 257);
-        dist = Book.build(&offsets, 1);
-        if (!dynamicHeader(&bits, &lit, &dist)) return data;
+        lit = Book.build(&literals, 257, 15);
+        dist = Book.build(&offsets, 1, 15);
+        dynamicHeader(&bits, &lit, &dist);
     } else bits.push(3, 3, false);
     for (tokens[0 .. count + 1]) |tok| {
         if (dynamic) lit.emit(&bits, tok.symbol) else bits.literal(tok.symbol);
@@ -583,4 +617,12 @@ test "typed prefixes canonicalize Boolean bytes and preserve signed zero" {
     const prefix = try Fields.readPrefix(a, blob, 1);
     try std.testing.expectEqualStrings("AAEAAAABAQ==", prefix.prefix);
     try std.testing.expectError(error.BadTape, Fields.readPrefix(a, blob, 3));
+}
+
+test "seven-bit header limit on a reduced signed list from seed 713414" {
+    const values = [_]i128{ -63, -1811, 6103, 428, 28664, -128, -2603, -2218, 32766, 417, -6769, 2983, -8, 12456, 27038, -2876, -371, 6469, 2019, -407, -29, -20379, -24741, 335, -981, -32768, 20419, -571, 17403, 8989, -3263 };
+    var records = Records{};
+    for (values) |x| records.append(.{ .integer = x });
+    var output: Buffer = undefined;
+    try std.testing.expectEqualStrings("AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw=", records.encode(&output));
 }

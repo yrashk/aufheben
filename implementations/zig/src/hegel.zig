@@ -105,7 +105,8 @@ pub const Program = struct {
         if (self.kind == .flatmap and (self.bounds.lo < 0 or self.bounds.hi >= capacity)) return error.Unsupported;
         if (self.kind == .list) {
             if (self.minimum > self.maximum) return error.InvalidProgram;
-            if (self.maximum > capacity or self.parts.len > 1 or
+            const limit: usize = if (self.minimum == self.maximum) fixed_list_capacity else capacity;
+            if (self.maximum > limit or self.parts.len > 1 or
                 self.even_only or self.multiple_of != 1) return error.Unsupported;
             const leaf = self.part(0);
             switch (leaf.kind) {
@@ -159,8 +160,11 @@ pub const Continuation = struct {
         return if (rng) |s| s.continueCollection(self.p) else false;
     }
 };
-pub const Values = [capacity]i128;
-const zeros = [_]i128{0} ** capacity;
+// Only fixed lists can use the additional slots. Other generators retain
+// their existing limits, including the counted and variable-list reducers.
+pub const fixed_list_capacity = 96;
+pub const Values = [fixed_list_capacity]i128;
+const zeros: Values = @splat(0);
 pub fn scalar(x: i128) Values {
     var result = zeros;
     result[0] = x;
@@ -172,7 +176,7 @@ pub fn scalar(x: i128) Values {
 const Label = enum { attempt, mapped, integer, raw_int, boolean, raw_bool, sample, constant };
 const Group = struct {
     label: Label,
-    slots: [capacity]usize = undefined,
+    slots: [fixed_list_capacity]usize = undefined,
     len: usize = 0,
 };
 const Groups = struct {
@@ -221,7 +225,7 @@ pub const Event = struct {
     verdict: Verdict,
     values: Values,
     draws: Values,
-    bounds: [capacity]Range,
+    bounds: [fixed_list_capacity]Range,
     count: usize,
     accepted: bool = false,
     partial: enum { complete, marker, element } = .complete,
@@ -1026,4 +1030,31 @@ test "deletion preserves priority of productive integer passes" {
     const e = (try check(testing.allocator, p, opts)).final.?;
     try testing.expectEqual(198, log.calls);
     try testing.expectEqualSlices(i128, &.{ 3, 3, 3 }, e.draws[0..e.count]);
+}
+
+test "replay every fixed length through 96 and ignore a trailing integer" {
+    const lo = std.math.minInt(i32);
+    const hi = std.math.maxInt(i32);
+    var records = tape.Records{};
+    for (0..96) |i| records.append(.{ .integer = if (i % 2 == 0) lo else hi });
+    records.append(.{ .integer = hi + 1 });
+    var buf: tape.Buffer = undefined;
+    const blob = records.encode(&buf);
+    const opts = Settings{ .seed = 0 };
+    var p = Program{ .kind = .list, .bounds = .{ .lo = lo, .hi = hi } };
+    var sum: i128 = 0;
+    for (0..97) |n| {
+        p.minimum = n;
+        p.maximum = n;
+        if (n > 0) sum += records.items[n - 1].integer;
+        p.fail_at = sum;
+        const e = try replayBlob(p, opts, blob);
+        try testing.expectEqual(n, e.count);
+        for (e.draws[0..n], 0..) |v, i| try testing.expectEqual(records.items[i].integer, v);
+        p.fail_at = sum + 1;
+        try testing.expectEqual(Verdict.pass, (try replayEvent(p, opts, blob)).verdict);
+    }
+    p.minimum = 97;
+    p.maximum = 97;
+    try testing.expectError(error.Unsupported, replayEvent(p, opts, blob));
 }

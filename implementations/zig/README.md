@@ -44,7 +44,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 61 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 63 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
 
 ## Native properties
 
@@ -91,7 +91,7 @@ Singleton integer ranges and samples still record a choice.
 
 The [mixed tuple campaign](../../properties/README.md#zig-mixed-tuples-and-empty-tapes)
 checks repeated integers, affine copies, booleans and mixed samples.
-The fixed-size `Values` array now has 66 slots. Use `event.count` for the
+The fixed-size `Values` array has 96 slots. Use `event.count` for the
 active length and `h.scalar(x)` to prepare a single replay value.
 
 ## Nested weighted flags
@@ -108,10 +108,43 @@ weighted Boolean tuples with budgets through ten. It also matched all
 192 repetitions at budget 24, which exercise mutation after the tenth
 valid callback. See the [first copy regression](NATIVE.md#copy-candidates-in-weighted-tuples).
 
+## Replay a day of meter readings
+
+A meter stores 96 readings per day, one every 15 minutes. A negative
+value means energy flowed back to the grid. A saved day of alternating
+`−2` and `3` totals 48. Check whether it reached the alarm threshold.
+
+```zig
+var readings = h.tape.Records{};
+for (0..48) |_| {
+    readings.append(.{ .integer = -2 });
+    readings.append(.{ .integer = 3 });
+}
+var buf: h.tape.Buffer = undefined;
+const saved = readings.encode(&buf);
+var day = h.Program{
+    .kind = .list, .minimum = 96, .maximum = 96,
+    .bounds = .{ .lo = -32768, .hi = 32767 }, .fail_at = 48,
+};
+const opts = h.Settings{ .seed = 0 };
+const alarm = try h.replayBlob(day, opts, saved);
+try std.testing.expectEqual(96, alarm.count);
+day.fail_at = 49;
+const quiet = try h.replayEvent(day, opts, saved);
+try std.testing.expectEqual(h.Verdict.pass, quiet.verdict);
+```
+
+The first replay reproduces the failure. Raising the threshold by one
+makes the same recording pass. Use `replayEvent` to inspect either
+verdict. A passing result makes `replayBlob` return `error.DidNotReproduce`.
+This example exercises replay only. Shrinking long fixed lists remains
+unsupported.
+
 ## Bounded lists
 
-Use `.kind = .list`, `.minimum` and `.maximum` for lists up to 66
-elements. Set `.bounds` for an integer list or provide one scalar
+Use `.kind = .list`, `.minimum` and `.maximum` for lists. Set equal
+bounds on the length for up to 96 elements. Variable lengths allow up
+to 66 elements. Set `.bounds` for an integer list or provide one scalar
 element program in `.parts`. The callback receives exactly the elements
 drawn. The observer also receives continuation metadata for variable
 lengths. Fixed lengths have no continuation choices. Mutation tracks the
@@ -163,14 +196,16 @@ and bounds of consumed choices and re-encodes only that prefix. A tape
 holds up to 1,024 integer or Boolean records, including decisions from
 abandoned tree attempts. The reader accepts raw and zlib bodies. The
 writer tries fixed Huffman codes below 48 bytes and dynamic codes for
-48 through 1,024 bytes. It keeps the raw body if compression saves no space,
-the code lengths exceed DEFLATE limits or the body exceeds 1,024 bytes.
-These fallbacks can produce different bytes from Rust.
+48 through 1,024 bytes. It redistributes overlong codes to fit the
+seven-bit header and fifteen-bit data limits. It keeps the raw body if
+compression saves no space or the body exceeds 1,024 bytes. Longer bodies
+can produce different bytes from Rust.
 
 Run these checks from `properties/` using the pinned oracle environment.
 
 ```bash
 w=../implementations/zig/zig-out/bin/worker
+python signed_lists.py --worker zig "$w" --out /tmp/zig-signed-lists.json
 python differential.py --family fixed-pair-sum --family fixed-pair-bytes --family fixed-pair-wide --cases 128 --vary-budget --seed 1451743 --out /tmp/z174after.json --worker "$w"
 python recheck.py reports/zig-pair-limit-before.json reports/{fixed-pair-before,fixed-pair-bytes,fixed-pair-fresh,fixed-pair-wide,fixed-pair,ocaml-pairs-small,ocaml-pairs}.json --worker "$w" --replay --check-fixed
 python pair_replay.py reports/fixed-pair-wide.json --worker "$w"
