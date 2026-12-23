@@ -194,7 +194,7 @@ compare_recordings :-
 The first recording uses a fixed code table. The second carries a table
 built for its own contents. Describing that table costs more space, even
 though both integers have almost entirely zero bytes. The [shared Prolog
-writer](../prolog/short_deflate.pl) handles bodies through 4,096 bytes.
+writer](../prolog/short_deflate.pl) handles bodies through 8,192 bytes.
 Larger integers use plain records.
 
 ## Read only the first two prices
@@ -236,6 +236,11 @@ Try lowering the shared maximum to 65. The count still fits, but each
 price can now reach only 32. The read fails before either budget object
 runs. Switch from `shared` to `each` to allow 65 cents per item and
 recover both prices.
+
+The reader accepts up to 1,024 readings plus the count. You can set
+a higher maximum when the actual count fits. For instance, a recording
+of 1,024 readings with a shared maximum of 164,864 allows 161 per reading.
+Lower the maximum by one and the allowance drops to 160.
 
 ## Reproduce
 

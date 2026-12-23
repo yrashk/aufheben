@@ -243,3 +243,19 @@ Replay stops at five, before it reaches the zero.
 
 Try setting `"sized":false` in the second request. The limit of ten now
 applies to each reading separately and the worker returns `[3,1,5,0]`.
+
+## How many choices do 1,024 readings need?
+
+A meter saves 1,024 readings of one unit each. The first choice holds
+the count. With a budget of 1,024, each reading fits exactly.
+
+```sh
+for units in 1024 1023; do
+  printf '%s\n' '{"op":"replay","program":{"kind":"counted","lo":0,"hi":'"$units"',"sized":true,"fail_at":1024},"blob":"AXic7cWxDQAwCAOwUDHx/8HlDuTFrk4yb0lnaitJkiRJkiRJkiRJB/rwGDAW"}'
+done | build/worker | jq -c 'if .error then .error else [.event.draws[0], (.event.choice_nodes | length), .event.verdict] end'
+```
+
+The first reply is `[1024,1025,"fail"]`. The extra choice records the
+count itself. The second request fails before reading the first sample.
+Even the count exceeds the new maximum. To try a recording
+without a count, see the [list example](#does-the-last-reading-trip-the-alarm).

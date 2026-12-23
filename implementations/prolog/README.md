@@ -211,6 +211,11 @@ Try changing only the count. With a shared maximum of 65, `[1,33,0]`
 succeeds and `[2,33,0]` fails. The second recording has enough readings.
 Its first reading exceeds the new allowance.
 
+The reader accepts up to 1,024 readings plus the count. You can set
+a higher maximum when the actual count fits. For instance, a recording
+of 1,024 readings with a shared maximum of 164,864 allows 161 per reading.
+Lower the maximum by one and the allowance drops to 160.
+
 ## What changes at 48 bytes?
 
 Try saving two powers of two. Moving the single set bit up by
@@ -236,7 +241,7 @@ compare_recordings :-
 The first recording uses a fixed code table. The second carries a table
 built for its own contents. Describing that table costs more space, even
 though both integers have almost entirely zero bytes. The [shared Prolog
-writer](../prolog/short_deflate.pl) handles bodies through 4,096 bytes.
+writer](../prolog/short_deflate.pl) handles bodies through 8,192 bytes.
 Larger integers use plain records.
 
 ## Reproduce

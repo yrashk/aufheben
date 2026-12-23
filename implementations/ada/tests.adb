@@ -89,6 +89,13 @@ procedure Tests is
       Flag : constant String := "AAMAAAAACgEAAAAHAAoBAAAACQEB";
       Readings : constant String := "AXicY2YAAi5GIMEEoRghlCIAAlUASQ==";
       Shared : constant List_Recording := Replay_Counted (Readings, 66, True);
+      --  The first two values recur near the end of an 8,192-byte body.
+      Mixed : constant String :=
+        "AXic7dmhDQAhFAPQzwV102BhOkYHgmAAkM/0JRVdoClHxP/NiLytZdumafWPWdudJEmSJEmSJEmSJEleez7+Aal9Kc4=";
+      Wide : constant String :=
+        "AXic7drBCYAwFETBVQJC7lZnMVZoTd+ENJHDXJbZHt7RkvRzTFr6PPf3XEtV9RIRERERERERERERERERERERERHRvprV3w9D0iR4";
+      Too_Long : constant String :=
+        "AXic7cWxEQAgCASwh6Ni/4HVNbw0SU+S7UtNtt6SJEmSJEmSJEmS/ukAeS4wJA==";
       Pair : constant List_Recording := Replay_List (Saved, "0", "9", 2);
       Empty : constant List_Recording := Replay_List (Saved, "0", "9", 0);
       Stops : constant String := "AAUAAAABAAAKAQAAAP8BAAAKAQAAAAQBAA==";
@@ -113,6 +120,20 @@ procedure Tests is
       begin
          raise Program_Error with "accepted excluded reading: " &
            To_String (Replay_Counted (Readings, 65, True).Blob);
+      exception
+         when Constraint_Error => null;
+      end;
+      declare
+         Long_List : constant List_Recording := Replay_Counted (Mixed, 12_346, False);
+      begin
+         pragma Assert (Long_List.Size = 1_025 and Long_List.Values (1) = "1024");
+         pragma Assert (Long_List.Values (2) = "12345" and Long_List.Values (1_025) = "12346");
+         pragma Assert (Long_List.Blob = Mixed);
+         pragma Assert (Replay_Counted (Wide, Natural'Last, False).Blob = Wide);
+      end;
+      begin
+         raise Program_Error with "accepted 1025 readings: " &
+           To_String (Replay_Counted (Too_Long, Natural'Last, False).Blob);
       exception
          when Constraint_Error => null;
       end;

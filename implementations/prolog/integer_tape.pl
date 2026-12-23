@@ -10,8 +10,11 @@
 % the sign: 127 fits in one byte, but 128 requires a leading zero.
 integer_blob(X,Blob) :- integer_list_blob([X],Blob).
 
+% A recorded sequence can occupy one count slot and 1024 readings.
+fits_writer(Count) :- between(0,1025,Count).
+
 integer_list_blob(Xs,Blob) :-
-    is_list(Xs), length(Xs,Count), Count=<255,
+    is_list(Xs), length(Xs,Count), fits_writer(Count),
     phrase((size_le(Count),integer_records(Xs)),Raw),
     encode_records(Raw,Blob).
 
@@ -40,12 +43,11 @@ replay_integer(G,Blob,X) :- replay_list(G,1,Blob,[X]).
 replay_list(integer(L,H),sizes(A,B),Blob,Xs) :-
     replay_marked(integer(L,H),A,B,Blob,Xs,_).
 replay_list(integer(L,H),N,Blob,Xs) :-
-    integer(L), integer(H), L=<H, integer(N), between(0,255,N),
+    integer(L), integer(H), L=<H, integer(N), fits_writer(N),
     read_payload(Blob,1048576,Payload),
     phrase(integer_prefix(N,Xs),Payload,_),
     maplist(between(L,H),Xs).
 
-% One count plus its N readings must fit the 255-record writer.
 % Check the header before constructing a list from an untrusted count.
 replay_counted(G,Mode,Blob,Xs) :-
     counted_choices(G,Mode,Blob,Xs,_).
@@ -57,7 +59,7 @@ counted_choices(integer(L,H),Mode,Blob,Xs,[integer(L,H,N)|Nodes]) :-
 
 counted_prefix(L,H,Mode,N,Xs,Nodes) -->
     u32(Count), { Count>0 }, integer_values([N]),
-    { between(L,H,N), N<Count, N=<254, Rest is Count-N-1,
+    { between(L,H,N), N<Count, Used is N+1, fits_writer(Used), Rest is Count-Used,
       element_bounds(Mode,L,H,N,Low,High), length(Xs,N) },
     integer_values(Xs),
     { maplist(reading(Low,High),Xs,Nodes) },

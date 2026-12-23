@@ -18,7 +18,9 @@ package Hegel.Recordings is
    function Less (A, B : String) return Boolean;
    subtype List_Size is Natural range 0 .. 255;
    type Decimal_Values is array (Positive range <>) of Ada.Strings.Unbounded.Unbounded_String;
-   type List_Recording (Size : List_Size) is record
+   --  A counted recording retains up to 1,024 readings and the count.
+   subtype Prefix_Size is Natural range 0 .. 1_025;
+   type List_Recording (Size : Prefix_Size) is record
       Values : Decimal_Values (1 .. Size);
       Blob : Ada.Strings.Unbounded.Unbounded_String;
    end record;

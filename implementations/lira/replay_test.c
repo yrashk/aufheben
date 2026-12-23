@@ -125,5 +125,13 @@ int main(void) {
     assert(list.count==4 && list.values[3]==0);
     readings[6]=0;
     assert(replay(&devices,readings,sizeof readings,&work)==1 && list.count==1);
+    unsigned char full[4+4+1024*3]={1,4,0,0,0,1,0,4};
+    list=(struct list_request){.counted=2,.high=1024,.floor=1024,.ceiling=1024};
+    full[sizeof full-1]=1;
+    assert(replay(&devices,full,sizeof full,&work)==2);
+    assert(list.count==1025 && list.element_limit==1 && list.values[1024]==1);
+    full[6]=1;
+    list.high=1025;
+    assert(!replay(&devices,full,sizeof full,&work));
     assert(loads==3);
 }

@@ -8,8 +8,8 @@
 extern uint64_t pack(void *, const unsigned char *, uint64_t, unsigned char *);
 
 static size_t check(const unsigned char *data, size_t size) {
-    uint64_t scratch[6250]={0};
-    unsigned char output[2050], plain[2048];
+    uint64_t scratch[18750]={0};
+    unsigned char output[8194], plain[8192];
     memset(output,0xa5,sizeof output);
     size_t n=pack(scratch,data,size,output);
     assert(output[size+1]==0xa5);
@@ -35,7 +35,7 @@ int main(void) {
     // F258. Build the reduced signed recording and check the exact stream.
     const int16_t xs[]={-63,-1811,6103,428,28664,-128,-2603,-2218,32766,417,-6769,2983,-8,12456,27038,-2876,-371,6469,2019,-407,-29,-20379,-24741,335,-981,-32768,20419,-571,17403,8989,-3263};
     unsigned char tape[4+8*31]={31}, packed[sizeof tape+1];
-    uint64_t scratch[6250]={0};
+    uint64_t scratch[18750]={0};
     size_t end=4;
     for (int i=0;i<31;i++) {
         int width=xs[i]>=-128 && xs[i]<=127 ? 1 : 2;
@@ -81,5 +81,12 @@ int main(void) {
         for (int i=0;i<size;i++) body[i]=(unsigned char)(73*i+53);
         check(body,size);
     }
+    // Copy a unique prefix at a distance requiring symbol 25.
+    unsigned char long_body[8192]={0};
+    memcpy(long_body+10,"ABCDEFGHIJK",11);
+    memcpy(long_body+7010,"ABCDEFGHIJK",11);
+    assert(check(long_body,sizeof long_body)>0);
+    for (int i=0;i<8192;i++) long_body[i]=(unsigned char)(i*73+(i>>4));
+    check(long_body,sizeof long_body);
     puts("Lira fixed and dynamic blocks, ties and inflation passed");
 }

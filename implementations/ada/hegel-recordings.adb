@@ -142,14 +142,14 @@ package body Hegel.Recordings is
      (Replay_List (Blob, Lower, Upper, Size, Size));
 
    function Read_Prefix
-     (Blob, Lower, Upper : String; Minimum, Maximum : List_Size;
+     (Blob, Lower, Upper : String; Minimum, Maximum : Prefix_Size;
       Counted, Sized : Boolean)
      return List_Recording is
       Data : constant String := Payload (Blob);
       Pos : Positive := Data'First;
       Values : Decimal_Values (1 .. Maximum);
-      Used : List_Size := 0;
-      Needed : List_Size := Maximum;
+      Used : Prefix_Size := 0;
+      Needed : Prefix_Size := Maximum;
       Bound : Unbounded_String := To_Unbounded_String (Upper);
       Variable : constant Boolean := Minimum /= Maximum;
       Decision : Boolean := Variable;
@@ -194,7 +194,7 @@ package body Hegel.Recordings is
             Require (not Less (X, Lower) and not Less (To_String (Bound), X));
             if Counted and I = 1 then
                --  Consume the actual count plus its header.
-               Needed := 1 + List_Size'Value (X);
+               Needed := 1 + Prefix_Size'Value (X);
                if Sized and Needed > 1 then
                   declare
                      Cap : constant Natural := Natural'Value (Upper) / (Needed - 1);
@@ -279,7 +279,7 @@ package body Hegel.Recordings is
       Text : constant String := Maximum'Image;
    begin
       return Read_Prefix (Blob, "0", Text (2 .. Text'Last),
-                          List_Size'Last, List_Size'Last, True, Sized);
+                          Prefix_Size'Last, Prefix_Size'Last, True, Sized);
    end Replay_Counted;
 
    function Replay_Decimal (Blob, Lower, Upper : String) return Decimal_Recording is

@@ -54,7 +54,21 @@ float_tests :-
     real(64,0xfff0000000000123,Nan), draw_hex(Nan,["f64","fff0000000000123"]),
     real(64,1,5.0e-324), pattern(64,5.0e-324,1).
 
+% Two 8192-byte recordings from the pinned V1 writer. Repeating a run
+% after 600 or 900 two-byte readings exercises distance codes 24 and 25.
+long_counted(K,Blob) :-
+    numlist(150,161,Run),
+    length(Gap,K), maplist(=(128),Gap),
+    R is 988-K, length(Pad,R), maplist(=(128),Pad),
+    length(Zeros,12), maplist(=(0),Zeros),
+    append([Run,Gap,Run,Pad,Zeros],Xs),
+    integer_list_blob([1024|Xs],Blob),
+    replay_counted(integer(0,164864), shared, Blob, Xs),
+    \+ replay_counted(integer(0,164863), shared, Blob, _).
+
 counted_replay_tests :-
+    long_counted(600,"AXic7djJDYMAEAPAJeKVqlNFLu5OAeESEOIxfnjkFty0VfV8bFXt4Tv7E7/xF/+xi30c4hinOMclvkiSJEmSJMkb6x8jSZIkeYVN7TmTFXtpLLw="),
+    long_counted(900,"AXic7dm5EYMAEAPAw0Pkql2FP/5OgUEhIRmrQDuqQU1bVc/HVtUevrM/8Rt/8R+72MchjnGKc1ziiyRJkiRJkiRJkuRt9D+S5za150pWZPUsvA=="),
     integer_list_blob([2,1,33,66], Saved),
     replay_counted(integer(0,66), shared, Saved, Readings),
     Readings = [1,33],

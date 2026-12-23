@@ -107,15 +107,17 @@ Generation and shrinking retain their existing limits.
 [Python port](../python/hegel/short_deflate.py) of miniz_oxide 0.8.9
 under [its MIT license](LICENSE.miniz). It builds a single DEFLATE
 block, using fixed Huffman codes for bodies of 9–47 bytes and dynamic
-codes for 48–4,096 bytes. It emits the compressed form only if the
+codes for 48–8,192 bytes. It emits the compressed form only if the
 entire zlib stream is shorter. Ties stay raw.
 
 The writer limits codes to 15 bits for data and seven bits for the
 header. When a code exceeds the limit, it redistributes lengths by
 frequency and symbol order as miniz_oxide does. The regression test
 uses 31 signed integers reduced from seed 713414. Two header symbols
-would otherwise need eight bits. Bodies over 4,096 bytes stay raw and
-can differ from the reference.
+would otherwise need eight bits. Two longer [native tests](recording_tests.f90)
+exercise distance codes 24 and 25 by repeating a value 5,579 and 8,171
+bytes later. Bodies over 8,192 bytes stay raw and can differ from the
+reference.
 
 The reader still uses system zlib. To compare the writer to the pinned
 reference after `make test`, run from `properties` in the oracle environment.
@@ -152,8 +154,8 @@ and filtered replay remain open.
 reads the count first, then reopens the recording for exactly that many
 readings plus the count. `values(0)` is the count and `values(1:)` holds
 the readings. Only use the outputs when `ok` is true. Bounds are
-nonnegative signed 64-bit integers. The fixed reader has 255 slots,
-so the count can reach 254. The maximum never sets the allocation size.
+nonnegative signed 64-bit integers. The fixed reader has 1,025 slots,
+so the count can reach 1,024. The maximum never sets the allocation size.
 
 The worker checks the failure window against the count. Changing the
 window can yield a pass. Removing the predicate returns an error for

@@ -149,6 +149,15 @@ sets `ok` to false. Set the fourth argument to `.false.` to give each
 reading its own limit of 65. Both fit again. The returned `prefix`
 keeps only the count and its two readings.
 
+### How large can the sample be?
+
+Try a [recording of 1,024 ones](recording_tests.f90) by changing
+`saved` to `'AXic7cWxDQAwCAOwUDHx/8HlDuTFrk4yb0lnaitJkiRJkiRJkiRJB/rwGDAW'`
+and the maximum to `1024_int64`. The count fills the first slot.
+The remaining 1,024 slots each hold a reading of one. Each reading
+can reach exactly one. A count of 1,025 exceeds the reader's capacity
+even when you raise the maximum.
+
 ## Read past an old stop
 
 A sensor stored −1 and 4. A stop marker before each reading says the

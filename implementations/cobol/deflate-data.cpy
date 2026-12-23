@@ -2,18 +2,18 @@
 01 df-lengths pic x(87) value '003004005006007008009010011013015017019023027031035043051059067083099115131163195227258'.
 01 filler redefines df-lengths.
     02 df-length-base pic 999 occurs 29.
-01 df-distances pic x(88) value '0001000200030004000500070009001300170025003300490065009701290193025703850513076910251537'.
+01 df-distances pic x(140) value '00001000020000300004000050000700009000130001700025000330004900065000970012900193002570038500513007690102501537020490307304097061450819312289'.
 01 filler redefines df-distances.
-    02 df-distance-base pic 9999 occurs 22.
+    02 df-distance-base pic 99999 occurs 28.
 01 df-order pic x(38) value '16171800080709061005110412031302140115'.
 01 filler redefines df-order.
     02 df-priority pic 99 occurs 19.
 
-01 df-raw pic x(2048).
+01 df-raw pic x(16384).
 01 df-size binary-long.
 01 df-chain.
     02 df-head binary-long occurs 32768.
-    02 df-prior binary-long occurs 2048.
+    02 df-prior binary-long occurs 16384.
 01 df-hash binary-long.
 01 df-i binary-long.
 01 df-j binary-long.
@@ -30,7 +30,7 @@
 01 df-distance binary-long.
 01 df-count binary-long.
 01 df-tokens.
-    02 df-token occurs 2049.
+    02 df-token occurs 16385.
         03 df-symbol binary-long.
         03 df-extra binary-long.
         03 df-offset-code binary-long.
@@ -69,7 +69,7 @@
 01 df-n binary-long.
 01 df-size-order binary-long.
 
-01 df-zlib pic x(2048).
+01 df-zlib pic x(16384).
 01 df-last binary-long.
 01 df-pending binary-long.
 01 df-used binary-long.

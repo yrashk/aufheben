@@ -101,12 +101,12 @@ three bytes `7f ff ff` represent −129 and become `7f ff` on output.
 ## When a recording becomes shorter
 
 The [integer writer](integer_tape.pl) tries a single DEFLATE block for
-V1 bodies up to 4,096 bytes. It keeps the compressed version only when
+V1 bodies up to 8,192 bytes. It keeps the compressed version only when
 it saves space. The [Prolog encoder](short_deflate.pl) follows the match
 selection in miniz_oxide 0.8.9 ([license](LICENSE.miniz)) and builds its
 own Huffman codes. The fixed table applies below 48 bytes. Longer bodies
-through 4,096 bytes use dynamic tables. The code length alphabet uses
-at most seven bits. For bodies over 4,096 bytes the writer keeps the
+through 8,192 bytes use dynamic tables. The code length alphabet uses
+at most seven bits. For bodies over 8,192 bytes the writer keeps the
 plain body. Logtalk calls the same encoder through its SWI backend.
 
 ## Fixed integer list replay
@@ -115,7 +115,7 @@ plain body. Logtalk calls the same encoder through its SWI backend.
 `integer_list_blob/2` serializes the list with one record per element.
 SWI-Prolog sums the readings with arbitrary-precision integers.
 The worker accepts `kind=list` on replay when `minimum` and `maximum`
-agree and fall between 0 and 255. The entire declared suffix must parse,
+agree and fall between 0 and 1,025. The entire declared suffix must parse,
 but only the consumed prefix is checked against the bounds and saved.
 The result has one list draw, one node per element and a failure when
 the sum falls inside `fail_at` through `fail_through` inclusive. Omit
@@ -129,8 +129,8 @@ generation and shrinking remain open.
 
 `replay_counted(integer(Low, High), Mode, Blob, Values)` requires
 nonnegative bounds. The first integer must fit the range. It determines
-how many readings follow, up to 254 so the count and readings fit the
-255-record writer. In `each` mode each reading uses the original range.
+how many readings follow, up to 1,024 so the count and readings fit the
+1,025-record writer. In `each` mode each reading uses the original range.
 In `shared` mode its range starts at zero and ends at the integer quotient
 of the maximum and count. A zero count returns an empty list.
 

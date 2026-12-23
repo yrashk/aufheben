@@ -193,8 +193,8 @@ static int replay_request(Json *r, Json *p, const char *kind) {
             if (!width || width>INTEGER_LIMIT) { result=0; goto done; }
             length=width+10;
         }
-        unsigned char raw[11+INTEGER_LIMIT]={0}, encoded[5600];
-        U scratch[6250]={0};
+        unsigned char raw[TAPE_BYTES+1]={0}, encoded[4*((TAPE_BYTES+3)/3)+1];
+        U scratch[18750]={0};
         U count=pack(scratch,work.tape,length,raw);
         if (!count) {
             raw[0]=0;

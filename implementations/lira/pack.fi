@@ -2,7 +2,7 @@ include "lib/lira-x64.fi"
 include "lib/elf-obj.fi"
 
 ; V1 single-block writer, following miniz_oxide 0.8.9. See LICENSE.miniz.
-; pack(zeroed scratch[50000], body, length, output[length+1])
+; pack(zeroed scratch[150000], body, length, output[length+1])
 ; Return envelope length or zero for raw. Keep the header, token choices,
 ; Huffman tie order, checksum and size comparison inside Lira.
 ; ctx offsets: 0 output, 8 bit cursor, 16 byte capacity, 24 token end,
@@ -10,12 +10,12 @@ include "lib/elf-obj.fi"
 ; 64 code length permutation. Trees use 16 bytes per node:
 ; frequency, width, canonical code, parent index (four bytes each).
 ; Literals at 128, distances at 9344, length codes at 10368.
-; Joined widths at 11000. Tokens at 12000, header runs at 45000.
+; Joined widths at 11000. Tokens at 12000, header runs at 144000.
 obj.func "pack"
     c.enter
     jlt r2, 9, raw
-    ; At most 2,049 tokens including the end symbol. They end before 45,000.
-    jgt r2, 2048, raw
+    ; At most 8,193 tokens including the end symbol. They end before 144,000.
+    jgt r2, 8192, raw
     st [ctx + 0], r3
     set r0, 24
     st [ctx + 8], r0
@@ -452,7 +452,7 @@ dynamic:
     mov s0, ctx
     add s0, 9344
     set s1, 1
-    set s2, 22
+    set s2, 26
     call tree
     pop s3
     jgt r0, 15, raw
@@ -462,7 +462,7 @@ dynamic:
     mov s0, ctx
     add s0, 11000
     mov s3, ctx
-    add s3, 45000
+    add s3, 144000
 run:
     ld1 s2, [s0 + 0]
     set s4, 0
@@ -589,7 +589,7 @@ order_loop:
     add s2, 1
     jlt s2, s1, order_loop
     mov s0, ctx
-    add s0, 45000
+    add s0, 144000
     ld s1, [ctx + 48]
     call write_tokens
 body:

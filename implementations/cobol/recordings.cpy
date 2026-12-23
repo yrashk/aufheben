@@ -235,10 +235,12 @@ rec-consume.
     add 1 to rec-taken
     evaluate true
       when rec-list-mode = 3 and rec-taken = 1
-        if function numval(rec-value) > 128 move 0 to rec-ok exit paragraph end-if
+        if function numval(rec-value) > 1024 move 0 to rec-ok exit paragraph end-if
         compute rec-list-size = function numval(rec-value)
         compute rec-needed = rec-list-size + 1
-        move function char(rec-needed + 1) to rec-envelope(2:1)
+        divide rec-needed by 256 giving rec-i remainder rec-j
+        move function char(rec-j + 1) to rec-envelope(2:1)
+        move function char(rec-i + 1) to rec-envelope(3:1)
         if rec-sized = 1 and rec-list-size > 0
             compute rec-share = function numval(rec-high) / rec-list-size
             move function trim(rec-share) to rec-element-high

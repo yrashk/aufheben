@@ -8,7 +8,7 @@
 % RFC 1951 writes canonical Huffman codes high bit first and extra bits
 % low bit first. The first bit written occupies bit zero of the first byte.
 pack(Bytes,[120,156|Body]) :-
-    length(Bytes,N), N=<4096,
+    length(Bytes,N), N=<8192,
     empty_assoc(Empty), chains(Bytes,0,Empty,Links),
     tokens(Links,2,Items),
     phrase(block(N,Items),Bits),
@@ -46,7 +46,7 @@ tokens([At|Rest],Min,Items) :-
       Skip is N-1, length(Prefix,Skip), append(Prefix,After,Rest), tokens(After,2,More) ).
 
 lengths([3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258]).
-distances([1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073]).
+distances([1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145]).
 slot([_,B|Bs],N,I,K,V) :- B=<N, !, J is I+1, slot([B|Bs],N,J,K,V).
 slot([V|_],_,K,K,V).
 

@@ -124,6 +124,16 @@ reading cannot lend its unused allowance to the second, so Ada raises
 `Constraint_Error`. Set `Sized => False` to give **each** reading the
 full 65. Both readings fit again. The [tests](tests.adb) cover all three cases.
 
+### What fits in a counted recording?
+
+You can replay up to **1,024 readings**. The count itself takes one more
+slot. For a full recording, `Data.Size` is 1,025 and the last reading is
+`Data.Values (1_025)`. Try the value of `Mixed` in [tests.adb](tests.adb)
+as `Saved` above, with `Maximum => 12_346, Sized => False`. The first
+two readings are 12,345 and 12,346. They appear again at the very end.
+The tests check that saving this 8,192-byte sequence reproduces the same
+compressed recording.
+
 ## Read past an old stop
 
 A sensor stored −1 and 4. A stop marker before each reading says the

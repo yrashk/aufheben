@@ -211,6 +211,21 @@ procedure division.
     move 0 to rec-sized
     perform rec-replay-counted
     if rec-ok not = 1 or rec-element-high not = '65' stop run returning 38 end-if
+    *> The first two prices recur near the end of an 8,192-byte body.
+    move 'AXic7dmhDQAhFAPQzwV102BhOkYHgmAAkM/0JRVdoClHxP/NiLytZdumafWPWdudJEmSJEmSJEmSJEleez7+Aal9Kc4=' to rec-blob
+    move '12346' to rec-high
+    perform rec-replay-counted
+    if rec-ok not = 1 or rec-list-size not = 1024 or rec-element(1) not = '12345'
+        or rec-element(1024) not = '12346' or rec-canonical not = rec-blob
+        stop run returning 39
+    end-if
+    move 'AXic7drBCYAwFETBVQJC7lZnMVZoTd+ENJHDXJbZHt7RkvRzTFr6PPf3XEtV9RIRERERERERERERERERERERERHRvprV3w9D0iR4' to rec-blob
+    move '2147483647' to rec-high
+    perform rec-replay-counted
+    if rec-ok not = 1 or rec-canonical not = rec-blob stop run returning 40 end-if
+    move 'AXic7cWxEQAgCASwh6Ni/4HVNbw0SU+S7UtNtt6SJEmSJEmSJEmS/ukAeS4wJA==' to rec-blob
+    perform rec-replay-counted
+    if rec-ok not = 0 stop run returning 41 end-if
     display 'COBOL recording checks passed'
     goback.
 copy "recordings.cpy".

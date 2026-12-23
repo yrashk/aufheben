@@ -37,6 +37,20 @@ program recording_tests
   call replay_counted('AAEAAAAACgQAAAD///9/',0_int64,huge(upper),.false.,readings,upper,blob,ok)
   if(ok)error stop 'oversized count'
 
+  ! Both new distance codes. The repeated 65,600 is 5,579 and 8,171 bytes
+  ! away respectively. The second recording fills exactly 8,192 bytes.
+  call check_distance(700, &
+       'AXic7dihFcAgFAPAQN2fqqN1sHa3wnssgMCdycXF5+tJasbbU9fwTku1Uc4yJ5+QJEmSJEmSJHddV+4PBiB47Q==')
+  call check_distance(1024, &
+       'AXic7dmxDYBADANAB77KVIzG6ASJDdB31/jceQDXStLHRFb6HK5Uuqbs5Z28Q5IkSZIkSZIkSZIk//hd/Q91qyi4')
+  call replay_counted('AXic7cWxDQAwCAOwUDHx/8HlDuTFrk4yb0lnaitJkiRJkiRJkiRJB/rwGDAW', &
+       0_int64,1024_int64,.true.,readings,upper,blob,ok)
+  if(.not.ok)error stop 'full counted sample'
+  if(upper/=1.or.size(readings)/=1025.or.any(readings(1:)/=1))error stop 'shared full sample'
+  call replay_counted('AXic7cWxEQAgCASwh6Ni/4HVNbw0SU+S7UtNtt6SJEmSJEmSJEmS/ukAeS4wJA==', &
+       0_int64,1025_int64,.true.,readings,upper,blob,ok)
+  if(ok)error stop 'count above 1024'
+
   call replay_list(bounded,'-32768','32767',signed_list,blob,ok)
   if(.not.ok)error stop 'signed list replay'
   if(blob/=bounded)error stop 'length-limited Huffman header'
@@ -120,6 +134,20 @@ program recording_tests
   ! The 4,096-byte body repeats A..K at distance 4,050.
   call check_encoding('AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW')
 contains
+  subroutine check_distance(n,source)
+    integer,intent(in)::n
+    character(*),intent(in)::source
+    integer(int64),allocatable::xs(:)
+    integer(int64)::limit
+    character(:),allocatable::canonical
+    logical::valid
+    call replay_counted(source,0_int64,65600_int64,.false.,xs,limit,canonical,valid)
+    if(.not.valid)error stop 'long recording rejected'
+    if(size(xs)/=n+1.or.xs(0)/=n.or.limit/=65600)error stop 'long recording shape'
+    if(xs(1)/=65600.or.xs(n)/=65600.or.any(xs(2:15)/=1).or.any(xs(16:n-1)/=128))error stop 'long readings'
+    if(canonical/=source)error stop 'long distance encoding'
+  end subroutine
+
   subroutine check_encoding(input,expected)
     character(*),intent(in) :: input
     character(*),intent(in),optional :: expected

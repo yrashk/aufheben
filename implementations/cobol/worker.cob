@@ -18,7 +18,7 @@ copy "aufheben-data.cpy".
 01 input-size usage binary-long.
 01 compact-line pic x(32768).
 01 field-name pic x(24).
-01 field-token pic x(8194).
+01 field-token pic x(16386).
 copy "recordings-data.cpy".
 01 replay-floor pic x(4096).
 01 replay-ceiling pic x(4096).

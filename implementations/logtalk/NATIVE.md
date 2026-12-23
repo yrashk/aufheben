@@ -41,7 +41,7 @@ verify that an incompatible generator rejects it.
 `integer_list_blob/2` records a list of integers through the shared
 [SWI-Prolog codec](../prolog/integer_tape.pl). The message
 `replay_list(integer(Low, High), Count, Blob, Values)` consumes a prefix
-of 0–255 integer records. It applies the bounds only to the prefix and
+of 0–1,025 integer records. It applies the bounds only to the prefix and
 validates the remaining declared records. The [object tests](properties.lgt)
 send the same prefix to two budget objects. They also cover empty,
 exhausted, out-of-range and mixed-type recordings. With `sizes(Min,Max)` in place of a count, the same
@@ -50,7 +50,7 @@ encodes those decisions. List generation and shrinking remain open.
 
 The `replay_counted/4` message delegates to the same
 [SWI-Prolog reader](../prolog/NATIVE.md#counted-integer-replay).
-A count from 0 to 254 determines the length of the list sent to the
+A count from 0 to 1,024 determines the length of the list sent to the
 property. The [object tests](properties.lgt) exercise both `shared`
 and `each` bounds, a missing price and two budget outcomes. Counted
 generation and shrinking remain open.

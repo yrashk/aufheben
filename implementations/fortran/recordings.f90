@@ -8,7 +8,7 @@ module recordings
   type,public :: recorded_integer
      character(:),allocatable :: value
   end type
-  integer,parameter :: limit=1048576
+  integer,parameter :: limit=1048576, max_count=1024
   character(*),parameter :: alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
   interface
      integer(c_int) function uncompress(dest,n,src,m) bind(c,name='uncompress')
@@ -164,7 +164,7 @@ contains
     call replay_integer(blob,trim(a),trim(b),first,prefix,valid)
     if(.not.valid)return
     read(first,*)n
-    if(n>254)return
+    if(n>max_count)return
     lower=lo
     upper=hi
     if(sized)then
@@ -198,7 +198,7 @@ contains
     if(present(used))used=0
     required=size(values)
     if(present(minimum))required=minimum
-    if(size(values)>255.or.required<0.or.required>size(values))return
+    if(size(values)>max_count+1.or.required<0.or.required>size(values))return
     variable=required/=size(values)
     if(variable.and..not.present(used))return
     decision=variable

@@ -101,12 +101,12 @@ COBOL with [bounded working storage](deflate-data.cpy). It follows
 0.8.9 ([license](LICENSE.miniz)). The writer searches three-byte hash
 chains, tries a longer match one byte ahead, and emits a zlib stream
 with an Adler-32 checksum. It uses fixed codes for 9–47 bytes and dynamic
-codes for 48–2,048. It redistributes codes longer than 15 bits for data
+codes for 48–16,384. It redistributes codes longer than 15 bits for data
 or seven bits for the header in miniz_oxide frequency and symbol order.
-It keeps the raw body on a tie and for bodies above 2,048 bytes. Larger
+It keeps the raw body on a tie and for bodies above 16,384 bytes. Larger
 recordings can differ from the reference.
 
-The copybooks accept 8,192 base64 characters, 1 MiB of decoded data,
+The copybooks accept 16,384 base64 characters, 1 MiB of decoded data,
 1,536 bytes for the first integer, 4,096 characters per decimal bound
 and 100 nested clones. The JSON worker has a separate 32,767-character
 line limit. It can apply an affine map when the input and both operands
@@ -157,7 +157,7 @@ those differences still affect later copy attempts.
 
 ## Counted replay
 
-`rec-replay-counted` reads a count followed by up to 128 integer readings.
+`rec-replay-counted` reads a count followed by up to 1,024 integer readings.
 The maximum can reach 2³¹ − 1 even for a count of zero. The lower
 bound is zero. Sized replay divides the maximum by the count when
 positive. The returned recording drops spare choices. A missing reading

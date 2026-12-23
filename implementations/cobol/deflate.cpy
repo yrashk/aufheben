@@ -53,6 +53,8 @@ df-tokenize.
         move df-best to df-length
         move df-offset to df-distance
         *> Delay a short match if the next position has a longer one.
+        *> miniz_oxide skips three-byte matches 8 KiB or more away.
+        if df-length = 3 and df-distance >= 8192 move 0 to df-distance end-if
         perform until df-distance = 0 or df-length >= 128
             compute df-start = df-cursor + 1
             move df-length to df-best
@@ -73,7 +75,7 @@ df-tokenize.
             compute df-symbol(df-count) = 256 + df-i
             compute df-extra(df-count) = df-length - df-length-base(df-i)
             add 1 to df-frequency(1, df-symbol(df-count) + 1)
-            move 22 to df-i
+            move 28 to df-i
             perform until df-distance-base(df-i) <= df-distance
                 subtract 1 from df-i
             end-perform

@@ -156,6 +156,15 @@ each price the full allowance. Both replays now succeed.
 Read the quantity from `rec-list-size`. The first price is `rec-element(1)`.
 The [native checks](recording-tests.cob) exercise all three cases.
 
+### What fits on one receipt?
+
+A counted recording can hold **1,024 prices**. A fixed list still holds
+up to 128. To try a full receipt, use the 8,192-byte example in
+[recording-tests.cob](recording-tests.cob). Set `rec-high` to `'12346'`
+and `rec-sized` to zero. The first two prices are 12,345 and 12,346.
+Check `rec-element(1023)` and `rec-element(1024)` to see the same prices
+again. The tests compare the entire compressed receipt after replay.
+
 ## Read past a stop marker
 
 A recording contains two readings, −5 and 4, each preceded by a stop

@@ -1,9 +1,9 @@
 *> Public inputs and results. Only read the results when rec-ok is 1.
-01 rec-blob pic x(8192).
+01 rec-blob pic x(16384).
 01 rec-low pic x(4096).
 01 rec-high pic x(4096).
 01 rec-value pic x(4096).
-01 rec-canonical pic x(8192).
+01 rec-canonical pic x(16384).
 01 rec-ok usage binary-char.
 *> Fixed lists have no length marker on tape. Supply rec-list-size separately.
 01 rec-list-size usage binary-long.
@@ -21,7 +21,7 @@
     88 rec-integer value 2.
 01 rec-capture usage binary-char.
 01 rec-list-values.
-    02 rec-element pic x(11) occurs 128.
+    02 rec-element pic x(11) occurs 1024.
 *> rec-replay-counted uses the first choice as rec-list-size.
 *> Set rec-sized to 1 to divide rec-high by the count for subsequent draws.
 01 rec-sized usage binary-char.
@@ -33,7 +33,7 @@
 01 rec-written usage binary-long.
 01 rec-digit usage binary-long.
 01 rec-alphabet pic x(64) value 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.
-01 rec-envelope pic x(8192).
+01 rec-envelope pic x(16384).
 01 rec-data pic x(1048576).
 01 rec-bytes pic x(1536).
 01 rec-size usage binary-long.
