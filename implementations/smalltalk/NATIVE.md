@@ -85,10 +85,13 @@ generation remain open.
 following the [Python encoder](../python/hegel/short_deflate.py) and
 miniz_oxide 0.8.9 under [MIT](LICENSE.miniz). It searches matching triples
 with one-byte lookahead. Bodies of 9–47 bytes use fixed codes and bodies
-of 48–1,024 bytes use dynamic codes. The writer keeps raw bytes on ties,
-outside those sizes or when a Huffman code exceeds its width limit.
-These fallbacks can differ from the reference. The [native tests](Tests.st)
-compare complete recordings and decode both signs at the upper boundary.
+of 48–1,024 bytes use dynamic codes. The writer keeps raw bytes on ties
+and outside those sizes. Longer tapes can differ from the reference.
+
+Header codes can use at most seven bits. The writer redistributes any
+overlong codes, ordering leaves by frequency and then symbol. The
+[native tests](Tests.st) compare the full 31-item recording that exercises
+this branch and decode both signs at the upper size boundary.
 
 The worker checks the recorded value against the current input bounds
 before drawing. For an affine map, the trace includes the underlying

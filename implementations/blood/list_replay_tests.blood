@@ -118,3 +118,10 @@ test "F220 consumes forced slots and validates ordinary markers and elements" {
         assert g.inspect_list(bad,sum_at_least_nine).is_none()
     }
 }
+
+test "limited header after shortening a signed list" {
+    let readings: Vec<i64> = [26741521, 1858377865, -128, 216, 270, 5592, 2045185, 419, -64, 672, -539, -1071557, -2379, 36891, -117, -340013, -222, -1533, 560, -310, -3287, -43575, 227973, 116254, -6291, -404849, -400, -4001, -6, 1248, 87464, -39778, 216, -28036, 326, 267287]
+    let choices = Vec.new<Choice>()
+    for x in readings { choices.push(Choice { value: x }) }
+    assert series_blob(choices) == "AXicVY+/C8FRFMXv/b43PaUUGRQli81isvsPvrPFSmYZLAYZyPSdpJT8A3aDFItiMVpkpJSieG6du3jD+5xzOvf9KJAsZ2VLxCKG6kfrJjkW1SUXCE4Exll9ipwRcjmHYMbor2CnAXj5oFeZ3xAsnwgyI8LAAP64f6OQ96BRX9KTdl+w+MDANvQQvbaByG70cY0rguHhhaCls7U77tSjzxa9RcgQk7r//25nDFa1kE7aH4WSKaI="
+}

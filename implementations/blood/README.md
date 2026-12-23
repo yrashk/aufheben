@@ -532,7 +532,7 @@ siblings. More general interleavings support generation and replay.
 For two draws the maximum interval width per axis is 2⁶⁰. A shared child
 requires matching bounds or two nonnegative ranges starting at zero.
 The short-block encoder covers tapes through 1,024 bytes. Exact compression
-outside that range or with exceptional Huffman tables is unverified.
+outside that range is unverified.
 
 Blood 0.0.19 matched 432 fresh programs across nine stream families.
 The combined replay check reproduced 1,096 exact failures, passed 1,096
@@ -778,3 +778,20 @@ python float_rounding.py --worker blood "$w" --out /tmp/blood-float-rounding.jso
 ## Frozen corpus
 
 From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched all 739 histories, comprising 25,261 callbacks, and independently verified 198 failure tapes and final events. All 64 previously replay-only list histories matched through generation and shrinking. No histories were skipped.
+
+
+## Why can a shorter list be harder to save?
+
+A recorder saves 93 signed readings. A second property reads just the first
+50, so its recording needs a new compression table. One header code would
+take eight bits. DEFLATE allows seven here. Blood splits a shorter code and
+redistributes the lengths to keep the header valid.
+
+The regression keeps 36 of those 50 readings. Run it from this directory.
+
+```sh
+blood test -k 'limited header'
+```
+
+The test checks every byte, including the header. A successful round trip
+alone could miss two encoders choosing different representations.

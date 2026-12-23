@@ -63,7 +63,7 @@ private def tokens (data : ByteArray) : Array (Nat × Nat × Nat) := Id.run do
       i := i+n
   return out.push (256,0,0)
 
-private def widths (symbols : Array Nat) (minimum : Nat) : Array Nat := Id.run do
+private def widths (symbols : Array Nat) (minimum : Nat) (limit : Nat := 15) : Array Nat := Id.run do
   let count := symbols.foldl (fun k i => max k (i+1)) minimum
   let mut freq := Array.replicate count 0
   for i in symbols do freq := freq.modify i (· + 1)
@@ -77,6 +77,28 @@ private def widths (symbols : Array Nat) (minimum : Nat) : Array Nat := Id.run d
       (fun x y => x.1 < y.1 || (x.1 == y.1 && x.2.1 <= y.2.1)) | break
     for i in left ++ right do out := out.modify i (· + 1)
     heap := (a+b,serial,left ++ right) :: rest
+  if out.all (· ≤ limit) then return out
+  -- Clamping overlong codes can exceed the available slots at depth
+  -- limit. One split and one removal free a slot without losing a leaf.
+  let mut bins := Array.replicate (limit+1) 0
+  let mut occupied := 0
+  for w in out do
+    if w == 0 then continue
+    let k := min w limit
+    bins := bins.modify k (· + 1)
+    occupied := occupied + 2^(limit-k)
+  for _ in [:occupied - 2^limit] do
+    bins := bins.modify limit (· - 1)
+    let mut k := limit - 1
+    while bins[k]! == 0 do k := k - 1
+    bins := (bins.modify k (· - 1)).modify (k+1) (· + 2)
+  -- Assign longest codes to lightest leaves, breaking ties by symbol.
+  let leaves := (List.range count).filter fun i => freq[i]! > 0
+  let mut w := limit
+  for i in leaves.mergeSort (fun i j => freq[i]! ≤ freq[j]!) do
+    while bins[w]! == 0 do w := w - 1
+    out := out.set! i w
+    bins := bins.modify w (· - 1)
   return out
 
 private def codes (ws : Array Nat) : Array Nat := Id.run do
@@ -128,8 +150,7 @@ def compress (data : ByteArray) : Option ByteArray := do
   let dist := widths (items.filterMap fun (_,_,d) =>
     if d > 0 then some (indexOfBase distances d) else none) 1
   let packed := runs (lit ++ dist)
-  let tree := widths (packed.map Prod.fst) 19
-  guard (tree.all (· <= 7))
+  let tree := widths (packed.map Prod.fst) 19 7
   let table := codes tree
   let mut count := 4
   for i in [:order.size] do

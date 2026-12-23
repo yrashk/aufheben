@@ -29,8 +29,10 @@ The [native writer](src/Hegel/ShortDeflate.hs) follows the single-block encoding
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
 48 bytes and computes dynamic codes through 1,024 bytes. Three-byte hash
 chains and bounded lazy matching follow the pinned level-six search.
-Longer bodies and exceptional code tables use the existing compressor. Exact output there
-is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+A header code may use at most seven bits. If a Huffman tree would need
+eight, the writer reassigns lengths by frequency and symbol. The
+[31-item regression](test/Spec.hs) checks the resulting bytes.
+Bodies over 1,024 bytes still use the existing compressor and may differ. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
 
 ## Distinct collections
 

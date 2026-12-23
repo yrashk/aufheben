@@ -26,12 +26,25 @@ bytes [] = []
 bytes bits = sum [bit i | (i,True) <- zip [0..] front] : bytes rest
   where (front,rest) = splitAt 8 bits
 
-widths :: Int -> [Int] -> [Int]
-widths minimumSize symbols = [M.findWithDefault 0 i sizes | i <- [0..size-1]]
+widths :: Int -> Int -> [Int] -> [Int]
+widths limit minimumSize symbols = [M.findWithDefault 0 i sizes | i <- [0..size-1]]
   where
     size = max minimumSize (1 + maximum (0:symbols))
     queue = sort [(length xs,v,[v]) | xs@(v:_) <- group (sort symbols)]
-    sizes = merge queue size M.empty
+    raw = merge queue size M.empty
+    -- At depth limit a split keeps the same number of occupied slots.
+    -- Drop one deepest leaf per split, then rank by weight and symbol.
+    sizes | all (<=limit) raw = raw
+          | otherwise = M.fromList (zip [i | (_,i,_) <- queue] reassigned)
+    clipped = M.fromListWith (+) [(min limit w,1::Int) | w <- M.elems raw]
+    occupied = sum [shiftL n (limit-w) | (w,n) <- M.toList clipped]
+    redistribute 0 bins = bins
+    redistribute n bins =
+      let k = maximum [w | (w,c) <- M.toList bins, w < limit, c > 0]
+      in redistribute (n-1) (M.insertWith (+) (k+1) 2
+           (M.adjust pred k (M.adjust pred limit bins)))
+    final = redistribute (occupied - bit limit) clipped
+    reassigned = concat [replicate n w | (w,n) <- M.toDescList final]
     merge [(_,_,[v])] _ _ = M.singleton v 1
     merge ((a,_,xs):(b,_,ys):rest) serial acc =
       let leaves = xs ++ ys
@@ -95,13 +108,12 @@ tokens input = go 0
 tables :: Int -> [Token] -> Maybe (BitsLE,[Int],[Int])
 tables size items
   | size<48 = Just (little 3 3,replicate 144 8 ++ replicate 112 9 ++ replicate 24 7 ++ replicate 8 8,replicate 32 5)
-  | maximum sizes>7 = Nothing
   | otherwise = Just (header,lit,dist)
   where
-    lit = widths 257 [v | (v,_,_) <- items]
-    dist = widths 1 [slot distances d | (_,_,d) <- items, d>0]
+    lit = widths 15 257 [v | (v,_,_) <- items]
+    dist = widths 15 1 [slot distances d | (_,_,d) <- items, d>0]
     packed = runs (lit++dist)
-    sizes = widths 19 [v | (v,_,_) <- packed]
+    sizes = widths 7 19 [v | (v,_,_) <- packed]
     table = codes sizes
     ordered = map (sizes !!) order
     n = max 4 (length (dropWhile (==0) (reverse ordered)))

@@ -41,7 +41,7 @@ struct Codebook {
 
 // Active leaves precede internal nodes. Scanning left to right gives the
 // smaller symbol precedence on ties and preserves subsequent merge order.
-fn codebook(frequencies: Vec<u64>, minimum: u64) -> Codebook {
+fn codebook(frequencies: Vec<u64>, minimum: u64, limit: u64) -> Codebook {
     let weights = frequencies.clone()
     let parents = zeros(2*weights.len())
     loop {
@@ -74,6 +74,43 @@ fn codebook(frequencies: Vec<u64>, minimum: u64) -> Codebook {
         if i < frequencies.len() && frequencies[i] != 0 {
             count = std.num.max(count,i+1)
             widths[i] = std.num.max(1,widths[i])
+        }
+    }
+    // At the deepest legal level, a split preserves space. Discard
+    // one deep slot per split until the prefix tree fits.
+    let bins = zeros(limit+1)
+    let occupied: u64 = 0
+    for j in 0..count {
+        if widths[j] == 0 { continue }
+        let w = std.num.min(widths[j],limit)
+        bins[w] = bins[w]+1
+        occupied = occupied+(1u64 << (limit-w))
+    }
+    let capacity = 1u64 << limit
+    if occupied > capacity {
+        while occupied > capacity {
+            bins[limit] = bins[limit]-1
+            let k = limit-1
+            while bins[k] == 0 { k = k-1 }
+            bins[k] = bins[k]-1
+            bins[k+1] = bins[k+1]+2
+            occupied = occupied-1
+        }
+        // Assign longest widths to the lightest leaves in symbol order.
+        let pending = frequencies.clone()
+        let depth = limit
+        while depth > 0 {
+            for _ in 0..bins[depth] {
+                let best = count
+                for j in 0..count {
+                    if pending[j] != 0 && (best == count || pending[j] < pending[best]) {
+                        best = j
+                    }
+                }
+                widths[best] = depth
+                pending[best] = 0
+            }
+            depth = depth-1
         }
     }
     let codes = zeros(count)
@@ -138,8 +175,7 @@ fn BlockBits.header(mut bits: BlockBits, lit: Codebook, dist: Codebook) -> bool 
     }
     let frequencies = zeros(19)
     for run in runs { frequencies[run.symbol] = frequencies[run.symbol]+1 }
-    let table = codebook(frequencies,19)
-    for j in 0..19 { if table.widths[j] > 7 { return false } }
+    let table = codebook(frequencies,19,7)
     let n = order.len()
     while n > 4 && table.widths[order[n-1]] == 0 { n = n-1 }
     bits.write(5,3,false)
@@ -233,8 +269,8 @@ fn pack_scalar(raw: [u8]) -> Vec<u8> requires raw.len <= 1024 {
     for t in tokens { literals[t.symbol] = literals[t.symbol]+1 }
     let bits = BlockBits { bytes: [] }
     let dynamic = raw.len >= 48
-    let lit = codebook(literals,257)
-    let dist = codebook(offsets,1)
+    let lit = codebook(literals,257,15)
+    let dist = codebook(offsets,1,15)
     if dynamic {
         if !bits.header(lit,dist) { return [] }
     } else { bits.write(3,3,false) }

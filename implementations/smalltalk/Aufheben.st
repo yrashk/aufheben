@@ -528,7 +528,7 @@ length: n distance: d
 ! !
 
 !AufhebenShortDeflate methodsFor: 'Huffman coding'!
-widths: symbols minimum: minimum
+widths: symbols minimum: minimum limit: limit
     "Break ties first by symbol and then by creation order. Each node
      contains its frequency, ordinal and the list of leaves it covers."
     | counts widths nodes serial |
@@ -547,7 +547,34 @@ widths: symbols minimum: minimum
         leaves do: [:v | widths at: v + 1 put: (widths at: v + 1) + 1].
         nodes add: {left first + right first. serial. leaves}.
         serial := serial + 1].
+    widths max > limit ifTrue: [self limit: widths to: limit frequencies: counts].
     ^ widths
+!
+limit: widths to: limit frequencies: counts
+    "Clamping can fill more than the available slots. Removing one deepest
+     code and splitting a shorter code frees a slot while keeping all leaves."
+    | bins occupied ranked w |
+    bins := Array new: limit withAll: 0.
+    occupied := 0.
+    widths do: [:width | width > 0 ifTrue: [ | k |
+        k := width min: limit.
+        bins at: k put: (bins at: k) + 1.
+        occupied := occupied + (1 << (limit - k))]].
+    (occupied - (1 << limit)) timesRepeat: [ | k |
+        bins at: limit put: bins last - 1.
+        k := limit - 1.
+        [(bins at: k) = 0] whileTrue: [k := k - 1].
+        bins at: k put: (bins at: k) - 1.
+        bins at: k + 1 put: (bins at: k + 1) + 2].
+    ranked := counts keys sorted: [:a :b |
+        (counts at: a) = (counts at: b)
+            ifTrue: [a < b]
+            ifFalse: [(counts at: a) < (counts at: b)]].
+    w := limit.
+    ranked do: [:symbol |
+        [(bins at: w) = 0] whileTrue: [w := w - 1].
+        widths at: symbol + 1 put: w.
+        bins at: w put: (bins at: w) - 1]
 !
 codes: widths
     "Canonical codes run most significant bit first. Reverse once for
@@ -587,8 +614,7 @@ header: literals distances: distances
     | order packed widths codes count |
     order := #(16 17 18 0 8 7 9 6 10 5 11 4 12 3 13 2 14 1 15).
     packed := self runs: literals , distances.
-    widths := self widths: (packed collect: #first) minimum: 19.
-    widths max > 7 ifTrue: [^ false].
+    widths := self widths: (packed collect: #first) minimum: 19 limit: 7.
     count := (order findLast: [:v | (widths at: v + 1) > 0]) max: 4.
     self put: 5 bits: 3;
         put: literals size - 257 bits: 5;
@@ -599,7 +625,6 @@ header: literals distances: distances
     packed do: [:item |
         self writeCode: (codes at: item first + 1);
             put: item second bits: item third].
-    ^ true
 ! !
 
 !AufhebenShortDeflate methodsFor: 'writing'!
@@ -641,10 +666,9 @@ compress: body
                 (ByteArray new: 24 withAll: 7), (ByteArray new: 8 withAll: 8).
             dist := ByteArray new: 32 withAll: 5]
         ifFalse: [
-            lit := self widths: (items collect: #first) minimum: 257.
-            dist := self widths: ((items select: [:item | item size > 1]) collect: #fourth) minimum: 1.
-            ((lit max > 15 or: [dist max > 15]) or: [(self header: lit distances: dist) not])
-                ifTrue: [^ nil]].
+            lit := self widths: (items collect: #first) minimum: 257 limit: 15.
+            dist := self widths: ((items select: [:item | item size > 1]) collect: #fourth) minimum: 1 limit: 15.
+            self header: lit distances: dist].
     lit := self codes: lit.
     dist := self codes: dist.
     items do: [:item |

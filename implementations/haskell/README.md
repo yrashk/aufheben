@@ -86,7 +86,7 @@ w=$(cabal list-bin exe:check)
 The four verifier counts are complete runs, callbacks, independent
 failure replays and skipped runs. The verifier matched 739 runs,
 25,261 callbacks and 198 replays without skips, plus 24 clone runs,
-1,293 callbacks and 22 replays in the second directory. The 68 Hspec
+1,293 callbacks and 22 replays in the second directory. The 69 Hspec
 examples include all three unchanged BasicProperties tests, 12
 [Zizek floating-point examples](test/FloatProperties.hs) and 53 local tests. These cover child streams, nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation,
@@ -535,8 +535,9 @@ The writer switched to system zlib above 147 bytes. It also chose a
 different match in a 143-byte tape with two child values, 2^480 and
 2^480 + 1. The [native block writer](src/Hegel/ShortDeflate.hs) now
 uses bounded hash chains and lazy matching through 1,024 bytes, including
-the 258-byte match code. Exact bytes for longer tapes and uncommon code
-tables remain unverified.
+the 258-byte match code. The [signed-list regression](test/Spec.hs) checks
+the complete recording when the code length alphabet hits its seven-bit
+limit. Exact bytes for longer tapes remain unverified.
 
 The same revision missed six of 256 signed pair windows. For example,
 seed 4692518261526596897, budget 33, two draws in −30…30 and failure on

@@ -146,6 +146,12 @@ upper count of 32. An explicit replay never fills missing choices.
 Short dynamic DEFLATE blocks (48–1,024 bytes before compression) follow
 [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
 
+Why compare the entire recording? Two streams can decode to identical
+integers while encoding the compression header differently. The
+[31-item example](Tests.lean) needs a code longer than seven bits before
+the encoder redistributes lengths. Changing the tie order can change the
+saved bytes even when the property sees the same numbers.
+
 ### Dependent integer draws
 
 Two `Gen.int` draws set the bounds for a third. The runner picks a pair
