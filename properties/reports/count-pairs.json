@@ -1,0 +1,1595 @@
+{
+ "hegeltest": "0.6.1",
+ "inputs": [
+  {
+   "budget": 8,
+   "family": "plain",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 1
+  },
+  {
+   "budget": 8,
+   "family": "even",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 1
+  },
+  {
+   "budget": 8,
+   "family": "lower",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 1
+  },
+  {
+   "budget": 8,
+   "family": "excluded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 1
+  },
+  {
+   "budget": 8,
+   "family": "plain",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 8,
+   "family": "even",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 8,
+   "family": "lower",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 8,
+   "family": "excluded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "plain",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 2,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 2
+  },
+  {
+   "budget": 2,
+   "family": "even",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 2,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 2
+  },
+  {
+   "budget": 2,
+   "family": "lower",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 2
+  },
+  {
+   "budget": 2,
+   "family": "excluded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 2
+  },
+  {
+   "budget": 12,
+   "family": "plain",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 3,
+    "hi": 3,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 0
+  },
+  {
+   "budget": 12,
+   "family": "even",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 3,
+    "hi": 3,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 0
+  },
+  {
+   "budget": 12,
+   "family": "lower",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 3,
+    "hi": 3,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 0
+  },
+  {
+   "budget": 12,
+   "family": "excluded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 3,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 0
+  },
+  {
+   "budget": 1,
+   "family": "plain",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 2,
+    "hi": 2,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8423271
+  },
+  {
+   "budget": 1,
+   "family": "even",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 2,
+    "hi": 2,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 8423271
+  },
+  {
+   "budget": 1,
+   "family": "lower",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 2,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 8423271
+  },
+  {
+   "budget": 1,
+   "family": "excluded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 2,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 8423271
+  },
+  {
+   "budget": 24,
+   "family": "plain",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 8,
+    "hi": 8,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8423264
+  },
+  {
+   "budget": 24,
+   "family": "even",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 8,
+    "hi": 8,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 8423264
+  },
+  {
+   "budget": 24,
+   "family": "lower",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 8,
+    "hi": 8,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 8423264
+  },
+  {
+   "budget": 24,
+   "family": "excluded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 8,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 8423264
+  },
+  {
+   "budget": 2,
+   "family": "plain",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 2,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8741739
+  },
+  {
+   "budget": 2,
+   "family": "even",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 2,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 8741739
+  },
+  {
+   "budget": 2,
+   "family": "lower",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 8741739
+  },
+  {
+   "budget": 2,
+   "family": "excluded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 8741739
+  },
+  {
+   "budget": 7,
+   "family": "plain",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 6,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 470580071
+  },
+  {
+   "budget": 7,
+   "family": "even",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 6,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 470580071
+  },
+  {
+   "budget": 7,
+   "family": "lower",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 6,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 470580071
+  },
+  {
+   "budget": 7,
+   "family": "excluded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 470580071
+  },
+  {
+   "budget": 18,
+   "family": "plain",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 6730729
+  },
+  {
+   "budget": 18,
+   "family": "even",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 6730729
+  },
+  {
+   "budget": 18,
+   "family": "lower",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 6730729
+  },
+  {
+   "budget": 18,
+   "family": "excluded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 6730729
+  },
+  {
+   "budget": 19,
+   "family": "plain",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 3,
+    "hi": 3,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8422524
+  },
+  {
+   "budget": 19,
+   "family": "even",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 3,
+    "hi": 3,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 8422524
+  },
+  {
+   "budget": 19,
+   "family": "lower",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 3,
+    "hi": 3,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 8422524
+  },
+  {
+   "budget": 19,
+   "family": "excluded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 3,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 8422524
+  },
+  {
+   "budget": 2,
+   "family": "plain",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 2,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 1623539382281
+  },
+  {
+   "budget": 2,
+   "family": "even",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 2,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 1623539382281
+  },
+  {
+   "budget": 2,
+   "family": "lower",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 1623539382281
+  },
+  {
+   "budget": 2,
+   "family": "excluded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": false
+   },
+   "seed": 1623539382281
+  },
+  {
+   "budget": 7,
+   "family": "plain",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 2,
+    "hi": 5,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8506127051
+  },
+  {
+   "budget": 7,
+   "family": "even",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 2,
+    "hi": 5,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 8506127051
+  },
+  {
+   "budget": 7,
+   "family": "lower",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 5,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 8506127051
+  },
+  {
+   "budget": 7,
+   "family": "excluded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 5,
+    "kind": "counted",
+    "lo": 0,
+    "multiple_of": 2,
+    "sized": true
+   },
+   "seed": 8506127051
+  }
+ ],
+ "libhegel": "0.53.8",
+ "revision": "b1d9ea2099e2ed3d934505d387a4575d66afec31",
+ "seed": 8423271,
+ "sha256": "15a7b2305c816282f17bc484017a4bd31f2b00945408d360a2795adca3ffd21a",
+ "workers": {
+  "ada": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "blood": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "clever": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "clojure": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "clojure-adapted": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "cobol": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "cpp": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "cpp-adapted": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "csharp": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "dart": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "elixir": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "elixir-adapted": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "erlang": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "fortran": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "fsharp": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "go": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "haskell": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "java": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "julia": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "lean": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "lira": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "logtalk": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "nassersala": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "nim": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "ocaml": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "ocaml-adapted": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "odin": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "pascal": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "prolog": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "python": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "python-frontend": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "racket": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "ruby": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "ruby-meganemura-adapted": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "rust": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "rust-adapted": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "sbcl": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "semantical": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "smalltalk": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "typescript": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "v": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  },
+  "zig": {
+   "even": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "excluded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "lower": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   },
+   "plain": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 12
+   }
+  }
+ }
+}

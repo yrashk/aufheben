@@ -4756,3 +4756,24 @@ All eight matched 368 generated histories and one reduced regression,
 Lira 15 and the two paths sharing SWI-Prolog 49 each. The one-reading
 reducer covers unfiltered maxima through ten. These eight still need
 larger failure minima and filtered positive failures.
+
+### Pairs and filtered failure intervals
+
+At b1d9ea2 all 42 tested paths matched both batches of the
+[pair comparison](properties/README.md#did-one-reading-pass-or-did-the-filter-skip-it).
+Rattle was outside the run. At f042a63 six newer paths declined all 48
+requests. The two paths sharing SWI-Prolog matched 18 each. The pair law
+checks the difference between a passing singleton and a rejected one.
+It also compares two equivalent failure intervals under an even-count
+filter and a third interval that cannot fail.
+
+All eight now match the six ranked inputs in each of `counted-two` and
+`counted-filter-window`. After rerunning all 1,020 inputs per path,
+Dart matches 48 families, Ada, Fortran and Free Pascal 34 each, GnuCOBOL
+19, Lira 17 and the two paths sharing SWI-Prolog 51 each.
+
+All eight matched 36 earlier one-reading histories, 15 two-reading
+histories and the same 975 replay checks in both runs. These overlapping
+checks add no points. The common pair comparison covers upper count
+bounds through ten. Failures requiring three or more readings and
+element-dependent predicates remain open on the eight newer paths.

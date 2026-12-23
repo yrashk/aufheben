@@ -7225,3 +7225,54 @@ Compare [the eight earlier paths](reports/count-single-before.json),
 repeat across the two batches. Each example runs four ways, so the 96
 comparisons cover 80 distinct requests. The ranked `counted-one` sample
 remains separate. No extra points are awarded for these checks.
+
+### Did one reading pass, or did the filter skip it?
+
+[The pair comparison](count_pairs.py) checks the order of filtering,
+property evaluation and shrinking. Start with seed 1, a maximum of four
+readings and a budget of eight passing examples. The first failing sample
+is `[2, 3, 4]`. Its first number is the count. Try keeping the reading of
+3 and dropping the reading of 4.
+
+| Subset | Accepted counts | Failure interval | What happens to the single reading |
+| --- | --- | --- | --- |
+| `plain` | All | 2–4 | The property sees it and passes. |
+| `even` | Even | 2–4 | The filter rejects it. |
+| `lower` | Even | 1–4 | The filter still rejects it, leaving the entire history unchanged. |
+| `excluded` | Even | 1 only | The filter rules out every possible failure. |
+
+For this seed, the first two singleton probes both use `[1, 3]`.
+One reuses the original prefix, the other draws a fresh reading that
+happens to match. Dropping the duplicate hides a real callback. The
+[pinned shrinker](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/coarse.rs#L84-L102)
+makes three fresh attempts after the prefix. The controls delete one
+attempt, swap a rejection for a pass and remove an acceptance marker.
+
+Run the comparison from this directory after building a worker.
+
+```sh
+w=../implementations/lira/build/worker
+for seed in 8423271 8423272; do
+  python count_pairs.py --seed "$seed" --worker lira "$w" --out "/tmp/pairs-$seed.json"
+done
+python recheck.py reports/counted-two*.json reports/counted-filter-window*.json \
+  --replay --exact-blob --check-fixed --worker "$w"
+for n in 1 2; do
+  python counted_replay.py reports/counted-replay-shrunk.json \
+    --history-minimum "$n" --worker "$w"
+done
+python -m unittest test_list_prefix.ListPrefix.test_pair_count_histories \
+  test_list_prefix.ListPrefix.test_pair_count_controls \
+  test_list_prefix.ListPrefix.test_pair_replay_evidence
+```
+
+Compare [the eight earlier paths](reports/count-pairs-before.json),
+[the same requests](reports/count-pairs.json) and
+[the second seed](reports/count-pairs-fresh.json). Each batch uses four
+fixed and eight generated examples under four rules. Across both batches
+there are 80 distinct requests. The comparison overlaps the ranked
+`counted-two` and `counted-filter-window` families and adds no points.
+
+The [one-reading](reports/count-pairs-replay-1.json) and
+[two-reading](reports/count-pairs-replay-2.json) reports use the same
+recording edits. Only their full generation and shrink histories differ.

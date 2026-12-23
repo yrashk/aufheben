@@ -1431,6 +1431,47 @@ def count_single_law(data):
     {comparison}</details></details>'''
 
 
+def count_pairs_law(data):
+    summary, comparison = count_comparison(data, 'count-pairs')
+    return f'''<details class="prose" id="count-pairs">
+    <summary>Did one reading pass, or did the filter skip it? · {summary}</summary>
+    <p>A meter sends readings of 3 and 4. The property fails on batches of two
+    to four readings. The runner tries dropping the second reading.
+    With seed 1 and eight cases, the same probe now has two possible outcomes.</p>
+    <table><thead><tr><th>Rule</th><th>First shorter sample</th><th>Verdict</th>
+    <th>Smallest failure</th></tr></thead><tbody>
+    <tr><th>Accept every count</th><td><code>[1, 3]</code></td><td>Pass</td><td><code>[2, 0, 0]</code></td></tr>
+    <tr><th>Require pairs</th><td><code>[1, 3]</code></td><td>Reject</td><td><code>[2, 0, 0]</code></td></tr>
+    </tbody></table>
+    <p>The first number is the count. In the first run, the property sees a
+    single reading of 3 and passes. In the second, the filter rejects the
+    sample before the property runs. In both runs the
+    <a href="https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/coarse.rs#L84-L102">reference shrinker</a>
+    tries three fresh continuations after the shorter sample. Even an identical
+    retry counts as a callback.</p>
+    <p>Follow the shorter batch in
+    <a href="implementation-dart.html#guide-what-happens-to-a-single-reading">Dart</a>,
+    <a href="implementation-fortran.html#guide-what-if-the-meter-reads-in-pairs">Fortran</a>,
+    <a href="implementation-pascal.html#guide-what-if-the-meter-reads-in-pairs">Pascal</a> or
+    <a href="implementation-prolog.html#guide-what-if-readings-come-in-pairs">SWI-Prolog</a>.
+    Try selling items in pairs in <a href="implementation-logtalk.html#guide-sell-items-in-pairs">Logtalk</a>.</p>
+    <p><strong>What if only one reading can fail?</strong> Keep the even filter.
+    Now no sample can reach the failure rule with a count of one. The same seed
+    produces eight passes and twelve rejections. Try this in
+    <a href="implementation-ada.html#guide-can-a-filter-rule-out-every-failure">Ada</a>,
+    <a href="implementation-cobol.html#guide-can-a-filter-rule-out-every-failure">COBOL</a> or
+    <a href="implementation-lira.html#guide-why-can-a-failing-count-never-occur">Lira</a>.</p>
+    <details><summary>Compare paths and inspect the test</summary>
+    <p>Each example runs under four rules. With an even filter, moving the lower
+    threshold from two to one must leave every callback unchanged. Restricting
+    the failure interval to one removes all possible failures. Each cell counts
+    complete histories. The two batches share 16 requests, covering 80 distinct
+    requests. The eight newer paths have a before run. No ranking points are added.</p>
+    <p>Replay and history checks for <a href="{BLOB}/properties/reports/count-pairs-replay-1.json">one reading</a>
+    and <a href="{BLOB}/properties/reports/count-pairs-replay-2.json">two readings</a>.</p>
+    {comparison}</details></details>'''
+
+
 def count_span_law(data):
     directory = ROOT / 'properties/reports'
 
@@ -2591,6 +2632,7 @@ def guide(items, branches, source, data):
     {count_schedule_law(data)}
     {count_empty_law(data)}
     {count_single_law(data)}
+    {count_pairs_law(data)}
     {count_span_law(data)}
     {count_edit_law(data)}
     {count_limits_law(data)}

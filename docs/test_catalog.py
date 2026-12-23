@@ -1571,7 +1571,7 @@ class CatalogTest(unittest.TestCase):
             sample = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
             self.assertIn(f'/commit/{sample["revision"]}', pages['findings.html'])
             self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])
-        for anchor in ('count-chain', 'count-limits', 'count-edit', 'count-span', 'count-schedule', 'count-empty', 'count-single'):
+        for anchor in ('count-chain', 'count-limits', 'count-edit', 'count-span', 'count-schedule', 'count-empty', 'count-single', 'count-pairs'):
             section = pages['properties.html'].split(f'id="{anchor}">', 1)[1]
             self.assertIn('42 of 42 paths matched every step', section.split('</summary>', 1)[0])
         for lang in ('dart', 'lira', 'ada', 'cobol', 'pascal', 'fortran', 'prolog', 'logtalk'):
@@ -1593,6 +1593,12 @@ class CatalogTest(unittest.TestCase):
             (('dart', 'prolog'), 'is-a-zero-reading-the-same-as-no-readings'),
             (('lira',), 'why-does-a-shared-limit-add-retries'),
             (('logtalk',), 'does-a-free-item-make-a-basket-empty'),
+            (('ada', 'cobol'), 'can-a-filter-rule-out-every-failure'),
+            (('pascal', 'fortran'), 'what-if-the-meter-reads-in-pairs'),
+            (('dart',), 'what-happens-to-a-single-reading'),
+            (('prolog',), 'what-if-readings-come-in-pairs'),
+            (('lira',), 'why-can-a-failing-count-never-occur'),
+            (('logtalk',), 'sell-items-in-pairs'),
             (('prolog',), 'shrink-an-incomplete-delivery'),
             (('logtalk',), 'shrink-a-basket-to-zero'),
         ]:
