@@ -7943,3 +7943,42 @@ F284–F287 distinguish Java rejection, Lua encoding, zero-width spans and
 counted sweeps. The [earlier differences](reports/list-matrix-regressions.json)
 retain matrix indices, seeds and first differing fields. These checks
 supplement the fixed-prefix and variable-marker laws. No scores are pooled.
+
+## List exhaustion
+
+[List exhaustion](list_exhaustion.py) combines the list schedule's choice
+validator with the pinned [rejection limits](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L169-L179)
+and [health check](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L653-L668).
+Draw at least one positive integer. Set the divisor one above the
+maximum possible sum. Each history uses the same element bounds, list
+bounds, seed and valid-case budget under three settings.
+
+| Law | Subset | Required observation |
+|---|---|---|
+| list-exhaustion | health | Stop at rejection 50 with filter_too_much |
+| list-exhaustion | exhaust | Preserve the first 50 callbacks and stop unsatisfiable at 459 |
+| list-exhaustion | release | Switch to divisor one and fill the budget, retaining the first ten choices or the shorter available prefix |
+| list-precision-filter | accept | Pass all eleven draws for each of the six matrix precision shapes |
+| list-precision-filter | thirds | Check divisibility of the mathematical sum before any machine integer conversion |
+
+[Precision filters](list_precision_filter.py) reuse the indexed shapes
+and XOR the matrix seeds with the campaign seed. They use the same
+[marker and sum validation](list_schedule.py) and preserve the original
+matrix budgets in the input descriptions. The executed budget is 11.
+Use the five worker arguments from [list schedules](#list-schedules)
+with either command. Select a named step with --subset.
+
+```sh
+python list_exhaustion.py --worker c ../implementations/c/build/worker --out /tmp/exhaust.json
+python list_precision_filter.py --worker c ../implementations/c/build/worker --out /tmp/precision.json
+python -m unittest test_list_exhaustion
+```
+
+Exhaustion seeds 1478001 and 1478149 share one three-step history.
+See [before](reports/list-exhaustion-before.json), [recheck](reports/list-exhaustion.json)
+and [fresh](reports/list-exhaustion-fresh.json). Precision seeds 0
+and 1478161 have disjoint requests. See [before](reports/list-precision-filter-before.json),
+[after C](reports/list-precision-filter-c.json), [second seed after C](reports/list-precision-filter-c-fresh.json),
+[after Lua](reports/list-precision-filter.json) and [fresh](reports/list-precision-filter-fresh.json).
+F288–F291 preserve the separate failures. The new laws leave the
+fixed-prefix, variable-marker, scalar and list schedule checks intact.

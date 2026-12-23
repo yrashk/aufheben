@@ -2499,6 +2499,34 @@
       "title": "Java dropped a second counted shrink sweep",
       "case": "Seed 0, budget 1. Draw a count from zero through four and fail only at length three.",
       "body": "The initial draws [3, 1, 0, 3] reduced to [3, 0, 0, 0] on both paths. Java made 41 callbacks instead of 42 because it compared an already reduced array to the final values. Keeping the initial prefix restored the second sweep and resolved [22 trace differences](properties/reports/list-matrix-regressions.json) in eight families. NativeTest.countedSweepAfterInPlaceReduction checks the small witness."
+    },
+    {
+      "id": "F288",
+      "category": "Replay",
+      "title": "C wrote raw list recordings after replay",
+      "case": "Seed 132644, budget 19. Replay the first length-four list from −129 through 129.",
+      "body": "C originally returned unsupported. In the uncommitted list implementation based on e3acfef8, the callback matched but [47 recordings](properties/reports/c-list-schedule-raw.json) were longer than the pinned writer’s output. A native short-block compressor now matches [all 60 replay requests](properties/reports/c-list-schedule.json) in this batch. The C test also checks the two-element recording for [1, 2] with its forced stop omitted."
+    },
+    {
+      "id": "F289",
+      "category": "Collections",
+      "title": "C rejected lists whose sum might overflow",
+      "case": "Matrix index 483, seed 12521411507044037364, budget 11. Draw two integers from 2⁶² through 2⁶² + 1.",
+      "body": "The first C list worker required every possible total to fit a signed 64-bit integer. This blocked even generation without a restrictive predicate. C now evaluates totals in 128 bits. The [six worker errors](properties/reports/list-precision-filter-before.json) across two subsets became [exact matches](properties/reports/list-precision-filter-c.json). Bounds and predicate arguments still use signed 64-bit integers."
+    },
+    {
+      "id": "F290",
+      "category": "Collections",
+      "title": "Lua accepted a sum that wrapped to zero",
+      "case": "Matrix index 481, seed 12521411507043010883, budget 11. Require divisibility by three. The first four elements are all −2⁶².",
+      "body": "The mathematical total −2⁶⁴ leaves a nonzero remainder. Lua accepted zero instead. [Three verdicts differed](properties/reports/list-precision-filter-c.json). A smaller seed-zero regression draws two copies of 2⁶² + 2 at budget one. The correct sum is divisible by three and its wrapped value is not. Lua now accumulates residues separately and tracks signed carries for replay thresholds. [Both subsets matched](properties/reports/list-precision-filter.json)."
+    },
+    {
+      "id": "F291",
+      "category": "Collections",
+      "title": "C charged list markers against the element limit",
+      "case": "Seed 7924047625001163313, budget one. Draw zero to 32 copies of zero.",
+      "body": "The [reduced request](properties/reports/c-lists-1478251-before.json) exposed a capacity check before generation. A variable list can use one continuation per element and a final stop. The C case now reserves 65 markers in addition to its 64 ordinary choices. The [rerun](properties/reports/c-lists-1478251.json) matched all 24 boundary cases. Recompile C callers because the result buffer grew."
     }
   ]
 }

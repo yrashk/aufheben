@@ -1151,6 +1151,13 @@ def history_results(data, slug, count, steps):
         return json.loads((ROOT / f'properties/reports/{slug}{suffix}.json').read_text())
 
     original, current, fresh = map(report, ('-before', '', '-fresh'))
+    if slug == 'list-schedule':
+        for batch, suffix in [(current, ''), (fresh, '-fresh')]:
+            path = ROOT / f'properties/reports/c-list-schedule{suffix}.json'
+            update = json.loads(path.read_text())
+            require(all(batch[k] == update[k] for k in ('sha256', 'seed', 'hegeltest', 'libhegel'))
+                    and set(update['workers']) == {'c'}, f'Different inputs in {path}')
+            batch['workers'].update(update['workers'])
     if slug in ('affine-history', 'filtered-history'):
         for batch, suffix in [(current, ''), (fresh, '-fresh')]:
             path = ROOT / f'properties/reports/lua-{slug}{suffix}.json'
@@ -1259,6 +1266,36 @@ def stacked_replay_law():
     · <a href="{BLOB}/properties/stacked_replay.py">Executable law</a></p></details>'''
 
 
+def list_filter_laws(data):
+    sections = []
+    for slug, steps, title, explanation in [
+        ('list-exhaustion', ['health', 'exhaust', 'release'],
+         'When should an impossible sum filter stop?',
+         'Positive elements cannot sum to a multiple of one more than the maximum possible total. '
+         'The health check stops at rejection 50. With suppression the same prefix extends to 459 '
+         'rejections. Dividing by one lets every case pass. Two seeds share three requests and '
+         'cover 33 distinct inputs. C originally rejected all three operations.'),
+        ('list-precision-filter', ['accept', 'thirds'],
+         'Can a list sum overflow before the filter runs?',
+         'Take the six precision shapes from the matrix and run each for eleven valid cases. '
+         'Accept every sum, then require divisibility by three. Four copies of −2⁶² sum to −2⁶⁴. '
+         'Wrapping to zero changes rejection to acceptance. C originally rejected three shapes. '
+         'Lua returned a different verdict on those three. Two seed schedules cover 24 distinct inputs.'),
+    ]:
+        matched, rows, code = history_results(data, slug, 6, steps)
+        headers = ''.join(f'<th>{step}</th>' for step in steps)
+        links = ''.join(f'<a href="{BLOB}/properties/reports/{slug}{suffix}.json">{label}</a> '
+                        for suffix, label in [('-before', 'Before'), ('', 'Recheck'), ('-fresh', 'Fresh')])
+        sections.append(f'''<details class="prose" id="{slug}">
+        <summary>{title} · {matched} of {len(rows)} paths matched every step</summary>
+        <p>{explanation}</p>
+        <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+        <p>Each cell counts exact matches out of twelve trials against the pinned Python oracle.
+        The table covers only the five measured paths and contributes no ranking points.</p>
+        <p>{links}</p><details><summary>Read the executable law</summary>{code}</details></details>''')
+    return ''.join(sections)
+
+
 def list_schedule_law(data):
     steps = 'fixed variable filtered full cut reopen repair omit'.split()
     matched, rows, code = history_results(data, 'list-schedule', 12, steps)
@@ -1276,12 +1313,14 @@ def list_schedule_law(data):
     <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
     <p>Each cell counts exact matches in 24 trials across two seeds.
     The batches share one history and contain 184 distinct requests.
-    C returned errors throughout. These supplemental checks leave matrix
+    C originally returned errors throughout. The table includes its later rerun. These checks leave matrix
     scores unchanged. Only the five paths shown were measured.</p>
     <p><a href="{BLOB}/properties/reports/list-schedule-before.json">Before</a> ·
     <a href="{BLOB}/properties/reports/list-schedule-raw.json">Intermediate Lua writer</a> ·
     <a href="{BLOB}/properties/reports/list-schedule.json">Recheck</a> ·
     <a href="{BLOB}/properties/reports/list-schedule-fresh.json">Fresh</a> ·
+    <a href="{BLOB}/properties/reports/c-list-schedule.json">C recheck</a> ·
+    <a href="{BLOB}/properties/reports/c-list-schedule-fresh.json">C fresh</a> ·
     <a href="{BLOB}/properties/reports/list-matrix-regressions.json">Earlier trace differences</a></p>
     <details><summary>Read the executable law</summary>{code}</details></details>'''
 
@@ -3182,6 +3221,7 @@ def guide(items, branches, source, data):
     {affine_history_law(data)}
     {replay_divergence_law()}
     {stacked_replay_law()}
+    {list_filter_laws(data)}
     {list_schedule_law(data)}
     {anchored_history_law(data)}
     {filtered_history_law(data)}

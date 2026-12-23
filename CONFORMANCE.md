@@ -5099,3 +5099,45 @@ with --fresh and [variable holdout](properties/reports/lua-variable-markers-fres
 with --seed 8423149 also matched 432 each. Compound encoding now covers short
 blocks. The standalone checker skips 58 list shrink searches while
 verifying their final recordings. No original comparisons changed.
+
+### C list recordings and precision filters
+
+The [matrix](properties/reports/matrix.json) now measures 240 exact
+matches and 780 errors for C, 411 matches and 609 errors for Lua, each
+out of 1,020 programs. The separate Racket floor is unchanged.
+The pinned hegeltest 0.6.1 and libhegel 0.53.8 [supplemental campaigns](properties/README.md#list-exhaustion)
+cover native C, Java, Lua and both Python paths. All five matched
+33 distinct exhaustion requests and 24 precision requests per path.
+Other paths remain unmeasured here. No original binding scores changed.
+
+C matched all 96 requests in each [schedule](properties/reports/c-list-schedule.json)
+[batch](properties/reports/c-list-schedule-fresh.json) after the
+[intermediate raw writer](properties/reports/c-list-schedule-raw.json).
+The standalone verifier compared 290 generation runs and 174 final
+recordings with changed predicates. It skips 58 dependent runs and
+does not score list shrink searches. C callers must rebuild for the
+larger result buffer. See [C maintenance](implementations/c/MAINTENANCE.md).
+
+| Retained C checks | Exact matches |
+|---|---|
+| Fixed prefixes | [432](properties/reports/c-list-prefix.json) and [432](properties/reports/c-list-prefix-fresh.json) |
+| Variable markers | [432](properties/reports/c-variable-markers.json) and [432](properties/reports/c-variable-markers-fresh.json) |
+| Marker controls | [21](properties/reports/c-list-markers.json) |
+| Scalar recording widths | [90](properties/reports/c-recording-widths.json) |
+| Filtered and affine integer searches | [108](properties/reports/c-filtered-history.json) and [85](properties/reports/c-affine-history.json) |
+
+Run the same marker, prefix and scalar commands as for Lua, using
+`--worker c ../implementations/c/build/worker`. The fresh differential
+campaign at seed 1478251 matched 120 programs each for
+[C](properties/reports/c-lists-1478251.json) and [Lua](properties/reports/lua-lists-1478251.json).
+The [first C run](properties/reports/c-lists-1478251-before.json) retains
+the reduced unsupported boundary. From properties, repeat with the
+worker argument last, substituting `lua ../implementations/lua/worker.lua`
+for the Lua run.
+
+```sh
+python differential.py --vary-budget --cases 24 --seed 1478251 \
+  --family list --family list-precision --family list-saturation \
+  --family list-boundaries --family fixed-vector-copies \
+  --out /tmp/lists.json --worker ../implementations/c/build/worker
+```
