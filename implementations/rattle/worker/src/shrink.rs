@@ -264,7 +264,7 @@ fn single(n: i32) -> Draw {
     Draw {
         case: None,
         tape: Tape::default(),
-        prefix: vec![Value::Int(n)],
+        prefix: vec![Value::Int(i64::from(n))],
         nodes: Vec::new(),
         remaining: 4096,
     }
@@ -328,9 +328,9 @@ fn generated_thresholds_shrink_and_replay() {
         assert_eq!(result.get("status").unwrap().text(), Some("fail"));
         let bytes = result.get("blob").unwrap().text().unwrap();
         let tape = blob::decode(bytes).unwrap();
-        assert!(tape == vec![Value::Int(threshold)]);
+        assert!(tape == vec![Value::Int(i64::from(threshold))]);
         let oracle = aufheben::threshold_minimum(0, hi as u32, threshold as u32).unwrap();
-        assert!(tape == vec![Value::Int(oracle as i32)]);
+        assert!(tape == vec![Value::Int(i64::from(oracle))]);
         let replayed = json::parse(&replay(&p, tape).unwrap()).unwrap();
         assert!(crate::verify::same(
             replayed.get("event").unwrap(),

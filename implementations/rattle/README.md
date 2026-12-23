@@ -72,7 +72,7 @@ The shared `compat-lib.sh` strips totality marks, requires and ensures clauses, 
 
 The compatibility harness matched **5,568 draws in 174 frozen runs** and **5,006 draws in 256 additional runs**. Hegel generated the latter programs, 64-bit seeds and budgets from master seed 1452057 with hegeltest 0.6.1 and libhegel 0.53.8. These comparisons cover fair booleans and small integers. Rattle's own floating-point library could differ in the gamma accept/reject decisions.
 
-Open areas include compressed failure tapes, collection shrinking, wider numeric domains, floating-point choices, clones and general predicates.
+Open areas include compressed failure output, collection shrinking, wider numeric domains, floating-point choices, clones and general predicates.
 
 ## JSON-lines worker
 
@@ -121,10 +121,20 @@ Send a request such as
 The worker returns the final event and the consumed prefix re-encoded as
 a blob. Its replay path has no random stream. Missing, mistyped and
 out-of-range choices and contradictory forced flags produce errors.
-It accepts canonical base64 raw envelopes up to 1 MiB of text, with
-Boolean bytes 0 or 1 and integer values fitting signed 32 bits. It can
-discard a valid unused suffix of those kinds. Compressed envelopes,
-other record types and larger values remain unsupported. The signed
+It accepts canonical base64 envelopes up to 1 MiB of text, with
+Boolean bytes 0 or 1 and integer records fitting signed 64 bits.
+Integer and affine replay accept signed 64-bit bounds and checked affine
+results. Lists, dependent draws and generation retain narrower domains.
+Unused trailing fields can include floats, bytes, text and nested clones
+through depth 100. They are checked for framing and skipped. Requesting
+one of these unsupported kinds fails. As in the oracle, bytes beyond
+the declared record count are ignored.
+
+Native builds decode zlib inputs up to 16 KiB compressed with the pinned
+[Rattle format library](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/format).
+Its theorem relates decoding to its AnTT model. The rustc harness omits
+this branch. All output envelopes remain raw. Larger tapes that Hegel
+would compress can therefore differ. The signed
 integer and Boolean contracts apply to the decoded choices only.
 Validation of framing, parsing and end-to-end replay still relies on tests.
 
@@ -201,7 +211,7 @@ follow the upstream bootstrap above and compare the executable digest.
 
 ## Additional checked kernels
 
-The later build checks 27 total functions and methods, including these
+The aa713bc build checked 27 total functions and methods, including these
 extensions. The linked worker verdict passed with 11 library and seven
 worker tests.
 
@@ -231,3 +241,26 @@ deliberately changed `was_forced` on the first integer node when the upper
 bound was at least five. All 11 altered runs among 16 were detected.
 The reduction hit Hegel's slow-shrink limit after 1,850 attempts and
 returned bounds 0 through 5. Global minimality is unknown.
+
+
+## Signed 64-bit replay probes
+
+A further native build checks `replay_i64` as well (28 total functions
+and methods, 20 native tests). Its two-sided contract requires identity
+for every in-range choice and rejection of invalid values or intervals.
+The first compressed replay pass missed 66 of 1,682 probes because the
+program bounds crossed signed 32-bit endpoints. For example, the interval
+[2147483647, 2147483658] could not be parsed. The regression test exercises
+both boundaries and the tagged minimum signed 64-bit integer.
+
+Run the [external campaign](check_replay.py) in the pinned oracle environment.
+
+```sh
+python check_replay.py --seed 328826904109 --cases 32 --worker ./bazel-bin/worker/worker
+```
+
+The native rerun matched 1,042 valid responses, including exact final
+events and re-encoded envelopes, and rejected all 640 negative probes.
+The campaign compares legacy widths, sign extension, suffix handling,
+compressed input, truncation, type errors and out-of-range choices.
+It covers 32 generated programs and a directed zero case.

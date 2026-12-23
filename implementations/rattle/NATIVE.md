@@ -9,13 +9,11 @@
 **Worker.** The Rattle Rust-dialect worker contains its own JSON codec,
 generator interpreter and mutation history. The span and copy rules follow
 the algorithms in [collections.rs](../rust/src/collections.rs) and
-[check.rs](../rust/src/bin/check.rs). Only the local Rattle library and
-Rattle standard library are dependencies. The independent Python comparator
+[check.rs](../rust/src/bin/check.rs). The worker links the local Rattle library, the Rattle standard library and the pinned upstream Rattle zlib format example. The independent Python comparator
 owns the oracle and all expected traces.
 
 **Failure tapes.** The [codec](worker/src/blob.rs) implements a subset of
-the wire format described by [the Rust port](../rust/src/blob.rs). It uses
-no external codecs. [Verifier mode](worker/src/verify.rs) reads corpora
+the wire format described by [the Rust port](../rust/src/blob.rs). The V1 framing and base64 code are local. Compressed inputs use the upstream Rattle decoder. No system zlib or foreign core is linked. [Verifier mode](worker/src/verify.rs) reads corpora
 only when explicitly invoked. Test controls exercise incorrect flags,
 types, numeric values, ordering, missing records and invalid intervals.
 

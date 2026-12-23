@@ -4,7 +4,7 @@ use super::{Json, Runner};
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Value {
-    Int(i32),
+    Int(i64),
     Flag(bool),
 }
 

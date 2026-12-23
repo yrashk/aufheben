@@ -1,4 +1,4 @@
-// Uncompressed Hegel envelopes. Integer record 10 stores the shortest
+// Hegel V1 envelopes. Integer record 10 stores the shortest
 // nonempty signed little-endian representation, including its sign bit.
 use super::Value;
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -53,9 +53,20 @@ pub fn encode(values: &[Value]) -> String {
             Value::Flag(x) => bytes.extend_from_slice(&[1, aufheben::flag_byte(x)]),
             Value::Int(x) => {
                 bytes.extend_from_slice(&[0, 10]);
-                let width = aufheben::signed_width(x);
+                let Ok(narrow) = i32::try_from(x) else {
+                    let mut width = 1usize;
+                    let mut sign = x;
+                    while sign < -128 || sign > 127 {
+                        sign >>= 8;
+                        width += 1;
+                    }
+                    bytes.extend_from_slice(&(width as u32).to_le_bytes());
+                    bytes.extend_from_slice(&x.to_le_bytes()[..width]);
+                    continue;
+                };
+                let width = aufheben::signed_width(narrow);
                 bytes.extend_from_slice(&width.to_le_bytes());
-                if let Some(byte) = aufheben::encode_i8(x) {
+                if let Some(byte) = aufheben::encode_i8(narrow) {
                     bytes.push(byte);
                 } else {
                     bytes.extend_from_slice(&x.to_le_bytes()[..width as usize]);
@@ -79,7 +90,7 @@ impl Input<'_> {
     fn size(&mut self) -> Option<usize> {
         Some(u32::from_le_bytes(self.take(4)?.try_into().ok()?) as usize)
     }
-    fn integer(&mut self) -> Option<i32> {
+    fn integer(&mut self) -> Option<i64> {
         let tag = self.byte()?;
         let size = match tag {
             0..=9 => 1 << (tag % 5),
@@ -88,46 +99,89 @@ impl Input<'_> {
         };
         let signed = tag < 5 || tag == 10;
         let bytes = self.take(size)?;
+        if size == 0 {
+            return Some(0);
+        }
         if signed && size == 1 {
-            return Some(aufheben::decode_i8(bytes[0]));
+            return Some(i64::from(aufheben::decode_i8(bytes[0])));
         }
         let mut n = if signed && *bytes.last()? >= 128 {
-            -1i32
+            -1i64
         } else {
             0
         };
         for &b in bytes.iter().rev() {
-            n = n.checked_mul(256)?.checked_add(i32::from(b))?;
+            n = n.checked_mul(256)?.checked_add(i64::from(b))?;
         }
         Some(n)
     }
 }
 
-pub fn decode(blob: &str) -> Option<Vec<Value>> {
-    let bytes = unbase64(blob)?;
-    let mut src = Input(&bytes);
-    if src.byte()? != 0 {
+// Only a prefix can be requested. Validate the full declared structure,
+// including nested clones, without interpreting unused text as Unicode.
+// Once an unsupported type appears, no later record can be consumed.
+fn records(src: &mut Input<'_>, depth: usize, prefix: &mut Vec<Value>) -> Option<()> {
+    if depth > 100 {
         return None;
     }
     let count = src.size()?;
-    let mut values = Vec::new();
+    let mut keep = depth == 0;
     for _ in 0..count {
-        values.push(match src.byte()? {
-            0 => Value::Int(src.integer()?),
-            1 => Value::Flag(aufheben::read_flag(src.byte()?)?),
+        match src.byte()? {
+            0 => {
+                let x = src.integer()?;
+                if keep {
+                    prefix.push(Value::Int(x));
+                }
+            }
+            1 => {
+                let x = aufheben::read_flag(src.byte()?)?;
+                if keep {
+                    prefix.push(Value::Flag(x));
+                }
+            }
+            2 => {
+                keep = false;
+                src.take(8)?;
+            }
+            tag @ (3 | 4) => {
+                keep = false;
+                let n = src.size()?;
+                src.take(if tag == 4 { n.checked_mul(4)? } else { n })?;
+            }
+            5 => {
+                keep = false;
+                records(src, depth + 1, prefix)?;
+            }
             _ => return None,
-        });
+        }
     }
-    if !src.0.is_empty() {
-        return None;
-    }
+    Some(())
+}
+
+pub fn decode(blob: &str) -> Option<Vec<Value>> {
+    let bytes = unbase64(blob)?;
+    #[cfg(not(feature = "compat"))]
+    let expanded;
+    let raw = match bytes.split_first()? {
+        (0, body) => body,
+        #[cfg(not(feature = "compat"))]
+        (1, body) if body.len() <= 16384 => {
+            expanded = format::decode(body)?;
+            expanded.as_slice()
+        }
+        _ => return None,
+    };
+    let mut values = Vec::new();
+    records(&mut Input(raw), 0, &mut values)?;
     Some(values)
 }
 
 #[test]
 fn signs_and_lengths() {
     for x in [
-        i32::MIN,
+        i64::MIN,
+        i64::from(i32::MIN),
         -8388609,
         -32769,
         -129,
@@ -139,7 +193,8 @@ fn signs_and_lengths() {
         128,
         32768,
         8388608,
-        i32::MAX,
+        i64::from(i32::MAX),
+        i64::MAX,
     ] {
         let values = vec![Value::Int(x), Value::Flag(true), Value::Flag(false)];
         assert!(decode(&encode(&values)) == Some(values));
@@ -154,4 +209,10 @@ fn signs_and_lengths() {
     ] {
         assert!(decode(bad).is_none());
     }
+}
+
+#[cfg(not(feature = "compat"))]
+#[test]
+fn compressed_input() {
+    assert!(decode("AXicY2QAAi5GIMEMAABaABA=") == Some(vec![Value::Int(3)]));
 }

@@ -325,3 +325,15 @@ pub fn threshold_minimum(lo: u32, hi: u32, threshold: u32) -> Option<u32>
     }
     Some(left)
 }
+
+// Wider tapes may cross a 32-bit endpoint even if their span is tiny.
+#[total]
+pub fn replay_i64(lo: i64, hi: i64, value: i64) -> Option<i64>
+    ensures { lo ≤ℤ value → value ≤ℤ hi → result ≡ Some value }
+    ensures { value <ℤ lo → result ≡ None }
+    ensures { hi <ℤ value → result ≡ None }
+    ensures { hi <ℤ lo → result ≡ None }
+    ensures { (x : ℤ) → result ≡ Some x → (lo ≤ℤ x) × (x ≤ℤ hi) × (x ≡ value) }
+{
+    if lo <= value && value <= hi { Some(value) } else { None }
+}

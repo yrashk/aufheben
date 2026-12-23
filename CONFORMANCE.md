@@ -3590,8 +3590,8 @@ The standalone verifier matched 477 frozen generation histories, skipped
 [608 fresh runs](properties/reports/rattle-native.json) across 19 families.
 On the shared sample it matched 223 inputs, returned unsupported errors
 for 785 and differed on none of the returned traces. It matched all six
-inputs for 29 of 168 families. Collection shrinking, compressed tapes,
-wide domains and floating-point choices remain open.
+inputs for 29 of 168 families. Collection shrinking, compressed output,
+wide generation and floating-point choices remain open.
 
 The [extended contracts](implementations/rattle/README.md#additional-checked-kernels)
 add multiply-high sampling equivalence, minimum signed byte widths,
@@ -3600,3 +3600,9 @@ for the least failing nonnegative threshold choice. Both native targets
 passed again (18 tests). The earlier matrix row retains its measured
 revision. The [negative control](properties/reports/rattle-control.json)
 detected every deliberately altered forced flag.
+
+The [signed replay campaign](implementations/rattle/README.md#signed-64-bit-replay-probes)
+checks compressed input as well as raw envelopes. All 1,042 valid responses
+matched and all 640 invalid probes were rejected after widening scalar
+replay to signed 64-bit values. This adds a checked identity and rejection
+contract for signed 64-bit choices. The native suite now has 20 tests.

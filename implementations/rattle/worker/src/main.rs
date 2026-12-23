@@ -16,6 +16,14 @@ struct Draw {
     remaining: usize,
 }
 
+fn integer_json(x: i64) -> String {
+    if x == i64::MIN {
+        format!(r#"["integer","{x}"]"#)
+    } else {
+        x.to_string()
+    }
+}
+
 impl Draw {
     fn integer(&mut self, lo: i32, hi: i32) -> Option<i32> {
         self.bounded(lo, hi, false)
@@ -27,9 +35,13 @@ impl Draw {
             return None;
         }
         let x = match self.prefix.get(self.tape.values.len()) {
-            Some(Value::Int(x)) if self.case.is_none() => aufheben::replay_integer(lo, hi, *x)?,
+            Some(Value::Int(x)) if self.case.is_none() => {
+                aufheben::replay_integer(lo, hi, i32::try_from(*x).ok()?)?
+            }
             _ if self.case.is_none() => return None,
-            Some(Value::Int(x)) if lo <= *x && *x <= hi => *x,
+            Some(Value::Int(x)) if i64::from(lo) <= *x && *x <= i64::from(hi) => {
+                i32::try_from(*x).ok()?
+            }
             Some(_) => {
                 let center = aufheben::simplest(lo, hi);
                 if dependent {
@@ -42,7 +54,7 @@ impl Draw {
             }
             None => self.case.as_mut()?.integer(lo, hi)?,
         };
-        self.tape.values.push(Value::Int(x));
+        self.tape.values.push(Value::Int(i64::from(x)));
         self.tape.bounds.push(Bounds::Int(lo, hi));
         self.tape.end(span);
         self.nodes.push(format!(r#"{{"type":"integer","value":{x},"was_forced":false,"constraints":{{"min_value":{lo},"max_value":{hi},"weights":null,"shrink_towards":0}}}}"#));
@@ -93,35 +105,55 @@ impl Draw {
                 self.tape.end(group);
                 Some(b.to_string())
             }
+            "integer" | "affine" if self.case.is_none() => {
+                let number = |k: &str| p.get(k)?.number()?.parse::<i64>().ok();
+                let lo = number("lo")?;
+                let hi = number("hi")?;
+                let Value::Int(raw) = *self.prefix.get(self.tape.values.len())? else {
+                    return None;
+                };
+                let x = aufheben::replay_i64(lo, hi, raw)?;
+                self.tape.values.push(Value::Int(x));
+                let minimum = integer_json(lo);
+                let maximum = integer_json(hi);
+                let value = integer_json(x);
+                self.nodes.push(format!(r#"{{"type":"integer","value":{value},"was_forced":false,"constraints":{{"min_value":{minimum},"max_value":{maximum},"weights":null,"shrink_towards":0}}}}"#));
+                if kind == "integer" {
+                    Some(value)
+                } else {
+                    Some(integer_json(
+                        x.checked_mul(number("scale")?)?
+                            .checked_add(number("offset")?)?,
+                    ))
+                }
+            }
             "integer"
-                if self.case.is_none()
-                    || p.only(&[
-                        "kind",
-                        "lo",
-                        "hi",
-                        "fail_at",
-                        "fail_through",
-                        "multiple_of",
-                        "even_only",
-                        "suppress_filter",
-                    ]) =>
+                if p.only(&[
+                    "kind",
+                    "lo",
+                    "hi",
+                    "fail_at",
+                    "fail_through",
+                    "multiple_of",
+                    "even_only",
+                    "suppress_filter",
+                ]) =>
             {
                 Some(self.integer(p.int("lo")?, p.int("hi")?)?.to_string())
             }
             "affine"
-                if self.case.is_none()
-                    || p.only(&[
-                        "kind",
-                        "lo",
-                        "hi",
-                        "scale",
-                        "offset",
-                        "fail_at",
-                        "fail_through",
-                        "multiple_of",
-                        "even_only",
-                        "suppress_filter",
-                    ]) =>
+                if p.only(&[
+                    "kind",
+                    "lo",
+                    "hi",
+                    "scale",
+                    "offset",
+                    "fail_at",
+                    "fail_through",
+                    "multiple_of",
+                    "even_only",
+                    "suppress_filter",
+                ]) =>
             {
                 let group = self.tape.start("integer");
                 let x = self.integer(p.int("lo")?, p.int("hi")?)?;
@@ -259,7 +291,7 @@ fn generate(p: &Json, seed: u64, budget: usize) -> Option<String> {
                 let [Value::Int(initial)] = draw.tape.values.as_slice() else {
                     return None;
                 };
-                result = shrink::failure(p, &mut trace, *initial)?;
+                result = shrink::failure(p, &mut trace, i32::try_from(*initial).ok()?)?;
                 break;
             }
             _ => {
@@ -419,4 +451,34 @@ fn strict_replay() {
         vec![Value::Flag(true), Value::Flag(true), Value::Flag(false)]
     )
     .is_some());
+}
+
+#[test]
+fn replay_preserves_values_across_signed_boundaries() {
+    for (lo, hi, x) in [
+        (2147483647i64, 2147483658i64, 2147483648i64),
+        (-2147483653, -2147483635, -2147483649),
+        (i64::MIN, i64::MIN + 1, i64::MIN),
+    ] {
+        let lower = integer_json(lo);
+        let upper = integer_json(hi);
+        let program = json::parse(&format!(
+            r#"{{"kind":"integer","lo":{lower},"hi":{upper},"fail_at":{lower}}}"#
+        ))
+        .unwrap();
+        let tape = blob::encode(&[Value::Int(x)]);
+        let event = replay(&program, blob::decode(&tape).unwrap()).unwrap();
+        let response = json::parse(&event).unwrap();
+        assert_eq!(response.get("blob").unwrap().text(), Some(tape.as_str()));
+        assert_eq!(
+            response
+                .get("event")
+                .unwrap()
+                .get("draws")
+                .unwrap()
+                .encode(),
+            format!("[{}]", integer_json(x))
+        );
+        assert!(replay(&program, vec![Value::Int(hi + 1)]).is_none());
+    }
 }
