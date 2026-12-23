@@ -388,6 +388,24 @@ class NativeProperties(unittest.TestCase):
                 hegel.run(prop, seed=seed, database=None)
             self.assertEqual(failure.exception.args, ({1, 3},))
 
+    def test_shrink_pair_before_applying_prices(self):
+        observations = []
+        price = g.integers(-9, 9).map(lambda n: 2*n + 1)
+
+        def check(tc):
+            pair = tc.draw(g.tuples(price, price))
+            if pair >= (5, 3):
+                raise ValueError(pair)
+
+        with hegel.observe(observations.append), self.assertRaises(ValueError) as failure:
+            hegel.run(check, database=None, seed=42, test_cases=20,
+                      observability_phases=[hegel.Phase.generate, hegel.Phase.shrink])
+        self.assertEqual(failure.exception.args, ((5, 3),))
+        events = [o.metadata for o in observations if o.type == "test_case"]
+        steps = [e.shrink["accepted"] for e in events if e.shrink]
+        self.assertEqual((len(steps), sum(steps)), (45, 3))
+        self.assertEqual(events[-1].reproduction_blob, blob([2, 1]))
+
     def test_public_shrink_observations(self):
         observations = []
         def prop(tc):

@@ -148,6 +148,18 @@ def validate_dependent(p, event):
 
 def validate_composition(p, run, budget):
     """Read only the selected branches and require every choice to be consumed."""
+    if not run["trace"] or run["result"] != {"status": "pass"}:
+        raise ValueError("incorrect composition termination")
+    for event in run["trace"]:
+        if event["phase"] != "generate" or event["verdict"] != "pass":
+            raise ValueError("incorrect composition callback")
+        validate_composed_draw(p, event)
+    empty = any(not event["choice_nodes"] for event in run["trace"])
+    if len(run["trace"]) != (1 if empty else budget):
+        raise ValueError("incorrect composition termination")
+
+
+def validate_composed_draw(p, event):
     def read(part, nodes):
         kind = part["kind"]
         if kind == "tuple":
@@ -178,21 +190,29 @@ def validate_composition(p, run, budget):
             return values
         return scalar_fields([part], nodes)[0]
 
-    if not run["trace"] or run["result"] != {"status": "pass"}:
-        raise ValueError("incorrect composition termination")
+    nodes = iter(event["choice_nodes"])
+    try:
+        value = read(p, nodes)
+    except StopIteration:
+        raise ValueError("incomplete composition choices") from None
+    if list(nodes) or difference(ref.encode([value]), ref.encode(event["draws"])):
+        raise ValueError("composition fields disagree with choices")
+
+
+def validate_tuple_predicate(run):
+    """Check the callback independently of the worker and the shrink schedule."""
+    p = run["program"]
     for event in run["trace"]:
-        if event["phase"] != "generate" or event["verdict"] != "pass":
-            raise ValueError("incorrect composition callback")
-        nodes = iter(event["choice_nodes"])
-        try:
-            value = read(p, nodes)
-        except StopIteration:
-            raise ValueError("incomplete composition choices") from None
-        if list(nodes) or difference(ref.encode([value]), ref.encode(event["draws"])):
-            raise ValueError("composition fields disagree with choices")
-    empty = any(not event["choice_nodes"] for event in run["trace"])
-    if len(run["trace"]) != (1 if empty else budget):
-        raise ValueError("incorrect composition termination")
+        if event["verdict"] == "interrupted":
+            if event["draws"] or event.get("accepted"):
+                raise ValueError("incomplete tuple returned a value")
+            continue
+        value, = event["draws"]
+        fails = p["fail_at"] <= value <= p.get("fail_through", value)
+        if event["verdict"] != ("fail" if fails else "pass") or (event.get("accepted") and not fails):
+            raise ValueError("incorrect tuple predicate")
+        if event["phase"] != "unreported":
+            validate_composed_draw(p, event)
 
 
 def validate_product(parts, run, budget):
@@ -785,7 +805,10 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
             validate_sequence(p, run)
             validate_sum_history(p, run)
         if p["kind"] == "tuple":
-            validate_product(p["parts"], run, budget)
+            if "fail_at" in p:
+                validate_tuple_predicate(run)
+            else:
+                validate_product(p["parts"], run, budget)
         elif p["kind"] == "branch" or (p["kind"] == "sequence" and "fail_at" not in p):
             validate_composition(p, run, budget)
         if p["kind"] == "counted":

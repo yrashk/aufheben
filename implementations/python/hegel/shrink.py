@@ -1,5 +1,5 @@
-"""Deterministic passes over scalar integers and nonnegative list sums."""
-from .engine import Case, bool_node, int_node, probability, verdict
+"""Deterministic shrink passes for integer draws, pairs and list sums."""
+from .engine import Case, bool_node, int_node, label, probability, verdict
 from .wire import blob, node_values
 
 
@@ -123,7 +123,20 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
     lists = p["kind"] == "list"
     minimum = p["minimum"] if lists else 0
     fixed_pair = lists and p["minimum"] == p["maximum"] == 2
-    lo, hi = p["lo"], p["hi"]
+    product = p["kind"] == "tuple"
+    if product:
+        if evaluate:
+            reorder_fields = p["reorder"]
+        else:
+            parts = p["parts"]
+            reorder_fields = len(parts) == 2 and label(parts[0]) == label(parts[1])
+        fields = trace[-1]["choice_nodes"]
+        if not integer_pair(fields) or fields[0]["constraints"] != fields[1]["constraints"]:
+            raise ValueError("expected an equal-domain integer pair")
+        bounds = fields[0]["constraints"]
+        lo, hi = bounds["min_value"], bounds["max_value"]
+    else:
+        lo, hi = p["lo"], p["hi"]
     if sibling_integers(trace[-1]["choice_nodes"]):
         from .siblings import reduce_pair
         return reduce_pair(p, trace, rng, evaluate, report)
@@ -132,7 +145,7 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         c = leaf[0]["constraints"]
         lo, hi = c["min_value"], c["max_value"]
         p = dict(p, lo=lo, hi=hi)
-    pair = depth > 0 and integer_pair(leaf)
+    pair = product or (depth > 0 and integer_pair(leaf))
     if pair:
         fixed_pair = True
         minimum = 2
@@ -141,7 +154,7 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         raise ValueError("unsupported clone shrink schedule")
     best = tuple(n["value"] for n in leaf if n["type"] == "integer")
     # A branch-shape probe caches zero before the ordinary pass adopts it.
-    coarse = not depth and not lists and lo == 0 and best[0] <= 10
+    coarse = not product and not depth and not lists and lo == 0 and best[0] <= 10
     # Reduce distances from the closest allowed value to zero.
     reflected = not lists and hi < 0
     origin = hi if reflected else max(lo, 0) if not lists else 0
@@ -194,7 +207,9 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         return out + [bool_node(False, q, len(xs) == p["maximum"])]
 
     def event(xs, phase, cached=None):
-        if pair:
+        if product and not evaluate:
+            draws = [Case(None, tuple(map(restore, xs))).draw(p)]
+        elif pair:
             draws = list(map(restore, xs))
         elif lists:
             draws = [list(xs)]
@@ -586,10 +601,18 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
             if evaluate:
                 evaluate(partial, "interrupted")
                 report(False)
-            trace.append(dict(phase="shrink", draws=list(map(restore, xs)), choice_nodes=partial,
+            trace.append(dict(phase="shrink", draws=[] if product else list(map(restore, xs)), choice_nodes=partial,
                               verdict="interrupted", accepted=False))
 
         def deletions():
+            if product:
+                # Removing the first field leaves the second as a prefix.
+                # Both deletion passes can exhaust this prefix. The cache
+                # suppresses it only when a completed probe started there.
+                if all(candidate[0] != best[1] for candidate in seen):
+                    cut(best[1:])
+                    cut(best[1:])
+                return
             # Node programs delete two, then one at either position.
             cut(())
             cut(best[1:])
@@ -629,6 +652,25 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
             d = 1 if x < 0 else -1
             search(lambda k: k <= abs(x) and attempt((x+d*k, y+d*k)))
 
+        def scale():
+            # Trade the first distance for a larger second distance. Try
+            # the two adjacent integers around the exact product ratio.
+            while True:
+                x, y = best
+                if not x or not y:
+                    return
+                if x < 0 and attempt((-x, -y)):
+                    continue
+                sign = 1 if x > 0 else -1
+                for target in (second_hi if y > 0 else lo, y*2, y*10):
+                    if abs(target) <= abs(y) or not lo <= target <= second_hi:
+                        continue
+                    q = abs(x*y) // abs(target)
+                    if any(i < abs(x) and attempt((sign*i, target)) for i in (q, q+1)):
+                        break
+                else:
+                    return
+
         def bump():
             x, y = best
             j = position(x)
@@ -660,9 +702,17 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                     by_index(i, delta, "probe", anchor)
                     by_index(i, -delta, "probe", anchor)
 
-        schedule([duplicates, trivial, reorder,
-                  deletions, zero, signs, binary, bisect, lower_offset,
-                  transfer, together, bump, shorten, mutate])
+        if product:
+            attempt((0, 0))
+        passes = [duplicates, trivial]
+        # The early span swap requires matching sibling labels. The later
+        # numeric swap operates directly on the two primitive choices.
+        if not product or reorder_fields:
+            passes.append(reorder)
+        passes.extend([deletions, zero, signs, binary, bisect, lower_offset, transfer, together])
+        if product:
+            passes.extend([reorder, scale])
+        schedule(passes + [bump, shorten, mutate])
 
     def children(level):
         if level == depth:

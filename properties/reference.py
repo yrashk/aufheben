@@ -101,6 +101,11 @@ def draw(tc, p, draws):
 
 def record(p, seed, blob=None, *, generator=None, budget=OPTIONS["test_cases"], phases=PHASES,
            fail_always=False):
+    if p["kind"] == "tuple" and "fail_at" in p:
+        # JSON transports tuple thresholds as arrays, including nested pairs.
+        def bound(x):
+            return tuple(map(bound, x)) if isinstance(x, (tuple, list)) else x
+        p = {k: bound(x) if k in ("fail_at", "fail_through") else x for k, x in p.items()}
     trace = []
     errors = []
     final_blob = None

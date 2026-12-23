@@ -137,6 +137,8 @@ class TestCase(Case):
     def __init__(self, stream=None, prefix=()):
         super().__init__(stream, prefix)
         self.stack = []
+        self.root_labels = []
+        self.field_labels = []
         self.notes = []
         self.document = None
         self.listeners = []
@@ -170,6 +172,10 @@ class TestCase(Case):
         super().record_node(node)
 
     def start_span(self, label):
+        if not self.stack:
+            self.root_labels.append(label)
+        elif len(self.stack) == 1:
+            self.field_labels.append(label)
         active = self.span(label)
         active.__enter__()
         self.stack.append(active)
@@ -453,6 +459,11 @@ class Run:
                         supported = True
                 if options["phases"] & PHASE_SHRINK and self.is_integer_list(case):
                     return self.shrink_choices(callback, case, outcome, rng, lists=True)
+                if (options["phases"] & PHASE_SHRINK and not case.collections
+                        and len(case.root_labels) == 1 and len(case.field_labels) == 2
+                        and len(case.nodes) == 2 and all(n["type"] == "integer" for n in case.nodes)
+                        and case.nodes[0]["constraints"] == case.nodes[1]["constraints"]):
+                    return self.shrink_choices(callback, case, outcome, rng, product=True)
                 if (options["phases"] & PHASE_SHRINK and tape and not case.collections
                         and all(type(v) is int and v >= 0 for v in tape)
                         and tape[0] == len(tape)-1
@@ -507,7 +518,7 @@ class Run:
                 and items[0]["constraints"]["min_value"] == 0
                 and all(n["constraints"] == items[0]["constraints"] for n in items))
 
-    def shrink_choices(self, callback, case, original, rng, lists=False):
+    def shrink_choices(self, callback, case, original, rng, lists=False, product=False):
         from .shrink import chain, shrink, sibling_integers
         from .errors import Flaky
         _, leaf = chain(case.nodes)
@@ -516,6 +527,8 @@ class Run:
         bounds = leaf[int(lists)]["constraints"]
         program = dict(kind="list" if lists else "integer", lo=bounds["min_value"],
                        hi=bounds["max_value"])
+        if product:
+            program.update(kind="tuple", reorder=case.field_labels[0] == case.field_labels[1])
         if lists:
             program.update(case.collections[0].spec)
         probe = final = None
