@@ -463,4 +463,17 @@
         (incf cutoff)
         (assert (rejects (lambda () (replay #'property blob))))))))
 
+;; A zero-width first range does not make later choices nonpositive.
+(let (events)
+  (check (lambda ()
+           (let ((child (clone-stream)))
+             (draw (integers 0 0) child)
+             (draw (integers 0 1) child)
+             (fail)))
+         :seed 0 :test-cases 1 :observe (lambda (e) (push e events)))
+  (let ((probe (nth 18 (reverse events))))
+    (assert (equal "shrink" (getf probe :phase)))
+    (assert (equalp #(0 1) (getf probe :draws)))
+    (assert (null (getf probe :accepted :missing)))))
+
 (format t "Native SBCL checks passed.~%")

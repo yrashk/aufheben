@@ -250,7 +250,10 @@ or Boolean choices. Each child expires when the callback returns.
     (replay #'property (failure-blob result))))
 ```
 
-A nested integer shrinks through its enclosing streams. Use
+A nested integer shrinks through its enclosing streams. A pair can use
+the same domain or different zero-based upper bounds. Two sibling
+streams can each draw one integer from a distinct domain when both
+are created before the first draw. Use
 `:shrink nil` with `check` to reproduce a mixed failure without
 minimizing it. Replay validates nested records through depth 100 and
 keeps only the consumed prefix of each stream.
@@ -269,6 +272,20 @@ done
 python differential.py "${families[@]}" --vary-budget --seed 1452595 --cases 24 --out /tmp/sbcl-streams.json --worker "$worker"
 python clone_prefix.py --out /tmp/sbcl-prefix.json --worker sbcl "$worker"
 python recheck.py reports/{v-streams,java-streams,java-streams-before,branch-blocks-before,branch-blocks,branch-probe}.json --replay-only --check-fixed --exact-blob --worker "$worker"
+```
+
+The 17 paired families matched all 204 fresh histories using seed
+1452596. A regression at seed 0 and budget 1 draws from 0 through 0,
+then 0 through 1 on the same child and fails unconditionally. The
+second choice still admits a positive probe at callback 19. Skipping
+that probe leaves the same minimum but changes the trace.
+
+```bash
+pairs=()
+for f in $(python -c 'import json; print(*(x["family"] for x in json.load(open("reports/erlang-pairs.json"))["batches"]))'); do
+  pairs+=(--family "$f")
+done
+python differential.py "${pairs[@]}" --vary-budget --seed 1452596 --cases 12 --out /tmp/sbcl-pairs.json --worker ../implementations/sbcl/worker.sh
 ```
 
 From `properties/`, the [boundary checks](../../properties/scalar_replay.py) matched all
