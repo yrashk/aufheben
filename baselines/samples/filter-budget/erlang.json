@@ -1,0 +1,56 @@
+{
+  "families": {
+    "generated": {
+      "counts": {
+        "run": 24,
+        "run_matches": 24,
+        "skipped": 24
+      },
+      "skip": "suppression"
+    },
+    "nine-valid": {
+      "counts": {
+        "run": 4,
+        "run_matches": 4,
+        "skipped": 4
+      },
+      "skip": "suppression"
+    },
+    "none-valid": {
+      "counts": {
+        "run": 4,
+        "skipped": 4
+      },
+      "run_difference": {
+        "actual": 11,
+        "field": ".trace.length",
+        "index": 17,
+        "oracle": 50
+      },
+      "skip": "suppression"
+    },
+    "partial": {
+      "counts": {
+        "run": 4,
+        "run_matches": 4,
+        "skipped": 4
+      },
+      "skip": "suppression"
+    },
+    "ten-valid": {
+      "counts": {
+        "run": 4,
+        "run_matches": 4,
+        "skipped": 4
+      },
+      "skip": "suppression"
+    }
+  },
+  "identity": {
+    "core": "0.43.7",
+    "runtime": "28"
+  },
+  "inputs_sha256": "028c7c157578d3a2cbd9fb333ed6376909fedc627ebd25ab5fc7c119ad60142f",
+  "project": "erlang",
+  "revision": "44b4c8e109313f14733b06f2025e64f3c65a0bc9"
+}

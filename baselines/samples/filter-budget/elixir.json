@@ -1,0 +1,46 @@
+{
+  "families": {
+    "generated": {
+      "counts": {
+        "run": 48,
+        "run_matches": 48
+      }
+    },
+    "nine-valid": {
+      "counts": {
+        "run": 8,
+        "run_matches": 8
+      }
+    },
+    "none-valid": {
+      "counts": {
+        "run": 8
+      },
+      "run_difference": {
+        "actual": "pass",
+        "field": ".status",
+        "index": 16,
+        "oracle": "unsatisfiable"
+      }
+    },
+    "partial": {
+      "counts": {
+        "run": 8,
+        "run_matches": 8
+      }
+    },
+    "ten-valid": {
+      "counts": {
+        "run": 8,
+        "run_matches": 8
+      }
+    }
+  },
+  "identity": {
+    "core": "0.44.1",
+    "runtime": "1.19.7"
+  },
+  "inputs_sha256": "028c7c157578d3a2cbd9fb333ed6376909fedc627ebd25ab5fc7c119ad60142f",
+  "project": "elixir",
+  "revision": "82706da487e508097b87bebd283b0daf02149ecb"
+}

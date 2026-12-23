@@ -7571,3 +7571,22 @@ Compare [before](reports/total-lower-before.json), [after](reports/total-lower.j
 and [replays](reports/total-lower-replay.json). The checks add no
 ranking points. If the first reading is zero, shortening to it alone
 loses the failure. That path remains open.
+
+### When does a filtered run finish?
+
+Use a built worker from this directory. The first command checks all five
+subsets. The second isolates a run that passes after just two valid examples.
+
+```sh
+python filter_budget.py --worker c ../implementations/c/build/worker --out /tmp/filter.json
+python filter_budget.py --subset partial --worker c ../implementations/c/build/worker --out /tmp/partial.json
+python -m unittest test_filter_budget
+```
+
+Choose `nine-valid`, `ten-valid`, `none-valid`, `partial` or `generated`.
+Each program runs with budgets 11, 10, 9 and 1, with filter suppression both
+on and off. Budget one skips the initial deterministic draw. Compare its
+random prefix against the longer run starting at the second attempt.
+Use `--seed 935511` to replace the six generated programs while retaining
+the four fixed ones. The tests regenerate both batches, verify the oracle
+trace hashes and perturb the settings, verdicts, trace lengths and results.

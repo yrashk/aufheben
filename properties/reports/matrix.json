@@ -20140,7 +20140,7 @@
  "revisions": {
   "ada": "d1df63623beed46e121d53a88d9b38c3e101f7df",
   "blood": "1e1111589d38fc058952f9c9f9124dea05970aa7",
-  "c": "b371b7b7d0f69e45340c26198dc1642e0c788e97",
+  "c": "61daae5c4d9d44ccb05765facfe2de472e83c4b9",
   "clever": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
@@ -20148,7 +20148,7 @@
   "cpp": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "cpp-adapted": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "csharp": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "dart": "d1df63623beed46e121d53a88d9b38c3e101f7df",
+  "dart": "61daae5c4d9d44ccb05765facfe2de472e83c4b9",
   "fortran": "d1df63623beed46e121d53a88d9b38c3e101f7df",
   "fsharp": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "go": "1e1111589d38fc058952f9c9f9124dea05970aa7",
@@ -20157,7 +20157,7 @@
   "julia": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "kotlin": "b371b7b7d0f69e45340c26198dc1642e0c788e97",
   "lean": "41cdc253cf3b61b52534715171a3df2cc656285e",
-  "lira": "896fb6bf7692cf2029935dbfdb0bdd2727df9a49",
+  "lira": "61daae5c4d9d44ccb05765facfe2de472e83c4b9",
   "logtalk": "d1df63623beed46e121d53a88d9b38c3e101f7df",
   "lua": "b371b7b7d0f69e45340c26198dc1642e0c788e97",
   "nassersala": "1e1111589d38fc058952f9c9f9124dea05970aa7",
@@ -23008,12 +23008,8 @@
    },
    "exhausted": {
     "differences": 0,
-    "error": {
-     "index": 174,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "filter": {
     "differences": 0,
@@ -23557,12 +23553,8 @@
    },
    "sparse": {
     "differences": 0,
-    "error": {
-     "index": 168,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse-threshold": {
     "differences": 0,
@@ -30920,12 +30912,8 @@
    },
    "exhausted": {
     "differences": 0,
-    "error": {
-     "index": 174,
-     "message": "Unsupported operation: generation only"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "filter": {
     "differences": 0,
@@ -31397,12 +31385,8 @@
    },
    "sparse": {
     "differences": 0,
-    "error": {
-     "index": 168,
-     "message": "Unsupported operation: generation only"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse-threshold": {
     "differences": 0,
@@ -42744,12 +42728,8 @@
    },
    "exhausted": {
     "differences": 0,
-    "error": {
-     "index": 174,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "filter": {
     "differences": 0,
@@ -43305,12 +43285,8 @@
    },
    "sparse": {
     "differences": 0,
-    "error": {
-     "index": 168,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse-threshold": {
     "differences": 0,
@@ -43586,11 +43562,11 @@
    "wide": {
     "differences": 0,
     "error": {
-     "index": 12,
+     "index": 13,
      "message": "unsupported program"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "wide-offset-failure": {
     "differences": 0,

@@ -4970,3 +4970,35 @@ first alone passes. A fresh one fails. The [comparison](properties/julia_callbac
 checks ten final witnesses and recordings plus unchanged and changed
 replays. All ten agreed. The other 20 scalar searches retain the stronger
 callback-order check. These API checks add no ranked families.
+
+### Filter budgets and partial progress
+
+[filter_budget.py](properties/filter_budget.py) checks bounded integer
+generation against hegeltest 0.6.1 and libhegel 0.53.8. The
+[health check](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L165-L195)
+can fire at nine accepted examples and 50 rejections. At ten accepted
+examples it stays silent even as rejections climb past 50. Suppression
+leaves the [separate stopping limit](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L1330-L1339)
+in force. Seed 7, bounds 1 through 1,000 and divisor 1,000 give two
+successes and 659 rejections for a budget of eleven. The runner reports
+pass. With zero successes it reports unsatisfiable after 459 rejections.
+
+The [before report](properties/reports/filter-budget-before.json) combines
+the separate pre-change C measurement with the other 44 paths at 3aa040d.
+The two invocations shared identical inputs and oracle hashes and agreed on
+all five overlapping controls. C, Dart and Lira lacked filter support.
+At 61daae5 the [repeat](properties/reports/filter-budget.json) and
+[fresh run](properties/reports/filter-budget-fresh.json) use seeds 935507
+and 935511 with 32 shared anchors and 96 distinct generated requests.
+See the [commands and subsets](properties/README.md#when-does-a-filtered-run-finish).
+All 45 measured paths matched every trace in both batches.
+This supplemental law covers generation without shrinking. Rattle remains
+unmeasured here. In the ranked matrix C, Dart and Lira each gained the
+existing sparse and exhausted families on the unchanged 1,020 inputs.
+
+The [19 original bindings](baselines/samples/filter-budget/) ran the first
+batch through their pinned versions. Of 1,520 requested callback and status
+comparisons, 1,216 matched, 144 differed, 40 raised errors and 120 were skipped.
+These include historical differences in sampling and rejection limits.
+The [baseline notes](baselines/README.md#filter-budgets) describe the errors
+and skips. The original comparison omits internal choice nodes.

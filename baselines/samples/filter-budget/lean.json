@@ -1,0 +1,66 @@
+{
+  "families": {
+    "generated": {
+      "counts": {
+        "run": 48
+      },
+      "run_difference": {
+        "actual": 3,
+        "field": ".trace[2].draws[0]",
+        "index": 32,
+        "oracle": -1
+      }
+    },
+    "nine-valid": {
+      "counts": {
+        "run": 8
+      },
+      "run_difference": {
+        "actual": 59,
+        "field": ".trace[1].draws[0]",
+        "index": 0,
+        "oracle": 72
+      }
+    },
+    "none-valid": {
+      "counts": {
+        "run": 8
+      },
+      "run_difference": {
+        "actual": 11,
+        "field": ".trace.length",
+        "index": 16,
+        "oracle": 459
+      }
+    },
+    "partial": {
+      "counts": {
+        "run": 8
+      },
+      "run_difference": {
+        "actual": 2,
+        "field": ".trace[1].draws[0]",
+        "index": 24,
+        "oracle": 999
+      }
+    },
+    "ten-valid": {
+      "counts": {
+        "run": 8
+      },
+      "run_difference": {
+        "actual": 76,
+        "field": ".trace[1].draws[0]",
+        "index": 8,
+        "oracle": -49
+      }
+    }
+  },
+  "identity": {
+    "compiler": "4.37.1",
+    "core": "0.43.1"
+  },
+  "inputs_sha256": "028c7c157578d3a2cbd9fb333ed6376909fedc627ebd25ab5fc7c119ad60142f",
+  "project": "lean",
+  "revision": "541e32b510be1ac99050ac752e857ca4d4d4c59b"
+}

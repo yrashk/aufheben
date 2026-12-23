@@ -1,0 +1,67 @@
+{
+  "families": {
+    "generated": {
+      "counts": {
+        "run": 48,
+        "run_errors": 24,
+        "run_matches": 24
+      },
+      "run_error": {
+        "index": 32,
+        "message": "java.lang.IllegalArgumentException: array element type mismatch"
+      }
+    },
+    "nine-valid": {
+      "counts": {
+        "run": 8,
+        "run_errors": 4,
+        "run_matches": 4
+      },
+      "run_error": {
+        "index": 0,
+        "message": "java.lang.IllegalArgumentException: array element type mismatch"
+      }
+    },
+    "none-valid": {
+      "counts": {
+        "run": 8,
+        "run_errors": 4,
+        "run_matches": 4
+      },
+      "run_error": {
+        "index": 16,
+        "message": "java.lang.IllegalArgumentException: array element type mismatch"
+      }
+    },
+    "partial": {
+      "counts": {
+        "run": 8,
+        "run_errors": 4,
+        "run_matches": 4
+      },
+      "run_error": {
+        "index": 24,
+        "message": "java.lang.IllegalArgumentException: array element type mismatch"
+      }
+    },
+    "ten-valid": {
+      "counts": {
+        "run": 8,
+        "run_errors": 4,
+        "run_matches": 4
+      },
+      "run_error": {
+        "index": 8,
+        "message": "java.lang.IllegalArgumentException: array element type mismatch"
+      }
+    }
+  },
+  "identity": {
+    "core": "0.51.0",
+    "java": "25.0.5.1",
+    "runtime": "1.12.6"
+  },
+  "inputs_sha256": "028c7c157578d3a2cbd9fb333ed6376909fedc627ebd25ab5fc7c119ad60142f",
+  "project": "clojure",
+  "revision": "6da98b8c715140eab3d84114f5d5fed25f62abc5"
+}

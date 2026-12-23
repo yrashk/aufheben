@@ -1,0 +1,2246 @@
+{
+ "hegeltest": "0.6.1",
+ "inputs": [
+  {
+   "budget": 11,
+   "family": "nine-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 6,
+    "suppress_filter": true
+   },
+   "seed": 12
+  },
+  {
+   "budget": 11,
+   "family": "nine-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 6,
+    "suppress_filter": false
+   },
+   "seed": 12
+  },
+  {
+   "budget": 10,
+   "family": "nine-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 6,
+    "suppress_filter": true
+   },
+   "seed": 12
+  },
+  {
+   "budget": 10,
+   "family": "nine-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 6,
+    "suppress_filter": false
+   },
+   "seed": 12
+  },
+  {
+   "budget": 9,
+   "family": "nine-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 6,
+    "suppress_filter": true
+   },
+   "seed": 12
+  },
+  {
+   "budget": 9,
+   "family": "nine-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 6,
+    "suppress_filter": false
+   },
+   "seed": 12
+  },
+  {
+   "budget": 1,
+   "family": "nine-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 6,
+    "suppress_filter": true
+   },
+   "seed": 12
+  },
+  {
+   "budget": 1,
+   "family": "nine-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 6,
+    "suppress_filter": false
+   },
+   "seed": 12
+  },
+  {
+   "budget": 11,
+   "family": "ten-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 21,
+    "suppress_filter": true
+   },
+   "seed": 28
+  },
+  {
+   "budget": 11,
+   "family": "ten-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 21,
+    "suppress_filter": false
+   },
+   "seed": 28
+  },
+  {
+   "budget": 10,
+   "family": "ten-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 21,
+    "suppress_filter": true
+   },
+   "seed": 28
+  },
+  {
+   "budget": 10,
+   "family": "ten-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 21,
+    "suppress_filter": false
+   },
+   "seed": 28
+  },
+  {
+   "budget": 9,
+   "family": "ten-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 21,
+    "suppress_filter": true
+   },
+   "seed": 28
+  },
+  {
+   "budget": 9,
+   "family": "ten-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 21,
+    "suppress_filter": false
+   },
+   "seed": 28
+  },
+  {
+   "budget": 1,
+   "family": "ten-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 21,
+    "suppress_filter": true
+   },
+   "seed": 28
+  },
+  {
+   "budget": 1,
+   "family": "ten-valid",
+   "program": {
+    "hi": 100,
+    "kind": "integer",
+    "lo": -100,
+    "multiple_of": 21,
+    "suppress_filter": false
+   },
+   "seed": 28
+  },
+  {
+   "budget": 11,
+   "family": "none-valid",
+   "program": {
+    "hi": 1,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 2,
+    "suppress_filter": true
+   },
+   "seed": 7
+  },
+  {
+   "budget": 11,
+   "family": "none-valid",
+   "program": {
+    "hi": 1,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 2,
+    "suppress_filter": false
+   },
+   "seed": 7
+  },
+  {
+   "budget": 10,
+   "family": "none-valid",
+   "program": {
+    "hi": 1,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 2,
+    "suppress_filter": true
+   },
+   "seed": 7
+  },
+  {
+   "budget": 10,
+   "family": "none-valid",
+   "program": {
+    "hi": 1,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 2,
+    "suppress_filter": false
+   },
+   "seed": 7
+  },
+  {
+   "budget": 9,
+   "family": "none-valid",
+   "program": {
+    "hi": 1,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 2,
+    "suppress_filter": true
+   },
+   "seed": 7
+  },
+  {
+   "budget": 9,
+   "family": "none-valid",
+   "program": {
+    "hi": 1,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 2,
+    "suppress_filter": false
+   },
+   "seed": 7
+  },
+  {
+   "budget": 1,
+   "family": "none-valid",
+   "program": {
+    "hi": 1,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 2,
+    "suppress_filter": true
+   },
+   "seed": 7
+  },
+  {
+   "budget": 1,
+   "family": "none-valid",
+   "program": {
+    "hi": 1,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 2,
+    "suppress_filter": false
+   },
+   "seed": 7
+  },
+  {
+   "budget": 11,
+   "family": "partial",
+   "program": {
+    "hi": 1000,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 1000,
+    "suppress_filter": true
+   },
+   "seed": 7
+  },
+  {
+   "budget": 11,
+   "family": "partial",
+   "program": {
+    "hi": 1000,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 1000,
+    "suppress_filter": false
+   },
+   "seed": 7
+  },
+  {
+   "budget": 10,
+   "family": "partial",
+   "program": {
+    "hi": 1000,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 1000,
+    "suppress_filter": true
+   },
+   "seed": 7
+  },
+  {
+   "budget": 10,
+   "family": "partial",
+   "program": {
+    "hi": 1000,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 1000,
+    "suppress_filter": false
+   },
+   "seed": 7
+  },
+  {
+   "budget": 9,
+   "family": "partial",
+   "program": {
+    "hi": 1000,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 1000,
+    "suppress_filter": true
+   },
+   "seed": 7
+  },
+  {
+   "budget": 9,
+   "family": "partial",
+   "program": {
+    "hi": 1000,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 1000,
+    "suppress_filter": false
+   },
+   "seed": 7
+  },
+  {
+   "budget": 1,
+   "family": "partial",
+   "program": {
+    "hi": 1000,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 1000,
+    "suppress_filter": true
+   },
+   "seed": 7
+  },
+  {
+   "budget": 1,
+   "family": "partial",
+   "program": {
+    "hi": 1000,
+    "kind": "integer",
+    "lo": 1,
+    "multiple_of": 1000,
+    "suppress_filter": false
+   },
+   "seed": 7
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 4,
+    "kind": "integer",
+    "lo": -4,
+    "multiple_of": 2,
+    "suppress_filter": true
+   },
+   "seed": 935507
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 4,
+    "kind": "integer",
+    "lo": -4,
+    "multiple_of": 2,
+    "suppress_filter": false
+   },
+   "seed": 935507
+  },
+  {
+   "budget": 10,
+   "family": "generated",
+   "program": {
+    "hi": 4,
+    "kind": "integer",
+    "lo": -4,
+    "multiple_of": 2,
+    "suppress_filter": true
+   },
+   "seed": 935507
+  },
+  {
+   "budget": 10,
+   "family": "generated",
+   "program": {
+    "hi": 4,
+    "kind": "integer",
+    "lo": -4,
+    "multiple_of": 2,
+    "suppress_filter": false
+   },
+   "seed": 935507
+  },
+  {
+   "budget": 9,
+   "family": "generated",
+   "program": {
+    "hi": 4,
+    "kind": "integer",
+    "lo": -4,
+    "multiple_of": 2,
+    "suppress_filter": true
+   },
+   "seed": 935507
+  },
+  {
+   "budget": 9,
+   "family": "generated",
+   "program": {
+    "hi": 4,
+    "kind": "integer",
+    "lo": -4,
+    "multiple_of": 2,
+    "suppress_filter": false
+   },
+   "seed": 935507
+  },
+  {
+   "budget": 1,
+   "family": "generated",
+   "program": {
+    "hi": 4,
+    "kind": "integer",
+    "lo": -4,
+    "multiple_of": 2,
+    "suppress_filter": true
+   },
+   "seed": 935507
+  },
+  {
+   "budget": 1,
+   "family": "generated",
+   "program": {
+    "hi": 4,
+    "kind": "integer",
+    "lo": -4,
+    "multiple_of": 2,
+    "suppress_filter": false
+   },
+   "seed": 935507
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 75,
+    "kind": "integer",
+    "lo": -75,
+    "multiple_of": 15,
+    "suppress_filter": true
+   },
+   "seed": 667861586
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 75,
+    "kind": "integer",
+    "lo": -75,
+    "multiple_of": 15,
+    "suppress_filter": false
+   },
+   "seed": 667861586
+  },
+  {
+   "budget": 10,
+   "family": "generated",
+   "program": {
+    "hi": 75,
+    "kind": "integer",
+    "lo": -75,
+    "multiple_of": 15,
+    "suppress_filter": true
+   },
+   "seed": 667861586
+  },
+  {
+   "budget": 10,
+   "family": "generated",
+   "program": {
+    "hi": 75,
+    "kind": "integer",
+    "lo": -75,
+    "multiple_of": 15,
+    "suppress_filter": false
+   },
+   "seed": 667861586
+  },
+  {
+   "budget": 9,
+   "family": "generated",
+   "program": {
+    "hi": 75,
+    "kind": "integer",
+    "lo": -75,
+    "multiple_of": 15,
+    "suppress_filter": true
+   },
+   "seed": 667861586
+  },
+  {
+   "budget": 9,
+   "family": "generated",
+   "program": {
+    "hi": 75,
+    "kind": "integer",
+    "lo": -75,
+    "multiple_of": 15,
+    "suppress_filter": false
+   },
+   "seed": 667861586
+  },
+  {
+   "budget": 1,
+   "family": "generated",
+   "program": {
+    "hi": 75,
+    "kind": "integer",
+    "lo": -75,
+    "multiple_of": 15,
+    "suppress_filter": true
+   },
+   "seed": 667861586
+  },
+  {
+   "budget": 1,
+   "family": "generated",
+   "program": {
+    "hi": 75,
+    "kind": "integer",
+    "lo": -75,
+    "multiple_of": 15,
+    "suppress_filter": false
+   },
+   "seed": 667861586
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 15,
+    "kind": "integer",
+    "lo": -15,
+    "multiple_of": 3,
+    "suppress_filter": true
+   },
+   "seed": 935692
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 15,
+    "kind": "integer",
+    "lo": -15,
+    "multiple_of": 3,
+    "suppress_filter": false
+   },
+   "seed": 935692
+  },
+  {
+   "budget": 10,
+   "family": "generated",
+   "program": {
+    "hi": 15,
+    "kind": "integer",
+    "lo": -15,
+    "multiple_of": 3,
+    "suppress_filter": true
+   },
+   "seed": 935692
+  },
+  {
+   "budget": 10,
+   "family": "generated",
+   "program": {
+    "hi": 15,
+    "kind": "integer",
+    "lo": -15,
+    "multiple_of": 3,
+    "suppress_filter": false
+   },
+   "seed": 935692
+  },
+  {
+   "budget": 9,
+   "family": "generated",
+   "program": {
+    "hi": 15,
+    "kind": "integer",
+    "lo": -15,
+    "multiple_of": 3,
+    "suppress_filter": true
+   },
+   "seed": 935692
+  },
+  {
+   "budget": 9,
+   "family": "generated",
+   "program": {
+    "hi": 15,
+    "kind": "integer",
+    "lo": -15,
+    "multiple_of": 3,
+    "suppress_filter": false
+   },
+   "seed": 935692
+  },
+  {
+   "budget": 1,
+   "family": "generated",
+   "program": {
+    "hi": 15,
+    "kind": "integer",
+    "lo": -15,
+    "multiple_of": 3,
+    "suppress_filter": true
+   },
+   "seed": 935692
+  },
+  {
+   "budget": 1,
+   "family": "generated",
+   "program": {
+    "hi": 15,
+    "kind": "integer",
+    "lo": -15,
+    "multiple_of": 3,
+    "suppress_filter": false
+   },
+   "seed": 935692
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 85,
+    "kind": "integer",
+    "lo": -85,
+    "multiple_of": 43,
+    "suppress_filter": true
+   },
+   "seed": 52822391
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 85,
+    "kind": "integer",
+    "lo": -85,
+    "multiple_of": 43,
+    "suppress_filter": false
+   },
+   "seed": 52822391
+  },
+  {
+   "budget": 10,
+   "family": "generated",
+   "program": {
+    "hi": 85,
+    "kind": "integer",
+    "lo": -85,
+    "multiple_of": 43,
+    "suppress_filter": true
+   },
+   "seed": 52822391
+  },
+  {
+   "budget": 10,
+   "family": "generated",
+   "program": {
+    "hi": 85,
+    "kind": "integer",
+    "lo": -85,
+    "multiple_of": 43,
+    "suppress_filter": false
+   },
+   "seed": 52822391
+  },
+  {
+   "budget": 9,
+   "family": "generated",
+   "program": {
+    "hi": 85,
+    "kind": "integer",
+    "lo": -85,
+    "multiple_of": 43,
+    "suppress_filter": true
+   },
+   "seed": 52822391
+  },
+  {
+   "budget": 9,
+   "family": "generated",
+   "program": {
+    "hi": 85,
+    "kind": "integer",
+    "lo": -85,
+    "multiple_of": 43,
+    "suppress_filter": false
+   },
+   "seed": 52822391
+  },
+  {
+   "budget": 1,
+   "family": "generated",
+   "program": {
+    "hi": 85,
+    "kind": "integer",
+    "lo": -85,
+    "multiple_of": 43,
+    "suppress_filter": true
+   },
+   "seed": 52822391
+  },
+  {
+   "budget": 1,
+   "family": "generated",
+   "program": {
+    "hi": 85,
+    "kind": "integer",
+    "lo": -85,
+    "multiple_of": 43,
+    "suppress_filter": false
+   },
+   "seed": 52822391
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 32,
+    "kind": "integer",
+    "lo": -32,
+    "multiple_of": 26,
+    "suppress_filter": true
+   },
+   "seed": 936886
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 32,
+    "kind": "integer",
+    "lo": -32,
+    "multiple_of": 26,
+    "suppress_filter": false
+   },
+   "seed": 936886
+  },
+  {
+   "budget": 10,
+   "family": "generated",
+   "program": {
+    "hi": 32,
+    "kind": "integer",
+    "lo": -32,
+    "multiple_of": 26,
+    "suppress_filter": true
+   },
+   "seed": 936886
+  },
+  {
+   "budget": 10,
+   "family": "generated",
+   "program": {
+    "hi": 32,
+    "kind": "integer",
+    "lo": -32,
+    "multiple_of": 26,
+    "suppress_filter": false
+   },
+   "seed": 936886
+  },
+  {
+   "budget": 9,
+   "family": "generated",
+   "program": {
+    "hi": 32,
+    "kind": "integer",
+    "lo": -32,
+    "multiple_of": 26,
+    "suppress_filter": true
+   },
+   "seed": 936886
+  },
+  {
+   "budget": 9,
+   "family": "generated",
+   "program": {
+    "hi": 32,
+    "kind": "integer",
+    "lo": -32,
+    "multiple_of": 26,
+    "suppress_filter": false
+   },
+   "seed": 936886
+  },
+  {
+   "budget": 1,
+   "family": "generated",
+   "program": {
+    "hi": 32,
+    "kind": "integer",
+    "lo": -32,
+    "multiple_of": 26,
+    "suppress_filter": true
+   },
+   "seed": 936886
+  },
+  {
+   "budget": 1,
+   "family": "generated",
+   "program": {
+    "hi": 32,
+    "kind": "integer",
+    "lo": -32,
+    "multiple_of": 26,
+    "suppress_filter": false
+   },
+   "seed": 936886
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 174,
+    "kind": "integer",
+    "lo": -174,
+    "multiple_of": 170,
+    "suppress_filter": true
+   },
+   "seed": 25614989640
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 174,
+    "kind": "integer",
+    "lo": -174,
+    "multiple_of": 170,
+    "suppress_filter": false
+   },
+   "seed": 25614989640
+  },
+  {
+   "budget": 10,
+   "family": "generated",
+   "program": {
+    "hi": 174,
+    "kind": "integer",
+    "lo": -174,
+    "multiple_of": 170,
+    "suppress_filter": true
+   },
+   "seed": 25614989640
+  },
+  {
+   "budget": 10,
+   "family": "generated",
+   "program": {
+    "hi": 174,
+    "kind": "integer",
+    "lo": -174,
+    "multiple_of": 170,
+    "suppress_filter": false
+   },
+   "seed": 25614989640
+  },
+  {
+   "budget": 9,
+   "family": "generated",
+   "program": {
+    "hi": 174,
+    "kind": "integer",
+    "lo": -174,
+    "multiple_of": 170,
+    "suppress_filter": true
+   },
+   "seed": 25614989640
+  },
+  {
+   "budget": 9,
+   "family": "generated",
+   "program": {
+    "hi": 174,
+    "kind": "integer",
+    "lo": -174,
+    "multiple_of": 170,
+    "suppress_filter": false
+   },
+   "seed": 25614989640
+  },
+  {
+   "budget": 1,
+   "family": "generated",
+   "program": {
+    "hi": 174,
+    "kind": "integer",
+    "lo": -174,
+    "multiple_of": 170,
+    "suppress_filter": true
+   },
+   "seed": 25614989640
+  },
+  {
+   "budget": 1,
+   "family": "generated",
+   "program": {
+    "hi": 174,
+    "kind": "integer",
+    "lo": -174,
+    "multiple_of": 170,
+    "suppress_filter": false
+   },
+   "seed": 25614989640
+  }
+ ],
+ "libhegel": "0.53.8",
+ "revision": "3aa040d8e9d69e58a68182ae917e33f54958a795",
+ "seed": 935507,
+ "sha256": "e23f2512692b9706d1b27ab21183ac882ed5f645ebb0c0c90b4b84e1c232b5fd",
+ "workers": {
+  "ada": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "blood": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "c": {
+   "generated": {
+    "differences": 0,
+    "error": {
+     "index": 32,
+     "message": "unsupported"
+    },
+    "errors": 48,
+    "matched": 0
+   },
+   "nine-valid": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported"
+    },
+    "errors": 8,
+    "matched": 0
+   },
+   "none-valid": {
+    "differences": 0,
+    "error": {
+     "index": 16,
+     "message": "unsupported"
+    },
+    "errors": 8,
+    "matched": 0
+   },
+   "partial": {
+    "differences": 0,
+    "error": {
+     "index": 24,
+     "message": "unsupported"
+    },
+    "errors": 8,
+    "matched": 0
+   },
+   "ten-valid": {
+    "differences": 0,
+    "error": {
+     "index": 8,
+     "message": "unsupported"
+    },
+    "errors": 8,
+    "matched": 0
+   }
+  },
+  "clever": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "clojure": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "clojure-adapted": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "cobol": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "cpp": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "cpp-adapted": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "csharp": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "dart": {
+   "generated": {
+    "differences": 0,
+    "error": {
+     "index": 32,
+     "message": "Unsupported operation: generation only"
+    },
+    "errors": 48,
+    "matched": 0
+   },
+   "nine-valid": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Unsupported operation: generation only"
+    },
+    "errors": 8,
+    "matched": 0
+   },
+   "none-valid": {
+    "differences": 0,
+    "error": {
+     "index": 16,
+     "message": "Unsupported operation: generation only"
+    },
+    "errors": 8,
+    "matched": 0
+   },
+   "partial": {
+    "differences": 0,
+    "error": {
+     "index": 24,
+     "message": "Unsupported operation: generation only"
+    },
+    "errors": 8,
+    "matched": 0
+   },
+   "ten-valid": {
+    "differences": 0,
+    "error": {
+     "index": 8,
+     "message": "Unsupported operation: generation only"
+    },
+    "errors": 8,
+    "matched": 0
+   }
+  },
+  "elixir": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "elixir-adapted": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "erlang": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "fortran": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "fsharp": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "go": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "haskell": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "java": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "julia": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "kotlin": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "lean": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "lira": {
+   "generated": {
+    "differences": 0,
+    "error": {
+     "index": 32,
+     "message": "unsupported program"
+    },
+    "errors": 48,
+    "matched": 0
+   },
+   "nine-valid": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported program"
+    },
+    "errors": 8,
+    "matched": 0
+   },
+   "none-valid": {
+    "differences": 0,
+    "error": {
+     "index": 16,
+     "message": "unsupported program"
+    },
+    "errors": 8,
+    "matched": 0
+   },
+   "partial": {
+    "differences": 0,
+    "error": {
+     "index": 24,
+     "message": "unsupported program"
+    },
+    "errors": 8,
+    "matched": 0
+   },
+   "ten-valid": {
+    "differences": 0,
+    "error": {
+     "index": 8,
+     "message": "unsupported program"
+    },
+    "errors": 8,
+    "matched": 0
+   }
+  },
+  "logtalk": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "lua": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "nassersala": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "nim": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "ocaml": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "ocaml-adapted": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "odin": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "pascal": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "prolog": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "python": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "python-frontend": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "racket": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "ruby": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "ruby-meganemura-adapted": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "rust": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "rust-adapted": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "sbcl": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "semantical": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "smalltalk": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "typescript": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "v": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  },
+  "zig": {
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 48
+   },
+   "nine-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "none-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "partial": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   },
+   "ten-valid": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 8
+   }
+  }
+ }
+}

@@ -609,3 +609,19 @@ only the test harness. The original package remains untouched.
 with enough bytes to represent both signed endpoints. It compares 80
 single-integer histories and one two-value example with the pinned Rust
 archive. All 611 callbacks agree. This control excludes dependent draws.
+
+### Filter budgets
+
+With the pinned workers prepared, repeat the original binding comparison
+from this directory. Replace `python` after `sample.py` with a project ID.
+
+```sh
+python sample.py python --cache /tmp/battery --matrix ../properties/reports/filter-budget.json --out /tmp/python-filter.json
+```
+
+[All 19 reports](samples/filter-budget/) use the first 80 requests.
+They compare callback histories and final status. Each subset keeps its
+first difference or error and the reason for any skips. Clojure’s 40
+suppression errors reproduce F03. The 40 skipped requests each for
+Erlang, hiasinho Ruby and nassersala Swift require suppression.
+See F12 and F13 for how older cores treat all-rejected runs.

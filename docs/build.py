@@ -664,6 +664,10 @@ def original_campaign(data, filename, group):
         start = part['start']
         inputs.extend(dict(case, family=Path(filename).stem)
                       for case in cases[start:start + part['count']])
+    return original_inputs(data, inputs, group)
+
+
+def original_inputs(data, inputs, group):
     ids = {item['family'] for item in inputs}
     folder = ROOT / 'baselines/samples' / group
     rows = []
@@ -1518,6 +1522,38 @@ def total_empty_law(data):
     requires identical failure bytes and a passing callback after moving the failure window to one.
     See <a href="#total-unit">the one-reading comparison</a> for a positive minimum. This comparison adds no ranking points.</p>
     {comparison}</details></details>'''
+
+
+def filter_budget_law(data):
+    summary, comparison = count_comparison(data, 'filter-budget')
+    inputs = json.loads((ROOT / 'properties/reports/filter-budget.json').read_text())['inputs']
+    return f'''<details class="prose" id="filter-budget">
+    <summary>Did eleven cases really pass? · {summary}</summary>
+    <p>A passing result can hide a shortfall. Draw from 1 through 1,000 with seed 7,
+    accept only multiples of 1,000 and suppress the filter warning. Ask for eleven cases.
+    Two pass. The 659th rejection ends the search with a pass. Reject every input instead
+    and the 459th rejection ends it as unsatisfiable.</p>
+    <p>Try counting the accepted cases in
+    <a href="implementation-c.html#guide-did-eleven-cases-really-pass">C</a> or
+    <a href="implementation-dart.html#guide-did-eleven-cases-really-pass">Dart</a>.</p>
+    <h4>What happens on attempt 59?</h4>
+    <p>Draw from −100 through 100 with a budget of eleven.
+    The <a href="https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L165-L195">runner</a>
+    checks for 50 rejections only while fewer than ten cases have passed.</p>
+    <table><thead><tr><th>Accept</th><th>Seed</th><th>Passed / rejected</th>
+    <th>Warning enabled</th><th>Warning suppressed</th></tr></thead>
+    <tbody><tr><td>Multiples of 6</td><td>12</td><td>9 / 50</td>
+    <td>Health check at 59</td><td>Pass at 62</td></tr>
+    <tr><td>Multiples of 21</td><td>28</td><td>10 / 49</td>
+    <td>Pass at 69</td><td>Pass at 69</td></tr></tbody></table>
+    <h4>Native traces</h4>
+    <p>Each batch checks 80 requests across four budgets and both settings.
+    The two batches share 32 boundary cases and cover 128 distinct requests.
+    We compare every draw, choice node, verdict and final result. This supplemental
+    check leaves the property rankings unchanged.</p>
+    {comparison}
+    {original_inputs(data, inputs, 'filter-budget')}
+    </details>'''
 
 
 def total_schedule_law(data):
@@ -2833,6 +2869,7 @@ def guide(items, branches, source, data):
     {count_pairs_law(data)}
     {count_groups_law(data)}
     {count_totals_law(data)}
+    {filter_budget_law(data)}
     {total_schedule_law(data)}
     {total_empty_law(data)}
     {total_unit_law(data)}
