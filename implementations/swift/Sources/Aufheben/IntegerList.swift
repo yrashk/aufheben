@@ -224,7 +224,7 @@ struct IntegerList {
             switch v {
             case .boolean(let b): return b ? 1 : 0
             case .integer(let x): return x
-            case .clone, .wide, .string, .bytes: preconditionFailure("expected fixed-width integer list")
+            case .clone, .wide, .string, .bytes, .floating: preconditionFailure("expected fixed-width integer list")
             }
         }
 

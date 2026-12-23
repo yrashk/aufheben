@@ -219,3 +219,23 @@ func sizedValues() throws {
         #expect(value.0 == expected.0 && value.1.utf8.elementsEqual(expected.1.utf8))
     }
 }
+
+@Test func floatingReplay() throws {
+    let settings = Settings(testCases: 1, seed: .fixed(9))
+    var values: [UInt64] = []
+    func draw(_ tc: borrowing TestCase) throws {
+        values.append(try tc.draw(Gen<Double>.floatingPoint(width:32)).bitPattern)
+    }
+    do {
+        try property(settings: settings) { tc in
+            try draw(tc)
+            throw Witness.threshold
+        }
+        Issue.record("Missing floating-point failure")
+    } catch let failure as PropertyFailure {
+        let expected = try #require(values.last)
+        values.removeAll()
+        try property(settings: settings, reproducing: [failure.blob], draw)
+        #expect(values == [expected])
+    }
+}

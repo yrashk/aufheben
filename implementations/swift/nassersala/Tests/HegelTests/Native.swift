@@ -164,3 +164,21 @@ private enum Witness: Error { case threshold }
         }
     }
 }
+
+@Test func floatingReplay() throws {
+    let recipe = Gen<Double>.floatingPoint(width:32)
+    var last: UInt64?
+    do {
+        try forAll(recipe, testCases: 1, seed: 9) { value in
+            last = value.bitPattern
+            throw Witness.threshold
+        }
+        Issue.record("Missing floating-point failure")
+    } catch let failure as PropertyFailure {
+        let blob = try #require(failure.failures.first?.reproduceBlob)
+        #expect(try replay(recipe, blob: blob).bitPattern == last)
+        #expect(throws: (any Error).self) {
+            try replay(Gen<Double>.floatingPoint(in: 1...1), blob: blob)
+        }
+    }
+}

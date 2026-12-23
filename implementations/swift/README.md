@@ -78,9 +78,9 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 23 | 707 | 24,237 | 198 | 32 |
-| Nassersala | 5 original + 10 local | 707 | 24,237 | 198 | 32 |
-| Semantical | 6 original + 11 local | 707 | 24,237 | 198 | 32 |
+| Shared engine | 24 | 739 | 25,261 | 198 | 0 |
+| Nassersala | 5 original + 11 local | 739 | 25,261 | 198 | 0 |
+| Semantical | 6 original + 12 local | 739 | 25,261 | 198 | 0 |
 
 With no arguments each checker accepts JSON lines. The frontend checkers
 exercise the public generators on the common runner. The runner supplies
@@ -192,7 +192,7 @@ copy attempts across repeated primitive and composite spans. Search reduces
 single integers, counted integer sequences and the integer arrays
 described above. It identifies failures by error type. General
 multi-choice shrinking, general recursive and
-stateful generation, floats, general text shrinking, arbitrary dictionary generators,
+stateful generation, general floating-point shrinking, general text shrinking, arbitrary dictionary generators,
 arbitrary precision, databases, target search and multiple failures remain
 open. Some settings are declarations only. Derandomization defaults to
 seed zero. The codec caps decoded data at 16 MiB and 2²⁰ choices.
@@ -430,3 +430,36 @@ the paths above.
 ```bash
 python address_replay.py reports/clojure-sized.json --worker nassersala "$n" --worker semantical "$s" --out /tmp/swift-sized-replay.json
 ```
+
+## Binary32 and binary64
+
+Both packages expose `Gen<Double>.floatingPoint(width: 32, in: -1...1)`.
+The default width is 64. Binary32 bounds must be exactly representable as
+`Float`. The generator returns a `Double` so the caller can inspect the
+projected value's bits and retain NaN payloads. For example, replaying
+`AAEAAAACNQXqTEdiT84=` with unbounded width 32 gives bits
+`0x47ed891d20000000`. The tape holds the original negative binary64
+choice. Changing the lower bound to positive zero rejects this tape,
+even though the projected value is positive.
+
+Run the comparison from `properties/` with the three checkers built above.
+
+```bash
+base=../implementations/swift
+paths=(--worker nassersala "$base/nassersala/.build/debug/Check"
+       --worker semantical "$base/semantical/.build/debug/Check")
+families=()
+for f in float32 float64 float-adjacent float-bounds float-extremes float-fraction float-normal-seam float-subnormal float-zero; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --cases 32 --seed 1452082 --vary-budget --out /tmp/swift208.json --worker "$base/.build/debug/Check"
+python report_matrix.py /tmp/swift208.json --out /tmp/sw208both.json "${paths[@]}"
+python float_bounds.py "${paths[@]}" --out /tmp/sw208bounds.json
+python address_replay.py reports/rust-floats.json --jobs 2 --out /tmp/sw208replay.json "${paths[@]}"
+```
+
+The shared checker and each frontend matched 288 varied-budget programs,
+864 standalone replays and 36 edge cases including changed bounds. The
+corpus covers both signed zeros, infinities, quiet and signaling NaNs,
+subnormals and adjacent bounds. These checks exercise generation and
+replay. General floating-point reduction remains open.

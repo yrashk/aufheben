@@ -363,3 +363,28 @@ private enum Bug: Error { case threshold }
         try check(options) { tc in _ = try tc.bytes(0...3) }
     }
 }
+
+@Test func floatingTapes() throws {
+    let blob = "AAEAAAACNQXqTEdiT84="
+    let result = try check(.init(seed:0,reproduce:blob)) { tc in
+        let value = try tc.floatingPoint(width:32)
+        #expect(value.bitPattern == 0x47ed891d20000000)
+        throw Bug.threshold
+    }
+    #expect(result?.blob == blob)
+    let nan: UInt64 = 0xfff0000000000123
+    for bits in [nan, (-0.0).bitPattern, Double.leastNonzeroMagnitude.bitPattern] {
+        let options = Options(seed:0,reproduce:Tape.encode([.floating(bits)]))
+        let replayed = try check(options) { tc in
+            let value = try tc.floatingPoint()
+            #expect(value.bitPattern == bits)
+        }
+        #expect(replayed == nil)
+        #expect(throws: EngineError.invalidTape) {
+            try check(options) { tc in _ = try tc.floatingPoint(width:32,in:0...1) }
+        }
+    }
+    #expect(throws: EngineError.invalidSettings) {
+        try check(.init(seed:0)) { tc in _ = try tc.floatingPoint(width:16) }
+    }
+}

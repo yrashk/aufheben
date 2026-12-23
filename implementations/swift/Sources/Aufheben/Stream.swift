@@ -112,15 +112,18 @@ private func inverse(_ u: Double) -> Double {
 final class Stream {
     var root: Root
     let weights: [Double]
+    let floatWeights: [Double]
 
     init(_ parent: inout Root) {
         var child = Root(parent: &parent)
         let raw = [0.08,0.8,0.12,2.2].map { child.gamma($0) }
         let total = raw.reduce(0,+)
         weights = raw.map { $0 / total }
-        for i in 0...16 {
-            _ = child.gamma(i == 16 ? 4 : (9...13).contains(i) ? 0.125 : 0.25)
+        let draws = (0...16).map { i in
+            child.gamma(i == 16 ? 4 : (9...13).contains(i) ? 0.125 : 0.25)
         }
+        let sum = draws.reduce(0,+)
+        floatWeights = draws.map { $0 / sum }
         root = child
     }
 

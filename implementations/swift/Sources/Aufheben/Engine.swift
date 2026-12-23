@@ -1,6 +1,7 @@
 public enum EngineError: Error { case invalidTape, invalidSettings, rejected, filterTooMuch, unsatisfiable, flaky }
 
 public enum Node: Equatable, Sendable {
+    case floating(UInt64, ClosedRange<Double>, Double)
     case bytes([UInt8], ClosedRange<Int>)
     case string([UInt32], ClosedRange<Int>, [ClosedRange<UInt32>])
     case integer(Int128, ClosedRange<Int128>)
@@ -10,6 +11,7 @@ public enum Node: Equatable, Sendable {
 
     public var value: Value {
         switch self {
+        case .floating(let bits,_,_): .floating(bits)
         case .bytes(let data,_): .bytes(data)
         case .string(let scalars,_,_): .string(scalars)
         case .integer(let n,_): .integer(n)

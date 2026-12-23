@@ -136,3 +136,13 @@ geometric distribution.
 Standalone replay decodes bytes directly and text as little-endian
 Unicode scalar values. The engine checks lengths and alphabet membership
 before exposing a recorded value to the property.
+
+### Floating-point draws
+
+Both adaptations add `Gen<Double>.floatingPoint(width:in:)` in their
+`Sized.swift` extensions. They use the same [Swift sampler](Sources/Aufheben/Floating.swift)
+and preserve binary64 choices on tape, including the payload and sign of NaNs.
+The sampling categories and binary32 projection follow the
+[Aufheben Rust](../rust/src/floats.rs) and [Python](../python/hegel/floats.py)
+implementations. Neither is needed at runtime. Replay checks the original
+bits against the new bounds before applying the width conversion.
