@@ -3887,7 +3887,18 @@ Blood 0.0.19 and Clever 0.4.0 each matched 671 of 739 frozen histories,
 [additional comparisons](properties/README.md#closed-failure-intervals-on-variable-length-lists)
 and [original binding results](baselines/README.md#generated-callback-comparisons).
 
-The ranked sample does not measure every altered reproduction tape.
+### Forced list decisions during reproduction
+
 [F220](properties/README.md#forced-list-replay) found a shared disagreement
-on a forced flag in all 33 paths. Racket now matches the reference on this
-probe. The [expanded replay checks](properties/README.md#forced-list-replay) track subsequent repairs.
+on a forced flag in all 33 paths. After repair, each path passed the
+[21 altered tapes](properties/reports/list-markers-after.json),
+[117 list replay checks](properties/reports/list-markers-after-replay.json),
+[three shrink histories](properties/reports/list-marker-cuts-matrix.json)
+and [48 fresh histories](properties/reports/list-marker-fresh-matrix.json).
+The pinned oracle was hegeltest 0.6.1 with libhegel 0.53.8. It reports
+the explicit replay draw or rejection. The additional checks reconstruct
+the expected canonical choices and compare the consumed tape separately.
+
+The new probes are supplemental. Rechecking the ranked sample preserved
+every worker's score. The result leaves the stream, float and address
+gaps above open, along with behavior outside these finite tests.

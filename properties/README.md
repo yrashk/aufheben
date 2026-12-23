@@ -5295,11 +5295,11 @@ used the expectation from revision 988ea22. Reproduce that historical
 `list_replay.py` run with the script at that revision. One of its seven
 focused checks incorrectly required rejection of a stop at a forced slot.
 The corrected script checks for a passing callback under the raised
-threshold. Both workers still reject that input.
+threshold. Both workers rejected that input at that revision.
 
 For F220, hold the predicate fixed. The pinned oracle reproduces the same
 failure with either initial flag. The [33 original measurements](reports/list-forced-before.json)
-all rejected the changed flag. The [Racket follow-up](reports/list-forced-racket.json)
+all rejected the changed flag. The first [Racket follow-up](reports/list-forced-racket.json)
 now returns the canonical event and blob. Racket also passed the
 [117 corrected checks](reports/list-tapes-racket.json).
 
@@ -5328,4 +5328,55 @@ a deletion trial can silently remove expected interrupted callbacks.
 python list_markers.py "${all[@]}" --out /tmp/list-markers.json
 # Supply --worker COMMAND pairs and corresponding IDs for the repaired paths.
 python list_replay.py "${commands[@]}" --record /tmp/list-marker-replay.json --ids "${ids[@]}"
+```
+
+The [follow-up](reports/list-markers-after.json) compares the same 21
+requests on every path. To exercise generation and shrinking independently
+of replay, the [cut regressions](reports/list-marker-cuts-matrix.json)
+compare three histories, including all interruptions. The [fresh
+sample](reports/list-marker-fresh-matrix.json) adds 48 programs from a
+different seed with varying budgets. Regenerate the fresh input from this
+directory with the native Go worker in `$go`.
+
+```bash
+python differential.py --family sum-window --family sum-required-triples \
+  --family sum-continuation --cases 16 --vary-budget --seed 1452721 \
+  --out /tmp/list-marker-fresh.json --worker "$go"
+for stem in list-marker-cuts list-marker-fresh; do
+  python report_matrix.py "reports/$stem.json" "${all[@]}" --out "/tmp/$stem-matrix.json"
+done
+```
+
+| Seed | Budget | Length | Element | Fail at sum | Callbacks | Interrupted |
+| --- | ---: | --- | --- | ---: | ---: | ---: |
+| 7 | 8 | 0–2 | 0–6 | 10 | 63 | 9 |
+| 1451875 | 1 | 3–4 | 0–2 | 1 | 58 | 41 |
+| 1451875 | 1 | 3–4 | 0–2 | 2 | 63 | 47 |
+
+For an exact failing replay the worker returns the canonical consumed
+tape. When the threshold rises past the recorded sum, the callback must
+pass on that same tape. Omitting the threshold entirely is a separate
+protocol error (F165). The standalone C++ worker regressed on that last
+case and returned a passing callback. The adapted C++ worker rejected
+it. The [shared C++ checks](../implementations/cpp/test_list_replay.sh)
+now cover both the missing threshold and the altered forced flag.
+
+
+All 33 paths passed the [21 marker probes](reports/list-markers-after.json),
+[117 replay checks](reports/list-markers-after-replay.json), three cut
+regressions and 48 fresh histories. The 117 checks include 55 original
+failures, 55 raised thresholds on the same tapes and seven focused
+requests. The other 59 histories produced no failure tape. The
+reproduction commands above use the same worker paths as the native
+matrix. For the full run, build the command and ID arrays from the
+same triples to preserve their order.
+
+```bash
+commands=()
+ids=()
+for ((i=0; i<${#all[@]}; i+=3)); do
+  ids+=("${all[i+1]}")
+  commands+=(--worker "${all[i+2]}")
+done
+python list_replay.py "${commands[@]}" --record /tmp/list-markers-after-replay.json --ids "${ids[@]}"
 ```

@@ -47,6 +47,46 @@ class ListMinima(unittest.TestCase):
             errors = {} if key in repaired else rejected
             self.assertEqual(row, dict(matched=21-len(errors), errors=errors), key)
 
+        after = json.loads((root / "list-markers-after.json").read_text())
+        for field in ("hegeltest", "libhegel", "program", "cases"):
+            self.assertEqual(first[field], after[field])
+        self.assertEqual(after["workers"], {
+            k: dict(matched=len(cases), errors={}) for k in first["workers"]})
+
+        final = json.loads((root / "list-markers-after-replay.json").read_text())
+        self.assertEqual(final["revision"], after["revision"])
+        self.assertEqual(final["passing_callbacks"], sorted(after["workers"]))
+        for field in ("hegeltest", "libhegel", "request", "errors", "sha256", "focused",
+                      "inputs", "failures", "nonfailures"):
+            self.assertEqual(final[field], replay[field])
+
+    def test_forced_list_shrink_interruptions(self):
+        import hashlib
+        root = Path(__file__).parent / "reports"
+        path = root / "list-marker-cuts.json"
+        sample = json.loads(path.read_text())
+        counts = []
+        for example in sample["examples"]:
+            run = oracle.record(example["case"]["program"], example["case"]["seed"],
+                                example["case"]["budget"])
+            counts.append((len(run["trace"]), sum(e["verdict"] == "interrupted" for e in run["trace"])))
+        self.assertEqual(counts, [(63, 9), (58, 41), (63, 47)])
+        after = json.loads((root / "list-markers-after.json").read_text())
+        for stem, count in [("list-marker-cuts", 3), ("list-marker-fresh", 48)]:
+            path = root / (stem + ".json")
+            sample = json.loads(path.read_text())
+            report = json.loads((root / (stem + "-matrix.json")).read_text())
+            if "batches" in sample:
+                self.assertEqual(sample["seed"], 1452721)
+                self.assertEqual([(b["family"], len(b["inputs"]), b["failures"]) for b in sample["batches"]],
+                                 [(name, 16, 0) for name in ("sum-window", "sum-required-triples", "sum-continuation")])
+            self.assertEqual(report["sources"], {
+                path.name: dict(sha256=hashlib.sha256(path.read_bytes()).hexdigest(), start=0, count=count)})
+            for field in ("hegeltest", "libhegel", "revision"):
+                self.assertEqual(report[field], after[field])
+            self.assertEqual(report["workers"], {
+                k: {path.name: dict(matched=count, differences=0, errors=0)} for k in after["workers"]})
+
     def test_forced_list_replay(self):
         from list_forced import probes
         directory = Path(__file__).parent / "reports"
