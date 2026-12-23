@@ -59,6 +59,7 @@ type Program =
       minimum: number;
       maximum: number;
       fail_at?: bigint;
+      fail_through?: bigint;
     }
   | {
       kind: "integer" | "affine";
@@ -289,13 +290,10 @@ function property(p: Program, record: (value: unknown) => void) {
   return (tc: TestCase) => {
     const x = tc.draw(gen);
     record(x);
-    if (
-      p.kind === "list" &&
-      p.fail_at !== undefined &&
-      Array.isArray(x) &&
-      x.reduce((sum, v) => sum + v, 0n) >= p.fail_at
-    )
-      throw failure;
+    if (p.kind === "list" && p.fail_at !== undefined && Array.isArray(x)) {
+      const sum = x.reduce((total, v) => total + v, 0n);
+      if (sum >= p.fail_at && sum <= (p.fail_through ?? sum)) throw failure;
+    }
     if ((p.kind === "integer" || p.kind === "affine") && typeof x === "bigint") {
       if (p.even_only) tc.assume(x % 2n === 0n);
       if (p.multiple_of) tc.assume(x % p.multiple_of === 0n);

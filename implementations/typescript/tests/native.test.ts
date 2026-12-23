@@ -159,6 +159,22 @@ test("fixed pairs shrink to a two-integer tape", () => {
   expect(seen).toEqual([[3, 9]]);
 });
 
+test("list sum windows include both endpoints in generation, shrinking and replay", () => {
+  const program = {
+    kind: "list", lo: 0n, hi: 5n, minimum: 2, maximum: 2, fail_at: 3n, fail_through: 5n,
+  } as const;
+  const { trace, result } = run({ seed: 15n, budget: 12, program });
+  expect(trace).toHaveLength(24);
+  expect(trace[1]).toMatchObject({ draws: [[2n, 4n]], verdict: "pass" });
+  expect(trace[5]).toMatchObject({ draws: [[0n, 5n]], verdict: "fail" });
+  expect(trace[21]).toMatchObject({ draws: [[3n, 3n]], verdict: "pass" });
+  expect(result).toMatchObject({ status: "fail", draws: [[0n, 3n]] });
+  const replay = { op: "replay", program, blob: result.blob } as const;
+  expect(dispatch(replay)).toMatchObject({ event: { verdict: "fail" } });
+  expect(dispatch({ ...replay, program: { ...program, fail_at: 1n, fail_through: 2n } }))
+    .toMatchObject({ event: { verdict: "pass" } });
+});
+
 test("sorting a pair does not promote deletion probes", () => {
   const { trace } = run({
     seed: 8802065995614469676n,

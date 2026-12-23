@@ -83,7 +83,7 @@ public final class Check {
             case "constant" -> p.size()==2 && p.has("value");
             case "counted" -> number(p.get("lo")).signum()==0 && number(p.get("hi")).intValueExact()<=65;
             case "list" -> p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi") &&
-                (p.size()==5 || p.size()==6 && p.has("fail_at") &&
+                (p.size()==5 || p.has("fail_at") && p.size()==(p.has("fail_through") ? 7 : 6) &&
                  (p.get("minimum").getAsInt()<p.get("maximum").getAsInt() || p.get("minimum").getAsInt()==2 && p.get("maximum").getAsInt()==2) &&
                  number(p.get("lo")).signum()==0 && number(p.get("fail_at")).signum()>0);
             case "filter" -> p.has("lo") && p.has("hi") && p.has("divisor") &&
@@ -402,7 +402,7 @@ public final class Check {
         return output;
     }
 
-    private static JsonObject run(JsonObject p, long seed, long budget) {
+    static JsonObject run(JsonObject p, long seed, long budget) {
         if (!supported(p)) throw new IllegalArgumentException("Unsupported program");
         boolean counted = p.get("kind").getAsString().equals("counted");
         boolean branches = p.get("kind").getAsString().equals("streams");

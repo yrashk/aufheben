@@ -192,6 +192,25 @@ class NativeTest {
         assertEquals(7,event.getAsJsonArray("choice_nodes").size());
     }
 
+    @Test void listSumWindowIncludesBothEndpoints() {
+        var program = JsonParser.parseString("""
+            {"kind":"list","lo":0,"hi":5,"minimum":2,"maximum":2,"fail_at":3,"fail_through":5}
+            """).getAsJsonObject();
+        var report = Check.run(program,15,12);
+        var trace = report.getAsJsonArray("trace");
+        assertEquals(24,trace.size());
+        assertEquals("pass",trace.get(1).getAsJsonObject().get("verdict").getAsString()); // 2 + 4
+        assertEquals("fail",trace.get(5).getAsJsonObject().get("verdict").getAsString()); // 0 + 5
+        assertEquals("pass",trace.get(21).getAsJsonObject().get("verdict").getAsString()); // 3 + 3
+        var result = report.getAsJsonObject("result");
+        assertEquals("[[0,3]]",result.get("draws").toString());
+        var blob = result.get("blob").getAsString();
+        assertEquals("fail",Check.replayProgram(program,blob).getAsJsonObject("event").get("verdict").getAsString());
+        program.addProperty("fail_at",1);
+        program.addProperty("fail_through",2);
+        assertEquals("pass",Check.replayProgram(program,blob).getAsJsonObject("event").get("verdict").getAsString());
+    }
+
     @Test void sortingAPairDoesNotPromoteDeletionProbes() {
         var gen = lists(integers().min(0).max(9)).minSize(2).maxSize(2);
         var calls = new java.util.ArrayList<java.util.List<Integer>>();
