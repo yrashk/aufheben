@@ -7,6 +7,21 @@ import java.math.BigInteger;
 import com.google.gson.JsonParser;
 
 class NativeTest {
+    @Test void filteredListBudget() {
+        var p = JsonParser.parseString("""
+            {"kind":"list","minimum":1,"maximum":2,"lo":-3,"hi":3,"multiple_of":2,"suppress_filter":true}
+            """).getAsJsonObject();
+        var trace = Check.run(p,0,11).getAsJsonArray("trace");
+        assertEquals(20, trace.size());
+        assertEquals("[[2,-3]]",trace.get(1).getAsJsonObject().get("draws").toString());
+        assertEquals("reject",trace.get(1).getAsJsonObject().get("verdict").getAsString());
+        p.remove("multiple_of");
+        p.addProperty("even_only",true);
+        assertEquals(trace,Check.run(p,0,11).getAsJsonArray("trace"));
+        p.remove("even_only");
+        assertEquals(11,Check.run(p,0,11).getAsJsonArray("trace").size());
+    }
+
     @Test void countedCallbacks() {
         var calls = new java.util.ArrayList<Integer>();
         var report = Hegel.run(tc -> {

@@ -62,6 +62,10 @@ addition.
 Change the lower bound to zero. Will the range check notice that there is
 no row zero? Add a check that the first row of each page maps to slot one.
 
+Use `tc:list(1, 4, function(c) return c:integer(1, 10) end)` to draw a
+list of one to four slots. The callback must return a non-nil value.
+Equal size bounds give a fixed length.
+
 ## Test a function
 
 Open [examples/pages.lua](examples/pages.lua). Enough pages must fit every row. Taking away

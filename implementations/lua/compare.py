@@ -36,6 +36,7 @@ def main():
         # is unchanged. The eleventh case exercises the repeated-choice pass.
         for p, seed, budget in [
             (dict(kind="weighted", p=1 - 2**-35), 0, 1),
+            (dict(kind="sequence", minimum=0, maximum=2, element=dict(kind="constant", value=1)), 0, 11),
             (dict(kind="dependent", lo=-41, hi=-6), 15755411201416475423, 11),
         ]:
             run = oracle.record(p, seed, budget)

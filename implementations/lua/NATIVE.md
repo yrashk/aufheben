@@ -5,10 +5,10 @@ Lua callbacks and methods on a case. It introduces a new API.
 
 The Lua engine implements SplitMix64 seeding, xoshiro256++, per-case
 sampling and V1 recordings in the host language. The [inflater](inflate.lua)
-reads zlib streams. [The scalar writer](scalar_deflate.lua) uses a fixed Huffman block when
-shorter than the raw integer record. It follows the match order in the
+reads zlib streams. [The writer](short_deflate.lua) uses one fixed or dynamic Huffman block when
+shorter than the raw record. It follows the match order in the
 [Python model](../python/hegel/short_deflate.py). See the
-[miniz notice](LICENSE.miniz). Compound output remains raw.
+[miniz notice](LICENSE.miniz). Payloads over 8192 bytes remain raw.
 [stream.lua](stream.lua) follows the sampling rules in the
 [Julia implementation](../julia/src/stream.jl). The positive tail calculation includes the [SunPro notice](LICENSE.expm1). The wire format follows
 [the reference protocol](../../fixtures/README.md). See the

@@ -93,7 +93,8 @@ public final class Check {
                     : number(p.get("hi")).signum()>0 && number(p.get("hi")).intValueExact()<=10);
             case "counted" -> number(p.get("lo")).signum()==0 && number(p.get("hi")).intValueExact()<=65;
             case "list" -> p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi") &&
-                (p.size()==5 || p.has("fail_at") && p.size()==(p.has("fail_through") ? 7 : 6) &&
+                (Set.of("kind","minimum","maximum","lo","hi","multiple_of","even_only","suppress_filter")
+                    .containsAll(p.keySet()) || p.has("fail_at") && p.size()==(p.has("fail_through") ? 7 : 6) &&
                  (p.get("minimum").getAsInt()<p.get("maximum").getAsInt() || p.get("minimum").getAsInt()==2 && p.get("maximum").getAsInt()==2) &&
                  number(p.get("lo")).signum()==0 && number(p.get("fail_at")).signum()>0);
             case "filter" -> p.has("lo") && p.has("hi") && p.has("divisor") &&
@@ -454,7 +455,8 @@ public final class Check {
             }
             Object value = tc.draw(gen);
             if (value instanceof BigInteger x) predicate(p,tc,x,failure);
-            if (value instanceof List<?> xs && p.has("fail_at"))
+            if (value instanceof List<?> xs && (p.has("fail_at") ||
+                    p.get("kind").getAsString().equals("list") && (p.has("multiple_of") || p.has("even_only"))))
                 predicate(p,tc,xs.stream().map(BigInteger.class::cast)
                     .reduce(BigInteger.ZERO,BigInteger::add),failure);
         },settings,(tc,phase,outcome,accepted) -> {

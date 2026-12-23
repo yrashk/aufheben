@@ -15,7 +15,11 @@ for _, name in ipairs{"fixtures", "extra"} do
     local data = assert(json.decode(file:read("a"), 1, json.null))
     for i, row in ipairs(data.runs) do
         local p = row.program
-        if p.kind == "integer" or p.kind == "boolean" then
+        if p.kind == "list" and row.result.status == "fail" then
+            local replay = run{op="replay", program=p, blob=row.result.blob}
+            assert(replay.blob == row.result.blob and same(replay.event, row.trace[#row.trace]), i)
+            replayed, skipped = replayed+1, skipped+1
+        elseif p.kind == "integer" or p.kind == "boolean" or p.kind == "dependent" or p.kind == "list" then
             local actual = run{program=p,seed=row.seed,budget=data.settings.test_cases}
             assert(same(actual.trace,row.trace) and same(actual.result,row.result), name.." "..i)
             generated = generated+1
@@ -29,4 +33,4 @@ for _, name in ipairs{"fixtures", "extra"} do
         end
     end
 end
-print(generated, "generation traces", replayed, "final replays", skipped, "other runs skipped")
+print(generated, "generation traces", replayed, "final replays", skipped, "generation traces skipped")

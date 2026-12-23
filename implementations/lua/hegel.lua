@@ -5,13 +5,21 @@ local H = {}
 local Case = {}
 Case.__index = Case
 
-local function choice(tc, kind, constraints, draw)
+local function choice(tc, kind, constraints, draw, forced, dependent)
     local i = #tc.values + 1
     local x
-    if tc.prefix and tc.prefix[i] ~= nil then
+    if forced ~= nil then
+        -- A required continuation or terminal stop consumes its slot
+        -- without consulting the saved value or drawing a random word.
+        x = forced
+    elseif tc.prefix and tc.prefix[i] ~= nil then
         x = tc.prefix[i]
         if kind == "integer" and (math.type(x) ~= "integer" or x < constraints.min_value or x > constraints.max_value) then
             x = math.min(constraints.max_value, math.max(0, constraints.min_value))
+            if not dependent then
+                if x < constraints.max_value then x = x+1
+                elseif x > constraints.min_value then x = x-1 end
+            end
         elseif kind == "boolean" then
             x = constraints.p == 1 or (constraints.p ~= 0 and x ~= false)
         end
@@ -22,20 +30,57 @@ local function choice(tc, kind, constraints, draw)
         x = draw()
     end
     tc.values[i] = x
-    tc.nodes[i] = {type=kind, value=x, was_forced=false, constraints=constraints}
+    tc.nodes[i] = {type=kind, value=x, was_forced=forced ~= nil, constraints=constraints}
     return x
 end
 
-function Case:integer(lo, hi)
+-- Keep each generator's distinct half-open choice ranges in invocation
+-- order. Empty ranges participate in selection but cannot be copied.
+function Case:_span(label, draw, ...)
+    if self.saved then return draw(self, ...) end
+    local group = self.labels[label]
+    if not group then
+        group = {seen={}}
+        self.labels[label] = group
+        self.groups[#self.groups+1] = group
+    end
+    local first = #self.nodes+1
+    local value = draw(self, ...)
+    local after = #self.nodes+1
+    local key = first..":"..after
+    if not group.seen[key] then
+        group.seen[key] = true
+        group[#group+1] = {first, after}
+    end
+    return value
+end
+
+function Case:integer(lo, hi, dependent)
+    return self:_span("integer", self._integer, lo, hi, dependent)
+end
+
+function Case:_integer(lo, hi, dependent)
+    return self:_span("primitive-integer", self._integer_choice, lo, hi, dependent)
+end
+
+function Case:_integer_choice(lo, hi, dependent)
     assert(math.type(lo) == "integer" and math.type(hi) == "integer" and lo <= hi,
            "expected ordered integer bounds")
     local x = choice(self, "integer", {min_value=lo, max_value=hi, shrink_towards=0},
-        function() return stream.integer(self.rng, lo, hi) end)
+        function() return stream.integer(self.rng, lo, hi) end, nil, dependent)
     assert(math.type(x) == "integer" and lo <= x and x <= hi, "invalid integer replay")
     return x
 end
 
 function Case:boolean(p)
+    return self:_span("boolean", self._boolean, p)
+end
+
+function Case:_boolean(p)
+    return self:_span("primitive-boolean", self._boolean_choice, p)
+end
+
+function Case:_boolean_choice(p)
     if p == nil then p = 0.5 end
     assert(p >= 0 and p <= 1, "invalid probability")
     local x = choice(self, "boolean", {p=p}, function()
@@ -50,8 +95,38 @@ function Case:boolean(p)
     return x
 end
 
+function Case:list(minimum, maximum, element)
+    assert(type(element) == "function", "expected an element callback")
+    return self:_list(minimum, maximum, function(tc) return tc:_span(element, element) end)
+end
+
+function Case:_list(minimum, maximum, element)
+    assert(math.type(minimum) == "integer" and math.type(maximum) == "integer"
+        and minimum >= 0 and minimum <= maximum, "expected ordered nonnegative sizes")
+    assert(type(element) == "function", "expected an element callback")
+    local p = 1 - 1/(2 + math.min(math.max(minimum, 5), (maximum-minimum)/2))
+    local threshold = math.max(1, math.min(255, math.floor(256*(1-p))))
+    local function more(n)
+        if minimum == maximum then return n < maximum end
+        local forced
+        if n < minimum then forced = true elseif n == maximum then forced = false end
+        local value = choice(self, "boolean", {p=p}, function()
+            return self.rng ~= nil and (stream.word(self.rng) & 255) >= threshold
+        end, forced)
+        assert(type(value) == "boolean", "invalid list continuation")
+        return value
+    end
+    local values = {}
+    while more(#values) do
+        local value = element(self)
+        assert(value ~= nil, "missing list element")
+        values[#values+1] = value
+    end
+    return values
+end
+
 local function attempt(property, rng, saved, prefix)
-    local tc = setmetatable({rng=rng, saved=saved, prefix=prefix, values={}, nodes={}}, Case)
+    local tc = setmetatable({rng=rng, saved=saved, prefix=prefix, values={}, nodes={}, groups={}, labels={}}, Case)
     local result = property(tc)
     assert(type(result) == "boolean" or result == "reject", "return true, false or 'reject'")
     tc.verdict = result == "reject" and "reject" or result and "pass" or "fail"
@@ -64,24 +139,16 @@ function H.replay(blob, property)
     return tc
 end
 
--- Try copying a choice between equal domains. The generator can consume
--- a shorter prefix or extend it if a copied count changes the length.
+-- Mutate complete spans, including any markers belonging to nested lists.
 local function mutate(tc, parent, seen, emit)
-    local groups, labels = {}, {}
-    local function add(label, i)
-        if not labels[label] then
-            labels[label] = {}
-            groups[#groups+1] = labels[label]
-        end
-        table.insert(labels[label], i)
-    end
-    for i, node in ipairs(tc.nodes) do
-        add(node.label or node.type, i)
-        add("primitive-"..node.type, i)
-    end
     local candidates = {}
-    for _, group in ipairs(groups) do
-        if #group > 1 then candidates[#candidates+1] = group end
+    for _, group in ipairs(tc.groups) do
+        if #group > 1 then
+            table.sort(group, function(x,y)
+                return x[1] < y[1] or (x[1] == y[1] and x[2] < y[2])
+            end)
+            candidates[#candidates+1] = group
+        end
     end
     if #candidates == 0 then return end
     for _ = 1, 5 do
@@ -89,17 +156,34 @@ local function mutate(tc, parent, seen, emit)
         local i = stream.index(parent, #group)
         local j = stream.index(parent, #group-1)
         if j >= i then j = j+1 end
-        local a,b = group[math.min(i,j)], group[math.max(i,j)]
-        local c,d = tc.nodes[a].constraints, tc.nodes[b].constraints
-        if c.min_value == d.min_value and c.max_value == d.max_value and c.p == d.p then
-            local k = stream.word(parent) < 0 and a or b
-            local prefix = {table.unpack(tc.values)}
-            prefix[a], prefix[b] = tc.values[k], tc.values[k]
-            if not seen[recording.encode(prefix)] then
-                local result = emit(stream.spawn(parent), prefix)
-                if result then return result end
-            end
+        local a,b = table.unpack(group[math.min(i,j)])
+        local c,d = table.unpack(group[math.max(i,j)])
+        if a == b or c == d then goto continue end
+        local x, y = tc.nodes[a].constraints, tc.nodes[c].constraints
+        if x.min_value ~= y.min_value or x.max_value ~= y.max_value or x.p ~= y.p then
+            goto continue
         end
+        local prefix = {}
+        local function append(first, after)
+            for k = first, after-1 do prefix[#prefix+1] = tc.values[k] end
+        end
+        if d <= b then
+            append(1,c)
+            append(a,#tc.values+1)
+        else
+            local first, after = a,b
+            if stream.word(parent) >= 0 then first, after = c,d end
+            append(1,a)
+            append(first,after)
+            append(b,c)
+            append(first,after)
+            append(d,#tc.values+1)
+        end
+        if not seen[recording.key(prefix)] then
+            local result = emit(stream.spawn(parent), prefix)
+            if result then return result end
+        end
+        ::continue::
     end
 end
 
@@ -133,7 +217,7 @@ function H.check(options, property)
     local function emit(rng, prefix)
         index = index + 1
         local tc = attempt(property, rng, nil, prefix)
-        seen[recording.encode(tc.values)] = true
+        seen[recording.key(tc.values)] = true
         observe(tc, "generate")
         if tc.verdict == "fail" then
             if options.shrink then tc = reduce(tc) end

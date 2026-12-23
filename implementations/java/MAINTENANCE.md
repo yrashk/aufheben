@@ -335,3 +335,14 @@ boundary and mutation of prior draws. Reproduce from `properties/`.
 ```sh
 python differential.py --family dependent --family dependent-span --family dependent-edges --family dependent-unsigned --cases 64 --vary-budget --seed 8576266687624439494 --out /tmp/java-dependent.json --worker ../implementations/java/worker.sh
 ```
+
+## List filter worker
+
+OpenJDK 21 with ECJ 3.40.0 passed test.sh (83 tests, 739 frozen runs,
+25,261 callbacks and 198 replays). With no javac in this image, compile
+the two edition 2 classes and their renamed mutations using
+`java -jar build/deps/ecj-3.40.0.jar -21 -proc:none -cp build/main -d build/manual build/manual/*.java`.
+Run each with `java -cp build/main:build/manual` and its class name.
+Booking and Overlap passed. The mistakes lost minutes at 1 and collided
+at 30. The list regression checks nine rejected sums in twenty callbacks.
+See the [list campaigns](../../properties/README.md#list-schedules).

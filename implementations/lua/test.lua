@@ -108,4 +108,40 @@ local compressed = h.replay(raw, function(tc) return tc:integer(power,power) == 
 assert(compressed.verdict == "pass" and compressed.blob == "AXicY2QAAi4OBjhgBAABBwAV")
 assert(codec.decode(compressed.blob)[1] == power)
 assert(codec.encode({-power}) == "AXicY2QAAi4OBjj4DwACBQET")
+
+local calls, rejects = 0, 0
+local filtered = h.check({seed=0, cases=11}, function(tc)
+    local xs = tc:list(1,2,function(c) return c:integer(-3,3) end)
+    assert(#xs == 1 or #xs == 2)
+    calls = calls+1
+    if (xs[1]+(xs[2] or 0))%2 ~= 0 then
+        rejects = rejects+1
+        return "reject"
+    end
+    return true
+end)
+assert(filtered.status == "pass" and calls == 20 and rejects == 9)
+local function below(limit, maximum)
+    return function(tc)
+        local xs = tc:list(1,maximum,function(c) return c:integer(-3,3) end)
+        return xs[1]+(xs[2] or 0) < limit
+    end
+end
+local repaired = h.replay(codec.encode({false,1,false}), below(1,2))
+assert(repaired.verdict == "fail" and repaired.blob == codec.encode({true,1,false}))
+assert(h.replay(repaired.blob, below(2,2)).verdict == "pass")
+local prefix = codec.encode({true,1,true,2})
+assert(h.replay(prefix, below(3,2)).blob == codec.encode({true,1,true,2,false}))
+assert(not pcall(h.replay, prefix, below(3,3)))
+local lengths = {}
+run(0,11,function(tc)
+    lengths[#lengths+1] = #tc:list(0,2,function() return 1 end)
+    return true
+end)
+assert(lengths[10] == 2 and lengths[11] == 2)
+local repeated = {}
+for i=1,100 do repeated[i] = i%3 end
+local packed = codec.encode(repeated)
+assert(#packed < 100 and codec.encode(codec.decode(packed)) == packed)
+assert(not pcall(codec.decode,packed:sub(1,-5)))
 print("Lua checks passed")

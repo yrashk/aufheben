@@ -1,5 +1,5 @@
--- Write raw V1 choices or a shorter compressed integer recording.
-local compress = require "scalar_deflate"
+-- Write raw V1 choices or a shorter compressed recording.
+local compress = require "short_deflate"
 local inflate = require "inflate"
 local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 local function base64(bytes)
@@ -32,7 +32,7 @@ local function unbase64(s)
     return data
 end
 
-local function encode(values)
+local function raw_bytes(values)
     local out = {string.pack("<BI4", 0, #values)}
     for _, x in ipairs(values) do
         if type(x) == "boolean" then
@@ -43,8 +43,12 @@ local function encode(values)
             out[#out+1] = string.pack("<BBI4i"..n, 0, 10, n, x)
         end
     end
-    local raw = table.concat(out)
-    if #values == 1 and math.type(values[1]) == "integer" and #raw >= 17 then
+    return table.concat(out)
+end
+
+local function encode(values)
+    local raw = raw_bytes(values)
+    if #raw > 12 and #raw <= 8193 then
         local packed = compress(raw:sub(2))
         if #packed < #raw-1 then return base64("\1"..packed) end
     end
@@ -103,4 +107,4 @@ local function decode(s)
     read_list(0)
     return values
 end
-return {encode=encode, decode=decode}
+return {encode=encode, decode=decode, key=raw_bytes}

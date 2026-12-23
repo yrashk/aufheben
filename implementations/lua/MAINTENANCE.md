@@ -20,9 +20,9 @@ PYTHONPATH=../../properties python compare.py
 All three programs pass. The changes produce failures at position one,
 one row and the pair (1, 1). By default the public runner stops at the first failure.
 It replays raw and compressed integer and Boolean choices and drops unused
-suffixes. Callback exceptions propagate. Compound shrinking and nested span mutation remain open. The runner tries
+suffixes. Callback exceptions propagate. Compound shrinking remains open. The runner tries
 five equal-domain copy mutations after ten passing cases. The span groups
-are limited to single primitive positions. The protocol handles tagged
+include nested generators and empty ranges. The protocol handles tagged
 unsigned seeds and signed 64-bit integer bounds. Affine arithmetic uses
 Lua's fixed-width integer operations.
 
@@ -40,8 +40,8 @@ and counted packets. They leave longer compound searches and other
 program families unverified.
 
 The standalone checker reads `fixtures.json` and `extra.json`. It compares
-348 integer and Boolean traces, including 116 integer failure searches.
-It replays those 116 final blobs separately and skips 174 list and dependent runs.
+464 integer, Boolean, dependent and list traces, including 116 integer failure searches.
+It replays those 116 final blobs and 58 list failures separately. The 58 list shrink traces remain skipped.
 The copy pass follows the order of [Julia's generation loop](../julia/src/generation.jl).
 The wide-tail calculation uses [SunPro's polynomial](LICENSE.expm1)
 to preserve low bits when rounding large choices.
@@ -94,3 +94,15 @@ affine_history.py at 8423181 and 8423189. Both [filtered](../../properties/repor
 85 apiece. These are reruns of existing histories. Do not sum them into
 the matrix. The [scalar tape report](../../properties/reports/lua-scalar-matrix.json)
 uses scalar_matrix.py with its default seed and count.
+
+## List schedules
+
+With Lua 5.4.7 and dkjson 2.8 the two manual exercises passed, both
+mistakes failed and the pages recording changed from fail to pass after
+repair. The standalone tests check marker replacement, missing forced
+and ordinary stops, rejection counts and compressed compound round trips.
+The 65th search in the comparison tests empty element spans at budget 11.
+The worker groups nested generators by structure. Public list callbacks
+use function identity. Independently created closures can group differently.
+List shrinking, arbitrary precision sums and exact compression beyond
+one short block remain open. See the [list campaigns](../../properties/README.md#list-schedules).

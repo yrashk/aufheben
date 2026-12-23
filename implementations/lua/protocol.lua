@@ -1,25 +1,43 @@
 local h = require "hegel"
 local json = require "dkjson"
 
-local function draw(tc, p)
+local function label(p)
+    if p.kind == "weighted" then return "boolean" end
+    if p.kind == "sequence" then return "sequence("..label(p.element)..")" end
+    if p.parts then
+        local names = {}
+        for i, part in ipairs(p.parts) do names[i] = label(part) end
+        return p.kind.."("..table.concat(names,",")..")"
+    end
+    return p.kind
+end
+
+local draw
+local function generate(tc, p)
     local k = p.kind
-    if k == "integer" then return tc:integer(p.lo, p.hi) end
-    if k == "boolean" then return tc:boolean() end
-    if k == "weighted" then return tc:boolean(p.p) end
+    if k == "integer" then return tc:_integer(p.lo, p.hi) end
+    if k == "boolean" then return tc:_boolean() end
+    if k == "weighted" then return tc:_boolean(p.p) end
     if k == "constant" then return p.value end
     if k == "sample" then
-        local i = tc:integer(0,#p.values-1)
-        tc.nodes[#tc.nodes].label = "sample"
+        local i = tc:_integer(0,#p.values-1)
         return p.values[1+i]
     end
     if k == "affine" then return p.offset + p.scale*tc:integer(p.lo,p.hi) end
-    if k == "branch" then return draw(tc, p.parts[1+tc:integer(0,#p.parts-1)]) end
+    if k == "branch" then return draw(tc, p.parts[1+tc:_integer(0,#p.parts-1)]) end
+    if k == "sequence" then
+        return tc:_list(p.minimum, p.maximum, function(child) return draw(child, p.element) end)
+    end
     if k == "tuple" then
         local xs = {}
         for i, part in ipairs(p.parts) do xs[i] = draw(tc, part) end
         return xs
     end
     error("unsupported generator")
+end
+
+draw = function(tc, p)
+    return tc:_span(label(p), generate, p)
 end
 
 local function parse_seed(seed)
@@ -42,9 +60,16 @@ local function run(request)
     assert(replay or (request.op or "run") == "run", "unsupported operation")
     local function property(tc)
         local x
-        if p.kind == "dependent" then
+        if p.kind == "list" then
+            local values = tc:_list(p.minimum, p.maximum, function(child)
+                return child:integer(p.lo, p.hi)
+            end)
+            tc.draws = {values}
+            x = 0
+            for _, value in ipairs(values) do x = x + value end
+        elseif p.kind == "dependent" then
             local a, b = tc:integer(p.lo,p.hi), tc:integer(p.lo,p.hi)
-            x = tc:integer(math.min(a,b), math.max(a,b))
+            x = tc:integer(math.min(a,b), math.max(a,b), true)
             tc.draws = {a,b,x}
         elseif p.kind == "counted" or p.kind == "counted-sum" then
             assert(0 <= p.lo and p.hi <= 10000, "unsupported count range")
