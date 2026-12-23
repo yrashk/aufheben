@@ -310,7 +310,7 @@ json execute(const json& request) {
         try {
             hegel::test([&](hegel::TestCase& tc) {
                 bool failed = p.at("kind")=="tree" || address_program(p.at("kind")) ||
-                    p.at("kind")=="text" || p.at("kind")=="binary" || p.at("kind")=="characters";
+                    p.at("kind")=="text" || p.at("kind")=="binary" || p.at("kind")=="characters" || p.at("kind")=="float";
                 try { property(tc); }
                 catch (const Failure&) { failed = true; }
                 bool inspect = p.at("kind") == "counted" || p.at("kind") == "list" || p.at("kind") == "integer" || p.at("kind") == "affine";

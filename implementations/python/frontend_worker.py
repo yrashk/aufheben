@@ -23,7 +23,7 @@ def replay_failure(p, encoded):
     if p["kind"] == "list":
         gen = oracle.g.lists(oracle.g.integers(p["lo"], p["hi"]),
                              min_size=p["minimum"], max_size=p["maximum"])
-    elif p["kind"] in ("tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters"):
+    elif p["kind"] in ("tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float"):
         gen = oracle.generator(p)
     elif p["kind"] == "tuple":
         gen = generator(p)
@@ -47,7 +47,7 @@ def replay_failure(p, encoded):
                 passing = dict(phase="final", verdict="pass", draws=draws, choice_nodes=tc._handle.nodes.copy())
             return
         value = tc.draw(gen)
-        if p["kind"] not in ("tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters"):
+        if p["kind"] not in ("tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float"):
             total = sum(value) if p["kind"] == "list" else value
             if (p.get("even_only") and total % 2) or total % p.get("multiple_of", 1):
                 return

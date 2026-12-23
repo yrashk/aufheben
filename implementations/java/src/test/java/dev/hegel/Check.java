@@ -305,7 +305,7 @@ public final class Check {
         boolean counted = p.get("kind").getAsString().equals("counted");
         if (counted && (!supported(p) || !p.has("fail_at")))
             throw new IllegalArgumentException("Missing counted predicate or invalid bounds");
-        if (!counted && !list && !scalar && !Set.of("tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters").contains(p.get("kind").getAsString()))
+        if (!counted && !list && !scalar && !Set.of("tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float").contains(p.get("kind").getAsString()))
             throw new IllegalArgumentException("Unsupported replay");
         var generator = counted ? null : compile(p);
         var output = new JsonObject();
