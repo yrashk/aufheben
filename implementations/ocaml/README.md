@@ -320,7 +320,7 @@ scalars. `characters` returns one `Uchar.t` from an interval with optional
 inclusions and exclusions. Supported codecs are ASCII, Latin-1 and
 UTF-8. The maximum size defaults to 100 or the minimum plus 100 when
 the minimum exceeds 100. The implementation limits lengths to 2²².
-General byte and text replay and shrinking remain open.
+General byte and text shrinking remains open.
 
 From `properties/` after rebuilding both workers, each path matched
 320 fresh programs and 877 historical ones.
@@ -334,4 +334,14 @@ done
 python differential.py "${families[@]}" --cases 32 --seed 1452057 --vary-budget --out /tmp/oc205.json --worker "$w/check.exe"
 python recheck.py reports/{unicode-index,unicode-seams,unicode,cpp-bytes}.json /tmp/oc205.json \
   --worker "$w/check.exe" --worker "$w/adapted/check.exe"
+```
+
+For standalone replay, both workers matched 320 cases from the same
+saved programs. The check compares draws, choice nodes and tape payloads
+across raw and compressed envelopes. For nonempty tapes it also requires
+rejection after dropping the final choice. Run from `properties/` using
+the paths above.
+
+```bash
+python address_replay.py reports/clojure-sized.json --worker ocaml "$w/check.exe" --worker ocaml-adapted "$w/adapted/check.exe" --out /tmp/ocaml-sized-replay.json
 ```

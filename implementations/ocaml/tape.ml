@@ -69,10 +69,21 @@ let decode blob =
     List.init length (fun _ ->
       let tag = byte () in
       if tag = 5 then Clone (records (depth+1)) else
-      let sub = byte () in
       match tag with
-      | 1 -> Flag (sub <> 0)
-      | 0 when sub <= 10 ->
+      | 3 ->
+        let size = count () in
+        let start = take size in
+        Bytes (String.sub raw start size)
+      | 4 ->
+        let size = count () in
+        if size<0 || size>(String.length raw - !pos)/4 then invalid_arg "short text choice";
+        let buf = Buffer.create size in
+        for _=1 to size do Buffer.add_utf_8_uchar buf (Uchar.of_int (count ())) done;
+        Text (Buffer.contents buf)
+      | 1 -> Flag (byte () <> 0)
+      | 0 ->
+        let sub = byte () in
+        if sub>10 then invalid_arg "unsupported integer tag";
         let n = if sub = 10 then count () else 1 lsl (sub mod 5) in
         let start = take n in
         let x = Z.of_bits (String.sub raw start n) in

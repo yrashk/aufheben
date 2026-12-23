@@ -238,9 +238,12 @@ module Generators = struct
     sizes min_size max_size;
     let sample = Sized.binary min_size max_size in
     fun tc ->
-      ensure_open tc;
-      if tc.tape <> None && tc.phase <> Generate then raise Did_not_reproduce;
-      let s = sample tc.rng in
+      let s = match next tc with
+        | None -> sample tc.rng
+        | Some (Tape.Bytes s) when min_size<=String.length s && String.length s<=max_size -> s
+        | Some _ when tc.phase=Generate -> sample None
+        | Some _ -> raise Did_not_reproduce
+      in
       tc.nodes <- Bytes (min_size,max_size,s) :: tc.nodes;
       tc.position <- tc.position+1;
       Bytes.of_string s
@@ -253,9 +256,17 @@ module Generators = struct
     else
       let sample = Sized.text ranges a b in
       fun tc ->
-        ensure_open tc;
-        if tc.tape <> None && tc.phase <> Generate then raise Did_not_reproduce;
-        let s = sample tc.rng in
+        let valid s =
+          let xs = Sized.scalars s in
+          let n = List.length xs in
+          a<=n && n<=b && List.for_all (Sized.contains ranges) xs
+        in
+        let s = match next tc with
+          | None -> sample tc.rng
+          | Some (Tape.Text s) when valid s -> s
+          | Some _ when tc.phase=Generate -> sample None
+          | Some _ -> raise Did_not_reproduce
+        in
         tc.nodes <- Text (a,b,ranges,s) :: tc.nodes;
         tc.position <- tc.position+1;
         s

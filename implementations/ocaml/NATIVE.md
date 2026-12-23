@@ -108,3 +108,7 @@ The adapted frontend wraps these draws in printable generator records.
 The worker encodes byte strings with Base64 and emits text intervals
 as scalar endpoints. The native tests verify surrogate exclusion,
 combining marks, immutable observations and empty alphabets.
+
+Standalone replay decodes bytes directly and text as little-endian
+Unicode scalar values. The engine checks lengths and alphabet membership
+before exposing a recorded value to the property.

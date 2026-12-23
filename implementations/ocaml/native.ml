@@ -688,3 +688,31 @@ let () =
     assert (101<=n && n<=201);
     let n = String.length (draw tc (text ~alphabet:"A" ~min_size:101 ())) in
     assert (101<=n && n<=201))
+
+let () =
+  let exception Sized of bytes * string * string in
+  let settings = Settings.create ~seed:1452057 ~test_cases:1 () in
+  let sample tc =
+    let data = draw tc (binary ~min_size:4 ~max_size:4 ()) in
+    let text = draw tc (text ~alphabet:"\u{1f642}\u{301}" ~min_size:8 ~max_size:8 ()) in
+    data,text,failure_blob tc
+  in
+  let saved = ref None in
+  run_hegel_test ~settings (fun tc -> saved := Some (sample tc));
+  let bytes,value,blob = Option.get !saved in
+  let reproduce f = run_hegel_test ~failure_blobs:[blob] f in
+  (match reproduce (fun tc ->
+    let b,v,t = sample tc in
+    if b=bytes && v=value then raise (Sized (b,v,t))) with
+   | exception Sized (b,v,t) -> assert (b=bytes && v=value && t=blob)
+   | () -> failwith "lost byte/text failure");
+  let invalid f = match reproduce f with
+    | exception Did_not_reproduce -> ()
+    | () -> failwith "replayed an invalid tape"
+  in
+  invalid (fun tc -> ignore (sample tc));
+  invalid (fun tc -> ignore (draw tc (binary ~max_size:3 ())); failwith "accepted length");
+  invalid (fun tc ->
+    ignore (draw tc (binary ()));
+    ignore (draw tc (text ~alphabet:"Z" ()));
+    failwith "accepted alphabet")
