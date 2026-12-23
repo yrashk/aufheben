@@ -522,3 +522,11 @@ Each also passed 1,569 replay edits including 76 draw reschedulings,
 129 widened intervals and 129 bounds excluding the saved value. The
 nine historical reductions matched, including seven replayable failures
 with changed-predicate controls.
+
+### Unused text on a scalar tape
+
+`AAIAAAAAAAAEAQAAAADYAAA=` contains a zero followed by one text
+word, 0xD800. A property drawing only the integer can replay the zero.
+Drawing the text rejects the surrogate. Truncating the last word makes
+even the integer replay invalid because every record must be complete.
+The [native tests](Tests/EngineTests/Engine.swift) also cover 0x110000 and 0xFFFFFFFF.

@@ -364,6 +364,27 @@ private enum Bug: Error { case threshold }
     }
 }
 
+@Test func unusedTextWords() throws {
+    for word: UInt32 in [0xd800,0x110000,.max] {
+        let tape = Tape.encode([.integer(0),.string([word])])
+        let options = Options(seed:0,reproduce:tape)
+        let failure = try check(options) { tc in
+            _ = try tc.integer(0...1)
+            throw Bug.threshold
+        }
+        #expect(failure?.blob == Tape.encode([.integer(0)]))
+        #expect(throws: EngineError.invalidTape) {
+            try check(options) { tc in
+                _ = try tc.integer(0...1)
+                _ = try tc.text(1...1)
+            }
+        }
+    }
+    #expect(throws: EngineError.invalidTape) {
+        try Tape.decode("AAIAAAAAAAAEAQAAAP///w==")
+    }
+}
+
 @Test func floatingTapes() throws {
     let blob = "AAEAAAACNQXqTEdiT84="
     let result = try check(.init(seed:0,reproduce:blob)) { tc in

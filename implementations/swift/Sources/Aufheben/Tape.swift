@@ -128,11 +128,8 @@ enum Tape {
                     guard n <= (raw.count-pos)/4 else { throw EngineError.invalidTape }
                     var xs = [UInt32]()
                     xs.reserveCapacity(n)
-                    for _ in 0..<n {
-                        let x = UInt32(try length())
-                        guard Unicode.Scalar(x) != nil else { throw EngineError.invalidTape }
-                        xs.append(x)
-                    }
+                    // Text records contain u32 words. Only a draw checks the scalar domain.
+                    for _ in 0..<n { xs.append(UInt32(try length())) }
                     values.append(.string(xs))
                     continue
                 }
