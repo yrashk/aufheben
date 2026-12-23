@@ -4242,6 +4242,23 @@ even the unchanged control. Its malformed cases remain untested.
 
 These results compare final events, tagged integers, constraints and signed
 choice bytes after decompression. They leave compressed byte identity, general
-shrinking and the Ada, COBOL, Fortran, Lira and Rattle paths open.
+shrinking and the COBOL, Fortran, Lira and Rattle paths open.
 This campaign supplements the ranked catalog. See the
 [reproduction commands](properties/README.md#replay-a-wide-integer-after-editing-a-property).
+
+### Compressed recording boundaries
+
+Of [39 paths](properties/reports/wide-streams-before.json) on 1272a58,
+32 matched all 80 five-probe histories. Ada lacked replay. Blood, Clever,
+Dart, Logtalk, SWI-Prolog and V disagreed on checksum completeness or the
+end of the first stream. [All seven](properties/reports/wide-streams-seven.json)
+matched on 0ffc20e with hegeltest 0.6.1 and libhegel 0.53.8.
+
+Ada also moved from zero complete [original](properties/reports/wide-replay-ada-old.json)
+and [nested](properties/reports/wide-suffix-ada-old.json) histories to 80 each.
+All seven changed paths matched the [ten original checks](properties/reports/wide-original-seven.json),
+[nested records](properties/reports/wide-suffix-seven.json) and
+[1,296 scalar cases](properties/reports/scalar-tapes-seven.json) per path.
+See the [separate stream command](properties/README.md#check-the-end-of-a-compressed-recording).
+These probes cover deterministic V1 integer tapes. Nondeterministic replay
+and compression byte identity remain outside this comparison.

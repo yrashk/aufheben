@@ -1,3 +1,5 @@
+import base64
+import zlib
 import hashlib
 import json
 from pathlib import Path
@@ -32,7 +34,7 @@ class WideReplay(unittest.TestCase):
             self.assertEqual(len({v[3] for v in variants}), 1)
             self.assertEqual([v[2]['verdict'] if v[2] else None for v in variants],
                              ['fail']*5 + ['pass']*2 + [None]*3)
-        for stage in ('before','five','many','recheck','pascal-before','pascal'):
+        for stage in ('before','five','many','recheck','pascal-before','pascal','ada-old'):
             data = report('wide-replay-' + stage)
             self.assertEqual((data['hegeltest'], data['libhegel']), (ref.h.__version__, ref.h._native.version()))
             self.assertEqual(data['sources'], sources)
@@ -111,6 +113,63 @@ class WideReplay(unittest.TestCase):
         self.assertEqual(scalar['workers']['pascal'], dict(matched=scalar['counts'], differences={}))
         folder = DIRECTORY.parents[1] / 'implementations/pascal'
         self.assertIn((folder/'replay.pas').read_text(), (folder/'README.md').read_text())
+
+    def test_stream_boundary(self):
+        names = {'original', 'extra_byte', 'second_stream', 'missing_checksum', 'wrong_checksum'}
+        for side in ('near', 'far'):
+            for item in report('translate-integer-' + side)['examples']:
+                variants = list(probes(item['case'], compressed_stream=True))
+                self.assertEqual({v[0] for v in variants}, names)
+                self.assertEqual([v[2] is None for v in variants], [False]*3 + [True]*2)
+                first, extra, second, short, flipped = [
+                    base64.b64decode(v[1]['blob'], validate=True) for v in variants]
+                self.assertEqual(first[0], 1)
+                self.assertEqual(extra, first + b'X')
+                self.assertEqual(second, first + zlib.compress(tape(0)))
+                self.assertNotEqual(variants[0][3], tape(0))
+                self.assertEqual(short, first[:-1])
+                self.assertEqual(flipped, short + bytes([first[-1] ^ 1]))
+        old = report('wide-streams-before')
+        paths = report('wide-tail-many')['workers'].keys() | {'ada', 'pascal'}
+        self.assertEqual(old['workers'].keys(), paths)
+        failures = dict(ada={'original', 'extra_byte', 'second_stream'},
+                        dart={'missing_checksum'}, prolog={'extra_byte'}, logtalk={'extra_byte'})
+        for key in ('blood', 'clever', 'v'):
+            failures[key] = {'extra_byte', 'second_stream'}
+        for key, row in old['workers'].items():
+            self.assertEqual(row['groups'].keys(), names)
+            self.assertEqual(row['matched'], 0 if key in failures else 80)
+            for name, group in row['groups'].items():
+                skipped = key == 'ada' and name.endswith('checksum')
+                self.assertEqual(group['untested'], 80 if skipped else 0)
+                self.assertEqual(group['differences'], 80 if name in failures.get(key, ()) else 0)
+                self.assertEqual(group['matched'] + group['untested'] + group['differences'], 80)
+        baseline = report('wide-replay-before')
+        for stage, sample in [('streams-before', old), ('suffix-ada-old', report('wide-tail-before')),
+                              ('streams-seven', old), ('original-seven', baseline),
+                              ('suffix-seven', report('wide-tail-before'))]:
+            data = report('wide-' + stage)
+            for field in ('sources', 'hegeltest', 'libhegel'):
+                self.assertEqual(data[field], baseline[field])
+            if stage == 'streams-before':
+                continue
+            if stage == 'suffix-ada-old':
+                self.assertEqual(data['workers']['ada']['matched'], 0)
+                continue
+            self.assertEqual(data['workers'].keys(), failures.keys())
+            for row in data['workers'].values():
+                self.assertEqual(row['matched'], 80)
+                self.assertEqual(row['groups'].keys(), sample['workers']['dart']['groups'].keys())
+                for group in row['groups'].values():
+                    self.assertEqual(group, dict(matched=80, differences=0, untested=0))
+        self.assertEqual(report('wide-replay-ada-old')['workers']['ada']['matched'], 0)
+        scalar = report('scalar-tapes-seven')
+        self.assertEqual(scalar['workers'].keys(), failures.keys())
+        self.assertEqual(scalar['sha256'], report('scalar-tapes-five')['sha256'])
+        for row in scalar['workers'].values():
+            self.assertEqual(row, dict(matched=scalar['counts'], differences={}))
+        folder = DIRECTORY.parents[1] / 'implementations/ada'
+        self.assertIn((folder/'replay.adb').read_text(), (folder/'README.md').read_text())
 
     def test_mutations(self):
         self.assertEqual(tape(-128)[10:], b'\x80')

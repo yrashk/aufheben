@@ -662,20 +662,33 @@ def wide_replay_law(data):
     labels = worker_labels(data)
     evidence = []
 
-    def read(stage):
-        name = f'wide-replay-{stage}.json'
+    def read(stage, subset='replay'):
+        name = f'wide-{subset}-{stage}.json'
         report = json.loads((directory / name).read_text())
-        evidence.append(f'<a href="{BLOB}/properties/reports/{name}">{stage} · {report["revision"][:7]}</a>')
+        evidence.append(f'<a href="{BLOB}/properties/reports/{name}">{subset} · {stage} · {report["revision"][:7]}</a>')
         return report['workers']
 
-    first = read('before') | read('many') | read('pascal-before')
+    first = read('before') | read('many') | read('pascal-before') | read('ada-old')
     repeat = read('five') | read('recheck') | read('pascal')
-    tails = {}
-    for stage in ('many', 'pascal'):
-        name = f'wide-tail-{stage}.json'
-        report = json.loads((directory / name).read_text())
-        tails.update(report['workers'])
-        evidence.append(f'<a href="{BLOB}/properties/reports/{name}">nested · {stage}</a>')
+    recent = read('seven', 'original')
+    repeat['ada'] = recent['ada']
+    tails = read('many', 'tail') | read('pascal', 'tail') | read('seven', 'suffix')
+    initial = read('before', 'streams')
+    repaired = read('seven', 'streams')
+    require(initial.keys() == first.keys() and repaired.keys() ==
+            {k for k, v in initial.items() if v['matched'] < 80}, 'Incomplete stream comparison')
+    stream_rows = []
+    descriptions = dict(extra_byte='Extra byte', second_stream='Second stream',
+                        missing_checksum='Short checksum', wrong_checksum='Wrong checksum')
+    for key in sorted(initial, key=lambda k: (initial[k]['matched'], labels[k])):
+        label = worker_link(labels[key], key, links)
+        groups = initial[key]['groups']
+        misses = [desc for name, desc in descriptions.items() if groups[name]['differences']]
+        if groups['original']['differences']:
+            misses = ['No replay support']
+        after = repaired[key]['matched'] if key in repaired else '—'
+        stream_rows.append(f'<tr><th scope="row">{label}</th><td>{initial[key]["matched"]}</td>'
+                           f'<td>{", ".join(misses) or "—"}</td><td>{after}</td></tr>')
     require(tails.keys() == first.keys(), 'Missing nested replay comparison')
     require(repeat.keys() == {k for k, v in first.items() if v['matched'] < 80},
             'Missing wide replay recheck')
@@ -728,6 +741,17 @@ def wide_replay_law(data):
     <p>Read about <a href="findings.html#F240">Swift’s range check</a> and
     <a href="findings.html#F241">the size of a single choice</a>.
     This supplemental check leaves rankings unchanged.</p>
+    <h3 id="replay-streams">Where does a compressed recording end?</h3>
+    <p>Start with a complete zlib stream. Append a byte or another stream
+    holding zero. In both cases the original value should replay.
+    Now remove the last checksum byte or flip its lowest bit. Both changes
+    should stop replay before the callback runs.</p>
+    <p><a href="implementation-ada.html#guide-read-a-saved-counterexample">Try the checksum edit in Ada</a>
+    or <a href="findings.html#F242">compare the first failures</a>.
+    Each history must pass the control and all four edits. The scores below
+    are out of 80 and separate from the earlier checks.</p>
+    <table><thead><tr><th>Native path</th><th>First run</th><th>Missed cases</th><th>Recheck</th></tr></thead>
+    <tbody>{''.join(stream_rows)}</tbody></table>
     <p>Reports · {' · '.join(evidence)}</p>{code}</details>"""
 
 

@@ -2177,6 +2177,20 @@
       "title": "Three possible readings still needed 145 bytes",
       "case": "At seed 1265952, draw once between 2¹¹⁵³ and 2¹¹⁵³ + 2. Fail on every draw.",
       "body": "Rust 0.53.8 picked the upper bound. The offset is only 2, but the recording stores the full signed value. Its little-endian representation takes 145 bytes before the header.\n\n[Blood](properties/reports/wide-replay-before.json), [V and Zig](properties/reports/wide-replay-many.json) rejected the recording. Blood and V had fixed size limits on individual integers. Zig needed to decode the signed bytes directly into an arbitrary-precision integer.\n\nEach path now completes all 80 histories, up from 73. The implementations still bound total tape size. See [far example 1](properties/reports/translate-integer-far.json), counting from zero, and the rechecks for [Blood](properties/reports/wide-replay-five.json) and [V and Zig](properties/reports/wide-replay-recheck.json)."
+    },
+    {
+      "id": "F242",
+      "category": "Replay",
+      "title": "The checksum ends the first compressed recording",
+      "case": "Store −129 as AXicY2QAAi4mIFH/HwACZwGM. Change the last M to N to damage one checksum bit.",
+      "body": "The Rust 0.53.8 decoder checks the checksum immediately after the first compressed stream. A second stream containing zero leaves the first reading at −129. A missing checksum byte invalidates the recording even if the decoder has already emitted the reading.\n\n| Edit | Rust | Initial native discrepancy |\n| --- | --- | --- |\n| Append one byte | Replay original | Blood, Clever, V, SWI-Prolog and Logtalk rejected it |\n| Append another complete stream | Replay original | Blood, Clever and V rejected it |\n| Remove the last byte | Reject | Dart returned the reading |\n| Flip one checksum bit | Reject | All paths with replay support agreed |\n\nTry [the Ada example](implementations/ada/README.md#read-a-saved-counterexample) for the small case. The [comparison](properties/reports/wide-streams-before.json) uses 80 much larger integers. Ada initially lacked replay support, so its rejection of malformed inputs earned no credit.\n\nThe [seven rechecks](properties/reports/wide-streams-seven.json) match all 80 histories. Dart’s decoder can return output before it sees the full checksum. The wrapper now checks that appending either of two different byte patterns leaves a valid stream. The two Prolog frontends share a decoder and now explicitly stop after the first stream."
+    },
+    {
+      "id": "F243",
+      "category": "Replay",
+      "title": "GNAT’s big integers stopped at 201 limbs",
+      "case": "Replay a single positive power of two in a singleton range. Move from 2⁶⁴³¹ to 2⁶⁴³².",
+      "body": "A fresh 8,192-bit test ended the Ada worker at revision 0459742. Reducing the value to successive powers of two exposed a sharp boundary. GNAT 14.2 accepts a 6,432-bit reading. One more bit raises `Storage_Error` while constructing a big integer. The pinned Rust core can replay both.\n\nThe [Ada worker](implementations/ada/worker.adb) now reads the signed bytes into decimal groups and compares decimal bounds directly. The typed convenience API and affine arithmetic still use GNAT big integers. The worker reports an unsupported projection when arithmetic exceeds that limit.\n\nThe [regression](properties/test_ada_recordings.py) uses seed 127258 to vary widths, signs, compression and redundant sign bytes. It checks the values on both sides of the boundary and then replays zero in the same process."
     }
   ]
 }

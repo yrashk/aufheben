@@ -6155,3 +6155,21 @@ choice (invalid) to trailing data (ignored). Both envelopes must agree.
 The six mutations and original control form a separate subset. Its result
 does not add points to the original ten checks. Both subsets compare the
 returned recording with the single consumed choice.
+
+### Check the end of a compressed recording
+
+After [building the Ada worker](../implementations/ada/README.md#build-and-check),
+run from `properties/`
+
+```sh
+python wide_replay.py --streams --worker ada ../implementations/ada/build/worker --out /tmp/ada-streams.json
+python -m unittest test_wide_replay
+```
+
+The control always uses a zlib envelope. Append a byte, then separately
+append a compressed recording of zero. Neither edit should change the first
+reading. Delete the last byte of the original checksum or flip one bit and
+the reference raises `InvalidArgument`. A worker must return an error
+without an event. These two rejection checks stay untested if the compressed
+control fails. The other two subsets use the default mode and `--suffix`.
+Keep the three scores separate because the controls overlap.
