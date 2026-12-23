@@ -391,6 +391,25 @@ the predicate as zero or one. The native law in [worker.clvr](worker.clvr)
 checks tape round trips and changes the predicate to make the failure pass.
 
 ```clever
+fun branchRoundTrip(seed: U64): Bool {
+    val lo = fromMachine(-100)
+    val hi = fromMachine(100)
+    var steps = Buf<Branch>()
+    steps.push(Branch(Action.Clone,0,1,wide(lo,hi)))
+    steps.push(Branch(Action.Number,1,0,wide(lo,hi)))
+    steps.push(Branch(Action.Clone,1,2,wide(lo,hi)))
+    steps.push(Branch(Action.Flag,0,1,wide(lo,hi)))
+    steps.push(Branch(Action.Number,2,2,wide(lo,hi)))
+    steps.push(Branch(Action.Number,1,3,wide(lo,hi)))
+    val g = Plan(steps,4,Buf<Buf<U64>>())
+    var root = stream(seed)
+    val values = g.sample(root.child(false)) ?: return false
+    val blob = g.blob(values)
+    val restored = g.inspect(blob) ?: return false
+    g.values(values) == g.values(restored) && g.blob(restored) == blob &&
+        branchFails(restored,fromMachine(-300),fromMachine(301),true) &&
+        !branchFails(restored,fromMachine(302),fromMachine(302),false)
+}
 law childReplay(seed: U64): branchRoundTrip(seed)
 ```
 

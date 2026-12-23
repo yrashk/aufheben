@@ -444,6 +444,42 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(strict['workers'], {
             name: dict(replays=322, changed=322, skipped=0) for name in ('v', 'racket', 'go')})
 
+    def test_stream_port_evidence(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(name):
+            return json.loads((directory / (name + '.json')).read_text())
+
+        four = {'blood', 'clever', 'sbcl', 'v'}
+        self.assertEqual(read('clone-prefix-new')['workers'].keys(), four)
+        paired = set(read('clone-prefix')['workers']) | {'v', 'sbcl'}
+        for name, size, cohort in [
+                ('child-limits', 36, paired),
+                ('new-streams', 1294, four | {'racket'}),
+                ('expanded-pairs', 844, {'v', 'sbcl', 'go', 'racket'})]:
+            inputs, workers = supplemental_data(read(name + '-matrix'), directory)
+            self.assertEqual(len(inputs), size)
+            self.assertEqual(workers.keys(), cohort)
+            for key, row in workers.items():
+                self.assertEqual(row['matched'], size, key)
+
+        for name, workers, replays, skipped in [
+                ('new-streams', four, 974, 320),
+                ('v-pairs', {'v', 'racket', 'go'}, 488, 152),
+                ('sbcl-pairs', {'sbcl', 'v', 'racket'}, 237, 63)]:
+            strict = read(name + '-strict')
+            self.assertIs(strict['exact_blob'], True)
+            matrix = read('new-streams-matrix' if name == 'new-streams' else 'expanded-pairs-matrix')
+            for key in ('hegeltest', 'libhegel'):
+                self.assertEqual(strict[key], matrix[key])
+            sources = matrix['sources']
+            names = sources if name == 'new-streams' else [name + '.json', 'branch-blocks-shrink.json']
+            self.assertEqual(strict['sources'], {k: sources[k]['sha256'] for k in names})
+            self.assertEqual(sum(sources[k]['count'] for k in names), replays + skipped)
+            self.assertEqual(strict['workers'], {
+                k: dict(replays=replays, changed=replays, skipped=skipped) for k in workers})
+
     def test_differential_worker_arguments_are_last(self):
         guide = (DOCS.parent / 'properties/README.md').read_text()
         for command in guide.replace('\\' + '\n', ' ').splitlines():
@@ -499,7 +535,7 @@ class CatalogTest(unittest.TestCase):
         package = DOCS.parent / 'implementations/clever'
         snippets = (package / 'README.md').read_text().split('```clever\n')[1:]
         laws = ['orderedDraws', 'affineShrink', 'affineReplay', 'dependentBounds',
-                'listReplay', 'countedReplay', 'unicodeChoices']
+                'listReplay', 'countedReplay', 'unicodeChoices', 'childReplay']
         for law, snippet in zip(laws, snippets, strict=True):
             code = snippet.split('```', 1)[0]
             self.assertIn('law ' + law, code)
@@ -525,6 +561,10 @@ class CatalogTest(unittest.TestCase):
         snippets = [block.split('```', 1)[0].rstrip() for block in guide.split('```blood\n')[1:]]
         self.assertEqual(len(snippets), 3)
         self.assertEqual('\n\n'.join(snippets) + '\n', (package / 'example.blood').read_text())
+
+        branch = (package / 'README.md').read_text().split('## Independent child streams')[1]
+        code = branch.split('```blood\n')[1].split('```')[0]
+        self.assertIn(code, (package / 'branches_tests.blood').read_text())
 
     def test_sized_replay_matches_generation(self):
         directory = DOCS.parent / 'properties/reports'

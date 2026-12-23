@@ -3642,3 +3642,36 @@ These counts measure the sample only.
 
 See the [reproduction commands](properties/README.md#paired-branches-and-compressed-replay)
 for hegeltest 0.6.1 and libhegel 0.53.8.
+
+### Child streams across four more native paths
+
+At a060068, the [ranked matrix](properties/reports/matrix.json) uses the
+same six samples per family as the previous run. SBCL completed all 168
+families (1,008 matches), V completed 105 (630 matches) and Blood and
+Clever completed 88 each (552 matches). All four had zero mismatches.
+The remaining 378 V requests and 456 each for Blood and Clever returned
+errors. Across all paths 24 now match all six examples in every family.
+Six paths still lack the 26 child-stream families. This sample does not
+establish complete equivalence.
+
+* The [stream comparison](properties/reports/new-streams-matrix.json)
+  combines 432 new Blood programs, 288 Clever and 216 SBCL with 36 mixed
+  mutations and 322 compression cases. All four and Racket matched
+  1,294 of 1,294. [Independent replay](properties/reports/new-streams-strict.json)
+  covered 974 failures and 974 changed predicates per new path. The other
+  320 were nonfailures. Each path also passed [42 shortened and exhausted
+  stream probes](properties/reports/clone-prefix-new.json).
+* The [paired comparison](properties/reports/expanded-pairs-matrix.json)
+  combines 544 V programs, 204 SBCL programs and 96 wide reductions at
+  depths one through five. SBCL, V, Go and Racket matched all 844.
+  [V, Go and Racket](properties/reports/v-pairs-strict.json) replayed
+  488 failures and skipped 152 nonfailures. [SBCL, V and Racket](properties/reports/sbcl-pairs-strict.json)
+  replayed 237 and skipped 63. Both sets include the same 96 wide
+  programs and check the exact blob and a changed predicate per failure.
+* [F214](docs/findings.json) records a rejected probe missed by the
+  first SBCL reducer. [All 25 paired paths](properties/reports/child-limits-matrix.json)
+  now agree on 36 zero-boundary inputs. Blood and Clever still lack
+  paired reduction. These checks do not cover arbitrary mixed trees.
+
+[Commands and versions](properties/README.md#child-stream-campaigns-for-blood-clever-sbcl-and-v)
+include separate seeds for each port and the original reduced discrepancy.

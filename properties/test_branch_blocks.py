@@ -42,3 +42,50 @@ class BranchBlocks(unittest.TestCase):
             result = oracle.record(case['program'], case['seed'], case['budget'])['result']
             sizes.append(len(payload(result['blob'])))
         self.assertEqual((min(sizes), max(sizes), sizes.count(300)), (97, 300, 6))
+
+    def test_unequal_limits_probe(self):
+        from child_limits import cases
+        examples = read('child-limits')['examples']
+        self.assertEqual(examples, [dict(case=c) for c in cases()])
+        history, = read('sbcl-pair-before')['batches']
+        finding, = history['findings']
+        self.assertEqual(finding['reduced'], examples[0]['case'])
+        self.assertEqual(finding['first'], history['inputs'][0])
+        self.assertIn(finding['first'], next(b for b in read('sbcl-pairs')['batches']
+                                                if b['family'] == history['family'])['inputs'])
+        self.assertEqual(finding['difference']['call'], 18)
+        for index, example in enumerate(examples):
+            case = example['case']
+            run = oracle.record(case['program'], case['seed'], case['budget'])
+            self.assertEqual(run['result']['draws'], [0, 0])
+            if index == 0:
+                self.assertEqual(len(run['trace']), 20)
+                probe_event = run['trace'][-2]
+                self.assertEqual(probe_event['draws'], [0, 1])
+                self.assertEqual(probe_event['phase'], 'shrink')
+                self.assertEqual(probe_event['verdict'], 'fail')
+                self.assertIs(probe_event['accepted'], False)
+
+    def test_shrunk_wide_child_records(self):
+        batch, = read('branch-blocks-shrink')['batches']
+        seen = set()
+        for case in batch['inputs']:
+            p = case['program']
+            depth = len(p['steps']) - 2
+            key = (depth, p['lo'] < 0)
+            if key in seen:
+                continue
+            result = oracle.record(p, case['seed'], case['budget'])['result']
+            if result['status'] != 'fail':
+                continue
+            seen.add(key)
+            # Reconstruct nested V1 independently from the final draws.
+            expected = b'\x01\x00\x00\x00\x05' * depth + b'\x02\x00\x00\x00'
+            x, y = result['draws']
+            self.assertEqual(x + y, p['fail_through'] if p['hi'] < 0 else p['fail_at'])
+            for value in (x, y):
+                width = (value if value >= 0 else ~value).bit_length() // 8 + 1
+                expected += b'\x00\x0a' + width.to_bytes(4, 'little')
+                expected += value.to_bytes(width, 'little', signed=True)
+            self.assertEqual(payload(result['blob']), expected)
+        self.assertEqual(seen, {(d, neg) for d in range(1, 6) for neg in (True, False)})

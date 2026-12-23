@@ -4808,3 +4808,52 @@ python recheck.py reports/{branch-blocks-before,branch-blocks,branch-probe}.json
   --worker "$v" --worker "$racket" --worker "$go" --record /tmp/branch-blocks-strict.json --ids v racket go
 python -m unittest test_branch_blocks
 ```
+
+### Child-stream campaigns for Blood, Clever, SBCL and V
+
+From this directory use the same `nine` and `pairs` arrays as above.
+The workers are built using their individual implementation guides.
+Use SBCL 2.5.2, V 0.5.3, Clever 0.4.0, Blood 0.0.19, hegeltest 0.6.1
+and libhegel 0.53.8.
+
+```bash
+b=../implementations
+sb=$b/sbcl/worker.sh
+v=$b/v/build/worker
+bl=$b/blood/worker
+cl=$b/clever/worker
+rk="racket $b/racket/worker.rkt"
+go=$b/go/worker
+duo=(--worker v "$v" --worker sbcl "$sb")
+four=("${duo[@]}" --worker blood "$bl" --worker clever "$cl")
+python differential.py "${nine[@]}" --vary-budget --seed 1452591 --cases 48 --out /tmp/blood-streams.json --worker "$bl"
+python differential.py "${nine[@]}" --vary-budget --seed 1452593 --cases 32 --out /tmp/clever-streams.json --worker "$cl"
+python differential.py "${nine[@]}" --vary-budget --seed 1452595 --cases 24 --out /tmp/sbcl-streams.json --worker "$sb"
+python differential.py "${pairs[@]}" --vary-budget --seed 1452596 --cases 12 --out /tmp/sbcl-pairs.json --worker "$sb"
+python differential.py "${pairs[@]}" --vary-budget --seed 1452601 --cases 32 --out /tmp/v-pairs.json --worker "$v"
+python branch_blocks.py --shrinking --cases 96 --seed 1452602 --out /tmp/branch-blocks-shrink.json --worker "$v"
+python child_limits.py
+python clone_prefix.py "${four[@]}" --out /tmp/clone-prefix-new.json
+streams=(reports/{blood-streams,clever-streams,sbcl-streams,stream-mutations,branch-blocks-before,branch-blocks,branch-probe}.json)
+python report_matrix.py "${streams[@]}" "${four[@]}" --worker racket "$rk" --out /tmp/new-streams-matrix.json
+python recheck.py "${streams[@]}" --replay-only --check-fixed --exact-blob \
+  --worker "$bl" --worker "$cl" --worker "$sb" --worker "$v" --record /tmp/new-streams-strict.json --ids blood clever sbcl v
+python report_matrix.py reports/{v-pairs,sbcl-pairs,branch-blocks-shrink}.json "${duo[@]}" \
+  --worker racket "$rk" --worker go "$go" --out /tmp/expanded-pairs-matrix.json
+python recheck.py reports/{v-pairs,branch-blocks-shrink}.json --replay-only --check-fixed --exact-blob \
+  --worker "$v" --worker "$rk" --worker "$go" --record /tmp/v-pairs-strict.json --ids v racket go
+python recheck.py reports/{sbcl-pairs,branch-blocks-shrink}.json --replay-only --check-fixed --exact-blob \
+  --worker "$sb" --worker "$v" --worker "$rk" --record /tmp/sbcl-pairs-strict.json --ids sbcl v racket
+python report_matrix.py reports/child-limits.json "${duo[@]}" --out /tmp/child-limits-matrix.json
+python recheck.py reports/sbcl-pair-before.json --worker "$sb"
+python matrix.py "${four[@]}" --out /tmp/ranked.json
+python -m unittest test_branch_blocks test_clone_prefix
+```
+
+The [child limits comparison](reports/child-limits-matrix.json) adds
+the previous 23 paired-stream workers to the two shown in the command.
+Each program pins one integer to zero, then varies the other ceiling,
+the order, the depth and the seed. The property fails for every pair.
+A worker that only reproduces the minimal failure can miss a rejected
+attempt. The [original SBCL case](reports/sbcl-pair-before.json) retains
+the failing seed and the manual reduction to zero.

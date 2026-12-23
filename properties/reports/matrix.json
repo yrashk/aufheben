@@ -19952,8 +19952,8 @@
  "libhegel": "0.53.8",
  "revision": "b029e119107ee0edaa009e91614a1e4c0ce2b7e2",
  "revisions": {
-  "blood": "a7e9ebd1806c9e799a0cdcca8c2818fa3778972c",
-  "clever": "a7e9ebd1806c9e799a0cdcca8c2818fa3778972c",
+  "blood": "a06006802731ba5157ebc40ea790412d2e61a737",
+  "clever": "a06006802731ba5157ebc40ea790412d2e61a737",
   "clojure": "1c680257b4a791360a04822b2ff12b54a8432bde",
   "clojure-adapted": "1c680257b4a791360a04822b2ff12b54a8432bde",
   "cpp": "74d7f16168fb973754bbdb4d7175dd548bb44a11",
@@ -19972,10 +19972,10 @@
   "odin": "cda19da36ee82354ccf0767d03489d986090f61a",
   "rust": "1c680257b4a791360a04822b2ff12b54a8432bde",
   "rust-adapted": "1c680257b4a791360a04822b2ff12b54a8432bde",
-  "sbcl": "cda19da36ee82354ccf0767d03489d986090f61a",
+  "sbcl": "a06006802731ba5157ebc40ea790412d2e61a737",
   "semantical": "1c680257b4a791360a04822b2ff12b54a8432bde",
   "typescript": "03c8e9fff24a779216972ccff0e2234a674fbe1d",
-  "v": "74d7f16168fb973754bbdb4d7175dd548bb44a11",
+  "v": "a06006802731ba5157ebc40ea790412d2e61a737",
   "zig": "ff5550d24cac80b85308723358f5decc559093f5"
  },
  "seed": 8019339572,
@@ -20055,48 +20055,28 @@
    },
    "clone-cancellation": {
     "differences": 0,
-    "error": {
-     "index": 870,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-failures": {
     "differences": 0,
-    "error": {
-     "index": 684,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-idle-chain": {
     "differences": 0,
-    "error": {
-     "index": 936,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-interleaved": {
     "differences": 0,
-    "error": {
-     "index": 900,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-offset-window": {
     "differences": 0,
-    "error": {
-     "index": 906,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair": {
     "differences": 0,
@@ -20113,8 +20093,8 @@
      "index": 744,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "clone-pair-below": {
     "differences": 0,
@@ -20128,11 +20108,11 @@
    "clone-pair-limit-window": {
     "differences": 0,
     "error": {
-     "index": 918,
+     "index": 919,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "clone-pair-limits": {
     "differences": 0,
@@ -20149,8 +20129,8 @@
      "index": 732,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 2,
+    "matched": 4
    },
    "clone-pair-nested": {
     "differences": 0,
@@ -20158,17 +20138,17 @@
      "index": 720,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "clone-pair-positive": {
     "differences": 0,
     "error": {
-     "index": 726,
+     "index": 727,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "clone-pair-primitive": {
     "differences": 0,
@@ -20194,8 +20174,8 @@
      "index": 756,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "clone-pair-window": {
     "differences": 0,
@@ -20203,17 +20183,13 @@
      "index": 738,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "clone-shrink": {
     "differences": 0,
-    "error": {
-     "index": 690,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-bounds": {
     "differences": 0,
@@ -20221,8 +20197,8 @@
      "index": 768,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 2,
+    "matched": 4
    },
    "clone-sibling-offsets": {
     "differences": 0,
@@ -20230,17 +20206,17 @@
      "index": 912,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "clone-sibling-seams": {
     "differences": 0,
     "error": {
-     "index": 948,
+     "index": 950,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 3,
+    "matched": 3
    },
    "clone-sibling-window": {
     "differences": 0,
@@ -20248,8 +20224,8 @@
      "index": 708,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 3,
+    "matched": 3
    },
    "clone-siblings": {
     "differences": 0,
@@ -20262,30 +20238,18 @@
    },
    "clone-streams": {
     "differences": 0,
-    "error": {
-     "index": 678,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-unsigned-seam": {
     "differences": 0,
-    "error": {
-     "index": 942,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-window": {
     "differences": 0,
-    "error": {
-     "index": 696,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-continuation": {
     "differences": 0,
@@ -21253,48 +21217,28 @@
    },
    "clone-cancellation": {
     "differences": 0,
-    "error": {
-     "index": 870,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-failures": {
     "differences": 0,
-    "error": {
-     "index": 684,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-idle-chain": {
     "differences": 0,
-    "error": {
-     "index": 936,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-interleaved": {
     "differences": 0,
-    "error": {
-     "index": 900,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-offset-window": {
     "differences": 0,
-    "error": {
-     "index": 906,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair": {
     "differences": 0,
@@ -21311,8 +21255,8 @@
      "index": 744,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "clone-pair-below": {
     "differences": 0,
@@ -21326,11 +21270,11 @@
    "clone-pair-limit-window": {
     "differences": 0,
     "error": {
-     "index": 918,
+     "index": 919,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "clone-pair-limits": {
     "differences": 0,
@@ -21347,8 +21291,8 @@
      "index": 732,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 2,
+    "matched": 4
    },
    "clone-pair-nested": {
     "differences": 0,
@@ -21356,17 +21300,17 @@
      "index": 720,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "clone-pair-positive": {
     "differences": 0,
     "error": {
-     "index": 726,
+     "index": 727,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "clone-pair-primitive": {
     "differences": 0,
@@ -21392,8 +21336,8 @@
      "index": 756,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "clone-pair-window": {
     "differences": 0,
@@ -21401,17 +21345,13 @@
      "index": 738,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "clone-shrink": {
     "differences": 0,
-    "error": {
-     "index": 690,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-bounds": {
     "differences": 0,
@@ -21419,8 +21359,8 @@
      "index": 768,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 2,
+    "matched": 4
    },
    "clone-sibling-offsets": {
     "differences": 0,
@@ -21428,17 +21368,17 @@
      "index": 912,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "clone-sibling-seams": {
     "differences": 0,
     "error": {
-     "index": 948,
+     "index": 950,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 3,
+    "matched": 3
    },
    "clone-sibling-window": {
     "differences": 0,
@@ -21446,8 +21386,8 @@
      "index": 708,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 3,
+    "matched": 3
    },
    "clone-siblings": {
     "differences": 0,
@@ -21460,30 +21400,18 @@
    },
    "clone-streams": {
     "differences": 0,
-    "error": {
-     "index": 678,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-unsigned-seam": {
     "differences": 0,
-    "error": {
-     "index": 942,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-window": {
     "differences": 0,
-    "error": {
-     "index": 696,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-continuation": {
     "differences": 0,
@@ -44851,237 +44779,133 @@
    },
    "clone-cancellation": {
     "differences": 0,
-    "error": {
-     "index": 870,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-failures": {
     "differences": 0,
-    "error": {
-     "index": 684,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-idle-chain": {
     "differences": 0,
-    "error": {
-     "index": 936,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-interleaved": {
     "differences": 0,
-    "error": {
-     "index": 900,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-offset-window": {
     "differences": 0,
-    "error": {
-     "index": 906,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair": {
     "differences": 0,
-    "error": {
-     "index": 714,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-above": {
     "differences": 0,
-    "error": {
-     "index": 744,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-below": {
     "differences": 0,
-    "error": {
-     "index": 750,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-limit-window": {
     "differences": 0,
-    "error": {
-     "index": 918,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-limits": {
     "differences": 0,
-    "error": {
-     "index": 762,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-negative": {
     "differences": 0,
-    "error": {
-     "index": 732,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-nested": {
     "differences": 0,
-    "error": {
-     "index": 720,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-positive": {
     "differences": 0,
-    "error": {
-     "index": 726,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-primitive": {
     "differences": 0,
-    "error": {
-     "index": 774,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-transfer": {
     "differences": 0,
-    "error": {
-     "index": 954,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 756,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-window": {
     "differences": 0,
-    "error": {
-     "index": 738,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-shrink": {
     "differences": 0,
-    "error": {
-     "index": 690,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-bounds": {
     "differences": 0,
-    "error": {
-     "index": 768,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-offsets": {
     "differences": 0,
-    "error": {
-     "index": 912,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-seams": {
     "differences": 0,
-    "error": {
-     "index": 948,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-window": {
     "differences": 0,
-    "error": {
-     "index": 708,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-siblings": {
     "differences": 0,
-    "error": {
-     "index": 702,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-streams": {
     "differences": 0,
-    "error": {
-     "index": 678,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-unsigned-seam": {
     "differences": 0,
-    "error": {
-     "index": 942,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-window": {
     "differences": 0,
-    "error": {
-     "index": 696,
-     "message": "Unsupported generator streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-continuation": {
     "differences": 0,
@@ -47518,111 +47342,63 @@
    },
    "clone-pair": {
     "differences": 0,
-    "error": {
-     "index": 714,
-     "message": "expected one nested integer"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-above": {
     "differences": 0,
-    "error": {
-     "index": 744,
-     "message": "expected one nested integer"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-below": {
     "differences": 0,
-    "error": {
-     "index": 750,
-     "message": "expected one nested integer"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-limit-window": {
     "differences": 0,
-    "error": {
-     "index": 919,
-     "message": "expected one nested integer"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-limits": {
     "differences": 0,
-    "error": {
-     "index": 762,
-     "message": "expected one nested integer"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-negative": {
     "differences": 0,
-    "error": {
-     "index": 732,
-     "message": "expected one nested integer"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-nested": {
     "differences": 0,
-    "error": {
-     "index": 720,
-     "message": "expected one nested integer"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-positive": {
     "differences": 0,
-    "error": {
-     "index": 727,
-     "message": "expected one nested integer"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-primitive": {
     "differences": 0,
-    "error": {
-     "index": 774,
-     "message": "expected one nested integer"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-transfer": {
     "differences": 0,
-    "error": {
-     "index": 954,
-     "message": "expected one nested integer"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 756,
-     "message": "expected one nested integer"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-window": {
     "differences": 0,
-    "error": {
-     "index": 738,
-     "message": "expected one nested integer"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "clone-shrink": {
     "differences": 0,
@@ -47631,48 +47407,28 @@
    },
    "clone-sibling-bounds": {
     "differences": 0,
-    "error": {
-     "index": 768,
-     "message": "expected one nested integer"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-offsets": {
     "differences": 0,
-    "error": {
-     "index": 912,
-     "message": "expected one nested integer"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-seams": {
     "differences": 0,
-    "error": {
-     "index": 950,
-     "message": "expected one nested integer"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-window": {
     "differences": 0,
-    "error": {
-     "index": 708,
-     "message": "expected one nested integer"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "clone-siblings": {
     "differences": 0,
-    "error": {
-     "index": 702,
-     "message": "expected one nested integer"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-streams": {
     "differences": 0,

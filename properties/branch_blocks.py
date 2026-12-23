@@ -43,6 +43,27 @@ def varied(tc):
     return dict(program=p, seed=tc.draw(g.integers(0, 2**64-1)), budget=1)
 
 
+def shrinking(tc):
+    # Exercise compression after reduction. The offsets are close together
+    # even when the signed representation grows by a byte across a seam.
+    bits = tc.draw(g.sampled_from([479, 480, 495, 496, 511, 512, 767, 1007, 1008]))
+    pivot = 1 << bits
+    size = tc.draw(g.sampled_from([1, 7, 31, 127, 255, 256, 1023]))
+    lo = pivot - tc.draw(g.integers(0, size))
+    hi = lo + size
+    if tc.draw(g.booleans()):
+        lo, hi = -hi, -lo
+    depth = tc.draw(g.integers(1, 5))
+    steps = [['clone', i] for i in range(depth)] + [['int', depth], ['int', depth]]
+    # Exclude the trivial pair closest to zero in both directions.
+    distance = tc.draw(g.integers(1, size))
+    start, end = (2*lo+distance, 2*hi) if lo > 0 else (2*lo, 2*hi-distance)
+    p = dict(kind='streams', steps=steps, lo=lo, hi=hi, shrink=True,
+             fail_at=start, fail_through=end)
+    return dict(program=p, seed=tc.draw(g.integers(0, 2**64-1)),
+                budget=tc.draw(g.sampled_from([1, 2, 9, 10, 11, 32])))
+
+
 def probe():
     # The two magnitudes differ by one. A different match search can
     # change the envelope even below the previous 147-byte limit.
@@ -58,11 +79,15 @@ def main():
     ap.add_argument('--cases', type=int, default=128)
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--worker', required=True)
-    ap.add_argument('--varied', action='store_true')
+    modes = ap.add_mutually_exclusive_group()
+    modes.add_argument('--varied', action='store_true')
+    modes.add_argument('--shrinking', action='store_true')
     args = ap.parse_args()
     with subprocess.Popen(shlex.split(args.worker), stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, text=True) as worker:
-        batch = exercise(Campaign(worker), 'branch-blocks', args.seed, args.cases, make_case=varied if args.varied else make_case)
+        generator = shrinking if args.shrinking else varied if args.varied else make_case
+        batch = exercise(Campaign(worker), 'branch-blocks', args.seed, args.cases,
+                         make_case=generator)
         worker.stdin.close()
         if worker.wait():
             raise RuntimeError(args.worker)

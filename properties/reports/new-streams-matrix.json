@@ -1,0 +1,229 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "a06006802731ba5157ebc40ea790412d2e61a737",
+  "sources": {
+    "blood-streams.json": {
+      "count": 432,
+      "sha256": "d3467c5b2b0ea4d512690ffd4eab27364ba8d1aa7fdbe237a8e25aa90752b7c5",
+      "start": 0
+    },
+    "branch-blocks-before.json": {
+      "count": 129,
+      "sha256": "59cfd0341a592ff18fc5e31bfe7f3c022a9d304a80fa457076ee2f707ef33910",
+      "start": 972
+    },
+    "branch-blocks.json": {
+      "count": 192,
+      "sha256": "826001ea623c079bf3e5744b0136481384509daece5cf05c030a2de41a4aa3c3",
+      "start": 1101
+    },
+    "branch-probe.json": {
+      "count": 1,
+      "sha256": "29fc5f00f1f9ff8e3d46f1c871b4749ab2668268e16ca515f38b6a2631c99770",
+      "start": 1293
+    },
+    "clever-streams.json": {
+      "count": 288,
+      "sha256": "decce8e0a9984c5fda274813b0ce03fcbf07fee56e49ef31c87d34625ad14e82",
+      "start": 432
+    },
+    "sbcl-streams.json": {
+      "count": 216,
+      "sha256": "666125822531c8efe68028c5ff48a505240548db45f983a696b96ca6f4dde312",
+      "start": 720
+    },
+    "stream-mutations.json": {
+      "count": 36,
+      "sha256": "ed2b67fa40adecc46ff5926c398d05ca1988a7791b18c80da890165531a09c60",
+      "start": 936
+    }
+  },
+  "workers": {
+    "blood": {
+      "blood-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 432
+      },
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "clever-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "sbcl-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "stream-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      }
+    },
+    "clever": {
+      "blood-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 432
+      },
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "clever-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "sbcl-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "stream-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      }
+    },
+    "racket": {
+      "blood-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 432
+      },
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "clever-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "sbcl-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "stream-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      }
+    },
+    "sbcl": {
+      "blood-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 432
+      },
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "clever-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "sbcl-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "stream-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      }
+    },
+    "v": {
+      "blood-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 432
+      },
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "clever-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "sbcl-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "stream-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      }
+    }
+  }
+}

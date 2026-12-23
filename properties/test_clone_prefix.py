@@ -13,7 +13,7 @@ class PrefixReplay(unittest.TestCase):
         self.assertEqual(sum('extra' in case for case in examples), 12)
         self.assertEqual([case['draws'] for case in examples[:5]],
                          [[], [9], [9, True], [9, True], [9, True, -1]])
-        for suffix in ('-before', ''):
+        for suffix in ('-before', '', '-new'):
             path = Path(__file__).parent / 'reports' / f'clone-prefix{suffix}.json'
             report = json.loads(path.read_text())
             self.assertEqual(report['hegeltest'], h.__version__)
@@ -22,7 +22,7 @@ class PrefixReplay(unittest.TestCase):
             self.assertRegex(report['revision'], '^[a-f0-9]{40}$')
             for name, row in report['workers'].items():
                 errors = []
-                if suffix:
+                if suffix == '-before':
                     if name in ('go', 'ruby', 'ruby-meganemura-adapted'):
                         errors = [i for i, case in enumerate(examples) if case.get('stop', 5)<5]
                     elif name == 'python':

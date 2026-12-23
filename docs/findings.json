@@ -1769,6 +1769,17 @@
         "branch-blocks.json": "Varied low bytes in one or two children",
         "branch-probe.json": "One child with consecutive wide integers"
       }
+    },
+    {
+      "id": "F214",
+      "category": "Integers",
+      "title": "A fixed zero can hide a probe of the next integer",
+      "case": "SBCL and Rust both finish at [0, 0]. The earlier SBCL reducer skipped one rejected attempt, shortening the callback history.",
+      "body": "At seed **0** and budget **1**, create one child. Draw a fixed zero and then an integer from zero through one. Fail whenever their sum is nonnegative.\n\n```python\nsteps = [[\"clone\", 0], [\"int\", 1], [\"int\", 1, 0, 1]]\nlo = hi = fail_at = 0\nshrink = True\n```\n\n| Callback | Rust | Earlier SBCL reducer |\n| --- | --- | --- |\n| 19 | Tries [0, 1] and rejects it | Final [0, 0] |\n| 20 | Final [0, 0] | Already finished |\n\nThe first draw has no positive or negative neighbors. The initial implementation used that range to decide whether index one means +1 or −1 for the second draw. It chose −1, which is out of bounds. Explicitly following the positive direction when the lower limit is zero restores the missing attempt. The property still fails on [0, 1], but that pair is larger than the current counterexample.\n\nThe [saved discrepancy](properties/reports/sbcl-pair-before.json) contains the original and manually reduced seeds. The comparison below varies which position is fixed, the other ceiling, the depth and the seed.",
+      "matrix": "child-limits-matrix.json",
+      "campaigns": {
+        "child-limits.json": "One fixed zero and a second range ending at 1, 7 or 128"
+      }
     }
   ]
 }

@@ -1,0 +1,117 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "seed": 1452596,
+  "batches": [
+    {
+      "family": "clone-pair-limits",
+      "cases": 1,
+      "failures": 1,
+      "inputs": [
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1,
+                0,
+                1
+              ]
+            ],
+            "lo": 0,
+            "hi": 0,
+            "shrink": true,
+            "fail_at": 0
+          },
+          "seed": 13399429869639479497,
+          "budget": 1
+        }
+      ],
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "streams",
+              "steps": [
+                [
+                  "clone",
+                  0
+                ],
+                [
+                  "int",
+                  1
+                ],
+                [
+                  "int",
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "lo": 0,
+              "hi": 0,
+              "shrink": true,
+              "fail_at": 0
+            },
+            "seed": 13399429869639479497,
+            "budget": 1
+          },
+          "reduced": {
+            "program": {
+              "kind": "streams",
+              "steps": [
+                [
+                  "clone",
+                  0
+                ],
+                [
+                  "int",
+                  1
+                ],
+                [
+                  "int",
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "lo": 0,
+              "hi": 0,
+              "shrink": true,
+              "fail_at": 0
+            },
+            "seed": 0,
+            "budget": 1
+          },
+          "difference": {
+            "category": "shrink:.accepted",
+            "call": 18,
+            "field": ".accepted",
+            "rust": false,
+            "candidate": "missing",
+            "rust_draws": [
+              0,
+              1
+            ],
+            "candidate_draws": [
+              0,
+              0
+            ]
+          },
+          "attempts": 1,
+          "occurrences": 1
+        }
+      ]
+    }
+  ],
+  "note": "Manually reduced first failing seed to 0, then rechecked both cases with the initial positive-tail condition."
+}

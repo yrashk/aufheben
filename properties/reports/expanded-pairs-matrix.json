@@ -1,0 +1,92 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "a06006802731ba5157ebc40ea790412d2e61a737",
+  "sources": {
+    "branch-blocks-shrink.json": {
+      "count": 96,
+      "sha256": "c5e8ec9f42d282792ce2dbe04652fc156eea3110b6b97dc3d77987c6013d000d",
+      "start": 748
+    },
+    "sbcl-pairs.json": {
+      "count": 204,
+      "sha256": "6bbca35762ddd26312af3e60325b48a67d85268d9c872faa015c832ab28bcf99",
+      "start": 544
+    },
+    "v-pairs.json": {
+      "count": 544,
+      "sha256": "abc70758739c2d6fe411cfd146c3596fd87e99a1ee62da4f419d5d65c3eda9b6",
+      "start": 0
+    }
+  },
+  "workers": {
+    "go": {
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "sbcl-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      },
+      "v-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 544
+      }
+    },
+    "racket": {
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "sbcl-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      },
+      "v-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 544
+      }
+    },
+    "sbcl": {
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "sbcl-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      },
+      "v-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 544
+      }
+    },
+    "v": {
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "sbcl-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      },
+      "v-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 544
+      }
+    }
+  }
+}
