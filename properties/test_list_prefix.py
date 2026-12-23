@@ -1100,3 +1100,54 @@ class ListPrefix(TestCase):
         health['trace'].pop()
         with self.assertRaisesRegex(ValueError, 'incorrect stop'):
             validate(case['program'], case['budget'], health)
+
+    def test_empty_count_histories(self):
+        from count_empty import examples
+        before = json.loads((REPORTS/'count-empty-before.json').read_text())
+        paths = json.loads((REPORTS/'count-schedule.json').read_text())['workers'].keys()
+        self.assertEqual(set(before['workers']), set('ada cobol dart fortran lira logtalk pascal prolog'.split()))
+        distinct = set()
+        for suffix, seed in [('', 8423251), ('-fresh', 8423252)]:
+            report = json.loads((REPORTS/f'count-empty{suffix}.json').read_text())
+            cases = examples(seed)
+            self.assertEqual(report['seed'], seed)
+            self.assertEqual(report['sha256'], hashlib.sha256(
+                json.dumps(cases, sort_keys=True).encode()).hexdigest())
+            self.assertEqual(report['inputs'], [dict(family=f, **case) for f, case, _ in cases])
+            distinct.update(json.dumps(case, sort_keys=True) for _, case, _ in cases)
+            self.assertEqual(paths, report['workers'].keys())
+            for name, result in report['workers'].items():
+                self.assertEqual(result, {k: dict(matched=16, differences=0, errors=0)
+                                          for k in ('random', 'empty', 'filtered', 'only-zero')}, name)
+            if not suffix:
+                self.assertEqual(before['sha256'], report['sha256'])
+                self.assertEqual(before['inputs'], report['inputs'])
+                for name, result in before['workers'].items():
+                    self.assertEqual(sum(g['matched'] for g in result.values()),
+                                     15 if name in ('logtalk', 'prolog') else 0)
+        self.assertEqual(len(distinct), 95)
+
+    def test_empty_count_controls(self):
+        from copy import deepcopy
+        from count_empty import cycle, validate
+        from conformance import compare
+        for maximum in (16, 17):
+            rows = list(cycle(0, maximum, False, 2, 2))
+            _, case, run = rows[1]
+            endpoint = run['trace'][7]
+            self.assertEqual(endpoint['draws'][0], maximum)
+            self.assertEqual(len(endpoint['draws']), 17)
+            self.assertEqual(endpoint['verdict'], 'fail' if maximum == 16 else 'interrupted')
+            self.assertEqual(rows[2][2]['trace'][7]['verdict'],
+                             'pass' if maximum == 16 else 'interrupted')
+            bad = deepcopy(run)
+            bad['trace'][6]['accepted'] = True
+            with self.assertRaisesRegex(ValueError, 'continuation schedule'):
+                validate(case['program'], case['budget'], bad)
+            self.assertTrue(compare(run, bad))
+            bad = deepcopy(run)
+            bad['trace'].pop(1)
+            with self.assertRaisesRegex(ValueError, 'repeat history'):
+                validate(case['program'], case['budget'], bad)
+            self.assertTrue(any(e.get('accepted') for e in rows[0][2]['trace']))
+            self.assertEqual(rows[3][2]['result'], dict(status='pass'))

@@ -2387,6 +2387,13 @@
       "title": "A repeated reading can be thousands of bytes away",
       "case": "Save 1,024 readings. Put 65,600 first and last, with fourteen ones and 1,008 copies of 128 between them.",
       "body": "The first and last readings start **8,171 bytes apart**. A recording of all ones exercises a much shorter repeat, even with the same count.\n\n| Part | Bytes |\n| --- | ---: |\n| Header and count | 12 |\n| First reading | 9 |\n| Fourteen ones | 98 |\n| 1,008 copies of 128 | 8,064 |\n| Last reading | 9 |\n| Total | 8,192 |\n\nThe pinned writer can refer back to the first reading. A writer limited to 4,096 bytes can fall back to another compressor or a plain recording. Both can preserve the values and still produce a different failure string.\n\nIn the **mixed-width** comparison, four paths matched every step. Thirty differed only in compression, seven rejected valid inputs, and Pharo exhibited both differences. The separate **distant repeats** check exercises the two additional DEFLATE distance codes needed for 8 KiB blocks.\n\n[First eight paths](properties/reports/count-span-before.json) · [Other paths](properties/reports/count-span-other.json) · [Repeat](properties/reports/count-span.json) · [Distant repeats](properties/reports/count-distance.json)"
+    },
+    {
+      "id": "F272",
+      "category": "Replay",
+      "title": "Lira refused a valid empty sample with a divisibility filter",
+      "case": "Replay AAEAAAAACgEAAAAA with a count fixed at zero. Require an even count and fail at zero.",
+      "body": "**Zero is even.** The reference and the seven other workers accepted the recording and reported a failure. Moving the failure threshold to one produced a pass from exactly the same bytes.\n\nLira rejected both requests before reading the count. Its replay reader refused any program containing `multiple_of`. The generation comparison alone missed this because the shrinker could already write the correct bytes.\n\nThe fix checks divisibility on the decoded count. A count of two still cannot pass a filter that requires groups of three. The historical check found 22 affected failures, each tested twice. All 191 failure replays and 191 changed predicates matched after the fix.\n\n[Run the example](implementations/lira/README.md#does-an-empty-sample-count-as-a-pair) · [Replay checks](implementations/lira/replay_test.c) · [Comparison commands](properties/README.md#why-does-a-shrink-attempt-stop-at-sixteen-readings)"
     }
   ]
 }

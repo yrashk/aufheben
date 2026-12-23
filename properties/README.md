@@ -7138,3 +7138,46 @@ leaving 114 distinct requests. These overlap the ranked `counted-draws`,
 `sized-draws` and `counted-filter` families. Run `matrix.py` separately
 to measure those families. This law does not exercise failure thresholds
 or shrinking.
+
+### Why does a shrink attempt stop at sixteen readings?
+
+Start with a recording containing only the count zero. Raising the count
+to 16 needs 16 extra choices. Raising it to 17 needs one more than the
+[reference probe allows](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/index_passes.rs#L265-L270).
+The latter attempt stops before the property can accept or reject the
+sample. The limit applies to this extension of the current tape.
+Ordinary generation can supply all 17 readings.
+
+Run [the comparison](count_empty.py) with a built worker. Substitute any
+worker command, or repeat `--worker ID COMMAND` for more paths. The second
+command takes the command alone.
+
+```sh
+w=../implementations/lira/build/worker
+for seed in 8423251 8423252; do
+  python count_empty.py --seed "$seed" --worker lira "$w" --out "/tmp/empty-$seed.json"
+done
+python recheck.py reports/rust-counted.json reports/sbcl-counted.json \
+  reports/counted-zero-fresh.json --family counted-zero --family counted-continuation \
+  --replay --exact-blob --check-fixed --worker "$w"
+python -m unittest test_list_prefix.ListPrefix.test_empty_count_histories \
+  test_list_prefix.ListPrefix.test_empty_count_controls
+```
+
+| Subset | What changes | What to inspect |
+| --- | --- | --- |
+| `random` | Ask for one case and fail on any count | A nonempty start may require several accepted reductions. |
+| `only-zero` | Narrow the same failure window to zero | A positive first count now passes immediately. |
+| `empty` | Increase the budget and restore the full window | Zero fails first. Check the five repeats and each endpoint probe. |
+| `filtered` | Fail only at zero and require divisibility | A complete probe can change verdict. Its choices and the interrupted attempts stay identical. |
+
+Compare [the eight earlier paths](reports/count-empty-before.json),
+[the same requests](reports/count-empty.json) and
+[a second seed](reports/count-empty-fresh.json). Each batch has eight
+fixed cases and eight generated cases, each run four ways. Both windows
+coincide at maximum zero in the one-case run. Across the two batches
+there are 95 distinct requests. These checks add no points to the matrix.
+
+For the historical replay check, all eight workers matched 304 programs,
+191 byte-exact failure replays and 191 changed predicates at d687b26.
+The Lira filter regression has a [two-command example](../implementations/lira/README.md#does-an-empty-sample-count-as-a-pair).

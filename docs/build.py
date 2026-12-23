@@ -1270,9 +1270,9 @@ def count_results(data, stem, script, steps, size, rerun=None):
     return matched, rows, code
 
 
-def count_schedule_law(data):
+def count_comparison(data, stem):
     def load(suffix):
-        path = ROOT / f'properties/reports/count-schedule{suffix}.json'
+        path = ROOT / f'properties/reports/{stem}{suffix}.json'
         return json.loads(path.read_text())
 
     before, repeat, fresh = (load(s) for s in ('-before', '', '-fresh'))
@@ -1305,12 +1305,25 @@ def count_schedule_law(data):
         cells, exact = zip(*(score(batch, key) for batch in (before, repeat, fresh)))
         matched += all(exact[1:])
         rows.append(f'<tr><th>{worker_link(labels[key], key, profiles)}</th>{"".join(cells)}</tr>')
-    source = (ROOT / 'properties/count_schedule.py').read_text()
-    code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, 'count_schedule.py')
+    filename = stem.replace('-', '_') + '.py'
+    source = (ROOT / 'properties' / filename).read_text()
+    code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, filename)
                    for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)
-                   and node.name in ('programs', 'validate', 'schedule'))
+                   and node.name in ('programs', 'validate', 'schedule', 'cycle'))
+    summary = f'{matched} of {len(rows)} paths matched every step'
+    return summary, f'''
+    <table><thead><tr><th>Path</th><th>Before</th><th>First run</th><th>Fresh seed</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/{stem}-before.json">Before</a> ·
+    <a href="{BLOB}/properties/reports/{stem}.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/{stem}-fresh.json">Fresh seed</a></p>
+    {code}'''
+
+
+def count_schedule_law(data):
+    summary, comparison = count_comparison(data, 'count-schedule')
     return f'''<details class="prose" id="count-schedule">
-    <summary>What changes after ten passing samples? · {matched} of {len(rows)} paths matched every step</summary>
+    <summary>What changes after ten passing samples? · {summary}</summary>
     <p>A meter can send up to eight readings. With seed 0, the tenth sample contains four.
     Hegel copies the third reading into the count. Now the meter needs eight readings.
     Where do the extra four come from?</p>
@@ -1343,12 +1356,41 @@ def count_schedule_law(data):
     <details><summary>Compare paths and inspect the test</summary>
     <p>Each cell counts complete histories. Only the eight newer generators have a before run.
     Both batches include the same three fixed examples. These checks add no ranking points.</p>
-    <table><thead><tr><th>Path</th><th>Before</th><th>First run</th><th>Fresh seed</th></tr></thead>
-    <tbody>{''.join(rows)}</tbody></table>
-    <p><a href="{BLOB}/properties/reports/count-schedule-before.json">Before</a> ·
-    <a href="{BLOB}/properties/reports/count-schedule.json">First run</a> ·
-    <a href="{BLOB}/properties/reports/count-schedule-fresh.json">Fresh seed</a></p>
-    {code}</details></details>'''
+    {comparison}</details></details>'''
+
+
+def count_empty_law(data):
+    summary, comparison = count_comparison(data, 'count-empty')
+    return f'''<details class="prose" id="count-empty">
+    <summary>Why does a shrink attempt stop at sixteen readings? · {summary}</summary>
+    <p>An empty sample already breaks the rule “send at least one reading.”
+    The runner still tries larger counts to see how the program behaves.
+    With only the count in the saved sample, the
+    <a href="https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/index_passes.rs#L265-L270">Rust shrinker</a>
+    allows this attempt sixteen extra draws.</p>
+    <table><thead><tr><th>Requested</th><th>Received</th><th>What happens</th></tr></thead><tbody>
+    <tr><th>16</th><td>16</td><td>The sample is complete. The property can run.</td></tr>
+    <tr><th>17</th><td>16</td><td>The attempt stops before the property sees a sample.</td></tr>
+    <tr><th>0</th><td>0</td><td>The final sample is complete and still fails.</td></tr></tbody></table>
+    <p>Watch the interruption in
+    <a href="implementation-ada.html#guide-why-does-the-seventeenth-reading-go-missing">Ada</a>,
+    <a href="implementation-cobol.html#guide-why-does-the-seventeenth-reading-go-missing">COBOL</a> or
+    <a href="implementation-dart.html#guide-why-does-the-seventeenth-reading-go-missing">Dart</a>.
+    Try a different first sample in
+    <a href="implementation-fortran.html#guide-can-the-failure-survive-an-empty-sample">Fortran</a> or
+    <a href="implementation-pascal.html#guide-can-the-failure-survive-an-empty-sample">Pascal</a>.</p>
+    <p>Follow an incomplete delivery in
+    <a href="implementation-prolog.html#guide-shrink-an-incomplete-delivery">SWI-Prolog</a>,
+    empty a basket in <a href="implementation-logtalk.html#guide-shrink-a-basket-to-zero">Logtalk</a>
+    or <a href="implementation-lira.html#guide-does-an-empty-sample-count-as-a-pair">replay the empty recording in Lira</a>.
+    The last example caught a <a href="findings.html#F272">filter bug</a>.</p>
+    <details><summary>Compare paths and inspect the test</summary>
+    <p>Each run pairs a one-case budget with a larger budget and changes the
+    failure interval. The empty start also gets a divisibility filter.
+    Across both runs, 128 comparisons cover 95 distinct requests. The fixed examples
+    repeat, and the two windows coincide when the maximum is zero.
+    The eight newer paths have a before run. These checks add no ranking points.</p>
+    {comparison}</details></details>'''
 
 
 def count_span_law(data):
@@ -2509,6 +2551,7 @@ def guide(items, branches, source, data):
                         {'stream-witnesses-28.json': 'Copied streams and smaller failures'})}
     </details>
     {count_schedule_law(data)}
+    {count_empty_law(data)}
     {count_span_law(data)}
     {count_edit_law(data)}
     {count_limits_law(data)}

@@ -4718,3 +4718,23 @@ draw four fresh ones. The same seed with shared bounds keeps a count
 of four. The test checks both traces. All eight still need general
 counted failure histories and shrinking. SWI-Prolog and Logtalk also
 match some inputs in threshold families where no failure occurs.
+
+### Empty samples as counted counterexamples
+
+At d687b26 all 42 tested paths matched the [empty sample comparison](properties/README.md#why-does-a-shrink-attempt-stop-at-sixteen-readings)
+on both seeds. Rattle was outside this comparison. At e583786 six of
+the eight paths in the before run returned errors on every request.
+SWI-Prolog and Logtalk matched 15 of 64 each, all from one-case budgets
+where the first positive count passed.
+
+Each of the eight now matches all six matrix cases for `counted-zero`
+and all six for `counted-continuation`. After rerunning the 1,020 inputs
+per worker, Dart matches 45 complete families, Ada, Fortran and Free
+Pascal 31 each, GnuCOBOL 16, Lira 14 and the two paths sharing the
+SWI-Prolog engine 48 each. The `counted-filter-window` results remain
+partial. These eight still need shrinking where zero passes and the
+smallest failure must keep one or more readings.
+
+Testing replay separately found that Lira refused a valid zero count
+when a divisibility filter was present (F272). Checking the recorded
+count fixed 22 failure replays and their 22 changed predicates.
