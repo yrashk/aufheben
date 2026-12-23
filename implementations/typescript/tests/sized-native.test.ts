@@ -37,3 +37,19 @@ test("raw replay preserves scalar counts, null bytes and byte-array ownership", 
   );
   expect(() => decode(blob.slice(0, -4))).toThrow();
 });
+
+test("unused text checks length but only drawn text needs Unicode scalars", () => {
+  for (const word of [0xd800, 0xdfff, 0x110000, 0xffffffff]) {
+    const data = Buffer.from(encode([1n, "abc"], false), "base64");
+    data.writeUInt32LE(word, data.length - 8);
+    const blob = data.toString("base64");
+    expect(encode(decode(blob), false)).toBe(blob);
+    const first = (tc: hegel.TestCase) => tc.draw(gs.integers({ minValue: 0, maxValue: 2 }));
+    expect(hegel.replay(tc => { throw first(tc); }, blob).error).toBe(1);
+    expect(() => hegel.replay(tc => {
+      first(tc);
+      tc.draw(gs.text({ minSize: 3, maxSize: 3 }));
+    }, blob)).toThrow("invalid string choice");
+    expect(() => decode(data.subarray(0, -1).toString("base64"))).toThrow("truncated choice");
+  }
+});

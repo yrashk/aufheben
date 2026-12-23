@@ -40,7 +40,7 @@ python differential.py --family bigint --cases 600 --vary-budget --out /tmp/fres
 python differential.py --family integer --cases 12 --vary-budget --seed 4628297716282153373 --control --out /tmp/control.json --worker node "$worker"
 ```
 
-All 140 tests pass, including the pinned upstream tests for text, binary
+All 141 tests pass, including the pinned upstream tests for text, binary
 and floats. The native verifier requires every frozen program to be
 supported. Including the 24 child-stream examples from `properties/fixtures`,
 it matched 763 runs, 26,554 calls and 220 failure replays.
@@ -213,3 +213,10 @@ python differential.py "${families[@]}" --vary-budget --cases 12 --seed 1452119 
 python recheck.py /tmp/typescript-clones.json --replay-only --check-fixed --worker "node $worker"
 python clone_replay.py /tmp/typescript-clones.json --worker "node $worker"
 ```
+
+## Unused text on replay
+
+An unused V1 string may contain any 32-bit words. The decoder checks
+the declared length and keeps a record with non-scalar words as raw
+data. Drawing that record as text still fails. The [native regression](tests/sized-native.test.ts)
+checks both surrogate endpoints, U+110000, 0xffffffff and truncation.

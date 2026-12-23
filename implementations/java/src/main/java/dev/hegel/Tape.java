@@ -54,12 +54,17 @@ final class Tape {
         return Double.longBitsToDouble(data.getLong());
     }
 
-    String text(int min, int max, TextDomain domain) {
+    private int textLength(int min, int max) {
         if (count--<=0 || data.remaining()<5 || data.get()!=4)
             throw new DidNotReproduceException("Expected string");
         int n = data.getInt();
         if (n<min || n>max || n>data.remaining()/4)
             throw new DidNotReproduceException("Invalid string length");
+        return n;
+    }
+
+    String text(int min, int max, TextDomain domain) {
+        int n = textLength(min, max);
         var value = new StringBuilder(n);
         for (int i=0; i<n; i++) {
             int scalar = data.getInt();
@@ -153,7 +158,12 @@ final class Tape {
             case 1 -> next(0.5);
             case 2 -> floating();
             case 3 -> bytes(0, Integer.MAX_VALUE);
-            case 4 -> text(0, Integer.MAX_VALUE, null);
+            case 4 -> {
+                // A skipped text record contains opaque u32 words. Validate
+                // scalar values only if a draw consumes the string.
+                int words = textLength(0, Integer.MAX_VALUE);
+                data.position(data.position() + 4 * words);
+            }
             case 5 -> {
                 if (depth >= 100 || data.remaining() < 5)
                     throw new DidNotReproduceException("Invalid clone");

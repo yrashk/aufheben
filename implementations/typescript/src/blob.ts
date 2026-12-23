@@ -1,7 +1,10 @@
 import type { Node } from "./index.js";
 import { shortDeflate } from "./short-deflate.js";
 import { deflateSync, inflateSync } from "node:zlib";
-export type Choice = bigint | boolean | string | Uint8Array | { bits: bigint } | { clone: Choice[] };
+// A V1 text record can carry arbitrary u32 words in an unused suffix.
+// Keep non-scalar records distinct from both drawable strings and bytes.
+export type Choice = bigint | boolean | string | Uint8Array | { bits: bigint }
+  | { clone: Choice[] } | { rawText: Uint8Array };
 
 export function choicesOf(nodes: Node[]): Choice[] {
   return nodes.map(n => n.type === "clone" ? { clone: choicesOf(n.value) } : n.value);
@@ -31,6 +34,11 @@ export function encode(choices: Choice[], compress = true) {
       continue;
     }
     if (typeof x === "object") {
+      if ("rawText" in x) {
+        if (x.rawText.length % 4) throw Error("truncated text word");
+        parts.push(Buffer.of(4), count(x.rawText.length / 4), Buffer.from(x.rawText));
+        continue;
+      }
       if ("clone" in x) {
         parts.push(Buffer.of(5), Buffer.from(encode(x.clone, false), "base64").subarray(1));
         continue;
@@ -95,13 +103,14 @@ export function decode(blob: string): Choice[] {
         if (end > data.length) throw Error("truncated choice");
         if (tag === 3) out.push(new Uint8Array(data.subarray(pos, end)));
         else {
+          const start = pos;
           let s = "";
           for (; pos < end; pos += 4) {
             const cp = data.readUInt32LE(pos);
-            if (cp >= 0xd800 && cp <= 0xdfff) throw Error("invalid scalar");
+            if (cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) break;
             s += String.fromCodePoint(cp);
           }
-          out.push(s);
+          out.push(pos === end ? s : { rawText: data.subarray(start, end) });
         }
         pos = end;
         continue;
