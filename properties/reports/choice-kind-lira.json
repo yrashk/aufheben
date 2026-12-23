@@ -1,0 +1,134 @@
+{
+  "examples": [
+    {
+      "compressed": false,
+      "kind": "boolean",
+      "value": 0
+    },
+    {
+      "compressed": true,
+      "kind": "boolean",
+      "value": 0
+    },
+    {
+      "compressed": false,
+      "kind": "boolean",
+      "value": 1
+    },
+    {
+      "compressed": true,
+      "kind": "boolean",
+      "value": 1
+    },
+    {
+      "compressed": false,
+      "kind": "float",
+      "value": 0
+    },
+    {
+      "compressed": true,
+      "kind": "float",
+      "value": 0
+    },
+    {
+      "compressed": false,
+      "kind": "float",
+      "value": 1
+    },
+    {
+      "compressed": true,
+      "kind": "float",
+      "value": 1
+    },
+    {
+      "compressed": false,
+      "kind": "bytes",
+      "value": 0
+    },
+    {
+      "compressed": true,
+      "kind": "bytes",
+      "value": 0
+    },
+    {
+      "compressed": false,
+      "kind": "bytes",
+      "value": 1
+    },
+    {
+      "compressed": true,
+      "kind": "bytes",
+      "value": 1
+    },
+    {
+      "compressed": false,
+      "kind": "string",
+      "value": 0
+    },
+    {
+      "compressed": true,
+      "kind": "string",
+      "value": 0
+    },
+    {
+      "compressed": false,
+      "kind": "string",
+      "value": 1
+    },
+    {
+      "compressed": true,
+      "kind": "string",
+      "value": 1
+    },
+    {
+      "compressed": false,
+      "kind": "clone",
+      "value": 0
+    },
+    {
+      "compressed": true,
+      "kind": "clone",
+      "value": 0
+    },
+    {
+      "compressed": false,
+      "kind": "clone",
+      "value": 1
+    },
+    {
+      "compressed": true,
+      "kind": "clone",
+      "value": 1
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "649a6df84adb721a62b0a651b9de78211d794a6a",
+  "workers": {
+    "lira": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    }
+  }
+}

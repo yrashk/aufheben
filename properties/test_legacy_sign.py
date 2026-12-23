@@ -64,7 +64,7 @@ class LegacySigns(unittest.TestCase):
                     self.assertEqual(group['matched'], row['matched'])
 
     def test_replay_regressions(self):
-        for path in ('fortran', 'cobol'):
+        for path in ('fortran', 'cobol', 'lira'):
             with self.subTest(path=path):
                 self.check_replay(path)
 
@@ -84,6 +84,8 @@ class LegacySigns(unittest.TestCase):
         scalar = report('scalar-tapes-' + path)
         self.assertEqual(scalar['sha256'], report('scalar-tapes-seven')['sha256'])
         self.assertEqual(scalar['workers'][path], dict(matched=scalar['counts'], differences={}))
+        if path == 'lira':
+            return  # The two worker requests are checked in test_choice_kind.
         folder = DIRECTORY.parents[1] / 'implementations' / path
         example = 'replay.f90' if path == 'fortran' else 'replay.cob'
         self.assertIn((folder/example).read_text(), (folder/'README.md').read_text())

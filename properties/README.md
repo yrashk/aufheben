@@ -6216,3 +6216,26 @@ recording. Changing just the count to one puts that invalid tag beyond
 the declared list, so the first value should replay again. These tests
 share the single-record control with the signedness subset. Their scores
 stay separate.
+
+### Check the type of the next choice
+
+After [building Lira](../implementations/lira/README.md#run-the-example),
+run from `properties/`
+
+```sh
+python choice_kind.py --worker lira ../implementations/lira/build/worker --out /tmp/lira-kind.json
+python choice_kind.py --envelope raw --worker lira ../implementations/lira/build/worker --out /tmp/lira-raw.json
+python -m unittest test_choice_kind
+```
+
+Try `--envelope compressed` for the other half. In each case the property
+asks for one integer. Put a Boolean, float, byte sequence, string or clone
+after that integer. The original failure must reproduce and return only
+the consumed integer. Swap the order or omit the integer and replay must
+reject the recording before the callback. This distinguishes checking
+the next record from scanning the tape for a later match.
+
+The reference raises `DidNotReproduce` for an incompatible choice.
+An implementation that cannot replay the integer control receives no
+credit for rejecting the other type. The control overlaps the scalar
+suite, so this comparison stays separate from the ranked sample.

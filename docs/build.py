@@ -656,6 +656,57 @@ def original_campaign(data, filename, group):
         <tbody>{''.join(rows)}</tbody></table></div>"""
 
 
+def choice_kind_law(data):
+    labels = worker_labels(data)
+    links = profile_links(data)
+    evidence = []
+
+    def read(stage):
+        name = f'choice-kind-{stage}.json'
+        report = json.loads((ROOT / 'properties/reports' / name).read_text())
+        evidence.append(f'<a href="{BLOB}/properties/reports/{name}">{stage} · {report["revision"][:7]}</a>')
+        return report['workers']
+
+    first = read('before')
+    recheck = read('lira')
+    require(recheck.keys() == {k for k, r in first.items() if r['matched'] < 20},
+            'Missing choice type recheck')
+    rows = []
+    for key in sorted(first, key=lambda k: (first[k]['matched'], labels[k])):
+        label = worker_link(labels[key], key, links)
+        score = recheck[key]['matched'] if key in recheck else '—'
+        rows.append(f'<tr><th scope="row">{label}</th><td>{first[key]["matched"]}</td><td>{score}</td></tr>')
+    compat = read('compat')['rattle-compat']['matched']
+    raw = read('compat-raw')['rattle-compat']['matched']
+    compressed = read('compat-compressed')['rattle-compat']['matched']
+    filename = 'choice_kind.py'
+    source = (ROOT / 'properties' / filename).read_text()
+    code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, filename)
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f"""<details class="prose" id="choice-kind"><summary>Replay · can true stand in for one?</summary>
+    <p>A property asks for an integer between zero and one. The recording
+    contains the integer 1 and the Boolean true. Which one comes first matters.
+    <a href="implementation-lira.html#guide-can-true-stand-in-for-one">Run both orders in Lira</a>.</p>
+    <table><thead><tr><th>Recorded order</th><th>Expected result</th></tr></thead>
+    <tbody><tr><td>1</td><td>The callback runs and fails on 1.</td></tr>
+    <tr><td>1, true</td><td>Same failure. Only 1 survives in the returned recording.</td></tr>
+    <tr><td>true, 1</td><td>Reject before the callback. Replay cannot skip ahead.</td></tr>
+    <tr><td>true</td><td>Reject before the callback. Replay cannot convert the Boolean.</td></tr></tbody></table>
+    <p>Repeat with zero, with and without compression, and with five alternatives
+    to an integer. We use a Boolean, a float, a byte sequence, a string and
+    a nested recording. Each score counts complete cases out of 20.
+    A worker that rejects the integer control earns no credit for rejections.</p>
+    <table><thead><tr><th>Native path</th><th>First run</th><th>Recheck</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <h3>Separate Rattle compatibility check</h3>
+    <p>The rustc compatibility build matched {compat} of 20 cases.
+    Separate reruns matched {raw} of 10 raw and {compressed} of 10 compressed cases.
+    The <a href="{BLOB}/implementations/rattle/worker/src/blob.rs">compatibility configuration</a>
+    omits the compressed decoder. Native Rattle remains unmeasured here.
+    This comparison leaves the rankings unchanged.</p>
+    <p>Reports · {' · '.join(evidence)}</p>{code}</details>"""
+
+
 def legacy_sign_law(data):
     directory = ROOT / 'properties/reports'
     links = profile_links(data)
@@ -676,14 +727,15 @@ def legacy_sign_law(data):
         rows.append(f'<tr><th scope="row">{label}</th><td>{first[key]["matched"]}</td>'
                     f'<td>{after}</td><td>{current[key]["matched"]}</td></tr>')
     extensions = {}
-    for name in ('legacy-sign-cobol-old', 'legacy-sign-cobol', 'legacy-tail-before', 'legacy-tail-cobol'):
+    for name in ('legacy-sign-cobol-old', 'legacy-sign-cobol', 'legacy-tail-before', 'legacy-tail-cobol',
+                 'legacy-sign-lira-old', 'legacy-sign-lira', 'legacy-tail-lira-old', 'legacy-tail-lira'):
         report = json.loads((directory / f'{name}.json').read_text())
         extensions[name] = report['workers']
         evidence.append(f'<a href="{BLOB}/properties/reports/{name}.json">{name}</a>')
-    initial = extensions['legacy-tail-before']
-    require(initial.keys() == current.keys() | {'cobol'}, 'Incomplete legacy suffix comparison')
-    latest = initial | extensions['legacy-tail-cobol']
-    sign = current | extensions['legacy-sign-cobol']
+    initial = extensions['legacy-tail-before'] | extensions['legacy-tail-lira-old']
+    require(initial.keys() == current.keys() | {'cobol','lira'}, 'Incomplete legacy suffix comparison')
+    latest = initial | extensions['legacy-tail-cobol'] | extensions['legacy-tail-lira']
+    sign = current | extensions['legacy-sign-cobol'] | extensions['legacy-sign-lira']
     suffix_rows = []
     for key in sorted(initial, key=lambda k: (initial[k]['matched'], labels[k])):
         label = worker_link(labels[key], key, links)
@@ -719,8 +771,8 @@ def legacy_sign_law(data):
     But the decoder must still reject an unknown width or a missing byte in
     the second record. Change the count back to one and the unknown width
     becomes harmless trailing data.</p>
-    <p>Each column counts complete cases out of 274. COBOL originally lacked
-    replay and scored zero in both subsets. Only COBOL needed a second run.
+    <p>Each column counts complete cases out of 274. COBOL and Lira originally
+    lacked replay and scored zero in both subsets. Both ran again after repairs.
     <a href="implementation-cobol.html#guide-replay-a-negative-balance">Replay a negative balance in COBOL</a>.</p>
     <table><thead><tr><th>Native path</th><th>Sign · latest</th><th>Unused · first run</th>
     <th>Unused · latest</th></tr></thead><tbody>{''.join(suffix_rows)}</tbody></table>
@@ -746,7 +798,7 @@ def wide_replay_law(data):
     tails = read('many', 'tail') | read('pascal', 'tail') | read('seven', 'suffix')
     initial = read('before', 'streams')
     repaired = read('seven', 'streams')
-    for key in ('fortran', 'cobol'):
+    for key in ('fortran', 'cobol', 'lira'):
         first.update(read(key + '-old', 'original'))
         repeat.update(read(key, 'original'))
         tails.update(read(key, 'suffix'))
@@ -1318,6 +1370,7 @@ def guide(items, branches, source, data):
     {translated_law(data)}
     {wide_replay_law(data)}
     {legacy_sign_law(data)}
+    {choice_kind_law(data)}
     {dependent_law(data)}
     {float_interval_law(data)}
     {interval_law(report)}

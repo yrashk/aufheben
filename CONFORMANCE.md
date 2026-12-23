@@ -4242,7 +4242,7 @@ even the unchanged control. Its malformed cases remain untested.
 
 These results compare final events, tagged integers, constraints and signed
 choice bytes after decompression. They leave compressed byte identity, general
-shrinking and the Lira and Rattle paths open.
+shrinking and the native Rattle path open.
 This campaign supplements the ranked catalog. See the
 [reproduction commands](properties/README.md#replay-a-wide-integer-after-editing-a-property).
 
@@ -4308,3 +4308,30 @@ The [COBOL notes](implementations/cobol/NATIVE.md) give the separate limits for
 generation, replay and affine maps. The GnuCOBOL runtime warned that it
 loaded an older libxml version than the one used at build time. This
 worker uses no XML and completed all requests.
+
+### Choice order and Lira replay
+
+The [initial comparison](properties/reports/choice-kind-before.json)
+at 80471ae covered 42 worker paths with hegeltest 0.6.1 and libhegel
+0.53.8. All 41 existing decoders matched the 20 type and order cases.
+Lira initially rejected the integer controls. Its [new decoder](implementations/lira/replay.fi)
+[matched all 20](properties/reports/choice-kind-lira.json) on 649a6df.
+
+| Lira replay subset | Before | Recheck |
+| --- | --- | --- |
+| Legacy sign | [0](properties/reports/legacy-sign-lira-old.json) | [274](properties/reports/legacy-sign-lira.json) |
+| Unused legacy choices | [0](properties/reports/legacy-tail-lira-old.json) | [274](properties/reports/legacy-tail-lira.json) |
+| Original integer | [0](properties/reports/wide-original-lira-old.json) | [80](properties/reports/wide-original-lira.json) |
+| Nested choices | [0](properties/reports/wide-suffix-lira-old.json) | [80](properties/reports/wide-suffix-lira.json) |
+| Compressed streams | [0](properties/reports/wide-streams-lira-old.json) | [80](properties/reports/wide-streams-lira.json) |
+
+The [scalar suite](properties/reports/scalar-tapes-lira.json) matched all
+1,296 probes. The 1,020 ranked programs retained the same results. See
+[Lira's device boundary and limits](implementations/lira/NATIVE.md).
+
+The unchanged Rattle compatibility build matched [10 of 20](properties/reports/choice-kind-compat.json).
+It matched [all ten raw](properties/reports/choice-kind-compat-raw.json)
+cases and [no compressed](properties/reports/choice-kind-compat-compressed.json)
+cases. The [compatibility flag](implementations/rattle/worker/src/blob.rs)
+omits zlib decoding. The native Rattle compiler and contracts were not
+exercised by this comparison.

@@ -1,0 +1,94 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "80471aee47e8ecdf36fd19942f011102dcbdc381",
+  "sources": {
+    "translate-integer-far.json": {
+      "count": 40,
+      "sha256": "dca93813d85e527f08d385cbdee2f0a10213d673aa5c1c8ee53eef3867562878",
+      "start": 40
+    },
+    "translate-integer-near.json": {
+      "count": 40,
+      "sha256": "dc76c31d354c7580264fd60b552c447cfa35f315f163a7e31b7d5364b23f5839",
+      "start": 0
+    }
+  },
+  "workers": {
+    "lira": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 80,
+          "first": {
+            "difference": [
+              "worker error",
+              "unsupported program"
+            ],
+            "index": 0
+          },
+          "matched": 0,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 80,
+          "first": {
+            "difference": [
+              "worker error",
+              "unsupported program"
+            ],
+            "index": 0
+          },
+          "matched": 0,
+          "untested": 0
+        },
+        "original": {
+          "differences": 80,
+          "first": {
+            "difference": [
+              "worker error",
+              "unsupported program"
+            ],
+            "index": 0
+          },
+          "matched": 0,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 0,
+          "untested": 80
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 0,
+          "untested": 80
+        },
+        "undeclared_child_compressed": {
+          "differences": 80,
+          "first": {
+            "difference": [
+              "worker error",
+              "unsupported program"
+            ],
+            "index": 0
+          },
+          "matched": 0,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 80,
+          "first": {
+            "difference": [
+              "worker error",
+              "unsupported program"
+            ],
+            "index": 0
+          },
+          "matched": 0,
+          "untested": 0
+        }
+      },
+      "matched": 0
+    }
+  }
+}

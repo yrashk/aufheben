@@ -53,11 +53,13 @@ def probes(case):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worker', nargs=2, action='append', required=True)
+    parser.add_argument('--envelope', choices=['both','raw','compressed'], default='both')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     if len(dict(args.worker)) != len(args.worker):
         parser.error('duplicate worker')
-    cases = list(examples())
+    cases = [case for case in examples() if args.envelope == 'both'
+             or case['compressed'] == (args.envelope == 'compressed')]
     report = dict(hegeltest=ref.h.__version__, libhegel=ref.h._native.version(),
                   revision=subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip(),
                   examples=cases, workers={})

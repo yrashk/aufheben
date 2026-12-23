@@ -1,0 +1,1173 @@
+{
+  "examples": [
+    {
+      "compressed": false,
+      "kind": "boolean",
+      "value": 0
+    },
+    {
+      "compressed": true,
+      "kind": "boolean",
+      "value": 0
+    },
+    {
+      "compressed": false,
+      "kind": "boolean",
+      "value": 1
+    },
+    {
+      "compressed": true,
+      "kind": "boolean",
+      "value": 1
+    },
+    {
+      "compressed": false,
+      "kind": "float",
+      "value": 0
+    },
+    {
+      "compressed": true,
+      "kind": "float",
+      "value": 0
+    },
+    {
+      "compressed": false,
+      "kind": "float",
+      "value": 1
+    },
+    {
+      "compressed": true,
+      "kind": "float",
+      "value": 1
+    },
+    {
+      "compressed": false,
+      "kind": "bytes",
+      "value": 0
+    },
+    {
+      "compressed": true,
+      "kind": "bytes",
+      "value": 0
+    },
+    {
+      "compressed": false,
+      "kind": "bytes",
+      "value": 1
+    },
+    {
+      "compressed": true,
+      "kind": "bytes",
+      "value": 1
+    },
+    {
+      "compressed": false,
+      "kind": "string",
+      "value": 0
+    },
+    {
+      "compressed": true,
+      "kind": "string",
+      "value": 0
+    },
+    {
+      "compressed": false,
+      "kind": "string",
+      "value": 1
+    },
+    {
+      "compressed": true,
+      "kind": "string",
+      "value": 1
+    },
+    {
+      "compressed": false,
+      "kind": "clone",
+      "value": 0
+    },
+    {
+      "compressed": true,
+      "kind": "clone",
+      "value": 0
+    },
+    {
+      "compressed": false,
+      "kind": "clone",
+      "value": 1
+    },
+    {
+      "compressed": true,
+      "kind": "clone",
+      "value": 1
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "80471aee47e8ecdf36fd19942f011102dcbdc381",
+  "workers": {
+    "ada": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "blood": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "clever": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "clojure": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "clojure-adapted": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "cobol": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "cpp": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "cpp-adapted": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "csharp": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "dart": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "elixir": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "elixir-adapted": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "erlang": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "fortran": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "fsharp": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "go": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "haskell": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "java": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "julia": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "lean": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "lira": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 0,
+          "untested": 20
+        },
+        "first": {
+          "differences": 0,
+          "matched": 0,
+          "untested": 20
+        },
+        "original": {
+          "differences": 20,
+          "first": {
+            "difference": [
+              "worker error",
+              "unsupported program"
+            ],
+            "index": 0
+          },
+          "matched": 0,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 20,
+          "first": {
+            "difference": [
+              "worker error",
+              "unsupported program"
+            ],
+            "index": 0
+          },
+          "matched": 0,
+          "untested": 0
+        }
+      },
+      "matched": 0
+    },
+    "logtalk": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "nassersala": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "nim": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "ocaml": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "ocaml-adapted": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "odin": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "pascal": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "prolog": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "python": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "python-frontend": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "racket": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "ruby": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "ruby-meganemura-adapted": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "rust": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "rust-adapted": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "sbcl": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "semantical": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "smalltalk": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "typescript": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "v": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    },
+    "zig": {
+      "groups": {
+        "alone": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "first": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        },
+        "unused": {
+          "differences": 0,
+          "matched": 20,
+          "untested": 0
+        }
+      },
+      "matched": 20
+    }
+  }
+}
