@@ -973,6 +973,55 @@ def translated_law(data):
     {code}</details>"""
 
 
+def dependent_history_law(data):
+    steps = 'before_copy copy filtered original reverse repair collapsed'.split()
+    matched, rows, code = history_results(data, 'dependent-history', 10, steps)
+    headers = ''.join(f'<th>{esc(name.replace("_", " "))}</th>' for name in steps)
+    directory = ROOT / 'properties/reports'
+    public = [json.loads((directory / f'dependent-public{suffix}.json').read_text())
+              for suffix in ('', '-fresh')]
+    require(all(set(r['subsets']) == set(steps) | {'stale'} for r in public),
+            'Incomplete dependent callback comparison')
+    callbacks = []
+    for step in steps + ['stale']:
+        cells = ''.join(f'<td>{r["subsets"][step]["exact"]}/{r["subsets"][step]["total"]}</td>'
+                        for r in public)
+        callbacks.append(f'<tr><th>{esc(step.replace("_", " "))}</th>{cells}</tr>')
+    return f'''<details class="prose" id="dependent-history">
+    <summary>Which number should a dependent filter test? · {matched} of {len(rows)} native paths matched every step</summary>
+    <p>Draw 3 and 1, then choose 2 between them. A test that requires an even result
+    must accept this callback. Filtering the first endpoint instead rejects it.
+    Run through ten accepted cases, observe an interval collapse on the next
+    callback of the unfiltered run and replay both intervals.</p>
+    <h3>Native traces and recordings</h3>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>Each cell counts exact matches in 20 trials. Two batches share one history,
+    leaving 133 distinct requests. These checks supplement the ranked families.</p>
+    <p><a href="{BLOB}/properties/reports/dependent-history-before.json">Before</a> ·
+    <a href="{BLOB}/properties/reports/dependent-history.json">Same inputs</a> ·
+    <a href="{BLOB}/properties/reports/dependent-history-fresh.json">Fresh seed</a> ·
+    <a href="{BLOB}/properties/reports/dependent-history-control.json">Disabled copy control</a></p>
+    <h3>Original Python and native Python</h3>
+    <p>The same public callback runs in isolated interpreters. A repaired predicate
+    reads three values on each of four unsuccessful replay attempts. Keeping an
+    incompatible third choice after collapse stops each attempt after two values.
+    The comparison covers callback arguments and outcomes on 152 distinct requests.
+    It does not add new worker scores.</p>
+    <table><thead><tr><th>Subset</th>
+    <th><a href="{BLOB}/properties/reports/dependent-public.json">First</a></th>
+    <th><a href="{BLOB}/properties/reports/dependent-public-fresh.json">Fresh</a></th>
+    </tr></thead><tbody>{''.join(callbacks)}</tbody></table>
+    <h3>Boundary and schedule rechecks</h3>
+    <p>477 executions include reduced witnesses and repeated inputs. There are
+    471 distinct requests. C and Lua still report errors outside signed 64-bit bounds.</p>
+    {supplemental_table('dependent-recheck', 'dependent-history-recheck.json', data, {
+        'dependent-meetings.json': 'Generated intervals',
+        'dependent-schedule.json': 'Seven budgets',
+        'whole-word-intervals.json': 'Whole-word intervals',
+        'c-dependent-1479251.json': 'Fresh cases and reductions'})}
+    <details><summary>Read the executable law</summary>{code}</details></details>'''
+
+
 def dependent_law(data):
     filename = 'dependent_schedule.py'
     source = (ROOT / 'properties' / filename).read_text()
@@ -3263,6 +3312,7 @@ def guide(items, branches, source, data):
     {legacy_sign_law(data)}
     {choice_kind_law(data)}
     {dependent_law(data)}
+    {dependent_history_law(data)}
     {float_interval_law(data)}
     {interval_law(report)}
     {cumulative(items, labels, report)}

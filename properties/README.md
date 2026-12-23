@@ -7982,3 +7982,71 @@ and 1478161 have disjoint requests. See [before](reports/list-precision-filter-b
 [after Lua](reports/list-precision-filter.json) and [fresh](reports/list-precision-filter-fresh.json).
 F288–F291 preserve the separate failures. The new laws leave the
 fixed-prefix, variable-marker, scalar and list schedule checks intact.
+
+## Dependent interval histories
+
+[The law](dependent_history.py) draws two integer endpoints, then a third
+integer inside their inclusive interval. It varies the outer bounds across
+the small-pool cutoff and near ±2⁵³, the seed, a divisor and the valid
+budget. It selects histories where the interval collapses between calls
+ten and eleven and the third draw changes. This is an observable condition.
+A trace alone cannot establish the internal source of a repeated value.
+
+The pinned [span selection](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3613-L3680)
+and [proposal repair](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3528-L3554)
+motivate these checks. [Independent constraints](oracle.py) include both
+endpoint draws and the sorted dynamic interval, even when it is a singleton.
+Replay expectations use the pinned writer on singleton tuples and check
+the actual callback on each resulting blob.
+
+| Subset | Parent | Constraint |
+|---|---|---|
+| before_copy | dependent-history | Ten valid cases match the longer prefix |
+| copy | dependent-history | Case eleven has equal endpoints and a new third value |
+| filtered | dependent-history | Filter the third value, preserve the first ten choice tapes and replace rejected cases |
+| original | dependent-history | Replay the tenth triple and fail at its third value |
+| reverse | dependent-history | Exchange the endpoints, preserving the third interval |
+| repair | dependent-history | Raise the threshold on the same recording by one |
+| collapsed | dependent-history | Replay the singleton with fresh choice constraints |
+| stale | dependent-public | Retain the previous third value after collapse and stop each attempt before returning it |
+
+The [public comparison](dependent_public.py) also runs the first seven
+subsets using [one callback](../baselines/python_replay.py) under the
+original and native imports. It compares draw sequences and termination,
+including four attempts on a replay miss. The worker checks independently
+compare choice metadata, full generation traces and canonical recordings.
+Use --subset with either script. Run from properties with the pinned
+oracle installed and native workers built.
+
+```sh
+python dependent_history.py --worker c ../implementations/c/build/worker \
+  --worker lua 'lua ../implementations/lua/worker.lua' \
+  --worker java 'sh ../implementations/java/worker.sh' \
+  --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py' \
+  --out /tmp/dependent-history.json
+python dependent_public.py
+python -m unittest test_dependent_history test_dependent_schedule
+```
+
+Use seed 1479001 (default) and --seed 1479137. Compare
+[before](reports/dependent-history-before.json), [recheck](reports/dependent-history.json)
+and [fresh](reports/dependent-history-fresh.json). The [public](reports/dependent-public.json)
+[reports](reports/dependent-public-fresh.json) overlap with the worker
+inputs and are scored separately. F292–F294 retain the predicate, replay
+and unsigned cases. The [prior schedule](dependent_schedule.py) remains
+independently runnable and exercises budgets including one and two.
+
+For the [C mutation control](reports/dependent-history-control.json),
+disable the five proposals in a temporary source file. The ten short
+prefixes and forty replays still match. Every longer and filtered history
+diverges at a choice node. This control contributes no native score.
+Run from properties using the same compiler and json-c setup as the C worker.
+
+```sh
+cd ../implementations/c
+sed 's/attempts = 5;/attempts = 0;/' hegel.c > build/no-copy.c
+cc -O2 -I. -std=c11 -ffp-contract=off worker.c build/no-copy.c -ljson-c -lm -lz -o build/no-copy
+cd ../../properties
+python dependent_history.py --worker c-no-copy ../implementations/c/build/no-copy --out /tmp/no-copy.json
+```

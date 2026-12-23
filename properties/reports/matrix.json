@@ -20140,7 +20140,7 @@
  "revisions": {
   "ada": "d1df63623beed46e121d53a88d9b38c3e101f7df",
   "blood": "1e1111589d38fc058952f9c9f9124dea05970aa7",
-  "c": "6e6400a419907c4472b80ba1e1705e6066eb2495",
+  "c": "e48d9aaf63022585b9cc6041ce1a841978768c78",
   "clever": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
@@ -20153,7 +20153,7 @@
   "fsharp": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "go": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "haskell": "be90067fc45359ec7ffc7ec1486adc07188817b1",
-  "java": "0a94b73d021eaf8afa64e4e3e7b52dee9d1f49af",
+  "java": "e48d9aaf63022585b9cc6041ce1a841978768c78",
   "julia": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "kotlin": "b371b7b7d0f69e45340c26198dc1642e0c788e97",
   "lean": "41cdc253cf3b61b52534715171a3df2cc656285e",
@@ -20167,7 +20167,8 @@
   "odin": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "pascal": "d1df63623beed46e121d53a88d9b38c3e101f7df",
   "prolog": "d1df63623beed46e121d53a88d9b38c3e101f7df",
-  "python": "41cdc253cf3b61b52534715171a3df2cc656285e",
+  "python": "e48d9aaf63022585b9cc6041ce1a841978768c78",
+  "python-frontend": "e48d9aaf63022585b9cc6041ce1a841978768c78",
   "racket": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "rattle": "0a7a645445d37bd3890f27dd668b67d6e6f4c2d7",
   "rust": "1e1111589d38fc058952f9c9f9124dea05970aa7",
@@ -22883,48 +22884,36 @@
    },
    "dependent": {
     "differences": 0,
-    "error": {
-     "index": 18,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-compact": {
     "differences": 0,
-    "error": {
-     "index": 978,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 234,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-pool": {
     "differences": 0,
     "error": {
-     "index": 984,
+     "index": 985,
      "message": "unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 2,
+    "matched": 4
    },
    "dependent-span": {
     "differences": 0,
     "error": {
-     "index": 396,
+     "index": 398,
      "message": "unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 2,
+    "matched": 4
    },
    "dependent-unsigned": {
     "differences": 0,

@@ -5141,3 +5141,44 @@ python differential.py --vary-budget --cases 24 --seed 1478251 \
   --family list-boundaries --family fixed-vector-copies \
   --out /tmp/lists.json --worker ../implementations/c/build/worker
 ```
+
+### Dependent intervals and changed predicates
+
+The [new law](properties/README.md#dependent-interval-histories) checks
+seven steps with hegeltest 0.6.1 and libhegel 0.53.8. Native C, Lua,
+Java and both Python paths each matched 70 trials in each of
+[two](properties/reports/dependent-history.json) [batches](properties/reports/dependent-history-fresh.json).
+The batches share one history and cover 133 distinct worker inputs.
+The separate [Python original comparison](baselines/README.md#dependent-intervals)
+adds a stale-choice control. These measurements leave other paths
+unscored on the new law.
+
+The [ranked matrix](properties/reports/matrix.json) rerun matched 266 of
+1,020 for C with 754 errors. Java and both Python paths retained 1,020
+matches each. The standalone C verifier now checks all runs in fixtures.json
+and extra.json, covering 348 successful generation runs and 174 final
+failure replays. It does not verify those 174 shrink schedules.
+
+The [supplemental recheck](properties/reports/dependent-history-recheck.json)
+retains all executions, including reductions and repeated requests.
+There are 471 distinct requests among 477 executions. C and Lua each
+matched 278 with 199 errors outside their signed domains. Java and both
+Python paths matched 477. No supplemental trials enter the ranking.
+
+| Source | Executions | C and Lua matches per path |
+|---|---:|---:|
+| [Generated intervals](properties/reports/dependent-meetings.json) | 192 | 134 |
+| [Whole-word intervals](properties/reports/whole-word-intervals.json) | 96 | 6 |
+| [Prior seven-budget schedule](properties/reports/dependent-schedule.json) | 42 | 35 |
+| [Fresh cases and reductions](properties/reports/c-dependent-1479251.json) | 147 | 103 |
+
+From properties, reproduce the 144 fresh inputs and three reductions with
+the following command. Then pass the four sources above in order to
+report_matrix.py with the five worker arguments and --out from the law.
+
+```sh
+python differential.py --vary-budget --cases 24 --seed 1479251 \
+  --family dependent --family dependent-edges --family dependent-span \
+  --family dependent-compact --family dependent-pool --family dependent-unsigned \
+  --out /tmp/c-dependent.json --worker ../implementations/c/build/worker
+```

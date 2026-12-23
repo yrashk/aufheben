@@ -103,8 +103,41 @@ def divergence(p):
     return dict(calls=calls, lines=lines, status=status)
 
 
+def dependent(request):
+    p = request["program"]
+    calls = []
+    integers = g.integers(p["lo"], p["hi"])
+
+    def prop(tc):
+        values = []
+        calls.append(values)
+        values.append(tc.draw(integers))
+        values.append(tc.draw(integers))
+        x = tc.draw(g.integers(min(values), max(values)))
+        values.append(x)
+        tc.assume(x % p.get("multiple_of", 1) == 0)
+        if "fail_at" in p and x >= p["fail_at"]:
+            raise AssertionError("interval")
+
+    try:
+        h.run(prop, database=None, seed=request.get("seed", 0), test_cases=request.get("budget", 1),
+              suppress_health_check=[h.HealthCheck.filter_too_much] if p.get("suppress_filter") else [],
+              reproduce_blob=request.get("blob"))
+    except h.DidNotReproduce:
+        status = "miss"
+    except AssertionError as exc:
+        if exc.args != ("interval",):
+            raise
+        status = "failure"
+    else:
+        status = "returned"
+    return dict(calls=calls, status=status)
+
+
 if __name__ == "__main__":
     for line in sys.stdin:
         program = json.loads(line)
         check = divergence if "actions" in program else replay
+        if program.get("program", {}).get("kind") == "dependent":
+            check = dependent
         print(json.dumps(check(program)), flush=True)

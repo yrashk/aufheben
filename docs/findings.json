@@ -2527,6 +2527,27 @@
       "title": "C charged list markers against the element limit",
       "case": "Seed 7924047625001163313, budget one. Draw zero to 32 copies of zero.",
       "body": "The [reduced request](properties/reports/c-lists-1478251-before.json) exposed a capacity check before generation. A variable list can use one continuation per element and a final stop. The C case now reserves 65 markers in addition to its 64 ordinary choices. The [rerun](properties/reports/c-lists-1478251.json) matched all 24 boundary cases. Recompile C callers because the result buffer grew."
+    },
+    {
+      "id": "F292",
+      "category": "Integers",
+      "title": "Python filtered the first endpoint instead of the derived draw",
+      "case": "Seed 0, interval 0 through 4, budget 11. Require an even result.",
+      "body": "Callback four draws [3, 1, 2]. The native Python engine rejected 3 while the public frontend and pinned engine accepted 2. The [first comparison](properties/reports/dependent-history-before.json) identified a verdict difference in all ten filtered histories. Testing the third draw restored [all ten](properties/reports/dependent-history.json). The original Python binding also matched the [same-input public comparison](properties/reports/dependent-public.json)."
+    },
+    {
+      "id": "F293",
+      "category": "Replay",
+      "title": "Dependent replay needs the new interval",
+      "case": "Seed 0, interval 0 through 4. Callback ten draws [2, 1, 2] and callback eleven draws [1, 1, 1].",
+      "body": "The C worker originally rejected the program. A copied endpoint can narrow the last interval. C now repairs a generated proposal and rejects an incompatible saved tape such as [1, 1, 2]. Java and both native Python workers also gained dependent replay. [The public comparison](properties/reports/dependent-public.json) checks the partial callback separately from a repaired predicate."
+    },
+    {
+      "id": "F294",
+      "category": "Integers",
+      "title": "Unsigned dependent bounds still exceed the C and Lua domains",
+      "case": "Seed 11250731375975839467, budget one. Draw two endpoints from 2⁶³ through 2⁶³ + 1, then a number between them.",
+      "body": "**Open.** The [reduced program](properties/reports/c-dependent-1479251.json) requires values beyond signed 64-bit integers. All 24 unsigned requests in the fresh C batch returned unsupported. The [same-input recheck](properties/reports/dependent-history-recheck.json) retains errors for C and Lua. Java and both Python paths matched all four campaigns."
     }
   ]
 }

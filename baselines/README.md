@@ -649,3 +649,16 @@ Swift each made an extra final confirmation on ten replays. Clojure's ten
 replay traces equalled its searches. The hiasinho Ruby adapter skipped all
 ten inputs because it lacks affine maps. Only the native workers ran the
 eight changed-program and control probes.
+
+### Dependent intervals
+
+From properties run `python dependent_public.py` and repeat with
+`--seed 1479137`. The [driver](python_replay.py) uses CPython 3.12.14
+with -I for unmodified hegeltest 0.6.1 and libhegel 0.53.8 and -S for
+the local Python adaptation. It matched all 80 calls to the runner
+in each [first](../properties/reports/dependent-public.json) and
+[second](../properties/reports/dependent-public-fresh.json) batch,
+152 distinct requests. Seven subsets share worker inputs. The eighth
+checks four incomplete replay attempts after the endpoints collapse.
+Only callback arguments and outcomes are scored here. The independent
+worker reports cover choice nodes and recording bytes.
