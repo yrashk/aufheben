@@ -22,3 +22,8 @@ The shared [float generator](../prolog/floats.pl) applies open endpoints
 at the declared width. The [property object](properties.lgt) checks the
 projected SWI float in both widths. The protocol retains the underlying
 binary64 choice separately.
+
+The `float_blob/2` and `replay_float/3` messages use the shared
+[single-float codec](../prolog/float_tape.pl). The property can inspect
+the projected value after validation. The JSON worker also reports the
+raw choice and its exact payload.

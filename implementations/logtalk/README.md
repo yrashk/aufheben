@@ -33,8 +33,8 @@ another property.
 
 Load [loader.pl](loader.pl) with the SWI-Prolog integration. The examples
 in [properties.lgt](properties.lgt) include replay against a changed
-predicate. This replay checks a value directly. It does not decode
-failure blobs or shrink counterexamples.
+predicate. The `replay/3` message checks a value directly.
+A separate message handles single-float blobs.
 
 ## Nested Boolean properties
 
@@ -103,6 +103,24 @@ preserve its sign and payload. Other values are SWI floats.
 
 The [examples](properties.lgt) repeat this check with width 64.
 
+## Replay the same choice at two widths
+
+```logtalk
+:- object(saved_float).
+    :- public(run/0).
+    run :-
+        {Any = _{}, Limited = _{hi:1.0}},
+        hegel::float_blob(1.0000000596046448, Blob),
+        hegel::replay_float(floating(64,Any), Blob, 1.0000000596046448),
+        hegel::replay_float(floating(32,Any), Blob, 1.0),
+        \+ hegel::replay_float(floating(32,Limited), Blob, _).
+:- end_object.
+```
+
+The binary32 property receives 1.0. With an upper bound of 1.0 the
+saved choice is too large, so replay fails before rounding. This
+example appears in the [object tests](properties.lgt).
+
 ## Reproduce
 
 Tested on Logtalk 3.104.0 with SWI-Prolog 9.2.9. Set the standard
@@ -117,5 +135,5 @@ The worker matched all 24 ranked IP address and UUID histories.
 Its trace endpoint shares the [SWI-Prolog engine](../prolog/README.md).
 The four Boolean stream campaigns matched 192 histories and
 1,024 callbacks. The object tests exercise property dispatch separately. Scalar filters
-and exhaustion are supported by the shared endpoint. Failure blobs,
+and exhaustion are supported by the shared endpoint. Replay beyond a single float,
 general shrinking and variable-length sequences remain open.

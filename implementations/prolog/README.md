@@ -87,6 +87,25 @@ binary64 choice exceeds the binary32 range. `run/6` keeps that original
 choice in `floating(Constraints,Raw)` while the property sees the
 projected value.
 
+## Replay a floating-point choice
+
+Use `float_blob/2` with the raw value from a trial. The same saved
+choice can yield different results at different widths.
+
+```prolog
+replay_example :-
+    float_blob(1.0000000596046448, Blob),
+    replay_float(floating(64,_{}), Blob, 1.0000000596046448),
+    replay_float(floating(32,_{}), Blob, 1.0),
+    \+ replay_float(floating(32,_{hi:1.0}), Blob, _).
+```
+
+The original number lies halfway between 1.0 and its next binary32
+neighbor. Rounding to even gives 1.0. The last goal succeeds because
+the saved number exceeds the new upper bound, so replay fails before
+rounding. The JSON worker accepts a single raw or zlib-compressed float
+record and returns its original bits in an uncompressed blob.
+
 ## Reproduce
 
 With SWI-Prolog 9.2.9 and its core packages, run from this directory.
@@ -99,10 +118,11 @@ swipl -q -s tests.pl -g verify -t halt -- ../../fixtures/*.json ../../fixtures/o
 
 The [verifier](tests.pl) matched 337 frozen histories and 11,016 callbacks,
 skipping 402 histories. The JSON-lines worker supports scalar generation,
-weighted Booleans, addresses, UUIDs, filters and exhaustion. The ranked sample matched all 24 IP and UUID histories, including
+weighted Booleans, addresses, UUIDs, floats, filters and exhaustion.
+The ranked sample matched all 24 IP and UUID histories, including
 IPv4 prefix boundaries, and all 18 product, affine-copy and tuple-copy
 histories. The four Boolean stream campaigns matched 192 histories and
 1,024 callbacks. With each budget raised to 24, the same 192 histories
 matched through the mutation phase. The [Logtalk API](../logtalk/README.md) shares this engine.
-Counterexamples are unshrunk. Failure tapes, replay, variable-length collection
-mutation and sequence traces are still open.
+Counterexamples are unshrunk. Replay beyond a single float, variable-length
+collection mutation and sequence traces are still open.

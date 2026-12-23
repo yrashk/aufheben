@@ -1,6 +1,7 @@
 :- module(protocol, [serve/1, answer/2]).
 :- use_module(aufheben).
 :- use_module(ieee).
+:- use_module(floats,[replay_choice/4]).
 :- use_module(library(http/json)).
 :- use_module(library(readutil)).
 :- use_module(library(apply)).
@@ -62,6 +63,12 @@ result(passed(_), _{status:pass}).
 result(unsatisfiable, _{status:unsatisfiable}).
 result(filtered, _{status:health_check,check:filter_too_much}).
 
+answer(Q,_{event:Event,blob:Blob}) :-
+    get_dict(op,Q,"replay"), !,
+    P=Q.program, P.kind="float", generator(P.kind,P,G),
+    replay_choice(G,Q.blob,Value,Choice),
+    Choice=floating(_,Raw), float_blob(Raw,Blob),
+    event(trial(Value,fail,[Choice]),Generated), Event=Generated.put(phase,final).
 answer(Q,_{trace:Trace,result:Result}) :-
     (\+ get_dict(op,Q,_) ; Q.op="run"), P=Q.program, generator(P.kind,P,G),
     (get_dict(budget,Q,Budget) -> true ; Budget=32),

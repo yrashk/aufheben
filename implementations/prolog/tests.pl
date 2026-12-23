@@ -54,7 +54,31 @@ float_tests :-
     real(64,0xfff0000000000123,Nan), draw_hex(Nan,["f64","fff0000000000123"]),
     real(64,1,5.0e-324), pattern(64,5.0e-324,1).
 
+replay_tests :-
+    Raw = 1.0000000596046448,
+    float_blob(Raw,Blob), Blob="AAEAAAACAAAAEAAA8D8=",
+    replay_float(floating(64,_{}),Blob,Raw),
+    replay_float(floating(32,_{}),Blob,1.0),
+    % Validate before projecting to 1.0, even though 1.0 itself fits.
+    \+ replay_float(floating(32,_{hi:1.0}),Blob,_),
+    \+ replay_float(floating(32,_{lo:1.0,lo_open:true}),Blob,_),
+    Compressed="AXicY2RgYGACYgEGhg/2AAKbAUM=",
+    answer(_{op:"replay",program:_{kind:"float",width:32},blob:Compressed},Reply),
+    Reply.blob=Blob, Event=Reply.event,
+    Event.phase=final, Event.verdict=fail, Event.draws=[["f64","3ff0000000000000"]],
+    [Node]=Event.choice_nodes, Node.value=Raw,
+    forall(member(X,[-0.0,0.0,1.0Inf,-1.0Inf,5.0e-324,nan(0xfff0000000000123)]),
+        (float_blob(X,B),replay_float(floating(64,_{}),B,X))),
+    float_blob(-0.0,Zero), \+ replay_float(floating(64,_{lo:0.0}),Zero,_),
+    float_blob(5.0e-324,Tiny), \+ replay_float(floating(32,_{}),Tiny,_),
+    float_blob(nan(0x7ff8000000000123),Nan), \+ replay_float(floating(64,_{hi:1}),Nan,_),
+    % Missing, non-float, trailing and truncated compressed records.
+    forall(member(Bad,["AAAAAAA=","AAEAAAABAAAAAAAAAAA=",
+                       "AAEAAAACAAAAAAAAAAAA","AXicY2RgYGBiAIMP9gACSw=="]),
+           \+ replay_float(floating(64,_{}),Bad,_)).
+
 tests :-
+    replay_tests,
     float_tests,
     address_tests,
     Nested = tuple([boolean(0.0),tuple([boolean(1.0),boolean(0.5)]),boolean(0.25)]),

@@ -57,4 +57,18 @@ one step inward at the requested width before drawing. Both signs of
 zero count as one value when excluding a bound. During binary64
 boundary sampling, the successor of negative zero is positive zero.
 The worker records the binary64 choice and the projected callback bits
-separately. Float replay and shrinking remain open.
+separately. Float shrinking remains open.
+
+## Single-float replay
+
+[float_tape.pl](float_tape.pl) uses SWI’s Base64 and zlib libraries.
+It checks the envelope, the choice count of one, the float tag and the
+eight little-endian bytes of the raw binary64 word. The decoder limits
+inflation to one byte beyond the expected 13-byte payload. The generator
+then checks the raw choice against the current domain and applies the
+same projection used for fresh draws. Encoding always emits an
+uncompressed envelope.
+
+Both workers matched all 36 [bounds probes](../../properties/float_bounds.py)
+and 66 [rounding probes](../../properties/float_rounding.py). The latter
+test both sides of binary32 midpoints and the transition to overflow.

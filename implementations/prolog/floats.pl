@@ -1,14 +1,24 @@
-:- module(floats, [float_draw/6]).
+:- module(floats, [float_draw/6, replay_choice/4]).
 :- use_module(ieee).
+:- use_module(float_tape).
 :- use_module(sampler).
 :- use_module(library(lists)).
 :- use_module(library(apply)).
 
 % Restore the caller's arithmetic policy before invoking the property.
 float_draw(W,P,X,Nodes,S0,S) :-
+    with_ieee(trial(W,P,X,Nodes,S0,S)).
+
+% Validate the saved binary64 value before rounding to the public width.
+replay_choice(floating(W,P),Blob,X,floating(C,Raw)) :-
+    read_float_bits(Blob,Bits),
+    with_ieee((domain(W,P,D), real(64,Bits,Raw), valid(D,Raw),
+               constraints(D,C), project(D,Raw,X))).
+
+with_ieee(Goal) :-
     current_prolog_flag(float_overflow,Old),
     setup_call_cleanup(set_prolog_flag(float_overflow,infinity),
-        once(trial(W,P,X,Nodes,S0,S)), set_prolog_flag(float_overflow,Old)).
+        once(Goal), set_prolog_flag(float_overflow,Old)).
 
 trial(W,P,X,[floating(C,Raw)],S0,S) :-
     domain(W,P,D), constraints(D,C),

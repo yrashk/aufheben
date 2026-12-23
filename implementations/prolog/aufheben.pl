@@ -1,8 +1,9 @@
-:- module(aufheben, [check/5, run/6, draw/4]).
+:- module(aufheben, [check/5, run/6, draw/4, replay_float/3]).
 :- use_module(sampler).
 :- use_module(products).
 :- use_module(addresses).
 :- use_module(floats).
+:- reexport(float_tape,[float_blob/2]).
 :- use_module(library(lists)).
 :- meta_predicate check(+, +, +, 1, -).
 :- meta_predicate run(+, +, +, 2, -, -).
@@ -51,3 +52,5 @@ generate(pair(A,B),X-Y,Nodes,R0,R) :-
     generate(A,X,L,R0,R1), generate(B,Y,M,R1,R), append(L,M,Nodes).
 generate(G,X,Nodes,R0,R) :- address(G,X,Nodes,R0,R).
 generate(floating(W,P),X,Nodes,R0,R) :- float_draw(W,P,X,Nodes,R0,R).
+
+replay_float(G,Blob,Value) :- replay_choice(G,Blob,Value,_).
