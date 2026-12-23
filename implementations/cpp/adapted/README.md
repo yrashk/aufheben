@@ -63,9 +63,8 @@ stale blob after raising the threshold. See the [saved list checks](../../../pro
 
 After building, run `implementations/cpp/build/adapted-worker fixtures`
 from the repository root for standalone verification. It compares full
-traces and independently replays the failures. The selection omits text,
-binary, network and UUID programs, including
-composites containing excluded generators.
+traces and independently replays the failures. All frozen programs must run.
+Unknown generators fail verification.
 
 The [collection campaign](../../../properties/README.md#precision-in-unique-collections)
 uses signed 64-bit integer elements and a wider sum. The portable worker
@@ -119,3 +118,11 @@ a child generator to the branch factory. Both arms must produce the
 same type. The [native test](test.cpp) sums two child values and
 replays a discarded first leaf. The [worker](worker.cpp) retains the
 whole tree and projects each tuple to JSON without a mapping span.
+
+## Text, binary and identifiers
+
+The adapted handles expose `text`, `characters`, `binary`, `ip_addresses`
+and `uuids`. Strings are UTF-8 and binary values are byte vectors.
+The worker converts IPv6 and UUID strings to the portable hexadecimal
+format. A network prefix restricts an IPv4 draw to the corresponding
+integer interval. A nil UUID option adds a weighted Boolean decision.

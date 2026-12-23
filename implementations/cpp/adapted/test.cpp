@@ -202,6 +202,17 @@ int main() {
         },{},{"AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo="});
         assert(false);
     } catch (const Found& f) { assert(f.value==3); }
+    hegel::test([](hegel::TestCase& tc) {
+        auto ch=tc.draw(gs::characters({.min_codepoint=0x1f680,.max_codepoint=0x1f680}));
+        assert(ch=="🚀");
+        auto repeated=tc.draw(gs::text({.min_size=2,.max_size=2,.alphabet=ch}));
+        assert(repeated==ch+ch);
+        assert(tc.draw(gs::binary({5,5})).size()==5);
+        assert(tc.draw(gs::ip_addresses({4})).find('.')!=std::string::npos);
+        assert(tc.draw(gs::ip_addresses({6})).find(':')!=std::string::npos);
+        auto id=tc.draw(gs::uuids({4}));
+        assert(id.size()==36 && id[14]=='4');
+    },{.test_cases=24,.seed=195});
     Arrays_DrawsExactlyNInRange();
     Arrays_NestsInsideOtherGenerators();
     Validation_VectorsMaxSizeLessThanMinSize();

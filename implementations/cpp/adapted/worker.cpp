@@ -125,6 +125,21 @@ void draw_collection(const hegel::TestCase& tc,const json& p,json& draws) {
 
 void validate(const json& p, bool child = false) {
     const auto& kind = p.at("kind");
+    if (kind=="binary" || kind=="text") {
+        if (p.size()!=(kind=="text" && p.contains("alphabet") ? 4 : 3) ||
+            number(p.at("minimum"))>number(p.at("maximum"))) throw std::invalid_argument("invalid size");
+        return;
+    }
+    if (!child && kind=="characters" && p.size()==6 &&
+        number(p.at("min_codepoint"))<=0x10ffff && number(p.at("max_codepoint"))<=0x10ffff) return;
+    if (!child && kind=="ipv4") {
+        if (p.size()==1) return;
+        auto base=number(p.at("base")),prefix=number(p.at("prefix"));
+        if (p.size()==3 && base<=UINT32_MAX && prefix<=32 && !(base & ((1ULL<<(32-prefix))-1))) return;
+    }
+    if (!child && kind=="ipv6" && p.size()==2 && p.at("mixed").is_boolean()) return;
+    if (!child && kind=="uuid" && p.size()==3 && number(p.at("version"))<=5 &&
+        (!p.at("allow_nil").get<bool>() || !number(p.at("version")))) return;
     if (!child && collection_program(kind)) return;
     if (!child && kind=="tree" && p.size()==5) {
         validate({{"kind","integer"},{"lo",p.at("lo")},{"hi",p.at("hi")}},true);
@@ -176,6 +191,24 @@ template<class T> Handle compiled_integer(const json& p) {
 
 Handle compile(const json& p) {
     const auto& kind=p.at("kind");
+    if (kind=="binary") {
+        auto bytes=gs::binary({number(p.at("minimum")),number(p.at("maximum"))});
+        return new WireGenerator(bytes.label(),[bytes](const hegel::TestCase& tc) {
+            return json::array({"bytes",engine::detail::base64(bytes.do_draw(tc))});
+        });
+    }
+    if (kind=="text") {
+        gs::TextParams params{.min_size=number(p.at("minimum")),.max_size=number(p.at("maximum"))};
+        if (p.contains("alphabet")) params.alphabet=p.at("alphabet").get<std::string>();
+        return project(gs::text(params));
+    }
+    if (kind=="characters") {
+        return project(gs::characters({.codec=p.at("codec").get<std::string>(),
+            .min_codepoint=p.at("min_codepoint").get<uint32_t>(),
+            .max_codepoint=p.at("max_codepoint").get<uint32_t>(),
+            .include_characters=p.at("include_characters").get<std::string>(),
+            .exclude_characters=p.at("exclude_characters").get<std::string>()}));
+    }
     if (kind=="tree") {
         auto leaf=compile({{"kind","integer"},{"lo",p.at("lo")},{"hi",p.at("hi")}});
         return gs::recursive(leaf,[](auto child) {
@@ -214,7 +247,31 @@ Handle compile(const json& p) {
 
 void draw_program(const hegel::TestCase& tc, const json& p, json& draws) {
     const auto& kind = p.at("kind");
-    if (collection_program(kind)) {
+    if (kind=="uuid") {
+        auto version=number(p.at("version"));
+        bool nil=p.at("allow_nil").get<bool>() && tc.draw(gs::weighted_booleans(0.1));
+        auto value=nil ? std::string(32,'0') : tc.draw(version ? gs::uuids({int(version)}) : gs::uuids());
+        std::erase(value,'-');
+        draws.push_back(value);
+    } else if (kind=="ipv4" && p.contains("base")) {
+        auto base=number(p.at("base"));
+        auto last=base+(1ULL<<(32-number(p.at("prefix"))))-1;
+        draws.push_back(engine::detail::address_string(AF_INET,tc.draw(gs::integers<uint64_t>({base,last}))));
+    } else if (kind=="ipv4" || kind=="ipv6") {
+        auto gen=kind=="ipv4" ? gs::ip_addresses({4}) :
+            p.at("mixed").get<bool>() ? gs::ip_addresses() : gs::ip_addresses({6});
+        auto value=tc.draw(gen);
+        if (value.find(':')!=std::string::npos) {
+            unsigned char bytes[16];
+            if (inet_pton(AF_INET6,value.c_str(),bytes)!=1) throw std::runtime_error("invalid IPv6");
+            value.clear();
+            for (auto b:bytes) {
+                value+="0123456789abcdef"[b>>4];
+                value+="0123456789abcdef"[b&15];
+            }
+        }
+        draws.push_back(value);
+    } else if (collection_program(kind)) {
         draw_collection(tc,p,draws);
     } else if (kind == "constant") {
         draws.push_back(tc.draw_silent(gs::just(p.at("value"))));
@@ -248,7 +305,8 @@ json execute(const json& request) {
     const auto& p = request.at("program");
     validate(p);
     std::optional<Handle> composite;
-    if (p.at("kind")=="tuple" || p.at("kind")=="branch" || p.at("kind")=="sequence" || p.at("kind")=="tree")
+    if (p.at("kind")=="tuple" || p.at("kind")=="branch" || p.at("kind")=="sequence" || p.at("kind")=="tree" ||
+        p.at("kind")=="text" || p.at("kind")=="binary" || p.at("kind")=="characters")
         composite=compile(p);
     json draws, trace = json::array(), result = {{"status","pass"}};
     auto property = [&](hegel::TestCase& tc) {
@@ -295,30 +353,13 @@ json execute(const json& request) {
 }
 }
 
-// Verify the supported frozen subset without using Python or libhegel.
-// Reject unknown kinds even when the test directory contains valid cases.
-bool in_scope(const json& p) {
-    static const std::set<std::string> excluded={"uuid","text","binary",
-        "ipv4","ipv6"};
-    if (excluded.contains(p.at("kind").get<std::string>())) return false;
-    if (p.at("kind")=="sequence") return in_scope(p.at("element"));
-    if (p.at("kind")=="tuple" || p.at("kind")=="branch") {
-        for (const auto& part : p.at("parts")) if (!in_scope(part)) return false;
-    }
-    return true;  // execute() rejects any unrecognized program.
-}
-
 void verify_corpus(const std::filesystem::path& root) {
-    size_t runs=0,calls=0,replays=0,skipped=0;
+    size_t runs=0,calls=0,replays=0;
     for (const auto& entry:std::filesystem::recursive_directory_iterator(root)) {
         if (entry.path().extension()!=".json") continue;
         auto corpus=json::parse(std::ifstream(entry.path()));
         for (const auto& item:corpus.at("runs")) {
             const auto& p=item.at("program");
-            if (!in_scope(p)) {
-                ++skipped;
-                continue;
-            }
             auto budget=item.contains("budget") ? item.at("budget") : corpus.at("settings").at("test_cases");
             auto actual=execute({{"program",p},{"seed",item.at("seed")},{"budget",budget}});
             const auto& expected=item.at("result");
@@ -336,7 +377,7 @@ void verify_corpus(const std::filesystem::path& root) {
     }
     if (!runs || !replays) throw std::runtime_error("empty corpus coverage");
     std::cout << runs << " runs, " << calls << " calls, " << replays
-              << " replays, " << skipped << " outside selection\n";
+              << " replays\n";
 }
 
 int main(int argc,char** argv) {

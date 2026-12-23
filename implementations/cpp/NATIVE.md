@@ -111,3 +111,11 @@ passes adapted handles to the shared C++ tree generator. The adapted
 tuple generator draws the two child handles. Its JSON conversion must
 preserve the original tuple span. An additional map changed later
 mutations in [12 of 48 histories](../../properties/reports/cpp-tree-map-before.json).
+
+### Value generators
+
+The [value handles](adapted/include/hegel/generators/values.h) are local
+C++ additions. Each implements the adapted generator interface and draws
+through the same native sampler as the standalone frontend. The worker
+uses these handles for character filters, text, bytes, IP addresses and
+UUIDs. The verifier now checks every frozen run without a skip list.
