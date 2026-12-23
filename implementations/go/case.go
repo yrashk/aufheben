@@ -29,7 +29,7 @@ type testCase struct {
 	drawLimit    int
 	nodes        []node
 	prefix       []any
-	treeStops    []int
+	forcedSlots  []int
 	groups       [][]span
 	labels       map[label]int
 	stack        []frame
@@ -158,6 +158,9 @@ func (tc *testCase) rawInteger(lo, hi int64, dep bool) int64 {
 	return v
 }
 func (tc *testCase) boolean(q float64, forced, v, coll bool) bool {
+	if coll && forced && tc.rng == nil {
+		tc.forcedSlots = append(tc.forcedSlots, len(tc.nodes))
+	}
 	if !forced {
 		if i := len(tc.nodes); i < len(tc.prefix) {
 			v = tc.prefix[i] != false
@@ -225,18 +228,18 @@ func (tc *testCase) tape() []any {
 // A failure may occur before the last recorded choice. Validate only the
 // consumed prefix on replay, but require exact shape for shrink candidates.
 func (tc *testCase) matchesReplay(prefix []any) bool {
-	// Tree stops claim a position even if the source lacks that final
+	// Forced decisions claim a position even if the source lacks that final
 	// choice. Normalize only those slots, without changing the saved tape.
-	if len(tc.treeStops) != 0 {
+	if len(tc.forcedSlots) != 0 {
 		prefix = append([]any(nil), prefix...)
-		for _, i := range tc.treeStops {
+		for _, i := range tc.forcedSlots {
 			if i > len(prefix) {
 				return false
 			}
 			if i == len(prefix) {
-				prefix = append(prefix, false)
+				prefix = append(prefix, tc.nodes[i].Value)
 			} else {
-				prefix[i] = false
+				prefix[i] = tc.nodes[i].Value
 			}
 		}
 	}

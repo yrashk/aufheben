@@ -24,7 +24,7 @@ module Hegel
     end
 
     def invoke(stream, tape, phase, eligible = nil, partial = false, choice_limit: nil)
-      tc = TestCase.new(stream, tape, choice_limit:)
+      tc = TestCase.new(stream, tape, choice_limit:, replaying: phase == "final")
       verdict = "pass"
       failure = nil
       begin

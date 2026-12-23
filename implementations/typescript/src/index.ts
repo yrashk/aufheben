@@ -86,7 +86,7 @@ export class TestCase {
     if (typeof record === "object" && "clone" in record) choices = record.clone;
     else if (record !== undefined || (this.tape && !this.rng))
       throw new InvalidReplay("expected a child stream");
-    const child = new TestCase(this.rng?.branch() ?? null, choices);
+    const child = new TestCase(this.rng?.branch() ?? null, choices, this.replaying);
     child.depth = this.depth + 1;
     this.nodes.push({ type: "clone", value: child.nodes, was_forced: false,
       constraints: { spans: child.childSpans } });
@@ -114,6 +114,7 @@ export class TestCase {
   constructor(
     private rng: Stream | null,
     private tape?: Choice[],
+    private replaying = false,
   ) {}
   draw<T>(generator: Generator<T>): T {
     const kind = generator.schema?.type;
@@ -281,7 +282,7 @@ export class TestCase {
     const forced = expected !== undefined;
     const prefix = this.tape?.[this.nodes.length];
     const value =
-      this.tape && !this.rng
+      this.tape && !this.rng && !(this.replaying && collection && forced)
         ? prefix
         : (expected ??
           (prefix !== undefined
@@ -309,7 +310,7 @@ type Observer = (
   accepted?: boolean,
 ) => void;
 function invoke(fn: Property, rng: Stream | null, tape?: Choice[], partial = false, replaying = false): Outcome {
-  const tc = new TestCase(rng, tape);
+  const tc = new TestCase(rng, tape, replaying);
   let result: Outcome;
   try {
     fn(tc);

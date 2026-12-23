@@ -66,7 +66,8 @@ def replay_failure(p, encoded):
         if passing is None:
             raise
         consumed = node_values(passing["choice_nodes"])
-        if not matches(choices(encoded), consumed):
+        forced = {i for i, node in enumerate(passing["choice_nodes"]) if node["was_forced"]}
+        if not matches(choices(encoded), consumed, forced):
             raise
         return dict(event=passing, blob=blob(consumed))
     except oracle.ref.Counterexample as failure:

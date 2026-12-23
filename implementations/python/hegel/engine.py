@@ -55,7 +55,8 @@ class Case:
     def __init__(self, r, prefix=()):
         self.r = r
         self.prefix = prefix
-        self.forced_tree = set()
+        self.forced_slots = set()
+        self.replaying = False
         self.nodes = []
         self.spans = {}
         self.depth = 0
@@ -145,6 +146,8 @@ class Case:
         if a == b:
             return i < a
         forced = False if stop or i >= b else True if i < a else None
+        if forced is not None and self.replaying:
+            self.forced_slots.add(len(self.nodes))
         return self.boolean(probability(p), forced, True)
 
     def sized(self, p):
@@ -382,9 +385,9 @@ def mutate(case, rng, seen):
             yield prefix
 
 
-def matches(tape, consumed, forced_tree=()):
+def matches(tape, consumed, forced_slots=()):
     for i, y in enumerate(consumed):
-        if i in forced_tree:
+        if i in forced_slots:
             continue
         if i >= len(tape):
             return False
@@ -402,8 +405,9 @@ def matches(tape, consumed, forced_tree=()):
 def replay(p, encoded, *, fail_always=False):
     tape = choices(encoded)
     case = Case(None, tape)
+    case.replaying = True
     event = case.event(p, "final", fail_always=fail_always)
-    if not matches(tape, node_values(case.nodes), case.forced_tree):
+    if not matches(tape, node_values(case.nodes), case.forced_slots):
         raise ValueError("invalid choice shape or value")
     return event
 

@@ -210,7 +210,8 @@ module Hegel
       boolean: %w[11831254163728645249 14264759746430117512]
     }.freeze
 
-    def initialize(rng = nil, tape = nil, depth: 0, log: [], child_spans: [], choice_limit: nil)
+    def initialize(rng = nil, tape = nil, depth: 0, log: [], child_spans: [], choice_limit: nil, replaying: false)
+      @replaying = replaying
       @choice_limit = choice_limit
       @depth, @child_spans, @children = depth, child_spans, {}
       @rng, @tape = depth.zero? ? rng&.parameters : rng, tape
@@ -230,7 +231,7 @@ module Hegel
         raise ReproductionMismatch, "expected clone record"
       end
       spans = []
-      child = TestCase.new(@rng&.branch, record&.children, depth: @depth+1,
+      child = TestCase.new(@rng&.branch, record&.children, depth: @depth+1, replaying: @replaying,
                            log: @drawn_values, child_spans: spans)
       @interleaved = true unless @drawn_values.empty?
       @children[@nodes.length] = child
@@ -252,7 +253,7 @@ module Hegel
     # Each stream owns its cursor. A final callback may stop before any
     # branch has consumed all its records, even when siblings kept drawing.
     def replay_prefix
-      xs = normalize_tree_slots(@tape.first(@nodes.size))
+      xs = normalize_forced_slots(@tape.first(@nodes.size))
       @children.each { |i, child| xs[i] = Blob::CloneRecord.new(child.replay_prefix) }
       xs
     end
@@ -344,7 +345,9 @@ module Hegel
     def more(lo, hi, size, stop = false)
       return size < lo if lo == hi
       q = 1 - 1.0 / (2 + [[lo, 5].max, (hi-lo)/2.0].min)
-      boolean(q, stop || size >= hi ? false : size < lo ? true : nil, collection: true)
+      forced = stop || size >= hi ? false : size < lo ? true : nil
+      return forced_decision(q, forced) if @replaying && !forced.nil?
+      boolean(q, forced, collection: true)
     end
 
     # Laziness keeps proposal choices interleaved with case-stream creation.
