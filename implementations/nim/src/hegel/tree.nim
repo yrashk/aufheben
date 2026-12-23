@@ -1,6 +1,14 @@
 # Binary recursive generators. Keep the arity estimate across retries.
 type Retry = object of CatchableError
 
+proc forcedTreeStop(tc: TestCase) =
+  # A forced stop occupies one position independent of the recorded kind.
+  # Fill a missing final stop, but never fill a gap left by a required draw.
+  if tc.strict:
+    let i = tc.nodes.len
+    if i == tc.prefix.len: tc.prefix.add(%false)
+    elif i < tc.prefix.len: tc.prefix[i] = %false
+
 proc profile(target,depth:int,tail:float):tuple[boundary:int,middle,reachable:float] =
   const grow = 0.95
   if depth == 0: return (0,tail,1.0)
@@ -49,6 +57,7 @@ proc tree(tc:TestCase,p:JsonNode):JsonNode =
         let spec = profile(effective,depth,tail)
         q = if level < spec.boundary: 0.95 elif level == spec.boundary: spec.middle else: tail
     var branch:bool
+    if q == 0: tc.forcedTreeStop()
     tc.span("bool"): branch = tc.flag(q,if q == 0: 0 else: -1)
     if not branch:
       if leaves >= maximum: raise newException(Retry,"leaf limit")
@@ -66,7 +75,9 @@ proc tree(tc:TestCase,p:JsonNode):JsonNode =
       let forced = reprices >= 2
       var retry = leaves*2 < effective and effective.float <= 2*profile(effective,depth,0).reachable
       # The retry decision survives on replay even when there is no RNG.
-      if forced: retry = false
+      if forced:
+        tc.forcedTreeStop()
+        retry = false
       elif tc.nodes.len < tc.prefix.len: retry = tc.prefix[tc.nodes.len] != %false
       elif tc.rng == nil: retry = false
       tc.span("bool"): tc.nodes.add(boolNode(0.5,retry,forced))

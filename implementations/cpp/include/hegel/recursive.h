@@ -67,6 +67,13 @@ class TreeBudget {
         tc.primitive("int");
         return x;
     }
+    // Forced tree markers occupy a position even when the tape ends or
+    // carries a stale choice there. The next lookup uses nodes.size().
+    bool forced_stop(double p) {
+        tc.nodes.emplace_back(BooleanChoice{p,false,true});
+        tc.primitive("bool");
+        return false;
+    }
 public:
     TreeBudget(TestCase& c,generators::RecursiveParams p) : tc(c),limits(p) {
         if (p.max_leaves>=2 && tc.draw(generators::weighted_booleans(.75))) target=uniform_target();
@@ -84,7 +91,7 @@ public:
                 q=depth<boundary ? .95 : depth==boundary ? middle : tail;
             }
         }
-        if (tc.draw(generators::weighted_booleans(q))) {
+        if (q == 0 ? forced_stop(q) : tc.draw(generators::weighted_booleans(q))) {
             open.push_back(0);
             return true;
         }
@@ -99,10 +106,10 @@ public:
                    leaves*2<goal && goal<=2*profile(0.).reachable;
         // The end decision is observed like a Boolean but consumes no
         // random word. After two repricings it is forced false.
-        if (reprices>=2 || (tc.tape && (!tc.source || tc.nodes.size()<tc.tape->size()))) {
-            std::optional<bool> forced;
-            if (reprices>=2) forced=false;
-            retry=tc.boolean(.5,forced,false);
+        if (reprices>=2) {
+            retry=forced_stop(.5);
+        } else if (tc.tape && (!tc.source || tc.nodes.size()<tc.tape->size())) {
+            retry=tc.boolean(.5,std::nullopt,false);
         } else {
             retry=retry && tc.stream.has_value();
             tc.nodes.emplace_back(BooleanChoice{.5,retry,false});

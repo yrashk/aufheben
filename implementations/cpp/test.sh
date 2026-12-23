@@ -33,3 +33,4 @@ pair='{"seed":4662251092761699030,"budget":1,"program":{"kind":"list","minimum":
 printf '%s\n' "$pair" | build/check | grep -Fq '"blob":"AXicY2IAAi5GBjjFCAABBgAa"'
 
 sh test_list_replay.sh build/check
+sh test_tree_replay.sh build/check

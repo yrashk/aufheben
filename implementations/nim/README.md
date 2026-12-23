@@ -212,7 +212,9 @@ choices can be larger. The public `check` API still reports the first failure.
 The worker matched all 96 [varied tree programs](../../properties/reports/tree-varied.json)
 in the independent replay check. It compares one generated draw, replays
 a failure in both raw and compressed envelopes, and rejects a missing
-finish marker. The reference also replays the blob that Nim returns.
+ordinary finish marker. After two completed retries the next marker is
+forced false, including on a short tape. The reference also replays the
+blob that Nim returns.
 From `properties/`, run
 
 ```sh

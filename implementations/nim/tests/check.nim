@@ -192,6 +192,16 @@ block treeRetryReplay:
   except ValueError: rejected = true
   doAssert rejected
 
+block forcedTreeReplay:
+  let p = %*{"kind":"tree","depth":0,"leaves":1,"lo":1,"hi":3}
+  let canonical = @[%false,%1,%true,%false,%2,%true,%false,%3,%false]
+  for tail in [newSeq[JsonNode](), @[%true], @[%2]]:
+    var stale = canonical[0..^2] & tail
+    stale[0] = %3
+    let response = replayResponse(p,blob(stale))
+    doAssert response["event"]["draws"] == %*[3]
+    doAssert choices(response["blob"].str) == canonical
+
 block listThresholdReplay:
   let p = %*{"kind":"list","lo":0,"hi":3,"minimum":3,"maximum":5,"fail_at":9}
   let run = generate(p,seeded(1451900),3)
