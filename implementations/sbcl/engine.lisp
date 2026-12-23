@@ -1,7 +1,7 @@
 (in-package #:aufheben)
 
 (defstruct failure blob values)
-(defstruct trial source tape mode nodes draws spans vector-bounds)
+(defstruct trial source tape mode nodes draws spans vector-bounds counted)
 (defvar *trial*)
 (defvar *exit*)
 
@@ -217,6 +217,8 @@
     (unless (eq verdict :fail) (error "Failure did not reproduce"))
     (make-failure :blob used :values (trial-draws final))))
 
+(load (merge-pathnames "counted.lisp" *load-truename*))
+
 (defun shrink-failure (property trial observe root)
   (let* ((nodes (trial-nodes trial))
          (tape (loop for node in nodes collect (getf node :value)))
@@ -229,6 +231,7 @@
              (eq :fail (invoke property nil xs :shrink observe eligible))))
       (let* ((best
                (cond
+                 ((trial-counted trial) (shrink-counted property trial root observe))
                  ((and sizes (< (car sizes) (cdr sizes))
                        ;; A single integer vector consumes the entire tape.
                        (loop for (flag item . tail) on nodes by #'cddr

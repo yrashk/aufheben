@@ -250,3 +250,41 @@ From `properties/`, the [boundary checks](../../properties/scalar_replay.py) mat
 python scalar_replay.py --signed-boundary --worker ../implementations/sbcl/worker.sh
 python scalar_replay.py --cases 12 --worker ../implementations/sbcl/worker.sh
 ```
+
+### Counted integer draws
+
+`draw-counted` returns two values, a count and a vector of that length.
+It records the count and each element as separate integer draws. With
+`:sized t`, the upper element bound is the maximum divided by the count,
+rounded down. At count zero the callback receives an empty vector.
+
+```lisp
+(in-package #:aufheben)
+(flet ((property ()
+         (multiple-value-bind (n xs) (draw-counted 6 :sized t)
+           (assert (= (length xs) n))
+           (when (>= n 3) (fail)))))
+  (let ((result (check #'property :seed 55 :test-cases 32)))
+    (assert (equal (failure-values result) '(3 0 0 0)))
+    (replay #'property (failure-blob result))))
+```
+
+The counted reducer supports one counted sequence per callback with
+a verdict determined by the count. Positive minima require a maximum
+of ten or less. Cases that fail at zero also exercise larger bounds
+through 65. The [native tests](tests.lisp) cover 227 callbacks at seed
+55, a ten-element minimum and a partial callback with sixteen fresh
+elements before interruption. These limits leave element-dependent
+failure predicates and combinations with additional draws open.
+
+From `properties/`, the following generated 216 varied-budget programs
+across eighteen families on SBCL 2.5.2. All matched.
+
+```bash
+families=()
+for f in counted-{draws,filter,zero,one,two,filter-window,three,three-wide,four,five,six,seven,eight,nine,ten,continuation,exact-length} sized-draws; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --seed 1452010 --cases 12 --vary-budget \
+  --out /tmp/sbcl-counted.json --worker ../implementations/sbcl/worker.sh
+```

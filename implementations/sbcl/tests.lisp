@@ -279,4 +279,28 @@
              (assert (<= 1 (leaves tree depth) maximum)))))
   (assert (eq :pass (check #'property :seed 844194 :test-cases 128))))
 
+;; The upper bound is recomputed after replaying the count.
+(flet ((property ()
+         (multiple-value-bind (n xs) (draw-counted 32 :sized t)
+           (assert (= (length xs) n))
+           (assert (<= (reduce #'+ xs :initial-value 0) 32)))))
+  (assert (eq :pass (check #'property :seed 1452010 :test-cases 128))))
+
+(dolist (example '((6 3 55 32 227 2 4) (17 0 7 2 33 0 17) (10 10 5 64 106 1 9)))
+  (destructuring-bind (maximum threshold seed budget calls accepted longest) example
+    (let ((events nil))
+      (flet ((property ()
+               (when (>= (draw-counted maximum :sized t) threshold) (fail))))
+        (let* ((failure (check #'property :seed seed :test-cases budget
+                               :observe (lambda (event) (push event events))))
+               (blob (failure-blob failure)))
+          (assert (= calls (length events)))
+          (assert (= accepted (count-if (lambda (e) (getf e :accepted)) events)))
+          (assert (= longest (loop for e in events when (equal "interrupted" (getf e :verdict))
+                                   maximize (length (getf e :draws)))))
+          (assert (equal (count-zeros threshold) (failure-values failure)))
+          (assert (equal blob (failure-blob (replay #'property blob))))
+          (incf threshold)
+          (assert (rejects (lambda () (replay #'property blob)))))))))
+
 (format t "Native SBCL checks passed.~%")

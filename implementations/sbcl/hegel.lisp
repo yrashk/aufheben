@@ -1,7 +1,7 @@
 ;;;; Native properties for SBCL.
 (defpackage #:aufheben
   (:use #:cl)
-  (:export #:check #:replay #:draw #:integers #:booleans #:vectors #:binary-trees #:tuples #:one-of #:assume #:fail
+  (:export #:check #:replay #:draw #:draw-counted #:integers #:booleans #:vectors #:binary-trees #:tuples #:one-of #:assume #:fail
            #:filtered #:selections #:bind-generator #:map-generator #:failure #:failure-blob #:failure-values))
 (in-package #:aufheben)
 

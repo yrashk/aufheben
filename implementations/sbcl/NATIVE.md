@@ -64,3 +64,13 @@ primitive choices have distinct groups. Replay uses the same generator
 and validates the forced choices, including the depth limit. The worker
 exercises integer leaves. General recursive failure reduction and other
 branch arities remain untested.
+
+## Counted draws
+
+[The reducer](counted.lisp) follows the pass order investigated in the
+[native Python port](../python/hegel/counted.py). It discovers the first
+failing count by invoking the Lisp property on shorter prefixes. Fresh
+continuations use child streams. Incomplete attempts retain their draws
+and stop when the supplied prefix runs out. Replay checks the current
+element bound before exposing the consumed choices. The [guide](README.md#counted-integer-draws)
+describes the count-only restriction.
