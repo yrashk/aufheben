@@ -150,6 +150,18 @@ private def probes : IO Unit := do
       filtered.message == (if suppress then "Unsatisfiable" else "FilterTooMuch"))
       "incorrect rejection limit"
 
+  -- Fair and weighted Booleans enter the same copy group. The middle
+  -- choice remains forced, even when the outer choices are candidates.
+  let flags ← IO.mkRef (#[] : Array (Bool × Bool × Bool))
+  let probeFlags : Property Unit := do
+    let a ← draw (Gen.withSpan "boolean" Gen.bool)
+    let b ← draw (Gen.withSpan "boolean" (Gen.bool 0))
+    let c ← draw (Gen.withSpan "boolean" Gen.bool)
+    flags.modify (·.push (a,b,c))
+  let booleans ← check "Boolean copy" probeFlags {seed := some 0, maxExamples := 11}
+  ensure (booleans.isSuccess && (← flags.get)[10]? == some (false,false,false))
+    "weighted Boolean changed the copy schedule"
+
   -- F141. Copying either endpoint onto the other collapses the third interval.
   let triples ← IO.mkRef (#[] : Array (Int × Int × Int))
   let dependent : Property Unit := do
