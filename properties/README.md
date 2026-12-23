@@ -5658,3 +5658,22 @@ choice nodes, final verdicts and blob strings. Reproduce with
 python interval_replay.py --worker rattle ../implementations/rattle/bazel-bin/worker/worker \
   --out /tmp/rattle-interval.json
 ```
+
+### Rattle selection and tree campaigns
+
+After the [duplicate-stop fix](../implementations/rattle/witnesses/duplicate-stop-before.json)
+at d430045 the [selection sample](reports/rattle-selection.json) matched
+all 208 programs. The [tree sample](reports/rattle-tree.json) matched 96
+programs at 0337e9c. Both used varied budgets.
+
+```sh
+worker=../implementations/rattle/bazel-bin/worker/worker
+python differential.py --seed 7124400308 --cases 16 --vary-budget \
+  --family permutation --family subsequence --family dict --family unique \
+  --family set --family flatmap --family filter --family discard \
+  --family unique-pressure --family repeated-populations --family filter-boundaries \
+  --family dict-capacity --family unique-precision --out /tmp/rattle-selection.json --worker "$worker"
+python differential.py --seed 12421369109 --cases 24 --vary-budget \
+  --family tree --family tree-budgets --family tree-limits --family tree-capacity \
+  --out /tmp/rattle-tree.json --worker "$worker"
+```
