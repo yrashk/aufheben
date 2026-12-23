@@ -43,6 +43,16 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Bridge metadata'):
             ports(data)
 
+    def test_historical_workers_survive_catalog_growth(self):
+        from build import original_workers
+        ranked = json.loads((DOCS.parent / 'properties/reports/matrix.json').read_text())
+        before = original_workers(ranked)
+        ranked['workers']['future'] = {}
+        self.assertEqual(original_workers(ranked), before)
+        del ranked['workers']['racket']
+        with self.assertRaisesRegex(ValueError, 'Missing historical worker'):
+            original_workers(ranked)
+
     def test_changed_input_invalidates_upstream_comparison(self):
         from build import matrix_data, upstream_sample
         data = ports(json.loads((DOCS/'ports.json').read_text()))
@@ -81,7 +91,8 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(inputs[26]['seed'], 1451880)
         with self.assertRaisesRegex(ValueError, 'Oracle version mismatch'):
             supplemental_data(dict(report, libhegel='other'), directory)
-        self.assertEqual(set(workers), set(json.loads((directory / 'matrix.json').read_text())['workers']))
+        self.assertEqual(len(workers), 30)
+        self.assertLessEqual(workers.keys(), json.loads((directory / 'matrix.json').read_text())['workers'].keys())
         self.assertTrue(all(row['matched'] == len(inputs) for row in workers.values()))
         self.assertTrue(all(x['program']['fail_at'] > x['program']['hi'] for x in inputs[75:]))
         for field, value in [('sha256', 'stale'), ('count', 27), ('start', 1)]:
@@ -257,7 +268,8 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(len(inputs), 1192)
         self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 1185)
         ranked = json.loads((directory / 'matrix.json').read_text())
-        self.assertEqual(workers.keys(), ranked['workers'].keys())
+        from build import original_workers
+        self.assertEqual(workers.keys(), original_workers(ranked).keys())
         prefixes = json.loads((directory / 'ipv4-prefixes.json').read_text())
         self.assertEqual([x['case']['program']['prefix'] for x in prefixes['examples']], list(range(33)))
         for key, row in workers.items():
@@ -322,6 +334,26 @@ class CatalogTest(unittest.TestCase):
             summary = expanded_float_summary(directory, filename)
             self.assertIn('864 replay probes', summary)
             self.assertIn('36 changed-bound checks', summary)
+
+    def test_clone_and_new_port_campaigns(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        for name, size, paths in [
+                ('clone-expanded', 1561, {'clojure', 'clojure-adapted', 'ocaml', 'ocaml-adapted',
+                                          'rust', 'rust-adapted', 'nassersala', 'semantical'}),
+                ('blood-v', 258, {'blood', 'v', 'racket', 'rust'})]:
+            report = json.loads((directory / f'{name}-matrix.json').read_text())
+            inputs, workers = supplemental_data(report, directory)
+            self.assertEqual(len(inputs), size)
+            self.assertEqual(workers.keys(), paths)
+            for key, row in workers.items():
+                mismatch = name == 'clone-expanded' and key in ('rust', 'rust-adapted')
+                self.assertEqual(row['matched'], size - int(mismatch))
+                if mismatch:
+                    self.assertEqual(row['difference']['index'], 1214)
+                    self.assertEqual(inputs[1214]['seed'], 1363374988791112094)
+                    self.assertEqual(row['difference']['candidate'], -10)
+                    self.assertEqual(row['difference']['rust'], -20)
 
     def test_sized_replay_table(self):
         from build import replay_table, supplemental_data
@@ -397,7 +429,8 @@ class CatalogTest(unittest.TestCase):
         report = json.loads((directory / 'list-multiple-high-matrix.json').read_text())
         inputs, workers = supplemental_data(report, directory)
         ranked = json.loads((directory / 'matrix.json').read_text())
-        self.assertEqual(set(workers), set(ranked['workers']))
+        from build import original_workers
+        self.assertEqual(workers.keys(), original_workers(ranked).keys())
         self.assertEqual(len(inputs), 114)
         for worker, row in workers.items():
             with self.subTest(worker=worker):

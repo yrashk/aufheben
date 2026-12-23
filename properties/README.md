@@ -4077,3 +4077,94 @@ for group in five final; do
   python matrix.py --out "/tmp/ranked-$group.json" "${selected[@]}"
 done
 ```
+
+### Nested integer streams on eight more frontend paths
+
+The [expanded comparison](reports/clone-expanded-matrix.json) uses all
+26 `clone-*` families, 12 programs per family with varied budgets. The
+[historical run](reports/clojure-clones-before.json) found two differences
+and reduced one of them. Retain that result alongside the
+[earlier pair probes](reports/clojure-pair-before.json). Shrinking hit
+its time limit on some of these cases. The saved reductions reproduce
+the discrepancy without a claim of minimality.
+
+Run from `properties/` with the Bash worker arrays above. The Swift seed
+was first exercised with the shared checker. Both APIs then ran the
+same inputs. Each report contains the program, budget and seed.
+Use hegeltest 0.6.1 and libhegel 0.53.8.
+
+```bash
+clone_families=()
+for name in $(python -c 'import json; print(*sorted({x["family"] for x in json.load(open("reports/matrix.json"))["inputs"] if x["family"].startswith("clone-")}))'); do
+  clone_families+=(--family "$name")
+done
+clone_args=()
+clone_workers=()
+for i in "${!ids[@]}"; do
+  id=${ids[i]}
+  command=${cmds[2*i+1]}
+  case "$id" in
+    clojure|clojure-adapted|ocaml|ocaml-adapted|rust|rust-adapted|nassersala|semantical)
+      clone_args+=(--worker "$id" "$command")
+      clone_workers+=(--worker "$command") ;;
+    *) continue ;;
+  esac
+  case "$id" in
+    clojure) seed=1452107 ;;
+    ocaml) seed=1452102 ;;
+    rust) seed=1452105 ;;
+    nassersala) seed=1452106; command=../implementations/swift/.build/debug/Check ;;
+    *) continue ;;
+  esac
+  python differential.py "${clone_families[@]}" --cases 12 --vary-budget --seed "$seed" \
+    --out "/tmp/$id-clones.json" --worker "$command"
+done
+python matrix.py --out /tmp/clone-ranked.json "${clone_args[@]}"
+python report_matrix.py reports/{clojure,ocaml,rust,swift}-clones.json reports/clojure-clones-before.json \
+  --out /tmp/clone-expanded.json "${clone_args[@]}"
+python recheck.py reports/clojure-pair-before.json reports/*clone*.json --reduced-only \
+  --replay --check-fixed "${clone_workers[@]}"
+```
+
+The reduced-only check covers 13 reductions per worker. Eleven produced
+failure blobs and passed changed-predicate controls. For each new campaign,
+run `clone_replay.py` with its two worker commands to edit clone creation
+order, primitive tags, bounds and schedules.
+
+### Blood and V
+
+The [Blood sampler](../implementations/blood/README.md) ran
+[672 fresh inputs](reports/blood-generation.json). The
+[V worker](../implementations/v/README.md) ran [256 scalar inputs](reports/v-generation.json)
+and [216 collection and composition inputs](reports/v-collections.json).
+Keep the [earlier Blood](reports/blood-copy-before.json) and
+[earlier V](reports/v-wide-before.json) discrepancies as regression cases.
+
+The [shared comparison](reports/blood-v-matrix.json) uses 32 programs per
+family from each port for Boolean, weighted Boolean, integer and wide
+integer generation. It adds the two large integer reductions from F189,
+for 258 histories on each of Blood, V, Racket and Rust. The
+[replay comparison](reports/blood-v-replay.json) selects threshold and
+even-only programs from the V report. It checks repaired predicates
+separately from the original failing cases. The first workers rejected
+all 47 repaired predicates as stale failures. Returning a final passing
+event now establishes that the tape was actually consumed.
+
+From `properties/` with hegeltest 0.6.1 and libhegel 0.53.8, build the
+workers as described in the guides. Point `rust` at the directory with
+the native Rust executable.
+
+```bash
+blood=../implementations/blood/worker
+v=../implementations/v/build/worker
+python port_overlap.py /tmp/blood-v-shared.json /tmp/blood-v-controls.json
+cmp /tmp/blood-v-shared.json reports/blood-v-shared.json
+cmp /tmp/blood-v-controls.json reports/blood-v-controls.json
+python report_matrix.py reports/blood-v-shared.json --out /tmp/shared.json \
+  --worker blood "$blood" --worker v "$v" \
+  --worker racket 'racket ../implementations/racket/worker.rkt' --worker rust "$rust/check"
+python recheck.py reports/blood-v-controls.json --replay-only --check-fixed \
+  --worker "$blood" --worker "$v" --record /tmp/controls.json --ids blood v
+python matrix.py --out /tmp/new-ports.json --worker blood "$blood" --worker v "$v"
+python -m unittest test_port_overlap
+```

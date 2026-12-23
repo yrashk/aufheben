@@ -702,6 +702,14 @@ def supplemental_table(key, filename, data, campaigns=None):
     return evidence + matrix(key, labels, sample, sample_kind='saved examples including reductions')
 
 
+def original_workers(ranked):
+    """Keep the original 30-path campaigns independent of later registrations."""
+    source = ROOT / 'properties/reports/list-minima-matrix.json'
+    keys = json.loads(source.read_text())['workers'].keys()
+    require(len(keys) == 30 and keys <= ranked['workers'].keys(), 'Missing historical worker')
+    return {key: ranked['workers'][key] for key in keys}
+
+
 def strict_replay_summary(directory, matrix_name, filename, family=None):
     require(re.fullmatch(r'[a-z0-9-]+\.json', filename), 'Invalid replay report name')
     generation = json.loads((directory / matrix_name).read_text())
@@ -710,7 +718,7 @@ def strict_replay_summary(directory, matrix_name, filename, family=None):
     require(re.fullmatch('[0-9a-f]{40}', revision) and
             all(replay[k] == generation[k] for k in ('hegeltest', 'libhegel')), 'Bad replay metadata')
     ranked = json.loads((directory / 'matrix.json').read_text())
-    workers = ranked['workers']
+    workers = original_workers(ranked)
     if family:
         require(family in {row['family'] for row in ranked['inputs']}, 'Unknown replay family')
         workers = {k: rows for k, rows in workers.items() if rows[family]['matched'] == ranked['count']}
@@ -773,7 +781,7 @@ def replay_table(directory, data, group, inputs):
     _, workers = supplemental_data(generation, directory)
     labels = worker_labels(data)
     links = profile_links(data)
-    measured = json.loads((directory / 'matrix.json').read_text())['workers']
+    measured = original_workers(json.loads((directory / 'matrix.json').read_text()))
     if group == 'float':
         # This historical cohort includes only paths with all float families
         # at the time of the campaign. Additional ports can qualify later.
@@ -872,7 +880,7 @@ def signed_tree_table(directory):
         return json.loads((directory / name).read_text())
 
     generation = read('tree-signed-matrix.json')
-    workers = read('matrix.json')['workers'].keys()
+    workers = original_workers(read('matrix.json')).keys()
     require(generation['workers'].keys() == workers, 'Missing signed tree worker')
     replay = read('tree-signed-replay.json')
     source = generation['sources']['cpp-tree-integers-before.json']

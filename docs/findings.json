@@ -1407,7 +1407,7 @@
     },
     {
       "id": "F185",
-      "category": "Replay",
+      "category": "Floats",
       "title": "A tiny decimal bound moved by one binary64 step",
       "case": "SBCL 2.5.2 read 4.4e-323 as eight units of the smallest positive double. The nearest representable value is nine units.",
       "body": "**Reduced input.** The discrepancy appears in the first callback. The seed is encoded as a decimal string because it exceeds the signed 64-bit range.\n\n```json\n{\"program\":{\"kind\":\"float\",\"width\":64,\"lo\":5e-324,\"hi\":4.4e-323},\"seed\":[\"integer\",\"15605416940912657661\"],\"budget\":1}\n```\n\n| Observation | Reference | Initial SBCL decimal reader |\n| --- | --- | --- |\n| Upper bound | `4.4e-323` | `4e-323` |\n| Binary64 bits | `0000000000000009` | `0000000000000008` |\n\n**Where it happened.** The worker had already changed the domain by the time the generator received it. The [SBCL JSON reader](implementations/sbcl/json.lisp) now rounds the exact decimal ratio directly to a multiple of 2⁻¹⁰⁷⁴ and preserves the sign. The [original campaign](properties/reports/sbcl-decimal-before.json) recorded eight discrepancies in 288 programs after an earlier signed-zero fix. Both reduced examples and all 288 programs now match in SBCL.\n\n**How to isolate it.** Set the two bounds to the same number. Every legal draw must then have those exact bits. The [endpoint sweep](properties/float_endpoints.py) checks the first 128 nonzero magnitudes and 64 values around the smallest normal number, each with both signs. The table also includes the earlier generated inputs and reductions.",
@@ -1419,7 +1419,7 @@
     },
     {
       "id": "F186",
-      "category": "Replay",
+      "category": "Floats",
       "title": "Negative zero slipped into a strictly positive range",
       "case": "A range starting at 1 should never produce either zero. A signed-zero special case allowed the SBCL sampler to bypass the lower bound.",
       "body": "**Reduced program.** Inspect callback 28, counting from one.\n\n```json\n{\"program\":{\"kind\":\"float\",\"width\":32,\"lo\":1,\"hi\":101},\"seed\":1270680123051786844,\"budget\":31}\n```\n\nThe reference recorded `27.125427359723616` before conversion to binary32. The first SBCL sampler recorded `-0.0`. The sign of zero matters when the interval touches zero. It cannot put zero inside this interval.\n\n**Two separate bugs.** The [first run](properties/reports/sbcl-zero-before.json) had 45 discrepancies across 288 programs. Checking both endpoints for zero left eight disagreements in the same programs, traced to the decimal conversion in F185. The [corrected run](properties/reports/sbcl-floats.json) matched all 288. The table deliberately repeats earlier inputs to include every reduction.\n\n**Scope.** Odin, SBCL, Erlang and both Elixir paths ran these histories. On the BEAM, non-finite bit patterns require a tagged representation. The worker opts in to that representation. The ordinary public defaults still produce finite floats. Standalone replay uses unconditional failures without general float shrinking.",
@@ -1446,7 +1446,7 @@
     },
     {
       "id": "F187",
-      "category": "Replay",
+      "category": "Floats",
       "title": "A NaN can replay with the wrong sign and payload",
       "case": "A Lean conversion preserved the fact that a value was NaN but replaced its exact bits. Even 864 successful standalone probes missed this.",
       "body": "**Reduced input.** Generate 31 unbounded binary64 draws and inspect draw 22.\n\n```json\n{\"program\":{\"kind\":\"float\",\"width\":64},\"seed\":[\"integer\",\"12671394942374985337\"],\"budget\":31}\n```\n\n| Implementation | Widened draw bits |\n| --- | --- |\n| Rust reference | `fff8fb17b83583a0` |\n| First Lean worker | `7ff8000000000000` |\n| Corrected Lean worker | `fff8fb17b83583a0` |\n\n**Why the discrepancy matters.** Both values are NaNs. They differ in sign and in the extra bits that distinguish NaNs, called the payload. A check such as `isNaN` misses both changes. The Lean worker now keeps the raw 64-bit word across conversions that can canonicalize NaNs.\n\n**How it surfaced.** Four of 288 [generated histories](properties/reports/lean-nan-before.json) exposed the issue. Direct injection also exposed it in eight boundary cases. The [rerun](properties/reports/lean-floats.json) matched all 288. The table adds the Lean inputs, their two reductions and 288 fresh Haskell inputs to F186. These are the last two of the 30 measured paths to cover all nine sampled float families. General float shrinking and other untested behavior remain open.",
@@ -1472,6 +1472,39 @@
         "haskell-floats.json": "Fresh Haskell programs",
         "lean-nan-before.json": "Lean inputs and two NaN reductions"
       }
+    },
+    {
+      "id": "F188",
+      "category": "Clones",
+      "title": "A constant first draw hid a valid shrink probe on the second",
+      "case": "A cloned stream draws one integer fixed at zero and another from 0 through 32. The second draw must still visit its upper endpoint.",
+      "body": "**Reduced case.** The first two steps create a child and a grandchild. The last two draw integers in that grandchild.\n\n```json\n{\"program\":{\"kind\":\"streams\",\"steps\":[[\"clone\",0],[\"clone\",1],[\"int\",2],[\"int\",2,0,32]],\"lo\":0,\"hi\":0,\"shrink\":true,\"fail_at\":0,\"fail_through\":1},\"seed\":[\"integer\",\"14670109992689813773\"],\"budget\":1}\n```\n\n**Compare callback 30.** The reference tried `[0, 32]`. The earlier Clojure reducer interrupted the draw and reported `[]`. A fixed first coordinate left the search with no positive positions on that coordinate. The second coordinate had its own upper limit. It still had 32 positive positions.\n\n**What changed.** The reducer now uses the second limit when visiting that coordinate. It also preserves repeated interrupted probes during [pair reordering](properties/reports/clojure-pair-before.json). The original search hit a shrinking time limit, so these examples may admit further reduction. The table includes the 312-program Clojure campaign before the endpoint fix, its reduction, and four 312-program reruns or independent campaigns. It measures nested integer leaves, pairs, siblings and interleaved generation. It does not cover arbitrary nested shrinking.\n\n**Separate discrepancy in this sample.** Both Rust paths matched 1,560 of 1,561 histories. In the Swift campaign, seed `1363374988791112094` with budget 31 yielded `-10` on callback 14 where the reference returned `-20`. This generated case interleaves root and child draws. Both Rust paths had passed every input in their own 312-program campaign.",
+      "matrix": "clone-expanded-matrix.json",
+      "campaigns": {
+        "clojure-clones-before.json": "Clojure historical inputs and reduction",
+        "clojure-clones.json": "Clojure clone programs",
+        "ocaml-clones.json": "OCaml clone programs",
+        "swift-clones.json": "Swift clone programs",
+        "rust-clones.json": "Rust clone programs"
+      }
+    },
+    {
+      "id": "F189",
+      "category": "Integers",
+      "title": "Two native math libraries changed large integer draws",
+      "case": "Both Blood and V initially disagreed with Hegel by a few units on large integers. Small integer examples concealed the rounding differences.",
+      "body": "**Try the V reduction.** At callback 21, compare the raw integer choice before any reporting conversion.\n\n```json\n{\"program\":{\"kind\":\"integer\",\"lo\":-576460752303423488,\"hi\":576460752303423487},\"seed\":4354685564938297413,\"budget\":31}\n```\n\n| Reduced case | Rust reference | First native result |\n| --- | ---: | ---: |\n| [V, callback 21](properties/reports/v-wide-before.json) | `16799532604653694` | `16799532604653696` |\n| [Blood, callback 15](properties/reports/blood-copy-before.json) | `-32679106135042648` | `-32679106135042644` |\n\n**Why an integer depends on floating point.** One branch of the integer sampler uses an exponential distribution. A last-bit change in the result of `expm1` can move the final integer by several units. The ports now use the same range reduction on this path. The [Blood campaign](properties/reports/blood-generation.json) also exercises a separate correction to copying repeated choices after ten valid callbacks.\n\n**Comparison.** The table combines the Boolean, weighted Boolean, integer and wide integer inputs from both ports and the two reductions above. Each worker sees the same inputs. The [V campaign](properties/reports/v-generation.json) additionally exercises scalar shrinking. The shared sample does not test all integer sizes.",
+      "matrix": "blood-v-matrix.json",
+      "campaigns": {
+        "blood-v-shared.json": "Shared generation inputs and two integer reductions"
+      }
+    },
+    {
+      "id": "F190",
+      "category": "Replay",
+      "title": "A stale failure can still be a valid tape",
+      "case": "Blood and V decoded a failing draw of 1. After we changed the predicate to fail only on zero, both workers returned an error. The comparison needed proof that the new predicate ran.",
+      "body": "**Replay the same integer twice.** In the first case, the property fails for positive values. In the second, only zero fails.\n\n```json\n{\"op\":\"replay\",\"blob\":\"AAEAAAAACgEAAAAB\",\"program\":{\"kind\":\"integer\",\"lo\":-2,\"hi\":2,\"fail_at\":1}}\n{\"op\":\"replay\",\"blob\":\"AAEAAAAACgEAAAAB\",\"program\":{\"kind\":\"integer\",\"lo\":-2,\"hi\":2,\"fail_at\":0,\"fail_through\":0}}\n```\n\n**Expected outcome.** Both runs consume the same choice. The first final event reports a failure and the second reports a pass. A generic error cannot distinguish an unreadable blob from a successful run of the repaired property.\n\n**Results.** In the [64-program sample](properties/reports/blood-v-controls.json), 47 programs failed and 17 produced no failure to replay. Both workers matched all 47 original failures. Both initially returned an error for every repaired predicate. They now expose the final event to the comparison while the public failure-reproduction APIs still reject stale failures. The [strict replay report](properties/reports/blood-v-replay.json) records all 47 repaired results on each path. The checks compare the public draw, raw choices and decoded tape bytes."
     }
   ]
 }

@@ -3386,3 +3386,30 @@ no returned trace differences. Eight paths matched 168 families and
 22 matched 142. The remaining 26 families in this snapshot exercise
 cloned streams. This is a finite sample. General float shrinking,
 the full public APIs and unmeasured behaviors remain open.
+
+### Cloned streams, Blood and V
+
+At 1c68025 both Clojure, OCaml, Rust and Swift paths matched the 26
+sampled clone families. In the [separate cross-check](properties/README.md#nested-integer-streams-on-eight-more-frontend-paths),
+six paths matched all 1,561 histories. Both Rust paths differed on the
+same interleaved program, input 1,214 counting from zero. All eight
+matched 13 historical reductions, including 11 failure replays and
+their changed predicates.
+
+At 77dcc4a, [Blood and V](properties/README.md#blood-and-v) joined the
+ranked sample as independent native implementations. The frozen
+verifiers and the ranked sample have different inputs and denominators.
+
+| Path | Matched families of 168 | Ranked inputs of 1,008 | Frozen histories of 739 | Frozen skips | Failure replays |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Blood 0.0.19 | 21 | 134 | 330 | 409 | 126 |
+| V 0.5.3 | 54 | 332 | 544 | 195 | 134 |
+
+Blood supports signed 64-bit and Boolean draws with scalar tape replay.
+General failure generation and shrinking remain open. V includes scalar
+shrinking, affine mapping and a subset of collections. Neither has
+arbitrary-size integers, floats or cloned streams. The 32-path sample
+records 28,522 matches, 3,734 errors or unsupported requests and zero
+differences among returned traces. Sixteen paths match all 168 sampled
+families. The supplemental Rust discrepancy illustrates why that finite
+result cannot establish full compatibility.

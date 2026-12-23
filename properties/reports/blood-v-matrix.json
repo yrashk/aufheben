@@ -1,0 +1,42 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "77dcc4a613820d6f43846d9a66b16352f9c17383",
+  "sources": {
+    "blood-v-shared.json": {
+      "count": 258,
+      "sha256": "cd8aca02933e97451a6ed416e993d1ba87192f7bdcf054494ca3b90f854c1b93",
+      "start": 0
+    }
+  },
+  "workers": {
+    "blood": {
+      "blood-v-shared.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      }
+    },
+    "racket": {
+      "blood-v-shared.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      }
+    },
+    "rust": {
+      "blood-v-shared.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      }
+    },
+    "v": {
+      "blood-v-shared.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 258
+      }
+    }
+  }
+}
