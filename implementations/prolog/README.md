@@ -234,3 +234,25 @@ histories. The four Boolean stream campaigns matched 192 histories and
 matched through the mutation phase. The [Logtalk API](../logtalk/README.md) shares this engine.
 Counterexamples are unshrunk. Replay beyond a single float, integer or integer list, variable-length
 collection mutation and sequence traces are still open.
+
+## When does a stop become a required item?
+
+Imagine a bank statement with two entries, a $3 debit and a $5 deposit.
+The recording asks to stop before each entry. The minimum number of
+entries decides which stops the reader can honor.
+
+| Minimum | Before −3 | Before +5 | Balance | Balance below zero? |
+| ---: | --- | --- | ---: | --- |
+| 1 | Keep going | Stop | −3 | Yes |
+| 2 | Keep going | Keep going | +2 | No |
+
+```prolog
+Tape = "AAUAAAABAAAKAQAAAP0BAAAKAQAAAAUBAA==",
+replay_list(integer(-5,5), sizes(1,3), Tape, First),
+replay_list(integer(-5,5), sizes(2,3), Tape, Second),
+marked_blob(Second, Saved).
+```
+
+Look for `First = [-3]` and `Second = [-3, 5]`. The saved recording
+now says to continue twice. Try reading `Saved` with a minimum of one.
+You still get both entries because the second stop has been replaced.

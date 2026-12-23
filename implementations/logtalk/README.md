@@ -231,5 +231,26 @@ The worker matched all 24 ranked IP address and UUID histories.
 Its trace endpoint shares the [SWI-Prolog engine](../prolog/README.md).
 The four Boolean stream campaigns matched 192 histories and
 1,024 callbacks. The object tests exercise property dispatch separately. Scalar filters
-and exhaustion are supported by the shared endpoint. Replay covers single floats, integers and integer lists. General
-shrinking and variable-length sequences remain open.
+and exhaustion are supported by the shared endpoint. Replay covers single floats, integers and integer lists. Variable-length integer lists support replay. General shrinking and variable-length generation remain open.
+
+## When does a stop become a required item?
+
+Imagine a bank statement with two entries, a $3 debit and a $5 deposit.
+The recording asks to stop before each entry. The minimum number of
+entries decides which stops the reader can honor.
+
+| Minimum | Before −3 | Before +5 | Balance | Balance below zero? |
+| ---: | --- | --- | ---: | --- |
+| 1 | Keep going | Stop | −3 | Yes |
+| 2 | Keep going | Keep going | +2 | No |
+
+```logtalk
+Tape = "AAUAAAABAAAKAQAAAP0BAAAKAQAAAAUBAA==",
+hegel::replay_list(integer(-5,5), sizes(1,3), Tape, First),
+hegel::replay_list(integer(-5,5), sizes(2,3), Tape, Second),
+hegel::marked_blob(Second, Saved).
+```
+
+Look for `First = [-3]` and `Second = [-3, 5]`. The saved recording
+now says to continue twice. Try reading `Saved` with a minimum of one.
+You still get both entries because the second stop has been replaced.

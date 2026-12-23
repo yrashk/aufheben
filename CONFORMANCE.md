@@ -4530,3 +4530,18 @@ verifier matched 327 histories and skipped 412. The 42 paths exclude native
 Rattle. Repeating earlier requests does not increase the ranked property count.
 No claim about general list shrinking or arbitrary multiblock recordings
 follows from this replay comparison.
+
+## Signed lists with optional stops
+
+All 42 measured paths matched [batch A](properties/reports/variable-markers.json)
+and [batch B](properties/reports/variable-markers-fresh.json), 432 requests
+each, and the [21 earlier marker checks](properties/reports/list-markers-expanded.json).
+The [ten changed readers](properties/reports/variable-markers-fixed.json)
+also retained their fixed-length results. Generation and shrinking require
+separate evidence. These supplementary checks do not affect ranks.
+
+The [size comparison](properties/reports/marker-sizes.json), updated by
+[six reruns](properties/reports/marker-sizes-recheck.json), still has
+107 differences in saved bytes and 32 errors across 672 requests.
+Only eight paths match all 16 requests. See findings F261 and F262
+and the [reproduction instructions](properties/README.md#can-a-saved-stop-become-a-required-entry).

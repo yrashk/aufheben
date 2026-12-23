@@ -6575,3 +6575,31 @@ or [batch B](reports/signed-lists-alternate.json). First-difference indices
 use the combined case list, starting at zero. Subtract the batch's `start`
 to find its local example. Each group records counts per change.
 The 802 requests include repeated controls and overlapping lists.
+
+## Can a saved stop become a required entry?
+
+Run from this directory with the pinned oracle environment. Replace the
+worker argument to check another implementation. Only this driver loads
+the Rust reference.
+
+```sh
+for seed in 8423141 8423149; do
+  python variable_markers.py --seed "$seed" --worker sbcl ../implementations/sbcl/worker.sh --out "/tmp/markers-$seed.json"
+done
+python marker_sizes.py --worker sbcl ../implementations/sbcl/worker.sh --out /tmp/sizes.json
+```
+
+Each seed generates 24 signed lists. Read the full list, replace forced
+markers, omit the forced end, stop early, move the failure window by one,
+then raise the minimum to read past that stop. A missing optional marker,
+a mistyped optional marker and a Boolean element must fail to replay.
+Test each change with raw and compressed input. A valid replay must
+return the exact saved bytes, including when it passes. The invalid cases
+earn no credit when the valid control fails.
+
+The size check uses 96 and 102 entries. It holds the number of entries
+constant while moving the encoded body through 1,023 to 1,026 bytes.
+A second read drops one entry and saves the shorter list. Compare the
+[first run](reports/marker-sizes.json) and [six reruns](reports/marker-sizes-recheck.json)
+by worker and input hash. Each key gives the entry count and original
+body size. An envelope difference means the decoded tape matched.

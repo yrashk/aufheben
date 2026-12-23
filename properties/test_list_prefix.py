@@ -246,3 +246,71 @@ class ListPrefix(TestCase):
             actual = {(group, change): row['counts'] for group, checks in groups.items()
                       for change, row in checks.items()}
             self.assertEqual(actual, {pair: {'exact': n} for pair, n in counts.items()}, key)
+
+    def test_variable_marker_controls(self):
+        from variable_markers import probes
+        cases = {name: (req, exp) for name, req, exp in probes(1, 3, 128, [2, 3, 4], 1)}
+        stop = cases['stop'][1]
+        event = stop['trace'][0]
+        self.assertEqual(event['draws'], [[2]])
+        self.assertEqual(cases['resume'][1]['trace'][0]['draws'], [[2, 3]])
+        self.assertEqual(cases['outside'][1]['trace'][0]['verdict'], 'pass')
+        for change in ('missing', 'kind', 'element'):
+            self.assertIsNone(cases[change][1])
+        stale = dict(event=event, blob=cases['stop'][0]['blob'])
+        self.assertEqual(replay_difference(stop, stale)['category'], 'replay:tape')
+        nodes = event['choice_nodes']
+        self.assertEqual([n['was_forced'] for n in nodes], [True, False, False])
+        bad = dict(event=dict(event, choice_nodes=[dict(nodes[0], was_forced=False), *nodes[1:]]),
+                   blob=stop['result']['blob'])
+        self.assertEqual(replay_difference(stop, bad)['category'], 'replay:event')
+
+    def test_variable_marker_reports(self):
+        from collections import Counter
+        import marker_sizes
+        import variable_markers
+
+        def report(name):
+            return json.loads((REPORTS / (name + '.json')).read_text())
+
+        paths = report('signed-battery')['workers'].keys()
+        old = report('list-markers-after')
+        expanded = report('list-markers-expanded')
+        for k in ('cases', 'program'):
+            self.assertEqual(expanded[k], old[k])
+        self.assertEqual(expanded['workers'], {k: dict(matched=21, errors={}) for k in paths})
+        for k, v in old['workers'].items():
+            self.assertEqual(expanded['workers'][k], v)
+        fixed = report('variable-markers-fixed')
+        self.assertEqual(fixed['sha256'], report('list-prefix-main')['sha256'])
+        self.assertEqual(len(fixed['workers']), 10)
+        for key, groups in fixed['workers'].items():
+            self.assertEqual(groups, report('list-prefix-main')['workers'][key])
+        retry = {'racket', 'python', 'python-frontend', 'sbcl', 'prolog', 'logtalk'}
+        for seed, suffix in [(8423141, ''), (8423149, '-fresh')]:
+            examples, cases, digest = variable_markers.campaign(seed)
+            counts = Counter(name for checks in cases for name, _, _ in checks)
+            self.assertEqual(len(counts), 9)
+            self.assertEqual(set(counts.values()), {48})
+            for end, keys in [('', paths), ('-recheck', retry)]:
+                d = report('variable-markers' + suffix + end)
+                self.assertEqual((d['seed'], d['examples'], d['sha256']), (seed, examples, digest))
+                self.assertEqual(d['workers'].keys(), keys)
+                for row in d['workers'].values():
+                    self.assertEqual(row, {k: dict(matched=n, different=0, untested=0)
+                                           for k, n in counts.items()})
+            if not suffix:
+                for end in ('-before', '-initial'):
+                    self.assertEqual(report('variable-markers'+end)['sha256'], digest)
+        cases, digest = marker_sizes.campaign()
+        for end, keys in [('', paths), ('-recheck', retry)]:
+            d = report('marker-sizes' + end)
+            self.assertEqual(d['sha256'], digest)
+            self.assertEqual(d['workers'].keys(), keys)
+            for row in d['workers'].values():
+                self.assertEqual(row.keys(), {name for name, _ in cases})
+                for cell in row.values():
+                    self.assertEqual(cell.keys(), {'full', 'shorter'})
+            totals = Counter(v for row in d['workers'].values() for g in row.values() for v in g.values())
+            self.assertEqual(totals, {'exact': 96} if end else
+                             {'exact': 513, 'replay:envelope': 127, 'replay:error': 32})

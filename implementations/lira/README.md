@@ -177,3 +177,27 @@ The property fails with `"draws":[[2,3]]`. The new recording
 `AAIAAAAACgEAAAACAAoBAAAAAw==` contains just the two integers. Raise
 `fail_at` to 6 and the same choices pass. Set both lengths to 3 and replay
 the original recording again. Lira rejects the Boolean in the third slot.
+
+## When does a stop become a required item?
+
+Imagine a bank statement with two entries, a $3 debit and a $5 deposit.
+The recording asks to stop before each entry. The minimum number of
+entries decides which stops the reader can honor.
+
+| Minimum | Before −3 | Before +5 | Balance | Balance below zero? |
+| ---: | --- | --- | ---: | --- |
+| 1 | Keep going | Stop | −3 | Yes |
+| 2 | Keep going | Keep going | +2 | No |
+
+Check the claim that the balance stays negative. Run both minimums
+against the same recording.
+
+```sh
+for minimum in 1 2; do
+  printf '%s\n' '{"op":"replay","blob":"AAUAAAABAAAKAQAAAP0BAAAKAQAAAAUBAA==","program":{"kind":"list","lo":-5,"hi":5,"minimum":'"$minimum"',"maximum":3,"fail_at":0}}'
+done | build/worker
+```
+
+The first response passes with `[-3]`. The second fails with `[-3, 5]`.
+Find the Boolean just before `5` in the second response. Its
+`was_forced` flag tells you why the reader kept going.

@@ -484,3 +484,27 @@ Expect `"draws":[[2,3]]` and the shorter recording
 and the property passes. The [regression test](prefix-tests.lisp)
 checks every length from three down to zero. A fresh search still needs
 a reducer for that shape. Replay reads saved choices directly.
+
+## When does a stop become a required item?
+
+Imagine a bank statement with two entries, a $3 debit and a $5 deposit.
+The recording asks to stop before each entry. The minimum number of
+entries decides which stops the reader can honor.
+
+| Minimum | Before −3 | Before +5 | Balance | Balance below zero? |
+| ---: | --- | --- | ---: | --- |
+| 1 | Keep going | Stop | −3 | Yes |
+| 2 | Keep going | Keep going | +2 | No |
+
+Check the claim that the balance stays negative. Run both minimums
+against the same recording.
+
+```sh
+for minimum in 1 2; do
+  printf '%s\n' '{"op":"replay","blob":"AAUAAAABAAAKAQAAAP0BAAAKAQAAAAUBAA==","program":{"kind":"list","lo":-5,"hi":5,"minimum":'"$minimum"',"maximum":3,"fail_at":0}}'
+done | ./worker.sh
+```
+
+The first response passes with `[-3]`. The second fails with `[-3, 5]`.
+Find the Boolean just before `5` in the second response. Its
+`was_forced` flag tells you why the reader kept going.

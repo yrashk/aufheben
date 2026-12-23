@@ -1145,6 +1145,63 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
+def variable_marker_law(data):
+    def load(name):
+        return json.loads((ROOT / 'properties/reports' / f'{name}.json').read_text())
+
+    batches = [load('variable-markers' + suffix) for suffix in ('', '-fresh')]
+    previous = load('list-markers-expanded')['workers']
+    sizes, retry = load('marker-sizes'), load('marker-sizes-recheck')
+    require(sizes['sha256'] == retry['sha256'], 'Changed marker boundary inputs')
+    edges = sizes['workers'] | retry['workers']
+    labels, profiles = worker_labels(data), profile_links(data)
+    require(edges.keys() == previous.keys() <= labels.keys(), 'Missing marker path')
+    rows, complete = [], 0
+    for key in sorted(edges, key=labels.get):
+        name = worker_link(labels[key], key, profiles)
+        cells = [f'<td>{previous[key]["matched"]} / 21</td>']
+        for batch in batches:
+            groups = batch['workers'][key].values()
+            require(sum(sum(g.values()) for g in groups) == 432, 'Incomplete marker report')
+            cells.append(f'<td>{sum(g["matched"] for g in groups)} / 432</td>')
+        counts = Counter(v for pair in edges[key].values() for v in pair.values())
+        require(sum(counts.values()) == 16, 'Incomplete marker size report')
+        complete += counts['exact'] == 16
+        cells.extend(f'<td>{counts[k]}</td>' for k in ('exact', 'replay:envelope', 'replay:error'))
+        rows.append(f'<tr><th>{name}</th>{"".join(cells)}</tr>')
+    code = []
+    for filename in ('variable_markers.py', 'marker_sizes.py'):
+        source = (ROOT / 'properties' / filename).read_text()
+        lines = source.splitlines(keepends=True)
+        code.extend(excerpt(lines, node, node.name, filename) for node in ast.parse(source).body
+                    if isinstance(node, ast.FunctionDef))
+    links = ' · '.join(f'<a href="{BLOB}/properties/reports/{file}.json">{label}</a>'
+                       for file, label in [('list-markers-expanded', 'Earlier cases'),
+                                           ('variable-markers', 'A'), ('variable-markers-fresh', 'B'),
+                                           ('marker-sizes', 'Size checks'), ('marker-sizes-recheck', 'Six reruns')])
+    return f'''<details class="prose" id="variable-markers">
+    <summary>When can a list ignore a stop? · {complete} of {len(edges)} paths also match every size check</summary>
+    <p>A statement records a debit of 3 and a deposit of 5. Before each entry the recording
+    says to stop. Ask for at least one entry and you see a balance of −3. Ask for at least
+    two and you see +2. Each required entry overrides one stop. An optional entry must respect it.</p>
+    <p>Try this in <a href="implementation-prolog.html#guide-when-does-a-stop-become-a-required-item">SWI-Prolog</a>,
+    <a href="implementation-logtalk.html#guide-when-does-a-stop-become-a-required-item">Logtalk</a>,
+    <a href="implementation-sbcl.html#guide-when-does-a-stop-become-a-required-item">SBCL</a>
+    or <a href="implementation-lira.html#guide-when-does-a-stop-become-a-required-item">Lira</a>.</p>
+    <details><summary>Compare the two batches and the recording sizes</summary>
+    <p>Each batch uses 24 lists, nine checks and two encodings. We change required choices,
+    omit the last forced stop, stop early, move the failure limit and resume. Three invalid
+    inputs test missing or mistyped choices. A and B use seeds 8423141 and 8423149.</p>
+    <p>The last three columns count 16 separate requests. Read 96 or 102 entries from bodies
+    of 1,023 to 1,026 bytes, then read one fewer. “Bytes differ” means the choices and verdict
+    matched but the saved encoding differed. An error yielded no matching replay.
+    These checks do not change the rankings.</p>
+    <table><thead><tr><th>Path</th><th>Earlier</th><th>A</th><th>B</th><th>Exact</th>
+    <th>Bytes differ</th><th>Error</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{links}</p></details>
+    <details><summary>Read the generated checks</summary>{''.join(code)}</details></details>'''
+
+
 def signed_battery_law(data):
     report = json.loads((ROOT / 'properties/reports/signed-battery.json').read_text())
     labels, profiles = worker_labels(data), profile_links(data)
@@ -1931,6 +1988,7 @@ def guide(items, branches, source, data):
     {unequal_pair_law()}
     {recording_width_law(data)}
     {list_prefix_law(data)}
+    {variable_marker_law(data)}
     {signed_battery_law(data)}
     {signed_list_law(data)}
     {mapped_pair_replay()}
