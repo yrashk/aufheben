@@ -134,20 +134,64 @@ fn validateSuffix(data: *[]const u8, count: usize, depth: usize) error{BadTape}!
     }
 }
 
-fn readImpl(input: []const u8, wide: ?*i1088) !Records {
-    var buf: [max_raw + 128]u8 = undefined;
+fn envelope(input: []const u8, buf: []u8, raw: []u8) ![]const u8 {
     const len = try codec.Decoder.calcSizeForSlice(input);
     if (len < 2 or len > buf.len) return error.BadTape;
     try codec.Decoder.decode(buf[0..len], input);
-    var raw: [max_raw]u8 = undefined;
     var data: []const u8 = buf[1..len];
     if (buf[0] == 1) {
         var stream = std.io.fixedBufferStream(data);
-        var out = std.io.fixedBufferStream(&raw);
+        var out = std.io.fixedBufferStream(raw);
         try std.compress.zlib.decompress(stream.reader(), out.writer());
         data = out.getWritten();
     } else if (buf[0] != 0) return error.BadTape;
     if (data.len < 4) return error.BadTape;
+    return data;
+}
+
+// A sized draw consumes one typed record, unless the alphabet is empty.
+pub const SizedReplay = struct { value: []const u8, blob: []const u8 };
+pub fn readSized(a: std.mem.Allocator, input: []const u8, binary: bool, empty: bool, low: usize, high: usize) !SizedReplay {
+    var buf: [max_raw + 128]u8 = undefined;
+    var raw: [max_raw]u8 = undefined;
+    const body = try envelope(input, &buf, &raw);
+    var data = body;
+    const count = try length(&data);
+    const used: usize = @intFromBool(!empty);
+    if (count < used or count > capacity) return error.BadTape;
+    var value: []const u8 = "";
+    if (!empty) {
+        const expected: u8 = if (binary) 3 else 4;
+        if ((try take(&data, 1))[0] != expected) return error.BadTape;
+        const n = try length(&data);
+        if (n < low or n > high) return error.InvalidReplay;
+        if (binary) {
+            value = try a.dupe(u8, try take(&data, n));
+        } else {
+            const text = try a.alloc(u8, 4 * n);
+            var pos: usize = 0;
+            for (0..n) |_| {
+                const cp = try length(&data);
+                if (cp > 0x10ffff or (cp >= 0xd800 and cp <= 0xdfff)) return error.BadTape;
+                pos += try std.unicode.utf8Encode(@intCast(cp), text[pos..]);
+            }
+            value = text[0..pos];
+        }
+    }
+    const end = body.len - data.len;
+    try validateSuffix(&data, count - used, 0);
+    const consumed = try a.alloc(u8, end + 1);
+    consumed[0] = 0;
+    std.mem.writeInt(u32, consumed[1..5], @intCast(used), .little);
+    @memcpy(consumed[5..], body[4..end]);
+    const output = try a.alloc(u8, codec.Encoder.calcSize(consumed.len));
+    return .{ .value = value, .blob = codec.Encoder.encode(output, consumed) };
+}
+
+fn readImpl(input: []const u8, wide: ?*i1088) !Records {
+    var buf: [max_raw + 128]u8 = undefined;
+    var raw: [max_raw]u8 = undefined;
+    var data = try envelope(input, &buf, &raw);
     const count = std.mem.readInt(u32, data[0..4], .little);
     if (count > capacity) return error.BadTape;
     data = data[4..];

@@ -82,5 +82,8 @@ The local sized iterator uses the native child stream, counts Unicode
 scalars and stores disjoint intervals for character filters. The ordered
 edge string pool follows Hegel GLOBAL_CONSTANTS_STRINGS under
 [MIT](LICENSE.hegel). The worker encodes each byte draw in base64 and
-reports a single choice per nonempty domain. Replay and shrinking of
-these draws remain open.
+reports a single choice per nonempty domain. Standalone replay validates
+the tape tag, length, UTF-32LE scalars and domain before returning
+the draw. An empty alphabet consumes no record. General shrinking
+of byte strings and text remains open.
+The standalone decoder requires the exact record count.

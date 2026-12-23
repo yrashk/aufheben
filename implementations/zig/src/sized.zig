@@ -1,4 +1,5 @@
 // Size sampling and scalar ordering follow Hegel (MIT, see LICENSE.hegel).
+const tape = @import("tape.zig");
 const std = @import("std");
 const Stream = @import("stream.zig");
 const strings = @import("string_constants.zig").strings;
@@ -146,6 +147,12 @@ pub const Generator = struct {
         return .{ .arena = a, .root = Stream.root(seed), .remaining = if (empty) 1 else budget, .minimal = budget > 1 or empty, .minimum = low, .maximum = high, .binary = kind == .binary, .domain = d, .pool = pool.items };
     }
 
+    pub fn replay(g: *const Generator, blob: []const u8) !tape.SizedReplay {
+        const result = try tape.readSized(g.arena, blob, g.binary, !g.binary and g.ranges().len == 0, g.minimum, g.maximum);
+        if (!g.binary and !g.domain.contains(result.value)) return error.InvalidReplay;
+        return result;
+    }
+
     pub fn ranges(g: *const Generator) []const Interval {
         return g.domain.ranges;
     }
@@ -222,4 +229,21 @@ test "character filters split around surrogates and exclude scalars" {
         try std.testing.expectEqual(1, try std.unicode.utf8CountCodepoints(xs));
         try std.testing.expect(chars.domain.contains(xs));
     }
+}
+
+test "sized replay validates tags, lengths and Unicode membership" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const b = try Generator.init(arena.allocator(), 1, 1, .binary, 2, 2);
+    const t = try Generator.init(arena.allocator(), 1, 1, .{ .text = "🙂" }, 1, 1);
+    const x = try Generator.init(arena.allocator(), 1, 1, .{ .text = "x" }, 1, 1);
+    const bytes = "AAEAAAADAgAAAAD/";
+    const smile = "AAEAAAAEAQAAAEL2AQA=";
+    try std.testing.expectEqualStrings("\x00\xff", (try b.replay(bytes)).value);
+    try std.testing.expectEqualStrings("🙂", (try t.replay(smile)).value);
+    try std.testing.expectError(error.BadTape, t.replay("AAEAAAAEAQAAAADYAAA="));
+    try std.testing.expectError(error.BadTape, b.replay(smile));
+    try std.testing.expectError(error.InvalidReplay, x.replay(smile));
+    try std.testing.expectError(error.InvalidReplay, b.replay("AAEAAAADAAAAAA=="));
+    try std.testing.expectError(error.BadTape, b.replay("AAAAAAA="));
 }

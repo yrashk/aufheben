@@ -383,7 +383,9 @@ fn executeComposite(a: Allocator, req: J, default_budget: usize) ![]const u8 {
 
 fn sizedRun(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const p = get(req, "program");
-    if (get(req, "op") != .null and !eq(try str(get(req, "op")), "run")) return error.Unsupported;
+    const op = if (get(req, "op") == .null) "run" else try str(get(req, "op"));
+    const replay = eq(op, "replay");
+    if (!replay and !eq(op, "run")) return error.Unsupported;
     const kind = try str(get(p, "kind"));
     const gen_kind: h.sized.Kind = if (eq(kind, "binary")) .binary else if (eq(kind, "text"))
         .{ .text = if (get(p, "alphabet") == .null) null else try str(get(p, "alphabet")) }
@@ -399,15 +401,19 @@ fn sizedRun(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     };
     const low = if (gen_kind == .characters) 1 else std.math.cast(usize, try int(get(p, "minimum"))) orelse return error.InvalidBounds;
     const high = if (gen_kind == .characters) 1 else std.math.cast(usize, try int(get(p, "maximum"))) orelse return error.InvalidBounds;
-    const seed = std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
-    const budget = if (get(req, "budget") == .null) default_budget else std.math.cast(usize, try int(get(req, "budget"))) orelse return error.InvalidBudget;
+    const seed = if (replay) 0 else std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
+    const budget = if (replay) 1 else if (get(req, "budget") == .null) default_budget else std.math.cast(usize, try int(get(req, "budget"))) orelse return error.InvalidBudget;
     if (budget > 100000) return error.InvalidBudget;
     var g = try h.sized.Generator.init(a, seed, budget, gen_kind, low, high);
     var out = std.ArrayList(u8).init(a);
     const w = out.writer();
-    try w.writeAll("{\"trace\":[");
+    const record = if (replay) try g.replay(try str(get(req, "blob"))) else null;
+    const phase: []const u8 = if (replay) "final" else "generate";
+    const verdict: []const u8 = if (replay) "fail" else "pass";
+    try w.writeAll(if (replay) "{\"event\":" else "{\"trace\":[");
     var first = true;
-    while (try g.next()) |value| {
+    while (true) {
+        const value = if (record) |r| r.value else try g.next() orelse break;
         if (!first) try w.writeByte(',');
         first = false;
         if (g.binary) {
@@ -415,11 +421,15 @@ fn sizedRun(a: Allocator, req: J, default_budget: usize) ![]const u8 {
             const b = enc.encode(try a.alloc(u8, enc.calcSize(value.len)), value);
             const draw = .{ "bytes", b };
             const node = .{ .type = "bytes", .value = draw, .was_forced = false, .constraints = .{ .min_size = low, .max_size = high } };
-            try std.json.stringify(.{ .phase = "generate", .verdict = "pass", .draws = .{draw}, .choice_nodes = .{node} }, .{}, w);
+            try std.json.stringify(.{ .phase = phase, .verdict = verdict, .draws = .{draw}, .choice_nodes = .{node} }, .{}, w);
         } else {
             const node = .{ .type = "string", .value = value, .was_forced = false, .constraints = .{ .min_size = low, .max_size = high, .intervals = g.ranges() } };
             const nodes = [_]@TypeOf(node){node};
-            try std.json.stringify(.{ .phase = "generate", .verdict = "pass", .draws = .{value}, .choice_nodes = nodes[0..@intFromBool(g.ranges().len != 0)] }, .{}, w);
+            try std.json.stringify(.{ .phase = phase, .verdict = verdict, .draws = .{value}, .choice_nodes = nodes[0..@intFromBool(g.ranges().len != 0)] }, .{}, w);
+        }
+        if (record) |r| {
+            try w.print(",\"blob\":\"{s}\"}}", .{r.blob});
+            return out.items;
         }
     }
     try w.writeAll("],\"result\":{\"status\":\"pass\"}}");

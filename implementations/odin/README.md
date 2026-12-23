@@ -304,7 +304,10 @@ mode returns raw bytes in an Odin string. Use `.Text` for Unicode,
 `.Alphabet` with an explicit alphabet, or `.Characters` with scalar
 bounds, a codec limit and both lengths set to one. Lengths count
 bytes or Unicode scalars, respectively. Supply a caller-owned arena.
-The iterator supports lengths up to 1,024 and generation only.
+The iterator supports lengths up to 1,024. Call
+`value, consumed, valid := hegel.replay_sized(&g, blob)` to replay
+one standalone tape without advancing the iterator. Check `valid`
+before using the value and consumed blob.
 
 Odin dev-2026-08-nightly 902106f matched 480 varied-budget cases at
 seed 1452055. From `properties/` after building the worker, run
@@ -315,4 +318,13 @@ python differential.py --cases 48 --vary-budget --seed 1452055 \
   --family alphabet --family alphabet-order --family unicode --family unicode-seams \
   --family character-filters --family string-boundaries --out /tmp/odin205.json \
   --worker ../implementations/odin/build/check
+```
+
+All 320 standalone replay cases matched with raw and compressed tapes.
+The check also removes the last choice when present and expects rejection.
+Run from `properties/` with the same worker.
+
+```bash
+python address_replay.py reports/clojure-sized.json \
+  --worker odin ../implementations/odin/build/check --out /tmp/odin-sized-replay.json
 ```

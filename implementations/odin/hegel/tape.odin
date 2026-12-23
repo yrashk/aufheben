@@ -1,6 +1,7 @@
 package hegel
 
 import "core:c"
+import "core:strings"
 import "core:encoding/base64"
 
 foreign import zlib "system:z"
@@ -66,7 +67,7 @@ encode :: proc(xs: []Value, allocator := context.allocator) -> string {
     return base64.encode(raw[:],allocator=allocator)
 }
 
-decode :: proc(blob: string) -> ([]Value,bool) {
+decode_envelope :: proc(blob: string) -> ([]byte,bool) {
     LIMIT :: 16<<20
     if len(blob)>2*LIMIT {return nil,false}
     b, err := base64.decode(blob)
@@ -87,6 +88,12 @@ decode :: proc(blob: string) -> ([]Value,bool) {
         }
     }
     if len(raw)<4 || len(raw)>LIMIT {return nil,false}
+    return raw,true
+}
+
+decode :: proc(blob: string) -> ([]Value,bool) {
+    raw,valid:=decode_envelope(blob)
+    if !valid {return nil,false}
     values,_,ok := records(raw,0)
     return values,ok
 }
@@ -137,4 +144,36 @@ records :: proc(input: []byte,depth: int) -> ([]Value,[]byte,bool) {
         v = Value{x=x,high=x<0 && !neg}
     }
     return values,raw,true
+}
+
+// A standalone sized choice is either one record or a choice-free constant.
+// Return the raw envelope so compression never changes the consumed payload.
+replay_sized :: proc(g: ^Sized_Generator, blob: string) -> (value,consumed:string, ok:bool) {
+    raw,valid:=decode_envelope(blob)
+    if !valid {return}
+    count:=get32(raw)
+    if !g.binary && g.count==0 {
+        if count!=0 {return}
+        return "",base64.encode(make([]byte,5)),true
+    }
+    if count!=1 || len(raw)<9 || raw[4]!=(g.binary?3:4) {return}
+    n:=get32(raw[5:])
+    if n<g.minimum || n>g.maximum {return}
+    size:=9+n*(g.binary?1:4)
+    if len(raw)<size {return}
+    if g.binary {
+        value=string(raw[9:size])
+    } else {
+        b:=strings.builder_make()
+        for i in 0..<n {
+            c:=get32(raw[9+4*i:])
+            if c>0x10ffff || (0xd800<=c && c<=0xdfff) {return}
+            strings.write_rune(&b,rune(c))
+        }
+        value=strings.to_string(b)
+        if !sized_contains(g,value) {return}
+    }
+    data:=make([]byte,size+1)
+    copy(data[1:],raw[:size])
+    return value,base64.encode(data),true
 }

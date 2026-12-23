@@ -241,7 +241,7 @@ supported :: proc(p: j.Object,replay:=false) -> bool {
         if a<0 || b<a || b>1024 {return false}
     }
     switch p["kind"].(string) or_else "" {
-    case "binary","text","characters": return !replay
+    case "binary","text","characters": return true
     case "ipv4":
         if "base" not_in p {return true}
         base := p["base"].(i64) or_else -1
@@ -325,6 +325,7 @@ run :: proc(req: j.Object,budget:=32) -> string {
     }
     kind := p["kind"].(string)
     if kind=="binary" || kind=="text" || kind=="characters" {
+        if replay {return sized_run(p,0,1,true,req["blob"].(string) or_else "")}
         return sized_run(p,u64(num(req["seed"])),int(req["budget"].(i64) or_else i64(budget)))
     }
     d := Data{p=p,replay=replay,allocator=context.allocator,events=strings.builder_make()}

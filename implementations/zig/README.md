@@ -429,7 +429,8 @@ and iterate with `while (try g.next()) |bytes| { ... }`. For text use
 alphabet, or `.{ .characters = .{ .low = 65, .high = 90 } }` with
 both lengths set to one. Lengths count bytes or Unicode scalars,
 respectively. The arena owns the returned slices. The generator checks
-bounds up to 1,024 and supports standalone generation only.
+bounds up to 1,024. Call `try g.replay(blob)` to obtain the validated
+`value` and consumed `blob` without advancing the iterator.
 
 On Zig 0.14.1, 480 varied-budget cases matched at seed 1452054.
 From `properties/` after building the worker, run
@@ -440,4 +441,13 @@ python differential.py --cases 48 --vary-budget --seed 1452054 \
   --family alphabet --family alphabet-order --family unicode --family unicode-seams \
   --family character-filters --family string-boundaries --out /tmp/zig205.json \
   --worker ../implementations/zig/zig-out/bin/worker
+```
+
+All 320 standalone replay cases matched with raw and compressed tapes.
+The check also removes the last choice when present and expects rejection.
+Run from `properties/` with the same worker.
+
+```bash
+python address_replay.py reports/clojure-sized.json \
+  --worker zig ../implementations/zig/zig-out/bin/worker --out /tmp/zig-sized-replay.json
 ```

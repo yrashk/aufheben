@@ -59,3 +59,31 @@ sized_filters :: proc(t: ^testing.T) {
         testing.expect(t,more && (s=="A" || s=="\ud7ff" || s=="\ue001"))
     }
 }
+
+@(test)
+sized_tape :: proc(t: ^testing.T) {
+    arena: virtual.Arena
+    assert(virtual.arena_init_growing(&arena)==nil)
+    defer virtual.arena_destroy(&arena)
+    context.allocator=virtual.arena_allocator(&arena)
+    bytes::"AAEAAAADAgAAAAD/"
+    smile::"AAEAAAAEAQAAAEL2AQA="
+    g,ok:=h.sized_generator(1,1,{kind=.Binary,minimum=2,maximum=2})
+    assert(ok)
+    value,blob,valid:=h.replay_sized(&g,bytes)
+    testing.expect(t,valid && value=="\x00\xff" && blob==bytes)
+    for token in ([3]string{smile,"AAEAAAADAAAAAA==","AAAAAAA="}) {
+        _,_,valid=h.replay_sized(&g,token)
+        testing.expect(t,!valid)
+    }
+    g,ok=h.sized_generator(1,1,{kind=.Alphabet,alphabet="🙂",minimum=1,maximum=1})
+    assert(ok)
+    value,blob,valid=h.replay_sized(&g,smile)
+    testing.expect(t,valid && value=="🙂" && blob==smile)
+    _,_,valid=h.replay_sized(&g,"AAEAAAAEAQAAAADYAAA=")
+    testing.expect(t,!valid)
+    g,ok=h.sized_generator(1,1,{kind=.Alphabet,alphabet="x",minimum=1,maximum=1})
+    assert(ok)
+    _,_,valid=h.replay_sized(&g,smile)
+    testing.expect(t,!valid)
+}

@@ -6,7 +6,7 @@ import "core:fmt"
 import "core:strings"
 import h "../hegel"
 
-sized_run :: proc(p:j.Object,seed:u64,budget:int)->string {
+sized_run :: proc(p:j.Object,seed:u64,budget:int,replay:=false,blob:="")->string {
     o:=h.Sized_Options{minimum=int(p["minimum"].(i64) or_else -1),maximum=int(p["maximum"].(i64) or_else -1)}
     switch p["kind"].(string) {
     case "binary": o.kind=.Binary
@@ -37,8 +37,14 @@ sized_run :: proc(p:j.Object,seed:u64,budget:int)->string {
         constraints=fmt.tprintf(`%s,"intervals":%s`,constraints,string(ranges))
     }
     for i:=0; i<budget; i+=1 {
-        value,more:=h.next_sized(&g)
-        if !more {break}
+        value,consumed:string
+        if replay {
+            value,consumed,ok=h.replay_sized(&g,blob)
+            if !ok {return `{"error":"invalid sized replay"}`}
+        } else {
+            value,ok=h.next_sized(&g)
+            if !ok {break}
+        }
         if i>0 {strings.write_byte(&events,',')}
         encoded:string
         if g.binary {encoded=fmt.tprintf(`["bytes","%s"]`,base64.encode(transmute([]byte)value))}
@@ -46,6 +52,9 @@ sized_run :: proc(p:j.Object,seed:u64,budget:int)->string {
         node:string
         if g.binary || len(g.ranges)>0 {
             node=fmt.tprintf(`{{"type":"%s","value":%s,"was_forced":false,"constraints":{{%s}}}}`,g.binary?"bytes":"string",encoded,constraints)
+        }
+        if replay {
+            return fmt.tprintf(`{{"event":{{"phase":"final","verdict":"fail","draws":[%s],"choice_nodes":[%s]}},"blob":"%s"}}`,encoded,node,consumed)
         }
         fmt.sbprintf(&events,`{{"phase":"generate","verdict":"pass","draws":[%s],"choice_nodes":[%s]}}`,encoded,node)
     }
