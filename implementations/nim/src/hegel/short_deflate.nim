@@ -12,7 +12,7 @@ type
   Triple = tuple[symbol, value, extra: int]
   Code = tuple[value, width: int]
 
-proc widths(symbols: seq[int], minimum: int): seq[int] =
+proc widths(symbols: seq[int], minimum: int, limit = 15): seq[int] =
   var counts = newSeq[int](minimum)
   for v in symbols:
     if v >= counts.len: counts.setLen(v+1)
@@ -31,6 +31,30 @@ proc widths(symbols: seq[int], minimum: int): seq[int] =
     queue[0] = (queue[0].weight+queue[1].weight,serial,group)
     queue.delete(1)
     inc serial
+  if max(result) <= limit: return
+
+  # Splitting a shorter code frees one excess deepest slot while
+  # preserving the number of symbols after removing that extra leaf.
+  var depths = newSeq[int](limit+1)
+  var ranked: seq[tuple[weight, symbol: int]]
+  var occupied = 0
+  for i,width in result:
+    if width == 0: continue
+    let w = min(width,limit)
+    inc depths[w]
+    occupied += 1 shl (limit-w)
+    ranked.add((counts[i],i))
+  while occupied > (1 shl limit):
+    dec depths[limit]
+    var w = limit-1
+    while depths[w] == 0: dec w
+    dec depths[w]
+    depths[w+1] += 2
+    dec occupied
+  ranked.sort()
+  for w in 1..limit:
+    for _ in 0..<depths[w]:
+      result[ranked.pop().symbol] = w
 
 proc codes(sizes: seq[int]): seq[Code] =
   result = newSeq[Code](sizes.len)
@@ -132,8 +156,7 @@ proc shortDeflate*(data: string): string =
     let packed = runs(lit & dist)
     symbols.setLen(0)
     for t in packed: symbols.add(t.symbol)
-    let sizes = widths(symbols,19)
-    if max(sizes) > 7: return ""
+    let sizes = widths(symbols,19,7)
     let table = codes(sizes)
     var count = 4
     for j,v in order:

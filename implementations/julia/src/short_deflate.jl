@@ -6,7 +6,7 @@ const LENGTHS = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,1
 const DISTANCES = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769]
 const ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]
 
-function widths(symbols, minimum)
+function widths(symbols, minimum, limit=15)
     counts = zeros(Int, max(minimum, maximum(symbols; init=-1)+1))
     for v in symbols
         counts[v+1] += 1
@@ -24,6 +24,26 @@ function widths(symbols, minimum)
         sizes[group] .+= 1
         serial += 1
         push!(queue,(a+b,serial,group))
+    end
+    maximum(sizes) <= limit && return sizes
+
+    # Count occupied slots at the deepest allowed level. Each split
+    # lets us remove one excess slot while keeping the same leaf count.
+    depths = zeros(Int, limit)
+    ranked = findall(>(0), counts)
+    for i in ranked
+        depths[min(sizes[i], limit)] += 1
+    end
+    occupied = sum(depths[w] << (limit-w) for w in 1:limit)
+    for _ in 1:(occupied - (1 << limit))
+        depths[limit] -= 1
+        w = findprev(>(0), depths, limit-1)
+        depths[w] -= 1
+        depths[w+1] += 2
+    end
+    sort!(ranked; by=i->(counts[i],i))
+    for w in 1:limit, _ in 1:depths[w]
+        sizes[pop!(ranked)] = w
     end
     sizes
 end
@@ -139,8 +159,7 @@ function compress(data)
         lit = widths(first.(items),257)
         dist = widths([searchsortedlast(DISTANCES,d)-1 for (_,_,d) in items if d>0],1)
         packed = runs(vcat(lit,dist))
-        sizes = widths(first.(packed),19)
-        maximum(sizes)>7 && return nothing
+        sizes = widths(first.(packed),19,7)
         table = codes(sizes)
         count = max(4,findlast(v->sizes[v+1]>0,ORDER))
         emit(5,3)

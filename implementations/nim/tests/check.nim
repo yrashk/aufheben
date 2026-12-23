@@ -2,6 +2,20 @@ import std/[os,json,strutils,unicode,base64]
 import aufheben, hegel/[stream,wire,generation]
 from ../worker import replayResponse
 
+block:
+  # A 31-item reduction of seed 713414 still needs a seven-bit header rebalance.
+  var values: seq[JsonNode]
+  for n in [-63, -1811, 6103, 428, 28664, -128, -2603, -2218, 32766, 417, -6769,
+            2983, -8, 12456, 27038, -2876, -371, 6469, 2019, -407,
+            -29, -20379, -24741, 335, -981, -32768, 20419, -571,
+            17403, 8989, -3263]:
+    values.add(number(n))
+  let saved = "AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTU" &
+              "H/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOham" &
+              "Lf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw="
+  doAssert blob(values) == saved
+  doAssert choices(saved) == values
+
 let root = currentSourcePath.parentDir.parentDir.parentDir.parentDir / "fixtures"
 var matched, calls, blobs = 0
 for path in walkDirRec(root):

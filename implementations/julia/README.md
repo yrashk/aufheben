@@ -117,9 +117,13 @@ See the [filtered campaign](../../properties/README.md#filtered-counted-draws)
 for the rejection and health check comparisons.
 
 Short replay bodies up to 1,024 bytes use a native single-block encoder
-following miniz_oxide 0.8.9 ([license](LICENSE.miniz)). Longer bodies
-and exceptional Huffman tables use zlib, which may produce different
-strings for the same choices. See [F126](https://yrashk.com/aufheben/findings.html#F126).
+following miniz_oxide 0.8.9 ([license](LICENSE.miniz)). When the Huffman
+table describing the block needs a code longer than seven bits, the
+encoder redistributes code lengths. The regression test checks the
+exact recording of a 31-item list reduced from [seed 713414](https://yrashk.com/aufheben/findings.html#F258)
+and decodes it back to the original signed values. Bodies above 1,024 bytes
+use zlib, which may produce different strings for the same choices.
+See [F126](https://yrashk.com/aufheben/findings.html#F126).
 
 The matcher searches groups of three candidates and checks for a
 longer match at the next byte through length 127. The native regression

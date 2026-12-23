@@ -10,6 +10,19 @@ function exact(a,b)
     a === b
 end
 
+@testset "Seven-bit DEFLATE header" begin
+    # A 31-item reduction of seed 713414 still needs a shorter code.
+    values = [-63, -1811, 6103, 428, 28664, -128, -2603, -2218, 32766, 417, -6769,
+              2983, -8, 12456, 27038, -2876, -371, 6469, 2019, -407,
+              -29, -20379, -24741, 335, -981, -32768, 20419, -571,
+              17403, 8989, -3263]
+    saved = "AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH" *
+            "/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf" *
+            "4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw="
+    @test A.blob(values) == saved
+    @test A.choices(saved) == values
+end
+
 @testset "Portable programs" begin
     matched = calls = blobs = 0
     for (dir,_,files) in walkdir(joinpath(@__DIR__,"../../../fixtures"))
