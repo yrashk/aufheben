@@ -44,13 +44,16 @@ The worker serializes the full decimal value in the choice and bounds.
 
 **Scalar replay.** The local decoder accepts a signed integer encoded
 as a variable-length integer in two's complement or a legacy
-fixed-width signed or unsigned choice that fits `I64`. The worker checks
+fixed-width signed or unsigned choice. For domains extending outside
+`I64`, `Wide.inspect` decodes into a signed byte vector, including
+negative powers of two, before comparing the bounds. The worker checks
 declared trailing choices and unused child tapes through depth 100.
 The decoder bounds both compressed and plain payloads at 32 KiB.
 It validates the zlib header, stored and Huffman-coded DEFLATE blocks,
 and the Adler-32 trailer. The scalar Base64 codec avoids the 48-lane
 vector operations in Clever 0.4.0’s standard encoder, which GCC 14.2
-rejects. Reproduction compares the consumed tape after decompression.
+rejects. By default recheck compares the consumed tape after
+decompression. Add `--exact-blob` to compare envelope bytes as well.
 
 **Failure generation.** The reducer ports the [Blood scalar algorithm](../blood/shrink.blood)
 to Clever. A nullable Boolean callback distinguishes rejection from pass
@@ -61,10 +64,21 @@ passes to the front in stable order. The worker records the original
 choice alongside each mapped callback value. Widened arithmetic checks
 both endpoints before running a mapped property.
 
-**Output tapes.** The encoder searches the entire integer payload (at
-most 18 bytes) for DEFLATE matches, looking ahead one byte. Fixed codes
-and an Adler-32 trailer suffice for these short inputs. It keeps the
-raw representation on ties. This encoder is specific to one integer.
+For one-sided intervals outside signed 64-bit bounds, `Wide.check`
+samples the original domain and translates only the reducer's inputs.
+The nearest endpoint becomes +1 or −1, preserving the sign and all
+distances from that endpoint. Adding back the origin before each
+predicate evaluation preserves parity and residues. The reducer needs
+room for adjacent probes, so the span cannot exceed 2⁶³ − 6.
+
+**Output tapes.** The short DEFLATE encoder follows the
+[Python implementation](../python/hegel/short_deflate.py) of
+miniz_oxide ([license](LICENSE.miniz)). It searches the entire payload
+with one byte of lookahead. For 16–47 bytes it uses fixed Huffman
+codes, and for 48–147 bytes it builds dynamic tables. Outside that
+range or when a code length alphabet needs more than seven bits, it
+emits the raw payload. It also keeps raw bytes on ties. These fallbacks
+can produce a different envelope for the same decoded choices.
 
 **Series generation.** The copy scheduler follows the independent
 [V series implementation](../v/hegel/series.v) and the earlier

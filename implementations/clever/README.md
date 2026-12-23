@@ -164,18 +164,19 @@ and affine maps with signed 64-bit outputs. Plain integer generation
 accepts decimal bounds up to 1,024 characters each, including the
 minus sign. A residual offset that fails 1,024 consecutive rejection
 attempts returns an error. Dependent triples require both bounds to
-fit either a signed or an unsigned 64-bit domain. Filtering, failure
-generation and replay for integers require signed 64-bit values.
+fit either a signed or an unsigned 64-bit domain. Outside signed 64-bit
+bounds, filtering requires a failure threshold. The divisor must fit
+an unsigned 64-bit integer.
 The worker supports parity and divisibility rejection and the
 corresponding filter health check. It accepts unsigned 64-bit seeds
 and test budgets from 1 through 10,000.
 Replay accepts raw and zlib envelopes for integers, affine draws,
-integer lists, counted sequences, bytes and Unicode strings. The scalar writer uses zlib when
-the compressed payload is shorter. Failure shrinking currently requires a domain
+integer lists, counted sequences, bytes and Unicode strings. The scalar writer tries zlib for
+payloads of 16–147 bytes and keeps the shorter representation. Failure shrinking currently requires a domain
 width of at most 2⁶³ − 6, leaving room for neighbor probes.
 List generation supports up to 1,024 elements and signed 64-bit
 integer bounds. The worker accepts string populations. Collection
-failure shrinking, wide integer replay, shrinking text and bytes,
+failure shrinking, shrinking text and bytes,
 and state machines remain open.
 
 Gamma sampling
@@ -258,6 +259,33 @@ python differential.py "${families[@]}" --cases 96 --seed 1452473 --vary-budget 
   --out /tmp/clever-bigint.json --worker "$w"
 python report_matrix.py reports/{bigint-before,bigint,cpp-bigint,go-bigint,java-bigint,julia-bigint,lean-seam,nim-bigint,signed-cardinality-before,signed-cardinality-extra,upper-seam}.json \
   --worker clever "$w" --out /tmp/clever-bigint-history.json
+```
+
+### Shrink and replay a wide integer
+
+`Wide.check(seed,budget,suppress,predicate)` shrinks a failure in a
+strictly positive or strictly negative interval. To recover the final
+integer, add `origin` to the signed offset in `report.failure`. Use
+`Whole.blob()` to save it, `Wide.inspect(blob)` to decode and validate
+it, and `Wide.replay(blob,predicate)` to check the failure again.
+The native `wideFailureReplay` law shrinks to 2²⁹⁶ + 7, checks the
+negative counterpart and changes the predicate to exclude the minimum.
+
+The five families below matched 320 fresh programs at varied budgets.
+All 383 historical inputs matched generation. Of those, 323 had a
+failure tape. Replay matched the final event and exact envelope on
+all 323, and all 323 changed predicates stopped failing. The remaining
+60 had no tape. These checks use hegeltest 0.6.1 with libhegel 0.53.8.
+
+```bash
+w=../implementations/clever/worker
+python differential.py --family i128-failure --family wide-residue \
+  --family wide-offset-failure --family replay-block-width \
+  --family replay-block-pattern --seed 1452503 --cases 64 --vary-budget \
+  --out /tmp/clever-failures.json --worker "$w"
+history=(reports/{signed-wide,wide-offset-before,wide-residue-local,ocaml-block-before}.json)
+python report_matrix.py "${history[@]}" --worker clever "$w" --out /tmp/clever-wide-history.json
+python recheck.py "${history[@]}" --replay-only --check-fixed --exact-blob --worker "$w"
 ```
 
 ## Replay an integer list
