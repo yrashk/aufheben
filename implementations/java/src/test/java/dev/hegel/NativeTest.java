@@ -172,6 +172,37 @@ class NativeTest {
         assertThrows(DidNotReproduceException.class,()->Check.replayProgram(p,blob));
     }
 
+    @Test void forcedListSlotsAreConsumedAndCanonicalized() {
+        var gen = lists(integers().min(0).max(1)).minSize(1).maxSize(2);
+        var yes = new TestCase.Choice(0.6,true,true);
+        var no = new TestCase.Choice(0.6,false,true);
+        var optional = new TestCase.Choice(0.6,true,false);
+        var one = new TestCase.IntegerChoice(BigInteger.ZERO,BigInteger.ONE,BigInteger.ONE);
+        var outside = new TestCase.IntegerChoice(BigInteger.ZERO,BigInteger.TWO,BigInteger.TWO);
+        var expected = java.util.List.<TestCase.Node>of(yes,one,optional,one,no);
+        var empty = new TestCase.Branch(new TestCase(null,null));
+        for (var slot : java.util.List.<TestCase.Node>of(yes,no,outside,empty,
+                new TestCase.ByteChoice(1,1,new byte[]{1}))) {
+            for (boolean missing : new boolean[]{true,false}) {
+                var fields = new java.util.ArrayList<>(expected);
+                fields.set(0,slot);
+                if (missing) fields.removeLast();
+                else fields.set(4,slot);
+                var tape = new Tape(Tape.encode(fields));
+                var tc = new TestCase(null,tape);
+                assertEquals(java.util.List.of(1,1),tc.draw(gen));
+                tape.finish();
+                assertEquals(expected,tc.choices);
+            }
+        }
+        for (var bad : java.util.List.<java.util.List<TestCase.Node>>of(
+                java.util.List.of(yes,one), java.util.List.of(yes,one,one),
+                java.util.List.of(no), java.util.List.of(no,yes,no), java.util.List.of(no,outside,no))) {
+            var tc = new TestCase(null,new Tape(Tape.encode(bad)));
+            assertThrows(DidNotReproduceException.class,()->tc.draw(gen));
+        }
+    }
+
     @Test void listPriorityAndPassingReplay() {
         var gen = lists(integers().min(0).max(3)).minSize(3).maxSize(5);
         var calls = new java.util.ArrayList<java.util.List<Integer>>();

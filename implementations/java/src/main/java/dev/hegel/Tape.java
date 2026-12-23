@@ -145,9 +145,9 @@ final class Tape {
         if (count!=0) throw new DidNotReproduceException("Invalid choice count");
     }
 
-    // A forced tree decision consumes a slot if present. Validate its
+    // A forced tree or collection decision consumes a slot if present. Validate its
     // encoding without imposing the Boolean constraint on the old value.
-    void forcedTreeSlot() {
+    void forcedSlot() {
         if (count > 0) skipChoice(0);
     }
 

@@ -373,7 +373,7 @@ public final class TestCase {
     }
 
     void forcedTreeStop(double probability) {
-        if (tape!=null) tape.forcedTreeSlot();
+        if (tape!=null) tape.forcedSlot();
         spans.add(new Span(BOOL_SLOT,choices.size(),choices.size()+1,false));
         choices.add(new Choice(probability,false,true));
     }
@@ -437,8 +437,10 @@ public final class TestCase {
             // shrink prefix interrupts before this flag can be recorded.
             Object proposal = proposed();
             double p = state.probability;
-            if (tape!=null) more = tape.next(forced ? (required ? 1 : 0) : p);
-            else if (forced) more = required;
+            if (forced) {
+                if (tape!=null) tape.forcedSlot();
+                more = required;
+            } else if (tape!=null) more = tape.next(p);
             else if (proposal!=null) more = !Boolean.FALSE.equals(proposal);
             else {
                 more = rng!=null && rng.continueList(p);

@@ -173,8 +173,9 @@
         run (fn [values]
               (h/test! {:reproduce-failure (tape/encode values)}
                 (h/let [xs g] (assert (< (reduce + xs) 7)))))]
-    (is (= {"xs" [3 4]} (get-in (run [true 3 true 4 false]) [:failures 0 :draws])))
-    (doseq [bad [[false] [true 3] [true 3 true 4 true] [true 3 0]]]
+    (doseq [last-slot [false true]]
+      (is (= {"xs" [3 4]} (get-in (run [true 3 true 4 last-slot]) [:failures 0 :draws]))))
+    (doseq [bad [[false] [true 3] [true 3 0]]]
       (is (= :error (:status (run bad)))))))
 
 (defn check []
@@ -231,6 +232,21 @@
       (is (= {"xs" [1 6 6]} (:draws failure)))
       (is (= (:draws failure) (get-in (check replay 13) [:failures 0 :draws])))
       (is (= :error (:status (check replay 14)))))))
+
+(deftest forced-vector-replay
+  (let [g (g/vector {:min-size 1 :max-size 2} (g/integer 0 1))
+        replay (fn [xs]
+                 (h/test! {:reproduce-failure (tape/encode xs)}
+                   (h/let [ys g] (assert (< (reduce + ys) 1)))))
+        short [true 1 false]
+        full [true 1 true 1 false]]
+    (doseq [slot [true false 2 1.5 "x" (byte-array [1]) {:clone [3]}]
+            [input expected] [[[slot 1 false] short]
+                              [[slot 1 true 1] full]
+                              [[slot 1 true 1 slot] full]]]
+      (is (= (tape/encode expected) (get-in (replay input) [:failures 0 :reproduce-blob]))))
+    (doseq [bad [[true 1] [true 1 1] [false] [false true false] [false 2 false]]]
+      (is (= :error (:status (replay bad)))))))
 
 (deftest vector-bisection-acceptance
   ;; The wrong half of the interval produced a passing [0] here.

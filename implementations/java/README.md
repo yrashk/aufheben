@@ -44,7 +44,7 @@ python recheck.py reports/java-integers*.json reports/java-bigint.json --worker 
 ```
 
 OpenJDK 21.0.13 passed all 739 frozen runs and 25,261 callbacks. The
-verifier fails on any skipped input. All 71 JUnit cases passed, including
+verifier fails on any skipped input. All 76 JUnit cases passed, including
 adapted tests of UUIDs, recursive generators, floating point, binary and
 text bounds, and four original label tests. The native suite generates
 probability pairs with Java itself, replays two Rust Boolean failures,
@@ -238,6 +238,17 @@ matched, including the probe after deleting an item at seed 1451900.
 All 55 failure tapes reproduced and showed a passing callback when the
 threshold increased. The seven focused checks also exercise unused
 choices, malformed tapes, changed bounds and a missing predicate.
+
+### Forced decisions during replay
+
+For a variable list with one or two elements, the tape `[false, 1, true, 1]`
+replays two ones. The minimum forces the first continuation and the
+maximum supplies the missing stop. A forced slot may hold a different
+choice type and still advances the cursor. The worker emits the canonical
+flags in its replay result. Optional slots must be Booleans, elements must
+respect their bounds and truncated shrink candidates still interrupt.
+See the [21 replay probes](../../properties/list_markers.py) for
+[F220](https://yrashk.com/aufheben/findings.html#F220).
 
 ### Counted sequences
 

@@ -208,6 +208,17 @@ required integers. All 90 traces, independent failure replays and
 changed thresholds matched. The smallest examples include three
 identical interruptions before the engine finishes shrinking.
 
+### Forced decisions during replay
+
+For a variable list with one or two elements, the tape `[false 1 true 1]`
+replays two ones. The minimum forces the first continuation and the
+maximum supplies the missing stop. A forced slot may hold a different
+choice type and still advances the cursor. The worker emits the canonical
+flags in its replay result. Optional slots must be Booleans, elements must
+respect their bounds and truncated shrink candidates still interrupt.
+See the [21 replay probes](../../properties/list_markers.py) for
+[F220](https://yrashk.com/aufheben/findings.html#F220).
+
 ### Shrink order after a deletion
 
 At seed 1451900 and budget 3, draw three to five integers between 0

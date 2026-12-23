@@ -109,8 +109,11 @@
 
 (defn- more? [tc lo hi p i stop?]
   (if (= lo hi) (< i hi)
-    (let [required (< i lo) forced (or required stop? (= i hi))]
-      (choice tc "boolean" {:p p} forced
+    (let [required (< i lo) forced (or required stop? (= i hi))
+          ;; Replay ignores one forced slot, even if absent. Recording a
+          ;; node advances the cursor. Shrink prefixes retain their limit.
+          source (if (and forced (= :final (:phase tc))) (assoc tc :tape nil) tc)]
+      (choice source "boolean" {:p p} forced
               #(and (boolean? %) (or (not forced) (= % required)))
               #(cond forced required % (stream/continuation % p) :else false)
               (and (not stop?) (< i hi))))))
