@@ -1,6 +1,6 @@
 package hegel
 
-// One dynamic RFC 1951 block. Match the lazy parse and equal-weight
+// One fixed or dynamic RFC 1951 block. Match the lazy parse and equal-weight
 // ordering of miniz_oxide 0.8.9 for short tapes (see LICENSE.miniz).
 Block :: struct {
     bytes: [dynamic]byte,
@@ -51,6 +51,11 @@ build_codes :: proc(a: ^Alphabet,minimum: int) -> int {
         a.width[i]=max(1,n)
         longest=max(longest,a.width[i])
     }
+    assign_codes(a,longest)
+    return longest
+}
+
+assign_codes :: proc(a: ^Alphabet,longest: int) {
     code := 0
     for n in 1..=longest {
         code <<= 1
@@ -60,35 +65,61 @@ build_codes :: proc(a: ^Alphabet,minimum: int) -> int {
             code+=1
         }
     }
-    return longest
 }
 
 put_symbol :: proc(b: ^Block,a: ^Alphabet,i: int) {
     put_bits(b,a.code[i],a.width[i])
 }
 
-longest_match :: proc(data: []byte,i: int) -> (length,distance: int) {
-    length=2
-    for j:=i-1; j>0; j-=1 {
-        n := 0
-        for i+n<len(data) && data[i+n]==data[j+n] {n+=1}
-        if n>length {length=n; distance=i-j}
+// Level six scans at most three predecessors per group. The first
+// predecessor passing the two-byte suffix check consumes the group,
+// even if it fails to improve the current match.
+longest_match :: proc(data: []byte,prior: []int,i,minimum: int) -> (length,distance: int) {
+    length=minimum
+    limit:=min(258,len(data)-i)
+    budget:=minimum>=32 ? 11 : 43
+    j:=i
+    for budget>0 && length<limit {
+        budget-=1
+        for _ in 0..<3 {
+            j=prior[j]
+            if j==0 {return}
+            if data[i+length-1]!=data[j+length-1] || data[i+length]!=data[j+length] {continue}
+            n:=0
+            for n<limit && data[i+n]==data[j+n] {n+=1}
+            if n>length {length=n;distance=i-j}
+            break
+        }
     }
     return
 }
 
-dynamic_block :: proc(data: []byte) -> []byte {
-    if len(data)<48 || len(data)>147 {return nil}
-    lengths := [?]int{3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163}
-    distances := [?]int{1,2,3,4,5,7,9,13,17,25,33,49,65,97,129}
+short_block :: proc(data: []byte) -> []byte {
+    if len(data)<9 || len(data)>300 {return nil}
+    // Index zero denotes the end of a match chain.
+    heads: [32768]u16
+    prior: [300]int
+    for i:=1;i+2<len(data);i+=1 {
+        key:=(int(data[i])<<10 ~ int(data[i+1])<<5 ~ int(data[i+2])) & 32767
+        prior[i]=int(heads[key])
+        heads[key]=u16(i)
+    }
+    lengths := [?]int{3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258}
+    distances := [?]int{1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257}
     order := [?]int{16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15}
     lit,dist,tree: Alphabet
     Token :: struct {symbol,length,index,distance: int}
     items: [dynamic]Token
     for i:=0; i<len(data); {
-        n,d := longest_match(data,i)
-        after,_ := longest_match(data,i+1)
-        if d==0 || after>n {
+        n,d := longest_match(data,prior[:],i,2)
+        for d!=0 && n<128 {
+            after,offset:=longest_match(data,prior[:],i+1,n)
+            if offset==0 {break}
+            append(&items,Token{symbol=int(data[i])})
+            i+=1
+            n,d=after,offset
+        }
+        if d==0 {
             append(&items,Token{symbol=int(data[i])})
             i+=1
         } else {
@@ -101,48 +132,59 @@ dynamic_block :: proc(data: []byte) -> []byte {
         }
     }
     append(&items,Token{symbol=256})
-    for item in items {lit.frequency[item.symbol]+=1}
-    build_codes(&lit,257)
-    build_codes(&dist,1)
-    widths: [dynamic]int
-    append(&widths,..lit.width[:lit.size])
-    append(&widths,..dist.width[:dist.size])
-    Run :: struct {symbol,value,width: int}
-    runs: [dynamic]Run
-    for i:=0; i<len(widths); {
-        start,w := i,widths[i]
-        for i<len(widths) && widths[i]==w {i+=1}
-        n := i-start
-        if w!=0 {append(&runs,Run{symbol=w}); n-=1}
-        for n>=3 {
-            k := min(n,w==0 ? 138 : 6)
-            if w!=0 {append(&runs,Run{16,k-3,2})}
-            else if k<=10 {append(&runs,Run{17,k-3,3})}
-            else {append(&runs,Run{18,k-11,7})}
-            n-=k
-        }
-        for _ in 0..<n {append(&runs,Run{symbol=w})}
-    }
-    for run in runs {tree.frequency[run.symbol]+=1}
-    if build_codes(&tree,19)>7 {return nil}
-    count := len(order)
-    for count>4 && tree.width[order[count-1]]==0 {count-=1}
     b: Block
     append(&b.bytes,1,0x78,0x9c) // v1 envelope and zlib header
-    put_bits(&b,5,3)
-    put_bits(&b,lit.size-257,5)
-    put_bits(&b,dist.size-1,5)
-    put_bits(&b,count-4,4)
-    for i in order[:count] {put_bits(&b,tree.width[i],3)}
-    for run in runs {
-        put_symbol(&b,&tree,run.symbol)
-        put_bits(&b,run.value,run.width)
+    if len(data)<48 {
+        put_bits(&b,3,3)
+        lit.size,dist.size=288,32
+        for i in 0..<lit.size {
+            lit.width[i]=i<144 ? 8 : i<256 ? 9 : i<280 ? 7 : 8
+        }
+        for i in 0..<dist.size {dist.width[i]=5}
+        assign_codes(&lit,9)
+        assign_codes(&dist,5)
+    } else {
+        for item in items {lit.frequency[item.symbol]+=1}
+        build_codes(&lit,257)
+        build_codes(&dist,1)
+        widths: [dynamic]int
+        append(&widths,..lit.width[:lit.size])
+        append(&widths,..dist.width[:dist.size])
+        Run :: struct {symbol,value,width: int}
+        runs: [dynamic]Run
+        for i:=0; i<len(widths); {
+            start,w := i,widths[i]
+            for i<len(widths) && widths[i]==w {i+=1}
+            n := i-start
+            if w!=0 {append(&runs,Run{symbol=w}); n-=1}
+            for n>=3 {
+                k := min(n,w==0 ? 138 : 6)
+                if w!=0 {append(&runs,Run{16,k-3,2})}
+                else if k<=10 {append(&runs,Run{17,k-3,3})}
+                else {append(&runs,Run{18,k-11,7})}
+                n-=k
+            }
+            for _ in 0..<n {append(&runs,Run{symbol=w})}
+        }
+        for run in runs {tree.frequency[run.symbol]+=1}
+        if build_codes(&tree,19)>7 {return nil}
+        count := len(order)
+        for count>4 && tree.width[order[count-1]]==0 {count-=1}
+        put_bits(&b,5,3)
+        put_bits(&b,lit.size-257,5)
+        put_bits(&b,dist.size-1,5)
+        put_bits(&b,count-4,4)
+        for i in order[:count] {put_bits(&b,tree.width[i],3)}
+        for run in runs {
+            put_symbol(&b,&tree,run.symbol)
+            put_bits(&b,run.value,run.width)
+        }
     }
     for item in items {
         put_symbol(&b,&lit,item.symbol)
         if item.distance>0 {
             j,k := item.symbol-257,item.index
-            put_bits(&b,item.length-lengths[j],max(0,j/4-1))
+            if j!=28 {put_bits(&b,item.length-lengths[j],max(0,j/4-1))}
             put_symbol(&b,&dist,k)
             put_bits(&b,item.distance-distances[k],max(0,k/2-1))
         }

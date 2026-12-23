@@ -44,7 +44,7 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 65 tests passed, including selected upstream tests and native
+All 67 tests passed, including selected upstream tests and native
 regressions. The verifier compared 739 runs with 25,261 callbacks and
 replayed 198 blobs. It skipped no runs. Without path
 arguments the checker speaks the JSON-lines protocol.
@@ -237,8 +237,10 @@ supports mixed primitive tuples for generation and explicit replay.
 See the [copy mutation checks](../../properties/README.md#mapped-tuple-mutation).
 The `counted_integers` helper returns the count followed by its values.
 Count-based reduction covers empty minima through upper bound 32 and
-positive minima through ten. Dynamic DEFLATE blocks for 48–147 byte
+positive minima through ten. Fixed and dynamic DEFLATE blocks for 9–300 byte
 tapes follow [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
+The dynamic encoder also falls back to zlib when its code-length
+alphabet needs more than seven bits.
 General multi-choice shrinking, other fixed-length sums, float shrinking,
 mixed text tapes and arbitrary-width reduction remain open. Single integer shrinking groups failures by source location.
 Derandomization uses seed zero. Only generation, optional shrinking,
@@ -422,4 +424,25 @@ python clone_replay.py reports/{clever-streams,clever-pairs}.json --worker "$w"
 python clone_prefix.py --worker odin "$w" --out /tmp/odstream.prefix.json
 python recheck.py /tmp/odin-streams275.json --replay-only --check-fixed --exact-blob \
   --worker "$w" --record /tmp/odstream.strict.json --ids odin
+```
+
+### Compression across child boundaries
+
+A clone's count and its integer bytes share a compression block with
+the parent. For the pair [2⁴⁸⁰, 2⁴⁸⁰ + 1], a full search for the longest
+match gave a different blob from the reference. The native writer now
+follows the reference's bounded search for earlier byte sequences.
+The [native tests](tests/compression_test.odin) pin that blob and a
+second one containing two copies of 2¹⁰²⁴. They also inflate 2,628
+blocks with different lengths and repetition periods.
+
+All 454 saved histories matched. To repeat the comparison and strict
+replay from `properties/` use the same pinned environment.
+
+```bash
+cases=(reports/{child-limits,branch-blocks-before,branch-blocks,branch-probe,branch-blocks-shrink}.json)
+w=../implementations/odin/build/check
+python report_matrix.py "${cases[@]}" --worker odin "$w" --out /tmp/odin-block-matrix.json
+python recheck.py "${cases[@]}" --replay-only --check-fixed --exact-blob \
+  --worker "$w" --ids odin --record /tmp/odin-block-strict.json
 ```

@@ -35,7 +35,7 @@ encode :: proc(xs: []Value, allocator := context.allocator) -> string {
     raw: [dynamic]byte
     append(&raw,0)
     write_records(&raw,xs)
-    if block:=dynamic_block(raw[1:]); block!=nil {
+    if block:=short_block(raw[1:]); block!=nil {
         if len(block)<len(raw) {return base64.encode(block,allocator=allocator)}
         return base64.encode(raw[:],allocator=allocator)
     }

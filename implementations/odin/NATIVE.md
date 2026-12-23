@@ -119,3 +119,14 @@ only for the same pair of values. Two choices in a single child also use
 one value to the next, lower duplicates together and retry displaced
 values under narrower bounds. Interrupted probes retain the depth and
 partial draws needed to reconstruct the nested observation spans.
+
+## Short DEFLATE blocks
+
+[The short tape writer](hegel/short_deflate.odin) follows the match
+search in [the Go port](../go/short_deflate.go). For each three-byte
+key, a chain links earlier occurrences. The search checks up to three
+predecessors per group, spending the group once a candidate passes
+the suffix test. A longer match at the next byte can delay a match
+shorter than 128 bytes. The writer uses fixed Huffman codes below
+48 bytes and dynamic codes through 300 bytes. The 258-byte match has
+its own length code with no extra bits.
