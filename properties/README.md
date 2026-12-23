@@ -8050,3 +8050,54 @@ cc -O2 -I. -std=c11 -ffp-contract=off worker.c build/no-copy.c -ljson-c -lm -lz 
 cd ../../properties
 python dependent_history.py --worker c-no-copy ../implementations/c/build/no-copy --out /tmp/no-copy.json
 ```
+
+## Unsigned and wide intervals
+
+The [unsigned law](unsigned_history.py) and [translated tails](wide_interval_history.py)
+extend the dependent history and scalar shrink checks. They retain separate
+scores. The pinned sampler uses [landmarks](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L285-L318),
+[a narrow-window fallback](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L367-L397)
+and [bounded integer draws](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1042-L1102).
+The generated programs vary spans, seeds and budgets together. Trace comparison
+includes rejected and adopted attempts, choice constraints and tagged integers.
+
+| Parent | Independently runnable subset IDs | Required observation |
+|---|---|---|
+| unsigned-history | cross, cross_replay | Endpoints straddle 2⁶³ and the chosen value is on the high side. Replay that triple. |
+| unsigned-history | upper, upper_replay | Translate the outer interval to end at 2⁶⁴ − 1 and replay the last triple. |
+| unsigned-history | search, replay, repair | Require shrink rejection and adoption, check canonical bytes and raise the threshold on the same minimum. |
+| wide-interval-history | positive, negative | Compare random offsets before copying, excluding the initial simplest draw when present. |
+| wide-interval-history | positive_replay, negative_replay | Reproduce the first random triple and fail at its last value. |
+| wide-interval-history | positive_repair, negative_repair | Exclude that value from the failure window, lowering the ceiling at the signed maximum. |
+
+From properties, use either script and add e.g. `--subset negative_repair`
+to the wide law. The defaults are 1480001 and 1480301. Repeat with
+`--seed 1480157` and `--seed 1480477` respectively. For separate Racket
+reports use only `--worker racket 'racket ../implementations/racket/worker.rkt'`.
+
+```sh
+python unsigned_history.py --worker lua 'lua ../implementations/lua/worker.lua' \
+  --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py' \
+  --worker c ../implementations/c/build/worker --worker java 'sh ../implementations/java/worker.sh' \
+  --out /tmp/unsigned.json
+python wide_interval_history.py --worker racket 'racket ../implementations/racket/worker.rkt' --out /tmp/tails.json
+python -m unittest test_unsigned_history
+```
+
+[Unsigned before](reports/unsigned-history-before.json), [after](reports/unsigned-history.json)
+and [fresh](reports/unsigned-history-fresh.json) cover 132 distinct requests
+across 140 executions per path after repair. [Tails before](reports/wide-interval-history-before.json),
+[after](reports/wide-interval-history.json) and [fresh](reports/wide-interval-history-fresh.json)
+cover 138 across 144. See F294–F297 for limitations and reduced programs.
+The [control](reports/wide-interval-history-control.json) narrows the C
+product width to 64 bits. Three traces on each side change while all
+48 replay checks still pass. No control enters the score.
+
+```sh
+cd ../implementations/c
+sed 's/product(s, n, /product(s, (u64)n, /g' hegel.c >build/short-width.c
+cc -I. -std=c11 -O2 -ffp-contract=off build/short-width.c worker.c -ljson-c -lm -lz -o build/short-width
+cd ../../properties
+python wide_interval_history.py --worker c-short-width ../implementations/c/build/short-width --out /tmp/control.json
+```

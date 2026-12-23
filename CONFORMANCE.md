@@ -5182,3 +5182,50 @@ python differential.py --vary-budget --cases 24 --seed 1479251 \
   --family dependent-compact --family dependent-pool --family dependent-unsigned \
   --out /tmp/c-dependent.json --worker ../implementations/c/build/worker
 ```
+
+### Unsigned and translated intervals
+
+[New subset definitions and controls](properties/README.md#unsigned-and-wide-intervals)
+use hegeltest 0.6.1 and libhegel 0.53.8. Results below show exact executions
+on the first seed and an independent rerun on the second seed. Keep these
+separate from ranked families. Lua returned worker or replay errors for
+all 284 new executions. C, Java and both native Python paths matched all
+284. The C result structure has grown. Rebuild callers before testing.
+
+| Racket CS 8.16 | Before | Same inputs | Fresh |
+|---|---:|---:|---:|
+| Dependent predicate | [20/70](properties/reports/racket-dependent-history-before.json) | [70/70](properties/reports/racket-dependent-history.json) | [70/70](properties/reports/racket-dependent-history-fresh.json) |
+| Unsigned | [50/70](properties/reports/racket-unsigned-history-before.json) | [70/70](properties/reports/racket-unsigned-history.json) | [70/70](properties/reports/racket-unsigned-history-fresh.json) |
+| Translated tails | [24/72](properties/reports/racket-wide-interval-history-before.json) | [72/72](properties/reports/racket-wide-interval-history.json) | [72/72](properties/reports/racket-wide-interval-history-fresh.json) |
+
+The same four historical sources now match in [C](properties/reports/c-dependent-wide.json)
+and [Racket](properties/reports/racket-dependent-wide.json) on all 477 executions.
+The [rounding recheck](properties/reports/c-wide-rounding.json) includes the same
+96 whole-word executions. Keep its 193 matches separate. On the 1,020-program
+matrix C improved from 266 to 304 matches with 716 errors. Racket retained
+1,020 matches. The standalone Racket suite shrank its false property to 10.
+
+From properties, reproduce the [33-family floor](properties/reports/racket-floor-1480729.json)
+from d85d2c7 (330 matches), the [forced-marker control](properties/reports/racket-control-1480799.json)
+(four differences in eight trials), and the C [unsigned](properties/reports/c-unsigned-1480213.json)
+and [wide](properties/reports/c-wide-1480559.json) runs (160/160 and 144/180).
+The control and the last command should report differences. F297 retains
+the unsupported two-value interval. C worker shrinking beyond 64-bit
+coordinates remains unsupported.
+
+```bash
+args=()
+for family in $(python -c 'from differential import FAMILIES; print(*FAMILIES[:33])'); do
+  args+=(--family "$family")
+done
+python differential.py --vary-budget --cases 10 --seed 1480729 "${args[@]}" \
+  --out /tmp/floor.json --worker racket ../implementations/racket/worker.rkt
+python differential.py --control --vary-budget --cases 8 --seed 1480799 --family list \
+  --out /tmp/control.json --worker racket ../implementations/racket/worker.rkt
+python differential.py --vary-budget --cases 32 --seed 1480213 --family unsigned64 \
+  --family dependent-unsigned --family dependent-span --family dependent-pool \
+  --family unsigned-threshold --out /tmp/unsigned.json --worker ../implementations/c/build/worker
+python differential.py --vary-budget --cases 36 --seed 1480559 --family signed-wide-tail \
+  --family integer-seam --family integer-upper-seam --family signed-endpoints \
+  --family signed-cardinality --out /tmp/wide.json --worker ../implementations/c/build/worker
+```

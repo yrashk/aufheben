@@ -1,0 +1,193 @@
+{
+  "seed": 1480301,
+  "examples": [
+    {
+      "bits": 88,
+      "span": 255,
+      "budget": 1,
+      "seed": 0
+    },
+    {
+      "bits": 88,
+      "span": 257,
+      "budget": 11,
+      "seed": 35090
+    },
+    {
+      "bits": 96,
+      "span": 255,
+      "budget": 10,
+      "seed": 692607
+    },
+    {
+      "bits": 88,
+      "span": 1099511627776,
+      "budget": 2,
+      "seed": 1668108
+    },
+    {
+      "bits": 96,
+      "span": 257,
+      "budget": 17,
+      "seed": 20090
+    },
+    {
+      "bits": 127,
+      "span": 255,
+      "budget": 17,
+      "seed": 10520586
+    },
+    {
+      "bits": 112,
+      "span": 257,
+      "budget": 10,
+      "seed": 4226
+    },
+    {
+      "bits": 112,
+      "span": 255,
+      "budget": 1,
+      "seed": 10409
+    },
+    {
+      "bits": 127,
+      "span": 257,
+      "budget": 2,
+      "seed": 67108863
+    },
+    {
+      "bits": 127,
+      "span": 604462909807314587353088,
+      "budget": 11,
+      "seed": 2441
+    },
+    {
+      "bits": 127,
+      "span": 18446744073709551616,
+      "budget": 11,
+      "seed": 2441
+    },
+    {
+      "bits": 112,
+      "span": 18446744073709551616,
+      "budget": 1,
+      "seed": 5695
+    }
+  ],
+  "sha256": "93f3ad994b422a810e3bd96fbdd5c2b9873b165a885b742744ef20a9cc9f9d48",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "c-short-width": {
+      "positive": {
+        "counts": {
+          "exact": 9,
+          "generate:.choice_nodes": 3
+        },
+        "first": {
+          "index": 9,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 1,
+            "field": ".choice_nodes[0].value[1]",
+            "rust": "170141183460469020804326630528035276922",
+            "candidate": "170141183460468627268777496401296752639",
+            "rust_draws": [
+              [
+                "integer",
+                "170141183460469020804326630528035276922"
+              ],
+              [
+                "integer",
+                "170141183460469050880395282080948336499"
+              ],
+              [
+                "integer",
+                "170141183460469023033441067160835620133"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "integer",
+                "170141183460468627268777496401296752639"
+              ],
+              [
+                "integer",
+                "170141183460468627268777496401296752639"
+              ],
+              [
+                "integer",
+                "170141183460468627268777496401296752639"
+              ]
+            ]
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 9,
+          "generate:.choice_nodes": 3
+        },
+        "first": {
+          "index": 9,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 1,
+            "field": ".choice_nodes[0].value[1]",
+            "rust": "-170141183460468838196138169589145581445",
+            "candidate": "-170141183460469231731687303715884105728",
+            "rust_draws": [
+              [
+                "integer",
+                "-170141183460468838196138169589145581445"
+              ],
+              [
+                "integer",
+                "-170141183460468808120069518036232521868"
+              ],
+              [
+                "integer",
+                "-170141183460468835967023732956345238234"
+              ]
+            ],
+            "candidate_draws": [
+              [
+                "integer",
+                "-170141183460469231731687303715884105728"
+              ],
+              [
+                "integer",
+                "-170141183460469231731687303715884105728"
+              ],
+              [
+                "integer",
+                "-170141183460469231731687303715884105728"
+              ]
+            ]
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "57bc346d31708473096d5c363051bda3ce5d9042"
+}

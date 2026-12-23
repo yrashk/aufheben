@@ -1013,7 +1013,11 @@ def dependent_history_law(data):
     </tr></thead><tbody>{''.join(callbacks)}</tbody></table>
     <h3>Boundary and schedule rechecks</h3>
     <p>477 executions include reduced witnesses and repeated inputs. There are
-    471 distinct requests. C and Lua still report errors outside signed 64-bit bounds.</p>
+    471 distinct requests. The table preserves the earlier C and Lua errors.
+    Later runs of <a href="{BLOB}/properties/reports/c-dependent-wide.json">C</a>
+    and <a href="{BLOB}/properties/reports/racket-dependent-wide.json">Racket</a>
+    matched all 477. Lua still has errors outside signed 64-bit bounds.</p>
+    <p>{history_links('racket-dependent-history', 'Racket')}</p>
     {supplemental_table('dependent-recheck', 'dependent-history-recheck.json', data, {
         'dependent-meetings.json': 'Generated intervals',
         'dependent-schedule.json': 'Seven budgets',
@@ -1200,19 +1204,16 @@ def history_results(data, slug, count, steps):
         return json.loads((ROOT / f'properties/reports/{slug}{suffix}.json').read_text())
 
     original, current, fresh = map(report, ('-before', '', '-fresh'))
-    if slug == 'list-schedule':
+    extra = {'list-schedule': 'c', 'affine-history': 'lua', 'filtered-history': 'lua',
+             'dependent-history': 'racket', 'unsigned-history': 'racket',
+             'wide-interval-history': 'racket'}.get(slug)
+    if extra:
         for batch, suffix in [(current, ''), (fresh, '-fresh')]:
-            path = ROOT / f'properties/reports/c-list-schedule{suffix}.json'
+            path = ROOT / f'properties/reports/{extra}-{slug}{suffix}.json'
             update = json.loads(path.read_text())
             require(all(batch[k] == update[k] for k in ('sha256', 'seed', 'hegeltest', 'libhegel'))
-                    and set(update['workers']) == {'c'}, f'Different inputs in {path}')
-            batch['workers'].update(update['workers'])
-    if slug in ('affine-history', 'filtered-history'):
-        for batch, suffix in [(current, ''), (fresh, '-fresh')]:
-            path = ROOT / f'properties/reports/lua-{slug}{suffix}.json'
-            update = json.loads(path.read_text())
-            require(all(batch[k] == update[k] for k in ('sha256', 'seed', 'hegeltest', 'libhegel'))
-                    and set(update['workers']) == {'lua'}, f'Different inputs in {path}')
+                    and set(update['workers']) == {extra},
+                    f'Different inputs in {path}')
             batch['workers'].update(update['workers'])
     labels, profiles = worker_labels(data), profile_links(data)
     keys = current['workers'].keys()
@@ -1236,6 +1237,42 @@ def history_results(data, slug, count, steps):
     code = ''.join(excerpt(lines, node, node.name, filename)
                    for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
     return matched, rows, code
+
+
+def history_links(slug, label):
+    return label + ' ' + ' · '.join(
+        f'<a href="{BLOB}/properties/reports/{slug}{suffix}.json">{name}</a>'
+        for suffix, name in [('-before', 'before'), ('', 'same inputs'), ('-fresh', 'fresh seed')])
+
+
+def word_history_laws(data):
+    sections = []
+    for slug, count, distinct, steps, title, description in [
+        ('unsigned-history', 10, 132, 'cross cross_replay upper upper_replay search replay repair',
+         'Can a filter shrink across the signed wire boundary?',
+         'Choose a value between endpoints on opposite sides of 2⁶³. Move the interval to the '
+         'top of the unsigned range. Independently shrink a filtered scalar, requiring both a '
+         'rejected attempt and an accepted change. Raise the threshold on its saved minimum.'),
+        ('wide-interval-history', 12, 138,
+         'positive positive_replay positive_repair negative negative_replay negative_repair',
+         'Do opposite integer tails produce the same offsets?',
+         'Translate the interval between positive and negative tails. Check random positions '
+         'before the first copy attempt. Replay three choices with both verdicts. '
+         f'A <a href="{BLOB}/properties/reports/wide-interval-history-control.json">truncated width</a> '
+         'changed three histories on each side while all 48 replay requests still matched.')]:
+        steps = steps.split()
+        matched, rows, code = history_results(data, slug, count, steps)
+        headers = ''.join(f'<th>{esc(step.replace("_", " "))}</th>' for step in steps)
+        sections.append(f'''<details class="prose" id="{slug}">
+        <summary>{title} · {matched} of {len(rows)} native paths matched every step</summary>
+        <p>{description}</p>
+        <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+        <p>Each cell counts exact matches in {2*count} trials. The two seeds cover {distinct} distinct
+        requests per path outside the ranking. Lua returned errors on every request.</p>
+        <p>{history_links(slug, 'C, Java, Lua and both Python paths')}<br>
+        {history_links('racket-'+slug, 'Racket')}</p>
+        <details><summary>Read the executable law</summary>{code}</details></details>''')
+    return ''.join(sections)
 
 
 def pair_windows_law(data):
@@ -3313,6 +3350,7 @@ def guide(items, branches, source, data):
     {choice_kind_law(data)}
     {dependent_law(data)}
     {dependent_history_law(data)}
+    {word_history_laws(data)}
     {float_interval_law(data)}
     {interval_law(report)}
     {cumulative(items, labels, report)}

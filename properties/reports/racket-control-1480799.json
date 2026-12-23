@@ -1,0 +1,149 @@
+{
+  "seed": 1480799,
+  "cases": 8,
+  "control": true,
+  "batches": [
+    {
+      "family": "list",
+      "cases": 8,
+      "failures": 4,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "list",
+              "lo": -72,
+              "hi": 64,
+              "minimum": 2,
+              "maximum": 6
+            },
+            "seed": 8709371129875171490,
+            "budget": 8
+          },
+          "reduced": {
+            "program": {
+              "kind": "list",
+              "lo": 0,
+              "hi": 0,
+              "minimum": 1,
+              "maximum": 2
+            },
+            "seed": 8709371129875171507,
+            "budget": 1
+          },
+          "attempts": 3786,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 0,
+            "field": ".choice_nodes[0].was_forced",
+            "rust": true,
+            "candidate": false,
+            "rust_draws": [
+              [
+                0
+              ]
+            ],
+            "candidate_draws": [
+              [
+                0
+              ]
+            ]
+          },
+          "occurrences": 4
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 8709371129875171507,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": -72,
+            "hi": 64,
+            "minimum": 2,
+            "maximum": 6
+          },
+          "seed": 8709371129875171490,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": -16,
+            "hi": 54,
+            "minimum": 0,
+            "maximum": 5
+          },
+          "seed": 8709371129875171532,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 25,
+            "hi": 78,
+            "minimum": 3,
+            "maximum": 7
+          },
+          "seed": 8709371129875170739,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": -43,
+            "hi": -5,
+            "minimum": 0,
+            "maximum": 7
+          },
+          "seed": 9737372943834380108,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": -68,
+            "hi": 3,
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 8709371129875238406,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": -16,
+            "hi": 64,
+            "minimum": 3,
+            "maximum": 6
+          },
+          "seed": 8709371129875173271,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 7,
+            "hi": 13,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 8709371129875695795,
+          "budget": 10
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

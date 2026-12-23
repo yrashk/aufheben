@@ -20140,7 +20140,7 @@
  "revisions": {
   "ada": "d1df63623beed46e121d53a88d9b38c3e101f7df",
   "blood": "1e1111589d38fc058952f9c9f9124dea05970aa7",
-  "c": "e48d9aaf63022585b9cc6041ce1a841978768c78",
+  "c": "57bc346d31708473096d5c363051bda3ce5d9042",
   "clever": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
@@ -20169,7 +20169,7 @@
   "prolog": "d1df63623beed46e121d53a88d9b38c3e101f7df",
   "python": "e48d9aaf63022585b9cc6041ce1a841978768c78",
   "python-frontend": "e48d9aaf63022585b9cc6041ce1a841978768c78",
-  "racket": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "racket": "375b732cfff4fcc83e23b5d7d3e041d30a1e985b",
   "rattle": "0a7a645445d37bd3890f27dd668b67d6e6f4c2d7",
   "rust": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "rust-adapted": "1e1111589d38fc058952f9c9f9124dea05970aa7",
@@ -22899,30 +22899,18 @@
    },
    "dependent-pool": {
     "differences": 0,
-    "error": {
-     "index": 985,
-     "message": "unsupported"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 398,
-     "message": "unsupported"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -23169,8 +23157,8 @@
      "index": 654,
      "message": "unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "integer-int63": {
     "differences": 0,
@@ -23184,12 +23172,8 @@
    },
    "integer-seam": {
     "differences": 0,
-    "error": {
-     "index": 1002,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-tag-window": {
     "differences": 0,
@@ -23203,12 +23187,8 @@
    },
    "integer-upper-seam": {
     "differences": 0,
-    "error": {
-     "index": 474,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4": {
     "differences": 0,
@@ -23436,12 +23416,8 @@
    },
    "signed-wide-tail": {
     "differences": 0,
-    "error": {
-     "index": 642,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sized-draws": {
     "differences": 0,
@@ -23699,12 +23675,8 @@
    },
    "unsigned64": {
     "differences": 0,
-    "error": {
-     "index": 240,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "uuid": {
     "differences": 0,
@@ -23728,20 +23700,20 @@
    "wide-offset-failure": {
     "differences": 0,
     "error": {
-     "index": 876,
+     "index": 877,
      "message": "unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "wide-residue": {
     "differences": 0,
     "error": {
-     "index": 894,
+     "index": 895,
      "message": "unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "window": {
     "differences": 0,

@@ -1,0 +1,117 @@
+from copy import deepcopy
+import hashlib
+import json
+import unittest
+
+from test_wide_replay import DIRECTORY, report
+import unsigned_history as unsigned
+import wide_interval_history as wide
+
+
+class WordHistories(unittest.TestCase):
+    def test_unsigned(self):
+        self.check_campaign(unsigned, 'unsigned-history', 10, (1480001, 1480157), 132,
+                            'cross cross_replay upper upper_replay search replay repair')
+
+    def test_signed_tails(self):
+        self.check_campaign(wide, 'wide-interval-history', 12, (1480301, 1480477), 138,
+                            'positive positive_replay positive_repair negative negative_replay negative_repair')
+
+    def check_campaign(self, module, name, count, seeds, distinct, names):
+        inputs = set()
+        for fresh, seed in enumerate(seeds):
+            examples, histories, digest = module.campaign(seed)
+            self.assertEqual(len(examples), count)
+            if module is wide:
+                self.assertTrue(any(r['span'] > 2**64 for r in examples))
+                self.assertTrue(any(r['bits'] == 127 for r in examples))
+            for history in histories:
+                inputs.update(json.dumps(req, sort_keys=True) for _, req, _ in history)
+            for suffix in (['-fresh'] if fresh else ['-before', '']):
+                data = report(name+suffix)
+                self.assertEqual((data['seed'], data['examples'], data['sha256']), (seed, examples, digest))
+                self.assertEqual(set(data['workers']), {'c', 'lua', 'java', 'python', 'python-frontend'})
+                for worker, groups in data['workers'].items():
+                    self.assertEqual(set(groups), set(names.split()))
+                    blocked = worker == 'lua' or (worker == 'c' and suffix == '-before')
+                    for step, group in groups.items():
+                        category = 'replay:error' if step.endswith(('replay', 'repair')) else 'worker'
+                        self.assertEqual(group['counts'], {category if blocked else 'exact': count})
+                        self.assertEqual('first' in group, blocked)
+        self.assertEqual(len(inputs), distinct)
+
+    def test_faults(self):
+        p = dict(kind='integer', lo=2**63-1, hi=2**63+23, fail_at=2**63,
+                 fail_through=2**63+23, multiple_of=2, scale=1, offset=0)
+        run = unsigned.ref.record(p, 0, budget=11)
+        self.assertEqual(unsigned.validate_search(p, run), 2**63)
+        for fault in ('tag', 'adoption', 'residue'):
+            mutant = deepcopy(run)
+            trace = mutant['trace']
+            if fault == 'tag':
+                trace[-1]['choice_nodes'][0]['value'] = 2**63
+            elif fault == 'adoption':
+                next(e for e in trace if e.get('accepted'))['accepted'] = False
+            else:
+                next(e for e in trace if e['verdict'] == 'reject')['verdict'] = 'pass'
+            with self.assertRaises(ValueError):
+                unsigned.validate_search(p, mutant)
+        control = report('wide-interval-history-control')
+        self.assertEqual(control['sha256'], report('wide-interval-history')['sha256'])
+        for name, group in control['workers']['c-short-width'].items():
+            expected = {'exact': 12} if '_' in name else {'exact': 9, 'generate:.choice_nodes': 3}
+            self.assertEqual(group['counts'], expected)
+
+    def test_rechecks(self):
+        for name, count in [('c-dependent-wide', 477), ('c-wide-rounding', 193)]:
+            data = report(name)
+            self.assertEqual(sum(s['count'] for s in data['sources'].values()), count)
+            for file, source in data['sources'].items():
+                self.assertEqual(hashlib.sha256((DIRECTORY/file).read_bytes()).hexdigest(), source['sha256'])
+                self.assertEqual(data['workers']['c'][file], dict(matched=source['count'], differences=0, errors=0))
+        previous = report('c-wide-rounding-before')
+        self.assertEqual(previous['sources'], report('c-wide-rounding')['sources'])
+        self.assertEqual(sum(r['differences'] for r in previous['workers']['c'].values()), 3)
+        for name, failures in [('c-unsigned-1480213', [0]*5), ('c-wide-1480559', [0]*4+[36])]:
+            batches = report(name)['batches']
+            self.assertEqual([b['failures'] for b in batches], failures)
+            for batch in batches:
+                self.assertEqual(len(batch['inputs']), batch['cases'])
+                self.assertGreater(len({r['budget'] for r in batch['inputs']}), 1)
+        witness, = batches[-1]['findings']
+        self.assertEqual(witness['reduced']['program'], dict(kind='integer', lo=2**127-1, hi=2**127))
+        self.assertEqual(witness['difference'], dict(category='worker', error='unsupported'))
+
+    def test_racket_histories(self):
+        for law, scores in [('dependent-history', (20, 10, 40)),
+                            ('unsigned-history', (50, 0, 20)),
+                            ('wide-interval-history', (24, 0, 48))]:
+            for suffix in ('-before', '', '-fresh'):
+                batch = report('racket-'+law+suffix)
+                source = report(law+suffix)
+                for key in ('seed', 'sha256', 'examples', 'hegeltest', 'libhegel'):
+                    self.assertEqual(batch[key], source[key])
+                groups = batch['workers']['racket']
+                if suffix == '-before':
+                    self.assertEqual(tuple(sum(g['counts'].get(k, 0) for g in groups.values())
+                                           for k in ('exact', 'generate:.verdict', 'replay:error')), scores)
+                else:
+                    self.assertEqual(groups, source['workers']['java'])
+        history = report('racket-dependent-wide')
+        c = report('c-dependent-wide')
+        self.assertEqual(history['sources'], c['sources'])
+        self.assertEqual(history['workers']['racket'], c['workers']['c'])
+
+    def test_racket_floor(self):
+        from differential import FAMILIES
+        floor = report('racket-floor-1480729')
+        self.assertFalse(floor['control'])
+        self.assertEqual([b['family'] for b in floor['batches']], list(FAMILIES[:33]))
+        for batch in floor['batches']:
+            self.assertEqual((len(batch['inputs']), batch['failures']), (10, 0))
+            self.assertGreater(len({r['budget'] for r in batch['inputs']}), 1)
+        control = report('racket-control-1480799')
+        self.assertTrue(control['control'])
+        batch, = control['batches']
+        self.assertEqual((batch['cases'], batch['failures']), (8, 4))
+        self.assertEqual(batch['findings'][0]['difference']['field'], '.choice_nodes[0].was_forced')

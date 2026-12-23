@@ -1,0 +1,115 @@
+{
+  "seed": 1480477,
+  "examples": [
+    {
+      "bits": 88,
+      "span": 255,
+      "budget": 1,
+      "seed": 0
+    },
+    {
+      "bits": 127,
+      "span": 604462909807314587353088,
+      "budget": 1,
+      "seed": 861174
+    },
+    {
+      "bits": 96,
+      "span": 18446744073709551616,
+      "budget": 17,
+      "seed": 128
+    },
+    {
+      "bits": 112,
+      "span": 257,
+      "budget": 17,
+      "seed": 1227
+    },
+    {
+      "bits": 88,
+      "span": 257,
+      "budget": 17,
+      "seed": 2463
+    },
+    {
+      "bits": 96,
+      "span": 281474976710656,
+      "budget": 17,
+      "seed": 131073
+    },
+    {
+      "bits": 112,
+      "span": 18446744073709551616,
+      "budget": 17,
+      "seed": 4
+    },
+    {
+      "bits": 127,
+      "span": 18446744073709551616,
+      "budget": 17,
+      "seed": 189261
+    },
+    {
+      "bits": 96,
+      "span": 257,
+      "budget": 11,
+      "seed": 415516619
+    },
+    {
+      "bits": 112,
+      "span": 255,
+      "budget": 17,
+      "seed": 919
+    },
+    {
+      "bits": 127,
+      "span": 256,
+      "budget": 1,
+      "seed": 1607
+    },
+    {
+      "bits": 127,
+      "span": 255,
+      "budget": 1,
+      "seed": 1607
+    }
+  ],
+  "sha256": "5f4feff2e714cc8b8545e6cd2922d478700c49a6337bcb263694e2875a5460a9",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "racket": {
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "375b732cfff4fcc83e23b5d7d3e041d30a1e985b"
+}

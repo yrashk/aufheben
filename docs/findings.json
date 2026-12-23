@@ -2545,9 +2545,30 @@
     {
       "id": "F294",
       "category": "Integers",
-      "title": "Unsigned dependent bounds still exceed the C and Lua domains",
+      "title": "Unsigned dependent bounds exceeded the C and Lua domains",
       "case": "Seed 11250731375975839467, budget one. Draw two endpoints from 2⁶³ through 2⁶³ + 1, then a number between them.",
-      "body": "**Open.** The [reduced program](properties/reports/c-dependent-1479251.json) requires values beyond signed 64-bit integers. All 24 unsigned requests in the fresh C batch returned unsupported. The [same-input recheck](properties/reports/dependent-history-recheck.json) retains errors for C and Lua. Java and both Python paths matched all four campaigns."
+      "body": "**Open in Lua.** The [reduced program](properties/reports/c-dependent-1479251.json) requires values beyond signed 64-bit integers. All 24 unsigned requests in the fresh C batch returned unsupported. The [same-input recheck](properties/reports/dependent-history-recheck.json) retains errors for C and Lua. Java and both Python paths matched all four campaigns. [C now matches all 477 executions](properties/reports/c-dependent-wide.json)."
+    },
+    {
+      "id": "F295",
+      "category": "Integers",
+      "title": "Inverse distribution rounding changes a wide integer",
+      "case": "Seed 6746062367690146711, budget one, bounds −36893488147419103232 through −18446744073709551617.",
+      "body": "C returned −26684357654424297472 instead of −26684357654424301568. The [earlier calculation](properties/reports/c-wide-rounding-before.json) changed three histories. With the same polynomial evaluation as the pinned distribution, [193 executions match](properties/reports/c-wide-rounding.json)."
+    },
+    {
+      "id": "F296",
+      "category": "Replay",
+      "title": "Racket filtered the first endpoint",
+      "case": "Seed zero, budget eleven, bounds 0 through 4. The fourth callback draws [3, 1, 2].",
+      "body": "The even filter accepts 2. Testing 3 instead changed ten generated traces. Racket also rejected all forty dependent replay requests [before the repair](properties/reports/racket-dependent-history-before.json). [All seventy now match](properties/reports/racket-dependent-history.json), including changed thresholds."
+    },
+    {
+      "id": "F297",
+      "category": "Integers",
+      "title": "C rejects an interval crossing the signed 128-bit maximum",
+      "case": "Seed 3904735234891811106, budget one, bounds 2¹²⁷ − 1 through 2¹²⁷.",
+      "body": "**Open.** The [reduced two-value interval](properties/reports/c-wide-1480559.json) needs an endpoint beyond the worker’s signed 128-bit domain. All 36 signed-cardinality requests returned unsupported."
     }
   ]
 }
