@@ -91,6 +91,7 @@
                (float (let ((*read-default-float-format* 'double-float))
                         (write-string (substitute #\e #\d (string-downcase (write-to-string x))) out)))
                (string (quoted x))
+               ((vector (unsigned-byte 8)) (emit (vector "bytes" (base64 x))))
                (vector (write-char #\[ out)
                        (loop for v across x for i from 0 do
                          (when (plusp i) (write-char #\, out)) (emit v))

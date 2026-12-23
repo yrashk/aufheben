@@ -47,8 +47,8 @@ echo '{"seed":7,"budget":1,"program":{"kind":"integer","lo":0,"hi":9}}' | ./work
 The native tests exercise 100 generated intervals with nested deterministic
 checks, big integer tapes, mutation, reduction, failure replay, a changed
 predicate, malformed input and rejection cutoffs. The standalone verifier
-matched 679 complete runs, 23,402 callbacks and 198 replays. It skipped
-60 unsupported runs. New tests cover 128 generated vectors of alternatives,
+matched 707 complete runs, 24,237 callbacks and 198 replays. It skipped
+32 unsupported runs. New tests cover 128 generated vectors of alternatives,
 a reduced pair-copy regression and strict continuation replay.
 
 From the properties directory, use the pinned oracle environment to repeat
@@ -211,8 +211,8 @@ libhegel 0.53.8.
 The worker handles scalar integers, dependent integer intervals, booleans,
 weighted booleans, affine transformations, constants, sampling, tuples, branches, filters,
 unique integer collections, positional samples, Boolean dictionaries,
-dependent Boolean lists, bounded vectors and recursive binary trees. Failure reduction covers single integer choices, fixed integer pairs and variable integer vectors with sum predicates. General
-collection shrinking, multiple failures, arbitrary exceptions, text generation, floats, state machines, database and target search remain
+dependent Boolean lists, bounded vectors, byte strings, Unicode text, character filters and recursive binary trees. Failure reduction covers single integer choices, fixed integer pairs and variable integer vectors with sum predicates. General
+collection shrinking, multiple failures, arbitrary exceptions, floats, state machines, database and target search remain
 open. The encoder follows short single-block compression through 128 raw
 bytes. Longer payloads or exceptional code lengths fall back to system
 zlib and may differ in compressed bytes. The binary logarithm primitive
@@ -322,3 +322,26 @@ All 512 varied-budget cases matched on SBCL 2.5.2. The [native tests](tests.lisp
 also cover three reduced mutation regressions, constrained address replay,
 invalid networks, the nil UUID and UUID bit masks. General shrinking for
 predicates on these strings remains open.
+
+### Byte strings and Unicode
+
+`(byte-strings 255 257)` draws a vector of unsigned octets. `(text 1 8)`
+draws a Lisp string of one to eight Unicode scalar values. Supply
+`:alphabet "a🙂a"` to limit choices to two distinct scalars.
+`(characters :codec "ascii" :exclude-characters "Z")` draws a one-character
+string. The other filters are `:min-codepoint`, `:max-codepoint` and
+`:include-characters`. The default domain excludes surrogates.
+
+SBCL 2.5.2 passed 128 generated size and domain checks and matched
+480 fresh histories across ten families. These checks cover generation.
+Byte and text failure replay and shrinking remain open. To repeat from
+`properties/` with the pinned oracle environment, run
+
+```bash
+families=()
+for name in binary byte-lengths byte-plateau string-boundaries alphabet alphabet-order text unicode unicode-seams character-filters; do
+  families+=(--family "$name")
+done
+python differential.py "${families[@]}" --cases 48 --vary-budget --seed 1452058 \
+  --out /tmp/sbcl205.json --worker ../implementations/sbcl/worker.sh
+```

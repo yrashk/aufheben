@@ -8,7 +8,7 @@
           ((equal kind "list") (supported-list-p p))
           ((equal kind "sequence") (and (not (field p "fail_at")) (supported (field p "element"))))
           (t (member kind '("integer" "affine" "boolean" "weighted" "dependent" "constant" "sample"
-                            "ipv4" "ipv6" "uuid" "tree" "unique" "set" "filter" "flatmap" "dict" "permutation" "subsequence")
+                            "binary" "text" "characters" "ipv4" "ipv6" "uuid" "tree" "unique" "set" "filter" "flatmap" "dict" "permutation" "subsequence")
                      :test #'equal)))))
 
 (defun read-file (path)

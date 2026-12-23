@@ -89,3 +89,9 @@ can replace one with the other after ten valid cases. At seed
 The [worker](portable.lisp) removes colons from expanded IPv6 strings
 and hyphens from UUIDs to expose the portable hexadecimal representation.
 IPv4 stays in dotted decimal form.
+
+[Sized choices](sized.lisp) sample octets and Unicode scalars natively
+and record a copy of each value before the callback can modify it.
+The string constant pool follows Hegel's selection order under its
+[MIT license](LICENSE.hegel). The JSON adapter encodes octet vectors
+as Base64.
