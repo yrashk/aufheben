@@ -1,4 +1,4 @@
-module Hegel.Stream (Root, Stream, root, copyPair, child, coin, continuation, integer, width) where
+module Hegel.Stream (Root, Stream, root, copyPair, child, uniform64, coin, continuation, integer, width) where
 
 import Control.Monad (replicateM_)
 import Control.Monad.State.Strict (State, runState, state)
@@ -61,6 +61,16 @@ child parent = (Stream s (a/total) (b/total) (c/total), next)
       replicateM_ 2 (gamma 0.25)
       _ <- gamma 4
       pure (x,y,z,x+y+z+w)
+
+-- The tree target uses one word, with a second only on a possible carry.
+uniform64 :: Int -> Stream -> (Integer,Stream)
+uniform64 n (Stream s a b c) = (shiftR y 64,Stream t a b c)
+  where
+    draw = ((*toInteger n) . toInteger) <$> word
+    (x,u) = runState draw s
+    (y,t) | mod x (bit 64) > bit 64 - toInteger n =
+              runState (((+x) . flip shiftR 64) <$> draw) u
+          | otherwise = (x,u)
 
 coin :: Double -> Stream -> (Bool,Stream)
 coin p (Stream s a b c) = (toInteger x < truncate (p*18446744073709551616), Stream t a b c)

@@ -68,10 +68,10 @@ w=$(cabal list-bin exe:check)
 ```
 
 The four verifier counts are complete runs, callbacks, independent
-failure replays and skipped runs. The verifier matched 637 runs,
-22,058 callbacks and 198 replays. It skipped 102 other runs. The 30
+failure replays and skipped runs. The verifier matched 643 runs,
+22,250 callbacks and 198 replays. It skipped 96 other runs. The 34
 Hspec examples include all three unchanged BasicProperties tests and
-27 local tests. These cover nested threshold checks, typed bounds,
+31 local tests. These cover nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation,
 distinct integers beyond 64 bits, duplicate retries, list replay and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
@@ -207,7 +207,7 @@ permutations, subsequences and dictionaries. List sum failure blobs can
 be replayed and checked against changed predicates. The worker runs sum searches
 for fixed pairs and variable lists of integers from zero through a common upper bound.
 General shrinking across multiple draws, floats,
-text, recursive and stateful generators, targets, databases, concurrent
+text, general recursive and stateful generators, targets, databases, concurrent
 properties, multiple failures and rich reporting remain open. Origins
 currently group by exception type. Replay runs once. The configured
 generation phases support Generate alone and Generate with Shrink.
@@ -291,3 +291,14 @@ GHC 9.12.2 matched all 229 histories, 88 independent replays and 88
 raised thresholds. All seven focused replay checks passed. The
 [additional 104 programs](../../properties/README.md#checking-list-callbacks-across-workers)
 also matched, with 61 replays and 61 changed predicates.
+
+## Binary trees
+
+`G.binaryTree depth leaves leaf combine` draws a binary tree with inclusive
+depth and leaf limits. For example, `G.binaryTree 5 7 (pure (1 :: Int)) (+)`
+counts the leaves. The worker constructs a nested array by combining
+left and right values in draw order. The root span includes every
+abandoned attempt. Recorded retry markers take precedence during replay.
+Tests also change the failing predicate to check that a discarded first
+leaf cannot satisfy it. This covers binary generation and replay.
+General recursive shrinking remains open.

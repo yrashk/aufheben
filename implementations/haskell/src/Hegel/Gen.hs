@@ -2,7 +2,7 @@
 module Hegel.Gen
   ( Gen, Build(..), HasMin(..), HasMax(..), IntegralBuilder, integral, int, int8, int16,
     int32, int64, word, word8, word16, word32, word64, integer, BoolBuilder, bool, weighted,
-    grouped, dependentInteger, list, uniqueList, set, sampledFrom, oneOf, constant,
+    binaryTree, grouped, dependentInteger, list, uniqueList, set, sampledFrom, oneOf, constant,
     suchThat, permutation, subsequence, dictionary ) where
 
 import Control.Exception (throwIO)
@@ -82,7 +82,10 @@ weighted p _ = Probability p
 instance Build BoolBuilder Bool where
   build (Probability p)
     | isNaN p || p < 0 || p > 1 = Gen $ liftIO $ throwIO (Invalid "invalid probability")
-    | otherwise = grouped "boolean" $ grouped "bool" $
+    | otherwise = grouped "boolean" (flag p)
+
+flag :: Double -> Gen Bool
+flag p = grouped "bool" $
         (== Flag True) <$> choose (Flag (p == 1)) (Flag (p > 0)) draw validNode
     where
       forced = p == 0 || p == 1
@@ -186,3 +189,70 @@ dictionary lo hi keys values
   | Set.size (Set.fromList keys) /= length keys =
       Gen $ liftIO $ throwIO (Invalid "dictionary requires distinct keys")
   | otherwise = Map.fromList <$> withoutReplacement lo hi keys (\k -> (k,) <$> values)
+
+-- | Combine two subtrees left to right. A single root span covers the
+-- target and every attempt, including prefixes abandoned at the leaf cap.
+binaryTree :: Int -> Int -> Gen a -> (a -> a -> a) -> Gen a
+binaryTree depth limit leaf combine
+  | depth < 0 || limit < 1 = Gen $ liftIO $ throwIO (Invalid "invalid tree budget")
+  | otherwise = grouped "tree" $ do
+      randomTarget <- if limit >= 2 then flag 0.75 else pure False
+      target <- if randomTarget then treeTarget limit else pure 1
+      attempt target (0::Int) (0::Int)
+  where
+    attempt _ 9 _ = Gen $ liftIO $ throwIO Overrun
+    attempt target i retries = do
+      let goal = fromIntegral target :: Double
+          tailP = 1 / (3 + 2 * fromIntegral i)
+          grow x = (1 - 0.95) + 1.9*x
+          profile k low
+            | high < goal && k < depth = profile (k+1) high
+            | high <= goal = (k,0.95)
+            | low >= goal = (k,tailP)
+            | otherwise = (k,tailP+(0.95-tailP)*((goal-low)/(high-low)))
+            where high = grow low
+          (boundary,middle) = profile 0 ((1-tailP)/(1-2*tailP))
+          probability level
+            | level >= depth = 0
+            | level < boundary = 0.95
+            | level == boundary = middle
+            | otherwise = tailP
+          -- Keep the last decision when there is no room for its leaf.
+          subtree level used = do
+            split <- flag (probability level)
+            if split then grouped "tree-pair" $ do
+              let child = grouped "tree" . subtree (level+1)
+              child used >>= \case
+                Nothing -> pure Nothing
+                Just (a,n) -> fmap (\(b,m) -> (combine a b,m)) <$> child n
+            else if used >= limit then pure Nothing
+            else Just . (,used+1) <$> leaf
+          again = attempt (P.max 1 (target `div` 2)) (i+1)
+          reachable n x | n == 0 || x >= goal = x
+                        | otherwise = reachable (n-1) (grow x)
+          levels = if depth == 0 then 0 else P.min depth 4096 + 1
+      subtree 0 0 >>= \case
+        Nothing -> again retries
+        Just (x,count) -> do
+          retry <- treeRetry (retries >= 2)
+            (2 * fromIntegral count < goal && goal <= 2 * reachable levels 1)
+          if retry then again (retries+1) else pure x
+
+treeTarget :: Int -> Gen Int
+treeTarget limit = grouped "int" $ extract <$> choose (Number 2) (Number (P.min hi 3)) draw valid
+  where
+    hi = toInteger limit
+    draw s = let (x,t) = S.uniform64 (limit-1) s in (Number (2+x),t)
+    valid (Number x) | 2 <= x && x <= hi = Just (IntNode 2 hi x)
+    valid _ = Nothing
+    extract (Number x) = fromInteger x
+    extract _ = error "invalid target choice"
+
+-- Retry markers have a Boolean encoding but consume no random word.
+treeRetry :: Bool -> Bool -> Gen Bool
+treeRetry forced proposed = grouped "bool" $
+  (== Flag True) <$> choose (Flag False) (Flag (not forced)) draw valid
+  where
+    draw s = (Flag (not forced && proposed),s)
+    valid (Flag x) | not forced || not x = Just (ContinuationNode 0.5 forced x)
+    valid _ = Nothing

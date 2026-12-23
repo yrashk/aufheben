@@ -81,6 +81,7 @@ shape p = kind p <> case kind p of
 
 supported :: J.Object -> Bool
 supported p = case kind p of
+  "tree" -> get p "depth" (-1::Int) >= 0 && get p "leaves" (0::Int) > 0
   "tuple" -> all supported (parts p)
   "branch" -> all supported (parts p)
   "sequence" -> supported (get p "element" KM.empty)
@@ -94,6 +95,8 @@ supported p = case kind p of
 
 generator :: J.Object -> G.Gen (J.Value,Integer)
 generator p = case kind p of
+  "tree" -> G.binaryTree (get p "depth" 0) (get p "leaves" 0)
+              (single <$> gen) (\a b -> pack [a,b])
   "integer" -> single <$> gen
   "affine" -> G.grouped "affine" $ (\x -> single (x*n "scale"+n "offset")) <$> gen
   "boolean" -> flag 0.5

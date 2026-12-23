@@ -21,6 +21,39 @@ import TestSupport
 main :: IO ()
 main = hspec $ do
   describe "Zizek basic properties" BasicProperties.spec
+  describe "Recursive binary trees" $ do
+    it "replays a completed leaf discarded before the failing pair" $ do
+      let blob = "AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo="
+          g = G.binaryTree 2 11 (G.integer (-3) 3) (+)
+          property expected = H.forAll g >>= \x -> H.assert (x /= expected) "tree"
+      events <- newIORef []
+      let observe _ xs _ _ = modifyIORef' events (xs:)
+      H.Failures fs <- H.result <$> R.replayBlob observe blob (property 3)
+      Just token <- pure (NE.head fs).failureReplayToken
+      [nodes] <- readIORef events
+      length nodes `shouldBe` 11
+      nodes !! 4 `shouldBe` R.ContinuationNode 0.5 False True
+      R.consumedBlob nodes `shouldBe` blob
+      H.Failures changed <- H.result <$> H.replay H.def token (property (-2))
+      case (NE.head changed).failureEvidence of
+        H.Diverged (H.ReplayDivergence H.DidNotReproduce) -> pure ()
+        other -> fail (show other)
+    it "retains the target in the root span when copying child draws" $ do
+      let opts = H.def{H.seed=Just (H.SeedFixed 3812040369152456223), H.testCases=Just 12}
+      results <- newIORef []
+      H.check_ opts $ do
+        x <- H.forAll (G.binaryTree 1 127 (G.integer 1 1) (+))
+        liftIO $ modifyIORef' results (x:)
+      xs <- readIORef results
+      length xs `shouldBe` 12
+      take 1 xs `shouldBe` [1]
+    it "limits leaves and depth across fresh draws" $ do
+      let opts = H.def{H.seed=Just (H.SeedFixed 1451970), H.testCases=Just 256}
+          leaf = pure (1::Int,0::Int)
+          combine (n,x) (m,y) = (n+m,1+max x y)
+      H.check_ opts $ do
+        (count,depth) <- H.forAll (G.binaryTree 5 7 leaf combine)
+        H.assert (1 <= count && count <= 7 && depth <= 5) "tree limits"
   describe "Native scalar behavior" $ do
     let s = H.def{H.seed=Just (H.SeedFixed 19), H.testCases=Just 64}
         threshold t = do

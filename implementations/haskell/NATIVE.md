@@ -75,3 +75,10 @@ Each sweep records whether a pass shortened the list, improved its values
 or made no progress. A stable sort puts deletions first and idle passes
 last. Sum-preserving transfers and joint lowering have separate priorities.
 Fixed pairs use their own reducer because their tapes omit continuation flags.
+
+### Binary trees
+
+The local [binaryTree combinator](src/Hegel/Gen.hs) uses the existing
+generator monad. The [stream](src/Hegel/Stream.hs) provides a separate
+uniform 64-bit target draw. The worker and [native tests](test/Spec.hs)
+exercise the same public combinator with different result types.
