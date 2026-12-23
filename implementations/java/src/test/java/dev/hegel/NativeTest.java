@@ -32,6 +32,16 @@ class NativeTest {
         assertThrows(DidNotReproduceException.class,() -> Hegel.run(tc -> tc.drawCounted(6,true),replay));
     }
 
+    @Test void countedSumSkipsLengthAndUnusedSuffix() {
+        var p = JsonParser.parseString("""
+            {"kind":"counted-sum","lo":0,"hi":8,"sized":true,"fail_at":7,"fail_through":7,"multiple_of":7}
+            """).getAsJsonObject();
+        var result = Check.replayProgram(p, "AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg==");
+        assertEquals("AXicY2YAAi5GIMEEoZghFAsAAkgALg==", result.get("blob").getAsString());
+        assertEquals("[2,3,4]", result.getAsJsonObject("event").get("draws").toString());
+        assertEquals("fail", result.getAsJsonObject("event").get("verdict").getAsString());
+    }
+
     @Test void countedReplayUsesRecordedLength() {
         var p = JsonParser.parseString("""
             {"kind":"counted","lo":0,"hi":256,"sized":true,"fail_at":2}

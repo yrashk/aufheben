@@ -261,7 +261,7 @@ private def generator (p : Json) (replaying := false) : Option (Gen Json) := do
       let b ← Gen.int lo hi
       let c ← Gen.int (min a b) (max a b)
       return .arr #[wire a, wire b, wire c]
-  if text p "kind" == "counted" then
+  if text p "kind" == "counted" || (replaying && text p "kind" == "counted-sum") then
     let hi ← number (getVal p "hi")
     guard (number (getVal p "lo") == some 0 && hi >= 0 && (hi <= 1024 || replaying && hi < 2^63))
     return toJson <$> Gen.countedIntegers hi.toNat (flag p "sized")
@@ -303,13 +303,14 @@ private def body (p : Json) (g : Gen Json) (reproducing : Bool)
   draws.set (.arr #[])
   let value ← draw g
   if text p "kind" != "streams" then
-    draws.set (if ["counted", "dependent"].contains (text p "kind") then value else .arr #[value])
+    draws.set (if ["counted", "counted-sum", "dependent"].contains (text p "kind") then value else .arr #[value])
   let mut subject := value
   if text p "kind" == "counted" then
     subject := (value.getArrVal? 0).toOption.getD Json.null
-  if text p "kind" == "list" && getVal p "fail_at" != .null then
+  if ["list", "counted-sum"].contains (text p "kind") && getVal p "fail_at" != .null then
     let .arr xs := value | Hegel.Property.failure "expected an integer list"
-    let some ints := xs.mapM number | Hegel.Property.failure "expected integer choices"
+    let readings := if text p "kind" == "counted-sum" then xs.extract 1 xs.size else xs
+    let some ints := readings.mapM number | Hegel.Property.failure "expected integer choices"
     subject := wire (ints.foldl (· + ·) 0)
   if let some x := number subject then
     if flag p "even_only" then assume (x%2 == 0)
@@ -326,7 +327,7 @@ private def run (req : Json) (defaultBudget := 32) : IO Json := do
   let p := getVal req "program"
   let op := text req "op"
   -- Replay needs the list generator and a fresh evaluation of the sum.
-  if op == "replay" && ["list", "integer", "affine", "counted", "streams"].contains (text p "kind") &&
+  if op == "replay" && ["list", "integer", "affine", "counted", "counted-sum", "streams"].contains (text p "kind") &&
       getVal p "fail_at" == .null then
     return err "missing failure threshold"
   let sumReplay := op == "replay" && text p "kind" == "list" && getVal p "fail_at" != .null

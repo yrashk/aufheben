@@ -98,3 +98,11 @@ forced flags into tuples. Both paths now compile through
 384 scalar Boolean probes, including decisions at adjacent probabilities.
 The native seed-3 regression checks nested output order and the positions
 of the two forced markers.
+
+## Replay by total
+
+The [total example](README.md#does-the-count-belong-in-the-total) uses
+`counted-sum` for replay only. The count still controls the number of
+readings and any shared bound. Filters and inclusive failure thresholds
+use the sum of the consumed readings. The [native checks](Check/Program.fs)
+exercise replay with a sum predicate.

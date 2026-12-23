@@ -199,6 +199,15 @@ private def probes : IO Unit := do
   let incomplete ← replay short counted
   ensure (incomplete.status == .overrun) "explicit replay invented a suffix"
 
+  let byTotal : Property Unit := do
+    let choices ← draw (Gen.countedIntegers 8 true)
+    let total := (choices.extract 1 choices.size).foldl (· + ·) 0
+    assume (total % 7 == 0)
+    last.set [total]
+  let spare := Internal.encode #[.integer 2, .integer 3, .integer 4, .integer 8]
+  ensure ((← replay spare byTotal).status == .passed && (← last.get) == [7])
+    "the count and spare reading must stay outside the total"
+
   let wide : Property Unit := do
     let xs ← draw (Gen.countedIntegers 2147483647 true)
     last.set xs.toList

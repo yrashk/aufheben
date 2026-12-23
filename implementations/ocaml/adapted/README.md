@@ -104,3 +104,10 @@ by its code point. Byte and text bounds have separate units.
 The [shared verification commands](../README.md#floating-point) exercise
 the adapted draw and standalone failure replay. Binary64 is the default.
 The optional binary32 projection is a local extension.
+
+## Does the count belong in the total?
+
+Use `../_build/default/adapted/check.exe` from this directory for the
+[replay example](../README.md#does-the-count-belong-in-the-total).
+The `counted-sum` check adds the two readings 3 and 4. Both the length
+and the unused final choice stay outside the total.

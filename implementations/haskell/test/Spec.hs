@@ -235,6 +235,14 @@ main = hspec $ do
       take 1 examples `shouldBe` [(1,1)]
       any ((==0) . snd) examples `shouldBe` True
   describe "Counted integer draws" $ do
+    it "sums only the readings consumed by the replay" $ do
+      let blob = "AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="
+      H.Failures fs <- H.result <$> R.replayBlob (\_ _ _ _ -> pure ()) blob (do
+        xs <- H.forAll (G.counted 8 True)
+        H.assume (sum xs `mod` 7 == 0)
+        H.assert (sum xs /= 7) "exactly seven")
+      H.Captured evidence <- pure (NE.head fs).failureEvidence
+      map H.noteText evidence.notes `shouldBe` ["[3,4]"]
     it "replays a short suffix with a wide maximum" $ do
       let blob = "AXicY2YAAi5GIMEEoRghlCIAAlUASQ=="
           runBound hi = R.replayBlob (\_ _ _ _ -> pure ()) blob $ do

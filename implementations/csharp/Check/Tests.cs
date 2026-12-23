@@ -60,6 +60,12 @@ internal static class Tests
             }, pair);
             Require(result.Failures.Single().Exception is InvalidOperationException);
         }
+        var total = System.Text.Json.Nodes.JsonNode.Parse("""
+            {"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":66,"sized":true,
+             "fail_at":34,"fail_through":34,"multiple_of":17}}
+            """)!;
+        var replayed = Program.Run(total, 1, "AXicY2YAAi5GIMEEoRghlCIAAlUASQ==")["event"]!;
+        Require((string?)replayed["verdict"] == "fail" && replayed["draws"]!.ToJsonString() == "[2,1,33]");
         Throws<DidNotReproduceException>(() => Property.Run(tc => tc.DrawCounted(65, true), pair));
         var missing = new Settings { ReproduceFailure = ["AAEAAAAACgQAAAD///9/"] };
         Throws<DidNotReproduceException>(() => Property.Run(tc => tc.DrawCounted(int.MaxValue), missing));

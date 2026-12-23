@@ -83,3 +83,11 @@ the search order of Aufheben's [Go engine](../go/clone_pair.go), including
 interrupted deletions, coordinated offsets and sum-preserving transfers.
 Java keeps the absolute values as `BigInteger` and searches signed
 distances through 2⁶⁰. The property runs on every uncached trial.
+
+## Replay by total
+
+The [total example](README.md#does-the-count-belong-in-the-total) uses
+`counted-sum` for replay only. The count still controls the number of
+readings and any shared bound. Filters and inclusive failure thresholds
+use the sum of the consumed readings. The [native checks](src/test/java/dev/hegel/NativeTest.java)
+exercise replay with a sum predicate.

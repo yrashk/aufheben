@@ -270,7 +270,8 @@ public struct Harness {
         case "boolean": break
         case "weighted":
             guard let prob = p["p"].double, (0...1).contains(prob) else { throw Problem.malformed }
-        case "counted":
+        case "counted","counted-sum":
+            guard replay || p["kind"].text == "counted" else { throw Problem.unsupported }
             guard p["lo"].number == 0, let hi = p["hi"].number, hi >= 0,
                   Int(exactly: hi) != nil, replay || hi <= 1024 else {
                 throw Problem.malformed
@@ -381,7 +382,7 @@ public struct Harness {
                 return try triple(p["lo"].wide!...p["hi"].wide!, using:wide, encode:JSON.wire)
             }
             return try triple(p["lo"].number!...p["hi"].number!, using:integer, encode:JSON.wire)
-        case "counted":
+        case "counted","counted-sum":
             return .array(try tc.countedIntegers(upTo: Int(p["hi"].number!),
                 sized: p["sized"] == .bool(true), using: integer).map(JSON.wire))
         case "tuple":
@@ -469,7 +470,8 @@ public struct Harness {
                     return
                 }
                 let value = try draw(p,tc)
-                draws = p["kind"].text == "counted" || p["kind"].text == "dependent" ? value : .array([value])
+                let byTotal = p["kind"].text == "counted-sum"
+                draws = byTotal || p["kind"].text == "counted" || p["kind"].text == "dependent" ? value : .array([value])
                 if p["kind"].text == "list", let threshold = p["fail_at"].number {
                     var sum: Int128 = 0
                     for item in value.list! {
@@ -482,7 +484,16 @@ public struct Harness {
                     }
                     return
                 }
-                let subject = p["kind"].text == "counted" ? value.list?.first : value
+                var subject = p["kind"].text == "counted" ? value.list?.first : value
+                if byTotal {
+                    // Both the count and each reading fit a nonnegative Int.
+                    var total: Int128 = 0
+                    for reading in value.list!.dropFirst() {
+                        guard let n = reading.number else { throw Problem.malformed }
+                        total += n
+                    }
+                    subject = .wire(total)
+                }
                 if p.usesWide, let x = subject?.wide {
                     if p["even_only"] == .bool(true) { try tc.assume(x.isMultiple(of:2)) }
                     if let k = p["multiple_of"].number, k != 0 { try tc.assume(x.isMultiple(of:UInt64(k.magnitude))) }

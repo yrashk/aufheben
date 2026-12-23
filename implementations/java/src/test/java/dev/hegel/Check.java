@@ -363,14 +363,17 @@ public final class Check {
     }
 
     private static BigInteger drawCounted(TestCase tc, JsonObject p) {
-        return BigInteger.valueOf(tc.drawCounted(number(p.get("hi")).intValueExact(),
-            p.has("sized") && p.get("sized").getAsBoolean()).size());
+        var readings = tc.drawCounted(number(p.get("hi")).intValueExact(),
+            p.has("sized") && p.get("sized").getAsBoolean());
+        return p.get("kind").getAsString().equals("counted-sum")
+            ? readings.stream().reduce(BigInteger.ZERO, BigInteger::add)
+            : BigInteger.valueOf(readings.size());
     }
 
     static JsonObject replayProgram(JsonObject p, String blob) {
         boolean list = p.get("kind").getAsString().equals("list");
         boolean scalar = Set.of("integer", "affine").contains(p.get("kind").getAsString());
-        boolean counted = p.get("kind").getAsString().equals("counted");
+        boolean counted = Set.of("counted", "counted-sum").contains(p.get("kind").getAsString());
         if (counted && (number(p.get("lo")).signum()!=0 ||
                 number(p.get("hi")).intValueExact()<0 || !p.has("fail_at")))
             throw new IllegalArgumentException("Missing counted predicate or invalid bounds");

@@ -113,7 +113,8 @@ shape p = kind p <> case kind p of
 -- Counted programs expose multiple top-level draws, so they cannot
 -- appear as one child of a portable tuple or sequence.
 countedProgram :: Bool -> J.Object -> Bool
-countedProgram replay p = kind p == "counted" && num p "lo" == 0 &&
+countedProgram replay p =
+  (kind p == "counted" || (replay && kind p == "counted-sum")) && num p "lo" == 0 &&
   num p "hi" >= 0 && num p "hi" <= (if replay then toInteger (maxBound :: Int) else 65) &&
   (not (KM.member "multiple_of" p) || num p "multiple_of" > 0)
 
@@ -256,7 +257,7 @@ run req = do
       s = H.def{H.testCases=Just (get req "budget" 32),H.seed=Just (H.SeedFixed (fromInteger (num req "seed"))),
                 H.phases=if kind p == "streams" && not (get p "shrink" False) then Just [H.Generate] else Nothing,
                 H.suppressHealthCheck=Just [H.FilterTooMuch | get p "suppress_filter" False],H.printBlob=Just True}
-  when (replay && kind p `elem` ["list","integer","affine","counted"] && not (KM.member "fail_at" p)) (fail "missing replay predicate")
+  when (replay && kind p `elem` ["list","integer","affine","counted","counted-sum"] && not (KM.member "fail_at" p)) (fail "missing replay predicate")
   let counted = countedProgram replay p
   unless (counted || supported p || (replay && kind p == "list")) (fail "unsupported program")
   consumed <- newIORef ""
@@ -267,7 +268,7 @@ run req = do
         (values,x) <- if counted then do
           xs <- H.forAll (G.counted (fromInteger (n "hi")) (get p "sized" False))
           let count = toInteger (length xs)
-          pure (map wire (count:xs),count)
+          pure (map wire (count:xs),if kind p == "counted-sum" then sum xs else count)
         else if kind p == "streams" then streamProgram draws p
         else if kind p == "dependent" then do
           let endpoints = ints (n "lo") (n "hi")

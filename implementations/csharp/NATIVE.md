@@ -93,3 +93,11 @@ Structural cuts run the callback on the shortened tape, preserving the
 drawn prefix, interrupted spans and acceptance marker. [Tests](Check/Tests.cs)
 cover reversed siblings, nested limits, changed predicates and the
 [fixed-zero probe](https://yrashk.com/aufheben/findings.html#F214).
+
+## Replay by total
+
+The [total example](README.md#does-the-count-belong-in-the-total) uses
+`counted-sum` for replay only. The count still controls the number of
+readings and any shared bound. Filters and inclusive failure thresholds
+use the sum of the consumed readings. The [native checks](Check/Tests.cs)
+exercise replay with a sum predicate.

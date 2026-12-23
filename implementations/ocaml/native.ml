@@ -941,6 +941,17 @@ let () =
   | exception Saved saved -> assert (saved = blob)
   | () -> failwith "lost signed list"
 
+(* Only the two readings contribute to the total. *)
+let () =
+  let exception Saved of string in
+  match run_hegel_test ~failure_blobs:["AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="] (fun tc ->
+    let readings = draw tc (counted ~maximum:8 ~sized:true ()) in
+    let total = List.fold_left (+) 0 readings in
+    assume tc (total mod 7 = 0);
+    if total = 7 then raise (Saved (failure_blob tc))) with
+  | exception Saved saved -> assert (saved = "AXicY2YAAi5GIMEEoZghFAsAAkgALg==")
+  | () -> failwith "lost counted sum"
+
 (* Replay consumes two entries even though generation caps maxima at 65. *)
 let () =
   let exception Observed of int list in

@@ -361,3 +361,24 @@ python differential.py "${pairs[@]}" --vary-budget --seed 1452642 --cases 12 --o
 python clone_prefix.py --worker fsharp "dotnet $worker" --out /tmp/fsharp-prefix.json
 python report_matrix.py reports/{v-streams,stream-mutations,branch-blocks-before,branch-blocks,branch-probe}.json --worker fsharp "dotnet $worker" --out /tmp/fsharp-stream-check.json
 ```
+
+## Does the count belong in the total?
+
+The saved choices are `[2, 3, 4, 8]`. Read the first number as an
+instruction to take two readings. Their total is **7**. The spare 8
+drops out of the new recording.
+
+```sh
+dotnet Check/bin/Release/net8.0/Check.dll <<'EOF'
+{"op":"replay","program":{"kind":"counted","lo":0,"hi":8,"fail_at":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":8,"fail_at":7,"fail_through":7,"multiple_of":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+EOF
+```
+
+The count check passes because 2 is below 7. The total check fails
+at exactly 7. Both return `[2, 3, 4]` and the same shorter recording.
+Change `multiple_of` to 2. The odd total now fails the filter, so the
+worker reports an error before checking the failure window.
+
+`tc.Draw(Gen.counted 8 true)` returns just the readings. Use
+`Array.sumBy (fun (x:int) -> bigint x) xs` to widen each value before adding it.

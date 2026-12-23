@@ -158,3 +158,11 @@ leading probabilities. Splitting the labels made 60 of 96 block histories
 differ even when the original leaf draws matched. After normalization the
 worker matched all 96 block histories and 384 plain, forced, fair and
 weighted stream and copy histories with libhegel 0.53.8.
+
+## Replay by total
+
+The [total example](README.md#does-the-count-belong-in-the-total) uses
+`counted-sum` for replay only. The count still controls the number of
+readings and any shared bound. Filters and inclusive failure thresholds
+use the sum of the consumed readings. The [native checks](test/Spec.hs)
+exercise replay with a sum predicate.

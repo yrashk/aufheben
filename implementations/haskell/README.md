@@ -595,3 +595,24 @@ blocks=(reports/{child-limits,branch-blocks-before,branch-blocks,branch-probe,br
 python report_matrix.py "${blocks[@]}" --worker haskell "$w" --out /tmp/haskell-blocks.json
 python recheck.py "${blocks[@]}" /tmp/haskell-clones.json --worker "$w" --replay --check-fixed --exact-blob
 ```
+
+## Does the count belong in the total?
+
+The saved choices are `[2, 3, 4, 8]`. Read the first number as an
+instruction to take two readings. Their total is **7**. The spare 8
+drops out of the new recording.
+
+```sh
+"$(cabal list-bin exe:check)" <<'EOF'
+{"op":"replay","program":{"kind":"counted","lo":0,"hi":8,"fail_at":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":8,"fail_at":7,"fail_through":7,"multiple_of":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+EOF
+```
+
+The count check passes because 2 is below 7. The total check fails
+at exactly 7. Both return `[2, 3, 4]` and the same shorter recording.
+Change `multiple_of` to 2. The odd total now fails the filter, so the
+worker reports an error before checking the failure window.
+
+`H.forAll (G.counted 8 True)` yields just the readings. Apply `sum xs`
+to the resulting list of integers.

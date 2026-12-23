@@ -158,7 +158,9 @@ internal static class Program
         bool mixedReplay = (kind is "tuple" or "tree" or "ipv4" or "ipv6" or "uuid" or "binary" or "text" or "characters" or "float") && standalone;
         if (standalone && kind == "list" && p["fail_at"] == null)
             throw new ArgumentException("List replay requires a sum predicate");
-        bool counted = kind == "counted";
+        if (kind == "counted-sum" && (!standalone || p["fail_at"] == null))
+            throw new ArgumentException("Counted totals require a replay predicate");
+        bool counted = kind is "counted" or "counted-sum";
         if (counted && Number(p["lo"]) != 0) throw new ArgumentException("Expected lower bound zero");
         var gen = counted || kind == "streams" ? null : Compile(p);
         I Streams(TestCase tc)
@@ -182,11 +184,14 @@ internal static class Program
             }
             return total;
         }
+        I Counted(TestCase tc)
+        {
+            var values = tc.DrawCounted((int)Number(p["hi"]), (bool?)p["sized"] == true);
+            return kind == "counted-sum" ? values.Aggregate(I.Zero, (a, b) => a + b) : values.Count;
+        }
         void Body(TestCase tc)
         {
-            object draw = kind == "streams" ? Streams(tc) : counted
-                ? (I)tc.DrawCounted((int)Number(p["hi"]), (bool?)p["sized"] == true).Count
-                : tc.Draw(gen!);
+            object draw = kind == "streams" ? Streams(tc) : counted ? Counted(tc) : tc.Draw(gen!);
             if (mixedReplay) throw new Counterexample();
             if (kind == "dependent")
             {
@@ -231,7 +236,7 @@ internal static class Program
             // The public API signals a vanished failure after observing the callback.
             // A decoder error has no completed callback and must still propagate.
             try { engine.Run(); }
-            catch (DidNotReproduceException) when ((kind is "list" or "integer" or "affine" or "counted" or "streams") && p["fail_at"] != null &&
+            catch (DidNotReproduceException) when ((kind is "list" or "integer" or "affine" or "counted" or "counted-sum" or "streams") && p["fail_at"] != null &&
                 trace.Count == 1 &&
                 Equals(trace[0]["verdict"], "pass")) { }
             return JsonSerializer.SerializeToNode(new { @event = trace.Single(), blob = encoded }, Options)!;
@@ -313,7 +318,7 @@ internal static class Program
                 string? blob = (string?)x["op"] switch
                 {
                     null or "run" => null,
-                    "replay" when (string?)x["program"]?["kind"] is "tuple" or "tree" or "ipv4" or "ipv6" or "uuid" or "binary" or "text" or "characters" or "float" or "list" or "integer" or "affine" or "counted" or "streams" =>
+                    "replay" when (string?)x["program"]?["kind"] is "tuple" or "tree" or "ipv4" or "ipv6" or "uuid" or "binary" or "text" or "characters" or "float" or "list" or "integer" or "affine" or "counted" or "counted-sum" or "streams" =>
                         (string?)x["blob"] ?? throw new ArgumentException("Missing blob"),
                     _ => throw new ArgumentException("Unsupported operation")
                 };

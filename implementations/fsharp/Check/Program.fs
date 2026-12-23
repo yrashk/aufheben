@@ -152,7 +152,9 @@ let run (request:JsonNode) (budget:int) replay =
            (isNull p["fail_through"] || value<=num "fail_through") then raise Counterexample
     let mixedReplay = List.contains kind ["tuple";"tree";"ipv4";"ipv6";"uuid";"binary";"text";"characters";"float"] && Option.isSome replay
     let standalone = Option.isSome replay && string request["op"]="replay"
-    if standalone && (kind="list" || kind="counted" || kind="streams") && isNull p["fail_at"] then
+    let countedKind = kind="counted" || kind="counted-sum"
+    if kind="counted-sum" && not standalone then invalidArg "program" "Counted totals require replay"
+    if standalone && (kind="list" || countedKind || kind="streams") && isNull p["fail_at"] then
         invalidArg "program" "Replay requires a predicate"
     let seed = if standalone then 0UL else uint64 (number request["seed"])
     let settings = Settings(Seed=Nullable(seed),TestCases=int64 budget,
@@ -199,11 +201,12 @@ let run (request:JsonNode) (budget:int) replay =
                 if flag "even_only" then tc.Assume x.IsEven
                 if not (isNull p["multiple_of"]) then tc.Assume (x % num "multiple_of" = 0I)
                 checkFailure x
-        | "counted" ->
+        | "counted" | "counted-sum" ->
             if num "lo"<>0I then invalidArg "lo" "Expected count minimum zero"
             let g = Gen.counted (int (num "hi")) (flag "sized")
             fun tc ->
-                let n = bigint (tc.Draw(g).Length)
+                let values = tc.Draw(g)
+                let n = if kind="counted-sum" then Array.sumBy (fun (x:int) -> bigint x) values else bigint values.Length
                 if flag "even_only" then tc.Assume n.IsEven
                 if not (isNull p["multiple_of"]) then tc.Assume (n % num "multiple_of" = 0I)
                 checkFailure n
@@ -225,14 +228,14 @@ let run (request:JsonNode) (budget:int) replay =
         passed <- o.Verdict="pass"
         if standalone then encoded <- o.Case.Nodes |> Array.map _.Value |> Blob.encode
         if kind="streams" then countedDraws <- draws o.Case.Draws
-        if kind="counted" then
+        if countedKind then
             countedDraws <- o.Case.Nodes |> Array.map (fun n ->
                 match n.Value with Number x -> wire x | _ -> invalidOp "Non-integer count tape")
         let nodes = if phase="unreported" then null else Array.map node o.Case.Nodes
         trace.Add(box (dict [
             "phase",box phase
             "verdict",box o.Verdict
-            "draws",box (if kind="counted" then countedDraws else draws o.Case.Draws)
+            "draws",box (if countedKind then countedDraws else draws o.Case.Draws)
             "choice_nodes",box nodes
             if accepted.IsSome then "accepted",box accepted.Value
         ]))
@@ -242,14 +245,14 @@ let run (request:JsonNode) (budget:int) replay =
         | Passed -> box {|status="pass"|}
         | Failed ->
             let f = report.Failures[0]
-            box {| status="fail"; blob=f.ReproduceBlob; draws=(if kind="counted" || kind="streams" then countedDraws else draws (Map.toArray f.Draws)) |}
+            box {| status="fail"; blob=f.ReproduceBlob; draws=(if countedKind || kind="streams" then countedDraws else draws (Map.toArray f.Draws)) |}
         | Error when report.Error=Some "filter_too_much" -> box {|status="health_check"; check="filter_too_much"|}
         | _ -> box {|status="unsatisfiable"|}
     if standalone then
         // A passing replay is observable even though the public API reports
         // a vanished failure. Decoder errors must still propagate.
         try execute() |> ignore
-        with DidNotReproduceException _ when (kind="list" || kind="integer" || kind="affine" || kind="counted" || kind="streams") &&
+        with DidNotReproduceException _ when (kind="list" || kind="integer" || kind="affine" || countedKind || kind="streams") &&
                                              not (isNull p["fail_at"]) && passed -> ()
         JsonNode.Parse(JsonSerializer.Serialize(dict ["event",trace[0]; "blob",box encoded]))
     else
@@ -583,6 +586,10 @@ let tests () =
     for high in [66; Int32.MaxValue] do
         try replay pairBlob (countedPair high); failwith "Missed pair"
         with Counterexample -> ()
+    let total = JsonNode.Parse("""{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":66,"sized":true,"fail_at":34,"fail_through":34,"multiple_of":17}}""")
+    let replayed = run total 1 (Some pairBlob)
+    require (string (replayed["event"]["verdict"]) = "fail")
+    require ((replayed["event"]["draws"]).ToJsonString() = "[2,1,33]")
     invalid pairBlob (countedPair 65)
     invalid "AAEAAAAACgQAAAD///9/" (countedPair Int32.MaxValue)
     try Hegel.run(Settings(),countedPair 66) |> ignore; failwith "Allowed oversized generation"
@@ -668,7 +675,7 @@ let main args =
                 let replay =
                     match Option.ofObj req["op"] |> Option.map string with
                     | None | Some "run" -> None
-                    | Some "replay" when List.contains (string (req["program"]["kind"])) ["tuple";"tree";"ipv4";"ipv6";"uuid";"binary";"text";"characters";"float";"list";"integer";"affine";"counted";"streams"] -> Some (req["blob"].GetValue<string>())
+                    | Some "replay" when List.contains (string (req["program"]["kind"])) ["tuple";"tree";"ipv4";"ipv6";"uuid";"binary";"text";"characters";"float";"list";"integer";"affine";"counted";"counted-sum";"streams"] -> Some (req["blob"].GetValue<string>())
                     | _ -> invalidArg "op" "Unsupported operation"
                 Console.WriteLine((run req budget replay).ToJsonString())
             with e -> Console.WriteLine(JsonSerializer.Serialize {|error=e.Message|})

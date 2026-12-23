@@ -171,3 +171,11 @@ including inside nested tuples. This lets the scheduler group structurally
 equivalent spans before checking individual probabilities. The
 [regression test](product_test.ml) compares the first mutation at callback
 11 for two sibling tuples containing a plain flag and a weighted fair flag.
+
+## Replay by total
+
+The [total example](README.md#does-the-count-belong-in-the-total) uses
+`counted-sum` for replay only. The count still controls the number of
+readings and any shared bound. Filters and inclusive failure thresholds
+use the sum of the consumed readings. The [native checks](native.ml)
+exercise replay with a sum predicate.

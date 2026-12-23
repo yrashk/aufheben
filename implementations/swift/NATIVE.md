@@ -178,3 +178,11 @@ second with a weighted flag of probability 0.5. Their respective final
 flags are forced false and true. Callback 11 must produce
 `[[false,false],[false,true]]`. Each Swift path matched 480 histories,
 including 96 regrouped Boolean products, using Swift 6.4.2.
+
+## Replay by total
+
+The [total example](README.md#does-the-count-belong-in-the-total) uses
+`counted-sum` for replay only. The count still controls the number of
+readings and any shared bound. Filters and inclusive failure thresholds
+use the sum of the consumed readings. The [native checks](Tests/EngineTests/Engine.swift)
+exercise replay with a sum predicate.

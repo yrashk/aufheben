@@ -115,6 +115,17 @@ private enum Bug: Error { case threshold }
     }
 }
 
+@Test func countedTotalSkipsLengthAndSpareReading() throws {
+    let saved = Options(seed: 0,reproduce: "AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg==")
+    let found = try check(saved) { tc in
+        let xs = try tc.countedIntegers(upTo: 8,sized: true)
+        let total = xs.dropFirst().reduce(0, +)
+        try tc.assume(total % 7 == 0)
+        if total == 7 { throw Bug.threshold }
+    }
+    #expect(found?.blob == "AXicY2YAAi5GIMEEoZghFAsAAkgALg==")
+}
+
 @Test func largeCountBoundOnShortRecording() throws {
     let saved = Options(seed: 0,reproduce: "AXicY2YAAi5GIMEEoRgZuJhAFBMAAmYALA==")
     for high in [1026, Int.max] {

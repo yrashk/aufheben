@@ -216,7 +216,12 @@ let run req =
     | `Null | `String "run" -> false
     | _ -> invalid_arg "unsupported operation"
   in
-  let counted = field "kind" = `String "counted" in
+  let by_total = field "kind" = `String "counted-sum" in
+  if by_total && not replay then invalid_arg "counted totals require replay";
+  let counted = by_total || field "kind" = `String "counted" in
+  let source = if by_total then
+      `Assoc (("kind", `String "counted") :: List.remove_assoc "kind" (to_assoc (get req "program")))
+    else get req "program" in
   let streams = field "kind" = `String "streams" in
   let inspect = replay && (counted || streams ||
     List.mem (field "kind") [`String "list"; `String "integer"; `String "affine"]) in
@@ -224,7 +229,7 @@ let run req =
   let history = ref [] and passing = ref None in
   let body tc =
     let drawn = ref [] in
-    let x = try if streams then stream_steps tc field drawn else scalar tc (get req "program") with
+    let x = try if streams then stream_steps tc field drawn else scalar tc source with
       | Interrupted when phase tc = Generate ->
         history := `Assoc ["draws",`List []; "choice_nodes",`List (List.map node (choices tc));
           "phase",`String "generate"; "verdict",`String "interrupted"] :: !history;
@@ -241,6 +246,8 @@ let run req =
       if streams then List.fold_left (fun sum x ->
           Z.add sum (match x with `Bool b -> Z.of_int (Bool.to_int b) | _ -> num x))
         Z.zero (to_list x)
+      else if by_total then
+        List.fold_left (fun total v -> Z.add total (num v)) Z.zero (List.tl (to_list x))
       else if counted then num (List.hd (to_list x))
       else if field "kind" = `String "list" then
         List.fold_left (fun total v -> Z.add total (num v)) Z.zero (to_list x)

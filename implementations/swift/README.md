@@ -677,3 +677,24 @@ word, 0xD800. A property drawing only the integer can replay the zero.
 Drawing the text rejects the surrogate. Truncating the last word makes
 even the integer replay invalid because every record must be complete.
 The [native tests](Tests/EngineTests/Engine.swift) also cover 0x110000 and 0xFFFFFFFF.
+
+## Does the count belong in the total?
+
+The saved choices are `[2, 3, 4, 8]`. Read the first number as an
+instruction to take two readings. Their total is **7**. The spare 8
+drops out of the new recording.
+
+```sh
+nassersala/.build/debug/Check <<'EOF'
+{"op":"replay","program":{"kind":"counted","lo":0,"hi":8,"fail_at":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":8,"fail_at":7,"fail_through":7,"multiple_of":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+EOF
+```
+
+The count check passes because 2 is below 7. The total check fails
+at exactly 7. Both return `[2, 3, 4]` and the same shorter recording.
+Change `multiple_of` to 2. The odd total now fails the filter, so the
+worker reports an error before checking the failure window.
+
+`tc.countedIntegers(upTo: 8, sized: true)` includes the count in the
+first slot. Use `xs.dropFirst().reduce(0, +)` to add the readings.
