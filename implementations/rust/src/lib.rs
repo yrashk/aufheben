@@ -283,9 +283,15 @@ impl TestCase {
 
     /// Draw or consume one choice without narrowing either endpoint.
     pub fn big_integer(&self, lo: IBig, hi: IBig) -> IBig {
-        self.span("raw.int", || self.raw_big_integer(lo, hi))
+        self.span("raw.int", || self.raw_big_integer(lo, hi, false))
     }
-    fn raw_big_integer(&self, lo: IBig, hi: IBig) -> IBig {
+    /// Draw a wide choice whose bounds depend on earlier draws. When a
+    /// generation copy changes those bounds, repair to the simplest value.
+    /// Explicit failure replay still rejects an out-of-range saved choice.
+    pub fn dependent_big_integer(&self, lo: IBig, hi: IBig) -> IBig {
+        self.span("raw.int", || self.raw_big_integer(lo, hi, true))
+    }
+    fn raw_big_integer(&self, lo: IBig, hi: IBig, dependent: bool) -> IBig {
         assert!(lo <= hi, "invalid integer interval");
         let mut s = self.0.lock();
         s.primitive(true);
@@ -294,7 +300,9 @@ impl TestCase {
             Some(_) if s.phase == Phase::Generate => {
                 let zero = IBig::ZERO;
                 let x = (&zero).clamp(&lo, &hi);
-                if x < &hi {
+                if dependent {
+                    x.clone()
+                } else if x < &hi {
                     x + IBig::ONE
                 } else if x > &lo {
                     x - IBig::ONE

@@ -37,6 +37,11 @@ fn big(x: &J) -> IBig {
     assert_eq!(encode_big(&n), *x);
     n
 }
+fn compact_bounds(lo: &IBig, hi: &IBig) -> Option<(i128, i128)> {
+    let (a, b) = (i128::try_from(lo).ok()?, i128::try_from(hi).ok()?);
+    (a >= i64::MIN as i128 && b <= u64::MAX as i128 && a.abs_diff(b) <= u64::MAX as u128)
+        .then_some((a, b))
+}
 fn encode_big(n: &IBig) -> J {
     match i128::try_from(n) {
         Ok(v) => encode(v),
@@ -277,13 +282,8 @@ fn draw_inner(tc: &TestCase, p: &J) -> J {
         }
         "integer" if p["lo"].is_array() || p["hi"].is_array() => {
             let (lo, hi) = (big(&p["lo"]), big(&p["hi"]));
-            if let (Ok(a), Ok(b)) = (i128::try_from(&lo), i128::try_from(&hi)) {
-                if a >= i64::MIN as i128
-                    && b <= u64::MAX as i128
-                    && a.abs_diff(b) <= u64::MAX as u128
-                {
-                    return encode(tc.integer(a, b));
-                }
+            if let Some((a, b)) = compact_bounds(&lo, &hi) {
+                return encode(tc.integer(a, b));
             }
             encode_big(&tc.draw(gs::big_integers(lo, hi)))
         }
@@ -315,11 +315,20 @@ fn draw_inner(tc: &TestCase, p: &J) -> J {
             J::Array(tc.draw(generator).into_iter().map(encode).collect())
         }
         "dependent" => {
-            let (lo, hi) = (int(&p["lo"]), int(&p["hi"]));
-            let a = tc.integer(lo, hi);
-            let b = tc.integer(lo, hi);
-            let c = tc.dependent_integer(a.min(b), a.max(b));
-            J::Array(vec![encode(a), encode(b), encode(c)])
+            let (lo, hi) = (big(&p["lo"]), big(&p["hi"]));
+            if let Some((lo, hi)) = compact_bounds(&lo, &hi) {
+                let a = tc.integer(lo, hi);
+                let b = tc.integer(lo, hi);
+                let c = tc.dependent_integer(a.min(b), a.max(b));
+                return J::Array(vec![encode(a), encode(b), encode(c)]);
+            }
+            // Keep all three choices in the same representation even when
+            // the derived interval fits in a smaller machine word.
+            let a = tc.draw(gs::big_integers(lo.clone(), hi.clone()));
+            let b = tc.draw(gs::big_integers(lo, hi));
+            let (left, right) = if a <= b { (&a, &b) } else { (&b, &a) };
+            let c = tc.dependent_big_integer(left.clone(), right.clone());
+            J::Array(vec![encode_big(&a), encode_big(&b), encode_big(&c)])
         }
         "tuple" => J::Array(
             p["parts"]

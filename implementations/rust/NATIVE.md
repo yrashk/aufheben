@@ -43,6 +43,20 @@ The same verifier source compiles separately against each frontend. Neither
 depends on the reference core. Run `python3 implementations/provenance.py rust-adapted --diff`
 from the repository root to inspect the changes.
 
+## Dependent integers beyond machine bounds
+
+Both [workers](src/bin/check.rs) decode the endpoints as Dashu integers.
+The compact path applies when the lower and upper bounds fit the native
+interval and their difference fits an unsigned 64-bit word. Otherwise
+the worker uses the frontend’s own `big_integers` builder for each
+endpoint and `TestCase::dependent_big_integer` for the final draw.
+
+The [shared tests](tests/wide_dependent.rs) check that copies recompute
+the third interval even after it collapses to a singleton. During
+generation, an incompatible copied value becomes the closest permitted
+integer to zero. Explicit replay rejects an incompatible saved value.
+The third choice retains its original bounds and value at full precision.
+
 ## Shared structural generation
 
 [collections.rs](src/collections.rs) implements mutation by repeated

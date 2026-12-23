@@ -60,7 +60,7 @@ impl TestCase {
         if bits <= 64 {
             self.raw_integer(0, mask as i128, false) as u128
         } else {
-            u128::try_from(self.raw_big_integer(IBig::ZERO, IBig::from(mask))).unwrap()
+            u128::try_from(self.raw_big_integer(IBig::ZERO, IBig::from(mask), false)).unwrap()
         }
     }
 

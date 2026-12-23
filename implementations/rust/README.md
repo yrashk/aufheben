@@ -114,6 +114,30 @@ For the tail regression see [F57](https://yrashk.com/aufheben/findings.html#F57)
 ## Dependent integer draws
 
 The worker draws two endpoints, then draws within their inclusive range.
+The same property works with a small interval far from zero. Here the
+endpoints are at most 32 apart, but both need more than 256 bits.
+
+```rust
+use hegel::{IBig, TestCase, generators as gs};
+
+#[hegel::test]
+fn point_between(tc: TestCase) {
+    let base = IBig::ONE << 258usize;
+    let endpoints = gs::big_integers(base.clone(), &base + IBig::from(32));
+    let a = tc.draw(&endpoints);
+    let b = tc.draw(&endpoints);
+    let (lo, hi) = if a <= b { (&a, &b) } else { (&b, &a) };
+    let x = tc.dependent_big_integer(lo.clone(), hi.clone());
+    assert!(lo <= &x && &x <= hi);
+}
+```
+
+With seed 42, the tenth callback draws offsets 17, 20 and 17 from
+the base. The next callback copies the second endpoint onto the first.
+Only offset 20 now fits, so the result is 20, 20 and 20. Both Rust
+frontends run the [same tests](tests/wide_dependent.rs) at three
+different offsets, including 2¹⁰²⁴.
+
 The [sampling campaign](../../properties/README.md#dependent-sampling-cutoff)
 matched 472 generated cases and one reduction, including changes to the
 interval during mutation. General dependent shrinking remains open.

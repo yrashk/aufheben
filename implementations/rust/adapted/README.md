@@ -39,7 +39,11 @@ trait and builders, Booleans, constants, sampling, map, flat-map and bounded
 vector builders. Signed and unsigned types through 128 bits keep the compact
 i64 and sign-extended 17-byte paths. The [case](src/test_case.rs) decodes
 those bounds locally. The native `big_integers` extension also handles wider
-intervals. Vector elements are drawn through the adapted generator trait.
+intervals. For a third draw bounded by two earlier choices, the borrowed
+case exposes `dependent_big_integer` from the local engine. The
+[wide interval example](../README.md#dependent-integer-draws) works
+with both frontends. Vector elements are drawn through the adapted
+generator trait.
 
 The [runner](src/runner.rs) keeps the builder interface and borrows each
 case from the local engine, which handles settings, random streams,
