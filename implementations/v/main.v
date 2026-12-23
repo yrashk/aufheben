@@ -109,6 +109,7 @@ fn execute(req Object) !string {
 	if budget < 1 || budget > 100000 { return error('invalid budget') }
 	s := hegel.Settings{ seed: seed.u64(), budget: budget, suppress_filter: (p['suppress_filter'] or { json2.Any(false) }).bool() }
 	if kind == 'streams' { return branch_request(s,p,req,op)! }
+	if op == 'run' && 'fail_at' !in p && kind in ['branch', 'tuple', 'sequence', 'unique', 'set'] { return composition(s, p)! }
 	if kind == 'counted' && op == 'run' { return counted_run(s, p)! }
 	if op == 'replay' && kind == 'integer' { return wide_request(s,p,req,op)! }
 	if op == 'replay' && kind in ['list', 'counted'] {
@@ -129,7 +130,7 @@ fn execute(req Object) !string {
 			if kind == 'integer' { return wide_request(s,p,req,op)! }
 		}
 	}
-	if op == 'run' && 'fail_at' !in p && kind in ['list', 'dependent', 'filter', 'flatmap', 'sequence',
+	if op == 'run' && 'fail_at' !in p && kind in ['list', 'dependent', 'filter', 'flatmap',
 		'subsequence', 'permutation', 'dict'] {
 		return series(s, p, kind)!
 	}
@@ -161,17 +162,8 @@ fn execute(req Object) !string {
 }
 
 fn series(s hegel.Settings, p Object, kind string) !string {
-	element := if kind == 'sequence' { p['element']!.as_map() } else { p.clone() }
 	k := match kind {
 		'list' { hegel.Kind.list }
-		'sequence' {
-			match element['kind']!.str() {
-				'boolean' { hegel.Kind.flags }
-				'integer' { hegel.Kind.list }
-				'sample' { hegel.Kind.sample }
-				else { return error('unsupported element') }
-			}
-		}
 		'filter' { hegel.Kind.filter }
 		'flatmap' { hegel.Kind.flatmap }
 		'permutation' { hegel.Kind.permutation }
@@ -179,18 +171,16 @@ fn series(s hegel.Settings, p Object, kind string) !string {
 		'dict' { hegel.Kind.dict }
 		else { hegel.Kind.dependent }
 	}
-	values := if 'values' in element {
-		element['values']!.as_array().map(json2.encode(it))
+	values := if 'values' in p {
+		p['values']!.as_array().map(json2.encode(it))
 	} else {
 		[]string{}
 	}
 	g := hegel.Series{
 		kind:    k
-		low:     if 'lo' in element { signed(element['lo']!)! } else { 0 }
-		high:    if 'hi' in element {
-			signed(element['hi']!)!
-		} else if k == .sample {
-			values.len - 1
+		low:     if 'lo' in p { signed(p['lo']!)! } else { 0 }
+		high:    if 'hi' in p {
+			signed(p['hi']!)!
 		} else {
 			1
 		}

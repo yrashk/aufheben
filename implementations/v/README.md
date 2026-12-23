@@ -17,8 +17,8 @@ build/worker ../../fixtures
 ```
 
 Without an argument the worker reads one JSON request per line. With
-the directory argument it matched 577 frozen runs, 19,509 callbacks
-and 198 independent failure replays. Of the 162 runs skipped for
+the directory argument it matched 601 frozen runs, 20,282 callbacks
+and 198 independent failure replays. Of the 138 runs skipped for
 generation, 64 failing lists were checked for replay alone.
 
 The native property below rejects odd draws, then looks for an even
@@ -117,9 +117,9 @@ of at most `max_i64 - 5`. Scalar tape replay accepts raw and zlib
 envelopes. Exact compression for all short payloads is unverified.
 Sized generation and single-value replay support up to 1,024 bytes or
 Unicode scalars. Sized shrinking remains unsupported.
-Series support covers generation and copy attempts. Collection
-shrinking, general nested composition, floating draws, wider shrink
-spans, multi-value branch reductions and database behavior remain open.
+Series and nested shapes support generation and copy attempts.
+Ordinary list shrinking, recursive trees, floating draws, wider shrink
+spans and database behavior remain open.
 
 Scalar and sized replay read the first choice and validate the structure
 of all declared trailing records, including nested clones up to depth
@@ -326,3 +326,29 @@ ranges starting at zero may have different upper bounds. Two siblings
 can also draw one integer each in either order, with independent bounds.
 Each range in a two-draw reduction can span up to 2⁶⁰. Mixed Boolean
 and integer reductions and arbitrary branching remain open.
+
+## Nested generators
+
+`Shape.generate` composes tuples, branches and variable-length sequences
+from integer, affine, Boolean, sample and constant generators. A unique
+list preserves insertion order. A set is sorted for wire comparisons.
+Both use integer elements and retry duplicate choices.
+
+```v
+import hegel
+
+fn main() {
+    item := hegel.Shape{ kind: .integer, low: 1, high: 6 }
+    pair := hegel.Shape{ kind: .tuple, parts: [item, item] }
+    rolls := hegel.Shape{ kind: .sequence, parts: [pair], minimum: 2, maximum: 5 }
+    r := rolls.generate(hegel.Settings{ seed: 42, budget: 48 })!
+    for trial in r.trace {
+        assert trial.draw.items.len in 2 .. 6
+        assert trial.draw.items.all(it.items.len == 2)
+    }
+}
+```
+
+This API exposes individual choices and interruptions. It supports
+generation only, with signed 64-bit integers, up to 100 nested levels
+and a maximum of 1,024 elements per sequence.

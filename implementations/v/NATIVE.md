@@ -84,3 +84,10 @@ element too large. Generation replaces it with the first nonzero legal
 choice when available. Explicit replay rejects the incompatible tape.
 [Native tests](hegel/counted_test.v) check that distinction and exercise
 all minimum counts from zero to ten with fixed and varying element bounds.
+
+**Composition.** [Shape generation](hegel/composition.v) uses structural
+labels and ordered choice spans following [the native Python engine](../python/hegel/engine.py).
+The mutation cache distinguishes Booleans from integers. A child draw
+can reuse a compatible span even when its transformed output differs.
+[Tests](hegel/composition_test.v) cover distinct paths with identical
+outputs, repeated mappings and duplicate rejection above 2⁵³.
