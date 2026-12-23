@@ -1,5 +1,76 @@
 # Blood
 
+## Write a property
+
+This test checks that the square of every even integer in the sample
+is divisible by four. Put it in a `.blood` file in the `hegel` package.
+The [runnable example](example.blood) is already in this directory.
+
+```blood
+namespace hegel
+
+test "the square of an even integer is divisible by four" {
+    let integers = Integers { low: -255, high: 255 }
+    let result = integers.check(Settings { seed: 42, budget: 128 }) { x =>
+        if x%2 != 0 { Verdict.Reject }
+        else if (x*x)%4 == 0 { Verdict.Pass }
+        else { Verdict.Fail }
+    }
+    let .Some(report) = result else {
+        assert false
+        return
+    }
+    assert report.status == .Pass
+}
+```
+
+Run both examples with [Blood 0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19)
+from the repository root.
+
+```sh
+cd implementations/blood
+blood test -k square
+```
+
+`Reject` skips odd inputs. Each `Pass` counts toward the budget of
+128 accepted inputs. A `Fail` starts shrinking. Seed 42 makes the run
+repeatable. The test checks the report explicitly so a missing report
+or an exhausted filter cannot silently pass.
+
+## Shrink and replay a counterexample
+
+Change the divisor to eight and use nonnegative inputs. The smallest
+counterexample is 2 because its square is 4. This second test passes
+only if the runner finds 2, reproduces the failure from the saved
+blob and stops reproducing it when the divisor returns to four.
+
+```blood
+fn divisible_by_eight(x: i64) -> Verdict {
+    if x%2 != 0 { return .Reject }
+    if (x*x)%8 == 0 { return .Pass }
+    .Fail
+}
+
+test "shrink and replay a square counterexample" {
+    let integers = Integers { low: 0, high: 255 }
+    let result = integers.check(Settings { seed: 42, budget: 128 }, divisible_by_eight)
+    let .Some(report) = result else {
+        assert false
+        return
+    }
+    assert report.status == .Fail
+    let last = report.trace[report.trace.len()-1]
+    assert last.phase == .Final && last.draw == 2
+    assert integers.replay(report.blob, divisible_by_eight).is_some()
+    let repaired = integers.replay(report.blob) { x =>
+        if (x*x)%4 == 0 { Verdict.Pass } else { Verdict.Fail }
+    }
+    assert repaired.is_none()
+}
+```
+
+## Build the worker
+
 Build with [Blood v0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19). The Linux x86-64 release used here has SHA-256 `1ed9c1a22f26a5de04901a0cd2ac4e5dc86fc74dc1151231d30cc01f88a1b9c8`. Blood reports compiler `5e13f0cd`. Tests ran on x86-64 Linux with Clang 21.0.0.
 
 ```sh
@@ -19,24 +90,11 @@ let y = s.integer(x,6)
 assert x <= y
 ```
 
-Blood's built-in property runner supplies seeds and test domains through `std.Tape`. The Hegel sampler maintains its own state. The native runner accepts a callback returning a verdict. Here it rejects odd values, shrinks a failure to 18 and saves the choice for independent replay.
-
-```blood
-let g = hegel.Integers { low: 0, high: 255 }
-let result = g.check(hegel.Settings { seed: 42, budget: 128 }) { x =>
-    if x%2 != 0 { hegel.Verdict.Reject }
-    else if x >= 17 { hegel.Verdict.Fail }
-    else { hegel.Verdict.Pass }
-}
-if result is .Some(report) {
-    assert report.status == hegel.Status.Fail
-    assert report.trace[report.trace.len()-1].draw == 18
-}
-```
+Blood's built-in property runner supplies seeds and test domains through `std.Tape`. The Hegel sampler maintains its own state.
 
 For an affine generator, set `scale` and `offset` on `Integers`. The predicate receives the mapped draw while the tape stores the raw choice. A stable failure triggers five confirmation calls, then shrink attempts and a final call. `check` returns `.None` for invalid bounds, a zero budget, overflow in the projection, a failure interval wider than 2⁶³ − 6, or a failure that disappears during confirmation or final replay.
 
-Nine Blood tests cover deterministic draws, dependent bounds, scalar shrinking, affine projections, signed integer encoding, exact replay and changed predicates. Use `BLOOD_NO_VERDICT_CACHE=1 blood test --seeds 64` to run 64 cases for each of the three seeded properties on Blood’s test VM.
+Eleven Blood tests cover deterministic draws, dependent bounds, scalar shrinking, affine projections, signed integer encoding, exact replay and changed predicates. Use `BLOOD_NO_VERDICT_CACHE=1 blood test --seeds 64` to run 64 cases for each of the three seeded properties on Blood’s test VM.
 
 To replay a saved scalar failure, send the following line to the worker.
 

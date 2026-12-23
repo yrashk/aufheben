@@ -361,6 +361,13 @@ class CatalogTest(unittest.TestCase):
                     self.assertEqual(row['difference']['candidate'], -10)
                     self.assertEqual(row['difference']['rust'], -20)
 
+    def test_blood_property_examples_match_runnable_source(self):
+        package = DOCS.parent / 'implementations/blood'
+        guide = (package / 'README.md').read_text().split('## Build the worker')[0]
+        snippets = [block.split('```', 1)[0].rstrip() for block in guide.split('```blood\n')[1:]]
+        self.assertEqual(len(snippets), 2)
+        self.assertEqual('\n\n'.join(snippets) + '\n', (package / 'example.blood').read_text())
+
     def test_v_sized_replay(self):
         directory = DOCS.parent / 'properties/reports'
         replay = json.loads((directory / 'v-sized-replay.json').read_text())

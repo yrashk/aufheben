@@ -1,0 +1,38 @@
+namespace hegel
+
+test "the square of an even integer is divisible by four" {
+    let integers = Integers { low: -255, high: 255 }
+    let result = integers.check(Settings { seed: 42, budget: 128 }) { x =>
+        if x%2 != 0 { Verdict.Reject }
+        else if (x*x)%4 == 0 { Verdict.Pass }
+        else { Verdict.Fail }
+    }
+    let .Some(report) = result else {
+        assert false
+        return
+    }
+    assert report.status == .Pass
+}
+
+fn divisible_by_eight(x: i64) -> Verdict {
+    if x%2 != 0 { return .Reject }
+    if (x*x)%8 == 0 { return .Pass }
+    .Fail
+}
+
+test "shrink and replay a square counterexample" {
+    let integers = Integers { low: 0, high: 255 }
+    let result = integers.check(Settings { seed: 42, budget: 128 }, divisible_by_eight)
+    let .Some(report) = result else {
+        assert false
+        return
+    }
+    assert report.status == .Fail
+    let last = report.trace[report.trace.len()-1]
+    assert last.phase == .Final && last.draw == 2
+    assert integers.replay(report.blob, divisible_by_eight).is_some()
+    let repaired = integers.replay(report.blob) { x =>
+        if (x*x)%4 == 0 { Verdict.Pass } else { Verdict.Fail }
+    }
+    assert repaired.is_none()
+}
