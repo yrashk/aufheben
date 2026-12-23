@@ -1,0 +1,117 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "d669f936bb4ccb38eb9d9f144f19cb9ca61656fe",
+  "sources": {
+    "translate-dependent-far.json": {
+      "count": 40,
+      "sha256": "360568344e240520dba65baa2528b8653330a474c825ad6473fa548aa5875397",
+      "start": 120
+    },
+    "translate-dependent-near.json": {
+      "count": 40,
+      "sha256": "b9c6b10177c59bb1fcdee8afe3c78fc99e8b45bb077abb38351a62ae7baa115d",
+      "start": 80
+    },
+    "translate-integer-far.json": {
+      "count": 40,
+      "sha256": "dca93813d85e527f08d385cbdee2f0a10213d673aa5c1c8ee53eef3867562878",
+      "start": 40
+    },
+    "translate-integer-near.json": {
+      "count": 40,
+      "sha256": "dc76c31d354c7580264fd60b552c447cfa35f315f163a7e31b7d5364b23f5839",
+      "start": 0
+    }
+  },
+  "workers": {
+    "dart": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "logtalk": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "prolog": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "smalltalk": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    }
+  }
+}

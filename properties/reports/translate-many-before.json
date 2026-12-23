@@ -1,0 +1,867 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "ff715fb860091eea022f4325e61db5e98e413cef",
+  "sources": {
+    "translate-dependent-far.json": {
+      "count": 40,
+      "sha256": "360568344e240520dba65baa2528b8653330a474c825ad6473fa548aa5875397",
+      "start": 120
+    },
+    "translate-dependent-near.json": {
+      "count": 40,
+      "sha256": "b9c6b10177c59bb1fcdee8afe3c78fc99e8b45bb077abb38351a62ae7baa115d",
+      "start": 80
+    },
+    "translate-integer-far.json": {
+      "count": 40,
+      "sha256": "dca93813d85e527f08d385cbdee2f0a10213d673aa5c1c8ee53eef3867562878",
+      "start": 40
+    },
+    "translate-integer-near.json": {
+      "count": 40,
+      "sha256": "dc76c31d354c7580264fd60b552c447cfa35f315f163a7e31b7d5364b23f5839",
+      "start": 0
+    }
+  },
+  "workers": {
+    "blood": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 121,
+          "message": "unsupported or invalid request"
+        },
+        "errors": 7,
+        "matched": 33
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 41,
+          "message": "unsupported or invalid request"
+        },
+        "errors": 7,
+        "matched": 33
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "clever": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "unsupported or invalid request"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "error": {
+          "index": 80,
+          "message": "unsupported or invalid request"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "clojure": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "clojure-adapted": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "cpp": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "unsupported program"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "error": {
+          "index": 80,
+          "message": "unsupported program"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "cpp-adapted": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "unsupported integer bounds"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "error": {
+          "index": 80,
+          "message": "unsupported integer bounds"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "csharp": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "elixir": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "elixir-adapted": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "erlang": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "fsharp": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "go": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "interface conversion: interface {} is *big.Int, not int64"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "error": {
+          "index": 80,
+          "message": "interface conversion: interface {} is *big.Int, not int64"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "haskell": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "java": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "julia": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "lean": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "nassersala": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "unsupported"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "error": {
+          "index": 80,
+          "message": "unsupported"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "nim": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "Parsed integer outside of valid range"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "error": {
+          "index": 80,
+          "message": "Parsed integer outside of valid range"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "ocaml": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "ocaml-adapted": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "odin": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "unsupported program"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "error": {
+          "index": 80,
+          "message": "unsupported program"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "python": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "python-frontend": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "racket": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "ruby": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "rust": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "called `Result::unwrap()` on an `Err` value: ParseIntError { kind: PosOverflow }"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "error": {
+          "index": 80,
+          "message": "called `Result::unwrap()` on an `Err` value: ParseIntError { kind: PosOverflow }"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "rust-adapted": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "called `Result::unwrap()` on an `Err` value: ParseIntError { kind: PosOverflow }"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "error": {
+          "index": 80,
+          "message": "called `Result::unwrap()` on an `Err` value: ParseIntError { kind: PosOverflow }"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "sbcl": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "semantical": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "unsupported"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "error": {
+          "index": 80,
+          "message": "unsupported"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "typescript": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "v": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "outside signed 64-bit range"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "error": {
+          "index": 80,
+          "message": "outside signed 64-bit range"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 41,
+          "message": "unsupported program"
+        },
+        "errors": 7,
+        "matched": 33
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    },
+    "zig": {
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "unsupported"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "error": {
+          "index": 80,
+          "message": "unsupported"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 41,
+          "message": "unsupported"
+        },
+        "errors": 7,
+        "matched": 33
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    }
+  }
+}
