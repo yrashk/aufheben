@@ -3290,3 +3290,28 @@ The separate [boundary check](properties/README.md#special-network-replay-bounds
 at dbd2d4c also passed 1,320 last-host replays and 1,320 invalid-offset
 controls across all 24 special IPv4 networks and all 20 IPv6 networks.
 The largest offset used 121 bits.
+
+### Byte and text generation and independent replay
+
+At 68b535c, 16 paths gained ten sampled families each. The
+[portable matrix](properties/reports/matrix.json) records 25,944 matches,
+4,296 errors or unsupported inputs and zero returned trace differences
+across 30,240 inputs. Sixteen paths match 133 of 168 families, six match
+142 and eight match 168. Remaining gaps include nine float families on
+16 paths and 26 clone families on 22 paths. Experimental ports without
+a worker are excluded from these counts.
+
+The [joint generation check](properties/reports/sized-joint-matrix.json)
+covers 1,522 histories per path, including two minimized regressions.
+Haskell initially duplicated an ASCII digit in overlapping intervals.
+The older Nim witness diverged only on callback 36. See
+[F181](https://yrashk.com/aufheben/findings.html#F181) and the
+[commands and oracle versions](properties/README.md#bytes-unicode-and-filtered-characters).
+At 68b535c only six paths passed every independent failure replay.
+Six more passed the nine empty-alphabet probes and 18 passed none.
+
+At 985d98a all 30 paths matched all 45,660 generation comparisons and
+9,600 independent replay probes. Each path rejected 311 shortened tapes.
+The nine cases without choices had no field to remove. See
+[F182](https://yrashk.com/aufheben/findings.html#F182) for results by
+path. These probes use unconditional failures with shrinking disabled.
