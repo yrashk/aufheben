@@ -3396,6 +3396,11 @@ same interleaved program, input 1,214 counting from zero. All eight
 matched 13 historical reductions, including 11 failure replays and
 their changed predicates.
 
+After 6739c38 restored the generator span around repeated integer
+draws, both Rust paths matched [all 1,561 histories](properties/reports/clone-rust-recheck-matrix.json)
+and [141 focused cases](properties/reports/rust-interleaved-matrix.json),
+including a reduction and 128 fresh interleaved programs.
+
 At 77dcc4a, [Blood and V](properties/README.md#blood-and-v) joined the
 ranked sample as independent native implementations. The frozen
 verifiers and the ranked sample have different inputs and denominators.

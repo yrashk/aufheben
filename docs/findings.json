@@ -1505,6 +1505,18 @@
       "title": "A stale failure can still be a valid tape",
       "case": "Blood and V decoded a failing draw of 1. After we changed the predicate to fail only on zero, both workers returned an error. The comparison needed proof that the new predicate ran.",
       "body": "**Replay the same integer twice.** In the first case, the property fails for positive values. In the second, only zero fails.\n\n```json\n{\"op\":\"replay\",\"blob\":\"AAEAAAAACgEAAAAB\",\"program\":{\"kind\":\"integer\",\"lo\":-2,\"hi\":2,\"fail_at\":1}}\n{\"op\":\"replay\",\"blob\":\"AAEAAAAACgEAAAAB\",\"program\":{\"kind\":\"integer\",\"lo\":-2,\"hi\":2,\"fail_at\":0,\"fail_through\":0}}\n```\n\n**Expected outcome.** Both runs consume the same choice. The first final event reports a failure and the second reports a pass. A generic error cannot distinguish an unreadable blob from a successful run of the repaired property.\n\n**Results.** In the [64-program sample](properties/reports/blood-v-controls.json), 47 programs failed and 17 produced no failure to replay. Both workers matched all 47 original failures. Both initially returned an error for every repaired predicate. They now expose the final event to the comparison while the public failure-reproduction APIs still reject stale failures. The [strict replay report](properties/reports/blood-v-replay.json) records all 47 repaired results on each path. The checks compare the public draw, raw choices and decoded tape bytes."
+    },
+    {
+      "id": "F191",
+      "category": "Clones",
+      "title": "Repeated integer draws changed which group Rust copied",
+      "case": "Create a child stream. Draw two integers and two Booleans on the parent, then one integer on the child. On callback 18 both native Rust paths returned two ones where Hegel returned two zeros.",
+      "body": "**Reduced program.** Each integer is either zero or one.\n\n```json\n{\"program\":{\"kind\":\"streams\",\"lo\":0,\"hi\":1,\"steps\":[[\"clone\",0],[\"int\",0],[\"int\",0],[\"boolean\",0],[\"boolean\",0],[\"int\",1]]},\"seed\":1363374988791113145,\"budget\":31}\n```\n\n**Compare callback 18.** Hegel drew `[0, 0, true, false, 0]`. Both workers drew `[1, 1, true, false, 0]`. The workers recorded the primitive integer draw but skipped the surrounding generator. That changed the relative number of integer and Boolean groups eligible for copying.\n\n**Recheck.** Restoring the surrounding generator in both paths fixed the [original cross-check](properties/reports/clone-expanded-matrix.json) from F188. Both paths matched [all 1,561 histories](properties/reports/clone-rust-recheck-matrix.json). The table below checks the twelve inputs used to reproduce the discrepancy, the reduced program above and 128 fresh inputs. Some inputs also appear in the original cross-check.",
+      "matrix": "rust-interleaved-matrix.json",
+      "campaigns": {
+        "rust-clone-before.json": "Original search and reduced example",
+        "rust-clone-fresh.json": "Fresh interleaved programs"
+      }
     }
   ]
 }

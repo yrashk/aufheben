@@ -341,6 +341,8 @@ class CatalogTest(unittest.TestCase):
         for name, size, paths in [
                 ('clone-expanded', 1561, {'clojure', 'clojure-adapted', 'ocaml', 'ocaml-adapted',
                                           'rust', 'rust-adapted', 'nassersala', 'semantical'}),
+                ('clone-rust-recheck', 1561, {'rust', 'rust-adapted'}),
+                ('rust-interleaved', 141, {'rust', 'rust-adapted'}),
                 ('blood-v', 258, {'blood', 'v', 'racket', 'rust'})]:
             report = json.loads((directory / f'{name}-matrix.json').read_text())
             inputs, workers = supplemental_data(report, directory)

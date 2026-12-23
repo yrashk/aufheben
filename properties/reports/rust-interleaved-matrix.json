@@ -1,0 +1,43 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "1d1272adff08ad45a6d27a1139bc5c24f3a0916d",
+  "sources": {
+    "rust-clone-before.json": {
+      "count": 13,
+      "sha256": "4e5c2c6a79e8364e692eb94e4faccec8deaf18f44b5d346bfb02e0f5354b8741",
+      "start": 0
+    },
+    "rust-clone-fresh.json": {
+      "count": 128,
+      "sha256": "cf59783d633b652f3643d5d9b608623399d60c9e8c5a9060e9111059dec7560d",
+      "start": 13
+    }
+  },
+  "workers": {
+    "rust": {
+      "rust-clone-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "rust-clone-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "rust-adapted": {
+      "rust-clone-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "rust-clone-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    }
+  }
+}

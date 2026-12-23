@@ -4126,10 +4126,17 @@ python recheck.py reports/clojure-pair-before.json reports/*clone*.json --reduce
   --replay --check-fixed "${clone_workers[@]}"
 ```
 
-The reduced-only check covers 13 reductions per worker. Eleven produced
+Before adding the Rust interleaving reduction, this covered 13 reductions per worker. Eleven produced
 failure blobs and passed changed-predicate controls. For each new campaign,
 run `clone_replay.py` with its two worker commands to edit clone creation
 order, primitive tags, bounds and schedules.
+
+After restoring the outer integer generator span in both Rust workers,
+repeat the expanded comparison with only the two Rust commands. The
+[recheck](reports/clone-rust-recheck-matrix.json) preserves the original
+order. For the [smaller comparison](reports/rust-interleaved-matrix.json),
+replace the input files with `reports/rust-clone-{before,fresh}.json`.
+The fresh campaign used `--family clone-streams --cases 128 --vary-budget --seed 1452115`.
 
 ### Blood and V
 
