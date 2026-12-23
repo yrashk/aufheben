@@ -7181,3 +7181,47 @@ there are 95 distinct requests. These checks add no points to the matrix.
 For the historical replay check, all eight workers matched 304 programs,
 191 byte-exact failure replays and 191 changed predicates at d687b26.
 The Lira filter regression has a [two-command example](../implementations/lira/README.md#does-an-empty-sample-count-as-a-pair).
+
+### Is a zero reading the same as no readings?
+
+Use [the one-reading comparison](count_single.py) to see why a reducer
+must track the first reading and its bounds. Start with seed 2, budget 2,
+maximum 4 and a failure interval from 1 through 4. The empty sample
+passes. Both ways of bounding the readings produce the failure
+`[2, 0, 0]`. Both reduce to `[1, 0]`.
+
+| Limit | What happens when the count grows | Interrupted attempts |
+| --- | --- | ---: |
+| Each reading can reach four | The first reading keeps its original range. | 6 |
+| The readings share four units | Changing the count narrows the range and triggers fresh draws. | 96 |
+
+For this example the extra attempts come in six rounds. In each round
+the runner tries counts 2, 3 and 4. Each attempt has room for just the
+count and one reading. The [pinned Rust loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/mutation.rs#L89-L112)
+stops after five consecutive interruptions per count. Try
+[the Dart example](../implementations/dart/single.dart) to count them.
+
+Run the comparison from this directory after building a worker.
+
+```sh
+w=../implementations/lira/build/worker
+for seed in 8423261 8423262; do
+  python count_single.py --seed "$seed" --worker lira "$w" --out "/tmp/single-$seed.json"
+done
+python recheck.py reports/counted-one.json reports/counted-one-single.json \
+  reports/counted-one-before.json --replay --exact-blob --check-fixed --worker "$w"
+python -m unittest test_list_prefix.ListPrefix.test_single_count_histories \
+  test_list_prefix.ListPrefix.test_single_count_controls
+```
+
+The `any-fixed` and `any-shared` subsets fail on every positive count.
+The `exact-fixed` and `exact-shared` subsets fail only at one. With seed 1,
+maximum 10 and budget 24 the latter two agree through the tenth pass.
+The fixed run passes all 24 cases. The shared run fails at callback 12.
+
+Compare [the eight earlier paths](reports/count-single-before.json),
+[the same requests](reports/count-single.json) and
+[the second seed](reports/count-single-fresh.json). Four fixed examples
+repeat across the two batches. Each example runs four ways, so the 96
+comparisons cover 80 distinct requests. The ranked `counted-one` sample
+remains separate. No extra points are awarded for these checks.

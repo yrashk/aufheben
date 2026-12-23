@@ -1103,12 +1103,21 @@ class ListPrefix(TestCase):
 
     def test_empty_count_histories(self):
         from count_empty import examples
-        before = json.loads((REPORTS/'count-empty-before.json').read_text())
+        self.check_count_history('count-empty', examples, 8423251, 16,
+                                 ('random', 'empty', 'filtered', 'only-zero'), 95)
+
+    def test_single_count_histories(self):
+        from count_single import examples
+        self.check_count_history('count-single', examples, 8423261, 12,
+                                 ('any-fixed', 'any-shared', 'exact-fixed', 'exact-shared'), 80)
+
+    def check_count_history(self, stem, examples, first_seed, size, groups, unique):
+        before = json.loads((REPORTS/f'{stem}-before.json').read_text())
         paths = json.loads((REPORTS/'count-schedule.json').read_text())['workers'].keys()
         self.assertEqual(set(before['workers']), set('ada cobol dart fortran lira logtalk pascal prolog'.split()))
         distinct = set()
-        for suffix, seed in [('', 8423251), ('-fresh', 8423252)]:
-            report = json.loads((REPORTS/f'count-empty{suffix}.json').read_text())
+        for suffix, seed in [('', first_seed), ('-fresh', first_seed+1)]:
+            report = json.loads((REPORTS/f'{stem}{suffix}.json').read_text())
             cases = examples(seed)
             self.assertEqual(report['seed'], seed)
             self.assertEqual(report['sha256'], hashlib.sha256(
@@ -1117,15 +1126,15 @@ class ListPrefix(TestCase):
             distinct.update(json.dumps(case, sort_keys=True) for _, case, _ in cases)
             self.assertEqual(paths, report['workers'].keys())
             for name, result in report['workers'].items():
-                self.assertEqual(result, {k: dict(matched=16, differences=0, errors=0)
-                                          for k in ('random', 'empty', 'filtered', 'only-zero')}, name)
+                self.assertEqual(result, {k: dict(matched=size, differences=0, errors=0)
+                                          for k in groups}, name)
             if not suffix:
                 self.assertEqual(before['sha256'], report['sha256'])
                 self.assertEqual(before['inputs'], report['inputs'])
                 for name, result in before['workers'].items():
                     self.assertEqual(sum(g['matched'] for g in result.values()),
                                      15 if name in ('logtalk', 'prolog') else 0)
-        self.assertEqual(len(distinct), 95)
+        self.assertEqual(len(distinct), unique)
 
     def test_empty_count_controls(self):
         from copy import deepcopy
@@ -1151,3 +1160,29 @@ class ListPrefix(TestCase):
                 validate(case['program'], case['budget'], bad)
             self.assertTrue(any(e.get('accepted') for e in rows[0][2]['trace']))
             self.assertEqual(rows[3][2]['result'], dict(status='pass'))
+
+    def test_single_count_controls(self):
+        from copy import deepcopy
+        from conformance import compare
+        from count_single import cycle, validate
+        fixed, shared, *_ = cycle(2, 4, 2)
+        for (_, case, run), expected in zip((fixed, shared), (6, 96)):
+            self.assertEqual(run['trace'][1]['draws'], [2, 0, 0])
+            self.assertEqual(run['result']['draws'], [1, 0])
+            self.assertEqual(sum(e['verdict'] == 'interrupted' for e in run['trace']), expected)
+            missing = deepcopy(run)
+            missing['trace'].remove(next(e for e in missing['trace'] if e['verdict'] == 'interrupted'))
+            with self.assertRaisesRegex(ValueError, 'interrupted attempts'):
+                validate(case['program'], case['budget'], missing)
+            self.assertTrue(compare(run, missing))
+        _, case, run = next(cycle(0, 4, 2))
+        accepted = next(e for e in run['trace'] if e.get('accepted'))
+        self.assertEqual(accepted['draws'], [1, 1])
+        accepted['draws'][1] = 0
+        accepted['choice_nodes'][1]['value'] = 0
+        with self.assertRaisesRegex(ValueError, 'lost first reading'):
+            validate(case['program'], case['budget'], run)
+        _, _, fixed, shared = cycle(1, 10, 24)
+        self.assertEqual(fixed[2]['result']['status'], 'pass')
+        self.assertEqual(shared[2]['trace'][11]['verdict'], 'fail')
+        self.assertEqual(shared[2]['trace'][11]['phase'], 'generate')

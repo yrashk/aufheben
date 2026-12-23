@@ -4738,3 +4738,21 @@ smallest failure must keep one or more readings.
 Testing replay separately found that Lira refused a valid zero count
 when a divisibility filter was present (F272). Checking the recorded
 count fixed 22 failure replays and their 22 changed predicates.
+
+### When the smallest failure contains one reading
+
+At 977702d all 42 tested paths matched both batches of the
+[one-reading comparison](properties/README.md#is-a-zero-reading-the-same-as-no-readings).
+Rattle was outside the run. Before the change, six of the eight newer
+paths declined every request. SWI-Prolog and Logtalk matched 15 passing
+histories each. At seed 2 with a maximum of four, the same initial
+failure and final recording conceal 90 additional interrupted attempts
+when the reading limit depends on the count.
+
+All eight matched 368 generated histories and one reduced regression,
+291 exact failure replays and 291 changed predicates per worker. The
+1,020-input matrix rerun added `counted-one` to each. Dart now matches
+46 complete families, Ada, Fortran and Free Pascal 32 each, GnuCOBOL 17,
+Lira 15 and the two paths sharing SWI-Prolog 49 each. The one-reading
+reducer covers unfiltered maxima through ten. These eight still need
+larger failure minima and filtered positive failures.

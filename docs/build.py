@@ -1393,6 +1393,44 @@ def count_empty_law(data):
     {comparison}</details></details>'''
 
 
+def count_single_law(data):
+    summary, comparison = count_comparison(data, 'count-single')
+    return f'''<details class="prose" id="count-single">
+    <summary>Is a zero reading the same as no readings? · {summary}</summary>
+    <p>A silent meter passes. A batch of one to four readings fails.
+    The first number on the tape is the count. <code>[0]</code> means silence.
+    <code>[1, 0]</code> means the meter sent one reading of zero.</p>
+    <p>Try seed 2 with a budget of two cases. Both runs below fail on the same
+    two readings and shrink to the same single reading. Only the bounds differ.</p>
+    <table><thead><tr><th>Limit</th><th>First failure</th><th>Interrupted attempts</th>
+    <th>Smallest failure</th></tr></thead><tbody>
+    <tr><th>Four per reading</th><td><code>[2, 0, 0]</code></td><td>6</td><td><code>[1, 0]</code></td></tr>
+    <tr><th>Four shared</th><td><code>[2, 0, 0]</code></td><td>96</td><td><code>[1, 0]</code></td></tr>
+    </tbody></table>
+    <p><strong>Where do the extra 90 attempts come from?</strong> With a shared allowance,
+    raising the count from one to two halves the reading limit. The
+    <a href="https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/mutation.rs#L89-L112">reference shrinker</a>
+    tries fresh values when the range changes. Only two choices fit, the count and one reading.
+    Each larger batch needs more. The runner stops after five consecutive interruptions
+    for each of three larger counts. Six rounds give 5 × 3 × 6 = 90.</p>
+    <p>Count the attempts in
+    <a href="implementation-dart.html#guide-is-a-zero-reading-the-same-as-no-readings">Dart</a>
+    or <a href="implementation-lira.html#guide-why-does-a-shared-limit-add-retries">Lira</a>.
+    Compare the smallest failure in
+    <a href="implementation-ada.html#guide-what-if-the-empty-sample-passes">Ada</a>,
+    <a href="implementation-cobol.html#guide-what-if-the-empty-sample-passes">COBOL</a>,
+    <a href="implementation-fortran.html#guide-what-if-an-empty-sample-passes">Fortran</a>,
+    <a href="implementation-pascal.html#guide-what-if-an-empty-sample-passes">Pascal</a> or
+    <a href="implementation-prolog.html#guide-is-a-zero-reading-the-same-as-no-readings">SWI-Prolog</a>.
+    For a shopping example, try <a href="implementation-logtalk.html#guide-does-a-free-item-make-a-basket-empty">Logtalk</a>.</p>
+    <details><summary>Compare paths and inspect the test</summary>
+    <p>Each program runs with fixed and shared limits. One rule fails on any
+    positive count. The other fails only at one. Each cell counts complete histories.
+    The two batches share 16 requests and cover 80 distinct requests.
+    The eight newer paths have a before run. These checks add no ranking points.</p>
+    {comparison}</details></details>'''
+
+
 def count_span_law(data):
     directory = ROOT / 'properties/reports'
 
@@ -2552,6 +2590,7 @@ def guide(items, branches, source, data):
     </details>
     {count_schedule_law(data)}
     {count_empty_law(data)}
+    {count_single_law(data)}
     {count_span_law(data)}
     {count_edit_law(data)}
     {count_limits_law(data)}

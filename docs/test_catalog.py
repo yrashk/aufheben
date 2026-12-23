@@ -1571,7 +1571,7 @@ class CatalogTest(unittest.TestCase):
             sample = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
             self.assertIn(f'/commit/{sample["revision"]}', pages['findings.html'])
             self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])
-        for anchor in ('count-chain', 'count-limits', 'count-edit', 'count-span', 'count-schedule', 'count-empty'):
+        for anchor in ('count-chain', 'count-limits', 'count-edit', 'count-span', 'count-schedule', 'count-empty', 'count-single'):
             section = pages['properties.html'].split(f'id="{anchor}">', 1)[1]
             self.assertIn('42 of 42 paths matched every step', section.split('</summary>', 1)[0])
         for lang in ('dart', 'lira', 'ada', 'cobol', 'pascal', 'fortran', 'prolog', 'logtalk'):
@@ -1588,6 +1588,11 @@ class CatalogTest(unittest.TestCase):
             (('ada', 'cobol', 'dart'), 'why-does-the-seventeenth-reading-go-missing'),
             (('pascal', 'fortran'), 'can-the-failure-survive-an-empty-sample'),
             (('lira',), 'does-an-empty-sample-count-as-a-pair'),
+            (('ada', 'cobol'), 'what-if-the-empty-sample-passes'),
+            (('pascal', 'fortran'), 'what-if-an-empty-sample-passes'),
+            (('dart', 'prolog'), 'is-a-zero-reading-the-same-as-no-readings'),
+            (('lira',), 'why-does-a-shared-limit-add-retries'),
+            (('logtalk',), 'does-a-free-item-make-a-basket-empty'),
             (('prolog',), 'shrink-an-incomplete-delivery'),
             (('logtalk',), 'shrink-a-basket-to-zero'),
         ]:

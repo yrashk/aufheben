@@ -20138,32 +20138,32 @@
  "libhegel": "0.53.8",
  "revision": "ef4a6a527a11364943630b7cb5819e02d818f396",
  "revisions": {
-  "ada": "d687b26e65d242c354cc90e466dc550d6ce45b00",
+  "ada": "977702d1d62be4350f3a86b538ed1ef480bcf71e",
   "blood": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "clever": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "cobol": "d687b26e65d242c354cc90e466dc550d6ce45b00",
+  "cobol": "977702d1d62be4350f3a86b538ed1ef480bcf71e",
   "cpp": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "cpp-adapted": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "csharp": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "dart": "d687b26e65d242c354cc90e466dc550d6ce45b00",
-  "fortran": "d687b26e65d242c354cc90e466dc550d6ce45b00",
+  "dart": "977702d1d62be4350f3a86b538ed1ef480bcf71e",
+  "fortran": "977702d1d62be4350f3a86b538ed1ef480bcf71e",
   "fsharp": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "go": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "haskell": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "java": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "julia": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "lean": "41cdc253cf3b61b52534715171a3df2cc656285e",
-  "lira": "d687b26e65d242c354cc90e466dc550d6ce45b00",
-  "logtalk": "d687b26e65d242c354cc90e466dc550d6ce45b00",
+  "lira": "977702d1d62be4350f3a86b538ed1ef480bcf71e",
+  "logtalk": "977702d1d62be4350f3a86b538ed1ef480bcf71e",
   "nassersala": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "nim": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "ocaml": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "ocaml-adapted": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "odin": "1e1111589d38fc058952f9c9f9124dea05970aa7",
-  "pascal": "d687b26e65d242c354cc90e466dc550d6ce45b00",
-  "prolog": "d687b26e65d242c354cc90e466dc550d6ce45b00",
+  "pascal": "977702d1d62be4350f3a86b538ed1ef480bcf71e",
+  "prolog": "977702d1d62be4350f3a86b538ed1ef480bcf71e",
   "python": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "racket": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "rattle": "a80675dc9d319d906142655fd24aa524b9d5389b",
@@ -20583,12 +20583,8 @@
    },
    "counted-one": {
     "differences": 0,
-    "error": {
-     "index": 792,
-     "message": "unsupported Ada program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-seven": {
     "differences": 0,
@@ -25399,12 +25395,8 @@
    },
    "counted-one": {
     "differences": 0,
-    "error": {
-     "index": 792,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-seven": {
     "differences": 0,
@@ -29362,7 +29354,7 @@
     "differences": 0,
     "error": {
      "index": 846,
-     "message": "Unsupported operation: positive failure minimum"
+     "message": "Unsupported operation: count minimum above one"
     },
     "errors": 6,
     "matched": 0
@@ -29371,7 +29363,7 @@
     "differences": 0,
     "error": {
      "index": 930,
-     "message": "Unsupported operation: positive failure minimum"
+     "message": "Unsupported operation: count minimum above one"
     },
     "errors": 6,
     "matched": 0
@@ -29385,7 +29377,7 @@
     "differences": 0,
     "error": {
      "index": 806,
-     "message": "Unsupported operation: positive failure minimum"
+     "message": "Unsupported operation: count minimum above one"
     },
     "errors": 4,
     "matched": 2
@@ -29394,7 +29386,7 @@
     "differences": 0,
     "error": {
      "index": 828,
-     "message": "Unsupported operation: positive failure minimum"
+     "message": "Unsupported operation: count minimum above one"
     },
     "errors": 6,
     "matched": 0
@@ -29403,7 +29395,7 @@
     "differences": 0,
     "error": {
      "index": 822,
-     "message": "Unsupported operation: positive failure minimum"
+     "message": "Unsupported operation: count minimum above one"
     },
     "errors": 6,
     "matched": 0
@@ -29412,25 +29404,21 @@
     "differences": 0,
     "error": {
      "index": 852,
-     "message": "Unsupported operation: positive failure minimum"
+     "message": "Unsupported operation: count minimum above one"
     },
     "errors": 6,
     "matched": 0
    },
    "counted-one": {
     "differences": 0,
-    "error": {
-     "index": 792,
-     "message": "Unsupported operation: positive failure minimum"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-seven": {
     "differences": 0,
     "error": {
      "index": 840,
-     "message": "Unsupported operation: positive failure minimum"
+     "message": "Unsupported operation: count minimum above one"
     },
     "errors": 6,
     "matched": 0
@@ -29439,7 +29427,7 @@
     "differences": 0,
     "error": {
      "index": 834,
-     "message": "Unsupported operation: positive failure minimum"
+     "message": "Unsupported operation: count minimum above one"
     },
     "errors": 6,
     "matched": 0
@@ -29448,7 +29436,7 @@
     "differences": 0,
     "error": {
      "index": 858,
-     "message": "Unsupported operation: positive failure minimum"
+     "message": "Unsupported operation: count minimum above one"
     },
     "errors": 6,
     "matched": 0
@@ -29457,7 +29445,7 @@
     "differences": 0,
     "error": {
      "index": 810,
-     "message": "Unsupported operation: positive failure minimum"
+     "message": "Invalid argument(s): A nonempty minimum needs an unfiltered maximum of 1..10 and a positive threshold"
     },
     "errors": 6,
     "matched": 0
@@ -29466,7 +29454,7 @@
     "differences": 0,
     "error": {
      "index": 816,
-     "message": "Unsupported operation: positive failure minimum"
+     "message": "Unsupported operation: count minimum above one"
     },
     "errors": 6,
     "matched": 0
@@ -29475,7 +29463,7 @@
     "differences": 0,
     "error": {
      "index": 798,
-     "message": "Unsupported operation: positive failure minimum"
+     "message": "Unsupported operation: count minimum above one"
     },
     "errors": 6,
     "matched": 0
@@ -33331,12 +33319,8 @@
    },
    "counted-one": {
     "differences": 0,
-    "error": {
-     "index": 792,
-     "message": "unsupported program or operation"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-seven": {
     "differences": 0,
@@ -39851,12 +39835,8 @@
    },
    "counted-one": {
     "differences": 0,
-    "error": {
-     "index": 792,
-     "message": "unsupported counted program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-seven": {
     "differences": 0,
@@ -41323,12 +41303,8 @@
    },
    "counted-one": {
     "differences": 0,
-    "error": {
-     "index": 792,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-seven": {
     "differences": 0,
@@ -46927,12 +46903,8 @@
    },
    "counted-one": {
     "differences": 0,
-    "error": {
-     "index": 792,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-seven": {
     "differences": 0,
@@ -48331,12 +48303,8 @@
    },
    "counted-one": {
     "differences": 0,
-    "error": {
-     "index": 792,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-seven": {
     "differences": 0,
