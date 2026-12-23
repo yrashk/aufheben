@@ -437,3 +437,18 @@ impl Case {
         }
     }
 }
+
+impl Case {
+    pub fn tree_index(&mut self, count: u64) -> u64 {
+        if self.minimal {
+            return 0;
+        }
+        let first = self.words.next();
+        let next = if crate::target_needs_word(first, count) {
+            self.words.next()
+        } else {
+            0
+        };
+        crate::target_index(first, next, count)
+    }
+}

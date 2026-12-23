@@ -446,3 +446,14 @@ found four differences in 16 cases. The reduced input has a single legal
 integer, minimum one and maximum two. Four duplicate attempts force a
 stop. Omitting the final marker preserved the list but lost the eleventh
 choice node. The corrected native worker passed all 16 replays.
+
+## Bounded binary trees
+
+The [tree generator](worker/src/tree.rs) records depth-first branches,
+including failed attempts when the leaf budget is exhausted. It accepts
+depths up to 64 and positive leaf budgets through 4,096. The checked
+`target_index` specifies scaling two 64-bit words as one unsigned value
+and bounds the result. Branch probabilities, recursive retries and span
+accounting are tested empirically. All 96 fresh varied-budget tree
+histories matched, as did all 208 selection and filtering histories after
+the duplicate-stop fix.
