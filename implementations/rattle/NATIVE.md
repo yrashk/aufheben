@@ -74,3 +74,11 @@ path uses the same landmark tables as the 64-bit path. Magnitude
 approximation accumulates bytes in binary64 and may round differently
 from a single correctly rounded conversion. The empirical checks cover
 specific seeds, widths and offsets.
+
+**Wide cloned fields.** The child reducer stores exact signed origins
+and reconstructs each trial before rerunning the callback. It supports
+one or two integer fields at a leaf or one field in each of two siblings,
+with radius at most 2^32 − 1 and leaf depth at most 32. The native
+compressed replay test draws siblings in reverse order around ±2^128.
+Cache identity, reconstruction and the sequence of proposals rely on
+test evidence. The checked rank and ordering contracts apply locally.

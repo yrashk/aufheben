@@ -5791,3 +5791,38 @@ repairs and the seven newly supported paths. To repeat it, pass
 `reports/boolean-block-{flat,grouped,nested}.json`. Keep the
 [long runs](reports/boolean-long-matrix.json) separate so a worker cannot
 earn credit for rechecking the same inputs.
+
+### Rattle catalog recheck
+
+With the native worker at cb9d0cd and hegeltest 0.6.1 / libhegel 0.53.8,
+the [shared sample](reports/matrix.json) matched all 1,020 inputs. Two
+separate campaigns exercised every family, including the experimental
+ones. Each starts another worker for replay, sends the oracle blob and
+requires both the exact final event and the same encoded blob.
+
+| Seed | Inputs per family | Histories matched | Failures replayed |
+| --- | ---: | ---: | ---: |
+| [607019554](reports/rattle-catalog.json) | 16 | 2,720 | 936 |
+| [795610342](reports/rattle-catalog-extra.json) | 24 | 4,080 | 1,406 |
+
+Counts describe requests. Different campaigns can generate the same
+program. To reproduce with the pinned dependencies from this directory,
+build the [native worker](../implementations/rattle/README.md#native-build-to-reproduce)
+and run the following commands.
+
+```sh
+worker=../implementations/rattle/bazel-bin/worker/worker
+python ../implementations/rattle/check_campaign.py --worker "$worker" --seed 607019554 --count 16 --out /tmp/rattle-catalog.json
+python ../implementations/rattle/check_campaign.py --worker "$worker" --seed 795610342 --count 24 --out /tmp/rattle-catalog-extra.json
+```
+
+The [large integer campaign](reports/rattle-large.json) at a32b253
+matched 216 programs. The [wide child reducer campaign](reports/rattle-siblings.json)
+at cb9d0cd matched another 192. Integer origins and restored proposals
+retain all bytes while the reducer searches over bounded distances.
+Child ordering follows tape ownership even when callback order is reversed.
+
+```sh
+python differential.py --seed 197412064 --cases 24 --vary-budget --family integer-i128-seam --family i128-failure --family signed-cardinality --family bigint --family clone-cancellation --family wide-offset-failure --family replay-block-width --family replay-block-pattern --family wide-residue --out /tmp/rattle-large.json --worker "$worker"
+python differential.py --seed 311279817 --cases 32 --vary-budget --family clone-pair-wide --family clone-pair-primitive --family clone-offset-window --family clone-sibling-offsets --family clone-unsigned-seam --family clone-sibling-seams --out /tmp/rattle-siblings.json --worker "$worker"
+```
