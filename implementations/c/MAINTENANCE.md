@@ -124,3 +124,21 @@ mapped-even, mapped-window, even, divisible, divisible-window,
 integer-tag-window, window, negative-window, threshold and descending-map.
 The verifier retained 232 generation cases, 116 final replays and
 174 skips. Both guide examples passed and both mutations failed.
+
+## Integer lists
+
+GCC 14.2.0 on Debian x86-64 passed make test, the sanitizer command above
+and the standalone verifier with json-c 0.18. It checked 290 generation
+runs and replayed 174 final recordings under both predicates. The 58
+dependent runs remain skipped. Failure replay does not exercise the
+original shrink search. Both edition 2 programs passed. Changing 7 to 8
+in mirror printed AAEAAAAACgEAAAAA. Removing the rounding adjustment in
+pages gave rows=1 pages=0 and AAEAAAAACgEAAAAB. Running each version with
+that recording failed before repair and passed afterward.
+
+The worker accepts generation without a failure threshold and list
+replay with one. The sum must fit signed 64 bits across the domain.
+The case limit is 64 choices, including variable list markers. Copy
+attempts apply only to a single homogeneous list. Compound reduction
+uses the existing local simplifier and exact shrink traces remain open.
+See [list exhaustion](../../properties/README.md#list-exhaustion).

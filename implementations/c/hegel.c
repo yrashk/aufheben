@@ -14,7 +14,7 @@ struct ah_case {
     stream rng;
     double weights[4];
     bool simple, replay, invalid, rejected;
-    unsigned used, limit;
+    unsigned used, limit, list_end;
     choice tape[64];
 };
 
@@ -232,9 +232,13 @@ bool ah_bool(ah_case *tc, double p) {
     return draw(tc, true, p == 1, p != 0, p);
 }
 
+#include "list.inc"
+
 /* V1 recordings with a raw or zlib envelope. */
 static const char digits[] =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+#include "short_deflate.inc"
 
 static void encode(const ah_case *tc, char *out) {
     unsigned char data[901] = {0, tc->used};
@@ -256,15 +260,9 @@ static void encode(const ah_case *tc, char *out) {
             data[pos] = n - pos - 4;
         }
     }
-    // A scalar can compress even when its magnitude fits in eight bytes.
-    if (tc->used == 1 && !tc->tape[0].flag) {
-        unsigned char packed[32];
-        uLongf length = sizeof packed;
-        if (compress(packed, &length, data+1, n-1) == Z_OK && length < n-1) {
-            data[0] = 1;
-            memcpy(data+1, packed, length);
-            n = 1 + length;
-        }
+    if (n > 12) {
+        unsigned size = pack(data+1, n-1);
+        if (size < n-1) { data[0] = 1; n = size+1; }
     }
     for (unsigned i = 0; i < n; i += 3) {
         unsigned v = data[i] << 16;
@@ -436,18 +434,34 @@ ah_result ah_check_filtered(ah_property property, void *ctx, u64 seed,
 
 #include "scalar.inc"
 
-ah_result ah_check_traced(ah_property property, void *ctx, u64 seed,
+static ah_result check(cache *seen, ah_property property, void *ctx, u64 seed,
                           unsigned cases, bool suppress_filter, ah_observer observe) {
     ah_result result = {.status=AH_INVALID};
     if (!property || !cases) return result;
     stream parent = start(seed);
     u64 valid = 0;
+    unsigned attempts = 0;
+    ah_case base = {0};
     while (valid < cases) {
         ah_case tc = {.simple=!result.cases && cases > 1, .limit=64};
+        if (attempts) {
+            attempts--;
+            tc = base;
+            if (!copy_element(&tc, &parent, seen)) continue;
+        }
         if (!tc.simple) spawn(&tc, &parent);
         bool pass = property(&tc, ctx);
         result.cases++;
         if (tc.invalid) return result;
+        if (tc.used && tc.list_end == tc.used && cases > 10 && !known(&tc, *bucket(seen, &tc))) {
+            history *entry = malloc(sizeof(*entry) + tc.used * sizeof(i64));
+            if (!entry) return result;
+            history **head = bucket(seen, &tc);
+            entry->next = *head;
+            entry->n = tc.used;
+            for (unsigned i=0; i<tc.used; i++) entry->values[i] = tc.tape[i].value;
+            *head = entry;
+        }
         if (observe) observe(ctx, "generate", tc.rejected ? AH_REJECT : pass ? AH_PASS : AH_FAIL, false);
         if (tc.rejected) {
             result.rejected++;
@@ -462,6 +476,11 @@ ah_result ah_check_traced(ah_property property, void *ctx, u64 seed,
             continue;
         }
         valid++;
+        if (pass && !tc.used) break;
+        if (pass && !tc.replay && tc.list_end == tc.used && valid >= 10) {
+            base = tc;
+            attempts = 5;
+        }
         if (!pass) {
             if (tc.used == 1 && !tc.tape[0].flag) {
                 if (!reduce_scalar(&tc, property, ctx, observe)) return result;
@@ -478,5 +497,20 @@ ah_result ah_check_traced(ah_property property, void *ctx, u64 seed,
         }
     }
     result.status = AH_PASS;
+    return result;
+}
+
+ah_result ah_check_traced(ah_property property, void *ctx, u64 seed,
+                          unsigned cases, bool suppress_filter, ah_observer observe) {
+    cache seen = {0};
+    ah_result result = check(&seen, property, ctx, seed, cases, suppress_filter, observe);
+    for (unsigned i=0; i<BUCKETS; i++) {
+        history *entry = seen.bucket[i];
+        while (entry) {
+            history *next = entry->next;
+            free(entry);
+            entry = next;
+        }
+    }
     return result;
 }

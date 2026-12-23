@@ -11,7 +11,9 @@ typedef json_object json;
 typedef struct {
     int64_t lo, hi, divisor, scale, offset, floor, ceiling, raw, value;
     double p;
-    bool integer, first, even;
+    bool integer, first, even, list;
+    int64_t values[64];
+    unsigned minimum, maximum, size;
 } program;
 
 static const char *decimal(json *x) {
@@ -47,10 +49,47 @@ static bool rejected(const program *p) {
 
 static bool evaluate(ah_case *tc, void *ctx) {
     program *p = ctx;
-    p->raw = p->integer ? ah_int(tc, p->lo, p->hi) : ah_bool(tc, p->p);
-    p->value = (int64_t)((__int128)p->raw * p->scale + p->offset);
+    if (p->list) {
+        p->size = ah_int_list(tc, p->minimum, p->maximum, p->lo, p->hi, p->values);
+        p->value = 0;
+        for (unsigned i=0; i<p->size; i++) p->value += p->values[i];
+    } else {
+        p->raw = p->integer ? ah_int(tc, p->lo, p->hi) : ah_bool(tc, p->p);
+        p->value = (int64_t)((__int128)p->raw * p->scale + p->offset);
+    }
     if (rejected(p)) return ah_reject(tc);
     return p->value < p->floor || p->value > p->ceiling;
+}
+
+static void integer_node(const program *p, int64_t value) {
+    printf("{\"type\":\"integer\",\"value\":");
+    integer(value);
+    printf(",\"was_forced\":false,\"constraints\":{\"weights\":null,\"shrink_towards\":0,\"min_value\":");
+    integer(p->lo);
+    printf(",\"max_value\":");
+    integer(p->hi);
+    printf("}}");
+}
+
+static void emit_list(const program *p) {
+    putchar('[');
+    for (unsigned i=0; i<p->size; i++) {
+        if (i) putchar(',');
+        integer(p->values[i]);
+    }
+    printf("]],\"choice_nodes\":[");
+    for (unsigned i=0; i<=p->size; i++) {
+        if (p->minimum != p->maximum) {
+            if (i) putchar(',');
+            printf("{\"type\":\"boolean\",\"value\":%s,\"was_forced\":%s,\"constraints\":{\"p\":%.17g}}",
+                   flag(i<p->size), flag(i<p->minimum || i==p->maximum),
+                   ah_continue_probability(p->minimum, p->maximum));
+        }
+        if (i == p->size) break;
+        if (i || p->minimum != p->maximum) putchar(',');
+        integer_node(p, p->values[i]);
+    }
+    printf("]}");
 }
 
 static void emit(const program *p, const char *phase, const char *verdict, bool accepted) {
@@ -60,21 +99,22 @@ static void emit(const program *p, const char *phase, const char *verdict, bool 
         printf("],\"choice_nodes\":null}");
         return;
     }
+    if (p->list) {
+        emit_list(p);
+        return;
+    }
     if (p->integer) {
         integer(p->value);
-        printf("],\"choice_nodes\":[{\"type\":\"integer\",\"value\":");
-        integer(p->raw);
-        printf(",\"was_forced\":false,\"constraints\":{\"weights\":null,\"shrink_towards\":0,\"min_value\":");
-        integer(p->lo);
-        printf(",\"max_value\":");
-        integer(p->hi);
+        printf("],\"choice_nodes\":[");
+        integer_node(p, p->raw);
     } else {
         const char *v = flag(p->value);
         printf("%s],\"choice_nodes\":[{\"type\":\"boolean\",\"value\":%s,"
                "\"was_forced\":%s,\"constraints\":{\"p\":%.17g", v, v, flag(p->p==1 || p->p==0), p->p);
         if (p->p == 0 || p->p == 1) printf(".0");
+        printf("}}");
     }
-    printf("}}]");
+    putchar(']');
     if (!strcmp(phase, "shrink")) printf(",\"accepted\":%s", flag(accepted));
     putchar('}');
 }
@@ -100,7 +140,18 @@ static bool request(json *input) {
     int fields = json_object_object_length(obj);
     bool suppress = false;
     bool affine = !strcmp(name, "affine");
-    if (!strcmp(name, "integer") || affine) {
+    p.list = !strcmp(name, "list");
+    if (!strcmp(name, "integer") || affine || p.list) {
+        if (p.list) {
+            int64_t min, max;
+            if (!number(json_object_object_get(obj, "minimum"), &min) ||
+                !number(json_object_object_get(obj, "maximum"), &max) ||
+                min < 0 || min > max || max > (min == max ? 64 : 31) ||
+                (!op && json_object_object_get(obj, "fail_at"))) return false;
+            p.minimum = min;
+            p.maximum = max;
+            fields -= 2;
+        }
         if (affine) {
             if (!number(json_object_object_get(obj, "scale"), &p.scale) ||
                 !number(json_object_object_get(obj, "offset"), &p.offset)) return false;
@@ -138,6 +189,7 @@ static bool request(json *input) {
         __int128 right = (__int128)p.hi * p.scale + p.offset;
         if (left < INT64_MIN || left > INT64_MAX || right < INT64_MIN || right > INT64_MAX)
             return false;
+        if (p.list && (left*p.maximum < INT64_MIN || right*p.maximum > INT64_MAX)) return false;
         p.integer = true;
     } else if (!strcmp(name, "weighted") && fields == 2) {
         json *prob = json_object_object_get(obj, "p");

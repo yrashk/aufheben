@@ -65,6 +65,11 @@ Narrow the domain to columns one through seven. Predict whether the
 broken formula still fails the bounds check. What does it do to column
 seven?
 
+To draw several indices, declare `int64_t indices[4];` and use
+`unsigned n = ah_int_list(tc, 1, 4, 0, 7, indices);` inside your callback.
+Read the first `n` entries. A variable length can use up to 31 elements
+and a fixed length up to 64 within the case’s 64 choices.
+
 ## Test a function
 
 A page holds ten rows. Whatever rounding rule [examples/pages.c](examples/pages.c) uses,

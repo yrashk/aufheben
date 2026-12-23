@@ -30,7 +30,7 @@ def examples(seed):
     return rows
 
 
-def validate(p, trace, budget):
+def validate(p, trace, budget, *, expected_valid=None):
     valid = 0
     lo, hi = p['minimum'], p['maximum']
     for e in trace:
@@ -54,7 +54,7 @@ def validate(p, trace, budget):
                 nodes.append(dict(type='integer', value=xs[i], was_forced=False, constraints=bounds))
         if difference(nodes, e['choice_nodes']):
             raise ValueError('wrong list markers or values')
-    if valid != budget:
+    if valid != (budget if expected_valid is None else expected_valid):
         raise ValueError('incomplete generation')
 
 

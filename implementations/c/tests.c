@@ -129,7 +129,49 @@ static void scalar_history(void) {
     assert(ah_replay(filtered_window, &x, full.blob).status == AH_FAIL && x == 32);
 }
 
+static bool filtered_list(ah_case *tc, void *ctx) {
+    (void)ctx;
+    int64_t xs[2];
+    unsigned n = ah_int_list(tc,1,2,-3,3,xs);
+    assert(n == 1 || n == 2);
+    int64_t total = 0;
+    for (unsigned i=0; i<n; i++) {
+        assert(-3 <= xs[i] && xs[i] <= 3);
+        total += xs[i];
+    }
+    if (total%2) return ah_reject(tc);
+    return true;
+}
+
+static bool sum_below(ah_case *tc, void *ctx) {
+    unsigned *settings = ctx;
+    int64_t xs[64], total = 0;
+    unsigned n = ah_int_list(tc,1,settings[0],0,9,xs);
+    for (unsigned i=0; i<n; i++) total += xs[i];
+    return total < settings[1];
+}
+
+static void list_tests(void) {
+    ah_result r = ah_check(filtered_list,NULL,0,11);
+    assert(r.status == AH_PASS && r.cases == 20 && r.rejected == 9);
+    unsigned settings[] = {2,3};
+    const char *prefix = "AAQAAAABAQAKAQAAAAEBAQAKAQAAAAI=";
+    r = ah_replay(sum_below,settings,prefix);
+    assert(r.status == AH_FAIL && !strcmp(r.blob,"AXicY2VgYGBkZOBiBNNQBhMjAwAB8QAk"));
+    settings[1]++;
+    assert(ah_replay(sum_below,settings,r.blob).status == AH_PASS);
+    settings[0]++;
+    assert(ah_replay(sum_below,settings,prefix).status == AH_INVALID);
+    settings[0] = 6;
+    const char *dynamic = "AXicNcbJCQBACATBnj18COafriDOq6oAidS4Oc51nvOdEA0OJwBy";
+    r = ah_replay(sum_below,settings,dynamic);
+    assert(r.status == AH_FAIL && !strcmp(r.blob,dynamic));
+    settings[0] = 32;
+    assert(ah_check(sum_below,settings,0,1).status == AH_INVALID);
+}
+
 int main(void) {
+    list_tests();
     scalar_history();
     rejection_tests();
     compressed_replay();

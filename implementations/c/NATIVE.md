@@ -21,3 +21,11 @@ The [single integer reducer](scalar.inc) implements the pass order of
 Aufheben's [independent Python model](../python/hegel/shrink.py) in C.
 Its temporary cache uses heap storage and is released after each failure.
 The [internal observer](internal.h) exposes callback phases to the worker.
+
+[Integer lists](list.inc) follow the pinned length and continuation rules.
+Repeated element copies follow the [Lua generation loop](../lua/hegel.lua).
+The cache for a single list uses heap storage until the search returns.
+The [short recording writer](short_deflate.inc) implements the match order
+and code lengths of the [C++ model](../cpp/include/hegel/short_deflate.h)
+in C. See the [miniz notice](LICENSE.miniz). Only zlib checksum and
+inflation routines are needed from the system library.

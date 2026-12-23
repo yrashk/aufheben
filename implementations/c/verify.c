@@ -1,4 +1,4 @@
-/* Standalone comparison of public draws and final scalar recordings. */
+/* Standalone comparison of public draws and final scalar and list recordings. */
 #include "hegel.h"
 #ifdef NDEBUG
 #error "The verifier requires assertions"
@@ -31,8 +31,21 @@ typedef struct {
     json *trace;
     size_t seen;
     int64_t lo, hi, threshold, observed;
-    bool boolean, filtered;
+    bool boolean, filtered, list;
+    unsigned minimum, maximum;
+    json *expected;
 } comparison;
+
+static void compare_list(ah_case *tc, comparison *c, json *expected) {
+    int64_t values[64];
+    unsigned n = ah_int_list(tc,c->minimum,c->maximum,c->lo,c->hi,values);
+    assert(n == length(expected));
+    c->observed = 0;
+    for (unsigned i=0; i<n; i++) {
+        assert(values[i] == integer(at(expected,i)));
+        c->observed += values[i];
+    }
+}
 
 static bool generate(ah_case *tc, void *data) {
     comparison *c = data;
@@ -40,7 +53,8 @@ static bool generate(ah_case *tc, void *data) {
     json *event = at(c->trace, c->seen++);
     json *draws = field(event, "draws");
     assert(length(draws) == 1 && !strcmp(string(field(event, "verdict")), "pass"));
-    if (c->boolean) {
+    if (c->list) compare_list(tc,c,at(draws,0));
+    else if (c->boolean) {
         assert(json_object_is_type(at(draws, 0), json_type_boolean));
         assert(ah_bool(tc, .5) == json_object_get_boolean(at(draws, 0)));
     } else {
@@ -51,7 +65,8 @@ static bool generate(ah_case *tc, void *data) {
 
 static bool below(ah_case *tc, void *data) {
     comparison *c = data;
-    c->observed = ah_int(tc, c->lo, c->hi);
+    if (c->list) compare_list(tc,c,c->expected);
+    else c->observed = ah_int(tc, c->lo, c->hi);
     return (c->filtered && c->observed % 2) || c->observed < c->threshold;
 }
 
@@ -67,7 +82,11 @@ int main(int argc, char **argv) {
             json *run = at(runs, j), *p = field(run, "program"), *result = field(run, "result");
             const char *kind = string(field(p, "kind"));
             comparison c = {.trace=field(run, "trace"), .boolean=!strcmp(kind, "boolean")};
-            if (!c.boolean && strcmp(kind, "integer")) {
+            c.list = !strcmp(kind, "list");
+            if (c.list) {
+                c.minimum = integer(field(p,"minimum"));
+                c.maximum = integer(field(p,"maximum"));
+            } else if (!c.boolean && strcmp(kind, "integer")) {
                 skipped++;
                 continue;
             }
@@ -79,15 +98,17 @@ int main(int argc, char **argv) {
                 c.filtered = json_object_get_boolean(field(p, "even_only"));
                 c.threshold = integer(field(p, "fail_at"));
                 const char *blob = string(field(result, "blob"));
+                c.expected = at(field(result,"draws"),0);
                 ah_result failure = ah_replay(below, &c, blob);
                 assert(failure.status == AH_FAIL && !strcmp(blob, failure.blob));
-                assert(c.observed == integer(at(field(result, "draws"), 0)));
+                if (!c.list) assert(c.observed == integer(c.expected));
                 assert(c.observed < INT64_MAX);
                 c.threshold = c.observed + 1;
                 assert(ah_replay(below, &c, blob).status == AH_PASS);
+                replayed++;
+                if (c.list) continue;
                 c.lo = c.threshold;
                 assert(ah_replay(below, &c, blob).status == AH_INVALID);
-                replayed++;
             } else {
                 uint64_t seed = strtoull(decimal(field(run, "seed")), NULL, 10);
                 assert(ah_check(generate, &c, seed, budget).status == AH_PASS);
