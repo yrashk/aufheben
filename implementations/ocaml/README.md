@@ -224,3 +224,16 @@ the tree. A single root span contains all retry attempts. The tests in
 branch and a mutation that changes the final tree. This API covers
 binary branches. Arbitrary recursive combinators and general tree
 shrinking remain open.
+
+### Integer replay after a predicate change
+
+Both workers expose a completed integer callback when a new `fail_at`
+or `fail_through` excludes the saved value. Only the verdict changes.
+The event still reports the drawn integer and its choice, and the blob
+contains the consumed tape. An invalid tape, rejected draw or missing
+threshold returns an error. Public failure replay still requires a failure.
+
+The [wide integer sample](../../properties/reports/signed-wide.json)
+contains 77 failures and 35 nonfailures. Each worker matched 77 original
+replays and 77 changed predicates using `recheck.py` with
+`--replay-only --check-fixed`.

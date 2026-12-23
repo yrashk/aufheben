@@ -248,7 +248,7 @@ fn draw_inner(tc: &TestCase, p: &J) -> J {
     }
 }
 
-// Carry the consumed prefix out of a completed callback. On list replay
+// Carry the consumed prefix out of a completed callback. On list or integer replay
 // this includes successful callbacks after a threshold change.
 struct Completed(J);
 fn run(req: &J) -> J {
@@ -259,10 +259,10 @@ fn run(req: &J) -> J {
         "replay" => true,
         _ => panic!("unsupported operation"),
     };
-    let replay_list = replay && p["kind"] == "list";
+    let inspect = replay && (p["kind"] == "list" || p["kind"] == "integer");
     assert!(
-        !replay_list || !p["fail_at"].is_null(),
-        "missing list predicate"
+        !inspect || !p["fail_at"].is_null(),
+        "missing replay predicate"
     );
     let mut trace = vec![];
     let body = |tc: TestCase| {
@@ -316,7 +316,7 @@ fn run(req: &J) -> J {
         }
         trace.push(event);
         tc.assume(!rejected);
-        if fail || replay_list {
+        if fail || inspect {
             resume_unwind(Box::new(Completed(json!(tc.failure_blob()))));
         }
     };
@@ -497,4 +497,28 @@ fn list_deletion_reorders_passes_and_replay_preserves_choices() {
     program["hi"] = json!(3);
     program.as_object_mut().unwrap().remove("fail_at");
     assert!(catch_unwind(|| replay(&program)).is_err());
+}
+
+#[test]
+fn replay_integer_inspects_both_thresholds_only_for_valid_draws() {
+    let mut p = json!({"kind":"integer","lo":0,"hi":20,"fail_at":10});
+    let blob = "AAEAAAAACgEAAAAK";
+    let replay = |p: &J| run(&json!({"program":p,"op":"replay","blob":blob}));
+    let mut expected = replay(&p);
+    assert_eq!(expected["event"]["verdict"], "fail");
+    assert_eq!(expected["event"]["draws"], json!([10]));
+    expected["event"]["verdict"] = json!("pass");
+    p["fail_at"] = json!(11);
+    assert_eq!(replay(&p), expected);
+    p["fail_at"] = json!(0);
+    p["fail_through"] = json!(9);
+    assert_eq!(replay(&p), expected);
+    p["multiple_of"] = json!(3);
+    assert!(catch_unwind(|| replay(&p)).is_err());
+    p["multiple_of"] = J::Null;
+    p["hi"] = json!(9);
+    assert!(catch_unwind(|| replay(&p)).is_err());
+    p["hi"] = json!(20);
+    p["fail_at"] = J::Null;
+    assert!(catch_unwind(|| replay(&p)).is_err());
 }

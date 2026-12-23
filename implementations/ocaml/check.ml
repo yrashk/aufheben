@@ -117,6 +117,8 @@ let run req =
     | `Null | `String "run" -> false
     | _ -> invalid_arg "unsupported operation"
   in
+  let inspect = replay && List.mem (field "kind") [`String "list"; `String "integer"] in
+  if inspect && field "fail_at" = `Null then invalid_arg "missing replay predicate";
   let history = ref [] and passing = ref None in
   let body tc =
     let x = try scalar tc (get req "program") with
@@ -138,7 +140,7 @@ let run req =
     let multiple n = Z.equal (Z.rem (score ()) n) Z.zero in
     let reject = (field "even_only" = `Bool true && not (multiple (Z.of_int 2))) ||
       (field "multiple_of" <> `Null && not (multiple (num (field "multiple_of")))) in
-    let fail = if field "fail_at" = `Null then replay && field "kind" <> `String "list" else
+    let fail = if field "fail_at" = `Null then replay else
       Z.geq (score ()) (num (field "fail_at")) &&
       (field "fail_through" = `Null || Z.leq (score ()) (num (field "fail_through"))) in
     let verdict = if reject then "reject" else if fail then "fail" else "pass" in
@@ -155,7 +157,7 @@ let run req =
     history := event :: !history;
     assume tc (not reject);
     if fail then raise (Failed (failure_blob tc));
-    if replay && field "kind" = `String "list" && field "fail_at" <> `Null then
+    if inspect then
       passing := Some (failure_blob tc)
   in
   let seed = if replay then 0L else Z.to_int64_unsigned (num (get req "seed")) in
